@@ -1,0 +1,64 @@
+{
+  "ticket_id": "W6-LGT-06",
+  "role": "planner",
+  "module": "Lgt_prescription_computation",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "67.1",
+      "adr": "003",
+      "summary": "El cómputo se modela como una tabla de reglas del día inicial: el plazo empieza el día siguiente al hecho que la letra señala, por el art. 5.1 CC y la regla de inicio excluido del ADR 003 §2.1."
+    },
+    {
+      "article": "67.1, párrafo segundo",
+      "adr": null,
+      "summary": "En los tributos de cobro periódico por recibo el cómputo empieza el día de devengo cuando no hace falta declaración: es el único caso en que el día inicial no es el siguiente a un plazo, y por eso la fecha de devengo entra como optional."
+    },
+    {
+      "article": "67.1, párrafo de los tributos incompatibles",
+      "adr": "018",
+      "summary": "La devolución del ingreso indebido del tributo improcedente se cuenta desde la resolución del órgano que dirime el tributo: es una fecha de otro procedimiento y no se aproxima (ADR 018 §13)."
+    },
+    {
+      "article": "67.2",
+      "adr": null,
+      "summary": "Los responsables tienen reglas propias: el día siguiente a la finalización del plazo de pago en período voluntario del deudor principal, el momento de los hechos cuando son posteriores y la notificación de la última actuación recaudatoria para los subsidiarios."
+    },
+    {
+      "article": "art. 67",
+      "summary": "Recongelado por el ADR 043 §2: prescription_start_date pasa a optional of date y la huella a 0ab0af2ec946799a8f2e6c2e7fa95e7aa816730bb28b7e441ba40c6058e1ab98. La rama Absent deja de escribirse con filing_deadline_date.",
+      "adr": "043"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "sha256sum sources/lgt_58_2003/2026/BOE-A-2003-23186.md sources/lgt_58_2003/2026/BOE-A-2005-14803.md sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lgt_prescription_computation>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los siete módulos, sin prefijos entre módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "stage": "final",
+  "units": {
+    "A20-01": {
+      "status": "pass",
+      "cases": 421,
+      "executed": 421,
+      "exact": 421
+    },
+    "A20-02": {
+      "status": "pass",
+      "cases": 310,
+      "executed": 310,
+      "exact": 310
+    },
+    "A20-03": {
+      "status": "pass",
+      "cases": 192,
+      "executed": 192,
+      "exact": 192
+    },
+    "A20-04": {
+      "status": "not_submitted",
+      "cases": 609,
+      "executed": 0,
+      "exact": 0
+    },
+    "A20-05": {
+      "status": "pass",
+      "cases": 162,
+      "executed": 162,
+      "exact": 162
+    },
+    "A20-06": {
+      "status": "pass",
+      "cases": 310,
+      "executed": 310,
+      "exact": 310
+    },
+    "A20-07": {
+      "status": "pass",
+      "cases": 609,
+      "executed": 609,
+      "exact": 609
+    },
+    "A20-08": {
+      "status": "pass",
+      "cases": 304,
+      "executed": 304,
+      "exact": 304
+    },
+    "A20-09": {
+      "status": "pass",
+      "cases": 196,
+      "executed": 196,
+      "exact": 196
+    },
+    "A20-10": {
+      "status": "pass",
+      "cases": 196,
+      "executed": 196,
+      "exact": 196
+    },
+    "A20-11": {
+      "status": "pass",
+      "cases": 196,
+      "executed": 196,
+      "exact": 196
+    },
+    "A20-12": {
+      "status": "not_submitted",
+      "cases": 392,
+      "executed": 0,
+      "exact": 0
+    },
+    "A20-13": {
+      "status": "pass",
+      "cases": 320,
+      "executed": 320,
+      "exact": 320
+    },
+    "A20-14": {
+      "status": "pass",
+      "cases": 80,
+      "executed": 80,
+      "exact": 80
+    },
+    "A20-15": {
+      "status": "pass",
+      "cases": 320,
+      "executed": 320,
+      "exact": 320
+    },
+    "A20-16": {
+      "status": "pass",
+      "cases": 140,
+      "executed": 140,
+      "exact": 140
+    },
+    "A20-17": {
+      "status": "pass",
+      "cases": 140,
+      "executed": 140,
+      "exact": 140
+    },
+    "A20-18": {
+      "status": "pass",
+      "cases": 1080,
+      "executed": 1080,
+      "exact": 1080
+    },
+    "A20-19": {
+      "status": "quarantine",
+      "cases": 0,
+      "executed": 0,
+      "exact": 0
+    },
+    "A20-20": {
+      "status": "pass",
+      "cases": 640,
+      "executed": 640,
+      "exact": 640
+    }
+  },
+  "official_settlement_credit": false,
+  "source_list_sha256": "24cb54466dd2eceb856089c10f79f2fdd167d398edccf4d970d459a9ba19168b",
+  "manifest_sha256": "27c36a116c87f2769f22665d09802d489df524773da08191f0c986f90fc6ac21",
+  "tree": "6842661a7d92d12b7c99e48cd476fbf922d25e2b50ce547e12bf982f50fd5ca5",
+  "panel": {
+    "cases": 6617,
+    "fields": 9759,
+    "units": 19,
+    "commitment": "1f6bc5de08c512205c7925a945da16a73cfa439466325443d392b16b42280d43"
+  },
+  "selected_units": 17,
+  "submitted_cases": 5616,
+  "uncovered_cases": 1001,
+  "exact": 5616,
+  "metrics": {
+    "mathematical": {
+      "requested": 8366,
+      "emitted": 8366,
+      "exact": 8366,
+      "coverage": 1.0,
+      "exact_all": 1.0,
+      "accuracy": 1.0,
+      "monetary_emitted": 6484,
+      "absolute_error": 0,
+      "mae": 0.0,
+      "max_error": 0
+    }
+  },
+  "full_legal_credit": false
+}

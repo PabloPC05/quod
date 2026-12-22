@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-010",
+  "role": "oracle",
+  "module": "Batch_areductionaragonart1313",
+  "thresholds_verified": [
+    "99%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-131-3",
+      "summary": "99% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

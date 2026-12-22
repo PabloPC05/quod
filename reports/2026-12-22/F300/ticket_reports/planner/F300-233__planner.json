@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-233",
+  "module": "Batch_eforeigncontrol",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-100",
+      "summary": "Participación mínima individual o conjunta con vinculados en capital de no residente para transparencia fiscal internacional.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

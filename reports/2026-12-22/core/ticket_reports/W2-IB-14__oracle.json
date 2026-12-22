@@ -1,0 +1,109 @@
+{
+  "ticket_id": "W2-IB-14",
+  "role": "oracle",
+  "module": "BalearicIslands_selfemployment_and_hard_to_fill_deductions",
+  "thresholds_verified": [
+    "$1,000.00",
+    "$2,000.00",
+    "$1,400.00",
+    "$700.00",
+    "$2,600.00",
+    "$1,300.00",
+    "$33,000.00",
+    "$52,800.00",
+    "$84,480.00",
+    "40 %",
+    "30 %",
+    "365 días",
+    "un año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "7 bis",
+      "summary": "Deducción fija de 1.000,00 euros cuando concurren los tres requisitos del párrafo segundo (alta por primera vez en el censo, actividad desarrollada principalmente en las Illes Balears y permanencia de al menos un año) y la base imponible total no supera 33.000,00 en individual ni 52.800,00 en conjunta; en cualquier otro caso la salida es $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "7 bis",
+      "summary": "No hay prorrateo en tributación conjunta: el párrafo tercero manda aplicar la deducción «íntegramente por cada uno de los miembros de la unidad familiar que ... generen el derecho», así que el scope devuelve 1.000,00 por contribuyente y el umbral de renta se mide sobre la base de la unidad.",
+      "adr": null
+    },
+    {
+      "article": "7 bis y 7 ter.3",
+      "summary": "«La base imponible total del contribuyente» se lee como base imponible general más base del ahorro, que es lo que la interfaz congelada entrega en dos entradas separadas (general_tax_base y savings_tax_base); los casos con una de las dos bases a cero fijan la suma.",
+      "adr": null
+    },
+    {
+      "article": "7 ter.3",
+      "summary": "Tres tramos de tope: 2.000,00 euros hasta 33.000,00 (individual) o 52.800,00 (conjunta); 1.000,00 euros hasta 52.800,00 (individual) o 84.480,00 (conjunta); por encima de esos techos no hay tope ni deducción. «no supere» es <= y los umbrales no se cruzan entre modalidades.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.5",
+      "summary": "El ajuste del 30 % es un coeficiente sobre el tope del apartado 3: Mallorca ×0,7, Formentera ×1,3 y cualquier otra isla ×1 (solo esas dos islas están nombradas). El prorrateo por días se aplica también al tope y no a la deducción, según el rounding_notes del ticket; los casos de 73 días con Mallorca (280,00 frente a 56,00) y Formentera (520,00 frente a 208,00) discriminan las dos lecturas.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.5, párrafo segundo",
+      "summary": "El divisor del prorrateo es días de destino ÷ Integer.max of (period_days, 1): con period_days = 0 no se inventa un cociente ni se corta la cadena, y con 0 días de destino el tope prorrateado es 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.1 y 7 ter.3",
+      "summary": "La deducción se compone en una sola cadena en decimal (40 % del gasto contra el tope prorrateado) y se convierte a money una única vez, con suelo en $0: un gasto negativo devuelve $0.00 y nunca un importe que reste de la cuota íntegra autonómica.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.4",
+      "summary": "En la adquisición o construcción solo son deducibles los intereses de préstamos con garantía hipotecaria; el llamador entrega esa depuración en eligible_expenses, porque el módulo no puede recomponer el gasto (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "7 bis, párrafo segundo",
+      "summary": "«se mantenga en este censo durante al menos un año desde el alta» llega como booleano (remains_in_census_at_least_one_year): la interfaz congelada no recibe fechas, así que el umbral de un año se prueba por su valor booleano y no por el aniversario.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7 ter.5, párrafo primero",
+      "summary": "El texto limita el ajuste del 30 % a «los contribuyentes mencionados en el apartado 2» (Policía Nacional y Guardia Civil con destino efectivo en las islas), pero la catala-metadata congelada no tiene ninguna entrada que distinga a esos contribuyentes de los perceptores del complemento de difícil cobertura del apartado 1: destination_island es la única señal. Un perceptor del complemento destinado en Mallorca saldría con el tope reducido a 1.400,00 cuando el BOE le da 2.000,00, y en Formentera al revés. Resuelta por ADR 007 §14 (W2-IB-14, sin recongelado): destination_island significa «isla a efectos del ajuste del apartado 5», de modo que el llamador entrega `Mallorca` o `Formentera` solo para los contribuyentes del apartado 2 destinados en esas islas y `OtherIsland` para todos los perceptores del complemento del apartado 1, estén en la isla que estén, y para los del apartado 2 destinados en Menorca, Ibiza o Cabrera. Con `OtherIsland` los topes de 2.000 y 1.000 euros se aplican sin ajuste: el perceptor del complemento en Mallorca da 2.000,00, el guardia civil destinado en Mallorca 1.400,00 y en Formentera 2.600,00, que es lo que ya fijan §9.4, §11.4 y §13.4. No hay que añadir ninguna entrada a la spec ni reescribir los casos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "7 ter.1 y 7 ter.2",
+      "summary": "El requisito de percibir el complemento (o tener destino efectivo, apartado 2) «durante todo el periodo impositivo o más de la mitad de este periodo» no tiene entrada en la interfaz congelada: es una precondición del llamador, igual que los demás requisitos de hecho (ADR 003 §4.2). Se deja documentada porque el módulo no puede verificarla ni hay caso que la pruebe.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "7 ter.5, párrafo segundo",
+      "summary": "El BOE no dice si el prorrateo por días se aplica antes o después del ajuste del 30 % por isla, ni si el coeficiente se aplica al tope o a la deducción ya calculada. Se sigue el rounding_notes del ticket (los dos sobre el tope) y los casos de §16 fijan esa lectura; si la AEAT publicara otro orden, los importes de 73 días cambiarían.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "7 bis, párrafo segundo",
+      "summary": "La deducción se practica en el período del alta pero exige mantenerse un año en el censo: si no se mantiene, la deducción ya aplicada se regulariza en un período posterior. Esa regularización no se modela aquí (el scope devuelve $0.00 cuando no se cumple el requisito) y no hay ticket que la recoja.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-14 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

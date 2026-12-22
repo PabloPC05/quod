@@ -1,0 +1,23 @@
+{
+  "id": "A20-04",
+  "turn": 1,
+  "sha256": "789c0d1acc450e81e25ae16c540118944fb4d36e8913d9b776e6d8dfe9f4b31e",
+  "path": "src/a20/2026/aplusvalenciaisd.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.9135270118713379,
+      "sha256": "5dcdec238e3e5fa6fe2f6e02980410a91ed0a340953a1afebee51da50d4151e2"
+    },
+    {
+      "name": "typecheck-repeat",
+      "exit": 123,
+      "seconds": 0.6509640216827393,
+      "sha256": "5dcdec238e3e5fa6fe2f6e02980410a91ed0a340953a1afebee51da50d4151e2"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck",
+  "feedback": "Corrige el error reproducido en typecheck del candidato. Devuelve el bloque catala entero conforme al contrato, sin codificar ejemplos. Diagn\u00f3stico p\u00fablico:\n\u250c\u2500[ERROR]\u2500 1/2 \u2500\n\u2502\n\u2502  Parsing error after token \" \": what comes after could not be recognised\n\u2502\n\u2502    \u2502\n\u2502 30 \u2502 > <small>Se modifica por el art. 17 de la Ley 7/2023, de 26 de diciembre. [Ref. BOE-A-2024-2666](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-2666)</small>\n\u2502    \u2502  \u203e\n\u250c\u2500[ERROR]\u2500 2/2 \u2500\n\u2502\n\u2502  Unclosed block or missing newline at the end of file.\n\u2502  Did you forget a ``` delimiter ?\n\u2502\n\u2502    \u2502\n\u2502 30 \u2502 > <small>Se modifica por el art. 17 de la Ley 7/2023, de 26 de diciembre. [Ref. BOE-A-2024-2666](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-2666)</small>\n\u2502    \u2502 \u203e"
+}

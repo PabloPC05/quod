@@ -1,0 +1,1633 @@
+{
+  "files": 394,
+  "effective": 365,
+  "tickets": 430,
+  "original_total": 320,
+  "original_generable": 15,
+  "generable_pending": 0,
+  "pending": 122,
+  "by_fragment": {
+    "bizkaia": 29,
+    "comunitat_valenciana": 1,
+    "navarra": 45,
+    "cotizaciones": 3,
+    "iva_nucleo": 8,
+    "iva_regimenes": 3,
+    "sociedades": 4,
+    "ip_itsgf": 25,
+    "isd_donaciones_madrid": 4
+  },
+  "by_family": {
+    "custom": 44,
+    "exemption": 7,
+    "income": 18,
+    "bases": 10,
+    "scale": 3,
+    "settlement": 5,
+    "deduction": 28,
+    "valuation": 7
+  },
+  "by_status": {
+    "missing": 93,
+    "skeleton": 29
+  },
+  "rows": [
+    {
+      "ticket": "W2-BI-01",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md",
+      "articles": [
+        "Bizkaia 2",
+        "Bizkaia 3"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-02",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md",
+      "articles": [
+        "Bizkaia 9"
+      ],
+      "family": "exemption",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-03",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md",
+      "articles": [
+        "Bizkaia 19",
+        "Bizkaia 20"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-04",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md",
+      "articles": [
+        "Bizkaia 21",
+        "Bizkaia 22",
+        "Bizkaia 23"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-05",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md",
+      "articles": [
+        "Bizkaia 25",
+        "Bizkaia 26"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-06",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md",
+      "articles": [
+        "Bizkaia 27",
+        "Bizkaia 28"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-07",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md",
+      "articles": [
+        "Bizkaia 30",
+        "Bizkaia 31",
+        "Bizkaia 32"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-08",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md",
+      "articles": [
+        "Bizkaia 38",
+        "Bizkaia 39"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-09",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md",
+      "articles": [
+        "Bizkaia 44",
+        "Bizkaia 45",
+        "Bizkaia 46"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-10",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md",
+      "articles": [
+        "Bizkaia 42",
+        "Bizkaia 48",
+        "Bizkaia 49"
+      ],
+      "family": "exemption",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-11",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md",
+      "articles": [
+        "Bizkaia 58",
+        "Bizkaia 60"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-12",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md",
+      "articles": [
+        "Bizkaia 64",
+        "Bizkaia 65",
+        "Bizkaia 66"
+      ],
+      "family": "bases",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-13",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md",
+      "articles": [
+        "Bizkaia 70",
+        "Bizkaia 71",
+        "Bizkaia 72"
+      ],
+      "family": "bases",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-14",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md",
+      "articles": [
+        "Bizkaia 73",
+        "Bizkaia 98",
+        "Bizkaia 99"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-15",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md",
+      "articles": [
+        "Bizkaia 67",
+        "Bizkaia 68",
+        "Bizkaia 69"
+      ],
+      "family": "bases",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-16",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md",
+      "articles": [
+        "Bizkaia 74",
+        "Bizkaia 75",
+        "Bizkaia 76"
+      ],
+      "family": "scale",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-17",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md",
+      "articles": [
+        "Bizkaia 77",
+        "Bizkaia 78"
+      ],
+      "family": "settlement",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": "general_reduction",
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-18",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md",
+      "articles": [
+        "Bizkaia 79",
+        "Bizkaia 80",
+        "Bizkaia 84"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-19",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md",
+      "articles": [
+        "Bizkaia 81",
+        "Bizkaia 82"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-20",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md",
+      "articles": [
+        "Bizkaia 83",
+        "Bizkaia 83 quinquies"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-21",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md",
+      "articles": [
+        "Bizkaia 83 bis",
+        "Bizkaia 83 ter",
+        "Bizkaia 83 quater"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-22",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md",
+      "articles": [
+        "Bizkaia 85",
+        "Bizkaia 86"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-23",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md",
+      "articles": [
+        "Bizkaia 87",
+        "Bizkaia 87 bis"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-24",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md",
+      "articles": [
+        "Bizkaia 89",
+        "Bizkaia 90",
+        "Bizkaia 90 bis"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-25",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md",
+      "articles": [
+        "Bizkaia 91 bis",
+        "Bizkaia 91 ter"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-26",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "articles": [
+        "Bizkaia 91 quater",
+        "Bizkaia 91 quinquies",
+        "Bizkaia 91 sexies"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-27",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md",
+      "articles": [
+        "Bizkaia 92",
+        "Bizkaia 93"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-28",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md",
+      "articles": [
+        "Bizkaia 93 bis",
+        "Bizkaia 93 ter"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-BI-29",
+      "target": "src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md",
+      "articles": [
+        "Bizkaia 95",
+        "Bizkaia disposición adicional vigesimocuarta"
+      ],
+      "family": "settlement",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-CV-24",
+      "target": "src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md",
+      "articles": [
+        "Valencia 4.Uno.t",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "family": "settlement",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-01",
+      "target": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 5",
+        "CCAA_NAVARRA 6"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-02",
+      "target": "src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 7"
+      ],
+      "family": "exemption",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-03",
+      "target": "src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 8",
+        "CCAA_NAVARRA 9"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-04",
+      "target": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 4",
+        "CCAA_NAVARRA 10",
+        "CCAA_NAVARRA 11"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-05",
+      "target": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 12",
+        "CCAA_NAVARRA 53",
+        "CCAA_NAVARRA 54"
+      ],
+      "family": "bases",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-06",
+      "target": "src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 13",
+        "CCAA_NAVARRA 14"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-07",
+      "target": "src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 15",
+        "CCAA_NAVARRA 16"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-08",
+      "target": "src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 17",
+        "CCAA_NAVARRA 18"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-09",
+      "target": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 20",
+        "CCAA_NAVARRA 21",
+        "CCAA_NAVARRA 22"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-10",
+      "target": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 24",
+        "CCAA_NAVARRA 25",
+        "CCAA_NAVARRA 26"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-11",
+      "target": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 27",
+        "CCAA_NAVARRA 28",
+        "CCAA_NAVARRA 29"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-12",
+      "target": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 30",
+        "CCAA_NAVARRA 31",
+        "CCAA_NAVARRA 32"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-13",
+      "target": "src/ccaa/2026/navarra/navarre_income_individualization.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 19",
+        "CCAA_NAVARRA 23",
+        "CCAA_NAVARRA 46"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-14",
+      "target": "src/ccaa/2026/navarra/navarre_business_income.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 33",
+        "CCAA_NAVARRA 34"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-15",
+      "target": "src/ccaa/2026/navarra/navarre_business_estimation.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 35",
+        "CCAA_NAVARRA 36"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-16",
+      "target": "src/ccaa/2026/navarra/navarre_business_assets.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 37",
+        "CCAA_NAVARRA 38"
+      ],
+      "family": "valuation",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-17",
+      "target": "src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 39",
+        "CCAA_NAVARRA 40"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-18",
+      "target": "src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 41",
+        "CCAA_NAVARRA 42"
+      ],
+      "family": "valuation",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-19",
+      "target": "src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 43"
+      ],
+      "family": "income",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-20",
+      "target": "src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 44",
+        "CCAA_NAVARRA 45"
+      ],
+      "family": "exemption",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-21",
+      "target": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 47",
+        "CCAA_NAVARRA 48",
+        "CCAA_NAVARRA 49"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-22",
+      "target": "src/ccaa/2026/navarra/navarre_transparency.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 51"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-23",
+      "target": "src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 52",
+        "CCAA_NAVARRA 52 bis"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-24",
+      "target": "src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 52 ter"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-25",
+      "target": "src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 55",
+        "CCAA_NAVARRA 56",
+        "CCAA_NAVARRA 57"
+      ],
+      "family": "bases",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-26",
+      "target": "src/ccaa/2026/navarra/navarre_scale.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 58",
+        "CCAA_NAVARRA 59",
+        "CCAA_NAVARRA 60"
+      ],
+      "family": "scale",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-27",
+      "target": "src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 62.2"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-28",
+      "target": "src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 62.5",
+        "CCAA_NAVARRA 62.10"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-29",
+      "target": "src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 62.6",
+        "CCAA_NAVARRA 62.8"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": "independent_caps",
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-30",
+      "target": "src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 62.9.a",
+        "CCAA_NAVARRA 62.9.b"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-31",
+      "target": "src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 62.9.c"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-32",
+      "target": "src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 62.11"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-33",
+      "target": "src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 62.12",
+        "CCAA_NAVARRA 62.13",
+        "CCAA_NAVARRA 62.14"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-34",
+      "target": "src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA DA 65"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-35",
+      "target": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA DT 15",
+        "CCAA_NAVARRA DA 33",
+        "CCAA_NAVARRA DA 35"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-36",
+      "target": "src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA DT 13"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-37",
+      "target": "src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 64"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-38",
+      "target": "src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 61",
+        "CCAA_NAVARRA 66"
+      ],
+      "family": "settlement",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-39",
+      "target": "src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 67"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-40",
+      "target": "src/ccaa/2026/navarra/navarre_pension_deductions.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 68"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-41",
+      "target": "src/ccaa/2026/navarra/navarre_energy_and_birth_deductions.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 68 ter",
+        "CCAA_NAVARRA 68 quater"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-42",
+      "target": "src/ccaa/2026/navarra/navarre_housing_access_deductions.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 68 quinquies"
+      ],
+      "family": "deduction",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-43",
+      "target": "src/ccaa/2026/navarra/navarre_family_unit.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 70",
+        "CCAA_NAVARRA 71",
+        "CCAA_NAVARRA 72"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-44",
+      "target": "src/ccaa/2026/navarra/navarre_joint_filing.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 73",
+        "CCAA_NAVARRA 74",
+        "CCAA_NAVARRA 75"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W2-NA-45",
+      "target": "src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 76",
+        "CCAA_NAVARRA 77",
+        "CCAA_NAVARRA 78"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-SS-04",
+      "target": "src/lgss/2026/ss_reta_contribution.catala_en.md",
+      "articles": [
+        "LGSS 308.1.a)",
+        "LGSS 308.1.b)"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-SS-05",
+      "target": "src/lgss/2026/ss_reta_annual_regularisation.catala_en.md",
+      "articles": [
+        "LGSS 308.1.c), reglas 3.ª a 5.ª",
+        "LGSS 308.1.c), regla 6.ª"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-SS-06",
+      "target": "src/lgss/2026/ss_reta_reduced_quota.catala_en.md",
+      "articles": [
+        "LETA 38 ter",
+        "RDL 13/2022 DT 5.ª"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-03",
+      "target": "src/iva/2026/iva_base_modification.catala_en.md",
+      "articles": [
+        "LIVA 80"
+      ],
+      "family": "bases",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-05",
+      "target": "src/iva/2026/iva_deduction_right.catala_en.md",
+      "articles": [
+        "LIVA 92",
+        "LIVA 93",
+        "LIVA 94"
+      ],
+      "family": "deduction",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-08",
+      "target": "src/iva/2026/iva_deduction_exercise.catala_en.md",
+      "articles": [
+        "LIVA 99",
+        "LIVA 100"
+      ],
+      "family": "deduction",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-10",
+      "target": "src/iva/2026/iva_prorrata_special.catala_en.md",
+      "articles": [
+        "LIVA 105",
+        "LIVA 106"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-11",
+      "target": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
+      "articles": [
+        "LIVA 107",
+        "LIVA 108",
+        "LIVA 109"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-12",
+      "target": "src/iva/2026/iva_investment_goods_delivery.catala_en.md",
+      "articles": [
+        "LIVA 110"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-13",
+      "target": "src/iva/2026/iva_refund.catala_en.md",
+      "articles": [
+        "LIVA 115"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVA-14",
+      "target": "src/iva/2026/iva_period_settlement.catala_en.md",
+      "articles": [
+        "RIVA 71"
+      ],
+      "family": "settlement",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVR-03",
+      "target": "src/iva/2026/iva_agriculture_scope.catala_en.md",
+      "articles": [
+        "LIVA 124",
+        "LIVA 126",
+        "LIVA 127"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVR-05",
+      "target": "src/iva/2026/iva_retail_trader.catala_en.md",
+      "articles": [
+        "LIVA 148",
+        "LIVA 149"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IVR-09",
+      "target": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
+      "articles": [
+        "LIVA 163 terdecies",
+        "LIVA 163 quinquiesdecies",
+        "LIVA 163 sexiesdecies"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IS-08",
+      "target": "src/lis/2026/lis_instalment_payment.catala_en.md",
+      "articles": [
+        "LIS 40"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IS-09",
+      "target": "src/lis/2026/lis_accounting_policy_change.catala_en.md",
+      "articles": [
+        "LIS 11"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IS-10",
+      "target": "src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md",
+      "articles": [
+        "LIS 11"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": false,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W4-IS-11",
+      "target": "src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md",
+      "articles": [
+        "LIS 11"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": false,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-01",
+      "target": "src/ip/2026/ip_taxable_event.catala_en.md",
+      "articles": [
+        "IP 1",
+        "IP 3"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-02",
+      "target": "src/ip/2026/ip_taxpayer.catala_en.md",
+      "articles": [
+        "IP 2",
+        "IP 5"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-03",
+      "target": "src/ip/2026/ip_exempt_assets.catala_en.md",
+      "articles": [
+        "IP 4.1",
+        "IP 4.3",
+        "IP 4.5"
+      ],
+      "family": "exemption",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-04",
+      "target": "src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md",
+      "articles": [
+        "IP 4.8"
+      ],
+      "family": "exemption",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-05",
+      "target": "src/ip/2026/ip_primary_residence_exemption.catala_en.md",
+      "articles": [
+        "IP 4.9"
+      ],
+      "family": "exemption",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": "exempt_cap",
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-06",
+      "target": "src/ip/2026/ip_asset_attribution.catala_en.md",
+      "articles": [
+        "IP 7",
+        "IP 8"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-07",
+      "target": "src/ip/2026/ip_taxable_base.catala_en.md",
+      "articles": [
+        "IP 9",
+        "IP 25"
+      ],
+      "family": "bases",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-08",
+      "target": "src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md",
+      "articles": [
+        "IP 10",
+        "IP 11"
+      ],
+      "family": "valuation",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-09",
+      "target": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
+      "articles": [
+        "IP 12",
+        "IP 13",
+        "IP 14"
+      ],
+      "family": "valuation",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-10",
+      "target": "src/ip/2026/ip_shares_valuation.catala_en.md",
+      "articles": [
+        "IP 15",
+        "IP 16"
+      ],
+      "family": "valuation",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-11",
+      "target": "src/ip/2026/ip_insurance_and_market_assets.catala_en.md",
+      "articles": [
+        "IP 17",
+        "IP 18"
+      ],
+      "family": "valuation",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-12",
+      "target": "src/ip/2026/ip_art_and_residual_assets.catala_en.md",
+      "articles": [
+        "IP 19",
+        "IP 24"
+      ],
+      "family": "valuation",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-13",
+      "target": "src/ip/2026/ip_rights_and_options.catala_en.md",
+      "articles": [
+        "IP 20",
+        "IP 23"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-14",
+      "target": "src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md",
+      "articles": [
+        "IP 21",
+        "IP 22"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-15",
+      "target": "src/ip/2026/ip_assessment_regime.catala_en.md",
+      "articles": [
+        "IP 26",
+        "IP 27"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-16",
+      "target": "src/ip/2026/ip_liquidable_base.catala_en.md",
+      "articles": [
+        "IP 28"
+      ],
+      "family": "bases",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-17",
+      "target": "src/ip/2026/ip_gross_tax.catala_en.md",
+      "articles": [
+        "IP 29",
+        "IP 30"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-18",
+      "target": "src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md",
+      "articles": [
+        "IP 32",
+        "IP 33"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-19",
+      "target": "src/ip/2026/ip_irpf_joint_limit.catala_en.md",
+      "articles": [
+        "IP 31"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-20",
+      "target": "src/ip/2026/ip_filing_obligation.catala_en.md",
+      "articles": [
+        "IP 36",
+        "IP 37"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-21",
+      "target": "src/ip/2026/itsgf_taxable_event.catala_en.md",
+      "articles": [
+        "L38/2022 3.1",
+        "L38/2022 3.3",
+        "L38/2022 3.4"
+      ],
+      "family": "custom",
+      "status": "missing",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-22",
+      "target": "src/ip/2026/itsgf_taxable_base.catala_en.md",
+      "articles": [
+        "L38/2022 3.7",
+        "L38/2022 3.8"
+      ],
+      "family": "bases",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-23",
+      "target": "src/ip/2026/itsgf_gross_tax.catala_en.md",
+      "articles": [
+        "L38/2022 3.9",
+        "L38/2022 3.10",
+        "L38/2022 3.11"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-24",
+      "target": "src/ip/2026/itsgf_joint_limit.catala_en.md",
+      "articles": [
+        "L38/2022 3.12",
+        "L38/2022 3.13",
+        "L38/2022 3.14"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-IP-25",
+      "target": "src/ip/2026/itsgf_tax_due.catala_en.md",
+      "articles": [
+        "L38/2022 3.15",
+        "L38/2022 3.19",
+        "L38/2022 3.20"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-ISD-MD-02",
+      "target": "src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md",
+      "articles": [
+        "Madrid 22 bis"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-ISD-MD-03",
+      "target": "src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md",
+      "articles": [
+        "Madrid 22.Tres",
+        "Madrid 22.Cuatro"
+      ],
+      "family": "bases",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-ISD-MD-04",
+      "target": "src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md",
+      "articles": [
+        "Madrid 23",
+        "Madrid 24"
+      ],
+      "family": "scale",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    },
+    {
+      "ticket": "W5-ISD-MD-05",
+      "target": "src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "articles": [
+        "Madrid 25.Dos"
+      ],
+      "family": "custom",
+      "status": "skeleton",
+      "metadata_ok": true,
+      "template": null,
+      "original": false
+    }
+  ]
+}

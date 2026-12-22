@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-03",
+  "role": "planner",
+  "module": "Fifty_priorityfarm",
+  "thresholds_verified": [
+    "4 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "12",
+      "summary": "CCAA_CANTABRIA · 4 % sobre taxable_base para tax_amount. Base limitada a la parte sin reducción.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "status": "ok"
+    }
+  ]
+}

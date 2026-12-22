@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W2-EX-03",
+  "role": "oracle",
+  "module": "Extremadura_birth_and_foster_deductions",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$55,000.00",
+    "1 hijo",
+    "2 hijos",
+    "3 hijos",
+    "183 días",
+    "90 días",
+    "3.000 habitantes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "3.1",
+      "summary": "El parto o adopción múltiple da 300,00 euros por cada hijo (no un importe único por el hecho): se prueban 0, 2 y 3 hijos, con 600,00 y 900,00 respectivamente. El límite es la suma de las bases general y del ahorro, con 30.000,00 en individual y 55.000,00 en conjunta, y el punto exacto pertenece al lado que concede la deducción («no sea superior a» es <=).",
+      "adr": "003"
+    },
+    {
+      "article": "3.1 y 12 bis",
+      "summary": "El art. 12 bis excluye el límite del art. 3 cuando la población es inferior a 3.000 habitantes Y el contribuyente es familia numerosa (letra a) o ascendiente separado / sin vínculo con dos hijos (letra b). Se prueban 2.999, 3.000 y 3.001 habitantes: 2.999 excluye el límite, 3.000 ya no. La conjunción se comprueba con población 2.999 y ninguno de los dos hechos: el límite vuelve a aplicarse.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.1",
+      "summary": "La escala es 500,00 por el primer hijo, 1.000,00 por el segundo y 1.200,00 por el tercero y siguientes. El ordinal es la posición del hijo entre todos los hijos del contribuyente (ADR 007 §3); dos gemelos ocupan los ordinales primero y segundo, de ahí 500,00 + 1.000,00 = 1.500,00. El cuarto hijo repite 1.200,00.",
+      "adr": "007"
+    },
+    {
+      "article": "3 bis.2",
+      "summary": "El art. 3 bis tiene su propio límite de 30.000,00 / 55.000,00 y NO está en la enumeración del art. 12 bis (que nombra los arts. 3, 5, 6, 7, 8, 9, 10, 11.ter y 11.quater). Por eso una base de 40.000,00 en individual o 55.000,01 en conjunta deja la deducción en 0,00 sin válvula de población; se prueba expresamente el tercer hijo por encima del límite.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.4",
+      "summary": "La deducción del art. 3 bis es compatible con la del art. 3: no hay prelación entre ellas y este ticket las prueba en scopes separados. La compatibilidad la resuelve el llamador sumando ambas; no se modela ninguna exclusión.",
+      "adr": null
+    },
+    {
+      "article": "4",
+      "summary": "Acogimiento: 250,00 por cada menor con 183 días o más y 125,00 si la convivencia es inferior a 183 y superior a 90. Los extremos son asimétricos: 183 entra en 250,00 (>=) y 90 no entra en 125,00 porque el texto exige «superior a 90». Se prueban 89, 90, 91, 182, 183 y 184 días; 90 y 89 dan 0,00. Los días no multiplican la cuantía: 365 o 366 días siguen dando 250,00 por menor.",
+      "adr": null
+    },
+    {
+      "article": "3.2, 3 bis.3 y 4 (párrafos 2.º y 3.º)",
+      "summary": "El prorrateo «por partes iguales» se aplica sobre el total ya sumado y se redondea una sola vez al convertir a money (ADR 003 §3.d). Los casos 500,00 ÷ 3 = 166,67 y 1.700,00 ÷ 3 = 566,67 fijan la cadena; el caso de dos menores de 183 días con tres cotitulares (500,00 ÷ 3 = 166,67) distingue el reparto único del prorrateo menor a menor (que daría 333,34).",
+      "adr": "003"
+    },
+    {
+      "article": "3.2, 3 bis.3 y 4",
+      "summary": "El divisor de cotitulares se blinda con Integer.max of (n, 1): con taxpayers_sharing_deduction = 0 la cuota total se conserva (600,00, 1.200,00 y 250,00 en cada scope), sin dividir por cero. La fracción de reparto se acota en [0, 1] (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "3.1, 3 bis.2 y 4",
+      "summary": "Ninguna deducción es negativa (ADR 003 §4.1): las bases literales negativas (-1.000,00 / -500,00 en el art. 3 y -3.000,00 / -1,00 en el 3 bis) cumplen el límite «no superior a» y devuelven la cuantía legal, y los días negativos del art. 4 devuelven 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "4 y 12 bis",
+      "summary": "El art. 4 no tiene límite de renta, ni propio ni por el art. 12 bis (que no lo menciona), y su scope no recibe bases imponibles: los casos del acogimiento solo dependen de los días y del número de cotitulares.",
+      "adr": null
+    },
+    {
+      "article": "4",
+      "summary": "Los días de convivencia son un dato ya contado por el llamador (ADR 003 §2.3); el scope no recibe fechas. La clase boundary_dates se cubre documentando el devengo |2026-12-31| y el año bisiesto |2024-02-29| con un caso de 366 días que sigue dando 250,00.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3.1",
+      "summary": "children_count se declara «hijos nacidos o adoptados en un parto o adopción múltiple», así que su dominio legal es >= 2, pero la catala-metadata no fija una guarda para 0 o 1. Con 0 hijos la multiplicación da 0,00 (caso incluido); con 1 hijo el BOE no autoriza la deducción porque no hay parto múltiple, y el contrato no dice si el módulo debe devolver 0,00 o 300,00. Se cierra documentando la precondición del llamador (solo partos/adopciones múltiples) o con una guarda explícita en el scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.1",
+      "summary": "La ventana temporal «en el año del nacimiento o adopción y en los dos siguientes» no se puede probar en este módulo: el scope recibe solo la lista de ordinales y ningún año ni fecha de nacimiento. La corrección depende por completo de que el llamador incluya únicamente los hijos que dan derecho al ejercicio. La cabecera de la catala-metadata ya lo documenta; queda como precondición, no como cálculo del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.1 y 4",
+      "summary": "Ni el BOE ni la catala-metadata definen qué ordinales son válidos en birth_or_adoption_ordinals (0, negativos o repetidos). Un ordinal 0 o negativo es un dato fuera de dominio de la escala 500/1.000/1.200 y el módulo podría caer en «tercero y siguientes». No se escriben aserciones sobre esos valores; se recomienda que el llamador entregue solo ordinales >= 1.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3.2, 3 bis.3 y 4",
+      "summary": "«La deducción corresponderá al contribuyente … que tenga derecho a aplicar el mínimo por descendiente» (arts. 3.2, 3 bis.3) y los requisitos de las parejas de hecho (art. 4, párrafo 3.º) llegan como hechos acreditados; los scopes no reciben el derecho al mínimo ni la modalidad de la pareja. Es una precondición del llamador (ADR 003 §4.2), no un cálculo del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-03 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado como criterio de entrega: el módulo del Coder corre en paralelo y las aserciones fallarían por construcción)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

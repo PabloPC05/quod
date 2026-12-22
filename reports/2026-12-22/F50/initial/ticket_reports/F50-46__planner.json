@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-46",
+  "role": "planner",
+  "module": "Fifty_businessgift",
+  "thresholds_verified": [
+    "95 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "41",
+      "summary": "CCAA_ILLES_BALEARS · 95 % sobre qualifying_value para reduction_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "status": "ok"
+    }
+  ]
+}

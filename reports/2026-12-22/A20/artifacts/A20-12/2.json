@@ -1,0 +1,22 @@
+{
+  "id": "A20-12",
+  "turn": 2,
+  "sha256": "b0caf399438b5e249cf44c3e3107235ccab9293ce5c03d26b2e9d014db65ee3c",
+  "path": "src/a20/2026/aplusbalearsdisability.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.7652120590209961,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 1,
+      "seconds": 2.3961968421936035,
+      "sha256": "73f3636727bb7e1e316885f28c7f07a53feec4b17c78440c00edb904ba0284f9"
+    }
+  ],
+  "accepted": false,
+  "blocked": "ocaml"
+}

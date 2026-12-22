@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W4-PF-05",
+  "role": "oracle",
+  "module": "Pf_other_income_withholding",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$299.99",
+    "$300.00",
+    "$300.01",
+    "24 %",
+    "19 %",
+    "15 %",
+    "7 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "101.1 y 101.2",
+      "summary": "Los dos apartados aplican el tipo «sobre los ingresos íntegros satisfechos», sin exclusiones ni minoraciones, así que withholding_base es el propio importe satisfecho y withholding_amount un único producto money * decimal redondeado una sola vez al céntimo (ADR 003 §3.c.1 y §3.d). Casos: 1.000,00 × 24 % = 240,00; 1.000,00 × 19 % = 190,00; 1.234,56 × 24 % = 296,29; 1.234,56 × 19 % = 234,57.",
+      "adr": "003"
+    },
+    {
+      "article": "101.2, párrafo segundo",
+      "summary": "El 15 por ciento de la propiedad intelectual desplaza al 19 por ciento del párrafo primero y el 7 por ciento de los anticipos a cuenta de derechos de autor desplaza al 15 por ciento; la base no cambia, solo el tipo. Los cuatro tipos llegan como decimal en fracción (0.24 / 0.19 / 0.15 / 0.07) y se prueban en su valor exacto, con los dos puntos de frontera de un punto porcentual (0.2399 / 0.2401 y 0.1899 / 0.1901) sobre 1.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "75.3.f)",
+      "summary": "«Aquellos cuya base de retención no sea superior a 300 euros» es <= (ADR 003 §1.1): la base de $300.00 queda excluida de la retención y la de $300.01 ya está sujeta. La comparación se hace sobre la base de retención, no sobre el importe retenido. Casos: 299,99 excluido, 300,00 excluido, 300,01 sujeto con 300,01 × 19 % = 57,0019 → 57,00.",
+      "adr": "003"
+    },
+    {
+      "article": "75.3.f)",
+      "summary": "La letra acumula dos motivos de exclusión con «así como»: los premios de juegos organizados al amparo del Real Decreto-ley 16/1977 y los de base no superior a 300 euros. Se prueban por separado (1.000,00 con el marcador del RDL a true; 299,99 sin él) y juntos (300,01 con el marcador a true), para que cablear un solo brazo falle. Cadena de excepciones con label/exception, sin hermanas en conflicto (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "99.1",
+      "summary": "«La retención ... será del 19 por ciento de su importe»: la retención se aplica al importe íntegro del premio, que es la base, y no al resultado de ninguna minoración. 1.000,00 × 19 % = 190,00; 1.234,50 × 19 % = 234,5550 → 234,56 (mitad al alza, ADR 003 §3.d.1).",
+      "adr": "003"
+    },
+    {
+      "article": "99.3",
+      "summary": "Las dos bases son alternativas y las elige el llamador con withholding_obligor_is_depositary_entity; la ley no manda tomar el máximo ni el mínimo de las dos, porque no son concurrentes. Cada caso da las dos magnitudes con valores distintos (1.000,00 frente a 900,00, en los dos sentidos de la bandera) para que un Money.max o un Money.min den un valor equivocado.",
+      "adr": null
+    },
+    {
+      "article": "99 y 101",
+      "summary": "Redondeo de la mitad exacta al alza fijado con 1.234,50 × 19 % = 234,5550 → 234,56 en los tres scopes (ADR 003 §3.d.1: la AEAT redondea una sola vez al céntimo más próximo, mitad al alza). Ningún caso intermedio necesita arrastrar decimal porque la única operación es el producto final.",
+      "adr": "003"
+    },
+    {
+      "article": "99 y 101",
+      "summary": "Un importe negativo conserva su signo (ADR 023 §2): -1.000,00 × 19 % = -190,00 con la base en -1.000,00. Ninguno de los tres apartados tiene suelo en $0; el suelo de ADR 003 §4.1 es de las deducciones en cuota y de cada sumando de una base, y aquí no hay ni deducción ni suma.",
+      "adr": "023"
+    },
+    {
+      "article": "99 y 101",
+      "summary": "El ticket no tiene escala (los arts. 99 y 101 fijan porcentajes únicos), no divide por ninguna magnitud, no recorre listas y no maneja fechas: la única clase de entrada declarada (negative_money) es la única que puede aplicar, y se cubre con -$1,000.00 en los scopes de imagen y de derechos de suscripción y con -$500.00 en el de premios.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "75.3.f) y 99.1",
+      "summary": "La spec congelada no fija qué publica withholding_base cuando no hay obligación de retener. Dos lecturas caben: la base es $0.00 porque no existe retención, o la base es el importe del premio y solo el importe se anula. Los casos de exclusión (5.2 a 5.4, 5.7 a 5.9 de mi fichero) NO aseveran withholding_base por eso; solo la aseveran cuando las dos lecturas coinciden (premio de $0.00). El Planner debe congelar la regla, y el Auditor comprobar que el par base/importe que publica el módulo no es incoherente con el tipo (300,00 × 19 % = 57,00 frente a un importe de 0,00).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "101.1, 101.2, 99.1 y 99.3",
+      "summary": "La nota de la spec dice que el porcentaje «se consume de Withholdings.FixedWithholdings (W1-18)», pero la interfaz congelada no llama a ese scope: declara withholding_rate como input decimal del llamador. Es coherente para compilar, pero deja el cableado de W1-18 fuera del módulo y el backlog lo marca como consumes con status pending, avisando de que W1-18 no publica withholding_rate en su produces. El Integrador debe cerrar ese contrato o el módulo nunca recibe el tipo del 24, 19, 15 y 7 por ciento desde la fuente única.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99 y 101",
+      "summary": "El umbral «$0» del backlog no es una frontera del texto legal: ni el art. 99 ni el art. 101 establecen mínimo exento, de modo que $0.00 no cambia de rama en ningún apartado. Se prueba como suelo de la base y del producto ($0.00 y $0.01), donde el redondeo sí discrimina, y no como umbral de exclusión. Conviene que el backlog no lo presente al lado del umbral real de 300 euros del art. 75.3.f).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "101.2",
+      "summary": "Los umbrales en porcentaje (24, 19, 15 y 7 por ciento) no los vigila scripts/check_boundaries.py, que solo comprueba las fronteras de los umbrales en dinero; el fichero los prueba a mano en su valor exacto y, para el 24 y el 19 por ciento, a un punto porcentual por debajo y por encima. Si el proyecto quiere que la frontera de un tipo sea mecánica y no manual, check_boundaries necesita aprender la forma «N %».",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "99.3",
+      "summary": "La spec no dice qué pasa cuando el obligado a retener es la entidad depositaria y el importe recibido por ella es $0.00 mientras el de la operación es positivo. Leído al pie de la letra del art. 99.3 la base sería $0.00 y el importe $0.00, sin que el importe de la operación entre en juego; mi caso 6.2 fija el camino de la bandera a true y deja el importe recibido en $1,000.00, así que esta combinación queda sin aseverar y sin congelar.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-PF-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'check_boundaries: fronteras y clases del fichero aislado' (el ticket se salta la comprobación global mientras el módulo sea un esqueleto sin código)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el brief del Oracle no lo usa como criterio de entrega porque el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

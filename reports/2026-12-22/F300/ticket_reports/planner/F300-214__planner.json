@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-214",
+  "module": "Batch_esocialworkallocation",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-24",
+      "summary": "Fracción mínima de la asignación a obra benéfico-social aplicada en el período de asignación o el inmediato siguiente.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

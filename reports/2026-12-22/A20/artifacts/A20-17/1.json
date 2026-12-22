@@ -1,0 +1,33 @@
+{
+  "id": "A20-17",
+  "turn": 1,
+  "sha256": "96c07760c6a45ea2eba88b5a7caa1e2a206f2892727611c3d42d8eaf3dd7a868",
+  "path": "src/a20/2026/aplusbalearsdeductions.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.7672719955444336,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.0839779376983643,
+      "sha256": "76b89997b115f6dfef1369fecbf1c92aa1e70c6f3c4c577d658aeb736cec0161"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.8546779155731201,
+      "sha256": "b9ce31bdf9e784eb1da264ae416c168749e7b1ce25355f167cad445d3e5a7ec8"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.3378510475158691,
+      "sha256": "245c335f927ca58514f993ab2c08fc8ba5f9d6176d5265222bc3fa3632501388"
+    }
+  ],
+  "accepted": true
+}

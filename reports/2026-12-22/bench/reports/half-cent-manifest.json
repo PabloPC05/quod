@@ -1,0 +1,66 @@
+{
+  "year": 2025,
+  "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "captures": {
+    "Madrid-1485202": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "7c7899542b4432cb82d38c51b0415793b7d7fcda2bfe7dab3b61ca6802134100",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:36:54.980253+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Madrid-1767377": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "bae250831c0f68c72f3972de4079a5a669952dc5ae4800e32c935a16aedb309d",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:37:17.424316+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Galicia-1485202": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "80125a74717a37741bf6e53276b5e7d8217c02dd43efe51620de824fc36b991d",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:37:39.775567+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Galicia-1767377": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "6d45b0dd1e952f6e51caa685e7e1fbe434118ffd73e4b2580b37e53626cf804f",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:38:02.531400+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    }
+  }
+}

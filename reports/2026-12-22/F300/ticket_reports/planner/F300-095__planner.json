@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-095",
+  "module": "Batch_bfarmbasethreshold",
+  "role": "planner",
+  "thresholds_verified": [
+    "120 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-325",
+      "summary": "Límite de base elegida para el primer tipo agrario de cobertura obligatoria sobre base mínima del primer tramo de la tabla general.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

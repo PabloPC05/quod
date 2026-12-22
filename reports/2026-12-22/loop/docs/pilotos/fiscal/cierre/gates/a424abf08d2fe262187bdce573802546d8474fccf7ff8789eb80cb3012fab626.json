@@ -1,0 +1,60 @@
+{
+  "base_sha": "e6b3126b5adb7a7870489ae04a61ddd21b96ecb4",
+  "candidate_sha": "3f5799f237e69e08d6c8698bb3aa951ef9dc1f67",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "6e5935c8873de04364cf2d5ab4ad951f4f2fa5795e05428d9f568495cf54b24d",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "08d3e4ff3b001c5d6a80566b2dd3ca2fa87713e9e70c7a109204a37231dbb3ca",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "3cc07f28c4dd582fb64b62faedb06841b04d3ee0d5fe7f9666ffdd88f0130169",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "41f78bc6e70df211ad5b22ea22bf96eb7f55f65b5c68c695fac110f875743d06",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "cc6fa328a2ca51790707340f8f01ebce512645cbf92356dd683b2471723be7a0",
+  "env_hash": "ea4c52ff547f6130e9bb8ac78ccf786e06fa84b7a2a22a871404a92d87ce780a",
+  "obligations": {
+    "CCAA_MADRID:2026:art-36": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/madrid_notarial_general_charge.catala_en.md",
+      "scope": "MadridNotarialGeneralCharge",
+      "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+      "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+      "test": "src/pilot/tests/test_madrid_notarial_general_charge.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "9553feb1c56e2a2a2c9a16d1af1abe4337e2e9d81de1014bea94739c467dfa93",
+  "spec_hash": "aca130d7992d7e8b2313b353bba45355f39d9ade3afaa48535afcb11ec1ba782",
+  "tools_fingerprint": "f9c9b8e145b92be78a8d7b57d5e159e34a304d42efdd3d3ec03f3e8e9516f873",
+  "tools_sha": "e9684145e2d9be74052569ab3534d366f62f3a24",
+  "unit_id": "CCAA_MADRID:2026:art-36:residual"
+}

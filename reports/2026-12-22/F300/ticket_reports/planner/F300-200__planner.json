@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-200",
+  "module": "Batch_dauctionboardwindow",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-104-bis",
+      "summary": "Plazo máximo en días naturales para la reunión de la Mesa una vez finalizada la presentación de ofertas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

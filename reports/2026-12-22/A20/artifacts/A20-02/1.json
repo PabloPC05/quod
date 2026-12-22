@@ -1,0 +1,33 @@
+{
+  "id": "A20-02",
+  "turn": 1,
+  "sha256": "7474b33ed2fa4b2a31c07318a889afa45c6d9c3220f148dfacb396d685a5d0e6",
+  "path": "src/a20/2026/aplusasturiasip.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.6434340476989746,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.109250068664551,
+      "sha256": "fe682d89dc09f8813c47f9527f79fcc3e821bdb72dc1c1d70a305b1d72395854"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.7983160018920898,
+      "sha256": "86fc16364f801e262bbf6eab56896e79891c8f3e8311fba351242e12bd7fa379"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.5010921955108643,
+      "sha256": "9f604c997b0e67f1783a1a6a5da564e6e4c8b3550fbc4ac259defd0192267c82"
+    }
+  ],
+  "accepted": true
+}

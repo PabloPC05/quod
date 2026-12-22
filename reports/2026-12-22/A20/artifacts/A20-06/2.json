@@ -1,0 +1,16 @@
+{
+  "id": "A20-06",
+  "turn": 2,
+  "sha256": "fbb5a343d486b10e6dd9866900e6a57ae67cc7dd88f99760997092aaad6f1f84",
+  "path": "src/a20/2026/aplusbalearsip.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.6997299194335938,
+      "sha256": "9c16781faafc107849086f88d80a7966eba0a8912d853d6fdee22f722902b65d"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck"
+}

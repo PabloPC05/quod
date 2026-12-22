@@ -1,0 +1,33 @@
+{
+  "id": "A20-01",
+  "turn": 1,
+  "sha256": "270fa906220692e8a4bfb72d3ed1bf649c71753b32abc7950cd4e9d2fc2bb33b",
+  "path": "src/a20/2026/aplusandaluciaisd.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 1.1992409229278564,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 7.640122890472412,
+      "sha256": "49e9994a1e18f492131d3bd533d3e3734f5259e2a6fe093465b70a15fa38491d"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.939316987991333,
+      "sha256": "77e11cd8319d3c58862fbec18927ed8c586a90f75fe4a5258a938748ce074e46"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.9786169528961182,
+      "sha256": "846aab668f4b985e82b336df0fada6ad59ba0d759b94d649dd343095ee0d2adf"
+    }
+  ],
+  "accepted": true
+}

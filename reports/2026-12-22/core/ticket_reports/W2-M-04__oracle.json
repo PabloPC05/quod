@@ -1,0 +1,130 @@
+{
+  "ticket_id": "W2-M-04",
+  "role": "oracle",
+  "module": "Madrid_disability_minimum",
+  "thresholds_verified": [
+    "$3,219.81",
+    "$9,659.44",
+    "33%",
+    "65%",
+    "$6,439.62",
+    "$12,879.25",
+    "$19,318.87",
+    "$38,637.75",
+    "$64,396.25",
+    "$459.97",
+    "1.800 euros",
+    "8.000 euros",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "2 quater, párrafo primero",
+      "summary": "Las cuantías autonómicas «en sustitución de las establecidas en el artículo 60» no se suman a las estatales (3.000 y 9.000 euros): el contribuyente con grado entre el 33 % y el 64 % computa $3,219.81 y el del 65 % o más $9,659.44 + $3,219.81 del b) = $12,879.25.",
+      "adr": null
+    },
+    {
+      "article": "2 quater b) y d)",
+      "summary": "El aumento por gastos de asistencia es una sola adición con condición disyuntiva: un grado igual o superior al 65 % ya lo devenga sin el booleano y, cuando concurren las dos ramas, no se duplica. El caso con grado del 65 % y ayuda de terceras personas espera $12,879.25 y no $16,099.06.",
+      "adr": "003"
+    },
+    {
+      "article": "2 quater a) y c)",
+      "summary": "9.659,44 es el literal del BOE y no el producto 3 × 3.219,81, que da 9.659,43. El caso de tres descendientes con grado del 65 % espera $38,637.75; derivar la cuantía del producto daría $38,637.72.",
+      "adr": null
+    },
+    {
+      "article": "2 quater c)",
+      "summary": "El mínimo por discapacidad de un relativo exige «que sean personas con discapacidad»: un descendiente con disability_level None no suma, aunque acredite ayuda de terceras personas, porque el d) aumenta un mínimo que no existe. Importe esperado $0.",
+      "adr": null
+    },
+    {
+      "article": "2 quater c)",
+      "summary": "«Cualquiera que sea su edad»: un descendiente de 30 años cumplidos con grado del 65 % computa $12,879.25 igual que uno menor de 25, en línea con el art. 58.1 LIRPF («menor de veinticinco años o con discapacidad cualquiera que sea su edad»).",
+      "adr": null
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo es por persona y alcanza al mínimo por discapacidad de los relativos, que el precepto nombra expresamente, pero no al del contribuyente, porque la división se ordena «respecto de los mismos ascendientes o descendientes» y la catala-metadata congelada no declara contador para el tramo propio. Se prueban divisores 3, 4 y 7, uno con divisores distintos por persona y dos relativos con el mismo divisor.",
+      "adr": "003"
+    },
+    {
+      "article": "61.1.ª párrafo segundo y 61.2.ª",
+      "summary": "Los umbrales de rentas de 1.800 y de 8.000 euros son de la depuración de las listas, no de este scope: el importe esperado no cambia en u-0.01, u ni u+0.01, y en u el mínimo sigue existiendo porque las dos normas dicen «superiores a», de modo que el valor exacto pertenece al tramo inferior.",
+      "adr": "003"
+    },
+    {
+      "article": "61.3.ª y 61.4.ª",
+      "summary": "El fallecimiento de un relativo no rebaja el mínimo por discapacidad: el art. 61.4.ª sustituye la cuantía del mínimo por descendientes o ascendientes (2.400 y 1.150 euros, arts. 58 y 59), no la del art. 60 que reproduce el art. 2 quater. Los tres escenarios de fallecido esperan la cuantía íntegra: $12,879.25 y $3,219.81.",
+      "adr": "004"
+    },
+    {
+      "article": "61.1.ª y 2 quater d)",
+      "summary": "El aumento del d) se prorratea con la cuantía del relativo, porque el art. 61.1.ª divide «el importe» del mínimo: 12.879,25 / 4 = 3.219,8125 → $3,219.81 y 3.219,81 / 4 = 804,9525 → $804.95. La cadena va en decimal y se convierte a money una sola vez (la metadata congelada lo delata con relative_amounts y taxpayer_amount en decimal).",
+      "adr": "003"
+    },
+    {
+      "article": "1",
+      "summary": "El art. 2 quater no tiene escala ni cuota íntegra: no hay tramos que probar en sus límites ni columna «cuota íntegra» del BOE que contrastar en este ticket. La cobertura de la escala autonómica es de W2-M-01 (Madrid_regional_gross_tax) y aquí no se inventa.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La puerta de entrega es clerk typecheck, que prueba que los 33 escenarios encajan con la catala-metadata congelada. No se ejecutó clerk test como criterio de entrega: el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción; el cruce lo hace la auditoría streaming al juntar las dos ramas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.4.ª en relación con el art. 2 quater c) y d)",
+      "summary": "La nota del ticket dice que el scope «aplica … el art. 61.4.ª (ADR 004 §4)», pero el art. 61.4.ª limita la sustitución a la cuantía del «mínimo por descendientes o ascendientes» y la catala-metadata congelada no menciona el fallecimiento. Este fichero espera la cuantía íntegra del art. 2 quater para el relativo fallecido (12.879,25 y 3.219,81). Si la auditoría streaming encuentra implementados los 2.400 y 1.150 sobre el mínimo por discapacidad, el hallazgo es del módulo; si el Integrador prefiere la otra lectura, el ADR 004 §4 necesita una frase que la declare, porque hoy no la dice.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2 quater a) y c)",
+      "summary": "Los dos importes del ticket ($3,219.81 y $9,659.44) son cuantías legales y no umbrales de entrada: no admiten u-0.01, u y u+0.01 sobre ningún dato, porque la ley no condiciona ningún resultado a superarlos. La evidencia al céntimo se construye con el literal frente al producto (9.659,44 frente a 9.659,43) y con el prorrateo (459,97 y 3.219,81). Si el cierre exige los tres puntos literales por umbral, el backlog debería declararlos como cuantías y no como fronteras.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo se redondea una sola vez sobre el total (ADR 003 §3.d.1): dos relativos con grado del 65 % compartidos por tres contribuyentes esperan $8,586.17, frente a $8,586.16 si se redondeara cada fracción. El caso es el discriminador del redondeo único, pero el ADR no cita ningún ejemplo de Renta WEB con dos mínimos compartidos y dos fracciones no exactas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "taxpayers_sharing_minimum = 0 o negativo queda fuera del contrato del scope (entero >= 1). Los tests esperan el acotado a 1 (cuantía íntegra, sin división por cero ni signo invertido), siguiendo el precedente de W2-M-02 y la nota del ticket que cita Integer.max of 1, …; la catala-metadata congelada no fija el comportamiento fuera de contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2 quater d)",
+      "summary": "El aumento del d) por ayuda de terceras personas de un relativo sin discapacidad acreditada no produce efecto porque no hay mínimo del c) que aumentar. Se deduce del art. 60.2 LIRPF, que exige «personas con discapacidad» para el mínimo por discapacidad de ascendientes y descendientes, pero ni el texto de Madrid ni la AEAT lo dicen con un ejemplo: un caso de Renta WEB con un ascendiente conviviente sin certificado y con movilidad reducida lo cerraría.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 14
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "clerk test (no se ejecuta como criterio de entrega: trabajo en paralelo sobre el esqueleto del Coder)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

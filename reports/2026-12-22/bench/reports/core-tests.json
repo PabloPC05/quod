@@ -1,0 +1,16 @@
+{
+  "command": "python3 -m unittest test_independent test_public",
+  "python": "3.15.2",
+  "passed": 25,
+  "skipped": 0,
+  "files": {
+    "rank/__init__.py": "a3972ff7544819d8be61fe189d37326284ddd924f134700e0bbe5283972d10ab",
+    "rank/__main__.py": "20e0b900aecbfcc88a73f7d3770f07bfea4fab942dc4d77dd2615192d43d2c0d",
+    "rank/public.py": "53c5be93d90256a907af04d7a1aea5028ee6c496614f9670037e916a9186f4d9",
+    "test_independent.py": "c44c36983bf93673a9015e5d10feab62fa6d20b5af4d422c1763d111084566c4",
+    "test_public.py": "47b46aeab9d31c49424c51fded075f3a8da59eb51a154f5cfc1779bc214d6697",
+    "rank/scale.py": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0",
+    "rank/law.json": "6da595414dc810dff6ed5bc9f6cc24797a6df5eef2307d2323639d6c170ae30e",
+    "rank/baselines.json": "44a797023839c3b584e4abed0a6b6ec7f5a6189f309ec4a9ed417a0951a3f36e"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-21",
+  "role": "oracle",
+  "module": "Fifty_grouponegift",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-132-9",
+      "summary": "14 casos independientes según CCAA_ARAGON, con importe cero y positivo, aplicación y exclusión, y redondeo final al céntimo. Tipado aislado contra la interfaz congelada."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/q50oracle-verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "catala typecheck --no-stdlib -I /tmp/q50_oracle src/fifty/tests/test_fifty_grouponegift_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

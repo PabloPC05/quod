@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W4-IVR-02",
+  "role": "coder",
+  "module": "Iva_simplified_settlement",
+  "thresholds_verified": [
+    "$0",
+    "1 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "123.uno.A), letra c)",
+      "summary": "El prorrateo por utilización efectiva se aplica solo a `input_vat_on_common_acquisitions`, que es la magnitud que la letra c) reparte; `input_vat_on_current_operations` son las operaciones corrientes afectadas solo a esta actividad y no se multiplican por la fracción. Con `current = $800.00`, `common = $200.00` y fracción `0.5` la deducción por operaciones corrientes es `$900.00`, no `$500.00`.",
+      "adr": "027"
+    },
+    {
+      "article": "123.uno.A), letra c)",
+      "summary": "Las dos bolsas son disjuntas y la fracción se acota en `[0, 1]` antes de multiplicar; el prorrateo es un solo producto `money * decimal` sobre la bolsa común, con un único redondeo al céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.A), letra a)",
+      "summary": "La exclusión de las cuotas de desplazamiento o viajes, hostelería y restauración cuando la actividad se desarrolla en local determinado se modela con `label` y `exception`, sin condiciones negativas en la regla general. Resta de la bolsa no común; la bolsa común se sigue prorrateando, y el llamador no incluye esas cuotas en ella.",
+      "adr": "027"
+    },
+    {
+      "article": "123.uno.C)",
+      "summary": "El sumando de activos fijos es una deducción en cuota y lleva su propio suelo de `$0` en `settlement_result_before_the_minimum` y en `deductible_input_vat`: unas cuotas de activos fijos negativas no producen una deducción negativa ni aumentan la cuota a ingresar. El resultado de la liquidación sigue sin acotar porque la acotación es de la deducción, no del resultado.",
+      "adr": "027"
+    },
+    {
+      "article": "123.uno.A) a C)",
+      "summary": "Cada sumando de la deducción por operaciones corrientes —no común, común prorrateado, compensaciones agrícolas y difícil justificación— lleva su `Money.max of $0` y el total el suyo (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.A) a C)",
+      "summary": "El orden literal A → B → C se conserva con `accrued_vat_from_article_123_operations` y `settlement_result_before_the_minimum`: la letra B) se suma al resultado de la letra A) y la letra C) resta del resultado de las dos letras anteriores, así que la cascada no se reordena como una suma conmutativa de deducciones.",
+      "adr": "027"
+    },
+    {
+      "article": "123.uno.A), letra e)",
+      "summary": "El 1 por ciento de la cuota devengada del párrafo primero se deduce como cuotas de difícil justificación con un solo producto `money * decimal` sobre un importe legal, un único redondeo al céntimo y suelo de `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "38.1 RIVA, párrafo segundo",
+      "summary": "El importe mínimo de las cuotas a ingresar de la actividad entra como `money` y no como `optional of money`, y se aplica con `Money.max` sobre el resultado de la liquidación; si la Orden del ejercicio no fija mínimo, el llamador pasa `$0` y el suelo no altera el resultado.",
+      "adr": "015"
+    },
+    {
+      "article": "39 RIVA",
+      "summary": "El ingreso a cuenta es el resultado anual por la fracción del Ministro —acotada en `[0, 1]`, un solo redondeo— y la declaración final descuenta los ingresos ya realizados componiendo la diferencia en `decimal` con una sola conversión a `money`. Los dos conservan su signo porque el precepto no los acota.",
+      "adr": "015"
+    },
+    {
+      "article": "42 RIVA y 38.2 a 38.4 RIVA",
+      "summary": "Las cuantías de la Orden de índices y módulos, la prohibición de adelantar la deducción de activos fijos a la declaración en que se liquidan las adquisiciones intracomunitarias y las reducciones de módulos por incendios o grandes averías no se modelan: entran ya resueltas por el llamador.",
+      "adr": "015"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "123.uno.A), párrafo segundo",
+      "summary": "El `clerk typecheck` global del proyecto queda en rojo por `src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md:307`, cuyos subscopes no definen la entrada nueva `input_vat_on_common_acquisitions` («This subscope variable is a mandatory input but no definition was provided»). Es el fichero del Oracle de la interfaz anterior, que ADR 027 §4.4 relanza con esta spec, y el Coder no puede tocarlo: en un worktree temporal con mis dos ficheros y sin ese fichero, `clerk typecheck` termina en «Typechecking successful» y el test del módulo da 34/34. Queda cerrado en cuanto el Oracle se regenere.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "39 RIVA",
+      "summary": "El precepto no acota el ingreso a cuenta a cero cuando el resultado anual es negativo. El módulo conserva el signo (ADR 003 §4.1) mientras la cuota a ingresar del año sí se acota; si la práctica administrativa exige un ingreso a cuenta no negativo, hay que fijarlo con una fuente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_simplified_settlement.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_simplified_settlement.catala_en.md' → rc=123: el `typecheck` global falla solo en src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md:307, el fichero del Oracle de la interfaz anterior que ADR 027 §4.4 relanza; mi módulo y mis tests no producen ningún error",
+      "status": "skipped",
+      "duration_seconds": 129.0
+    },
+    {
+      "command": "git worktree add <mktemp -d> HEAD + mis dos ficheros, sin src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md; LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_simplified_settlement.catala_en.md' → «Typechecking successful» y 34/34 tests",
+      "status": "ok",
+      "duration_seconds": 629.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_simplified_settlement.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.7
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}

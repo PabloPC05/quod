@@ -1,0 +1,185 @@
+{
+  "ticket_id": "W2-AN-11",
+  "role": "coder",
+  "module": "Andalucia_sport_veterinary_and_celiac_deductions",
+  "thresholds_verified": [
+    "$100.00",
+    "$80,000.00",
+    "$100,000.00",
+    "1 de enero de 2025",
+    "tres años",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "22 bis.1 y 22 ter.1",
+      "summary": "El 15 % y el 30 % se escriben como las fracciones `15%` y `30%` en `decimal` y se aplican sobre la cantidad satisfecha en un único producto sobre `money`, que es el único punto de la cadena que redondea al céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "22 bis.2 y 22 ter.2",
+      "summary": "El «importe máximo» de 100 euros anuales por contribuyente es una cuantía legal sobre `money` que se aplica con `Money.min`, no con una comparación: por debajo del tope la deducción es el porcentaje exacto del gasto (666,60 euros de cuotas dan 99,99) y a partir de él la deducción es 100,00, aunque el porcentaje diera 120,00 o 225,00.",
+      "adr": "003"
+    },
+    {
+      "article": "22 bis y 22 ter y 22 quater",
+      "summary": "Ninguna deducción puede ser negativa: cada salida se acota con `Money.max of $0, (…)` porque una cantidad satisfecha o un contador negativos son datos fuera de dominio del llamador, y cada scope tiene una regla base de importe cero con la concesión como `exception` bajo una condición positiva, sin ningún `not`.",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.5.c)",
+      "summary": "«No supere» es `<=` (ADR 003 §1.1): 80.000,00 euros exactos en tributación individual y 100.000,00 en conjunta dan derecho y el céntimo siguiente lo quita. El umbral se elige por `filing_mode` porque el precepto fija uno por modalidad, y se mide sobre la suma de las bases imponibles general y del ahorro con el signo que traigan (arts. 48.a y 50.3 LIRPF).",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.2.a) y 22 ter.2.b)",
+      "summary": "«Durante el año siguiente a la fecha de adquisición» se modela como `F < fecha <= F + 1 año` y «durante los tres años siguientes a la fecha de la adopción» como `F < fecha <= F + 3 años`: el día de partida queda excluido del cómputo y el último entra, con las sumas hechas con `Date.add_round_down` para que un 29 de febrero o un 31 de enero venzan el último día del mes en lugar de lanzar `ambiguous date computation`.",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.2.c) y 22 ter.6",
+      "summary": "El perro de asistencia se deduce durante todo el período de tenencia: no tiene fecha de cierre, basta con que la fecha de devengo no sea anterior a la adquisición, y queda exento de la exigencia de que la adquisición se haya formalizado a partir del 1 de enero de 2025 que el art. 22 ter.6 impone a los animales de compañía.",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.2 y 22 ter.6",
+      "summary": "«A partir del 1 de enero de 2025» es `>=` con el umbral como primer día incluido: se comprueba sobre la fecha de devengo (los gastos solo son deducibles desde ese día) y, salvo en el perro de asistencia, sobre la fecha de adquisición o adopción.",
+      "adr": "003"
+    },
+    {
+      "article": "22 quater.1 y 22 quater.3",
+      "summary": "Los 100 euros por persona integrante del núcleo familiar con enfermedad celíaca se multiplican por el número de personas y por la parte de cada contribuyente en un único producto sobre `money`, compuesto en `decimal` para redondear una sola vez: 100,00 euros entre tres contribuyentes dan 33,33 y 400,00 entre tres dan 133,33.",
+      "adr": "003"
+    },
+    {
+      "article": "22 quater.3",
+      "summary": "El número de contribuyentes con derecho es una precondición (entero >= 1) que se blinda con `Integer.max of (…, 1)` —clase `zero_divisor` del ticket— y el contador de personas con enfermedad celíaca se acota en 0; el módulo no inventa un resultado para un valor fuera de contrato.",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.3, 22 ter.5.a) y 22 ter.5.b) y 22 quater.2 y 22 quater.4",
+      "summary": "La definición de animal de compañía y de perro de asistencia (Ley 7/2023 y Real Decreto 409/2025, ninguno en `sources/MANIFEST.json`), la adopción, la factura veterinaria, el informe médico del diagnóstico y las dos bases imponibles llegan ya calificados como entradas del llamador; el módulo no los comprueba.",
+      "adr": "003"
+    },
+    {
+      "article": "22 bis.3",
+      "summary": "El reparto del art. 22 bis.3 «en función de las cantidades efectivamente abonadas por cada uno» lo hace el llamador: el scope recibe `sport_activity_fees` ya imputadas al contribuyente y aplica el tope entero de 100 euros sobre lo que ha pagado él, lectura que el propio apartado 2 confirma al llamarlo «anuales por contribuyente».",
+      "adr": "005"
+    },
+    {
+      "article": "22 bis.4",
+      "summary": "La remisión al art. 60 y la factura del art. 22 ter.5.b) son obligaciones formales de justificación, no magnitudes: se transcriben los dos preceptos y ningún scope las recibe ni las comprueba.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "22 ter.2",
+      "summary": "El contrato congelado no recibe la fecha en que se satisface cada gasto veterinario, solo la fecha de devengo del período, así que la ventana del año siguiente o de los tres años se comprueba sobre la devengo y no sobre el día del pago. Con la lectura aplicada, un animal adquirido el 15 de junio de 2025 admite los gastos del período que devenga el 31 de diciembre de 2025 pero no los del período que devenga el 31 de diciembre de 2026, aunque los pagos de enero a junio de 2026 caigan dentro del año siguiente. Cerrarlo exige recongelar el scope con la fecha de cada gasto o con el año del período impositivo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22 ter.2.a) y 22 ter.2.b)",
+      "summary": "El día de la adquisición o de la adopción queda excluido de la ventana porque el ADR 003 §2.1 excluye el dies a quo de los plazos «de fecha a fecha». La lectura alternativa —ventana cerrada en los dos extremos, `F <= fecha <= F + N años`— daría deducción al contribuyente que adquiere el animal el 31 de diciembre y paga los gastos ese mismo día. Se aplica la del ADR; si la DGT confirma la otra, cambia el caso de frontera del día de partida (hoy en `$0.00`).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "22 ter.5.c)",
+      "summary": "En tributación conjunta el límite de 100.000 euros se mide sobre la suma de las bases que recibe el scope (`general_tax_base` y `savings_tax_base` de W1-13); el módulo no puede comprobar que sean las agregadas de la unidad familiar y se documenta como contrato del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "22 bis.3",
+      "summary": "El reparto del art. 22 bis.3 entre los contribuyentes que han satisfecho el gasto lo hace el llamador al imputar las cantidades, igual que los pagos con dinero ganancial del art. 22 bis.3 se imputan por mitades. El módulo no puede verificar esa imputación ni que la suma de las deducciones de los cotitulares respete el tope por contribuyente del apartado 2.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` que lee `check_boundaries.py` todavía no incluye W2-AN-11 en este checkout, así que el script no verifica mecánicamente este ticket. La cobertura se comprueba con los 52 tests del módulo: los dos umbrales de base imponible y las dos fechas están en sus tres puntos, y en el tope de 100 euros el punto `u + 0,01` no puede observarse en la salida porque es un máximo legal (`Money.min`) y lo absorbe; los tests lo prueban con el gasto que llevaría la deducción a 100,01 antes de acotar.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/run_wave2_queue.py y flake.nix",
+      "summary": "El veredicto en rojo («0 fallidos de 0 (—)» en los tres backends) es el entorno cacheado de la cola, no el módulo. `NixEnvironment` evalúa el devShell con `nix print-dev-env --json` y sustituye `nix develop --command X` por `X` con esas variables, pero el `PATH` de `print-dev-env` no incluye `${packages.catala-ocamlc}/bin`, que el `shellHook` del devShell antepone (`flake.nix:58-62`) justamente «para que clerk encuentre zarith». Con ese entorno, `clerk typecheck` (intérprete) pasa, pero `clerk test --backend ocaml|python|c` sale con código 123 y «Required OCaml library not found at \"/nix/store/ap1rcdzxxfwv5vdsg5l9cdlx69zvg4bs-ocaml-5.5.2/lib/ocaml/zarith\"», sin tabla de resumen, y `backend_result` devuelve su fila por defecto: 0 fallidos, 0 totales, ratio «—». Es reproducible con el entorno de la cola (los tres backends dan 123 y el fichero del Oracle queda igual, en 0/0) y el control lo confirma: con `/nix/store/i75mg35yk8f4bn75k29yw2wwlkxrpdm4-ocamlc/bin` delante del `PATH` del mismo entorno cacheado, los tres backends pasan 52/52; con el `nix develop` sin tocar, el cruce ciego sale en verde (52/52 del Coder y 69/69 del Oracle). El arreglo es de la cola o del flake, no de este ticket: construir el entorno cacheado con `nix develop --command env` para que el hook se aplique, añadir `catala-ocamlc` a los `buildInputs` del devShell, o relanzar con `--no-cache-nix-env`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 68.96
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 107.61
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.46
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.16
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-11 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-AN-11 --coder-branch wave2/W2-AN-11/coder-r2 --oracle-branch wave2/W2-AN-11/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml --color=never src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python --color=never src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend c --color=never src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "control de infraestructura: `scripts/clerk_slot.sh clerk test --backend ocaml|python|c` del módulo con el entorno cacheado de la cola (`NixEnvironment`) y `/nix/store/i75mg35yk8f4bn75k29yw2wwlkxrpdm4-ocamlc/bin` delante del `PATH`",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

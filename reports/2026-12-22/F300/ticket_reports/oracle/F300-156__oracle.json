@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-156",
+  "role": "oracle",
+  "module": "Batch_dordinaryinspectionterm",
+  "thresholds_verified": [
+    "18 months"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-150",
+      "summary": "<=18 months en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

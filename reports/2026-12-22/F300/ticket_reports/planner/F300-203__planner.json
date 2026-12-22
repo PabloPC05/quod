@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-203",
+  "module": "Batch_epurposeallocation",
+  "role": "planner",
+  "thresholds_verified": [
+    "70 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-3",
+      "summary": "Proporción mínima de rentas e ingresos computables destinada a fines de interés general.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "Madrid": {
+      "n": 2500,
+      "errors": 0,
+      "fields": {},
+      "max_delta": 0
+    },
+    "Galicia": {
+      "n": 2500,
+      "errors": 0,
+      "fields": {},
+      "max_delta": 0
+    }
+  },
+  "errors": 0,
+  "year": 2026,
+  "source": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2026-09/EUROMOD_policy_parameters_all_J2.54%2B.xlsx",
+  "official_credit": false,
+  "hhot": false
+}

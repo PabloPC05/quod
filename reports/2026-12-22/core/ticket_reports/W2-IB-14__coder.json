@@ -1,0 +1,132 @@
+{
+  "ticket_id": "W2-IB-14",
+  "role": "coder",
+  "module": "BalearicIslands_selfemployment_and_hard_to_fill_deductions",
+  "thresholds_verified": [
+    "$1,000.00",
+    "$2,000.00",
+    "$1,400.00",
+    "$700.00",
+    "$2,600.00",
+    "$1,300.00",
+    "$33,000.00",
+    "$52,800.00",
+    "$84,480.00",
+    "40 %",
+    "30 %",
+    "365 días",
+    "un año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "7 bis",
+      "summary": "Los tres requisitos del párrafo segundo —alta primera en el censo, actividad principalmente en las Illes Balears y permanencia de al menos un año— y el límite de base imponible del párrafo cuarto se modelan con una regla general de `$0` y una única `exception` encadenada: un solo supuesto de hecho con cuatro condiciones, sin condiciones negativas en la regla general.",
+      "adr": "003"
+    },
+    {
+      "article": "7 bis",
+      "summary": "La cuantía de la deducción es el importe legal fijo de 1.000 euros, sin porcentaje ni prorrateo: el párrafo tercero ordena aplicarla «íntegramente por cada uno de los miembros de la unidad familiar» que genere el derecho, de modo que el llamador invoca el `scope` una vez por miembro y suma.",
+      "adr": null
+    },
+    {
+      "article": "7 bis y 7 ter.3",
+      "summary": "«No puede superar» y «no supere» son máximos inclusivos, de modo que la base imponible total igual a 33.000,00, 52.800,00 o 84.480,00 euros según la modalidad sí permite la deducción; la base imponible total es la suma de la general y la del ahorro (arts. 48 y 49 LIRPF) y la comparación se hace en `money` entre importes legales.",
+      "adr": "003"
+    },
+    {
+      "article": "7 bis y 7 ter.3",
+      "summary": "La modalidad de tributación elige el umbral y no lo reparte: 33.000 en individual y 52.800 en conjunta para el art. 7 bis y para el tope de 2.000 euros, y 52.800 en individual y 84.480 en conjunta para el de 1.000. Los tres pares son de la declaración, sin prorrateo entre declarantes.",
+      "adr": null
+    },
+    {
+      "article": "7 ter.3",
+      "summary": "Los dos párrafos del apartado 3 son una escalera de topes y el límite pertenece al tramo inferior: el primer escalón se lee con `<=` y el segundo es el `else` de la escalera, sin comparación propia y sin hueco ni solape entre los dos.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.3",
+      "summary": "Por encima del escalón exterior (52.800 en individual, 84.480 en conjunta) el precepto no fija ningún tope y la deducción no se practica: se modela con la puerta `income_limit_met` que congela la spec, de modo que la salida es `$0` y no un 40 % del gasto sin límite.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.5",
+      "summary": "El ajuste del 30 % se aplica al límite máximo y no al gasto: el coeficiente es 70 % para Mallorca, 130 % para Formentera y 100 % en el resto de supuestos, y multiplica al tope de 2.000 o 1.000 euros, que dan las cuatro cifras que publica el Manual de la AEAT (1.400, 700, 2.600 y 1.300).",
+      "adr": null
+    },
+    {
+      "article": "7 ter.5",
+      "summary": "El párrafo primero limita el ajuste a «los contribuyentes mencionados en el apartado 2» (Policía Nacional y Guardia Civil). Como la spec congelada no recibe un indicador de pertenencia a esos cuerpos, el contrato del módulo fija que el llamador entrega `OtherIsland` —coeficiente de la unidad— cuando el apartado 5 no procede, incluidos los contribuyentes del apartado 1 y el destino en las demás islas.",
+      "adr": null
+    },
+    {
+      "article": "7 ter.5, párrafo segundo",
+      "summary": "El prorrateo por días es una fracción en `[0, 1]` que se acota con `Decimal.min` y `Decimal.max` y cuyo divisor se protege con `Integer.max of (period_days, 1)`: un período de cero días o unos días negativos no dividen por cero ni generan un tope negativo y dejan la deducción en `$0.00`.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.1, 3 y 5",
+      "summary": "Una sola conversión a `money`: el coeficiente de isla, el tope prorrateado y el 40 % del gasto se componen en `decimal` y el mínimo de los dos se convierte una única vez con `$1.00 * deduction_amount`, sin redondeos intermedios de céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.1, 3 y 5",
+      "summary": "La salida se acota en `$0` con `Money.max of ($0, …)`: un gasto negativo es un dato fuera de dominio del llamador y no puede devolver una deducción negativa; con el suelo, el caso queda en `$0.00`.",
+      "adr": "003"
+    },
+    {
+      "article": "7 ter.1 y 7 ter.4",
+      "summary": "La base de la deducción la depura el llamador: los gastos de adquisición, construcción o alquiler de la vivienda en las Illes Balears o del transporte aéreo o marítimo interinsular y, en la adquisición o construcción, solo los intereses de préstamos con garantía hipotecaria. El módulo recibe `eligible_expenses` ya separado, sumado y repartido por islas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7 ter.3",
+      "summary": "El texto fijado no dice expresamente qué ocurre con la deducción cuando la base imponible total supera 52.800 euros en individual o 84.480 en conjunta: el apartado 3 solo fija los topes de los dos escalones inferiores. Se modela como ausencia de deducción (la lectura del Manual de la AEAT y la puerta `income_limit_met` que congela la spec), pero el contraste con Renta WEB del ejercicio 2026 es lo único que puede confirmar que no se admite un 40 % sin límite por encima de esos importes.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "7 ter.5, párrafo segundo",
+      "summary": "El prorrateo por islas se resuelve invocando el `scope` una vez por isla, con los días de esa isla y el gasto que el llamador le atribuya. Esa atribución del gasto no la fija el precepto —solo prorratea los límites máximos—, de modo que dos repartos razonables del mismo gasto (por días, o por gasto efectivamente satisfecho en cada isla) pueden dar importes distintos cuando el 40 % del gasto queda por debajo del tope en una isla y por encima en la otra.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 51.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 41.4
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.22
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-14 --role coder --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": 0.17
+    }
+  ]
+}

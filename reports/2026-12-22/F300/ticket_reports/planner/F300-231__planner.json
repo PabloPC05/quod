@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-231",
+  "module": "Batch_eminingdepletion",
+  "role": "planner",
+  "thresholds_verified": [
+    "30 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-91",
+      "summary": "Tope ordinario del factor de agotamiento sobre base imponible atribuible a aprovechamientos mineros elegibles.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

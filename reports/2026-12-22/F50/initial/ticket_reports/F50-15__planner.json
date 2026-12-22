@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-15",
+  "role": "planner",
+  "module": "Fifty_propertywaiver",
+  "thresholds_verified": [
+    "1,5 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "52",
+      "summary": "CCAA_LA_RIOJA · 1,5 % sobre taxable_base para tax_amount. taxable_base representa aquí la base liquidable.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "status": "ok"
+    }
+  ]
+}

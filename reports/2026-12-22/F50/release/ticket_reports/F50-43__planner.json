@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-43",
+  "role": "planner",
+  "module": "Fifty_farmgift",
+  "thresholds_verified": [
+    "99 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "28",
+      "summary": "CCAA_EXTREMADURA · 99 % sobre qualifying_value para reduction_amount. Porcentaje total mejorado.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "status": "ok"
+    }
+  ]
+}

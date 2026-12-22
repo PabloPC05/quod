@@ -1,0 +1,168 @@
+{
+  "ticket_id": "W4-IS-04",
+  "role": "coder",
+  "module": "Lis_related_party_transactions",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "$250,000.00",
+    "$45,000,000.00",
+    "30 %",
+    "70 %",
+    "75 %",
+    "1,5 veces",
+    "5 veces"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "16.1 y 16.4",
+      "summary": "Redondeo único: el prorrateo del millón se compone en `decimal` (`1000000.0 * días / 365.0`) y se convierte a `money` una sola vez con `$1.00 * …`; el resto de operaciones son un único producto o una única resta sobre `money`, sin ningún `internal` en `money` entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "16.1, párrafo tercero",
+      "summary": "El beneficio operativo entra del llamador (`operating_profit`): el precepto lo define a partir del resultado de explotación «determinado de acuerdo con el Código de Comercio», con eliminaciones y adiciones que remiten a un texto que no está fijado en `sources/`, y el contrato de la entrada enumera esas eliminaciones y adiciones.",
+      "adr": null
+    },
+    {
+      "article": "16.1, párrafos primero y cuarto",
+      "summary": "El límite aplicable es el mayor del 30 por ciento del beneficio operativo y del millón de euros: el párrafo cuarto («En todo caso, serán deducibles … 1 millón de euros») es un suelo de deducción y el 30 por ciento un techo que puede superarlo, así que `applicable_financial_expense_limit` es `Money.max` de los dos.",
+      "adr": null
+    },
+    {
+      "article": "16.4",
+      "summary": "El millón se prorratea solo cuando el período dura menos de 365 días, y el año se mide como 365 días: el precepto no dice cómo se cuenta el año y con 365 días el período de un ejercicio no bisiesto no se prorratea, mientras que 365 o 366 días dan el millón íntegro.",
+      "adr": null
+    },
+    {
+      "article": "16.5",
+      "summary": "El límite adicional del 30 por ciento «del beneficio operativo de la propia entidad que realizó dicha adquisición» coincide con el del apartado 1 con esta interfaz, que recibe un solo beneficio operativo y una sola bolsa de gastos; el hecho del 70 por ciento entra como `acquisition_debt_at_most_70_percent_of_price` y no altera ningún importe, porque decide si el apartado 5 se aplica y, aplicado o no, el límite es el mismo.",
+      "adr": null
+    },
+    {
+      "article": "16.6",
+      "summary": "Las dos excepciones a la limitación —«las entidades de crédito y aseguradoras» y «el período impositivo en que se produzca la extinción de la entidad»— se modelan con `label`/`exception` encadenadas sobre el gasto deducible y sobre el remanente de límite, sin condiciones negativas artificiales (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "16.1 y 16.2",
+      "summary": "Suelo `$0` en el límite del 30 por ciento, en el gasto deducible, en el gasto no deducible y en el remanente de límite, uno por uno: la ley acota los cuatro y un dato fuera de dominio no se convierte en un gasto negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "16.1, párrafo segundo",
+      "summary": "`net_financial_expenses` llega ya depurado de los gastos no deducibles de las letras g) y h) del art. 15 y del art. 15 bis: son gastos no deducibles por su naturaleza, los modela `Lis_non_deductible_expenses` (W4-IS-03) y volver a restarlos aquí sería una doble minoración del mismo importe. El contrato se escribe al lado del campo.",
+      "adr": "025"
+    },
+    {
+      "article": "17.5",
+      "summary": "`integrated_income` conserva el signo: el precepto integra «la diferencia entre el valor de mercado … y su valor fiscal», no su exceso, así que una diferencia negativa es una renta negativa y el módulo no la acota en `$0`. El suelo de ADR 003 §4.1 alcanza a las deducciones y a los importes que la ley no permite negativos, no a toda salida `money`.",
+      "adr": "025"
+    },
+    {
+      "article": "17.6 y 17.10",
+      "summary": "El scope modela el párrafo primero del art. 17.6 —«el exceso del valor de mercado de los elementos recibidos sobre el valor fiscal de la participación», con suelo `$0` porque un exceso no puede ser negativo— y aplica el art. 17.10 como excepción encadenada con `label`/`exception`, devolviendo `$0.00`. La distribución de beneficios del art. 17.7 y la prima de emisión del párrafo segundo del art. 17.6 quedan fuera del scope: ningún hecho de la interfaz las distingue de la reducción de aportaciones.",
+      "adr": "025"
+    },
+    {
+      "article": "18.3, párrafos primero a cuarto",
+      "summary": "La documentación tiene tres estados y no dos: `specific_documentation_required` es la exigibilidad de la documentación del párrafo primero —el objeto que el precepto llama «la documentación específica»— y vale verdadero también cuando el contenido exigido es el simplificado del párrafo segundo, que no crea otra obligación ni exime de ninguna; solo es falso en los supuestos del párrafo cuarto, de los que la interfaz recoge la letra a) (mismo grupo de consolidación fiscal) y la letra d) (contraprestación que «no supere los 250.000 euros»). `simplified_documentation_required` es la conjunción de la exigibilidad y del contenido simplificado, de modo que las dos salidas no son excluyentes.",
+      "adr": "025"
+    },
+    {
+      "article": "18.3, párrafo segundo y párrafo tercero",
+      "summary": "El contenido simplificado exige una cifra de negocios estrictamente inferior a 45 millones de euros —la de la persona o entidad vinculada que documenta, la del declarante o la consolidada si integra un grupo, porque el RIS que fija la regla del grupo no está en `sources/`— y la ausencia de las cinco operaciones del párrafo tercero, que entran como hechos del llamador. La exigencia empieza en `$250,000.01`.",
+      "adr": "025"
+    },
+    {
+      "article": "18.6",
+      "summary": "Los cortes se toman como los escribe el precepto: estricto donde dice «más del 75 por ciento» (letra a) y no estricto donde dice «no sea inferior» (letras b y c 2.º), con el mínimo por socio a 1,5 veces el salario medio si hay asalariados comparables y a 5 veces el IPREM en su ausencia. Los dos requisitos cualitativos —los «medios materiales y humanos adecuados» de la letra a) y los criterios por escrito de la letra c) 1.º— son precondiciones del llamador, y el scope se invoca una vez por socio, que es lo que significa el último párrafo del apartado.",
+      "adr": "025"
+    },
+    {
+      "article": "18.11",
+      "summary": "La diferencia a favor del socio es retribución de fondos propios para la entidad en su totalidad y, para el socio, participación en beneficios en la parte del porcentaje de participación y utilidad percibida (art. 25.1.d LIRPF) en el resto; la diferencia a favor de la entidad es aportación a los fondos propios en la parte del porcentaje —no es renta y no se publica— y liberalidad para el socio en el resto. Convenio de signo: `agreed_value` es la contraprestación que la entidad paga al socio y la diferencia es `agreed_value - market_value`, positiva cuando está a favor del socio y negativa cuando está a favor de la entidad. El porcentaje se acota en `[0, 1]`.",
+      "adr": "025"
+    },
+    {
+      "article": "41 LIRPF",
+      "summary": "La remisión del IRPF «al artículo 16 del texto refundido de la Ley del Impuesto sobre Sociedades» se lee por su contenido y no por su número: en la LIS vigente la valoración de operaciones vinculadas son los arts. 17 y 18, y el art. 16 es la limitación de gastos financieros. El módulo recibe el valor de mercado del llamador y publica la diferencia del art. 18.11 y su reparto.",
+      "adr": "011"
+    },
+    {
+      "article": "18.2 y 16.1, párrafo tercero",
+      "summary": "El 25 por ciento de participación que define la vinculación del art. 18.2 y el 5 por ciento de los dividendos que se adicionan al beneficio operativo no tienen superficie de cálculo en la spec congelada: la vinculación entra ya calificada y el beneficio operativo entra ya calculado, ambos fuera del alcance por ADR 011 §10 (ADR 025, «dudas del mismo lote que este ADR no reabre»). Por eso los dos umbrales no están en `thresholds_verified`.",
+      "adr": "011"
+    },
+    {
+      "article": "18.1, 18.2, 18.4, 18.5, 18.7, 18.8, 18.9, 18.12, 18.13 y 18.14",
+      "summary": "Quedan fuera del módulo: la definición de vinculación y de grupo entra como hecho del llamador, los métodos de valoración no se recalculan (el valor de mercado llega ya determinado), y los acuerdos de reparto de costes, los establecimientos permanentes, los acuerdos previos, la comprobación, las infracciones y los efectos en otros impuestos no tienen superficie en la spec congelada.",
+      "adr": "011"
+    },
+    {
+      "article": "18.11",
+      "summary": "El reparto de la diferencia es aditivo en las dos letras: la parte proporcional al porcentaje es un solo producto sobre `money` (`diferencia × porcentaje`, con el porcentaje acotado en `[0, 1]`) y el tramo complementario es una resta exacta de ese producto. En la letra a) la participación en beneficios más la utilidad percibida, y en la letra b) la aportación a fondos propios más la liberalidad, suman la diferencia sin redondeo adicional, como exige la nota de redondeo congelada del ticket. Con `$0.03` al 50 por ciento los tramos suman `$0.03` (`$0.02 + $0.01`) y no `$0.04` (`$0.02 + $0.02`).",
+      "adr": "025"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "16.4",
+      "summary": "El precepto no dice cómo se mide «el año» del prorrateo. Se toma 365 días; un período de 366 días —posible en un ejercicio que no coincida con el año natural y cruce un 29 de febrero— queda sin prorratear con esta lectura. Si la AEAT computa el año bisiesto como 366 días, la frontera se mueve un día.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "16.5",
+      "summary": "El límite adicional del 30 por ciento del beneficio operativo de la entidad adquirente no se puede calcular por separado con la interfaz congelada: haría falta un `operating_profit` propio de la adquirente y una bolsa separada de gastos de la deuda de adquisición. Mientras no exista, el importe publicado es el del art. 16.1 con el aviso de que las dos reglas coinciden.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16.5",
+      "summary": "`acquisition_debt_at_most_70_percent_of_price` es un input que no contribuye a ninguna salida y `clerk typecheck` emite el aviso «Unused variable» correspondiente. Es consecuencia de la decisión sobre el apartado 5, no un descuido; se deja el aviso visible en lugar de inventar un uso artificial del dato.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml lis_2026'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python lis_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_related_party_transactions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role coder --base a8471d18",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

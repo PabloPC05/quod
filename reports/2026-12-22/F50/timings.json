@@ -1,0 +1,142 @@
+{
+  "main-first": {
+    "commit": "7c6f157e",
+    "stages": [
+      {
+        "stage": "typecheck",
+        "seconds": 43.438,
+        "code": 0
+      },
+      {
+        "stage": "ocaml",
+        "seconds": 73.548,
+        "code": 0,
+        "passed": 894,
+        "total": 894,
+        "expected": 894
+      },
+      {
+        "stage": "python",
+        "seconds": 5.287,
+        "code": 0,
+        "passed": 894,
+        "total": 894,
+        "expected": 894
+      },
+      {
+        "stage": "c",
+        "seconds": 41.589,
+        "code": 0,
+        "passed": 894,
+        "total": 894,
+        "expected": 894
+      }
+    ],
+    "seconds": 163.862
+  },
+  "isol-first": {
+    "commit": "d311df3a",
+    "stages": [
+      {
+        "stage": "typecheck",
+        "seconds": 41.754,
+        "code": 0
+      },
+      {
+        "stage": "ocaml",
+        "seconds": 14.23,
+        "code": 0,
+        "passed": 72,
+        "total": 72,
+        "expected": 72
+      },
+      {
+        "stage": "python",
+        "seconds": 1.205,
+        "code": 0,
+        "passed": 72,
+        "total": 72,
+        "expected": 72
+      },
+      {
+        "stage": "c",
+        "seconds": 6.493,
+        "code": 0,
+        "passed": 72,
+        "total": 72,
+        "expected": 72
+      }
+    ],
+    "seconds": 63.682
+  },
+  "release-final": {
+    "commit": "9ceab6ca",
+    "stages": [
+      {
+        "stage": "typecheck",
+        "seconds": 41.521,
+        "code": 0
+      },
+      {
+        "stage": "ocaml",
+        "seconds": 52.332,
+        "code": 0,
+        "passed": 882,
+        "total": 882,
+        "expected": 882
+      },
+      {
+        "stage": "python",
+        "seconds": 5.235,
+        "code": 0,
+        "passed": 882,
+        "total": 882,
+        "expected": 882
+      },
+      {
+        "stage": "c",
+        "seconds": 42.621,
+        "code": 0,
+        "passed": 882,
+        "total": 882,
+        "expected": 882
+      }
+    ],
+    "seconds": 141.709
+  },
+  "quarantine-final": {
+    "commit": "b6e99c9a",
+    "stages": [
+      {
+        "stage": "typecheck",
+        "seconds": 37.8,
+        "code": 0
+      },
+      {
+        "stage": "ocaml",
+        "seconds": 9.886,
+        "code": 0,
+        "passed": 84,
+        "total": 84,
+        "expected": 84
+      },
+      {
+        "stage": "python",
+        "seconds": 1.247,
+        "code": 0,
+        "passed": 84,
+        "total": 84,
+        "expected": 84
+      },
+      {
+        "stage": "c",
+        "seconds": 5.641,
+        "code": 0,
+        "passed": 84,
+        "total": 84,
+        "expected": 84
+      }
+    ],
+    "seconds": 54.574
+  }
+}

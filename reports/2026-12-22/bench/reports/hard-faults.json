@@ -1,0 +1,11 @@
+{
+  "runner": "6c9118d1c1968c97411af80a0537043d2efe68f4c96dab1024b278be6f7c6a05",
+  "sources": "1bc885d81058478c3fd1d94016d3ba62d0824747afe54ae4fb4d48ed8ef24940",
+  "revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+  "phases": {
+    "before_cas": 6,
+    "after_cas": 6
+  },
+  "checks": 36,
+  "seconds": 3.798143
+}

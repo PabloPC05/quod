@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-05",
+  "role": "coder",
+  "module": "Fifty_prizedraw",
+  "thresholds_verified": [
+    "10 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "652-4",
+      "summary": "Importe del artículo sobre prize_value con hechos precalificados. Pruebas de importe cero, positivo, aplicación y exclusión. Comprobado en 7c6f157e.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 scripts/lab_fiscal/run50.py /tmp/q50/main-first",
+      "status": "ok"
+    }
+  ]
+}

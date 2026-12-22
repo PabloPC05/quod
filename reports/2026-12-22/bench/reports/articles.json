@@ -1,0 +1,2158 @@
+{
+  "tax": "IRPF",
+  "year": 2026,
+  "linked_modules_tested": {
+    "some": 45,
+    "none": 235,
+    "all": 316
+  },
+  "direct_properties": [
+    "LIRPF 56.2",
+    "LIRPF 62",
+    "LIRPF 63.1",
+    "LIRPF 66.1"
+  ],
+  "module_states": {
+    "killed": 147,
+    "no_matching_test": 118,
+    "survived": 3
+  },
+  "references": {
+    "LIRPF 24": {
+      "(sin módulo)": "missing",
+      "Real_estate_income": "killed"
+    },
+    "LIRPF 85": {
+      "(sin módulo)": "missing",
+      "Imputed_income": "killed",
+      "Canarias_rental_market_placement_deduction": "no_matching_test"
+    },
+    "LIRPF 101.11": {
+      "(sin módulo)": "missing"
+    },
+    "LIRPF DA 61": {
+      "(sin módulo)": "missing"
+    },
+    "RIRPF 85": {
+      "(sin módulo)": "missing"
+    },
+    "RIRPF 109.2": {
+      "(sin módulo)": "missing"
+    },
+    "RIRPF 110.5": {
+      "(sin módulo)": "missing"
+    },
+    "RIRPF DT 22": {
+      "(sin módulo)": "missing"
+    },
+    "LIRPF 63.1": {
+      "Fiscal_math": "killed"
+    },
+    "LIRPF 65": {
+      "Fiscal_math": "killed",
+      "State_gross_tax": "killed"
+    },
+    "LIRPF 66": {
+      "Fiscal_math": "killed",
+      "State_gross_tax": "killed"
+    },
+    "LIRPF 6": {
+      "Exemptions_and_accrual": "killed"
+    },
+    "LIRPF 7": {
+      "Exemptions_and_accrual": "killed"
+    },
+    "LIRPF 14": {
+      "Exemptions_and_accrual": "killed"
+    },
+    "RIRPF 1-7": {
+      "Exemptions_and_accrual": "killed"
+    },
+    "LIRPF 17": {
+      "Employment_gross": "killed"
+    },
+    "LIRPF 18": {
+      "Employment_gross": "killed"
+    },
+    "LIRPF 42": {
+      "Employment_gross": "killed"
+    },
+    "LIRPF 43": {
+      "Employment_gross": "killed"
+    },
+    "RIRPF 9-12": {
+      "Employment_gross": "killed"
+    },
+    "RIRPF 43-48": {
+      "Employment_gross": "killed"
+    },
+    "LIRPF 19": {
+      "Employment_net": "killed"
+    },
+    "LIRPF 20": {
+      "Employment_net": "killed"
+    },
+    "RIRPF 10-12": {
+      "Employment_net": "killed"
+    },
+    "LIRPF 22": {
+      "Real_estate_income": "killed"
+    },
+    "LIRPF 23": {
+      "Real_estate_income": "killed",
+      "Aragon_rent_deductions": "killed"
+    },
+    "RIRPF 13-16": {
+      "Real_estate_income": "killed"
+    },
+    "LIRPF 25": {
+      "Movable_capital_income": "killed"
+    },
+    "LIRPF 26": {
+      "Movable_capital_income": "killed"
+    },
+    "RIRPF 17-21": {
+      "Movable_capital_income": "killed"
+    },
+    "LIRPF 27": {
+      "Business_direct_estimation": "killed"
+    },
+    "LIRPF 28": {
+      "Business_direct_estimation": "killed"
+    },
+    "LIRPF 29": {
+      "Business_direct_estimation": "killed"
+    },
+    "LIRPF 30": {
+      "Business_direct_estimation": "killed"
+    },
+    "RIRPF 22-31": {
+      "Business_direct_estimation": "killed"
+    },
+    "LIRPF 31": {
+      "Business_objective_and_reductions": "killed"
+    },
+    "LIRPF 32": {
+      "Business_objective_and_reductions": "killed"
+    },
+    "RIRPF 32-39": {
+      "Business_objective_and_reductions": "killed"
+    },
+    "LIRPF 33": {
+      "Capital_gains_rules": "killed"
+    },
+    "LIRPF 34": {
+      "Capital_gains_rules": "killed"
+    },
+    "LIRPF 35": {
+      "Capital_gains_rules": "killed"
+    },
+    "LIRPF 36": {
+      "Capital_gains_rules": "killed"
+    },
+    "LIRPF 37": {
+      "Capital_gains_rules": "killed"
+    },
+    "LIRPF 38": {
+      "Capital_gains_exemptions": "killed"
+    },
+    "LIRPF 39": {
+      "Capital_gains_exemptions": "killed"
+    },
+    "LIRPF DT9": {
+      "Capital_gains_exemptions": "killed"
+    },
+    "RIRPF 41-42": {
+      "Capital_gains_exemptions": "killed"
+    },
+    "LIRPF 86-90": {
+      "Imputed_income": "killed"
+    },
+    "LIRPF 91": {
+      "Imputed_income": "killed"
+    },
+    "LIRPF 92": {
+      "Imputed_income": "killed"
+    },
+    "LIRPF 56": {
+      "Minimo_personal": "killed"
+    },
+    "LIRPF 57": {
+      "Minimo_personal": "killed",
+      "Andalucia_minimum": "killed",
+      "Aragon_birth_and_disability_deductions": "killed",
+      "Aragon_dependent_care_deduction": "no_matching_test",
+      "Aragon_rural_housing_deductions": "no_matching_test",
+      "Asturias_taxpayer_and_ascendants_minimum": "no_matching_test",
+      "Canarias_minimum": "no_matching_test",
+      "CastileAndLeon_minimum": "no_matching_test",
+      "Catalonia_minimum": "killed",
+      "Valencia_minimum": "killed",
+      "Galicia_minimum": "killed",
+      "BalearicIslands_minimum": "no_matching_test",
+      "LaRioja_minimum": "killed"
+    },
+    "LIRPF 58": {
+      "Minimo_personal": "killed",
+      "Andalucia_minimum": "killed",
+      "Andalucia_birth_and_adoption_deductions": "killed",
+      "Andalucia_education_deduction": "killed",
+      "Aragon_birth_and_disability_deductions": "killed",
+      "Aragon_dependent_care_deduction": "no_matching_test",
+      "Aragon_rural_housing_deductions": "no_matching_test",
+      "Aragon_school_materials_deduction": "killed",
+      "Aragon_childcare_deduction": "no_matching_test",
+      "Aragon_support_classes_and_autonomy_training_deductions": "no_matching_test",
+      "Asturias_descendants_minimum": "no_matching_test",
+      "Canarias_minimum": "no_matching_test",
+      "CastileAndLeon_minimum": "no_matching_test",
+      "Catalonia_minimum": "killed",
+      "Valencia_minimum": "killed",
+      "Extremadura_employment_and_widowhood_deductions": "killed",
+      "Extremadura_birth_and_foster_deductions": "killed",
+      "Extremadura_care_deductions": "killed",
+      "Extremadura_school_materials_deduction": "killed",
+      "Extremadura_als_deductions": "killed",
+      "Extremadura_deduction_limits": "killed",
+      "Galicia_minimum": "killed",
+      "BalearicIslands_minimum": "no_matching_test",
+      "LaRioja_minimum": "killed",
+      "LaRioja_birth_and_adoption_deduction": "killed",
+      "LaRioja_childcare_deductions": "killed",
+      "Murcia_childcare_deduction": "no_matching_test",
+      "Murcia_school_materials_deduction": "no_matching_test",
+      "Murcia_education_and_health_expense_deductions": "no_matching_test"
+    },
+    "LIRPF 59": {
+      "Minimo_personal": "killed",
+      "Andalucia_minimum": "killed",
+      "Andalucia_family_deductions": "killed",
+      "Asturias_taxpayer_and_ascendants_minimum": "no_matching_test",
+      "Canarias_minimum": "no_matching_test",
+      "CastileAndLeon_minimum": "no_matching_test",
+      "Catalonia_minimum": "killed",
+      "Valencia_minimum": "killed",
+      "Valencia_disabled_and_ascendants_deductions": "killed",
+      "Extremadura_als_deductions": "killed",
+      "Galicia_minimum": "killed",
+      "BalearicIslands_minimum": "no_matching_test",
+      "LaRioja_minimum": "killed"
+    },
+    "LIRPF 60": {
+      "Minimo_personal": "killed",
+      "Andalucia_minimum": "killed",
+      "Andalucia_disability_deductions": "killed",
+      "Andalucia_care_deductions": "killed",
+      "Asturias_disability_minimum": "no_matching_test",
+      "Canarias_minimum": "no_matching_test",
+      "CastileAndLeon_minimum": "no_matching_test",
+      "Catalonia_minimum": "killed",
+      "Valencia_minimum": "killed",
+      "Galicia_minimum": "killed",
+      "BalearicIslands_minimum": "no_matching_test",
+      "LaRioja_minimum": "killed"
+    },
+    "LIRPF 61": {
+      "Minimo_personal": "killed",
+      "Andalucia_minimum": "killed",
+      "Andalucia_family_deductions": "killed",
+      "Andalucia_care_deductions": "killed",
+      "Aragon_dependent_care_deduction": "no_matching_test",
+      "Aragon_senior_and_transport_deductions": "killed",
+      "Aragon_childcare_deduction": "no_matching_test",
+      "Asturias_taxpayer_and_ascendants_minimum": "no_matching_test",
+      "Asturias_descendants_minimum": "no_matching_test",
+      "Canarias_minimum": "no_matching_test",
+      "CastileAndLeon_minimum": "no_matching_test",
+      "Catalonia_minimum": "killed",
+      "Valencia_minimum": "killed",
+      "Galicia_minimum": "killed",
+      "BalearicIslands_minimum": "no_matching_test",
+      "LaRioja_minimum": "killed"
+    },
+    "LIRPF 82": {
+      "Joint_filing": "killed",
+      "Extremadura_deduction_limits": "killed"
+    },
+    "LIRPF 83": {
+      "Joint_filing": "killed"
+    },
+    "LIRPF 84": {
+      "Joint_filing": "killed"
+    },
+    "LIRPF 44": {
+      "Tax_bases_integration": "killed"
+    },
+    "LIRPF 45": {
+      "Tax_bases_integration": "killed"
+    },
+    "LIRPF 46": {
+      "Tax_bases_integration": "killed"
+    },
+    "LIRPF 47": {
+      "Tax_bases_integration": "killed"
+    },
+    "LIRPF 48": {
+      "Tax_bases_integration": "killed",
+      "Canarias_deduction_limits": "no_matching_test"
+    },
+    "LIRPF 49": {
+      "Tax_bases_integration": "killed",
+      "Canarias_deduction_limits": "no_matching_test"
+    },
+    "LIRPF 50": {
+      "Tax_base_reductions": "killed"
+    },
+    "LIRPF 51": {
+      "Tax_base_reductions": "killed"
+    },
+    "LIRPF 52": {
+      "Tax_base_reductions": "killed"
+    },
+    "LIRPF 53": {
+      "Tax_base_reductions": "killed"
+    },
+    "LIRPF 54": {
+      "Tax_base_reductions": "killed"
+    },
+    "LIRPF 55": {
+      "Tax_base_reductions": "killed"
+    },
+    "RIRPF 49-51": {
+      "Tax_base_reductions": "killed"
+    },
+    "LIRPF 62": {
+      "State_gross_tax": "killed",
+      "Catalonia_master_loan_and_multipayer_deductions": "no_matching_test"
+    },
+    "LIRPF 63": {
+      "State_gross_tax": "killed"
+    },
+    "LIRPF 64": {
+      "State_gross_tax": "killed"
+    },
+    "LIRPF 67": {
+      "State_deductions": "killed",
+      "Valencia_tax_liability": "no_matching_test",
+      "Extremadura_tax_liability": "no_matching_test",
+      "LaRioja_tax_liability": "no_matching_test"
+    },
+    "LIRPF 68": {
+      "State_deductions": "killed"
+    },
+    "LIRPF 69": {
+      "State_deductions": "killed"
+    },
+    "LIRPF 70": {
+      "State_deductions": "killed"
+    },
+    "LIRPF DT18": {
+      "State_deductions": "killed"
+    },
+    "LIRPF DA50": {
+      "State_deductions": "killed"
+    },
+    "LIRPF DA58": {
+      "State_deductions": "killed"
+    },
+    "LIRPF 79": {
+      "Differential_deductions": "killed"
+    },
+    "LIRPF 80": {
+      "Differential_deductions": "killed"
+    },
+    "LIRPF 81": {
+      "Differential_deductions": "killed"
+    },
+    "LIRPF 81 bis": {
+      "Differential_deductions": "killed"
+    },
+    "RIRPF 60": {
+      "Differential_deductions": "killed"
+    },
+    "RIRPF 60 bis": {
+      "Differential_deductions": "killed"
+    },
+    "LIRPF 99": {
+      "Withholdings": "killed"
+    },
+    "LIRPF 100": {
+      "Withholdings": "killed"
+    },
+    "LIRPF 101": {
+      "Withholdings": "killed"
+    },
+    "RIRPF 74-112": {
+      "Withholdings": "killed"
+    },
+    "LIRPF 93": {
+      "Beckham_regime": "killed"
+    },
+    "RIRPF 113-120": {
+      "Beckham_regime": "killed"
+    },
+    "LIRPF 96": {
+      "Filing_obligation_and_modelo100": "killed",
+      "Catalonia_master_loan_and_multipayer_deductions": "no_matching_test"
+    },
+    "RIRPF 61": {
+      "Filing_obligation_and_modelo100": "killed"
+    },
+    "AEAT Modelo 100": {
+      "Filing_obligation_and_modelo100": "killed"
+    },
+    "Andalucía 23": {
+      "Andalucia_scale": "killed"
+    },
+    "LIRPF 74": {
+      "Andalucia_scale": "killed",
+      "Aragon_scale": "killed",
+      "Aragon_rent_deductions": "killed",
+      "Asturias_scale": "no_matching_test",
+      "Canarias_scale": "no_matching_test",
+      "Cantabria_scale": "no_matching_test",
+      "CastileLaMancha_scale": "killed",
+      "CastileAndLeon_scale": "killed",
+      "Catalonia_scale": "killed",
+      "Valencia_scale": "killed",
+      "Extremadura_scale": "no_matching_test",
+      "Galicia_scale": "killed",
+      "BalearicIslands_scale": "no_matching_test",
+      "BalearicIslands_tax_liability": "no_matching_test",
+      "LaRioja_scale": "killed",
+      "Madrid_regional_gross_tax": "killed",
+      "Murcia_scale": "no_matching_test"
+    },
+    "LIRPF 76": {
+      "Andalucia_scale": "killed",
+      "Aragon_scale": "killed",
+      "Asturias_scale": "no_matching_test",
+      "Canarias_scale": "no_matching_test",
+      "Cantabria_scale": "no_matching_test",
+      "CastileLaMancha_scale": "killed",
+      "CastileAndLeon_scale": "killed",
+      "Catalonia_scale": "killed",
+      "Valencia_scale": "killed",
+      "Extremadura_scale": "no_matching_test",
+      "Galicia_scale": "killed",
+      "BalearicIslands_scale": "no_matching_test",
+      "BalearicIslands_tax_liability": "no_matching_test",
+      "LaRioja_scale": "killed",
+      "Madrid_regional_gross_tax": "killed",
+      "Murcia_scale": "no_matching_test"
+    },
+    "LIRPF 56.2": {
+      "Andalucia_scale": "killed",
+      "Aragon_scale": "killed",
+      "Aragon_depopulation_residence_deduction": "no_matching_test",
+      "Asturias_scale": "no_matching_test",
+      "Canarias_scale": "no_matching_test",
+      "CastileLaMancha_scale": "killed",
+      "CastileAndLeon_scale": "killed",
+      "Catalonia_scale": "killed",
+      "Valencia_scale": "killed",
+      "Extremadura_scale": "no_matching_test",
+      "Galicia_scale": "killed",
+      "Galicia_tax_liability": "killed",
+      "LaRioja_scale": "killed",
+      "Murcia_scale": "no_matching_test"
+    },
+    "LIRPF 73": {
+      "Andalucia_scale": "killed",
+      "Andalucia_tax_liability": "no_matching_test",
+      "Aragon_scale": "killed",
+      "Aragon_ecological_and_research_donations_deduction": "killed",
+      "Aragon_rent_deductions": "killed",
+      "Aragon_tax_liability": "no_matching_test",
+      "Asturias_scale": "no_matching_test",
+      "Asturias_tax_liability": "no_matching_test",
+      "Canarias_tax_liability": "no_matching_test",
+      "Cantabria_tax_liability": "no_matching_test",
+      "CastileLaMancha_scale": "killed",
+      "CastileLaMancha_tax_liability": "no_matching_test",
+      "CastileAndLeon_scale": "killed",
+      "CastileAndLeon_tax_liability": "no_matching_test",
+      "Catalonia_scale": "killed",
+      "Catalonia_master_loan_and_multipayer_deductions": "no_matching_test",
+      "Catalonia_tax_liability": "no_matching_test",
+      "Valencia_scale": "killed",
+      "Valencia_tax_liability": "no_matching_test",
+      "Extremadura_scale": "no_matching_test",
+      "Extremadura_tax_liability": "no_matching_test",
+      "Galicia_scale": "killed",
+      "Galicia_tax_liability": "killed",
+      "BalearicIslands_tax_liability": "no_matching_test",
+      "LaRioja_scale": "killed",
+      "LaRioja_tax_liability": "no_matching_test",
+      "Madrid_regional_settlement": "killed",
+      "Murcia_scale": "no_matching_test",
+      "Murcia_tax_liability": "no_matching_test"
+    },
+    "LIRPF 75": {
+      "Andalucia_scale": "killed",
+      "Aragon_scale": "killed",
+      "Asturias_scale": "no_matching_test",
+      "Canarias_scale": "no_matching_test",
+      "CastileLaMancha_scale": "killed",
+      "CastileAndLeon_scale": "killed",
+      "Catalonia_scale": "killed",
+      "Valencia_scale": "killed",
+      "Extremadura_scale": "no_matching_test",
+      "Galicia_scale": "killed",
+      "LaRioja_scale": "killed",
+      "Madrid_regional_gross_tax": "killed",
+      "Murcia_scale": "no_matching_test"
+    },
+    "Andalucía 23 bis": {
+      "Andalucia_minimum": "killed",
+      "Andalucia_tax_liability": "no_matching_test"
+    },
+    "Andalucía 9": {
+      "Andalucia_housing_deductions": "killed"
+    },
+    "Andalucía 10": {
+      "Andalucia_housing_deductions": "killed"
+    },
+    "Andalucía 2": {
+      "Andalucia_housing_deductions": "killed"
+    },
+    "LIRPF 68.1 (redacción de 2012)": {
+      "Andalucia_housing_deductions": "killed",
+      "Aragon_rural_housing_deductions": "no_matching_test"
+    },
+    "LIRPF 61.3": {
+      "Andalucia_housing_deductions": "killed",
+      "CastileAndLeon_disability_deduction": "killed",
+      "CastileAndLeon_housing_deductions": "no_matching_test",
+      "CastileAndLeon_young_tenant_deductions": "killed",
+      "Extremadura_employment_and_widowhood_deductions": "killed",
+      "Extremadura_birth_and_foster_deductions": "killed",
+      "Extremadura_care_deductions": "killed",
+      "Extremadura_primary_housing_deductions": "killed",
+      "Extremadura_school_materials_deduction": "killed",
+      "Extremadura_rural_housing_deductions": "survived",
+      "Extremadura_relocation_deduction": "killed"
+    },
+    "Andalucía 11": {
+      "Andalucia_birth_and_adoption_deductions": "killed"
+    },
+    "Andalucía 12": {
+      "Andalucia_birth_and_adoption_deductions": "killed"
+    },
+    "Andalucía 5": {
+      "Andalucia_birth_and_adoption_deductions": "killed",
+      "Andalucia_family_deductions": "killed"
+    },
+    "Andalucía 8": {
+      "Andalucia_birth_and_adoption_deductions": "killed"
+    },
+    "Andalucía 13": {
+      "Andalucia_family_deductions": "killed"
+    },
+    "Andalucía 14": {
+      "Andalucia_family_deductions": "killed"
+    },
+    "Andalucía 4": {
+      "Andalucia_family_deductions": "killed"
+    },
+    "Andalucía 15": {
+      "Andalucia_education_deduction": "killed"
+    },
+    "Andalucía 60": {
+      "Andalucia_education_deduction": "killed",
+      "Andalucia_legal_defence_and_donations_deductions": "killed",
+      "Andalucia_sport_veterinary_and_celiac_deductions": "killed"
+    },
+    "Andalucía 16": {
+      "Andalucia_disability_deductions": "killed"
+    },
+    "Andalucía 17": {
+      "Andalucia_disability_deductions": "killed"
+    },
+    "Andalucía 3": {
+      "Andalucia_disability_deductions": "killed"
+    },
+    "Andalucía 18": {
+      "Andalucia_care_deductions": "killed"
+    },
+    "Andalucía 19": {
+      "Andalucia_care_deductions": "killed"
+    },
+    "Andalucía 20": {
+      "Andalucia_company_investment_deduction": "killed"
+    },
+    "Andalucía 21": {
+      "Andalucia_legal_defence_and_donations_deductions": "killed"
+    },
+    "Andalucía 22": {
+      "Andalucia_legal_defence_and_donations_deductions": "killed"
+    },
+    "Andalucía 22 bis": {
+      "Andalucia_sport_veterinary_and_celiac_deductions": "killed"
+    },
+    "Andalucía 22 ter": {
+      "Andalucia_sport_veterinary_and_celiac_deductions": "killed"
+    },
+    "Andalucía 22 quater": {
+      "Andalucia_sport_veterinary_and_celiac_deductions": "killed"
+    },
+    "LIRPF 56.3": {
+      "Andalucia_tax_liability": "no_matching_test",
+      "Aragon_scale": "killed",
+      "Aragon_tax_liability": "no_matching_test",
+      "Asturias_scale": "no_matching_test",
+      "Asturias_tax_liability": "no_matching_test",
+      "Canarias_tax_liability": "no_matching_test",
+      "CastileLaMancha_scale": "killed",
+      "CastileLaMancha_tax_liability": "no_matching_test",
+      "CastileAndLeon_tax_liability": "no_matching_test",
+      "Catalonia_scale": "killed",
+      "Catalonia_minimum": "killed",
+      "Catalonia_tax_liability": "no_matching_test",
+      "Valencia_minimum": "killed",
+      "Valencia_deduction_limits": "killed",
+      "Valencia_tax_liability": "no_matching_test",
+      "Galicia_tax_liability": "killed",
+      "BalearicIslands_tax_liability": "no_matching_test",
+      "LaRioja_minimum": "killed",
+      "LaRioja_sport_and_ela_deductions": "killed",
+      "LaRioja_tax_liability": "no_matching_test",
+      "Murcia_scale": "no_matching_test",
+      "Murcia_tax_liability": "no_matching_test"
+    },
+    "LIRPF 77": {
+      "Andalucia_tax_liability": "no_matching_test",
+      "Aragon_tax_liability": "no_matching_test",
+      "Asturias_tax_liability": "no_matching_test",
+      "Canarias_tax_liability": "no_matching_test",
+      "Cantabria_tax_liability": "no_matching_test",
+      "CastileLaMancha_tax_liability": "no_matching_test",
+      "CastileAndLeon_tax_liability": "no_matching_test",
+      "Catalonia_tax_liability": "no_matching_test",
+      "Valencia_tax_liability": "no_matching_test",
+      "Extremadura_tax_liability": "no_matching_test",
+      "Galicia_tax_liability": "killed",
+      "BalearicIslands_tax_liability": "no_matching_test",
+      "LaRioja_tax_liability": "no_matching_test",
+      "Madrid_regional_settlement": "killed",
+      "Murcia_tax_liability": "no_matching_test"
+    },
+    "Aragón 110-1": {
+      "Aragon_scale": "killed"
+    },
+    "Aragón 110-2": {
+      "Aragon_birth_and_disability_deductions": "killed"
+    },
+    "Aragón 110-3": {
+      "Aragon_birth_and_disability_deductions": "killed",
+      "Aragon_adoption_and_first_child_deductions": "killed"
+    },
+    "Aragón 160-1": {
+      "Aragon_birth_and_disability_deductions": "killed",
+      "Aragon_adoption_and_first_child_deductions": "killed",
+      "Aragon_dependent_care_deduction": "no_matching_test",
+      "Aragon_school_materials_deduction": "killed",
+      "Aragon_childcare_deduction": "no_matching_test",
+      "Aragon_depopulation_residence_deduction": "no_matching_test"
+    },
+    "Aragón 160-2": {
+      "Aragon_birth_and_disability_deductions": "killed",
+      "Aragon_adoption_and_first_child_deductions": "killed",
+      "Aragon_dependent_care_deduction": "no_matching_test",
+      "Aragon_rural_housing_deductions": "no_matching_test",
+      "Aragon_school_materials_deduction": "killed",
+      "Aragon_childcare_deduction": "no_matching_test",
+      "Aragon_depopulation_residence_deduction": "no_matching_test"
+    },
+    "Aragón 110-4": {
+      "Aragon_adoption_and_first_child_deductions": "killed"
+    },
+    "Aragón 110-16": {
+      "Aragon_adoption_and_first_child_deductions": "killed"
+    },
+    "Aragón 110-5": {
+      "Aragon_dependent_care_deduction": "no_matching_test"
+    },
+    "Aragón 110-6": {
+      "Aragon_ecological_and_research_donations_deduction": "killed"
+    },
+    "Ley 49/2002 arts. 2 y 3": {
+      "Aragon_ecological_and_research_donations_deduction": "killed"
+    },
+    "Aragón 110-7": {
+      "Aragon_rural_housing_deductions": "no_matching_test"
+    },
+    "Aragón 110-10": {
+      "Aragon_rural_housing_deductions": "no_matching_test"
+    },
+    "Aragón 110-8": {
+      "Aragon_investment_deductions": "killed"
+    },
+    "Aragón 110-9": {
+      "Aragon_investment_deductions": "killed"
+    },
+    "Aragón 110-19": {
+      "Aragon_investment_deductions": "killed"
+    },
+    "LIRPF 68.1": {
+      "Aragon_investment_deductions": "killed",
+      "Murcia_transitional_housing_deductions": "no_matching_test",
+      "Murcia_rent_deduction": "no_matching_test"
+    },
+    "Ley 5/2011 de Economía Social": {
+      "Aragon_investment_deductions": "killed"
+    },
+    "Ley 19/1991 art. 4.8.2.a)": {
+      "Aragon_investment_deductions": "killed"
+    },
+    "Aragón 110-11": {
+      "Aragon_school_materials_deduction": "killed"
+    },
+    "Aragón 110-12": {
+      "Aragon_rent_deductions": "killed"
+    },
+    "Aragón 110-13": {
+      "Aragon_rent_deductions": "killed"
+    },
+    "Aragón 121-10": {
+      "Aragon_rent_deductions": "killed"
+    },
+    "Aragón 110-14": {
+      "Aragon_senior_and_transport_deductions": "killed"
+    },
+    "Aragón 110-20": {
+      "Aragon_senior_and_transport_deductions": "killed"
+    },
+    "Aragón 110-17": {
+      "Aragon_childcare_deduction": "no_matching_test"
+    },
+    "Aragón 110-21": {
+      "Aragon_support_classes_and_autonomy_training_deductions": "no_matching_test"
+    },
+    "Aragón 110-22": {
+      "Aragon_support_classes_and_autonomy_training_deductions": "no_matching_test"
+    },
+    "Ley 40/2003 de Familias Numerosas": {
+      "Aragon_support_classes_and_autonomy_training_deductions": "no_matching_test"
+    },
+    "LIRPF 67.1.b)": {
+      "Aragon_tax_liability": "no_matching_test",
+      "CastileLaMancha_tax_liability": "no_matching_test",
+      "Catalonia_tax_liability": "no_matching_test",
+      "Murcia_tax_liability": "no_matching_test"
+    },
+    "Aragón 110-1 a 110-22": {
+      "Aragon_tax_liability": "no_matching_test"
+    },
+    "Asturias 2": {
+      "Asturias_scale": "no_matching_test"
+    },
+    "Asturias 2 bis": {
+      "Asturias_taxpayer_and_ascendants_minimum": "no_matching_test"
+    },
+    "Asturias 2 quater": {
+      "Asturias_taxpayer_and_ascendants_minimum": "no_matching_test"
+    },
+    "Asturias 2 ter": {
+      "Asturias_descendants_minimum": "no_matching_test"
+    },
+    "Asturias 2 quinquies": {
+      "Asturias_disability_minimum": "no_matching_test"
+    },
+    "Asturias 3": {
+      "Asturias_foster_care_deductions": "no_matching_test"
+    },
+    "Asturias 13": {
+      "Asturias_foster_care_deductions": "no_matching_test"
+    },
+    "Asturias 4": {
+      "Asturias_home_acquisition_deductions": "no_matching_test"
+    },
+    "Asturias 6": {
+      "Asturias_home_acquisition_deductions": "no_matching_test"
+    },
+    "Asturias 7": {
+      "Asturias_rent_deductions": "no_matching_test"
+    },
+    "Asturias 14 quindecies": {
+      "Asturias_rent_deductions": "no_matching_test"
+    },
+    "Asturias 9": {
+      "Asturias_birth_and_adoption_deductions": "no_matching_test"
+    },
+    "Asturias 10": {
+      "Asturias_birth_and_adoption_deductions": "no_matching_test"
+    },
+    "Asturias 14 quáter": {
+      "Asturias_birth_and_adoption_deductions": "no_matching_test"
+    },
+    "Asturias 11": {
+      "Asturias_family_deductions": "no_matching_test"
+    },
+    "Asturias 12": {
+      "Asturias_family_deductions": "no_matching_test"
+    },
+    "Asturias 14 bis": {
+      "Asturias_childcare_deductions": "no_matching_test"
+    },
+    "Asturias 14 duodecies": {
+      "Asturias_childcare_deductions": "no_matching_test"
+    },
+    "Asturias 14 ter": {
+      "Asturias_school_materials_deduction": "no_matching_test"
+    },
+    "Asturias 14 quinquies": {
+      "Asturias_selfemployment_and_transport_deductions": "no_matching_test"
+    },
+    "Asturias 14 sexies": {
+      "Asturias_selfemployment_and_transport_deductions": "no_matching_test"
+    },
+    "Asturias 14 septies": {
+      "Asturias_qualification_and_relocation_deductions": "no_matching_test"
+    },
+    "Asturias 14 octies": {
+      "Asturias_qualification_and_relocation_deductions": "no_matching_test"
+    },
+    "Asturias 14 decies": {
+      "Asturias_housing_and_vehicle_deductions": "no_matching_test"
+    },
+    "Asturias 14 undecies": {
+      "Asturias_housing_and_vehicle_deductions": "no_matching_test"
+    },
+    "Asturias 14 terdecies": {
+      "Asturias_emancipation_and_vital_expenses_deductions": "no_matching_test"
+    },
+    "Asturias 14 sexdecies": {
+      "Asturias_emancipation_and_vital_expenses_deductions": "no_matching_test"
+    },
+    "Asturias 14 quaterdecies": {
+      "Asturias_subsidy_and_celiac_deductions": "no_matching_test"
+    },
+    "Asturias 14 novodecies": {
+      "Asturias_subsidy_and_celiac_deductions": "no_matching_test"
+    },
+    "Asturias 14": {
+      "Asturias_forest_certification_deduction": "no_matching_test"
+    },
+    "Asturias 14 septendecies": {
+      "Asturias_work_accident_descendants_deduction": "no_matching_test"
+    },
+    "Asturias 14 octodecies": {
+      "Asturias_company_investment_deduction": "no_matching_test"
+    },
+    "Canarias 18 bis": {
+      "Canarias_scale": "no_matching_test",
+      "Canarias_primary_residence_rent_deductions": "no_matching_test"
+    },
+    "Canarias 18 quater": {
+      "Canarias_minimum": "no_matching_test",
+      "Canarias_tax_liability": "no_matching_test"
+    },
+    "Canarias 2": {
+      "Canarias_deduction_limits": "no_matching_test"
+    },
+    "Canarias 17": {
+      "Canarias_deduction_limits": "no_matching_test",
+      "Canarias_primary_residence_rent_deductions": "no_matching_test",
+      "Canarias_personal_circumstances_deductions": "no_matching_test",
+      "Canarias_relocation_and_unemployment_deductions": "no_matching_test"
+    },
+    "Canarias 18": {
+      "Canarias_deduction_limits": "no_matching_test"
+    },
+    "LIRPF 77.1.b)": {
+      "Canarias_deduction_limits": "no_matching_test"
+    },
+    "Canarias 3": {
+      "Canarias_ecological_and_heritage_donations": "no_matching_test"
+    },
+    "Canarias 4": {
+      "Canarias_ecological_and_heritage_donations": "no_matching_test"
+    },
+    "Canarias 5": {
+      "Canarias_ecological_and_heritage_donations": "no_matching_test",
+      "Canarias_cultural_and_nonprofit_donations": "no_matching_test"
+    },
+    "Ley 49/2002 art. 2 y 16": {
+      "Canarias_ecological_and_heritage_donations": "no_matching_test"
+    },
+    "Ley 4/1999 art. 1": {
+      "Canarias_ecological_and_heritage_donations": "no_matching_test"
+    },
+    "Canarias 4 bis": {
+      "Canarias_cultural_and_nonprofit_donations": "no_matching_test"
+    },
+    "Canarias 4 ter": {
+      "Canarias_cultural_and_nonprofit_donations": "no_matching_test"
+    },
+    "Ley 49/2002 art. 19": {
+      "Canarias_cultural_and_nonprofit_donations": "no_matching_test"
+    },
+    "LIRPF 68.3": {
+      "Canarias_cultural_and_nonprofit_donations": "no_matching_test",
+      "Catalonia_language_and_research_donations_deductions": "no_matching_test",
+      "Murcia_donations_deductions": "no_matching_test"
+    },
+    "Canarias 6": {
+      "Canarias_built_heritage_and_home_investment_deductions": "no_matching_test",
+      "Canarias_home_works_deductions": "no_matching_test"
+    },
+    "Canarias 14": {
+      "Canarias_built_heritage_and_home_investment_deductions": "no_matching_test",
+      "Canarias_home_works_deductions": "no_matching_test"
+    },
+    "Canarias 14 quater": {
+      "Canarias_built_heritage_and_home_investment_deductions": "no_matching_test",
+      "Canarias_home_works_deductions": "no_matching_test",
+      "Canarias_tax_liability": "no_matching_test"
+    },
+    "LIRPF 68.1 (redacción a 1-1-2012)": {
+      "Canarias_built_heritage_and_home_investment_deductions": "no_matching_test"
+    },
+    "Canarias 14 bis": {
+      "Canarias_home_works_deductions": "no_matching_test"
+    },
+    "Canarias 14 ter": {
+      "Canarias_home_works_deductions": "no_matching_test"
+    },
+    "Canarias 15": {
+      "Canarias_primary_residence_rent_deductions": "no_matching_test"
+    },
+    "Canarias 15 bis": {
+      "Canarias_primary_residence_rent_deductions": "no_matching_test"
+    },
+    "Canarias 15 ter": {
+      "Canarias_landlord_expense_deductions": "no_matching_test"
+    },
+    "Canarias 15 quater": {
+      "Canarias_landlord_expense_deductions": "no_matching_test"
+    },
+    "Ley 29/1994 art. 2 y 36.1": {
+      "Canarias_landlord_expense_deductions": "no_matching_test"
+    },
+    "Canarias 16": {
+      "Canarias_rental_market_placement_deduction": "no_matching_test"
+    },
+    "Ley 29/1994 art. 2": {
+      "Canarias_rental_market_placement_deduction": "no_matching_test"
+    },
+    "Canarias 10": {
+      "Canarias_birth_and_large_family_deductions": "no_matching_test"
+    },
+    "Canarias 13": {
+      "Canarias_birth_and_large_family_deductions": "no_matching_test"
+    },
+    "Ley 40/2003": {
+      "Canarias_birth_and_large_family_deductions": "no_matching_test",
+      "Valencia_family_structure_deductions": "killed"
+    },
+    "Canarias 41": {
+      "Canarias_birth_and_large_family_deductions": "no_matching_test"
+    },
+    "Canarias 11": {
+      "Canarias_personal_circumstances_deductions": "no_matching_test"
+    },
+    "Canarias 11 ter": {
+      "Canarias_personal_circumstances_deductions": "no_matching_test"
+    },
+    "Canarias 2.2": {
+      "Canarias_personal_circumstances_deductions": "no_matching_test"
+    },
+    "Canarias 11 bis": {
+      "Canarias_foster_care_and_childcare_deductions": "no_matching_test"
+    },
+    "Canarias 12": {
+      "Canarias_foster_care_and_childcare_deductions": "no_matching_test"
+    },
+    "Código Civil art. 173 bis": {
+      "Canarias_foster_care_and_childcare_deductions": "no_matching_test"
+    },
+    "Canarias 7": {
+      "Canarias_study_expense_deductions": "no_matching_test"
+    },
+    "Canarias 7 bis": {
+      "Canarias_study_expense_deductions": "no_matching_test"
+    },
+    "Ley Orgánica 2/2006 art. 3.3, 3.4 y 3.5": {
+      "Canarias_study_expense_deductions": "no_matching_test"
+    },
+    "Canarias 9": {
+      "Canarias_company_investment_deduction": "no_matching_test"
+    },
+    "Ley 19/1991 art. 4.Ocho.Dos.a)": {
+      "Canarias_company_investment_deduction": "no_matching_test"
+    },
+    "Canarias 8": {
+      "Canarias_relocation_and_unemployment_deductions": "no_matching_test"
+    },
+    "Canarias 16 bis": {
+      "Canarias_relocation_and_unemployment_deductions": "no_matching_test"
+    },
+    "Canarias 16 ter": {
+      "Canarias_health_and_care_deductions": "no_matching_test"
+    },
+    "Canarias 16 quater": {
+      "Canarias_health_and_care_deductions": "no_matching_test"
+    },
+    "Canarias 16 quinquies": {
+      "Canarias_health_and_care_deductions": "no_matching_test"
+    },
+    "Ley 44/2003 art. 2 y 3": {
+      "Canarias_health_and_care_deductions": "no_matching_test"
+    },
+    "Canarias 18.1": {
+      "Canarias_tax_liability": "no_matching_test"
+    },
+    "Cantabria 1": {
+      "Cantabria_scale": "no_matching_test"
+    },
+    "Cantabria 2.1": {
+      "Cantabria_rent_deductions": "killed"
+    },
+    "Cantabria 2.11.1": {
+      "Cantabria_rent_deductions": "killed"
+    },
+    "Cantabria 2.8": {
+      "Cantabria_childcare_deductions": "no_matching_test"
+    },
+    "Cantabria 2.11.2": {
+      "Cantabria_childcare_deductions": "no_matching_test"
+    },
+    "Cantabria 2.2": {
+      "Cantabria_family_care_and_birth_deductions": "killed"
+    },
+    "Cantabria 2.10": {
+      "Cantabria_family_care_and_birth_deductions": "killed"
+    },
+    "Cantabria 2.5": {
+      "Cantabria_foster_and_single_parent_deductions": "killed"
+    },
+    "Cantabria 2.9": {
+      "Cantabria_foster_and_single_parent_deductions": "killed"
+    },
+    "Cantabria 2.7": {
+      "Cantabria_health_expense_deductions": "killed"
+    },
+    "Cantabria 2.13 [Sic]": {
+      "Cantabria_education_deduction": "killed"
+    },
+    "Cantabria 2.14": {
+      "Cantabria_household_employee_deduction": "killed"
+    },
+    "Cantabria 2.3": {
+      "Cantabria_home_improvement_deduction": "no_matching_test"
+    },
+    "Cantabria 2.19": {
+      "Cantabria_young_home_acquisition_deduction": "killed"
+    },
+    "Cantabria 2.4": {
+      "Cantabria_donations_deduction": "survived"
+    },
+    "Cantabria 2.6": {
+      "Cantabria_investment_deductions": "killed"
+    },
+    "Cantabria 2.12": {
+      "Cantabria_investment_deductions": "killed"
+    },
+    "Cantabria 2.17": {
+      "Cantabria_vacant_dwelling_deduction": "killed"
+    },
+    "Cantabria 2.11.3": {
+      "Cantabria_depopulation_relocation_deductions": "killed"
+    },
+    "Cantabria 2.11.4": {
+      "Cantabria_depopulation_relocation_deductions": "killed"
+    },
+    "Cantabria 2.11.5": {
+      "Cantabria_depopulation_residence_deduction": "killed"
+    },
+    "Cantabria 2.15": {
+      "Cantabria_new_residents_deductions": "killed"
+    },
+    "Cantabria 2.16": {
+      "Cantabria_new_residents_deductions": "killed"
+    },
+    "Cantabria 2.18": {
+      "Cantabria_sport_and_environment_deductions": "killed"
+    },
+    "Cantabria 2.20": {
+      "Cantabria_sport_and_environment_deductions": "killed"
+    },
+    "Castilla-La Mancha 13 bis": {
+      "CastileLaMancha_scale": "killed"
+    },
+    "Castilla-La Mancha 1": {
+      "CastileLaMancha_birth_and_family_deductions": "killed"
+    },
+    "Castilla-La Mancha 2": {
+      "CastileLaMancha_birth_and_family_deductions": "killed"
+    },
+    "Castilla-La Mancha 2 bis": {
+      "CastileLaMancha_birth_and_family_deductions": "killed",
+      "CastileLaMancha_family_rent_deductions": "killed"
+    },
+    "Castilla-La Mancha 13": {
+      "CastileLaMancha_birth_and_family_deductions": "killed",
+      "CastileLaMancha_education_deductions": "killed",
+      "CastileLaMancha_disability_and_elderly_deductions": "killed",
+      "CastileLaMancha_rent_deductions": "killed",
+      "CastileLaMancha_family_rent_deductions": "killed",
+      "CastileLaMancha_housing_deductions": "no_matching_test",
+      "CastileLaMancha_rural_residence_deduction": "killed",
+      "CastileLaMancha_assistance_dog_deduction": "killed"
+    },
+    "Castilla-La Mancha 3": {
+      "CastileLaMancha_education_deductions": "killed"
+    },
+    "Castilla-La Mancha 3 bis": {
+      "CastileLaMancha_education_deductions": "killed"
+    },
+    "Castilla-La Mancha 4": {
+      "CastileLaMancha_disability_and_elderly_deductions": "killed"
+    },
+    "Castilla-La Mancha 5": {
+      "CastileLaMancha_disability_and_elderly_deductions": "killed"
+    },
+    "Castilla-La Mancha 6": {
+      "CastileLaMancha_disability_and_elderly_deductions": "killed"
+    },
+    "Castilla-La Mancha 7": {
+      "CastileLaMancha_foster_care_deductions": "killed"
+    },
+    "Castilla-La Mancha 8": {
+      "CastileLaMancha_foster_care_deductions": "killed"
+    },
+    "Castilla-La Mancha 9": {
+      "CastileLaMancha_rent_deductions": "killed"
+    },
+    "Castilla-La Mancha 9 bis": {
+      "CastileLaMancha_rent_deductions": "killed"
+    },
+    "Castilla-La Mancha 9 ter": {
+      "CastileLaMancha_family_rent_deductions": "killed"
+    },
+    "Castilla-La Mancha 9 quáter": {
+      "CastileLaMancha_family_rent_deductions": "killed"
+    },
+    "Castilla-La Mancha 9 quinquies": {
+      "CastileLaMancha_family_rent_deductions": "killed"
+    },
+    "Castilla-La Mancha 10": {
+      "CastileLaMancha_donations_deductions": "no_matching_test"
+    },
+    "Castilla-La Mancha 11": {
+      "CastileLaMancha_donations_deductions": "no_matching_test"
+    },
+    "Castilla-La Mancha 11 bis": {
+      "CastileLaMancha_donations_deductions": "no_matching_test"
+    },
+    "Castilla-La Mancha 12": {
+      "CastileLaMancha_housing_deductions": "no_matching_test"
+    },
+    "Castilla-La Mancha 12 ter": {
+      "CastileLaMancha_housing_deductions": "no_matching_test"
+    },
+    "Castilla-La Mancha 12 octies": {
+      "CastileLaMancha_housing_deductions": "no_matching_test"
+    },
+    "Ley 2/2021, de 7 de mayo (zonas del art. 12)": {
+      "CastileLaMancha_housing_deductions": "no_matching_test"
+    },
+    "Castilla-La Mancha 12 bis": {
+      "CastileLaMancha_rural_residence_deduction": "killed"
+    },
+    "Ley 2/2021, de 7 de mayo (arts. 12 y 13)": {
+      "CastileLaMancha_rural_residence_deduction": "killed"
+    },
+    "Castilla-La Mancha 12 quater": {
+      "CastileLaMancha_relocation_deduction": "killed"
+    },
+    "Ley 2/2021, de 7 de mayo (art. 12)": {
+      "CastileLaMancha_relocation_deduction": "killed"
+    },
+    "Castilla-La Mancha 12 sexies": {
+      "CastileLaMancha_investment_deductions": "killed"
+    },
+    "Castilla-La Mancha 12 septies": {
+      "CastileLaMancha_investment_deductions": "killed"
+    },
+    "Castilla-La Mancha 12 nonies": {
+      "CastileLaMancha_assistance_dog_deduction": "killed"
+    },
+    "Castilla-La Mancha 13.1": {
+      "CastileLaMancha_tax_liability": "no_matching_test"
+    },
+    "Castilla y León 1": {
+      "CastileAndLeon_scale": "killed"
+    },
+    "Castilla y León 1 bis": {
+      "CastileAndLeon_minimum": "no_matching_test",
+      "CastileAndLeon_tax_liability": "no_matching_test"
+    },
+    "Castilla y León 3": {
+      "CastileAndLeon_large_family_deduction": "killed"
+    },
+    "Castilla y León 10": {
+      "CastileAndLeon_large_family_deduction": "killed"
+    },
+    "Ley 40/2003, de 18 de noviembre, de Protección a las Familias Numerosas": {
+      "CastileAndLeon_large_family_deduction": "killed"
+    },
+    "Castilla y León 4.1": {
+      "CastileAndLeon_birth_and_adoption_deductions": "killed"
+    },
+    "Castilla y León 4.2": {
+      "CastileAndLeon_birth_and_adoption_deductions": "killed"
+    },
+    "Castilla y León 4.3": {
+      "CastileAndLeon_birth_and_adoption_deductions": "killed"
+    },
+    "Castilla y León 10.2.b)": {
+      "CastileAndLeon_birth_and_adoption_deductions": "killed"
+    },
+    "Castilla y León 10.3.a)": {
+      "CastileAndLeon_birth_and_adoption_deductions": "killed",
+      "CastileAndLeon_multiple_birth_and_adoption_expenses_deductions": "no_matching_test",
+      "CastileAndLeon_childcare_deductions": "killed",
+      "CastileAndLeon_household_employee_contributions_deduction": "killed"
+    },
+    "Castilla y León 10.3.c)": {
+      "CastileAndLeon_birth_and_adoption_deductions": "killed",
+      "CastileAndLeon_multiple_birth_and_adoption_expenses_deductions": "no_matching_test",
+      "CastileAndLeon_childcare_deductions": "killed",
+      "CastileAndLeon_household_employee_contributions_deduction": "killed"
+    },
+    "Castilla y León 4.4": {
+      "CastileAndLeon_multiple_birth_and_adoption_expenses_deductions": "no_matching_test"
+    },
+    "Castilla y León 4.5": {
+      "CastileAndLeon_multiple_birth_and_adoption_expenses_deductions": "no_matching_test"
+    },
+    "Castilla y León 5.1": {
+      "CastileAndLeon_childcare_deductions": "killed"
+    },
+    "Castilla y León 10.1": {
+      "CastileAndLeon_childcare_deductions": "killed",
+      "CastileAndLeon_household_employee_contributions_deduction": "killed",
+      "CastileAndLeon_disability_deduction": "killed",
+      "CastileAndLeon_housing_deductions": "no_matching_test",
+      "CastileAndLeon_young_tenant_deductions": "killed",
+      "CastileAndLeon_entrepreneurship_deduction": "no_matching_test",
+      "CastileAndLeon_heritage_deductions": "no_matching_test",
+      "CastileAndLeon_donations_deductions": "killed"
+    },
+    "LIRPF 81.2": {
+      "CastileAndLeon_childcare_deductions": "killed"
+    },
+    "Castilla y León 5.2": {
+      "CastileAndLeon_household_employee_contributions_deduction": "killed"
+    },
+    "Castilla y León 6": {
+      "CastileAndLeon_disability_deduction": "killed"
+    },
+    "Castilla y León 10.2.c)": {
+      "CastileAndLeon_disability_deduction": "killed"
+    },
+    "Castilla y León 7.1": {
+      "CastileAndLeon_housing_deductions": "no_matching_test"
+    },
+    "Castilla y León 7.2": {
+      "CastileAndLeon_housing_deductions": "no_matching_test"
+    },
+    "Castilla y León 7.3": {
+      "CastileAndLeon_housing_deductions": "no_matching_test"
+    },
+    "Castilla y León 7.6": {
+      "CastileAndLeon_housing_deductions": "no_matching_test"
+    },
+    "Castilla y León 10.2.e)": {
+      "CastileAndLeon_housing_deductions": "no_matching_test",
+      "CastileAndLeon_young_tenant_deductions": "killed"
+    },
+    "Castilla y León 10.2.f)": {
+      "CastileAndLeon_housing_deductions": "no_matching_test"
+    },
+    "Castilla y León 10.2.g)": {
+      "CastileAndLeon_housing_deductions": "no_matching_test"
+    },
+    "Castilla y León 7.4": {
+      "CastileAndLeon_young_tenant_deductions": "killed"
+    },
+    "Castilla y León 7.5": {
+      "CastileAndLeon_young_tenant_deductions": "killed"
+    },
+    "Castilla y León 8": {
+      "CastileAndLeon_entrepreneurship_deduction": "no_matching_test"
+    },
+    "Castilla y León 10.3.d)": {
+      "CastileAndLeon_entrepreneurship_deduction": "no_matching_test",
+      "CastileAndLeon_electric_vehicle_deduction": "no_matching_test"
+    },
+    "Castilla y León 9.a)": {
+      "CastileAndLeon_heritage_deductions": "no_matching_test"
+    },
+    "Castilla y León 9.b)": {
+      "CastileAndLeon_heritage_deductions": "no_matching_test"
+    },
+    "Castilla y León 9.c)": {
+      "CastileAndLeon_heritage_deductions": "no_matching_test"
+    },
+    "Castilla y León 10.3.b)": {
+      "CastileAndLeon_heritage_deductions": "no_matching_test",
+      "CastileAndLeon_donations_deductions": "killed"
+    },
+    "Castilla y León 10.4.b)": {
+      "CastileAndLeon_heritage_deductions": "no_matching_test",
+      "CastileAndLeon_donations_deductions": "killed"
+    },
+    "Ley 49/2002, de 23 de diciembre, art. 24": {
+      "CastileAndLeon_heritage_deductions": "no_matching_test",
+      "CastileAndLeon_donations_deductions": "killed"
+    },
+    "Castilla y León 9.d)": {
+      "CastileAndLeon_donations_deductions": "killed"
+    },
+    "Castilla y León 9.e)": {
+      "CastileAndLeon_donations_deductions": "killed"
+    },
+    "Castilla y León 9.f)": {
+      "CastileAndLeon_donations_deductions": "killed"
+    },
+    "Castilla y León 9.g)": {
+      "CastileAndLeon_electric_vehicle_deduction": "no_matching_test"
+    },
+    "Castilla y León 10.2.j)": {
+      "CastileAndLeon_electric_vehicle_deduction": "no_matching_test"
+    },
+    "Castilla y León 10.4.d)": {
+      "CastileAndLeon_electric_vehicle_deduction": "no_matching_test"
+    },
+    "LIRPF DA 58.ª": {
+      "CastileAndLeon_electric_vehicle_deduction": "no_matching_test",
+      "LaRioja_vehicle_deductions": "killed"
+    },
+    "Castilla y León 2": {
+      "CastileAndLeon_tax_liability": "no_matching_test"
+    },
+    "Castilla y León 10.3": {
+      "CastileAndLeon_tax_liability": "no_matching_test"
+    },
+    "Cataluña 611-1": {
+      "Catalonia_scale": "killed",
+      "Catalonia_tax_liability": "no_matching_test"
+    },
+    "Cataluña 611-2": {
+      "Catalonia_minimum": "killed"
+    },
+    "Cataluña 612-1": {
+      "Catalonia_birth_and_foster_deductions": "killed"
+    },
+    "Cataluña 612-2": {
+      "Catalonia_widowhood_and_celiac_deductions": "killed"
+    },
+    "Cataluña 612-15": {
+      "Catalonia_widowhood_and_celiac_deductions": "killed"
+    },
+    "Cataluña 612-3": {
+      "Catalonia_rent_deductions": "killed"
+    },
+    "Cataluña 612-11": {
+      "Catalonia_rent_deductions": "killed"
+    },
+    "Cataluña 612-4": {
+      "Catalonia_housing_deductions": "killed"
+    },
+    "Cataluña 613-1": {
+      "Catalonia_housing_deductions": "killed"
+    },
+    "LIRPF 68.1.4": {
+      "Catalonia_housing_deductions": "killed"
+    },
+    "LIRPF 78.2": {
+      "Catalonia_housing_deductions": "killed"
+    },
+    "LIRPF DT 18.ª": {
+      "Catalonia_housing_deductions": "killed",
+      "LaRioja_transitional_home_deductions": "no_matching_test",
+      "LaRioja_rural_and_disability_works_deductions": "no_matching_test",
+      "Murcia_transitional_housing_deductions": "no_matching_test"
+    },
+    "Cataluña 612-5": {
+      "Catalonia_master_loan_and_multipayer_deductions": "no_matching_test"
+    },
+    "Cataluña 612-10": {
+      "Catalonia_master_loan_and_multipayer_deductions": "no_matching_test"
+    },
+    "RIRPF 89.A)": {
+      "Catalonia_master_loan_and_multipayer_deductions": "no_matching_test"
+    },
+    "Cataluña 612-6": {
+      "Catalonia_language_and_research_donations_deductions": "no_matching_test"
+    },
+    "Cataluña 612-7": {
+      "Catalonia_language_and_research_donations_deductions": "no_matching_test"
+    },
+    "Ley 49/2002, art. 19 y 20": {
+      "Catalonia_language_and_research_donations_deductions": "no_matching_test"
+    },
+    "Cataluña 612-8": {
+      "Catalonia_environment_and_forest_deductions": "no_matching_test"
+    },
+    "Cataluña 612-14": {
+      "Catalonia_environment_and_forest_deductions": "no_matching_test"
+    },
+    "Cataluña 612-9": {
+      "Catalonia_angel_investor_deduction": "no_matching_test"
+    },
+    "Cataluña 612-12": {
+      "Catalonia_cooperative_deduction": "no_matching_test"
+    },
+    "Cataluña 612-13": {
+      "Catalonia_thalidomide_deduction": "no_matching_test"
+    },
+    "LIRPF 63.2": {
+      "Catalonia_thalidomide_deduction": "no_matching_test"
+    },
+    "LIRPF 74.2": {
+      "Catalonia_thalidomide_deduction": "no_matching_test",
+      "Extremadura_als_deductions": "killed"
+    },
+    "Valencia 2": {
+      "Valencia_scale": "killed"
+    },
+    "Valencia 6": {
+      "Valencia_scale": "killed"
+    },
+    "Valencia 2 bis": {
+      "Valencia_minimum": "killed"
+    },
+    "Valencia 4.Cuatro": {
+      "Valencia_deduction_limits": "killed",
+      "Valencia_birth_and_foster_deductions": "killed",
+      "Valencia_family_structure_deductions": "killed",
+      "Valencia_childcare_and_reconciliation_deductions": "killed",
+      "Valencia_disabled_and_ascendants_deductions": "killed",
+      "Valencia_household_employee_deduction": "killed",
+      "Valencia_home_acquisition_deductions": "no_matching_test",
+      "Valencia_home_lease_deductions": "no_matching_test",
+      "Valencia_housing_loan_cost_deduction": "no_matching_test",
+      "Valencia_school_materials_deduction": "no_matching_test",
+      "Valencia_home_works_deduction": "no_matching_test",
+      "Valencia_electric_vehicle_deduction": "no_matching_test",
+      "Valencia_fertility_treatment_deduction": "no_matching_test"
+    },
+    "Valencia 4.Cinco": {
+      "Valencia_deduction_limits": "killed",
+      "Valencia_birth_and_foster_deductions": "killed",
+      "Valencia_family_structure_deductions": "killed",
+      "Valencia_childcare_and_reconciliation_deductions": "killed",
+      "Valencia_disabled_and_ascendants_deductions": "killed",
+      "Valencia_household_employee_deduction": "killed",
+      "Valencia_home_acquisition_deductions": "no_matching_test",
+      "Valencia_home_lease_deductions": "no_matching_test",
+      "Valencia_housing_loan_cost_deduction": "no_matching_test",
+      "Valencia_school_materials_deduction": "no_matching_test",
+      "Valencia_home_works_deduction": "no_matching_test",
+      "Valencia_cultural_and_music_deductions": "no_matching_test",
+      "Valencia_electric_vehicle_deduction": "no_matching_test",
+      "Valencia_fertility_treatment_deduction": "no_matching_test"
+    },
+    "Valencia 7": {
+      "Valencia_deduction_limits": "killed",
+      "Valencia_tax_liability": "no_matching_test"
+    },
+    "Valencia 4.Uno.a": {
+      "Valencia_birth_and_foster_deductions": "killed"
+    },
+    "Valencia 4.Uno.b": {
+      "Valencia_family_structure_deductions": "killed"
+    },
+    "Valencia 4.Uno.c": {
+      "Valencia_family_structure_deductions": "killed"
+    },
+    "Valencia 4.Uno.d": {
+      "Valencia_family_structure_deductions": "killed"
+    },
+    "Valencia 4.Uno.e": {
+      "Valencia_childcare_and_reconciliation_deductions": "killed"
+    },
+    "Valencia 4.Uno.f": {
+      "Valencia_childcare_and_reconciliation_deductions": "killed"
+    },
+    "Valencia 4.Uno.i": {
+      "Valencia_childcare_and_reconciliation_deductions": "killed",
+      "Valencia_household_employee_deduction": "killed"
+    },
+    "Valencia 4.Uno.g": {
+      "Valencia_disabled_and_ascendants_deductions": "killed"
+    },
+    "Valencia 4.Uno.h": {
+      "Valencia_disabled_and_ascendants_deductions": "killed"
+    },
+    "Valencia 4.Uno.j": {
+      "Valencia_rental_income_deduction": "killed"
+    },
+    "Valencia 4.Dos": {
+      "Valencia_rental_income_deduction": "killed",
+      "Valencia_home_acquisition_deductions": "no_matching_test",
+      "Valencia_energy_installation_deduction": "no_matching_test",
+      "Valencia_ecological_and_heritage_donations": "no_matching_test",
+      "Valencia_cultural_patronage_donations": "no_matching_test"
+    },
+    "Valencia 4.Uno.k": {
+      "Valencia_home_acquisition_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.l": {
+      "Valencia_home_acquisition_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.m": {
+      "Valencia_home_acquisition_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.n": {
+      "Valencia_home_lease_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.ñ": {
+      "Valencia_home_lease_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.o": {
+      "Valencia_energy_installation_deduction": "no_matching_test",
+      "Valencia_home_works_deduction": "no_matching_test"
+    },
+    "Valencia 4.Uno.p": {
+      "Valencia_ecological_and_heritage_donations": "no_matching_test"
+    },
+    "Valencia 4.Uno.q": {
+      "Valencia_ecological_and_heritage_donations": "no_matching_test"
+    },
+    "Valencia 4.Tres": {
+      "Valencia_ecological_and_heritage_donations": "no_matching_test",
+      "Valencia_cultural_patronage_donations": "no_matching_test"
+    },
+    "Valencia 4.Uno.r": {
+      "Valencia_cultural_patronage_donations": "no_matching_test"
+    },
+    "Valencia 4.Uno.s": {
+      "Valencia_cultural_patronage_donations": "no_matching_test"
+    },
+    "Valencia 4.Uno.u": {
+      "Valencia_housing_loan_cost_deduction": "no_matching_test"
+    },
+    "Valencia 4.Uno.v": {
+      "Valencia_school_materials_deduction": "no_matching_test"
+    },
+    "Valencia 4.Uno.w": {
+      "Valencia_home_works_deduction": "no_matching_test"
+    },
+    "Valencia 4.Uno.x": {
+      "Valencia_cultural_and_music_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.ae": {
+      "Valencia_cultural_and_music_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.y": {
+      "Valencia_electric_vehicle_deduction": "no_matching_test"
+    },
+    "Valencia 4.Uno.z": {
+      "Valencia_business_investment_deduction": "no_matching_test"
+    },
+    "Valencia 4.Sexto": {
+      "Valencia_business_investment_deduction": "no_matching_test",
+      "Valencia_depopulation_residence_deduction": "killed"
+    },
+    "Valencia 4.Uno.aa": {
+      "Valencia_depopulation_residence_deduction": "killed"
+    },
+    "Valencia 4.Uno.ac": {
+      "Valencia_health_and_sport_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.ad": {
+      "Valencia_health_and_sport_deductions": "no_matching_test"
+    },
+    "Valencia 4.Uno.ab": {
+      "Valencia_fertility_treatment_deduction": "no_matching_test"
+    },
+    "Valencia 4.Uno.t": {
+      "Valencia_tax_liability": "no_matching_test"
+    },
+    "LIRPF DA 48": {
+      "Valencia_tax_liability": "no_matching_test"
+    },
+    "Extremadura 1": {
+      "Extremadura_scale": "no_matching_test"
+    },
+    "Extremadura 2": {
+      "Extremadura_employment_and_widowhood_deductions": "killed"
+    },
+    "Extremadura 7": {
+      "Extremadura_employment_and_widowhood_deductions": "killed"
+    },
+    "Extremadura 12 bis": {
+      "Extremadura_employment_and_widowhood_deductions": "killed",
+      "Extremadura_birth_and_foster_deductions": "killed",
+      "Extremadura_care_deductions": "killed",
+      "Extremadura_primary_housing_deductions": "killed",
+      "Extremadura_school_materials_deduction": "killed",
+      "Extremadura_rural_housing_deductions": "survived",
+      "Extremadura_small_municipality_deduction": "killed",
+      "Extremadura_deduction_limits": "killed"
+    },
+    "Extremadura 3": {
+      "Extremadura_birth_and_foster_deductions": "killed"
+    },
+    "Extremadura 3 bis": {
+      "Extremadura_birth_and_foster_deductions": "killed"
+    },
+    "Extremadura 4": {
+      "Extremadura_birth_and_foster_deductions": "killed"
+    },
+    "Extremadura 5": {
+      "Extremadura_care_deductions": "killed"
+    },
+    "Extremadura 6": {
+      "Extremadura_care_deductions": "killed"
+    },
+    "Extremadura 13.1.b)": {
+      "Extremadura_care_deductions": "killed"
+    },
+    "Extremadura 8": {
+      "Extremadura_primary_housing_deductions": "killed"
+    },
+    "Extremadura 9": {
+      "Extremadura_primary_housing_deductions": "killed"
+    },
+    "Extremadura 12": {
+      "Extremadura_primary_housing_deductions": "killed",
+      "Extremadura_rural_housing_deductions": "survived",
+      "Extremadura_deduction_limits": "killed",
+      "Extremadura_tax_liability": "no_matching_test"
+    },
+    "Extremadura 13.1.f) y 13.1.g)": {
+      "Extremadura_primary_housing_deductions": "killed"
+    },
+    "Extremadura 9 bis": {
+      "Extremadura_vacant_housing_and_rehabilitation_deductions": "killed"
+    },
+    "Extremadura 9 ter": {
+      "Extremadura_vacant_housing_and_rehabilitation_deductions": "killed"
+    },
+    "Extremadura 9 quater": {
+      "Extremadura_vacant_housing_and_rehabilitation_deductions": "killed"
+    },
+    "Extremadura 10": {
+      "Extremadura_school_materials_deduction": "killed"
+    },
+    "Extremadura 11": {
+      "Extremadura_business_investment_deduction": "killed"
+    },
+    "Extremadura 11 bis": {
+      "Extremadura_rural_housing_deductions": "survived"
+    },
+    "Extremadura 11 quater": {
+      "Extremadura_rural_housing_deductions": "survived"
+    },
+    "Extremadura 11 ter": {
+      "Extremadura_small_municipality_deduction": "killed"
+    },
+    "Extremadura 11 quinquies": {
+      "Extremadura_patronage_donations_deduction": "killed"
+    },
+    "Extremadura 11 sexies": {
+      "Extremadura_relocation_deduction": "killed"
+    },
+    "LIRPF 72": {
+      "Extremadura_relocation_deduction": "killed"
+    },
+    "Extremadura 11 septies": {
+      "Extremadura_als_deductions": "killed"
+    },
+    "Extremadura 11 octies": {
+      "Extremadura_als_deductions": "killed"
+    },
+    "Extremadura 11 nonies": {
+      "Extremadura_veterinary_expenses_deduction": "killed"
+    },
+    "Extremadura 13": {
+      "Extremadura_deduction_limits": "killed"
+    },
+    "Galicia 4": {
+      "Galicia_scale": "killed"
+    },
+    "Galicia 4 bis": {
+      "Galicia_minimum": "killed",
+      "Galicia_tax_liability": "killed"
+    },
+    "Galicia 5.Dos": {
+      "Galicia_birth_deduction": "killed"
+    },
+    "Galicia 5.Tres": {
+      "Galicia_family_deductions": "killed"
+    },
+    "Galicia 5.Cuatro": {
+      "Galicia_family_deductions": "killed"
+    },
+    "Galicia 5.Cinco": {
+      "Galicia_care_and_rent_deductions": "killed"
+    },
+    "Galicia 5.Siete": {
+      "Galicia_care_and_rent_deductions": "killed"
+    },
+    "Galicia 5.Seis": {
+      "Galicia_assistance_and_internet_deductions": "killed"
+    },
+    "Galicia 5.Ocho": {
+      "Galicia_assistance_and_internet_deductions": "killed"
+    },
+    "Galicia 5.Nueve": {
+      "Galicia_new_company_deductions": "killed"
+    },
+    "Galicia 5.Diez": {
+      "Galicia_new_company_deductions": "killed"
+    },
+    "Galicia 5.Once": {
+      "Galicia_market_and_project_deductions": "killed"
+    },
+    "Galicia 5.Veintiuno": {
+      "Galicia_market_and_project_deductions": "killed"
+    },
+    "Galicia 5.Doce": {
+      "Galicia_donations_and_agrarian_deductions": "killed"
+    },
+    "Galicia 5.Quince": {
+      "Galicia_donations_and_agrarian_deductions": "killed"
+    },
+    "Galicia 5.Trece": {
+      "Galicia_energy_deductions": "killed"
+    },
+    "Galicia 5.Dieciocho": {
+      "Galicia_energy_deductions": "killed"
+    },
+    "Galicia 5.Catorce": {
+      "Galicia_heritage_and_village_deductions": "killed"
+    },
+    "Galicia 5.Veinte": {
+      "Galicia_heritage_and_village_deductions": "killed"
+    },
+    "Galicia 5.Veintidós": {
+      "Galicia_empty_dwelling_deductions": "killed"
+    },
+    "Galicia 5.Veintitrés": {
+      "Galicia_empty_dwelling_deductions": "killed"
+    },
+    "Galicia 5.Dieciséis": {
+      "Galicia_subsidy_deductions": "killed"
+    },
+    "Galicia 5.Veinticuatro": {
+      "Galicia_subsidy_deductions": "killed"
+    },
+    "Galicia 5.Veintiséis": {
+      "Galicia_subsidy_deductions": "killed"
+    },
+    "Galicia 5.Veinticinco": {
+      "Galicia_school_materials_deduction": "killed"
+    },
+    "Illes Balears 1": {
+      "BalearicIslands_scale": "no_matching_test"
+    },
+    "Illes Balears 2": {
+      "BalearicIslands_minimum": "no_matching_test"
+    },
+    "Illes Balears 3": {
+      "BalearicIslands_home_sustainability_and_mortgage_deductions": "no_matching_test"
+    },
+    "Illes Balears 3 quater": {
+      "BalearicIslands_home_sustainability_and_mortgage_deductions": "no_matching_test"
+    },
+    "Illes Balears 3 bis": {
+      "BalearicIslands_rent_deductions": "no_matching_test"
+    },
+    "Illes Balears 4 quinquies": {
+      "BalearicIslands_rent_deductions": "no_matching_test"
+    },
+    "Illes Balears 4 quater": {
+      "BalearicIslands_landlord_and_occupied_home_deductions": "no_matching_test"
+    },
+    "Illes Balears 4 sexties": {
+      "BalearicIslands_landlord_and_occupied_home_deductions": "no_matching_test"
+    },
+    "Illes Balears 3 ter": {
+      "BalearicIslands_subsidy_average_rate_deductions": "no_matching_test"
+    },
+    "Illes Balears 3 quinquies": {
+      "BalearicIslands_subsidy_average_rate_deductions": "no_matching_test"
+    },
+    "Illes Balears 3 sexties": {
+      "BalearicIslands_subsidy_average_rate_deductions": "no_matching_test"
+    },
+    "Illes Balears 4": {
+      "BalearicIslands_education_deductions": "no_matching_test"
+    },
+    "Illes Balears 4 bis": {
+      "BalearicIslands_education_deductions": "no_matching_test"
+    },
+    "Illes Balears 4 ter": {
+      "BalearicIslands_education_deductions": "no_matching_test"
+    },
+    "Illes Balears 5": {
+      "BalearicIslands_cultural_and_research_donations_deductions": "no_matching_test"
+    },
+    "Illes Balears 5 bis": {
+      "BalearicIslands_cultural_and_research_donations_deductions": "no_matching_test"
+    },
+    "Illes Balears 5 ter": {
+      "BalearicIslands_cultural_and_research_donations_deductions": "no_matching_test"
+    },
+    "Illes Balears 5 quater": {
+      "BalearicIslands_language_and_third_sector_donations_deductions": "killed"
+    },
+    "Illes Balears 5 quinquies": {
+      "BalearicIslands_language_and_third_sector_donations_deductions": "killed"
+    },
+    "Illes Balears 6": {
+      "BalearicIslands_disability_and_ela_deductions": "killed"
+    },
+    "Illes Balears 6 sexties": {
+      "BalearicIslands_disability_and_ela_deductions": "killed"
+    },
+    "Illes Balears 6 bis": {
+      "BalearicIslands_care_deductions": "no_matching_test"
+    },
+    "Illes Balears 6 quinquies": {
+      "BalearicIslands_care_deductions": "no_matching_test"
+    },
+    "Illes Balears 6 ter": {
+      "BalearicIslands_birth_and_adoption_deductions": "no_matching_test"
+    },
+    "Illes Balears 6 quater": {
+      "BalearicIslands_birth_and_adoption_deductions": "no_matching_test"
+    },
+    "Illes Balears 7": {
+      "BalearicIslands_company_investment_deduction": "killed"
+    },
+    "Illes Balears 7 bis": {
+      "BalearicIslands_selfemployment_and_hard_to_fill_deductions": "no_matching_test"
+    },
+    "Illes Balears 7 ter": {
+      "BalearicIslands_selfemployment_and_hard_to_fill_deductions": "no_matching_test"
+    },
+    "La Rioja 31": {
+      "LaRioja_scale": "killed"
+    },
+    "La Rioja 31 bis": {
+      "LaRioja_minimum": "killed"
+    },
+    "La Rioja 32.3": {
+      "LaRioja_deduction_limits": "killed",
+      "LaRioja_childcare_deductions": "killed"
+    },
+    "La Rioja 32.6": {
+      "LaRioja_deduction_limits": "killed",
+      "LaRioja_childcare_deductions": "killed"
+    },
+    "La Rioja 32.12": {
+      "LaRioja_deduction_limits": "killed",
+      "LaRioja_young_home_deductions": "killed"
+    },
+    "La Rioja 32.9": {
+      "LaRioja_deduction_limits": "killed",
+      "LaRioja_emancipated_young_deductions": "killed"
+    },
+    "La Rioja 32.10": {
+      "LaRioja_deduction_limits": "killed",
+      "LaRioja_emancipated_young_deductions": "killed"
+    },
+    "La Rioja 32.11": {
+      "LaRioja_deduction_limits": "killed",
+      "LaRioja_young_home_deductions": "killed"
+    },
+    "La Rioja 32.1": {
+      "LaRioja_birth_and_adoption_deduction": "killed"
+    },
+    "La Rioja 32.2": {
+      "LaRioja_small_municipality_home_deduction": "survived"
+    },
+    "LIRPF 68.1.3.º (redacción a 31-12-2012)": {
+      "LaRioja_small_municipality_home_deduction": "survived",
+      "LaRioja_emancipated_young_deductions": "killed",
+      "LaRioja_young_home_deductions": "killed"
+    },
+    "RIRPF 54 y 55 (redacción a 31-12-2012)": {
+      "LaRioja_small_municipality_home_deduction": "survived",
+      "LaRioja_transitional_home_deductions": "no_matching_test"
+    },
+    "La Rioja 32.5": {
+      "LaRioja_childcare_deductions": "killed"
+    },
+    "La Rioja 32.3 último párrafo": {
+      "LaRioja_childcare_deductions": "killed"
+    },
+    "La Rioja 32.4": {
+      "LaRioja_foster_care_deduction": "no_matching_test"
+    },
+    "La Rioja 32.7": {
+      "LaRioja_vehicle_deductions": "killed"
+    },
+    "La Rioja 32.13": {
+      "LaRioja_vehicle_deductions": "killed"
+    },
+    "La Rioja DA 3.ª": {
+      "LaRioja_vehicle_deductions": "killed"
+    },
+    "LIRPF 82.1.2.º": {
+      "LaRioja_emancipated_young_deductions": "killed"
+    },
+    "La Rioja 58 bis": {
+      "LaRioja_young_home_deductions": "killed"
+    },
+    "La Rioja DT 1.ª a) y b)": {
+      "LaRioja_young_home_deductions": "killed"
+    },
+    "La Rioja 32.14": {
+      "LaRioja_patronage_and_heritage_deductions": "no_matching_test"
+    },
+    "La Rioja 32.15": {
+      "LaRioja_patronage_and_heritage_deductions": "no_matching_test"
+    },
+    "La Rioja 32.16": {
+      "LaRioja_patronage_and_heritage_deductions": "no_matching_test",
+      "LaRioja_tax_liability": "no_matching_test"
+    },
+    "Ley 3/2021 de Mecenazgo de La Rioja": {
+      "LaRioja_patronage_and_heritage_deductions": "no_matching_test"
+    },
+    "Ley 49/2002 art. 18": {
+      "LaRioja_patronage_and_heritage_deductions": "no_matching_test"
+    },
+    "La Rioja 32.17": {
+      "LaRioja_sport_and_ela_deductions": "killed"
+    },
+    "La Rioja 32.18": {
+      "LaRioja_sport_and_ela_deductions": "killed"
+    },
+    "LIRPF 57 a 60": {
+      "LaRioja_sport_and_ela_deductions": "killed"
+    },
+    "La Rioja 32.19": {
+      "LaRioja_agrarian_and_celiac_deductions": "no_matching_test"
+    },
+    "La Rioja 32.20": {
+      "LaRioja_agrarian_and_celiac_deductions": "no_matching_test"
+    },
+    "Ley 19/1977 art. 1": {
+      "LaRioja_agrarian_and_celiac_deductions": "no_matching_test"
+    },
+    "La Rioja DT 1.ª a)": {
+      "LaRioja_transitional_home_deductions": "no_matching_test"
+    },
+    "La Rioja DT 1.ª b)": {
+      "LaRioja_transitional_home_deductions": "no_matching_test"
+    },
+    "La Rioja DT 2.ª": {
+      "LaRioja_transitional_home_deductions": "no_matching_test",
+      "LaRioja_rural_and_disability_works_deductions": "no_matching_test"
+    },
+    "LIRPF 68.1.2.º (redacción a 31-12-2012)": {
+      "LaRioja_transitional_home_deductions": "no_matching_test"
+    },
+    "La Rioja DT 1.ª c)": {
+      "LaRioja_rural_and_disability_works_deductions": "no_matching_test"
+    },
+    "La Rioja DT 1.ª d)": {
+      "LaRioja_rural_and_disability_works_deductions": "no_matching_test"
+    },
+    "LIRPF 68.1.4.º (redacción a 31-12-2012)": {
+      "LaRioja_rural_and_disability_works_deductions": "no_matching_test"
+    },
+    "RIRPF 72.1": {
+      "LaRioja_rural_and_disability_works_deductions": "no_matching_test"
+    },
+    "CCAA_MADRID 1": {
+      "Madrid_regional_gross_tax": "killed"
+    },
+    "CCAA_MADRID 2": {
+      "Madrid_taxpayer_and_ascendants_minimum": "killed"
+    },
+    "CCAA_MADRID 2 ter": {
+      "Madrid_taxpayer_and_ascendants_minimum": "killed"
+    },
+    "CCAA_MADRID 2 bis": {
+      "Madrid_descendants_minimum": "killed"
+    },
+    "CCAA_MADRID 2 quater": {
+      "Madrid_disability_minimum": "killed"
+    },
+    "CCAA_MADRID 4": {
+      "Madrid_birth_and_adoption_deductions": "killed"
+    },
+    "CCAA_MADRID 5": {
+      "Madrid_birth_and_adoption_deductions": "killed"
+    },
+    "CCAA_MADRID 6": {
+      "Madrid_foster_care_deductions": "killed"
+    },
+    "CCAA_MADRID 7": {
+      "Madrid_foster_care_deductions": "killed"
+    },
+    "CCAA_MADRID 8": {
+      "Madrid_housing_lease_deductions": "killed"
+    },
+    "CCAA_MADRID 8 bis": {
+      "Madrid_housing_lease_deductions": "killed"
+    },
+    "CCAA_MADRID 7 bis": {
+      "Madrid_ascendants_and_selfemployment_deductions": "killed"
+    },
+    "CCAA_MADRID 16": {
+      "Madrid_ascendants_and_selfemployment_deductions": "killed"
+    },
+    "CCAA_MADRID 8 ter": {
+      "Madrid_vacant_and_depopulation_housing_deductions": "killed"
+    },
+    "CCAA_MADRID 10 bis": {
+      "Madrid_vacant_and_depopulation_housing_deductions": "killed"
+    },
+    "CCAA_MADRID 10 ter": {
+      "Madrid_deferred_housing_deductions": "killed"
+    },
+    "CCAA_MADRID 13": {
+      "Madrid_deferred_housing_deductions": "killed"
+    },
+    "CCAA_MADRID 11": {
+      "Madrid_education_deductions": "killed"
+    },
+    "CCAA_MADRID 11 bis": {
+      "Madrid_education_deductions": "killed"
+    },
+    "CCAA_MADRID 10": {
+      "Madrid_mortgage_interest_deductions": "killed"
+    },
+    "CCAA_MADRID 12": {
+      "Madrid_mortgage_interest_deductions": "killed"
+    },
+    "CCAA_MADRID 12 bis": {
+      "Madrid_studies_deductions": "killed"
+    },
+    "CCAA_MADRID 12 ter": {
+      "Madrid_studies_deductions": "killed"
+    },
+    "CCAA_MADRID 13 bis": {
+      "Madrid_large_family_deductions": "killed"
+    },
+    "CCAA_MADRID 14": {
+      "Madrid_large_family_deductions": "killed"
+    },
+    "CCAA_MADRID 15": {
+      "Madrid_investment_deductions": "killed"
+    },
+    "CCAA_MADRID 17": {
+      "Madrid_investment_deductions": "killed"
+    },
+    "CCAA_MADRID 17 bis": {
+      "Madrid_investment_deductions": "killed"
+    },
+    "CCAA_MADRID 9": {
+      "Madrid_donations_deduction": "killed"
+    },
+    "CCAA_MADRID 18": {
+      "Madrid_deduction_limits": "killed"
+    },
+    "Murcia 2": {
+      "Murcia_scale": "no_matching_test"
+    },
+    "Murcia 1.Uno": {
+      "Murcia_housing_deductions": "no_matching_test",
+      "Murcia_rent_deduction": "no_matching_test"
+    },
+    "Murcia 1.Quince": {
+      "Murcia_housing_deductions": "no_matching_test",
+      "Murcia_rent_deduction": "no_matching_test"
+    },
+    "LIRPF 61.3.ª": {
+      "Murcia_housing_deductions": "no_matching_test"
+    },
+    "Murcia DT única.4": {
+      "Murcia_housing_deductions": "no_matching_test"
+    },
+    "Murcia DT única": {
+      "Murcia_transitional_housing_deductions": "no_matching_test",
+      "Murcia_tax_liability": "no_matching_test"
+    },
+    "LIRPF 78": {
+      "Murcia_transitional_housing_deductions": "no_matching_test"
+    },
+    "Murcia 1.Trece": {
+      "Murcia_rent_deduction": "no_matching_test"
+    },
+    "Murcia 1.Dos": {
+      "Murcia_donations_deductions": "no_matching_test"
+    },
+    "Murcia 1.Tres": {
+      "Murcia_childcare_deduction": "no_matching_test"
+    },
+    "Murcia 1.Tres.5": {
+      "Murcia_childcare_deduction": "no_matching_test"
+    },
+    "Murcia 1.Cuatro": {
+      "Murcia_water_and_charging_deductions": "no_matching_test"
+    },
+    "Murcia 1.Veinte": {
+      "Murcia_water_and_charging_deductions": "no_matching_test"
+    },
+    "Murcia 1.Cinco": {
+      "Murcia_energy_and_electric_vehicle_deductions": "no_matching_test"
+    },
+    "Murcia 1.Diecinueve": {
+      "Murcia_energy_and_electric_vehicle_deductions": "no_matching_test"
+    },
+    "Murcia 1.Seis": {
+      "Murcia_business_investment_deductions": "no_matching_test"
+    },
+    "Murcia 1.Siete": {
+      "Murcia_business_investment_deductions": "no_matching_test"
+    },
+    "Murcia 1.Veinticuatro": {
+      "Murcia_business_investment_deductions": "no_matching_test"
+    },
+    "Murcia 1.Ocho": {
+      "Murcia_school_materials_deduction": "no_matching_test"
+    },
+    "Murcia 1.Nueve": {
+      "Murcia_birth_and_disability_deductions": "no_matching_test"
+    },
+    "Murcia 1.Diez": {
+      "Murcia_birth_and_disability_deductions": "no_matching_test"
+    },
+    "Murcia 1.Once": {
+      "Murcia_household_care_deductions": "no_matching_test"
+    },
+    "Murcia 1.Doce": {
+      "Murcia_foster_care_deduction": "no_matching_test"
+    },
+    "Murcia 1.Dieciséis": {
+      "Murcia_single_parent_family_deduction": "no_matching_test"
+    },
+    "Murcia 1.Catorce": {
+      "Murcia_working_women_deduction": "no_matching_test"
+    },
+    "Murcia 1.Diecisiete": {
+      "Murcia_education_and_health_expense_deductions": "no_matching_test"
+    },
+    "Murcia 1.Veintiuno": {
+      "Murcia_education_and_health_expense_deductions": "no_matching_test"
+    },
+    "Murcia 1.Veintitrés": {
+      "Murcia_education_and_health_expense_deductions": "no_matching_test"
+    },
+    "Murcia 1.Dieciocho": {
+      "Murcia_sport_veterinary_and_internet_deductions": "no_matching_test"
+    },
+    "Murcia 1.Veintidós": {
+      "Murcia_sport_veterinary_and_internet_deductions": "no_matching_test"
+    },
+    "Murcia 1.Veinticinco": {
+      "Murcia_sport_veterinary_and_internet_deductions": "no_matching_test"
+    },
+    "Murcia 1": {
+      "Murcia_tax_liability": "no_matching_test"
+    }
+  }
+}

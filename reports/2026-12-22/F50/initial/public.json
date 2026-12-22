@@ -1,0 +1,2227 @@
+{
+  "year": 2026,
+  "base": "b59d3332",
+  "contract": "Article-only amount in EUR, two decimal places. Nonnegative amounts and physical quantities. Return zero outside applicability. No alternative tax or settlement. Use proportional eligible share for gross_tax and qualifying component for qualifying_value. Flags are independently established facts. Assume 2026 accrual and exercise of optional benefits. Excludes filing formalities and fixed charges. Round once to cents, half up.",
+  "units": [
+    {
+      "id": "F50-01",
+      "unit": "CCAA_ANDALUCIA:2026:art-42",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-42",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "lines": [
+        922,
+        927
+      ],
+      "title": "Tipo aplicable en los arrendamientos.",
+      "module": "Fifty_leasetransfer",
+      "scope": "FiftyLeaseTransfer",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "lease",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-02",
+      "unit": "CCAA_ANDALUCIA:2026:art-47",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-47",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "lines": [
+        1024,
+        1027
+      ],
+      "title": "Tipo de gravamen incrementado para las transmisiones patrimoniales onerosas de determinados bienes muebles.",
+      "module": "Fifty_vehicletransfer",
+      "scope": "FiftyVehicleTransfer",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "passenger_vehicle",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "fiscal_horsepower",
+          "type": "decimal",
+          "unit": "CVF"
+        },
+        {
+          "name": "recreational_boat",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "length_metres",
+          "type": "decimal",
+          "unit": "metres"
+        },
+        {
+          "name": "art_or_antique",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-03",
+      "unit": "CCAA_CANTABRIA:2026:art-12",
+      "norm": "CCAA_CANTABRIA",
+      "article": "art-12",
+      "tax_year": 2026,
+      "territory": "cantabria",
+      "source": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+      "lines": [
+        1147,
+        1166
+      ],
+      "title": "Tipo impositivo aplicable a las transmisiones onerosas de determinadas explotaciones agrarias a las que sea aplicable el régimen de incentivos fiscales previsto en la Ley 19/1995, de 4 de julio, de Modernización de las Explotaciones Agrarias.",
+      "module": "Fifty_priorityfarm",
+      "scope": "FiftyPriorityFarm",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "whole_priority_farm_transfer",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-04",
+      "unit": "CCAA_CATALUNA:2026:art-641-6",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-641-6",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1706,
+        1709
+      ],
+      "title": "Tipo de gravamen de los arrendamientos de inmuebles.",
+      "module": "Fifty_rentaltransfer",
+      "scope": "FiftyRentalTransfer",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "lease",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-05",
+      "unit": "CCAA_CATALUNA:2026:art-652-4",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-652-4",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        2031,
+        2036
+      ],
+      "title": "Base imponible y tipos de gravamen de las combinaciones aleatorias.",
+      "module": "Fifty_prizedraw",
+      "scope": "FiftyPrizeDraw",
+      "inputs": [
+        {
+          "name": "prize_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "promotional_draw",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-06",
+      "unit": "CCAA_COMUNITAT_VALENCIANA:2026:art-17",
+      "norm": "CCAA_COMUNITAT_VALENCIANA",
+      "article": "art-17",
+      "tax_year": 2026,
+      "territory": "comunitat_valenciana",
+      "source": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
+      "source_sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607",
+      "lines": [
+        1884,
+        1897
+      ],
+      "title": "Tipos impositivos del Impuesto Especial sobre Determinados Medios de Transporte.",
+      "module": "Fifty_vehicleregistration",
+      "scope": "FiftyVehicleRegistration",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "epigraph",
+          "type": "integer",
+          "unit": "code"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-07",
+      "unit": "CCAA_EXTREMADURA:2026:art-37",
+      "norm": "CCAA_EXTREMADURA",
+      "article": "art-37",
+      "tax_year": 2026,
+      "territory": "extremadura",
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "lines": [
+        1264,
+        1269
+      ],
+      "title": "Tipo de gravamen incrementado de las concesiones administrativas y actos administrativos asimilados.",
+      "module": "Fifty_concession",
+      "scope": "FiftyConcession",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_concession",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "subsequent_transfer",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-08",
+      "unit": "CCAA_EXTREMADURA:2026:art-45",
+      "norm": "CCAA_EXTREMADURA",
+      "article": "art-45",
+      "tax_year": 2026,
+      "territory": "extremadura",
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "lines": [
+        1444,
+        1449
+      ],
+      "title": "Tipo de gravamen reducido para las transmisiones patrimoniales onerosas de determinados bienes muebles.",
+      "module": "Fifty_lightvehicle",
+      "scope": "FiftyLightVehicle",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "used_commercial_vehicle",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "maximum_mass_kg",
+          "type": "integer",
+          "unit": "kg"
+        },
+        {
+          "name": "qualifying_business",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "business_use",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-09",
+      "unit": "CCAA_EXTREMADURA:2026:art-51",
+      "norm": "CCAA_EXTREMADURA",
+      "article": "art-51",
+      "tax_year": 2026,
+      "territory": "extremadura",
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "lines": [
+        1540,
+        1545
+      ],
+      "title": "Tipo de gravamen incrementado aplicable a las escrituras públicas que formalicen transmisiones de inmuebles en que se realiza la renuncia a la exención del Impuesto sobre el Valor Añadido.",
+      "module": "Fifty_vatwaiver",
+      "scope": "FiftyVatWaiver",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "property_transfer",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "vat_exemption_waived",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-10",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-bis",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-14-bis",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1039,
+        1044
+      ],
+      "title": "Tipo de gravamen aplicable a las transmisiones onerosas de determinados bienes muebles de carácter cultural.",
+      "module": "Fifty_culturalgoods",
+      "scope": "FiftyCulturalGoods",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "registered_goods",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "cultural_project",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-11",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-ter",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-14-ter",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1045,
+        1050
+      ],
+      "title": "Tipo de gravamen reducido aplicable en caso de transmisiones de determinados bienes de carácter deportivo.",
+      "module": "Fifty_sportsgoods",
+      "scope": "FiftySportsGoods",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "essential_sports_goods",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "sports_project",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "holding_years",
+          "type": "integer",
+          "unit": "years"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-12",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-15",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-15",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1115,
+        1120
+      ],
+      "title": "Tipo de gravamen general para los documentos notariales.",
+      "module": "Fifty_notarialcharge",
+      "scope": "FiftyNotarialCharge",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "valuable_object",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "registrable",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "outside_other_taxes",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-13",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-17-bis",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-17-bis",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1151,
+        1158
+      ],
+      "title": "Tipo de gravamen incrementado para determinadas operaciones inmobiliarias.",
+      "module": "Fifty_highvalueproperty",
+      "scope": "FiftyHighValueProperty",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_property_right",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "real_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "declared_value",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-14",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-64",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-64",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        2091,
+        2094
+      ],
+      "title": "Tipo de gravamen general.",
+      "module": "Fifty_gaming",
+      "scope": "FiftyGaming",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "general_gaming",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-15",
+      "unit": "CCAA_LA_RIOJA:2026:art-52",
+      "norm": "CCAA_LA_RIOJA",
+      "article": "art-52",
+      "tax_year": 2026,
+      "territory": "la_rioja",
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        1277,
+        1280
+      ],
+      "title": "Tipo impositivo incrementado aplicable a las escrituras notariales que formalicen transmisiones de inmuebles en las que se realiza la renuncia a la exención en el impuesto sobre el valor añadido.",
+      "module": "Fifty_propertywaiver",
+      "scope": "FiftyPropertyWaiver",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "property_transfer",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "vat_exemption_waived",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-16",
+      "unit": "CCAA_MADRID:2026:art-34",
+      "norm": "CCAA_MADRID",
+      "article": "art-34",
+      "tax_year": 2026,
+      "territory": "madrid",
+      "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+      "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+      "lines": [
+        1372,
+        1377
+      ],
+      "title": "Tipo de gravamen aplicable a documentos notariales que formalicen derechos reales de garantía a favor de Sociedades de Garantía Recíproca.",
+      "module": "Fifty_guaranteedeed",
+      "scope": "FiftyGuaranteeDeed",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_guarantee",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_priority_change",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-17",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-10",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-10",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "lines": [
+        393,
+        396
+      ],
+      "title": "Tipo de gravamen.",
+      "module": "Fifty_nonprofitincome",
+      "scope": "FiftyNonprofitIncome",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "non_exempt_business",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-18",
+      "unit": "CCAA_ARAGON:2026:art-122-6",
+      "norm": "CCAA_ARAGON",
+      "article": "art-122-6",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "lines": [
+        907,
+        916
+      ],
+      "title": "Bonificación de la cuota tributaria en determinadas operaciones de modificación de préstamos y créditos hipotecarios.",
+      "module": "Fifty_mortgagenovation",
+      "scope": "FiftyMortgageNovation",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_nonexempt_novation",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-19",
+      "unit": "CCAA_ARAGON:2026:art-122-11",
+      "norm": "CCAA_ARAGON",
+      "article": "art-122-11",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "lines": [
+        979,
+        986
+      ],
+      "title": "Bonificación en la cuota aplicable a los pactos sucesorios para después de los días.",
+      "module": "Fifty_successionagreement",
+      "scope": "FiftySuccessionAgreement",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "post_death_succession_agreement",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-20",
+      "unit": "CCAA_ARAGON:2026:art-131-12",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-12",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "lines": [
+        1267,
+        1274
+      ],
+      "title": "Bonificación en la cuota tributaria en la adquisición “mortis causa” por descendientes del causante menores de veintiún años.",
+      "module": "Fifty_grouponeinheritance",
+      "scope": "FiftyGroupOneInheritance",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "inheritance_or_life_insurance",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "group_one",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-21",
+      "unit": "CCAA_ARAGON:2026:art-132-9",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-9",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "lines": [
+        1491,
+        1500
+      ],
+      "title": "Bonificación en la cuota tributaria en la adquisición «inter vivos» por descendientes del donante menores veintiún años.",
+      "module": "Fifty_grouponegift",
+      "scope": "FiftyGroupOneGift",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "gift",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "group_one",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "timely_filing",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-22",
+      "unit": "CCAA_ASTURIAS:2026:art-16",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-16",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "lines": [
+        863,
+        870
+      ],
+      "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad.",
+      "module": "Fifty_protectedwealth",
+      "scope": "FiftyProtectedWealth",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "protected_assets",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-23",
+      "unit": "CCAA_ASTURIAS:2026:art-32-ter",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-32-ter",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "lines": [
+        1365,
+        1370
+      ],
+      "title": "Deducción aplicable a las transmisiones de suelo rústico.",
+      "module": "Fifty_ruralland",
+      "scope": "FiftyRuralLand",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "rural_transfer",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "unrelated_building",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-24",
+      "unit": "CCAA_ASTURIAS:2026:art-32-quinquies",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-32-quinquies",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "lines": [
+        1377,
+        1384
+      ],
+      "title": "Deducción aplicable a adquisiciones de maquinaria agraria por parte de titulares de explotaciones agrarias o ganaderas en funcionamiento.",
+      "module": "Fifty_farmequipment",
+      "scope": "FiftyFarmEquipment",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_equipment",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "operating_farm",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "farm_use",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "census_registration",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "main_income_source",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-25",
+      "unit": "CCAA_ASTURIAS:2026:art-39-ter",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-39-ter",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "lines": [
+        1487,
+        1498
+      ],
+      "title": "Deducción aplicable a las escrituras y actas notariales que contengan actos o contratos relacionados con el desarrollo de políticas públicas.",
+      "module": "Fifty_publicpolicy",
+      "scope": "FiftyPublicPolicy",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "notarial_deed",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "public_company",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "public_policy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "certificate",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-26",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-27-bis",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-27-bis",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "lines": [
+        880,
+        887
+      ],
+      "title": "Bonificación en la cuota por arrendamiento de fincas rústicas.",
+      "module": "Fifty_rurallease",
+      "scope": "FiftyRuralLease",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "rural_lease",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "farmer",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "agricultural_registration",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "farm_assignment",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-27",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-27-ter",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-27-ter",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "lines": [
+        888,
+        895
+      ],
+      "title": "Bonificación en la cuota por actuaciones en suelo industrial y terciario.",
+      "module": "Fifty_industrialland",
+      "scope": "FiftyIndustrialLand",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_reorganisation",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "industrial_or_tertiary_use",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "expressly_recorded",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-28",
+      "unit": "CCAA_CATALUNA:2026:art-622-2",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-622-2",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        511,
+        524
+      ],
+      "title": "Bonificación de las propiedades forestales.",
+      "module": "Fifty_forestwealth",
+      "scope": "FiftyForestWealth",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "forest_property",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "approved_management_plan",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-29",
+      "unit": "CCAA_CATALUNA:2026:art-641-9",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-641-9",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1722,
+        1727
+      ],
+      "title": "Bonificación de los arrendamientos de viviendas del parque público destinado a alquiler social.",
+      "module": "Fifty_socialrental",
+      "scope": "FiftySocialRental",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "lease",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "public_social_housing",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-30",
+      "unit": "CCAA_CATALUNA:2026:art-641-17",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-641-17",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1834,
+        1841
+      ],
+      "title": "Bonificación de la cuota en las escrituras públicas relativas a la promoción y explotación de viviendas en régimen de cesión de uso.",
+      "module": "Fifty_housingcooperative",
+      "scope": "FiftyHousingCooperative",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_cooperative",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_housing_operation",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-31",
+      "unit": "CCAA_CATALUNA:2026:art-642-3",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-642-3",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1872,
+        1877
+      ],
+      "title": "Bonificación por la escritura pública de separación y divorcio y de extinción de pareja estable.",
+      "module": "Fifty_separation",
+      "scope": "FiftySeparation",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "mutual_separation_or_divorce",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "mutual_partnership_termination",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-32",
+      "unit": "CCAA_CATALUNA:2026:art-642-5",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-642-5",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1886,
+        1889
+      ],
+      "title": "Bonificación de los actos notariales en que se formalizan los depósitos de arras penitenciales y demás documentos notariales que se puedan otorgar para su cancelación registral.",
+      "module": "Fifty_depositdeed",
+      "scope": "FiftyDepositDeed",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_deposit",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "registry_cancellation",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-33",
+      "unit": "CCAA_CATALUNA:2026:art-642-9",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-642-9",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1922,
+        1931
+      ],
+      "title": "Bonificación de las escrituras públicas de división, segregación, agregación y agrupación de fincas integradas en explotaciones agrarias.",
+      "module": "Fifty_farmdivision",
+      "scope": "FiftyFarmDivision",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_reorganisation",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "farm_property",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-34",
+      "unit": "CCAA_CATALUNA:2026:art-642-10",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-642-10",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1932,
+        1943
+      ],
+      "title": "Bonificación de las escrituras públicas de división, segregación, agregación y agrupación de fincas de dedicación forestal.",
+      "module": "Fifty_forestdivision",
+      "scope": "FiftyForestDivision",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_reorganisation",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "forest_land",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "approved_management_plan",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-35",
+      "unit": "CCAA_EXTREMADURA:2026:art-20",
+      "norm": "CCAA_EXTREMADURA",
+      "article": "art-20",
+      "tax_year": 2026,
+      "territory": "extremadura",
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "lines": [
+        894,
+        899
+      ],
+      "title": "Bonificación en la cuota en las adquisiciones «mortis causa».",
+      "module": "Fifty_familyinheritance",
+      "scope": "FiftyFamilyInheritance",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "inheritance_or_life_insurance",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "group_one_or_two",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "timely_filing",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-36",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-9-bis",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-9-bis",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        916,
+        925
+      ],
+      "title": "Bonificación para los bienes de consumo cultural.",
+      "module": "Fifty_culturalwealth",
+      "scope": "FiftyCulturalWealth",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "full_ownership",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_cultural_goods",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-37",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-quinquies",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-14-quinquies",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1079,
+        1084
+      ],
+      "title": "Deducción aplicable a los excesos de adjudicación en adquisiciones por causa de muerte.",
+      "module": "Fifty_compensatedexcess",
+      "scope": "FiftyCompensatedExcess",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "inheritance_partition",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_group",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "indivisible_asset",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "partition_agreement",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "compensated_with_estate_assets",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-38",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-septies",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-14-septies",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1107,
+        1114
+      ],
+      "title": "Bonificación autonómica en la adquisición de viviendas de precio limitado (VPL).",
+      "module": "Fifty_limitedhousing",
+      "scope": "FiftyLimitedHousing",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "property_transfer",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "limited_price_housing",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-39",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-19-quinquies",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-19-quinquies",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1231,
+        1242
+      ],
+      "title": "Bonificación autonómica en escrituras notariales que documenten la adquisición de viviendas de precio tasado y de precio limitado (VPL).",
+      "module": "Fifty_housingdeed",
+      "scope": "FiftyHousingDeed",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "property_transfer",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "assessed_price_housing",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "limited_price_housing",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-40",
+      "unit": "CCAA_LA_RIOJA:2026:art-47-bis",
+      "norm": "CCAA_LA_RIOJA",
+      "article": "art-47-bis",
+      "tax_year": 2026,
+      "territory": "la_rioja",
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        1227,
+        1234
+      ],
+      "title": "Bonificación en la cuota por arrendamiento de fincas rústicas.",
+      "module": "Fifty_professionallease",
+      "scope": "FiftyProfessionalLease",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_rural_lease",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "professional_farmer",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "local_tax_residence",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "farm_assignment",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relief_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-41",
+      "unit": "CCAA_ARAGON:2026:art-131-11",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-11",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "lines": [
+        1261,
+        1266
+      ],
+      "title": "Reducción en la adquisición mortis causa por descendientes, ascendientes y cónyuge del causante fallecido por actos de terrorismo o violencia de género.",
+      "module": "Fifty_victiminheritance",
+      "scope": "FiftyVictimInheritance",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_relative",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "recognised_terrorism_victim",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "recognised_gender_violence_victim",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-42",
+      "unit": "CCAA_CATALUNA:2026:art-631-27",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-631-27",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        843,
+        846
+      ],
+      "title": "Supuestos de aplicación.",
+      "module": "Fifty_natureinheritance",
+      "scope": "FiftyNatureInheritance",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_relative",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "forest_land",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "protected_natural_area",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "natura_network",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-43",
+      "unit": "CCAA_EXTREMADURA:2026:art-28",
+      "norm": "CCAA_EXTREMADURA",
+      "article": "art-28",
+      "tax_year": 2026,
+      "territory": "extremadura",
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "lines": [
+        1162,
+        1167
+      ],
+      "title": "Mejora de la reducción en las donaciones de explotaciones agrarias.",
+      "module": "Fifty_farmgift",
+      "scope": "FiftyFarmGift",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "qualifying_relative",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "local_farm_or_usufruct",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "national_requirements",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-44",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-29",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-29",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1445,
+        1450
+      ],
+      "title": "Reducción por adquisición de bienes integrantes del patrimonio histórico o cultural de las Illes Balears.",
+      "module": "Fifty_localheritageinheritance",
+      "scope": "FiftyLocalHeritageInheritance",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "spouse_or_descendant",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "local_heritage",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "retention_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-45",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-30",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-30",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1451,
+        1456
+      ],
+      "title": "Reducción por adquisición de bienes integrantes del patrimonio histórico español o del patrimonio histórico o cultural de otras comunidades autónomas.",
+      "module": "Fifty_nationalheritageinheritance",
+      "scope": "FiftyNationalHeritageInheritance",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "spouse_or_descendant",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_heritage",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "retention_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-46",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-41",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-41",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1629,
+        1632
+      ],
+      "title": "Reducciones por adquisición de bienes y derechos afectos a actividades económicas.",
+      "module": "Fifty_businessgift",
+      "scope": "FiftyBusinessGift",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "spouse_or_descendant",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "exempt_business",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-47",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-42",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-42",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1633,
+        1636
+      ],
+      "title": "Reducciones por adquisición de participaciones sociales en entidades.",
+      "module": "Fifty_sharesgift",
+      "scope": "FiftySharesGift",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "spouse_or_descendant",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "exempt_shares",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-48",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-45-quater",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-45-quater",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1757,
+        1762
+      ],
+      "title": "Reducción por excesos de adjudicación en adquisiciones por causa de muerte.",
+      "module": "Fifty_uncompensatedexcess",
+      "scope": "FiftyUncompensatedExcess",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "inheritance_partition",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_group",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "indivisible_asset",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "partition_agreement",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "compensation_impossible",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-49",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-46",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-46",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1763,
+        1766
+      ],
+      "title": "Reducción por adquisición de bienes integrantes del patrimonio histórico o cultural de las Illes Balears.",
+      "module": "Fifty_localheritagegift",
+      "scope": "FiftyLocalHeritageGift",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "spouse_or_descendant",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "local_heritage",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "retention_met",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "qualifying_public_donation",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "F50-50",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-49",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-49",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "lines": [
+        1821,
+        1824
+      ],
+      "title": "Reducción en las donaciones a patrimonios protegidos titularidad de personas con discapacidad.",
+      "module": "Fifty_protectedgift",
+      "scope": "FiftyProtectedGift",
+      "inputs": [
+        {
+          "name": "qualifying_value",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "protected_estate",
+          "type": "boolean",
+          "unit": "bool"
+        },
+        {
+          "name": "article_48_applied",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction_amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ]
+    }
+  ]
+}

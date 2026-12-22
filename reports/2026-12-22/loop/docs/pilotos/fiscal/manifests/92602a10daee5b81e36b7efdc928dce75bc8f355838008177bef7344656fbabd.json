@@ -1,0 +1,61 @@
+{
+  "base_sha": "d15ccd1c9bd7df1b1bf48d0372e6790bd4055f25",
+  "candidate_sha": "2492c54cdbd701114d1fd6b5105c61e94df249c5",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "e881bd4b24a833fec8d8278f77f201373a4e22e1af5f087b2b19f3474cde02bc",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "913e56c317a2a211436f72966f238eaea744b4a292e25aebfd94c4233dffe7e4",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "8951cbad84fcaaf1886f6b32ab59d4c2a1fe7f3fcf87bf92a4b6677322549742",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "fbcc1fa7b5feb919d27fd2be6084a630bcd099f08a6cf0d385d97b4c62dce240",
+  "env_hash": "ea4c52ff547f6130e9bb8ac78ccf786e06fa84b7a2a22a871404a92d87ce780a",
+  "gate_ref": "ce00bbc70d96587c7a8b20abc612562b88c64a77ad8cc191c3e09e8f353334c6",
+  "obligations": {
+    "CCAA_MADRID:2026:art-19": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/madrid_ip_minimum.catala_en.md",
+      "scope": "MadridIpMinimum",
+      "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+      "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+      "test": "src/pilot/tests/test_madrid_ip_minimum.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "13820d2895ef355de4478ed63e2f6ab153e8b15941fa3c3dc485a7d5d78942c2",
+  "spec_hash": "b43ed27075e36e9a4c05e7f7788468588bb814e30cacb26ec72144a10beb2870",
+  "tools_fingerprint": "f9c9b8e145b92be78a8d7b57d5e159e34a304d42efdd3d3ec03f3e8e9516f873",
+  "tools_sha": "e9684145e2d9be74052569ab3534d366f62f3a24",
+  "unit_id": "CCAA_MADRID:2026:art-19"
+}

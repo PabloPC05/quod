@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-038",
+  "module": "Batch_acreditaragonart1227",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-122-7",
+      "summary": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota tributaria en operaciones de préstamo a microempresas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

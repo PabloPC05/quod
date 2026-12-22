@@ -1,0 +1,424 @@
+{
+  "official_credit": false,
+  "unit": "EUR-cent",
+  "input_sha256": "c633d3863b0263d282294d125059bf6ecbf3c559a25fb8dfcf40f04850d4886b",
+  "reference_sha256": "e144a434de7e134d652cdffc789020a9cefb25e22fbad2a917a6acafa426e372",
+  "engines": {
+    "quod-ocaml": {
+      "status": "not_applicable",
+      "invoked": false,
+      "cases": 2,
+      "unsupported_cases": 2,
+      "partial_cases": 0,
+      "exact_cases": 0,
+      "fields": {
+        "0545": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "0546": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "savings_base": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "offset_current": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "offset_prior_movable": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        }
+      },
+      "requested": 5,
+      "emitted": 0,
+      "coverage": 0.0,
+      "unsupported": 5,
+      "unsupported_rate": 1.0,
+      "exact_all": 0.0,
+      "exact_emitted": null,
+      "within_cent": null,
+      "mae": null,
+      "maxae": null,
+      "discrepancies": 0,
+      "deltas": []
+    },
+    "quod-python": {
+      "status": "not_applicable",
+      "invoked": false,
+      "cases": 2,
+      "unsupported_cases": 2,
+      "partial_cases": 0,
+      "exact_cases": 0,
+      "fields": {
+        "0545": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "0546": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "savings_base": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "offset_current": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "offset_prior_movable": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        }
+      },
+      "requested": 5,
+      "emitted": 0,
+      "coverage": 0.0,
+      "unsupported": 5,
+      "unsupported_rate": 1.0,
+      "exact_all": 0.0,
+      "exact_emitted": null,
+      "within_cent": null,
+      "mae": null,
+      "maxae": null,
+      "discrepancies": 0,
+      "deltas": []
+    },
+    "quod-c": {
+      "status": "not_applicable",
+      "invoked": false,
+      "cases": 2,
+      "unsupported_cases": 2,
+      "partial_cases": 0,
+      "exact_cases": 0,
+      "fields": {
+        "0545": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "0546": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "savings_base": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "offset_current": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "offset_prior_movable": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        }
+      },
+      "requested": 5,
+      "emitted": 0,
+      "coverage": 0.0,
+      "unsupported": 5,
+      "unsupported_rate": 1.0,
+      "exact_all": 0.0,
+      "exact_emitted": null,
+      "within_cent": null,
+      "mae": null,
+      "maxae": null,
+      "discrepancies": 0,
+      "deltas": []
+    },
+    "redondeo-final-2025": {
+      "status": "ok",
+      "invoked": true,
+      "submitted_cases": 2,
+      "command_sha256": "12a68b6408ff1306180d30de55379f97cbac884ac5aa109eb2a74f4adc6a1279",
+      "artifacts": {
+        "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+      },
+      "runtime_sha256": [
+        "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+        "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+      ],
+      "seconds": 0.024104666023049504,
+      "ms_per_case": 12.052333011524752,
+      "output_sha256": "56f55324c1bc0edd220688d2866feaa3ecc8eef775c3adc70681f1181ec9e47e",
+      "cases": 2,
+      "unsupported_cases": 0,
+      "partial_cases": 1,
+      "exact_cases": 1,
+      "fields": {
+        "0545": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "0546": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "savings_base": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "offset_current": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "offset_prior_movable": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        }
+      },
+      "requested": 5,
+      "emitted": 4,
+      "coverage": 0.8,
+      "unsupported": 1,
+      "unsupported_rate": 0.2,
+      "exact_all": 0.8,
+      "exact_emitted": 1.0,
+      "within_cent": 1.0,
+      "mae": 0.0,
+      "maxae": 0,
+      "discrepancies": 0,
+      "deltas": []
+    },
+    "tabla-2025": {
+      "status": "ok",
+      "invoked": true,
+      "submitted_cases": 2,
+      "command_sha256": "df438f9b869a08059b7bb4472b0ac7a3a1d040042ee6f192af01638d1f6b7c9e",
+      "artifacts": {
+        "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+      },
+      "runtime_sha256": [
+        "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+        "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+      ],
+      "seconds": 0.023854541999753565,
+      "ms_per_case": 11.927270999876782,
+      "output_sha256": "56f55324c1bc0edd220688d2866feaa3ecc8eef775c3adc70681f1181ec9e47e",
+      "cases": 2,
+      "unsupported_cases": 0,
+      "partial_cases": 1,
+      "exact_cases": 1,
+      "fields": {
+        "0545": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "0546": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "savings_base": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "offset_current": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "offset_prior_movable": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        }
+      },
+      "requested": 5,
+      "emitted": 4,
+      "coverage": 0.8,
+      "unsupported": 1,
+      "unsupported_rate": 0.2,
+      "exact_all": 0.8,
+      "exact_emitted": 1.0,
+      "within_cent": 1.0,
+      "mae": 0.0,
+      "maxae": 0,
+      "discrepancies": 0,
+      "deltas": []
+    },
+    "tramos-2025": {
+      "status": "ok",
+      "invoked": true,
+      "submitted_cases": 2,
+      "command_sha256": "382e0b1af035cb107a4263917e38ec65be74fd0d71e431b665b77504047acdb6",
+      "artifacts": {
+        "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+      },
+      "runtime_sha256": [
+        "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+        "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+      ],
+      "seconds": 0.02382666600169614,
+      "ms_per_case": 11.91333300084807,
+      "output_sha256": "56f55324c1bc0edd220688d2866feaa3ecc8eef775c3adc70681f1181ec9e47e",
+      "cases": 2,
+      "unsupported_cases": 0,
+      "partial_cases": 1,
+      "exact_cases": 1,
+      "fields": {
+        "0545": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "0546": {
+          "total": 1,
+          "unsupported": 1,
+          "mae": null,
+          "coverage": 0.0
+        },
+        "savings_base": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "offset_current": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        },
+        "offset_prior_movable": {
+          "total": 1,
+          "emitted": 1,
+          "exact": 1,
+          "within_cent": 1,
+          "absolute_sum": 0,
+          "maxae": 0,
+          "mae": 0.0,
+          "coverage": 1.0
+        }
+      },
+      "requested": 5,
+      "emitted": 4,
+      "coverage": 0.8,
+      "unsupported": 1,
+      "unsupported_rate": 0.2,
+      "exact_all": 0.8,
+      "exact_emitted": 1.0,
+      "within_cent": 1.0,
+      "mae": 0.0,
+      "maxae": 0,
+      "discrepancies": 0,
+      "deltas": []
+    }
+  },
+  "execution_errors": 0,
+  "discrepancies": 0,
+  "passed": false,
+  "order": [
+    "redondeo-final-2025",
+    "tabla-2025",
+    "tramos-2025"
+  ],
+  "ties": [
+    [
+      "redondeo-final-2025",
+      "tabla-2025",
+      "tramos-2025"
+    ]
+  ],
+  "ranks": {
+    "redondeo-final-2025": 1,
+    "tabla-2025": 1,
+    "tramos-2025": 1
+  }
+}

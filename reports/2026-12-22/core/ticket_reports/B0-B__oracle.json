@@ -1,0 +1,89 @@
+{
+  "ticket_id": "B0-B",
+  "role": "oracle",
+  "module": "Capital_gains_rules",
+  "thresholds_verified": [
+    "$0",
+    "$99,999.99",
+    "$100,000.00",
+    "$100,000.01",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "37.1.b",
+      "summary": "El scope no prorratea: `net_equity_value` es el patrimonio neto «que corresponda a los valores transmitidos» y `three_year_average_results` el promedio en la parte que corresponda a esos valores, ya calculados por el llamador. El caso Test_Oracle_B0B_Total_Is_Not_Prorated_By_The_Scope lo fija pasando los totales de la sociedad ($1,000,000.00 y $200,000.00): el suelo es $1,000,000.00 y la ganancia $600,000.00, es decir, el error silencioso que el contrato corregido evita.",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "Caso de control del prorrateo: sociedad con $1,000,000.00 de patrimonio neto y $200,000.00 de promedio de resultados; el 10 % transmitido deja `net_equity_value` = $100,000.00 y `three_year_average_results` = $20,000.00. Capitalizado: $20,000.00 x 5 = $100,000.00, luego las dos vías del suelo coinciden en $100,000.00 y los cuatro puntos de frontera dan valor de transmisión $100,000.00, $100,000.00, $100,000.00 y $100,000.01.",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "La capitalización es promedio / 20 %, es decir promedio x 5; en céntimos el producto por cinco es exacto, así que no hay redondeo intermedio que la aparte del céntimo y el redondeo único por operación de money (ADR 003 §3.d) no altera ningún caso. Test_Oracle_B0B_Capitalization_Cents: $10,000.03 x 5 = $50,000.15.",
+      "adr": "003"
+    },
+    {
+      "article": "37.1.b",
+      "summary": "El suelo es el MAYOR de patrimonio neto y capitalización, no la suma: con patrimonio neto $40,000.00 y capitalización $60,000.00 el suelo es $60,000.00 (caso 4.5) y con patrimonio neto $100,000.00 y capitalización $50,000.00 es $100,000.00 (caso 4.6). Sumar daría $100,000.00 y $150,000.00 y rompería los dos casos.",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "Un promedio de resultados negativo no rebaja el suelo: la capitalización negativa (-$30,000.00 x 5 = -$150,000.00) pierde frente a un patrimonio neto positivo de $25,000.00, que es el suelo y también el valor que recibe el adquirente.",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "El valor bruto que se traslada al adquirente es el suelo ya calculado, pero con el importe real por encima de él manda el precio: con suelo $50,000.15 y precio $60,000.00 la salida es $60,000.00 y la ganancia $15,000.00 (caso 4.10). Así la frontera de la salida no queda probada solo por la rama del suelo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "37.1.b",
+      "summary": "Los `boundary_thresholds` de los dos tickets de `docs/bloque0_backlog.json` están corrompidos por una expansión de shell al escribirse: la lista es [\"/run/current-system/sw/bin/bash\", \"9,999.99\", \"00,000.00\", \"00,000.01\"], que son los restos de `$0`, `$99,999.99`, `$100,000.00` y `$100,000.01`. Los cuatro puntos de este ticket se han reconstruido desde `semantics` (u = $100,000.00, el patrimonio neto del 10 % en el caso de control); conviene arreglar el fichero.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "37.1.b",
+      "summary": "El art. 37.1.b, párrafo cuarto, define los beneficios que se promedian: «se computarán como beneficios los dividendos distribuidos y las asignaciones a reservas, excluidas las de regularización o de actualización de balances». La spec congelada no dice si `three_year_average_results` es ya ese beneficio así calculado o el resultado contable del ejercicio; los casos solo fijan qué se hace con el importe recibido (x 5), no cómo se forma. Es un contrato del llamador que conviene dejar escrito antes de que alguien pase el resultado contable sin depurar.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "37.1.b",
+      "summary": "Ni el texto ni la spec dicen qué suelo resulta cuando el patrimonio neto y la capitalización son negativos a la vez: el «mayor de los dos» sería negativo y el valor de transmisión «no podrá ser inferior» a un importe que no funciona como suelo. No he escrito ese caso; si el Coder lo acota en $0 o lo deja negativo, la decisión debe quedar en la spec del Bloque 0.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop ~/.t3/worktrees/quod/t3-477bb79e-e8eeb6c0feab8364 --command bash -c 'clerk typecheck' (stub propio en /tmp con la catala-metadata congelada y la salida acquirer_acquisition_amount declarada: el fichero de tests tipa sin errores)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck (SKIP esperado: 23 errores, todos «Variable acquirer_acquisition_amount is not a declared output of scope Capital_gains_rules.CapitalGainOrLoss»; la salida la añade el Coder en su rama paralela. Ningún otro error de sintaxis ni de tipos)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

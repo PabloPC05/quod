@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-134",
+  "module": "Batch_cbeneficiaryidentification",
+  "role": "planner",
+  "thresholds_verified": [
+    "1 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-497-bis",
+      "summary": "Porcentaje mínimo de capital de asociación de accionistas para identificar beneficiarios últimos.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

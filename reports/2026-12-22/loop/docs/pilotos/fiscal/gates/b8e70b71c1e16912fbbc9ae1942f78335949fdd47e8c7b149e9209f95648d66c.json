@@ -1,0 +1,60 @@
+{
+  "base_sha": "5e080ff82b4972e792badde361067432b92c19fb",
+  "candidate_sha": "851e7c08da19e1b485f5b684bd25a67f4f0aecd1",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "03b354553eb07abf05fc2be95f6b7d89a03a076c1ef835b9ef5e69e6df29d18a",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "f802830bc40eb9012378708d75f90808bb6f284fa469d3e59d9c45a681d9c14e",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "5200cadd1a6ae8cfff6a9394127ec1748b276738c7ae6c4b7d823e179f044219",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "ec95ef1d9572120e06546f90944faa00f6b7780d428515f7474a8e4e450ef462",
+  "env_hash": "ea4c52ff547f6130e9bb8ac78ccf786e06fa84b7a2a22a871404a92d87ce780a",
+  "obligations": {
+    "CCAA_MADRID:2026:art-36": {
+      "completeness": "partial",
+      "module": "src/pilot/2026/madrid_notarial_residual_rate.catala_en.md",
+      "scope": "MadridNotarialResidualRate",
+      "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+      "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+      "test": "src/pilot/tests/test_madrid_notarial_residual_rate.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "9553feb1c56e2a2a2c9a16d1af1abe4337e2e9d81de1014bea94739c467dfa93",
+  "spec_hash": "dc2d592e72719e20ac090729d2fe7a1eb2b7284665f6fe1956e3969ce91dd709",
+  "tools_fingerprint": "f9c9b8e145b92be78a8d7b57d5e159e34a304d42efdd3d3ec03f3e8e9516f873",
+  "tools_sha": "e9684145e2d9be74052569ab3534d366f62f3a24",
+  "unit_id": "CCAA_MADRID:2026:art-36"
+}

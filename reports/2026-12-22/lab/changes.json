@@ -1,0 +1,53 @@
+[
+  {
+    "before": "LIRPF_35_2006_PRE2027_A",
+    "after": "LIRPF_35_2006",
+    "use_for": [
+      "LIRPF art. 24",
+      "LIRPF art. 85 (apartado 1)",
+      "LIRPF art. 101.11",
+      "LIRPF DA 61.ª"
+    ],
+    "changed": [
+      "art-101",
+      "art-24",
+      "art-85",
+      "da-61"
+    ],
+    "added": [],
+    "removed": [],
+    "ambiguous": []
+  },
+  {
+    "before": "RIRPF_439_2007_PRE2027_A",
+    "after": "RIRPF_439_2007",
+    "use_for": [
+      "RIRPF art. 85",
+      "RIRPF art. 109.2",
+      "RIRPF art. 110.5"
+    ],
+    "changed": [
+      "art-109",
+      "art-110",
+      "art-85"
+    ],
+    "added": [
+      "dt-22"
+    ],
+    "removed": [],
+    "ambiguous": []
+  },
+  {
+    "before": "CCAA_CATALUNA_PRE2027_A",
+    "after": "CCAA_CATALUNA",
+    "use_for": [
+      "Libro sexto CDCAT art. 684-2"
+    ],
+    "changed": [
+      "art-684-2"
+    ],
+    "added": [],
+    "removed": [],
+    "ambiguous": []
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-239",
+  "module": "Batch_erevaluationfine",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-122",
+      "summary": "Multa proporcional única sobre importe de revalorización por incumplimiento de información en memoria.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

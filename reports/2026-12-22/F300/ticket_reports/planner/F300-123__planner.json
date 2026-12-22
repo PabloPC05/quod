@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-123",
+  "module": "Batch_clatefilingturnover",
+  "role": "planner",
+  "thresholds_verified": [
+    "6000000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-283",
+      "summary": "Volumen de facturación anual de sociedad o grupo que activa el límite incrementado de multa por retraso en depósito de cuentas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

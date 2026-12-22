@@ -1,0 +1,14 @@
+{
+  "runner": "7565ce67ca5fc6b88bddbd016bcee53510e196cd1a4d78699584fd560b0a6517",
+  "sources": "1bc885d81058478c3fd1d94016d3ba62d0824747afe54ae4fb4d48ed8ef24940",
+  "revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+  "scenarios": 256,
+  "phases": {
+    "after_prepared": 128,
+    "after_cas": 128
+  },
+  "checks": 896,
+  "seconds": 2.105769958,
+  "peakKiB": 101024,
+  "duplicateEvidence": 0
+}

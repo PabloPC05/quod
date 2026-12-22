@@ -1,0 +1,61 @@
+{
+  "base_sha": "4aa9107a527dfa364006178c936666c249f77008",
+  "candidate_sha": "5e66925d6871da02a5d08f2f04e681e400251891",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "0f23168b62066324877c0290d45329ea319232d1ec0dbbda97fb46ac5a796b45",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "56cc2741067c98ed88f3ad8d9cf70137e9885cf20c7f2ad38f41771464edb26a",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "40cc259d9d70475ac6cfe60940ccc694e6849f4606b5772dd584fbc17ceb9906",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "gate_ref": "b917be1828b4f25256f42fb45665025d8d0ee60ad96f985c32d5ae09fb714692",
+  "obligations": {
+    "LGT_58_2003:2026:art-206": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/withholding_certificate_penalty.catala_en.md",
+      "scope": "WithholdingCertificatePenalty",
+      "source_path": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "test": "src/pilot/tests/test_withholding_certificate_penalty.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "292f165f3534abf3c2a02ea47e5bce07c342651cc9cfba9364c96d5b1527b3ef",
+  "spec_hash": "edea8713fe60cc9481b4d0ed352fbc8a9d7c60f947be7efb6009c885f23e7829",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "LGT_58_2003:2026:art-206"
+}

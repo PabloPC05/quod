@@ -1,0 +1,26 @@
+{
+  "ticket_id": "W5-IP-20",
+  "role": "coder",
+  "module": "Ip_filing_obligation",
+  "thresholds_verified": [
+    "$0",
+    "$2,000,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "summary": "Umbral estricto del patrimonio y cuota a ingresar positiva como vías independientes."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-IP-20 --role coder --base 85481dc1",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/cross_check_wave2.py W5-IP-20 --coder-branch lab2/ip --oracle-branch lab2/or-ip --base 85481dc1 --json",
+      "status": "ok"
+    }
+  ]
+}

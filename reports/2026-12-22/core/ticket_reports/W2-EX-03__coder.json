@@ -1,0 +1,158 @@
+{
+  "ticket_id": "W2-EX-03",
+  "role": "coder",
+  "module": "Extremadura_birth_and_foster_deductions",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$55,000.00",
+    "1 hijo",
+    "2 hijos",
+    "3 hijos",
+    "183 días",
+    "90 días",
+    "3.000 habitantes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "3.1",
+      "summary": "La deducción del art. 3 exige parto o adopción múltiple: los 300 euros van «por hijo nacido o adoptado en el período impositivo» pero dentro del supuesto «En el caso de parto o adopción múltiple», de modo que un solo hijo en el período no genera deducción y la cuantía por hijo existe a partir de dos (`children_count >= 2`). `children_count` es el número de hijos de ese parto o adopción, un dato acreditado del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.1",
+      "summary": "El ordinal de 500 / 1.000 / 1.200 euros se cuenta entre todos los hijos del contribuyente y no entre los nacidos en el período: dos gemelos ocupan los ordinales primero y segundo. La entrada `birth_or_adoption_ordinals` es la lista de ordinales de los hijos cuya deducción corresponde al ejercicio y la ventana —el año del nacimiento o adopción y los dos siguientes— la controla el llamador, tal como fija el ADR 007 §3 (D-12).",
+      "adr": "007"
+    },
+    {
+      "article": "3.1, 3 bis.2 y 12 bis",
+      "summary": "«No sea superior a» se traduce en `<=` (ADR 003 §1.1): 30.000,00 euros exactos en tributación individual y 55.000,00 en conjunta dan derecho a la deducción y el céntimo siguiente la deja en cero. La magnitud comparada es la suma de la base imponible general y la del ahorro, en `money` y sin conversión, y se prueba también repartida entre las dos bases para separar «suma de las dos» de «una sola».",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "La exclusión del límite de renta solo alcanza a las deducciones que el precepto enumera —entre ellas el art. 3— y no al art. 3 bis ni al art. 4, que no nombra: el scope del art. 3 bis conserva su límite aunque el contribuyente resida en un municipio de menos de 3.000 habitantes, y el del art. 4 no tiene límite de ninguna clase. Se prueba con un caso explícito en el scope del art. 3 bis.",
+      "adr": null
+    },
+    {
+      "article": "12 bis",
+      "summary": "La exclusión exige dos requisitos copulativos: residencia en municipio o entidad local menor con población «inferior a 3.000 habitantes» (`< 3.000`, ADR 003 §1.1, con 2.999 / 3.000 / 3.001 probados) y además una de las dos letras —familia con consideración legal de numerosa, o ascendiente separado legalmente o sin vínculo matrimonial con dos hijos—. Los cuatro hechos son entradas ya resueltas por el llamador y el módulo no reconstruye ninguno.",
+      "adr": "003"
+    },
+    {
+      "article": "3.2, 3 bis.3 y 4 (párrafos segundo y tercero)",
+      "summary": "El reparto «por partes iguales» entra como número de contribuyentes con derecho (`taxpayers_sharing_deduction`), blindado con `Integer.max of (n, 1)` para que un cero o un negativo no divida por cero, y la fracción resultante se acota en `[0, 1]` por los dos extremos; 1 es el valor por defecto y significa que no hay reparto. En el art. 4 el prorrateo solo procede en tributación individual, de modo que el llamador pasa 1 en la conjunta.",
+      "adr": "003"
+    },
+    {
+      "article": "4",
+      "summary": "La escala de días de convivencia tiene dos suelos: «183 días o más» es `>= 183` (250 euros), «inferior a 183 días y superior a 90 días» es el tramo de 91 a 182 días (125 euros) y 90 días o menos no da derecho a nada. Se prueban 182 / 183 / 184 y 90 / 91 / 92, que son los valores enteros contiguos del umbral en un campo `integer`. Los días son un dato ya contado por el llamador y el régimen del acogimiento un hecho acreditado.",
+      "adr": "003"
+    },
+    {
+      "article": "3.1, 3 bis.1 y 4",
+      "summary": "Un solo redondeo (ADR 003 §3.d): cada cuantía legal es exacta en céntimos y la cadena —la suma de las cuantías por hijo o por menor y el reparto por partes iguales— se compone en `decimal` y se convierte a `money` una sola vez con `$1.00 *`. El reparto se aplica siempre después de sumar, para que el único truncamiento posible sea el del total y no el de cada sumando (un reparto por hijo produciría 300,02 en lugar de 300,00 con siete contribuyentes).",
+      "adr": "003"
+    },
+    {
+      "article": "3, 3 bis y 4",
+      "summary": "Suelo en `$0` en la deducción de los tres scopes con `Money.max of $0, (…)` (ADR 003 §4.1). Cada sumando de los recorridos es una cuantía legal positiva o cero, así que el suelo ya se cumple en cada uno sin recortar ningún importe del BOE; la lista vacía suma cero y una base imponible negativa no altera el signo de la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.4",
+      "summary": "Las tres deducciones se publican por separado y son compatibles: el art. 3 bis.4 declara expresamente compatible la del art. 3 bis con la del art. 3 y el art. 4 no establece incompatibilidad alguna. Cada scope publica su importe y la incompatibilidad con deducciones de otros tickets se resuelve en el llamador.",
+      "adr": null
+    },
+    {
+      "article": "12 bis, 3 y 3 bis",
+      "summary": "El límite de renta se modela como regla base de importe cero y la concesión como su excepción (`label`/`exception`), sin ninguna condición negativa del llamador (AGENTS.md §1.2). En el scope del art. 3 la condición que gobierna la excepción es `income_limit_met`, que ya incorpora la exclusión del art. 12 bis como disyuntiva, de modo que el precepto no añade una segunda excepción hermana.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4",
+      "summary": "El scope del art. 4 no recibe `filing_mode` en la spec congelada, así que el módulo no puede distinguir por sí mismo la tributación individual de la conjunta: el reparto de los párrafos segundo y tercero se aplica cuando el llamador pasa un número de contribuyentes mayor que 1, y en tributación conjunta debe pasar 1. Es un contrato del llamador, documentado en el módulo; si el Planner prefiere que el scope reciba el modo de tributación, habría que recongelar la spec y no se ha hecho.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4",
+      "summary": "El régimen del acogimiento —familiar temporal, permanente o de urgencia, y los simples, permanentes y preadoptivos subsistentes de la disposición adicional única del Decreto Legislativo 1/2018— es un hecho acreditado que la spec no recibe como entrada: un menor incluido en `foster_care_cohabitation_days` se supone en uno de esos regímenes. El módulo mide solo los días de convivencia, que es lo que la letra del art. 4 gradúa.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis",
+      "summary": "La población del municipio entra como `municipality_population` sin que el módulo fije el año de referencia del padrón: el precepto habla de «población inferior a 3.000 habitantes» y ninguna fuente de `sources/` fija la fecha de la cifra, así que es un dato del llamador, igual que en el resto de los tickets de Extremadura que usan la misma entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 y 3 bis.1",
+      "summary": "Un `children_count` distinto de dos o más y un ordinal cero o negativo son datos fuera de contrato del llamador (ADR 003 §4.4): el módulo no los corrige ni inventa hijos, simplemente no aportan sumando. Queda escrito en el contrato de los dos scopes y probado con un ordinal cero y con días de convivencia negativos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` de este checkout todavía no incluye W2-EX-03 —la rama parte de la rama de integración, antes de que el Integrador regenere la fusión—, así que la ejecución del script sobre el repo no verifica mecánicamente este ticket. La cobertura se comprobó con `python3 scripts/check_boundaries.py --root <directorio temporal propio>` sobre un backlog de una sola entrada construido desde `docs/wave2_backlog/extremadura.json`: 1/1 tickets con las tres fronteras en dinero y 1/1 con sus cuatro clases de entrada, sin avisos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/orchestrate_wave2.py verify-scope",
+      "summary": "El comando del prompt usa la base por defecto `main`, que en este worktree está por detrás de la rama de integración (`feat/wave2b-luffy`), así que el diff `main...HEAD` incluye cientos de ficheros de otros tickets ya fusionados y la puerta falla por ellos. Ejecutado con `--base feat/wave2b-luffy`, que es el punto de partida real de la rama, el único diff son los ficheros del contrato del Coder y la puerta pasa.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_extremadura_birth_and_foster_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 35.1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_extremadura_birth_and_foster_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 80.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_birth_and_foster_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.61
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.07
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con el fragmento de Extremadura y el ticket W2-EX-03>",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-03 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.09
+    }
+  ]
+}

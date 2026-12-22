@@ -1,0 +1,7 @@
+{"model": "regex", "case": "NA62.6", "ok": true, "usage": {}, "seconds": 0.0002317}
+{"model": "regex", "case": "NA62.8", "ok": true, "usage": {}, "seconds": 4.04e-05}
+{"model": "regex", "case": "NA62.9c", "ok": true, "usage": {}, "seconds": 6.01e-05}
+{"model": "regex", "case": "NA64.1", "ok": true, "usage": {}, "seconds": 2.7e-05}
+{"model": "regex", "case": "BI77", "ok": true, "usage": {}, "seconds": 1.32e-05}
+{"model": "regex", "case": "BI78", "ok": true, "usage": {}, "seconds": 1.53e-05}
+{"model": "regex", "case": "BI93", "ok": true, "usage": {}, "seconds": 3.03e-05}

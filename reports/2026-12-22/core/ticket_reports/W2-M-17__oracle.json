@@ -1,0 +1,163 @@
+{
+  "ticket_id": "W2-M-17",
+  "role": "oracle",
+  "module": "Madrid_deduction_limits",
+  "thresholds_verified": [
+    "$26,414.22",
+    "$37,322.20",
+    "$30,930.00",
+    "$61,860.00",
+    "10%",
+    "$0",
+    "$26,414.21",
+    "$26,414.23",
+    "$37,322.19",
+    "$37,322.21",
+    "$30,929.99",
+    "$30,930.01",
+    "$61,859.99",
+    "$61,860.01",
+    "$92,790.00",
+    "$92,790.01",
+    "$123,720.00",
+    "$247,440.01",
+    "$0.01",
+    "$0.04",
+    "$0.05",
+    "$0.25",
+    "$1,000.01",
+    "$1,234.56",
+    "$1,234.57"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "18.1",
+      "summary": "«No sea superior a» es <= (ADR 003 §1.1): el umbral exacto de 26.414,22 (arts. 6, 7 y 8 en individual), 37.322,20 (en conjunta) y 30.930,00 (art. 4 en individual) da derecho, y un céntimo más lo quita. El párrafo primero y el segundo comparten el umbral de 37.322,20 en tributación conjunta, así que 37.322,21 en conjunta tumba los dos booleanos a la vez, mientras que en individual 37.322,20 tumba también el del art. 18.2 con un solo miembro.",
+      "adr": "003"
+    },
+    {
+      "article": "18.1, párrafo tercero",
+      "summary": "El texto excluye el derecho «cuando la suma … sea superior a 61.860 euros», de modo que la condición publicada se cumple con <= y el valor exacto 61.860,00 entra. La magnitud comparada es la suma de las bases imponibles de todos los miembros de la unidad familiar, que incluye la del contribuyente (misma definición que el párrafo primero, «en los mismos términos previstos en el primer párrafo de este apartado»).",
+      "adr": "003"
+    },
+    {
+      "article": "18.1, párrafo tercero",
+      "summary": "«Sin perjuicio de los límites generales establecidos en los párrafos anteriores» hace que el tope de la unidad familiar se acumule y no sustituya a los límites personales. En el contrato congelado eso se traduce en tres booleanos independientes que deben poder discrepar en los dos sentidos: los escenarios Family_Unit_Met_While_Income_Limits_Fail y Arts_6_7_8_Individual_Above_By_One_Cent fijan las dos combinaciones. La consecuencia (que el art. 4 y el art. 8 exigen los dos booleanos) la encadenan los módulos de W2-M-05 y W2-M-07, no este.",
+      "adr": null
+    },
+    {
+      "article": "18.2",
+      "summary": "«No supere la cantidad en euros resultante de multiplicar por 30.930 el número de miembros» es <= 30.930 × miembros, y la magnitud comparada es la misma suma de bases de todos los miembros (incluido el contribuyente): el Manual práctico de Renta 2025 (Madrid, «Por gastos educativos») reformula el límite como «la suma de la base imponible general y del ahorro del contribuyente, junto con la correspondiente al resto de miembros de su unidad familiar … no supere la cantidad … resultante de multiplicar por 30.930 el número de miembros», es decir la suma completa frente al umbral, no la suma más el total de la familia. Los casos Members_* prueban 30.930 × 1, 2, 3, 4 y 8; el umbral de dos miembros coincide con el tope de 61.860 del párrafo tercero.",
+      "adr": null
+    },
+    {
+      "article": "18.3",
+      "summary": "La salida donations_base_limit es el tope —el 10 por cien de la base liquidable, suma de la general y la del ahorro— y no la base ya recortada: el contrato congelado no recibe ninguna entrada de donativos, así que el recorte contra el importe donado lo hace el consumidor con Money.min. Se prueba que la magnitud es la base liquidable y no la imponible (imponible 26.414,22 con liquidable 50.000,00 dan $5,000.00, no $2,641.42) y que el apartado 3 no tiene límite de renta (imponible 100.000,00 con los cuatro booleanos a falso y tope de $3,000.00).",
+      "adr": null
+    },
+    {
+      "article": "18.3",
+      "summary": "El 10 % se calcula como un único producto sobre la suma de las dos bases liquidables y se convierte a money una sola vez (ADR 003 §3.c.1, §3.d.1 y ADR 004 §7): 5.000,03 + 5.000,02 = 10.000,05 dan 1.000,005 → $1,000.01, mientras que redondear cada base por su lado daría $1,000.00. Los tres casos de mitad exacta de céntimo (0,005 → $0.01; 1.234,565 → $1,234.57; 1.000,005 → $1,000.01) fijan la mitad al alza frente al redondeo al par y al truncamiento.",
+      "adr": "003"
+    },
+    {
+      "article": "18.3",
+      "summary": "Una base liquidable negativa da un tope negativo, que no tiene encaje legal (un límite de base de deducción negativo), así que la salida se acota en $0 con la misma regla del suelo de ADR 003 §4.1: −$0.10 de base liquidable son −0,01 de tope y la salida es $0, no −$0.01. Es la clase negative_money, junto con las bases imponibles negativas, que hacen cumplir los cuatro límites sin recorte adicional.",
+      "adr": "003"
+    },
+    {
+      "article": "18.2",
+      "summary": "Clase zero_divisor: el divisor family_unit_members es una precondición entera >= 1 que el módulo protege con Integer.max of 1, … (nota de la spec congelada). Un 0 se comporta como un miembro y el umbral queda en 30.930,00: 30.930,00 cumple, 30.930,01 no cumple y 61.860,00 tampoco (con protección a 2 habría cumplido). No se prueba un número negativo de miembros: está fuera de dominio y el contrato no lo regula (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "18",
+      "summary": "El art. 18 no contiene escala autonómica ni cuota íntegra, así que este fichero no duplica los tramos ni la columna «Cuota íntegra» del cuadro del art. 1: la escala es el ticket W2-M-01 (Madrid_regional_gross_tax) y se comprueba límite a límite en test_madrid_regional_gross_tax_oracle.catala_en.md. Los umbrales del art. 18 se comparan con bases imponibles y liquidables y son independientes de la escala.",
+      "adr": null
+    },
+    {
+      "article": "18",
+      "summary": "La spec congelada del art. 18 no publica ningún label ni exception: expone cinco condiciones independientes. La cadena de prelación del texto (los tres párrafos del apartado 1 y los apartados 2 y 3, con el «sin perjuicio» del párrafo tercero) se prueba por el valor de los booleanos y no por excepciones de este scope. El art. 18.4 (certificados y justificantes) no es calculable y la spec no le da entrada: es atestación del llamador (ADR 003 §4.4).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "18.1, párrafo tercero, y 18.2",
+      "summary": "El campo family_unit_tax_bases_sum sostiene dos apartados y el comentario de la spec congelada solo lo define para el párrafo tercero («la suma de las bases imponibles de todos los miembros de la unidad familiar»), sin decir si incluye la del propio contribuyente. Los casos se han construido con la lectura de que sí la incluye, que es la única compatible con el Manual práctico de Renta 2025 (Madrid, «Por gastos educativos»), donde la comparación del art. 18.2 se hace con «la suma de la base imponible general y del ahorro de todos los miembros»; si el Coder hubiera leído el campo como «el resto de miembros», el apartado 2 tendría que sumar además general_tax_base y savings_tax_base y discreparían casi todos los escenarios con bases no nulas —el primero, Members_Two_Below_By_One_Cent, donde la suma total de 61.859,99 con dos miembros pasaría a 123.719,98 frente al umbral de 61.860—. Falta una frase en el contrato del scope que lo diga.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18.2",
+      "summary": "El divisor family_unit_members solo se usa para multiplicar 30.930 y la spec lo declara precondición >= 1 protegida con Integer.max of 1, …; el BOE no regula una unidad familiar sin miembros, así que el comportamiento en 0 es convención del contrato y no texto legal. Los tests de la clase zero_divisor fijan la protección a 1; si el módulo eligiera otra (por ejemplo 2, que es el mínimo de una unidad familiar conyugal), los tres escenarios Zero_Members_* lo delatarían. No se prueba 0 miembros con modalidad conjunta para no afirmar una combinación que la ley no permite.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.1 y 18.2",
+      "summary": "La composición de la unidad familiar (conyugal, monoparental o no conyugal) y el número de miembros se resuelven por el art. 82.1.2.ª LIRPF, que el Manual invoca expresamente y que no está en sources/: entra como dato del llamador, igual que la suma de bases. La spec congelada no documenta ese contrato, de modo que un llamador podría pasar la suma de los miembros equivocados (por ejemplo, agregando las bases del cónyuge en una unidad monoparental) sin que el módulo lo detecte.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18.3",
+      "summary": "La salida se llama donations_base_limit y el texto habla de que «la base de la misma no podrá exceder del 10 por cien de la base liquidable». La lectura adoptada es que publica el tope (10 % de la base liquidable) porque el scope no recibe ninguna entrada de donativos, y así lo aprovecha el módulo de donativos con Money.min; si el consumidor esperase la base ya recortada, recibiría un importe mayor que el donado. Conviene que el comentario del scope nombre el tope y no la base.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.1",
+      "summary": "El tope de 61.860 euros del párrafo tercero se aplica a los arts. 4 y 8 y no a los arts. 6 y 7, y el primer párrafo se aplica a los arts. 6, 7 y 8: la combinación de qué booleano consume cada deducción vive en los módulos de la tanda (W2-M-05, W2-M-06 y W2-M-07) y este fichero solo publica las condiciones. Si algún consumidor encadenara los booleanos en otro orden, el error no se vería aquí; queda anotado para la auditoría streaming, que es quien cruza los dos lados.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_repo.py` y `check_boundaries.py`, todavía no incluye W2-M-17 (21 tickets, ninguno es este), así que la comprobación mecánica de los cuatro umbrales en dinero y de las dos clases de entrada no verifica este ticket aún: la cobertura queda acreditada por los 41 escenarios de test_madrid_deduction_limits_oracle.catala_en.md hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-M-17",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck' con una assertion sobre una salida inexistente inyectada (sonda: comprobar que el fichero del Oracle entra en el typecheck; el typecheck la rechaza, como debe)",
+      "status": "ok",
+      "duration_seconds": 50.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 27.4
+    },
+    {
+      "command": "clerk test --backend all (no ejecutado: el módulo es el esqueleto de declaraciones del Planner, sin lógica, y las aserciones fallarían por construcción; el cruce corresponde a la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-17 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index (ejecutado durante el Oracle: rojo heredado de W2-GA-14/oracle, fusionado en main en 1b3816d, cuyas dudas con needs_adr bloqueaban collect_reports --strict; la salida no mencionaba W2-M-17 ni ningún fichero del ticket). Re-ejecutado en la auditoría de la Oleada 2A tras el revert cd003e1 de W2-GA-14: verde",
+      "status": "ok",
+      "duration_seconds": 33.5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index | grep -c 'W2-M-17' (0 hallazgos: la comprobación no imputa nada al ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

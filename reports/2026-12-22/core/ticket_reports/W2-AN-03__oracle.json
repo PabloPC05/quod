@@ -1,0 +1,145 @@
+{
+  "ticket_id": "W2-AN-03",
+  "role": "oracle",
+  "module": "Andalucia_housing_deductions",
+  "thresholds_verified": [
+    "$25,000.00",
+    "$30,000.00",
+    "$9,040.00",
+    "$1,200.00",
+    "$1,500.00",
+    "35 años",
+    "65 años",
+    "6 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "9.3",
+      "summary": "El tope del art. 9.3 es una base máxima, no un importe de deducción: la deducción es 6 % × min(cantidades; 9.040,00) y su tope en euros es 542,40 (9.040,00 × 0,06). El caso de 9.040,10 lo fija: 542,406 sería 542,41 sin tope y el texto manda 542,40. Se descarta leer 9.040 como límite en euros del resultado, que no mordería nunca (duda D-4 del Planner).",
+      "adr": "003"
+    },
+    {
+      "article": "9.1",
+      "summary": "Las condiciones de las letras a) y b) son alternativas («siempre que concurra alguna de las siguientes condiciones»): la vivienda protegida basta sin cumplir la edad y la edad basta sin vivienda protegida. Se prueba con vivienda protegida y 40 años (300,00) y con 34 años y vivienda no protegida (300,00).",
+      "adr": null
+    },
+    {
+      "article": "9.2",
+      "summary": "«No sea superior a 25.000 euros» y «a 30.000 euros» son desigualdades no estrictas: 25.000,00 y 30.000,00 cumplen y un céntimo más no (25.000,01 y 30.000,01 fallan). El umbral se elige por filing_mode y no por el importe: 25.000,01 cumple en conjunta y 30.000,00 no cumple en individual.",
+      "adr": "003"
+    },
+    {
+      "article": "9.1.b)",
+      "summary": "«Menor de 35 años» es completed_age < 35 a la fecha de devengo (art. 61.3.ª LIRPF): 34 años cumplidos cumplen, 35 cumplidos el mismo día del devengo no, y el día anterior al 35.º cumpleaños sí.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "El tope de 1.200 euros es un importe de deducción y se aplica después del producto: min(15 % × base; 1.200). Acotar la base del alquiler en 1.200 daría 180,00 en todos los casos con base superior, que es el error que el caso de 8.000,04 discrimina (espera 1.200,00, no 180,00).",
+      "adr": "003"
+    },
+    {
+      "article": "10.2",
+      "summary": "El tope de 1.500 euros del apartado 2 se aplica igual, después del producto. El caso de 9.000,00 con discapacidad (1.350,00 y no 1.200,00) prueba que el apartado 2 sube el tope de verdad y que el 15 % se mantiene.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "«Mayores de 65 años» es completed_age >= 65 (ADR 002 y ADR 003 §1.3): 65 años cumplidos el día del devengo cumplen y 64 no. Es la frontera que el ADR 002 exige probar en 65 exactos.",
+      "adr": "002"
+    },
+    {
+      "article": "10.1",
+      "summary": "El requisito subjetivo no rescata los requisitos de las letras a) y b): con renta por encima del umbral o sin el NIF del arrendador la deducción es 0,00 aunque el contribuyente sea menor de 35 años, mayor de 65 o víctima. La discapacidad tampoco exime de a) ni de b) (apartado 2, casos 9.5 y 9.6).",
+      "adr": null
+    },
+    {
+      "article": "9.1 y 10.1",
+      "summary": "La condición de víctima (arts. 6 y 7), la calificación de vivienda protegida (art. 9.1.a) y el NIF del arrendador (art. 10.1.b) son hechos acreditados del llamador y llegan como booleanos (ADR 003 §4.2); los tests prueban sus dos constructores y que cada uno frena la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "9.4 a 9.6 y 10.4",
+      "summary": "No se modelan los supuestos de divorcio, viviendas anteriores y reinversión (art. 9.4 a 9.6) ni el reparto entre declarantes (art. 10.4): son datos y prorrateos del llamador y la base y el tope son por declarante, así que todos los casos tienen un solo declarante (dudas D-3 y ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "9 y 10",
+      "summary": "Toda deducción en cuota se acota en $0,00 cuando la base es un importe negativo (ADR 003 §4.1, regla de la Oleada 2): -1.000,00 × 6 % y -2.000,00 × 15 % devuelven 0,00 y no 60,00 ni 300,00 negativos. Las bases imponibles negativas, en cambio, cumplen el requisito de renta porque el texto solo exige que la suma «no sea superior» al umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "9.1.b) y 10.1",
+      "summary": "La edad se ancla en la fecha de devengo con el cómputo de Fiscal_types.CompletedAge: aniversario recortado al último día del mes cuando el 29 de febrero no existe, de modo que quien nace el 29-02-1992 cumple 35 el 28-02-2027 y quien nace el 29-02-1960 cumple 65 el 28-02-2025.",
+      "adr": "001"
+    },
+    {
+      "article": "9 y 10",
+      "summary": "No hay tramos ni cuota íntegra que contrastar en este ticket: los dos artículos son porcentaje × base con tope. La coherencia de la columna «Cuota íntegra» de la escala andaluza es de W2-AN-01. Tampoco hay listas ni divisores en la interfaz (`zero_divisor_fields` vacío), así que empty_and_singleton_list y zero_divisor no se declaran ni se prueban.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "10.2",
+      "summary": "El apartado 2 condiciona el límite de 1.500 euros a «los requisitos de los párrafos a) y b) del apartado anterior» y omite el requisito subjetivo del apartado 1, lo que admite dos lecturas: la discapacidad es una vía propia (solo exige renta y NIF) o solo eleva el tope de quien ya accede por edad o por ser víctima. La spec congelada no lo decide («el límite de la deducción pasa a 1.500 euros»). El test Test_Oracle_Andalucia_Rent_Disability_Without_Age_Ground_1500_00 fija la lectura literal del cruce (discapacidad del 33 % con 40 años y 12.000,00 de alquiler → 1.500,00); si el módulo exige además el requisito del apartado 1 devolverá 0,00 y la auditoría streaming debe cerrar la lectura con un ADR. El Manual práctico de Renta 2025 no se pudo contrastar (la sede de la AEAT no permite acceso automatizado).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.1",
+      "summary": "La spec declara internal age_requirement_met en AndaluciaPrimaryResidenceInvestmentDeduction, nombre que sugiere que la edad es la condición general del scope. El texto hace alternativas la vivienda protegida y la edad, así que age_requirement_met no puede gobernar la deducción por sí sola: si el módulo exige la edad aunque haya vivienda protegida, Test_Oracle_Andalucia_Investment_Protected_Housing_300_00 y los casos de 542,40 devuelven 0,00 y el hallazgo es de nomenclatura de la spec, no del texto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.3",
+      "summary": "El apartado 3 dice que «la base y el límite máximo» se determinan según la normativa estatal de 2012, donde solo existe la base máxima de 9.040 euros. El módulo congela base máxima = límite máximo (duda D-4 del Planner) y este fichero espera 542,40 como tope en euros. Si la implementación devolviera otra cosa en el caso de 9.040,10, la discrepancia es de lectura del apartado 3 y no del 6 %.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "10.1.a) y 9.2",
+      "summary": "A diferencia de la deducción catalana por alquiler, la andaluza exige que la suma de las bases imponibles general y del ahorro «no sea superior» al umbral sin restar el mínimo personal y familiar. Se ha probado la lectura literal (no se resta nada). Si el backlog de la Oleada 2 pretendía homogeneizar los umbrales autonómicos descontando el mínimo, la spec tendría que declarar ese input y no lo declara.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Andalucia_housing_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

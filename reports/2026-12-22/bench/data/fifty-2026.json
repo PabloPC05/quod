@@ -1,0 +1,29 @@
+{
+  "manifest_sha256": "ed604c0816e8592578aac6f03bcd931258d226b454e0bcba46753977e168a605",
+  "panels": {
+    "blind-01-17": {
+      "cases": 1329,
+      "commitment": "abb8dbce7f4f7e881aafa1b4fa522f6ea0691fc6574b63b2d6849ca720186950"
+    },
+    "dev-01-17": {
+      "cases": 1639,
+      "commitment": "a12cfc4a0b81a82a66ca5ab2579343b974bba1c67a995717c12e504a9f43403c"
+    },
+    "blind-18-40": {
+      "cases": 1348,
+      "commitment": "1c8c6fc32692b73e4eb7d5a08723882e0f339fdeaa94e19a488e8f26ae73a320"
+    },
+    "dev-18-40": {
+      "cases": 1682,
+      "commitment": "e219b062976ed4610382170a42f9f51c5777bbcf438e23afb60bb5232dc9e54a"
+    },
+    "blind-41-50": {
+      "cases": 744,
+      "commitment": "f0257b59f32da33072075404096afc517fdf951d23f98a0f1ad6b12b2d1528f1"
+    },
+    "dev-41-50": {
+      "cases": 924,
+      "commitment": "56d3271499f2646461ad9a61125de366485e502824db5ef746ec76093c10f4e9"
+    }
+  }
+}

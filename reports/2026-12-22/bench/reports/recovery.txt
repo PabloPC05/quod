@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Integrator crash recovery handles after_prepared and after_cas cleanly without duplicate evidence or lost commits
+ok 1 - Integrator crash recovery handles after_prepared and after_cas cleanly without duplicate evidence or lost commits
+  ---
+  duration_ms: 6.543166
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.742959

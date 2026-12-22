@@ -1,0 +1,535 @@
+{
+  "R20-01": [
+    {
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "lines": [
+        1765,
+        1772
+      ]
+    }
+  ],
+  "R20-02": [
+    {
+      "source": "sources/aux/2026/BOE-A-2023-16462.md",
+      "source_sha256": "14e2d0add643bbe23bfdf29a67a9e065c34c2c46857a629a0c2266922c9a45a5",
+      "lines": [
+        67,
+        70
+      ]
+    },
+    {
+      "source": "sources/aux/2026/BOE-A-2023-16462.md",
+      "source_sha256": "14e2d0add643bbe23bfdf29a67a9e065c34c2c46857a629a0c2266922c9a45a5",
+      "lines": [
+        71,
+        75
+      ]
+    }
+  ],
+  "R20-03": [],
+  "R20-04": [],
+  "R20-05": [
+    {
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "lines": [
+        5321,
+        5342
+      ]
+    },
+    {
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "lines": [
+        7150,
+        7177
+      ]
+    }
+  ],
+  "R20-06": [
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2833,
+        2862
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2863,
+        2900
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2901,
+        2910
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2911,
+        2928
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2929,
+        2952
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2953,
+        2988
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2989,
+        3000
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        3001,
+        3006
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        3113,
+        3122
+      ]
+    },
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        3123,
+        3132
+      ]
+    }
+  ],
+  "R20-07": [
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        641,
+        648
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        649,
+        664
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        665,
+        684
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        685,
+        688
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        873,
+        876
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        877,
+        880
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        881,
+        884
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        885,
+        892
+      ]
+    }
+  ],
+  "R20-08": [
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        843,
+        846
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        873,
+        876
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        877,
+        880
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        881,
+        884
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        885,
+        892
+      ]
+    }
+  ],
+  "R20-09": [
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        735,
+        748
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        873,
+        876
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        877,
+        880
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        881,
+        884
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        885,
+        892
+      ]
+    }
+  ],
+  "R20-10": [
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        833,
+        836
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        873,
+        876
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        877,
+        880
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        881,
+        884
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        885,
+        892
+      ]
+    }
+  ],
+  "R20-11": [
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1095,
+        1108
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1115,
+        1118
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1119,
+        1126
+      ]
+    }
+  ],
+  "R20-12": [
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1085,
+        1088
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1115,
+        1118
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "lines": [
+        1119,
+        1126
+      ]
+    }
+  ],
+  "R20-13": [
+    {
+      "source": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+      "lines": [
+        2420,
+        2445
+      ]
+    },
+    {
+      "source": "sources/ip_19_1991/2026/BOE-A-2022-22684.md",
+      "source_sha256": "c490cf145452d0d7a5d4bbf28ef23c36bdb586633f74ce8439863bb100fd8cb8",
+      "lines": [
+        278,
+        388
+      ]
+    }
+  ],
+  "R20-14": [
+    {
+      "source": "sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "source_sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
+      "lines": [
+        244,
+        267
+      ]
+    },
+    {
+      "source": "sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "source_sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
+      "lines": [
+        504,
+        525
+      ]
+    }
+  ],
+  "R20-15": [
+    {
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "lines": [
+        1742,
+        1757
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "lines": [
+        1758,
+        1777
+      ]
+    }
+  ],
+  "R20-16": [],
+  "R20-17": [
+    {
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "lines": [
+        2531,
+        2568
+      ]
+    }
+  ],
+  "R20-18": [
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        103,
+        110
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        111,
+        114
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        117,
+        122
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        123,
+        134
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        1751,
+        1762
+      ]
+    }
+  ],
+  "R20-19": [
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        103,
+        110
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        111,
+        114
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        117,
+        122
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        123,
+        134
+      ]
+    },
+    {
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "lines": [
+        1751,
+        1762
+      ]
+    }
+  ],
+  "R20-20": [
+    {
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "lines": [
+        1516,
+        1535
+      ]
+    }
+  ]
+}

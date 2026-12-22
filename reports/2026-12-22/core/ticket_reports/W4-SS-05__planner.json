@@ -1,0 +1,66 @@
+{
+  "ticket_id": "W4-SS-05",
+  "role": "planner",
+  "module": "Ss_reta_annual_regularisation",
+  "thresholds_verified": [
+    "$0",
+    "12 meses del período a regularizar",
+    "30 de abril del ejercicio siguiente"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "LGSS 308.1.c) regla 3.ª",
+      "summary": "El reparto proporcional usa `months_of_the_regularised_period` como divisor, dato del llamador, declarado en `zero_divisor_fields`.",
+      "adr": "003"
+    },
+    {
+      "article": "LGSS 308.1.c) regla 4.ª",
+      "summary": "El módulo publica la diferencia con signo y la separa en importe a ingresar y a devolver; el plazo del 30 de abril se documenta y no se computa.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 308.1.c) regla 4.ª, párrafo tercero",
+      "summary": "La prohibición de devolver las cuotas no ingresadas en período voluntario entra como hecho del llamador y anula `refund_due`.",
+      "adr": null
+    },
+    {
+      "article": "LGSS 308.1.c) regla 5.ª",
+      "summary": "La base mínima del grupo 7 sustituye la base calculada cuando no hay declaración o no hay ingresos declarados, no la acota.",
+      "adr": null
+    },
+    {
+      "article": "LGSS 308.1.c) regla 4.ª, párrafo cuarto",
+      "summary": "Los recargos e intereses no se cuantifican porque la instrucción de la oleada los excluye; la regla se cita para que la devolución no los incluya.",
+      "adr": "016"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LGSS 308.1.c) regla 4.ª",
+      "summary": "El plazo de devolución de oficio «antes del 30 de abril del ejercicio siguiente» se documenta como umbral y no se computa: el módulo no tiene el ejercicio de la comunicación de rendimientos.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core sobre la catala-metadata congelada de la oleada (Catala 1.3.2, fichero temporal fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

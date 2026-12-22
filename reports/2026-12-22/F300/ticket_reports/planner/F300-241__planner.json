@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-241",
+  "module": "Batch_eadvertisinggoods",
+  "role": "planner",
+  "thresholds_verified": [
+    "200 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-7",
+      "summary": "Exceso del coste anual de objetos publicitarios por destinatario sin redistribución gratuita.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

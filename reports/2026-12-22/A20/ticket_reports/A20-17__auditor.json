@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-17",
+  "role": "auditor",
+  "module": "Aplusbalearsdeductions",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-37",
+      "summary": "Aplica primero deducciones estatales y después autonómicas. Revisión estática de 96c07760c6a45ea2eba88b5a7caa1e2a206f2892727611c3d42d8eaf3dd7a868."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-37",
+      "summary": "Sin conexión a 35 ni determinación de deducciones.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py ~/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

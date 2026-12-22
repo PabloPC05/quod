@@ -1,0 +1,19 @@
+{
+  "commitment": "5c2b177e50028261915b3e8c3b00aa4be81b4a6ab5346a49f8396cb949bca8c7",
+  "protocol": "8cc5595f71239c6029efdb04087ed12e6a560d4f5747b75cb19d4a8ab7d565f8",
+  "profile": "0b15384992343768913a7c1e38126d363550cab118a779402f1305cb93063af0",
+  "candidate": "ce5bbea891c33cf05fe41962f916c4b371d70b8a8285233a073809d009e5acd3",
+  "platform": "macOS",
+  "canary_denied": [
+    "seed_directory_file",
+    "blind.py",
+    "loopback_tcp"
+  ],
+  "cases": 6144,
+  "errors": {
+    "python": 64,
+    "c": 64,
+    "ocaml": 64
+  },
+  "reproduced": true
+}

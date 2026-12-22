@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-096",
+  "module": "Batch_bcessationcontributionshare",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-329",
+      "summary": "Parte de la cuota asumida por el órgano gestor durante la prestación por cese en los supuestos del artículo 331.1.a epígrafes cuarto y quinto.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

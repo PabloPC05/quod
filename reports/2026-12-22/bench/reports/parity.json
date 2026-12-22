@@ -1,0 +1,28 @@
+{
+  "c": {
+    "runner": "11011c00237453f0d8d4f523711256809c4140419625ce4e8e9771ffbebc39a3",
+    "generator": "9cc27ec776cc6e27afb9f72bf2d7821ed55b57e984403163b4d53bd0d1d7ec13",
+    "candidate": "ce5bbea891c33cf05fe41962f916c4b371d70b8a8285233a073809d009e5acd3",
+    "cases": 110000,
+    "seconds": 1.0513959999661893,
+    "cases_per_second": 104622.80625334068,
+    "peak_mib": 1.75,
+    "errors": 0,
+    "examples": [],
+    "sha256": "82699842f9b28233aa0f93545b8887c88df72f4f36c0ff52967b5bd4409f6f76",
+    "matches_python": true
+  },
+  "ocaml": {
+    "runner": "11011c00237453f0d8d4f523711256809c4140419625ce4e8e9771ffbebc39a3",
+    "generator": "9cc27ec776cc6e27afb9f72bf2d7821ed55b57e984403163b4d53bd0d1d7ec13",
+    "candidate": "ce5bbea891c33cf05fe41962f916c4b371d70b8a8285233a073809d009e5acd3",
+    "cases": 110000,
+    "seconds": 0.5014514170470648,
+    "cases_per_second": 219363.22495161227,
+    "peak_mib": 5.609375,
+    "errors": 0,
+    "examples": [],
+    "sha256": "82699842f9b28233aa0f93545b8887c88df72f4f36c0ff52967b5bd4409f6f76",
+    "matches_python": true
+  }
+}

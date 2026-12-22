@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-120",
+  "module": "Batch_cminorityauditorrequest",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-265",
+      "summary": "Participación mínima de socios sobre capital para instar nombramiento registral de auditor en sociedad no obligada a verificación.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

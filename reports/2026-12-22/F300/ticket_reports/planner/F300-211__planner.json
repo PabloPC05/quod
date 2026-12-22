@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-211",
+  "module": "Batch_emanagedholding",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-5",
+      "summary": "Participación mínima en capital de valores mantenidos para dirección y gestión a efectos de entidad patrimonial.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

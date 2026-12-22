@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-072",
+  "module": "Batch_bchildcarehoursreduction",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-190",
+      "summary": "Reducción mínima de jornada para la prestación de cuidado de menor con cáncer u otra enfermedad grave.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

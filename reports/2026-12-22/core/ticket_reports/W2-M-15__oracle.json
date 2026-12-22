@@ -1,0 +1,152 @@
+{
+  "ticket_id": "W2-M-15",
+  "role": "oracle",
+  "module": "Madrid_investment_deductions",
+  "thresholds_verified": [
+    "$9,279.00",
+    "$12,372.00",
+    "$10,310.00",
+    "40%",
+    "50%",
+    "20%",
+    "10%",
+    "$0",
+    "$23,197.50",
+    "$24,744.00",
+    "$51,550.00",
+    "$21,651.00",
+    "$18,000.00",
+    "$46,395.00",
+    "$61,860.00"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "15.1, 15.4 y 15.5",
+      "summary": "El porcentaje se elige por inversión con el booleano `university_or_research_entity`: 40 % si es falso y 50 % si es verdadero. Con 10.000,00 el resultado es $4,000.00 en el régimen general (General_Forty_Percent) y $5,000.00 en el del apartado 4 (University_Fifty_Percent): un módulo que aplique un solo porcentaje acierta uno de los dos y falla el otro.",
+      "adr": null
+    },
+    {
+      "article": "15.2 y 15.4",
+      "summary": "Los tres tipos de inversión del art. 15 tienen límites independientes y no se consumen entre sí, que es lo que el Manual práctico de Renta 2025 remata con «la deducción se aplica por tres tipos de inversiones diferentes, para cada una de las cuales se establece un límite distinto e independiente» (ADR 004 §6). Independent_Limits_Mixed_List fija 0,40 × 20.000,00 + 0,50 × 20.000,00 = 8.000,00 + 10.000,00 = $18,000.00, ambos bloques por debajo de su tope; Independent_Limits_Both_Capped fija el máximo del ejercicio, 9.279,00 + 12.372,00 = $21,651.00. Con un tope único global los dos casos darían $9,279.00 o $12,372.00.",
+      "adr": "004"
+    },
+    {
+      "article": "15.2",
+      "summary": "El tope de 9.279,00 es «anual» y se aplica a la suma del bloque general, no a cada inversión: dos inversiones de 20.000,00 al 40 % dan 16.000,00 exactos y se recortan a $9,279.00 (Cap_Applies_To_Annual_Total); un tope por inversión devolvería 8.000,00 × 2. List_Below_Cap deja el caso sin tope, 4.000,00 + 5.200,00 = $9,200.00.",
+      "adr": null
+    },
+    {
+      "article": "15.3",
+      "summary": "El requisito es de cada inversión y no de la lista: en Requirements_Per_Investment la inversión que no cumple aporta $0 y la que cumple 0,40 × 10.000,00 = 4.000,00, de modo que la salida es $4,000.00 y no $0 (Requirements_Not_Met sí devuelve $0 con toda la lista incumplida). El texto lo dice por inversión («como consecuencia de la participación adquirida por el contribuyente»), y la `catala-metadata` congelada lleva el booleano en cada elemento de la lista.",
+      "adr": null
+    },
+    {
+      "article": "15.2 y 15.4",
+      "summary": "Los dos topes son topes de la deducción, así que la frontera se traduce en euros invertidos: 9.279,00 ÷ 0,40 = 23.197,50 y 12.372,00 ÷ 0,50 = 24.744,00. Con el 50 % la granularidad es de medio céntimo y las fronteras son exactas (24.743,98 → 12.371,99 → $12,371.99; 24.744,00 → $12,372.00; 24.744,02 → 12.372,01 → $12,372.00). Con el 40 % los productos son múltiplos de 0,004 y u±0,01 no se alcanza exacto: se usan 23.197,48 → 9.278,992 → $9,278.99 y 23.197,52 → 9.279,008, el primer importe cuyo 40 % sin tope redondearía a $9,279.01.",
+      "adr": "003"
+    },
+    {
+      "article": "17.1",
+      "summary": "20 % con un máximo de 10.310,00 euros de deducción, que se agota con 10.310,00 ÷ 0,20 = 51.550,00 de inversión. Las dos fronteras son exactas porque cada céntimo de inversión son dos décimas de céntimo de deducción: 51.549,95 → 10.309,99 → $10,309.99; 51.550,00 → $10,310.00; 51.550,05 → 10.310,01 recortado a $10,310.00. El Manual de Renta 2025 no añade ningún tope ni porcentaje distinto de los del BOE.",
+      "adr": "004"
+    },
+    {
+      "article": "17 bis.1",
+      "summary": "20 % del valor de adquisición y ningún máximo: los tres importes del backlog se prueban como sondas y por encima de cada uno la deducción se paga entera (46.395,05 → $9,279.01; 51.550,05 → $10,310.01; 61.860,05 → $12,372.01), y con 500.000,00 el resultado es $100,000.00 (Resident_Far_Above_Any_Cap). El Manual práctico de Renta 2025 tampoco publica tope para esta deducción, lo que confirma que el silencio del precepto es deliberado.",
+      "adr": "004"
+    },
+    {
+      "article": "17 bis.5 y 17.4",
+      "summary": "La incompatibilidad «para las mismas inversiones» llega como dato y se resuelve en la cadena de excepciones, no con una condición negativa en la regla general: con `articles_15_and_17_deductions_applied` a cierto la salida es $0 (Resident_Incompatible_With_15_And_17) y el art. 17.4 se satisface por el mismo camino, porque su deducción la calcula otro scope de la tanda.",
+      "adr": null
+    },
+    {
+      "article": "15 y 17 bis.1, ADR 003 §3.c.2 y §3.d.1",
+      "summary": "Redondeo único: cada inversión se compone en decimal y la suma se convierte a money una sola vez. Single_Rounding_Across_Investments lo discrimina con tres inversiones de 333,33 (3 × 133,332 = 399,996 → $400.00, frente a los $399.99 de redondear cada una antes de sumar), que es la razón por la que el contrato congela `amount_per_investment` como `list of decimal`. University_Half_Cent_Tie fija la mitad al alza: 0,50 × 1.234,57 = 617,285 → $617.29, y no $617.28.",
+      "adr": "003"
+    },
+    {
+      "article": "15, 17 y 17 bis, ADR 003 §4.1",
+      "summary": "Suelo en $0 de toda deducción en cuota: un importe invertido o un valor de adquisición negativo devuelve $0 y no una deducción negativa que aumentaría la cuota. Tres casos, uno por scope: Negative_Investment (0,40 × −1.000,00 = −400,00), Mab_Negative_Investment (−200,00) y Resident_Negative_Acquisition (−100,00).",
+      "adr": "003"
+    },
+    {
+      "article": "18",
+      "summary": "El art. 18 no limita estas tres deducciones: su apartado 1 se refiere a los arts. 6, 7 y 8 y su apartado 2 a los arts. 10, 10 bis, 10 ter, 11, 11 bis, 13 y 13 bis. Ninguna de las 50 pruebas añade un umbral de base imponible, y los tres casos de requisitos no cumplidos entran por el booleano del llamador.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15.2 y 15.4",
+      "summary": "La independencia de los tres límites del art. 15 la dice el Manual práctico de Renta 2025, no el BOE: el art. 15.2 fija «el límite de deducción aplicable» sin decir si es el único del artículo y el 15.4 añade su propio «límite de 12.372,00 euros» para su supuesto. El Oracle sigue al Manual (ADR 004 §6) y lo fija en Independent_Limits_Mixed_List ($18,000.00) e Independent_Limits_Both_Capped ($21,651.00). Si el módulo del Coder aplicó un solo tope global, esos dos casos fallarán: el hallazgo es del módulo, no del caso, y la autoridad para escalarlo es el Manual antes que el texto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.4 y 15.5",
+      "summary": "El booleano congelado se llama `university_or_research_entity`, pero el régimen del 50 % con 12.372,00 cubre también sociedades anónimas laborales, de responsabilidad limitada laborales y cooperativas (art. 15.5), y el llamador tendrá que ponerlo a cierto sin que sea una universidad. Además, con un solo booleano no se separan los dos bloques del 50 %: si un contribuyente invierte el mismo año en una entidad universitaria y en una cooperativa, las dos comparten el tope de 12.372,00, mientras que el Manual habla de tres límites independientes (máximo del ejercicio 9.279,00 + 12.372,00 + 12.372,00 = 34.023,00). Cerrarlo pide recongelar la `catala-metadata` con una enumeración de tres valores en lugar del booleano; no bloquea esta tanda porque el módulo aplica el porcentaje y el límite correctos en los dos subcasos del 50 %.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.3 y 15.4",
+      "summary": "El Manual práctico de Renta 2025 abre el apartado de requisitos del art. 15 con «Los siguientes requisitos y condiciones no son exigibles cuando se trate de inversiones efectuadas en entidades creadas o participadas por universidades o centros de investigación», mientras que el texto fijado solo exime del párrafo 3.º del art. 15.3, y solo para sociedades laborales y cooperativas (art. 15.5). La exigencia entra como dato (`requirements_met`), así que el `scope` no cambia, pero un integrador que apague ese booleano en una inversión universitaria incumplidora obtendrá $0 donde el Manual concede la deducción del 50 %.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "17 bis (mantenimiento de la inversión)",
+      "summary": "El Manual práctico de Renta 2025 cierra la sección con «La obligación de mantenimiento de la inversión concluirá, en su caso, en la fecha de fallecimiento del contribuyente». Esa frase no está en el texto fijado del art. 17 bis (verificado por búsqueda literal en `sources/ccaa/2026/madrid/BOCM-m-2010-90068.md`), de modo que la regla no se modela ni se prueba aquí. No afecta a ningún importe, solo a si la deducción se pierde por fallecimiento; conviene comprobar si el `sources/` fijado está por detrás de la redacción vigente o si el Manual añade una regla que la ley no tiene.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15.3 a), 17.2 b) y 17 bis.2 a)",
+      "summary": "Los umbrales 40 % y 10 % del backlog son requisitos de la inversión y no del cálculo: con el contrato congelado llegan resueltos en `requirements_met`, de modo que este fichero prueba las dos ramas del booleano pero no tiene un caso de frontera propio del 10 % (art. 17.2 b, «no sea superior al 10 por 100») ni del 40 % (arts. 15.3 a y 17 bis.2 a, «no superior al 40 por ciento»). Si el Planner quiere esos dos puntos como frontera de céntimo hace falta que la `catala-metadata` reciba el porcentaje de participación, y eso es una recongelación.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-M-15",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "verificación a mano de los 50 escenarios contra el modelo decimal calculado desde el BOE (50/50 coinciden)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 30.6
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-reports",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-15 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el criterio de entrega del Oracle es `clerk typecheck`; la implementación de esta rama es todavía el esqueleto del Integrador y las aserciones fallarían por construcción)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

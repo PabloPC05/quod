@@ -1,0 +1,129 @@
+{
+  "ticket_id": "W2-IB-03",
+  "role": "auditor",
+  "module": "BalearicIslands_home_sustainability_and_mortgage_deductions",
+  "thresholds_verified": [
+    "$10,000.00",
+    "$33,000.00",
+    "$52,800.00",
+    "$0",
+    "$400.00",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "3.1 y 3.2",
+      "summary": "El tope de 10.000 euros muerde sobre la base (el importe satisfecho) y el 50 % se aplica después: con 25.000,00 de inversión la deducción es 5.000,00 y no 10.000,00. La base se acota en [0, 10.000,00] con `Money.min`/`Money.max` y la cadena se compone en `decimal` (`50% * decimal of ...`) con una sola conversión a `money` en la salida: ni producto encadenado sobre `money` ni `internal` de tipo `money` entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "3.1",
+      "summary": "El 50 % es el tipo del precepto («una deducción del 50% del importe de las inversiones»), no un umbral: los dos puntos donde cae en la mitad de un céntimo quedan fijados con valor deducido a mano desde el BOE (50 % × 0,01 = 0,005 → 0,01 y 50 % × 9.999,99 = 4.999,995 → 5.000,00), coherentes con el redondeo nativo de `money` al céntimo más próximo y mitad al alza.",
+      "adr": "003"
+    },
+    {
+      "article": "3.4, párrafo primero (y 3 quater.4)",
+      "summary": "«No podrá superar» se traduce como `<=` y el importe exacto del límite da derecho a la deducción; la base imponible total es la suma de la base general y la del ahorro, y el límite es del contribuyente, sin doblarlo ni prorratearlo en tributación conjunta. Los dos scopes aplican la misma regla, cada uno con su umbral 33.000 / 52.800.",
+      "adr": "003"
+    },
+    {
+      "article": "3.3 y 3.4, párrafo segundo",
+      "summary": "La mejora de un nivel de la calificación energética y los cuatro requisitos del arrendador entran como hechos acreditados del llamador (`energy_rating_improved`, `landlord_requirements_met`) y se exigen en una sola condición copulativa con `label`/`exception`, no como excepciones hermanas; el booleano del arrendador vale `true` cuando el contribuyente no es arrendador o cumple los cuatro requisitos.",
+      "adr": "007"
+    },
+    {
+      "article": "3 quater.1, condiciones 1.ª y párrafo primero",
+      "summary": "Que el préstamo sea con garantía hipotecaria, a tipo de interés variable y suscrito para financiar la adquisición de la vivienda habitual, y que el inmueble sea la vivienda habitual, son precondiciones del llamador: el scope no recibe campo para ellas y lo documenta en el contrato de las entradas de intereses.",
+      "adr": "007"
+    },
+    {
+      "article": "3 quater.1, condición 2.ª",
+      "summary": "El importe es la diferencia intereses 2026 − intereses 2025, en ese orden, compuesta en `decimal` y acotada superiormente por el tope legal de 400 euros y, por abajo, en `$0`; el suelo es la regla de las deducciones (una minoración nunca es negativa) y coincide con que el precepto solo prevé la deducción cuando el coste se incrementa. El tope de 400 euros es «por contribuyente» y no se prorratea.",
+      "adr": "003"
+    },
+    {
+      "article": "3 quater.2",
+      "summary": "La incompatibilidad con la deducción estatal por inversión en vivienda habitual de la DT 18.ª LIRPF no se modela como condición cruzada: la elección es del contribuyente y el llamador entrega `$0` en la deducción que no aplica. Coincide con la decisión congelada en el fragmento del Planner y con el contrato del scope.",
+      "adr": "004"
+    },
+    {
+      "article": "3 quater (ejercicio 2026)",
+      "summary": "«Para el ejercicio fiscal de 2026» no entra como entrada de fecha ni de ejercicio: el módulo vive en `src/ccaa/2026/` y el contrato del scope ancla el precepto al ejercicio, de modo que aplicarlo a otro año es error de quien llama (ADR 003 §4.4). No procede clase `boundary_dates`.",
+      "adr": "003"
+    },
+    {
+      "article": "3 y 3 quater (texto literal)",
+      "summary": "Los 20 párrafos legales copiados en el bloque «Texto literal» son subcadenas exactas de `sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md` (líneas 242-277 y 318-337): ni resumen, ni paráfrasis, ni redacción 2027. Las notas `<small>` de consolidación quedan fuera del texto articulado, como documenta el encabezado del módulo.",
+      "adr": null
+    },
+    {
+      "article": "3 y 3 quater (spec congelada)",
+      "summary": "El bloque `catala-metadata` del módulo es idéntico byte a byte al `catala_metadata` del fragmento del Planner, con huella `ca656a410cd3049fc6e44b5f13ca44256ce44b7c149c8fe78bf178c797df76c7`: dos scopes, las mismas entradas, los mismos `internal` (los dos monetarios intermedios son `decimal`) y las mismas salidas; sin sub-scopes y sin campos añadidos ni retirados.",
+      "adr": null
+    },
+    {
+      "article": "3 y 3 quater (tests)",
+      "summary": "Cada umbral del ticket se prueba en sus tres literales y el suelo `$0` en `$0` y `$0.01`, con atributo `#[test]` exacto en bloque `catala`: 37 casos en el fichero del Coder y 48 en el del Oracle, los 85 ejecutados por `clerk test --backend interpret` con 0 fallos. Los esperados del Oracle son calculables a mano desde el BOE y coinciden con los que deduzco yo (revisados uno a uno), incluidos los negativos de la clase `negative_money`.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3 quater.4",
+      "summary": "Falta la segunda exigencia del párrafo: «así como la justificación documental, mediante las facturas o los documentos equivalentes correspondientes, los cuales deben mantenerse a disposición de la administración tributaria» (módulo, línea 68; condición implementada en `src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md:209`, que solo exige `bank_certificate_available and income_limit_met`). La interfaz congelada no tiene campo para ella —el único booleano de acreditación documental, línea 121, cubre el certificado bancario del art. 3 quater.3— y el contrato del scope tampoco la declara como precondición del llamador, a diferencia del art. 3.3 y del art. 3 quater.3. No cambia ningún resultado con la interfaz congelada; falta documentarla o, si el Planner la quiere modelada, recongelar el fragmento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "integración del ticket",
+      "summary": "Red 2B, regla 10: el módulo ya está en `main` (commit 22da2982), pero su fila de `docs/COVERAGE.md:210` sigue en `pendiente` y el ticket no aparece en `docs/WAVE2_BACKLOG.json` (0 ocurrencias), aunque `docs/SYMBOLS_INDEX.md` sí lo lista. Queda la integración manual del Integrador —los tres ficheros— para que el ticket fusionado no se quede atrás; no es un defecto del módulo ni de sus tests.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de verify-scope)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.89
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.69
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 12.91
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 2.92
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py --check illes_balears",
+      "status": "ok",
+      "duration_seconds": 3.27
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md src/ccaa/tests/test_balearicislands_home_sustainability_and_mortgage_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 69.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-03 --role auditor --base a7d56a08d9f64bded90e6ba15e50a232745ac6d6",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

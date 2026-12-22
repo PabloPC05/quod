@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-220",
+  "module": "Batch_eresearchexpense",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-35",
+      "summary": "Deducción ordinaria por gastos de I+D del período correspondientes al tramo sin exceso sobre la media previa.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

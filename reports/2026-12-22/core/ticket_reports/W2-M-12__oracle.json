@@ -1,0 +1,140 @@
+{
+  "ticket_id": "W2-M-12",
+  "role": "oracle",
+  "module": "Madrid_mortgage_interest_deductions",
+  "thresholds_verified": [
+    "$300.00",
+    "$1,200.00",
+    "$390,000.00",
+    "$1,031.00",
+    "$4,124.00",
+    "25%",
+    "30",
+    "$299.99",
+    "$1,030.99",
+    "$0.01",
+    "$0.02",
+    "$389,999.99",
+    "$390,000.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "10.2",
+      "summary": "El «exceso» es la diferencia entre dos importes que el BOE nombra (intereses satisfechos menos los que resultarían con el euríbor de diciembre de 2022), así que es una resta de dos money y por tanto exacta, sin redondeo (ADR 003 §3.b). Sobre él se aplica un único producto del 25 % y el tope de 300 euros. Comprobado en el fichero con exceso 4,00 → $1.00 y 400,00 → $100.00: un 20 % habría dado 0,80 y 80,00, y un 30 %, 1,20 y 120,00.",
+      "adr": "003"
+    },
+    {
+      "article": "10.2",
+      "summary": "El tope de 300 euros anuales se alcanza cuando el 25 % del exceso llega a esa cifra, es decir con un exceso de 1.200,00 euros (1.200,00 × 0,25 = 300,00 y 300,00 ÷ 0,25 = 1.200,00). Los cuatro puntos de frontera se prueban en la magnitud de entrada con un euríbor de referencia de $1,000.00: exceso 0 → $0; 1.199,96 → $299.99; 1.199,98 → 299,995 → $300.00; 1.200,00 → $300.00; 1.200,01 → $300.00; 1.300,00 → $300.00 (el tope recorta 25,00).",
+      "adr": "003"
+    },
+    {
+      "article": "10.3",
+      "summary": "«Igual o inferior a 390.000,00 euros» es <= (ADR 003 §1.1): 389.999,99 y 390.000,00 dan derecho y 390.000,01 lo pierde, con el mismo exceso de 1.000,00 y 250,00 de deducción en las tres primeras filas. El caso extremo inferior se prueba con un precio de $0 y el escenario Price_Gate_Beats_Cap demuestra que la puerta del precio anula incluso un exceso que por sí solo agotaría el tope.",
+      "adr": "003"
+    },
+    {
+      "article": "10.4",
+      "summary": "La incompatibilidad con el art. 12 se modela como puerta sobre la deducción del art. 10: con article_12_deduction_applied a verdadero la salida es $0 aunque el exceso agote el tope y el precio cumpla, y con el mismo importe y el booleano a falso la deducción es $100.00. No se modela en el scope del art. 12 porque es el contribuyente quien elige y la elección llega por esa entrada.",
+      "adr": null
+    },
+    {
+      "article": "18.2",
+      "summary": "El art. 18.2 enumera los arts. 10, 10 bis, 10 ter, 11, 11 bis, 13 y 13 bis y no el 12. Por eso el scope del art. 10 recibe articles_10_to_13_bis_income_limit_met y el del art. 12 ninguna entrada de límite; el fichero prueba el booleano en true y false en el art. 10 y no le pasa límite al art. 12. Coincide con el Manual práctico de Renta 2025, que exige el límite de la base imponible en la deducción por el incremento de los costes de financiación y no lo menciona en la de intereses de jóvenes.",
+      "adr": null
+    },
+    {
+      "article": "12.1",
+      "summary": "El 25 % de los intereses satisfechos con el tope máximo de deducción de 1.031 euros anuales: el tope se alcanza con 4.124,00 euros de intereses (4.124,00 × 0,25 = 1.031,00). Fronteras en la magnitud de entrada: 4.123,96 → 1.030,99 → $1,030.99; 4.123,98 → 1.030,995 → $1,031.00; 4.124,00 → $1,031.00; 4.124,01 → 1.031,0025 → $1,031.00; 5.000,00 → $1,031.00 (recorta 219,00); 20.000,00 → $1,031.00 (recorta 3.969,00).",
+      "adr": "003"
+    },
+    {
+      "article": "12.1 y 12.2",
+      "summary": "«Menores de treinta años» se aplica con el art. 12.2: hay derecho en el año en que el contribuyente cumple los 30, por los intereses satisfechos hasta el mes anterior a su cumpleaños, que el llamador aporta ya limitados (Manual de Renta 2025, 10.12.15, y CTE 31-25/R). El scope recibe la edad al devengo y usa `taxpayer_age <= 30`; se prueba en 29, 30 y 31 (500,00 / 500,00 y 1.031,00 / 0,00). Recálculo de auditoría del 2026-12-11: los casos de 30 años esperaban $0 por la fila genérica de ADR 003 §1.1 y pasan a $500.00 y $1.031,00.",
+      "adr": "003"
+    },
+    {
+      "article": "10.2 y 12.1",
+      "summary": "Suelo en $0 de toda deducción en cuota (ADR 003 §4.1): el exceso negativo del art. 10 (−1.000,00 y −0,01), un importe negativo literal en las entradas monetarias (−$500.00, −$1,000.00 y −$0.01) y el producto negativo del art. 12 (−250,00 y −0,0025) se acotan todos en cero. Es la clase negative_money del ticket y su frontera queda en el escenario de un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "10.2 y 12.1",
+      "summary": "Redondeo único al céntimo más próximo con la mitad al alza (ADR 003 §3.d.1 y §3.d.4, ADR 004 §7): ninguna de las dos magnitudes encadena dos operaciones, así que la cadena se arrastra en decimal y se convierte a money una sola vez. Los casos de medio céntimo exacto discriminan el criterio: exceso 0,02 → 0,005 → $0.01 e intereses 0,02 → 0,005 → $0.01 (con redondeo al par o con truncamiento saldría $0.00); exceso 2.199,98 → 299,995 → $300.00 e intereses 4.123,98 → 1.030,995 → $1,031.00.",
+      "adr": "003"
+    },
+    {
+      "article": "10",
+      "summary": "El ticket no contiene escala autonómica ni cuota íntegra: la escala es el art. 1 y su ticket es W2-M-01 (Madrid_regional_gross_tax), ya cubierto en test_madrid_regional_gross_tax_oracle.catala_en.md. No se duplican los tramos ni la columna «cuota íntegra» en este fichero.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "10.2",
+      "summary": "El BOE calcula el exceso anual, pero el Manual práctico de Renta 2025 (Comunidad de Madrid, deducción 10.12.13) precisa que el exceso se compara «mes a mes» y que en los meses en que no hay exceso «no procederá practicar la deducción respecto a dichos meses». La catala-metadata congelada recibe dos agregados anuales (interest_paid y interest_at_december_2022_euribor), así que la lectura del Manual solo se cumple si el llamador suma, en las dos entradas, únicamente los meses con exceso positivo; si pasa los totales del ejercicio, un mes negativo compensa a los positivos y la deducción sale menor que la de la AEAT. No contradice el texto del art. 10.2 —que no baja al detalle mensual—, pero el contrato del llamador debería escribirlo y hoy no está escrito. Contraste con el Manual exigido por el ADR 004 §6.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.1 y 12.2",
+      "summary": "El anclaje temporal de `taxpayer_age` es del llamador: el art. 12.2 concede la deducción por los intereses hasta el mes anterior al cumpleaños y la spec no dice cómo se calcula la edad. El módulo espera la edad al devengo y usa `<= 30`, de modo que el llamador debe aportar `interest_paid` limitado a esos meses; queda documentado en la decisión 12 del módulo y en este cierre.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "10.1, párrafo segundo",
+      "summary": "Los requisitos de préstamo hipotecario a tipo de interés variable, concertado antes del inicio del período impositivo y con el inmueble conservando la consideración de vivienda habitual en el momento de aplicar la deducción no tienen entrada en la catala-metadata congelada: son precondiciones del llamador (ADR 003 §4.4). El comentario de la spec no las enuncia, así que un llamador podría aplicar el art. 10 a un préstamo a tipo fijo sin que el módulo lo detecte. Falta documentarlas en el contrato del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "10.3",
+      "summary": "El precio de adquisición del art. 10.3 es el precio «sin considerar los gastos y tributos inherentes a la adquisición», y el comentario de la spec congelada solo dice «precio de adquisición». Si el llamador pasa el precio con gastos e impuestos, una vivienda de 385.000,00 euros más 20.000,00 de gastos queda fuera del derecho contra el BOE. Es una precisión de contrato, no un cambio de cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12.1",
+      "summary": "En copropiedad, el Manual práctico de Renta 2025 precisa que si solo uno de los propietarios es menor de 30 años es él el único que puede aplicar la deducción «por las cantidades que haya satisfecho correspondientes a su cuota de titularidad en la vivienda»; el texto del art. 12 no lo dice y el scope recibe los intereses ya repartidos. El reparto por cuota es del llamador y no está documentado en la spec congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "10.2 y 12.1",
+      "summary": "Los dos scopes declaran deduction_amount como internal, así que el importe antes del tope no es aseverable desde el test: la frontera del tope y la del redondeo se prueban por la salida, y un módulo que aplicara el tope antes del redondeo frente al que redondea antes se distingue solo por los casos de medio céntimo (2.199,98 y 4.123,98), no por el internal. Se documenta para que la auditoría no lo lea como hueco del Oracle.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-M-12",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 19.0
+    },
+    {
+      "command": "clerk test --backend all (no ejecutado: el módulo es un esqueleto de declaraciones sin lógica y las aserciones fallarían por construcción; el cruce corresponde a la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-12 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

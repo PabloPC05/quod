@@ -1,0 +1,128 @@
+{
+  "ticket_id": "W2-LR-06",
+  "role": "auditor",
+  "module": "LaRioja_childcare_deductions",
+  "thresholds_verified": [
+    "600 euros por menor (arts. 32.3 y 32.6)",
+    "100 euros mensuales por hijo (art. 32.5)",
+    "de 0 a 3 años (art. 32.5)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "La Rioja 32.3, 32.5 y 32.6",
+      "adr": null,
+      "summary": "Los 18 párrafos legales del módulo son byte a byte los de `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:475-488`, `:499-508` y `:509-520` (7 + 5 + 6), cotejados línea a línea además de con `check_legal_text.py`: no hay resumen, paráfrasis ni redacción de 2027, y no falta ninguna línea no vacía de los tres bloques. El módulo no transcribe ninguna nota `<small>` (AGENTS.md §1.1 y §5.10)."
+    },
+    {
+      "article": "La Rioja 32.3, 32.5 y 32.6",
+      "adr": null,
+      "summary": "La `catala-metadata` del módulo (`larioja_childcare_deductions.catala_en.md:18-73`) es byte a byte la congelada en `docs/wave2_backlog/la_rioja.json` (SHA-256 recomputado: `ddabfa9945cebd26e63e29bd9bee6c27fcc58295827d5d3893f65471a569636e`): mismos tres *scope*, mismas siete entradas, mismas `internal child_amounts content list of decimal` y mismas tres salidas. Ningún `input`, `output` ni sub-scope se ha añadido, quitado o cambiado. El `produces` del ticket casa con los tres *scope* y el `consumes` con `income_limit_met` de W2-LR-03, sin `via: subscope` (HANDOFF_2C.md §4.5 y §4.8)."
+    },
+    {
+      "article": "La Rioja 32.3 y 32.6",
+      "adr": "003",
+      "summary": "Redondeo único: `child_amounts` es `internal … content decimal` y la única conversión a `money` es `$1.00 * (Decimal.sum of child_amounts)` en cada salida (`:143-147` con `:165`, y `:238-242` con `:259`). No hay producto ni división encadenados sobre `money`, ni un `internal … content money` entre dos operaciones (ADR 003 §3.c.1 y §3.d.1); el caso del Oracle `…_A_Redondeo_Una_Sola_Vez_Sobre_La_Suma` (0,015 + 0,015 = 0,03 y no 0,04) y `…_C_Redondeo_Una_Sola_Vez_Sobre_La_Suma` (0,012 → 0,01) lo fijan."
+    },
+    {
+      "article": "La Rioja 32.3 y 32.6",
+      "adr": "003",
+      "summary": "Se redondea al céntimo más próximo mitad al alza y no se trunca (ADR 003 §3.e.1, que reserva el truncamiento al art. 80.2 LIRPF): `…_A_Redondeo_Mitad_Al_Alza` (0,015 → 0,02), `…_A_Prorrateo_Mitad_Al_Alza` (0,015 → 0,02), `…_C_Prorrateo_Mitad_Al_Alza` (0,005 → 0,01), `…_B_Prorrateo_Seis_Progenitores_Redondeo_Al_Alza` (16,6666… → 16,67) y `…_A_Tope_600_Base_Justo_Debajo` (599,997 → 600,00)."
+    },
+    {
+      "article": "La Rioja 32.3, 32.5 y 32.6",
+      "adr": "003",
+      "summary": "Suelo `$0` en cada sumando y en la salida: `Decimal.max of 0.00` envuelve el sumando dentro del `map` (`:145`, `:197`, `:240`) y `Money.max of $0` acota la suma ya convertida (`:165`, `:206`, `:259`), como manda ADR 003 §4.1 para toda deducción en cuota. `…_Importe_Negativo_No_Resta_Al_Positivo` distingue la lectura correcta (300,00) de acotar la suma después (150,00) y del total (0,00)."
+    },
+    {
+      "article": "La Rioja 32.3 y 32.6",
+      "adr": "006",
+      "summary": "El tope de 600 euros es por menor y se aplica antes de sumar, y el prorrateo divide el mínimo ya formado: para un divisor positivo, `min(600,00; p × gasto) ÷ n` es idéntico a `min(600,00 ÷ n; p × gasto ÷ n)`, de modo que se cumple «primero acotar, después prorratear» (ADR 006 §18 y ADR 007 §6) y a la vez el texto del art. 32.3, que prorratea «el importe de las cantidades abonadas y el límite máximo a deducir». `…_A_Prorrateo_Dos_Progenitores_Sobre_El_Tope` (300,00 frente a los 375,00 de dividir solo la base) y `…_C_Prorrateo_Sobre_El_Tope` (300,00 frente a 500,00) lo fijan."
+    },
+    {
+      "article": "La Rioja 32.5",
+      "adr": "003",
+      "summary": "Divisores a salvo de cero: `Integer.max of (taxpayers_sharing_deduction, 1)` en los tres *scope* (`:147`, `:199`, `:242`), así que la fracción que prorratea queda en `[0, 1]` y ningún cociente lleva el cero al denominador; los tres casos `…_Divisor_Cero_Progenitores` fijan el comportamiento fuera de la precondición «>= 1» de la spec congelada (ADR 003 §3.e.2 y §4.4)."
+    },
+    {
+      "article": "La Rioja 32.3 y 32.6",
+      "adr": "003",
+      "summary": "El límite de base liquidable de los arts. 32.3 y 32.6 se modela con `label` y `exception` con condición positiva (`under condition income_limit_met`), y el módulo no contiene ninguna condición negativa: `grep \"not (\"` no devuelve nada y `check_legal_text.py` cierra con 0 avisos. No hay excepciones hermanas ni condición artificial que silencie un `Conflict` (AGENTS.md §1.2 y ADR 003 §4.3)."
+    },
+    {
+      "article": "La Rioja 32.3 y 32.6",
+      "adr": null,
+      "summary": "Alcance literal de los topes: el límite de base liquidable («Solo podrán aplicarse esta deducción los contribuyentes cuya base liquidable general […]», `sources/…:483` y `:517`) alcanza al 32.3 y al 32.6 y no al 32.5, que no tiene ese párrafo; por eso sólo esos dos *scope* consumen `income_limit_met`. El tope de 600 euros alcanza a ambos apartados y a ningún otro precepto, y el prorrateo alcanza al 32.3 (importe y límite), al 32.6 (importe) y al 32.5 (los 100 euros mensuales), ni uno más ni uno menos (AGENTS.md §5.10 y red de seguridad §3)."
+    },
+    {
+      "article": "La Rioja 32.3 y 32.6",
+      "adr": "006",
+      "summary": "Compatibles y sumables: el módulo no fuerza alternancia entre el 32.3 y el 32.6 y el llamador entrega los mismos gastos a los dos *scope*; el caso de control del ADR (un menor, 2.500,00 y un progenitor: 600,00 del 32.3 y 500,00 del 32.6) está asertado en los dos ficheros de test (ADR 006 §13)."
+    },
+    {
+      "article": "La Rioja 32.5",
+      "adr": "003",
+      "summary": "La edad «de 0 a 3 años» se resuelve como edad cumplida < 3 en los dos ficheros —el mes cuyo último día ya encuentra al menor con 3 años no computa—, coherente con la fila «menor de N años» de ADR 003 §1.1 y con el precedente del art. 81.2 LIRPF «hasta que el menor alcance los tres años», que el propio §1.3 integra. El recuento lo hace el llamador porque la spec congelada recibe `qualifying_months` ya depurado."
+    },
+    {
+      "article": "La Rioja 32.3, 32.5 y 32.6",
+      "adr": null,
+      "summary": "Tests que corren de verdad: los 104 casos de los dos ficheros llevan el atributo exacto `#[test]` dentro de un bloque ```catala``` (43 del Coder + 61 del Oracle), no hay ninguna variante `##[test]`, `#[Test]` ni `# [test]`, y `clerk test --backend interpret` sobre los dos ficheros da 104 pasados y 0 fallidos (red de seguridad §6)."
+    },
+    {
+      "article": "La Rioja 32.3, 32.5 y 32.6",
+      "adr": null,
+      "summary": "Los 104 esperados se deducen del BOE y no de la salida del módulo: recalculé con aritmética propia (mitad al alza sobre la suma, suelo por sumando, tope antes del reparto, límite de renta como puerta) los 104 casos de los dos ficheros y los 104 coinciden con el valor asertado, incluidas las fronteras del tope en el dominio del resultado (599,99 / 600,00 / 600,01) y los dos lados del umbral de edad (11 meses frente a 12)."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "La Rioja 32.5",
+      "summary": "La frontera «de 0 a 3 años» (`sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:499`, «100 euros mensuales por cada hijo de 0 a 3 años», y `:505`, «tener un hijo de 0 a 3 años con derecho a mínimo por descendientes») no se ejerce en ningún `#[test]`: el *scope* recibe `qualifying_months` ya contado, y las fechas que la documentan en `src/ccaa/tests/test_larioja_childcare_deductions.catala_en.md:354-355, 371-372, 388` y en `src/ccaa/tests/test_larioja_childcare_deductions_oracle.catala_en.md:596-597, 609-610, 621-622, 633-634, 647` viven en comentarios `#`, no en una entrada. `scripts/check_boundaries.py` da la clase por cubierta con cualquier fecha literal de fin de mes (`has_boundary_date`, `:256-264`, invocado en `:279`), de modo que su verde no distingue una prueba de un comentario, y para este ticket el verificador de umbrales está vacío porque `money_thresholds()` (`:182-183`) sólo mira umbrales que empiezan por `$` y el único del ticket es «tres años». No cambia ningún importe —el módulo no computa edades por diseño de la spec congelada—, pero la frontera queda documentada y no probada: por eso `boundary_dates` no figura en `edge_classes_verified`. Lo que falta para cerrarla es un ADR o una spec que reciba la fecha de nacimiento, o que la red de seguridad acepte como evidencia declarada el cómputo del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "La Rioja 32.6",
+      "summary": "`src/ccaa/tests/test_larioja_childcare_deductions_oracle.catala_en.md:70-71` afirma «Ninguno de los tres tiene `label` ni `exception`: la metadata congelada no declara excepciones legales en este bloque, así que no hay cadena de prelación que probar» y su §7 lo repite, pero el módulo sí encadena `label` y `exception` para el párrafo «Solo podrán aplicarse esta deducción los contribuyentes cuya base liquidable general […]» (`sources/…:483` y `:517`): `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md:154` con `:160-161` y `:248` con `:254-255`. La metadata acierta al decir que no declara excepciones y los dos ficheros prueban las dos ramas de `income_limit_met`, así que ningún importe cambia; el enunciado es falso sobre la implementación y oculta que la prelación existe, lo que puede despistar a quien revise la cadena en la Integración.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 3.7
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 17.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_childcare_deductions.catala_en.md src/ccaa/tests/test_larioja_childcare_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 51.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-06 --role auditor --base 1060c0ca2a5a4c232a619b55f45118d6ffb913a6",
+      "status": "ok",
+      "duration_seconds": 2.0
+    }
+  ]
+}

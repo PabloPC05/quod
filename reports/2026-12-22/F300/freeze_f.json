@@ -1,0 +1,606 @@
+{
+  "public_sha256": "51bdc6845a7751a1029c845710789affdc996b1f2a0444f7d04cef4307387069",
+  "planner_sha256": "d602b86719879db4d9707e7d3c80227704f30a828a9c12c5c1b6592ef4473850",
+  "tickets": [
+    {
+      "id": "F300-251",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt21:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "5f93430c82a26c704f0b5f12efe2fcdab41bf15438981eea5f8e509fa573980d",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-252",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt22:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "9bbbbaa224d235ac67b98f1a089683bfba7be258a921d0d054a3b8a392e7ac1c",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-253",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt22Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "a99d5578f1db84344d7852ba9c1cc85641bb632085d6f2c56217020e55eaeb3b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-254",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt22Ter:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "e755d93ee182e7bbff57e21e3601f98811fbbb53ce7f1d3a04474630c9db43c3",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-255",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt23:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "cf5863e0f3e2057eea734e91abe7752d2ddfbd0253ab9c84b413373f3955f5a7",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-256",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt23Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "561bb889c2215400e4d4baa344599866817cf3a0e5e830a5dc3a23fb26bd9b70",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-257",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt24:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "d9ff51a1c27bb13a898299555ddcc9c0cb28059bc018b9b6e0026d6206561bc7",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-258",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt26:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "e016b8154f23a01dbb9b0a71bd074ed64277b1ec5f3cbd4c628a944c460c5fc9",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-259",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt26Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "22e6aad09724fafd9ee5caa3b311c5f8a687fbccc5f35fd37559fd2210ae8075",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-260",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt26Ter:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "fe6f8b2732b33250978d03959468401d0737c4cf1f3ba5289059a01d1560fe0f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-261",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt26Quater:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "a2e0a0891ab781493798140384e809537445c9dad4f5003cc7251d3cdb71ae9f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-262",
+      "catala_metadata": "declaration scope BatchFReductionCanariasArt26Quinquies:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "b1ccf7698a377650f1c861bcec0d09e9bf120b0de99c685d1dec59e398fa6c3a",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-263",
+      "catala_metadata": "declaration scope BatchFReductionCantabriaArt5:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "15ce8f1f75b3427c6a2116cadc615bf48dcda421a9f416484d9deb1cfc338f14",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-264",
+      "catala_metadata": "declaration scope BatchFReductionCastillaLaManchaArt14:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "2bcceedd7d1fbfb507e7b08062016e3840b9b0207ca9b41fad4adfdfaf81eaaa",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-265",
+      "catala_metadata": "declaration scope BatchFReductionCastillaLaManchaArt16:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "794c9243d3eb3a2598bff01d06059227126c09825f1391006d1b2f2d3573ec72",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-266",
+      "catala_metadata": "declaration scope BatchFReductionCastillaLaManchaArt16Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "4b3eb37b3a3b31a88130997b7ad421c3cd22083081d04447f01a7ced1a6f487b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-267",
+      "catala_metadata": "declaration scope BatchFReductionCastillaYLeonArt14:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "58000314ff925137438b4eeb0b666493588455bdaf12c632e5cddb5367106701",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-268",
+      "catala_metadata": "declaration scope BatchFReductionCastillaYLeonArt15:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "bef840fef0fe02dc159d7d2cd7bcbded8a14234d03648f5eaa54bdec1632b9d8",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-269",
+      "catala_metadata": "declaration scope BatchFReductionCastillaYLeonArt16:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "b5d236379e5de433de0e356179d920f0cdfca216310fec37454b36ef3fae4846",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-270",
+      "catala_metadata": "declaration scope BatchFReductionCastillaYLeonArt17:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "d8ad878a3cb3611c918c20d1a386eed98ee7a6a3830263ffdee54f4778167b94",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-271",
+      "catala_metadata": "declaration scope BatchFReductionCastillaYLeonArt18:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "1760d539bfd497cf5998d25c65a0554f3a425e801662840f7b3f903a885f43ad",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-272",
+      "catala_metadata": "declaration scope BatchFReductionCastillaYLeonArt19:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "12ff82edb98a38ec1326c60ddb05a903fc7a0344539cf8644523a4fd57daa37f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-273",
+      "catala_metadata": "declaration scope BatchFReductionCastillaYLeonArt20:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "7f1302b141d97a37b3ca2ca7ad1ef3e783a31ff7c3e06d4658ef2a627c68f524",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-274",
+      "catala_metadata": "declaration scope BatchFCreditAsturiasArt32Sexies:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "60f01d4990a1c459c1b3a72b329c26f9e924b6910d51c2b73d9ad948692767fe",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-275",
+      "catala_metadata": "declaration scope BatchFCreditAsturiasArt32Septies:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "05471d94958513a6a8e8f166acd3b78b5f9bee61ccc2ce5d100e0c59a6407205",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-276",
+      "catala_metadata": "declaration scope BatchFCreditAsturiasArt39Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "5578f9fa38a3829e7ae6aa7fbcf1250d65e94f5f7fe041ceb7a8f3006f2e4efe",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-277",
+      "catala_metadata": "declaration scope BatchFCreditCanariasArt26Sexies:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "0251169d38583d065d7e66c2e3a98f2d4419a01d55e933c61d5fc2c31610c82a",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-278",
+      "catala_metadata": "declaration scope BatchFCreditCanariasArt35:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "d9bdd12010925a3c2d25a695ae659687959210c4f4dce6ade5a953dc1516c930",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-279",
+      "catala_metadata": "declaration scope BatchFCreditCanariasArt35Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "b5a6510a685f7113a4ab741e195b2ea5ced53a5aa11740f53f012e6da536adaa",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-280",
+      "catala_metadata": "declaration scope BatchFCreditCantabriaArt8:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "c1e961076bade388cf6d35694dada5cd3c6115ef49377095a9251b9169a8af15",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-281",
+      "catala_metadata": "declaration scope BatchFCreditCantabriaArt15:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "f3954b0738514b7f87086fcb6d79310b6119048c9883c239fe61476a3aeb4674",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-282",
+      "catala_metadata": "declaration scope BatchFCreditCastillaLaManchaArt17:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "fa5ffcf06c104c9a067161da1b6035fe1052e53e5e70f3e598c67f1c16aa6c26",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-283",
+      "catala_metadata": "declaration scope BatchFCreditCastillaLaManchaArt17Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "5ef224e02ae6de1fabae5b0b227bf9128862e69b02205147af76db444be9fe74",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-284",
+      "catala_metadata": "declaration scope BatchFCreditCastillaLaManchaArt23:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "9c3c8175ad3d78658258055e70b15df579ae54bfc90c7b302e7aafa75e49c6db",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-285",
+      "catala_metadata": "declaration scope BatchFCreditCastillaLaManchaArt24:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "4bddbb71494a6c0445262d2d4c0c6e8dcc24bf88d8dbbf74a183b1cc4c15aae6",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-286",
+      "catala_metadata": "declaration scope BatchFCreditCastillaLaManchaArt25:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "5a47a8b08495046e0ec0d373a0254d7e6564637016897468c35acd98596a1a35",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-287",
+      "catala_metadata": "declaration scope BatchFCreditCastillaLaManchaArt26:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "2dcb950dd954f0e0c329bcae9c8315d359d5cffb8a2babf231b6dc8071eac260",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-288",
+      "catala_metadata": "declaration scope BatchFCreditCastillaLaManchaArt27:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "1fe39d065631ce5d99f97d0393136a89a5d29943ac07b5c972c94c6c6b865f33",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-289",
+      "catala_metadata": "declaration scope BatchFCreditCastillaYLeonArt20Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "f910d213cefe38d22e22ef954a54da677e7fc31cb4c2d134643780a532f50089",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-290",
+      "catala_metadata": "declaration scope BatchFChargeAsturiasArt27:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "78f72473c4e704a8727b14e2a1cf375e5d0a76b1ca10edff4e565c0e57983031",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-291",
+      "catala_metadata": "declaration scope BatchFChargeAsturiasArt28:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "8922dd590d86b0d81a9e12aea278d0e9e9142d24bfc0ecfcab45e9f8ff11cfe5",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-292",
+      "catala_metadata": "declaration scope BatchFChargeAsturiasArt31Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "412b193f677ef40358cae69c3188e42054fd67594d94611597cfedccf9a024a8",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-293",
+      "catala_metadata": "declaration scope BatchFChargeAsturiasArt32:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "ab28b0bb81baf56ca95746c5625e10257993ecc68c7fac9cef96a8ee4fc287a7",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-294",
+      "catala_metadata": "declaration scope BatchFChargeAsturiasArt35:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "8e760abee056614d95f8ef2a4640c4cd7eb30a7df52d1bc197758aaa872b2004",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-295",
+      "catala_metadata": "declaration scope BatchFChargeAsturiasArt37:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "1fb912ec276fb7b2dfaef5a887709ab2dc22c668bb0b14a45c5596ac5541a6e4",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-296",
+      "catala_metadata": "declaration scope BatchFChargeAsturiasArt38:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "7e27cb59eadb960bc373203a88cacb3cb88607573300a07f19f528fe3734eee6",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-297",
+      "catala_metadata": "declaration scope BatchFChargeCanariasArt31:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "a93db3adfc3d56443bd07edccd828369ecbee3e291b57d26e5d3caae11751a6d",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-298",
+      "catala_metadata": "declaration scope BatchFChargeCanariasArt32:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "da0817efbe30d892136aab7c66157e98f58d2b38a62244c4c7d6cce34f3331ab",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-299",
+      "catala_metadata": "declaration scope BatchFChargeCanariasArt33:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "3a6fc66592cdfd7da84a579e1e82feba745e58d5074104bda866e5d24d419c40",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-300",
+      "catala_metadata": "declaration scope BatchFChargeCanariasArt33Bis:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "9d352094cb203c0864dada1e8b6a8c4c64a0fc4781516b213e7dc8f9f17ea03a",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    }
+  ]
+}

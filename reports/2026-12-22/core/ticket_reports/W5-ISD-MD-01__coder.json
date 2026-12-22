@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W5-ISD-MD-01",
+  "role": "coder",
+  "module": "Isd_madrid_relationship_assimilation",
+  "thresholds_verified": [
+    "21 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "Madrid 26",
+      "summary": "La asimilación se modela como reasignación del grupo del art. 20.2.a) con una regla base (el grupo acreditado) y dos excepciones encadenadas: el apartado 2 asimila al colectivo «descendientes y adoptados» y el apartado 1 a los «cónyuges». Las salidas son el grupo efectivo y un booleano que dice si la asimilación se aplicó.",
+      "adr": "021"
+    },
+    {
+      "article": "ISD 20.2.a)",
+      "summary": "La asimilación a descendientes se reparte entre el grupo I y el grupo II por la edad cumplida del donatario: «menores de veintiún años» es `donee_completed_age < 21` y «de veintiuno o más años» es su complemento exacto, `>= 21`. La frontera de los veintiún años se prueba en los literales 20, 21 y 22, y los casos de 0 y 12 años fijan el extremo inferior del grupo I; como el umbral es una edad y no un importe, no hay `$` ni suelo de `$0` que acotar.",
+      "adr": "002"
+    },
+    {
+      "article": "Madrid 26.1",
+      "summary": "La asimilación a cónyuges fija el grupo II sin atender a la edad, porque los cónyuges están en el grupo II del art. 20.2.a) con independencia de los años del adquirente; llevar al grupo II a un colateral de cuarto grado o a un extraño es el efecto propio del artículo.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "Las dos asimilaciones se encadenan como excepciones (26.1 excepciona a 26.2, que excepciona a la regla base) y no como hermanas, para que la concurrencia no dependa del orden de las condiciones ni levante un `Conflict` que el texto no autoriza.",
+      "adr": null
+    },
+    {
+      "article": "ISD 20.2.a)",
+      "summary": "`relationship_group` entra como hecho del llamador —el parentesco acreditado antes de la asimilación— y el scope no lo deduce; sin asimilación el grupo efectivo es ese mismo grupo y `assimilation_applied` es `false`.",
+      "adr": "012"
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "El módulo no hace aritmética de importes: no hay `money` intermedio, ni producto, ni división, ni suelo de `$0`, así que la regla de redondeo único (ADR 003 §3.d) no llega a actuar sobre este ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "ISD 20.2",
+      "summary": "No se declara ninguna enumeración de grupos: `IsdRelationshipGroup` se importa de `Isd_state_tariff_and_tax` con `> Using` y sus constructores se usan sin calificar (`GroupI`, `GroupII`), que es la forma que admite Catala 1.3.2; el fichero de tests repite el `> Using Isd_state_tariff_and_tax` por la misma razón. El bloque `catala-metadata` reproduce la spec congelada byte a byte: su SHA-256 es `b811c289a31bbcea81d6847301087e481133fd8743038171138e41e7cf03cd3a`, la huella del ticket.",
+      "adr": "012"
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "La directiva `> Using` no es transitiva en Catala 1.3.2 y `> Include` no existe en el Markdown de la 1.3.2: comprobado con cuatro módulos mínimos (`c_without2`, sin `> Using A_enum`, falla en `G1` con «The name of this constructor has not been defined before» y sugiere un nombre del calendario; `c_with2`, con la línea, resuelve el constructor). Por eso el módulo del ticket no puede reexportar `GroupI`/`GroupII` y cada fichero de tests que los use necesita su propia línea `> Using Isd_state_tariff_and_tax`, como llevan mi test, `src/isd/tests/test_isd_state_tariff_and_tax_oracle.catala_en.md`, `src/ccaa/tests/test_galicia_isd_tariff_oracle.catala_en.md` y `src/ccaa/tests/test_galicia_isd_multiplier_coefficient_oracle.catala_en.md` con sus módulos de apoyo. Declarar aquí una enumeración local duplicaría la del art. 20.2.a) y rompería la interfaz congelada del ticket.",
+      "adr": "021"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Madrid 26",
+      "summary": "El texto no resuelve qué asimilación manda cuando concurren las dos: un miembro de una unión de hecho inscrita con el transmitente que fuera además menor vinculado a él por tutela o acogimiento familiar. El módulo da prioridad al apartado 1 (grupo II) porque la tutela o el acogimiento familiar exigen un vínculo de minoría con el transmitente que la unión inscrita con él excluye, y porque es el apartado que el artículo enuncia primero. Si el Auditor o el Oracle consideran que debe prevalecer el apartado 2 (grupo I por edad), basta con invertir el encadenado de las dos excepciones.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "El cruce sigue en rojo por el fichero del Oracle, que el Coder no puede tocar (AGENTS.md §5.2 y §5.8), y esta vez está medido con el propio juez. `python3 scripts/cross_check_wave2.py W5-ISD-MD-01 --coder-branch wave-2c/W5-ISD-MD-01/coder --oracle-branch wave-2c/W5-ISD-MD-01/oracle` devuelve «Contrato del fichero del Oracle: OK», «Fronteras y clases de borde: OK», «clerk typecheck: FAIL», «Oracle: sin ejecutar», «Coder: sin ejecutar» y «CRUCE EN ROJO». En el árbol fusionado que arma el propio script (`main` + rama del Coder + rama del Oracle, reproducido con `git worktree add` sobre un `mktemp -d`), `clerk typecheck` sale con código 123 en 78,90 s y sus 45 `[ERROR]` están los 45 en `src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md`, todos «The name of this constructor has not been defined before», sobre `GroupI`, `GroupII` y `GroupIV`; ninguno en mi módulo ni en mi test. No lo crea mi fusión: la rama del Oracle **sola** (`git worktree add` sobre `wave-2c/W5-ISD-MD-01/oracle`, sin mi módulo) da también `clerk typecheck` con código 123 y los mismos 45 `[ERROR]`, de modo que el paso 2 del prompt del Oracle —«Tu puerta es `clerk typecheck` en verde»— se cerró en rojo. La causa es que `> Using` no es transitiva en Catala 1.3.2: ese fichero usa los constructores del art. 20.2.a) pero no lleva su propia línea `> Using Isd_state_tariff_and_tax`. Comprobado sin leer sus casos: insertando **solo esa línea** en el encabezado de la copia desechable, `clerk typecheck` pasa a código 0 en 76,81 s y el `clerk test --backend interpret` de ese fichero da 23/23 en 4,10 s contra mi módulo, así que no hay discrepancia de modelo que corregir. En mi rama, `clerk typecheck` es verde (código 0, «Typechecking successful!», 0 `[ERROR]`) y mi test da 10/10. Por qué el reintento lo atribuye al Coder: `scripts/cross_check_wave2.py:293` reduce el typecheck a `returncode != 0` y muestra solo las seis últimas líneas no vacías, que son el aviso «Unused variable: reserve_ceiling» de `src/lsc/2026/lsc_legal_reserve.catala_en.md:88` (esqueleto de `W4-LSC-02`, que imprime su aviso después de `src/ccaa/`), exactamente el texto `│ ... ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾; └─ W4-LSC-02 — Reserva legal…; └─ Metadatos congelados por el Planner` del mensaje de reintento; ese mismo aviso aparece también como cola de un typecheck verde. El arreglo no me corresponde y no lo aplico: la línea que falta es del fichero del Oracle. Precedente idéntico y ya cerrado: `docs/ticket_reports/W2-CL-12__coder.json`, donde bastó añadir el `> Using` al fichero del Oracle y el rojo del cruce quedó consignado en `open_doubts` con su comando, no en `checks_run` (que `check_repo.py` exige sin comprobaciones en rojo). Las dos comprobaciones en verde de la copia desechable sí figuran en `checks_run`, con sus tiempos medidos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "Hay una causa estructural detrás de la duda anterior que conviene enmendar en el arnés, no en este ticket. El prompt del rol Oracle (`scripts/orchestrate_wave2.py:1719`) solo le exige que su fichero empiece por el `> Using` del módulo del ticket, y su paso 2 le pide `clerk typecheck` en verde sobre el esqueleto; pero cuando la `catala-metadata` congelada declara una entrada con un tipo de otro módulo —aquí `relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup`, `ADR 021` §2 y §13— los casos del Oracle nombran forzosamente constructores (`GroupI`, `GroupII`) que solo existen si ese fichero hace además `> Using Isd_state_tariff_and_tax`, y nada en su prompt se lo dice. Mientras el prompt no lo exija, este ticket volverá a rojo en cada cruce aunque el Coder esté en verde. Falta una decisión de quien mantiene el arnés: o se añade la exigencia al prompt del Oracle, o se le permite al Coder completar la cabecera del fichero del Oracle cuando el cruce señala constructores no definidos, o `cross_check_wave2.py` sugiere el `> Using` que falta al reportar el error.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_isd_madrid_relationship_assimilation.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 77.13
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.35
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.05
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.56
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.66
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-MD-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "copia desechable del árbol fusionado del cruce (`mktemp -d` + `git worktree add` sobre `main` + `git merge --no-ff` de la rama del Coder y de la del Oracle) con una única línea `> Using Isd_state_tariff_and_tax` insertada en el encabezado del fichero del Oracle, sin mostrarlo: LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 76.81
+    },
+    {
+      "command": "misma copia desechable, ya con la línea: LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.1
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "ticket_id": "W5-ISD-GA-05",
+  "role": "planner",
+  "module": "Galicia_isd_tariff",
+  "thresholds_verified": [
+    "$0",
+    "$50,000.00",
+    "$125,000.00",
+    "$300,000.00",
+    "$800,000.00",
+    "$1,600,000.00",
+    "$200,000.00",
+    "$600,000.00",
+    "$7,993.46",
+    "$398,777.54",
+    "5 %",
+    "7 %",
+    "9 %",
+    "11 %",
+    "15 %",
+    "18 %",
+    "7,65 %",
+    "34 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 9.b)",
+      "summary": "La tarifa reducida (5 %, 7 % y 9 %) se aplica a los grupos I y II solo con escritura pública, y la letra a) entra por la remisión final de la letra b) cuando no se cumplen los requisitos.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 9.c)",
+      "summary": "La escala de los grupos III y IV es la del art. 21.2 del ISD transcrita en el módulo gallego, incluido el céntimo de diferencia del sexto tramo (7.987,46), que no se corrige (AGENTS §1.1).",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 9 y 6.dos",
+      "summary": "Los grupos de parentesco son la enumeración `IsdRelationshipGroup` del módulo estatal, importada con `> Using Isd_state_tariff_and_tax`, para no duplicar el tipo.",
+      "adr": "012"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Galicia 9.c)",
+      "summary": "La amplitud del sexto tramo es 7.987,46 euros, un céntimo mayor que el resto de la tabla y que la misma escala del art. 21.2 del ISD, y con esa cifra la columna «Cuota íntegra» no cierra: se transcribe literalmente y el Oracle debe probar la frontera publicada.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id ISD_29_1987 ... && scripts/fetch_norm.sh --add --id LEY_22_2009_FINANCIACION_CCAA ... && scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <dir temporal> sobre la catala-metadata del módulo (Catala 1.3.2, fichero fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

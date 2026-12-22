@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-018",
+  "module": "Batch_areductionaragonart1323",
+  "role": "planner",
+  "thresholds_verified": [
+    "99 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-132-3",
+      "summary": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *inter vivos* de participaciones en entidades.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

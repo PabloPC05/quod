@@ -1,0 +1,177 @@
+{
+  "ticket_id": "W2-AN-11",
+  "role": "oracle",
+  "module": "Andalucia_sport_veterinary_and_celiac_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$100.00",
+    "$333.30",
+    "$333.32",
+    "$333.33",
+    "$333.34",
+    "$666.63",
+    "$666.66",
+    "$666.67",
+    "$80,000.00",
+    "$100,000.00",
+    "1 de enero de 2025",
+    "2024-12-31",
+    "2025-01-01",
+    "2026-02-28",
+    "2028-01-31",
+    "2028-02-29",
+    "tres años",
+    "15 %",
+    "30 %",
+    "100 euros por persona celíaca"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "22 bis.1, 22 bis.2 y 22 bis.3",
+      "summary": "La deducción es max($0, min(15 % × sport_activity_fees; $100.00)). El tope de 100 euros es del importe de la deducción, no de la base: el 15 % se aplica a la totalidad de las cuotas satisfechas y el tope acota después. El umbral efectivo en cuotas satisfechas queda en 666,6333… euros y los casos lo fijan a los dos lados: 666,63 → 99,99 (15 % = 99,9945) y 666,66 → 100,00 (15 % = 99,999, redondeado). Un módulo que truncara devolvería 99,99 en el segundo caso y el test lo delata. Con 670,00 (15 % = 100,50) y 10.000,00 (1.500,00) el tope devuelve 100,00.",
+      "adr": "003"
+    },
+    {
+      "article": "22 bis.3",
+      "summary": "El tope es «anuales por contribuyente» y el reparto entre varios contribuyentes se hace «en función de las cantidades efectivamente abonadas por cada uno»: el scope no recibe modalidad de tributación ni número de pagadores, así que no hay prorrateo dentro del módulo y cada declarante aplica el tope entero sobre lo que pagó él. Es la misma lectura que el ADR 005 §3 confirma para los gastos educativos de Andalucía (art. 10.4, «para cada caso»), y por eso el reparto con dinero ganancial es del llamador. No hay caso que duplique el tope ni que lo divida.",
+      "adr": "005"
+    },
+    {
+      "article": "22 ter.1, 22 ter.2 y 22 ter.5.c)",
+      "summary": "La deducción es max($0, min(30 % × veterinary_expenses; $100.00)) solo si se cumplen el requisito de período y el límite de renta; en otro caso es 0,00. El umbral efectivo del tope en gastos es 333,3333… euros y los casos lo fijan con 333,30 → 99,99, 333,32 → 100,00 (99,996 redondeado) y 333,34 → 100,00. El tope no rescata un caso que incumpla los requisitos (gastos de 2.000,00 con devengo fuera de la ventana o con bases de 200.000,00 dan 0,00).",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.5.c)",
+      "summary": "«la suma de la base imponible general y del ahorro … no supere los 80.000 euros en tributación individual ni los 100.000 euros en tributación conjunta» se modela como general_tax_base + savings_tax_base <= $80,000.00 (Individual) o <= $100,000.00 (Joint). El valor exacto del umbral cumple y u + 0,01 no (ADR 003 §1.1, «no supere»). La magnitud limitada es la suma y no cada base: 40.000,00 + 40.000,00 = 80.000,00 deduce en individual aunque ninguna base llegue sola al umbral. Los cuatro cruces con el umbral equivocado están probados: 80.000,01 en conjunta sí deduce y 100.000,00 en individual no.",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.6",
+      "summary": "«adquisiciones formalizadas a partir del 1 de enero de 2025» se modela como animal_acquisition_or_adoption_date >= |2025-01-01| (ADR 003 §1.1, «a partir de U»: el primer día entra). El umbral se prueba en 2024-12-31 (no cumple, aunque esté dentro de la ventana de un año), 2025-01-01 (cumple, también como valor exacto de la adopción) y 2025-01-02. La limitación es de la fecha de adquisición, no de la de los gastos. La segunda frase del apartado exime a los perros de asistencia y el caso del perro adquirido el 2024-12-31 lo fija: deduce 90,00 donde un animal de compañía daría 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.2.a) y 22 ter.2.b)",
+      "summary": "«durante el año siguiente a la fecha de adquisición» y «durante los tres años siguientes a la fecha de la adopción» se modelan con la tabla del ADR 003 §2.1 (`F < devengo <= Date.add_round_down of F, N year`), con la suma de años recortada al último día del mes (ADR 003 §2.2 y art. 5.1 CC). El aniversario exacto cumple y el día siguiente no: 2025-01-01 → 2026-01-01 sí y 2026-01-02 no; 2025-03-10 → 2028-03-10 sí y 2028-03-11 no. La adopción va más allá del año (adoptado el 2025-03-10 con devengo el 2026-12-31 deduce 90,00, cuando la letra a) ya la habría cerrado el 2026-03-10) y los fin de mes y el 29 de febrero bisiesto se prueban con 2025-02-28 → 2026-02-28 y con la ventana 2025-01-31 → 2028-01-31 frente al devengo del 2028-02-29.",
+      "adr": "003"
+    },
+    {
+      "article": "22 ter.2.c) y 22 ter.6",
+      "summary": "«durante todo el periodo de tenencia del animal» no tiene fecha de cierre en el texto y el scope no recibe el fin de la tenencia, así que assistance_dog = true cumple siempre el requisito de período: un perro de asistencia adquirido el 2018-07-01 deduce en el devengo de 2026-12-31 y otro adquirido el 2024-12-31 no queda fuera por el art. 22 ter.6. Es la letra que prevalece cuando concurre con la adopción: perro de asistencia adoptado el 2019-05-20 deduce, aunque los tres años de la letra b) vencieron en 2022.",
+      "adr": null
+    },
+    {
+      "article": "22 quater.1, 22 quater.2 y 22 quater.3",
+      "summary": "La deducción es max($0, 100,00 × celiac_family_members_count ÷ max(taxpayers_sharing_deduction, 1)), con un solo redondeo final (ADR 003 §3.c.1). No hay tope anual: con dos personas celíacas y un contribuyente son 200,00 euros, y ningún apartado del art. 22 quater lo acota, a diferencia de los 100 euros de los arts. 22 bis.2 y 22 ter.2. El reparto «por partes iguales» del apartado 3 se prueba en 1/2 (50,00), 1/3 (33,33), 2/3 (66,67), 1/4 (25,00), 1/7 (14,29), 5/8 (62,50) y 7/3 (233,33). El apartado 2 no añade entradas: el núcleo familiar ya viene contado en celiac_family_members_count por el llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "22 quater.1 y 22 quater.3",
+      "summary": "El divisor del reparto se acota con Integer.max of (taxpayers_sharing_deduction, 1) (ADR 003 §3.e.2), así que el divisor a 0 no lanza división por cero: con una persona celíaca y divisor 0 la deducción es 100,00 × 1 ÷ 1 = 100,00, y con cero personas es 0,00. Es la evidencia de la clase zero_divisor que declara el backlog, aunque zero_divisor_fields esté vacío.",
+      "adr": "003"
+    },
+    {
+      "article": "22 bis, 22 ter y 22 quater",
+      "summary": "Suelo en $0 en las tres deducciones (ADR 003 §4.1). Los importes negativos del llamador se prueban literales en cada scope: cuotas de −500,00 y −0,01 (devolución 0,00), gastos veterinarios de −300,00 con todos los requisitos cumplidos (0,00, no −90,00) y personas celíacas a −2 (0,00, también con reparto entre dos). En las bases imponibles el signo entra en la suma y no se corrige (ADR 003 §4.4): −10.000,00 + 90.000,00 = 80.000,00 deduce y −10.000,00 + 90.000,01 = 80.000,01 no; con las dos bases negativas el límite se cumple con holgura y la deducción sigue siendo la del 30 % de los gastos.",
+      "adr": "003"
+    },
+    {
+      "article": "22 bis, 22 ter y 22 quater",
+      "summary": "No hay escala autonómica en este ticket: las tres son deducciones que se restan de la cuota íntegra autonómica y ningún scope recibe base liquidable ni tramos, así que la columna «Cuota íntegra» y la regla del límite perteneciente al tramo inferior (ADR 003 §1.2) se prueban en test_andalucia_scale_oracle.catala_en.md. Tampoco hay listas: el ticket no declara empty_and_singleton_list y ninguna entrada es una colección, así que esa clase no se cubre ni se declara.",
+      "adr": null
+    },
+    {
+      "article": "22 bis.4, 22 ter.5.a), 22 ter.5.b) y 22 quater.4",
+      "summary": "Los requisitos de justificación documental (art. 60 por remisión del 22 bis.4, factura de veterinario autorizado del 22 ter.5.b), conformidad de la adquisición con los arts. 55 a 58 de la Ley 7/2023 del 22 ter.5.a) e informe médico oficial del 22 quater.4) no se modelan: son hechos que el módulo no puede deducir de sus entradas y no tienen campo en la catala-metadata congelada. Los tests suponen que el llamador solo entrega gastos y recuentos ya acreditados.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "22 ter.2.a) y 22 ter.2.b)",
+      "summary": "El dies a quo de las ventanas queda fijado por analogía con la tabla del ADR 003 §2.1, que resuelve «dentro del año siguiente a F» con el inicio excluido (`F < fecha <= add_round_down(F, 1 year)`), pero el art. 22 ter.2 dice «durante el año siguiente» y «durante los tres años siguientes», y el apartado 2 encabeza el período con «los gastos veterinarios satisfechos … desde el 1 de enero de 2025», lo que admite leer que el día de la adquisición o de la adopción entra en la ventana (cómputo civil «de fecha a fecha» del art. 5.1 CC, que incluye el día inicial). El caso Test_W2AN11_Andalucia_Vet_Date_Acquisition_Day fija la lectura del ADR (devengo el mismo día de la adquisición → 0,00); si el Coder leyó el día inicial incluido, ese caso falla y el hallazgo es de convención, no de aritmética. Falta una fila del ADR 003 para «durante el año siguiente», que hoy solo se deduce por analogía.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22 ter.2.b) y 22 ter.2.c)",
+      "summary": "El texto no dice qué letra prevalece cuando un perro de asistencia ha sido además adoptado: la letra b) cerraría la deducción a los tres años de la adopción y la letra c) la mantiene durante toda la tenencia. La lectura más favorable y la única compatible con el art. 22 ter.6 (que exime a los perros de asistencia de la limitación temporal) es la c), y es la que fija el caso del perro de asistencia adoptado el 2019-05-20 con devengo el 2026-12-31 (esperado 90,00; por la letra b) serían 0,00). Conviene dejarlo escrito como prelación en el módulo: el texto no la ordena expresamente.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22 ter.2.a) a 22 ter.2.c) frente al período impositivo",
+      "summary": "La ventana de la letra a) y de la letra b) se evalúa contra accrual_date (el devengo), pero el art. 22 ter.2 habla de «los gastos veterinarios satisfechos por el contribuyente» y el art. 22 ter.1 de «las cantidades satisfechas en el periodo impositivo»: la fecha relevante del gasto es la de su pago, que el módulo no recibe. Con la lectura del devengo, una declaración de 2026 con un animal adquirido el 2025-01-01 queda fuera aunque haya gastos pagados en enero de 2026, que sí caen dentro del año siguiente (ventana cerrada el 2026-01-01). No es un error de aritmética, pero sí una aproximación que deniega gastos que el texto permite; se cerraría con una entrada con la fecha de los gastos o con la parte del gasto satisfecha dentro de la ventana.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22 quater.3",
+      "summary": "El reparto «por partes iguales» se apoya en taxpayers_sharing_deduction, un entero sin dominio declarado. El 0 se resuelve con Integer.max(n, 1) y está probado (una persona celíaca y divisor 0 → 100,00; cero personas y divisor 0 → 0,00), pero un valor negativo no tiene lectura única: con el tope del divisor daría 100,00 y aplicando el acotado de la fracción de reparto en [0, 1] del ADR 003 §3.e.2 daría 0,00. Ningún test lo fija y convendría que la spec dijera que el llamador entrega un entero >= 1 (o el número de declarantes con derecho, que nunca es 0).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22 ter.2.c)",
+      "summary": "«durante todo el periodo de tenencia del animal por parte del contribuyente» no tiene cierre en el texto y el módulo no recibe el fin de la tenencia, así que assistance_dog = true cumple siempre. Si el animal se transmitió a un tercero, o si el contribuyente solo lo tuvo parte del período, el módulo sigue deduciendo. Es una carencia de entrada, no un defecto del cálculo: se cerraría con un booleano de tenencia vigente en el período impositivo o con la fecha de fin de tenencia.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22 ter.5.a), 22 ter.5.b), 22 bis.4 y 22 quater.4",
+      "summary": "La catala-metadata congelada no tiene ninguna entrada para los requisitos de acreditación: que la adquisición se haya hecho conforme a los arts. 55 a 58 de la Ley 7/2023 (22 ter.5.a), la factura del veterinario autorizado (22 ter.5.b), la justificación del art. 60 a la que remite el 22 bis.4 y el informe médico oficial del 22 quater.4. Como el módulo no los puede verificar y tampoco los declara, un contribuyente sin factura o sin informe obtiene la misma deducción que uno que los tiene. No se puede falsar desde los tests del Oracle porque no hay campo que entregar; se cierra recongelando la spec con los booleanos de acreditación que el llamador ya conoce (ADR 003 §4.2).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Verificación ciega r2 de los arts. 22 bis, 22 ter y 22 quater",
+      "summary": "Duda levantada con `needs_adr: true` por indicación del protocolo: la verificación ciega devuelve «0 fallidos de 0 (—)» en ocaml, python y c, y ese resultado no se reproduce. El recálculo completo de los 69 casos desde el texto fijado (BOE-A-2021-17915, arts. 22 bis, 22 ter, 22 quater y la remisión del art. 60) da 0 discrepancias y ningún caso se ha adaptado a la implementación (AGENTS.md §5.2). El cruce ciego con las dos ramas del ticket (`python3 scripts/cross_check_wave2.py W2-AN-11 --coder-branch wave2/W2-AN-11/coder-r2 --oracle-branch wave2/W2-AN-11/oracle-r2`) da typecheck global OK y 69/69 pasados en ocaml, python y c, y el Coder 52/52. Un árbol donde el módulo solo tiene el esqueleto devuelve 69 fallidos y 0 pasados, nunca 0 tests: las cifras del verificador solo se explican por una ejecución en la que `clerk test` no llegó a imprimir el cuadro de resultados (fusión, typecheck o codegen abortados) y el resumen rellenó los ceros por defecto con el ratio «—» (`scripts/cross_check_wave2.py`, `backend_result`). Lo que falta para cerrarla es que el Integrador o un ADR fijen cuál de las dos mediciones es la buena: si el cruce anterior se repite en verde, la duda se cierra sin tocar ni un caso; si en la repetición el fichero fracasa de verdad, el hallazgo es del módulo o de la `catala-metadata` congelada y vuelve al Coder. Mientras siga marcada, `collect_reports.py --strict` (y por tanto `check_repo.py`) bloquea la tanda por diseño (AGENTS.md §5.6). Resuelta por el Integrador: el «0 fallidos de 0 (—)» era un fallo del devShell cacheado de la cola (sin el shellHook, clerk no encontraba zarith), corregido en 537f3c4; repetido el cruce ciego con las ramas del ticket, Coder y Oracle pasan al 100 % en ocaml, python y c.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-11 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 (comprobación propia: los cuatro bloques ```text del fichero del Oracle son byte a byte las líneas 449-464, 465-504, 505-522 y 1231-1236 de sources/ccaa/2026/andalucia/BOE-A-2021-17915.md, y los 69 scopes de test llevan la marca W2AN11/Andalucia)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (recálculo independiente de los 69 valores esperados desde el texto fijado de los arts. 22 bis, 22 ter y 22 quater, con aritmética decimal exacta y un solo redondeo a céntimos, sin ejecutar el módulo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-11 --coder-branch wave2/W2-AN-11/coder-r2 --oracle-branch wave2/W2-AN-11/oracle-r2 (typecheck global OK; Oracle 69/69 en ocaml, python y c; Coder 52/52)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

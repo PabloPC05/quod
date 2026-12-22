@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-292",
+  "module": "Batch_fchargeasturiasart31bis",
+  "role": "planner",
+  "thresholds_verified": [
+    "20 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-31-bis",
+      "summary": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las transmisiones de inmuebles cuando el adquirente sea una persona física o jurídica que tenga la consideración de gran tenedor.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

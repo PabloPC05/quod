@@ -1,0 +1,33 @@
+{
+  "id": "A20-13",
+  "turn": 1,
+  "sha256": "813b2ab4aacd914f236aa195aad039502e8d11f864ec0efbc84987622c54d622",
+  "path": "src/a20/2026/apluscatalunyamultiplier.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 1.109307050704956,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.508636951446533,
+      "sha256": "dfd73ad701ca462484c7c21a0e93b2f6afe70510ff3e980400381f3e71fdd9f5"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.868168830871582,
+      "sha256": "bd7f46912c3e86635046f4cbb06dbc16e9f084ef1c3865a64d6d8104cdbc36a5"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.7679569721221924,
+      "sha256": "0b00cb6c1a3e2e9a5471933035c93b73db4e458c1bc1d004af6c909061dc7d0d"
+    }
+  ],
+  "accepted": true
+}

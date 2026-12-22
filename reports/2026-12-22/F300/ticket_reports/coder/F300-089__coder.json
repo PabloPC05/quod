@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-089",
+  "module": "Batch_bseniorunemploymentsubsidy",
+  "role": "coder",
+  "thresholds_verified": [
+    "80 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-280",
+      "summary": "Comprobación de la cláusula aislada en OCaml, Python y C. Aplicabilidad externa mediante conditions_met.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 scripts/lab_fiscal/run300.py /tmp/q300/cross1",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

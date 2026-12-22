@@ -1,0 +1,34 @@
+{
+  "ticket_id": "F300-036",
+  "role": "auditor",
+  "module": "Batch_acreditaragonart12110",
+  "thresholds_verified": [
+    "100%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-121-10",
+      "summary": "Revisión estática de sources/ccaa/2026/aragon/BOA-d-2005-90006.md:775-792 frente al manifiesto y al contrato público, línea de referencia 777. Se conserva el texto con sangría Markdown ante >."
+    },
+    {
+      "article": "art-121-10",
+      "summary": "Producto decimal con una conversión monetaria final."
+    },
+    {
+      "article": "art-121-10",
+      "summary": "Una única definición sin conflicto interno. El llamador acredita el devengo y los demás requisitos mediante conditions_met. Alcance parcial sin comprobación dinámica ni validación fiscal."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff b59d3332 7fba948a -- src/f300/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/audit300.py",
+      "status": "ok"
+    }
+  ]
+}

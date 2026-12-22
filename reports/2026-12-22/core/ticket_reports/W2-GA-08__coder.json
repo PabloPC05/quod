@@ -1,0 +1,139 @@
+{
+  "ticket_id": "W2-GA-08",
+  "role": "coder",
+  "module": "Galicia_market_and_project_deductions",
+  "thresholds_verified": [
+    "$4,000.00",
+    "$10,000.00",
+    "15 %",
+    "20 %",
+    "cuatro ejercicios"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Once.1",
+      "summary": "El límite de 4.000 euros acota la deducción total y no la base ni cada ejercicio: el apartado 1 concede la deducción «con un límite de 4.000 euros» y el párrafo segundo reparte después «la deducción total calculada conforme al párrafo anterior». El Manual práctico de Renta 2025 de la AEAT (cap. 10.11.11) confirma la estructura. El módulo acota el 15 % de la base a 4.000 euros y devuelve la cuarta parte: 1.000 euros como máximo por ejercicio, frente a los 4.000 que daría leer el tope como un máximo anual.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "Auditoría de cierre (Oleada 2, cruce Coder/Oracle). La «deducción total» del art. 5.Once.1, párrafo segundo, no es un importe que el texto fije en euros: el BOE la define por remisión («La deducción total calculada conforme al párrafo anterior se prorrateará por partes iguales en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes») y el Manual práctico de Renta 2025 de la AEAT, apartado 10.11.11 de Galicia (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_11-galicia/10_11_11-inversion-acciones-mercado-bolsista.html), solo añade «El límite máximo de la deducción es de 4.000 euros. La deducción total así calculada se prorrateará por partes iguales en el ejercicio en el que se realice la inversión y en los tres ejercicios siguientes», sin ejemplo ni cláusula de dos decimales. El ADR 003 §3.c.2 ampara el `money` intermedio solo cuando el importe intermedio es un importe que la ley fija o nombra como base (cuota de escala, límite legal, base), no el producto derivado que la ley únicamente divide; §3.c.3 prohíbe encadenar redondeos cuando el texto describe una sola magnitud, y §3.d.1 —resuelto con seis contrastes oficiales del Manual, entre ellos el art. 54.1 que da 5.773,81 y no 5.750,00— obliga a arrastrar la cadena exacta en `decimal` y redondear una sola vez al final. AGENTS.md §5.4 lo hace regla de la Oleada 2. En consecuencia toda la cadena —producto del 15 % y prorrateo en cuatro— se lleva en `decimal` y se convierte a `money` una sola vez, con el tope de 4.000 euros aplicado en la misma cadena exacta mediante `Decimal.min` (4.000,00 no tiene fracción de céntimo). El caso discriminante es una base de $0.90: 0,15 × 0,90 = 0,135 y 0,135 ÷ 4 = 0,03375 → $0.03; la cadena anterior redondeaba primero el producto (0,14) y luego su cuarta parte (0,035 → $0.04).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "El divisor del reparto es 4 y es literal del texto: «en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes» son cuatro ejercicios. El `scope` devuelve la parte de uno de ellos y se invoca en cada uno de los cuatro; el reparto no se recalcula en los ejercicios siguientes porque el módulo no tiene historial.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.2 y 5.Once.3",
+      "summary": "Los requisitos de las letras a) a d) y la obligación de mantener los de las letras a) y c) durante el plazo de la letra b) entran como `requirements_met`: la participación máxima del 10 %, los tres años de mantenimiento, el domicilio social y fiscal en Galicia y la escritura pública son hechos que el llamador acredita y resume, tal como los congeló el Planner. El apartado 3 se modela como `exception` de la regla del apartado 1 bajo `not requirements_met`, negación que recae sobre un agregado de requisitos de la propia letra y no sobre la condición de otra regla, patrón que `State_deductions` ya emplea.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.4 y 5.Veintiuno, último párrafo",
+      "summary": "Las incompatibilidades las resuelve el llamador: las dos deducciones son incompatibles «para las mismas inversiones» con otras del mismo artículo y la elección es del contribuyente, de modo que cada `scope` calcula la suya y el llamador aporta `$0` en la base de las que no practique. No hay `label`/`exception` porque el texto no impone prelación alguna.",
+      "adr": "004"
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "La base máxima de 10.000 euros es por entidad y se aplica antes del porcentaje, de modo que la deducción máxima son 2.000 euros por entidad y ejercicio; el consumo plurianual de esa base («con independencia de que la inversión se realice en uno o en varios periodos impositivos») exige un historial que el módulo no tiene y lo controla el llamador como precondición documentada.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "El 20 % se aplica sobre la base acotada con un único producto y un único redondeo a céntimos, sin cadena que arrastrar en `decimal`: el tope es una frontera de la base, no del producto.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "Los hechos subjetivos del epígrafe —inversión nacida de acuerdos de constitución o ampliación de capital en entidades cuyo objeto social exclusivo sea un proyecto declarado de especial interés de los arts. 17 y 20 de la Ley 2/2024— entran como `requirements_met` y, si no se cumplen, la deducción es `$0`.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1, 5.Once.2 y 5.Veintiuno",
+      "summary": "Qué umbrales llevan frontera: los 4.000 euros (tope de la deducción total, que en la base se alcanza en 26.666,67 euros) y los 10.000 euros (base máxima) llevan pruebas en `u - 0,01`, `u` y `u + 0,01`, y el importe `$0` en `$0` y `$0.01`. El 15 % y el 20 % son coeficientes que se prueban por el importe que producen. El 10 % de participación y los tres años del art. 5.Once.2 no pueden llevar frontera propia en este módulo porque la spec congelada los agrega en `requirements_met` y el módulo no los compara: quedan cubiertos por la acreditación del llamador y así se documenta en la nota 8 del módulo.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1 y 5.Veintiuno",
+      "summary": "Ninguna de las dos deducciones es negativa (ADR 003 §4.1): la salida de cada scope se acota con `Money.max of $0, (…)`. En el art. 5.Once la acotación envuelve la única conversión a `money` de la cadena (`Money.max of $0, ($1.00 * (total_deduction * instalment_share))`) y en el art. 5.Veintiuno el producto sobre la base acotada; no se añade ninguna condición negativa al `label` ni se toca la `exception` del art. 5.Once.3 ni la de los requisitos del art. 5.Veintiuno, que siguen decidiendo el derecho.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "«Por partes iguales» en cuatro ejercicios no siempre suma el total cuando la deducción tiene fracción de céntimo: con 3.999,99 euros de deducción total la cuarta parte redondeada es 1.000,00 y las cuatro cuotas suman 4.000,00, un céntimo más. El módulo aplica el redondeo único de cada cuota anual, que es el criterio del ADR 003 §3.d.1, y no reparte el residuo al primer ejercicio porque el texto no lo manda. Un contraste con Renta WEB cerraría si la AEAT imputa el residuo al ejercicio de la inversión.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Once.3 y 5.Once.2, párrafo final",
+      "summary": "El incumplimiento sobrevenido de los requisitos (la letra a) o la c) durante el plazo de tres años de la letra b)) obliga, según el Manual de la AEAT, a ingresar la parte del impuesto que se dejó de pagar con intereses de mora. Esa regularización de un ejercicio posterior no cabe en un `scope` que solo recibe los hechos del ejercicio: queda documentada como obligación del llamador y las cuotas ya practicadas en los ejercicios anteriores no se recalculan aquí.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "El Manual de la AEAT parafrasea el precepto como «la base máxima de la deducción es de 10.000 euros», mientras que el BOE dice que el porcentaje «se aplicará sobre una base máxima de 10.000 euros»: la primera redacción admitiría leer 10.000 euros como deducción máxima y la segunda fija 2.000. El módulo aplica la letra del BOE, que es la única fuente fijada en `sources/`, y la paráfrasis del Manual es coherente con ella si «base máxima de la deducción» se lee como base máxima de la magnitud sobre la que se aplica el tipo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-08 --role coder --base b7b49b7 → rc=1: la puerta por rol no puede pasar en el commit de cierre de esta auditoría porque toca a la vez el módulo, su test del Coder, el test del Oracle y la spec congelada del mismo ticket (mandato del cierre: decisión de redondeo y acotación a $0). El listado de archivos fuera de contrato son exactamente los del ticket W2-GA-08 y los del cruce W2-M-06; ningún módulo ni script ajeno. La verificación por rol se ejecuta y pasa en W2-M-06, que es una entrega del solo Oracle",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

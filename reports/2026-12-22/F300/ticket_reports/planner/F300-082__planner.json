@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-082",
+  "module": "Batch_bfarminactivityratio",
+  "role": "planner",
+  "thresholds_verified": [
+    "76.67 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-253",
+      "summary": "Detección de inactividad agraria por jornadas reales como porcentaje de los días naturales de inclusión del mes, con denominador positivo y sin excepciones.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

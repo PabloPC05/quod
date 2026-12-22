@@ -1,0 +1,302 @@
+{
+  "src/pilot/tests/test_galicia_ip_minimum.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 1,
+    "total": 1,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "78a0cc6daea2ecdd22a6d82392d93ba1ed2a7dc54f675b8c993ef105bacd13dd"
+  },
+  "src/pilot/tests/test_galicia_ip_minimum.catala_en.md:python": {
+    "failed": 0,
+    "passed": 1,
+    "total": 1,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "7787ae25b881066a13215aa387f7607cb08e871f1cf9fda9e248abb323e64e20"
+  },
+  "src/pilot/tests/test_galicia_ip_minimum.catala_en.md:c": {
+    "failed": 0,
+    "passed": 1,
+    "total": 1,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "a4330d8292586e84ffb8dac94ca4363dd37b88533619f8fc0d11625b32d8495c"
+  },
+  "src/pilot/tests/test_lirpf_estimated_income_criterion.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 5,
+    "total": 5,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "ef4502d6d3a2d98a4b0becf51411df750a381664313906f775db83d369d8ec8c"
+  },
+  "src/pilot/tests/test_lirpf_estimated_income_criterion.catala_en.md:python": {
+    "failed": 0,
+    "passed": 5,
+    "total": 5,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "10bb3d9d03182f0d6ade65af3f29d95afc25247a0075eb801892c0ebab548f1e"
+  },
+  "src/pilot/tests/test_lirpf_estimated_income_criterion.catala_en.md:c": {
+    "failed": 0,
+    "passed": 5,
+    "total": 5,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "5f76d79d69761f58eae7d5ce6fb2879d17be00c358a385580054664a882f8b87"
+  },
+  "src/pilot/tests/test_lirpf_estimated_income_valuation.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 19,
+    "total": 19,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "80833343573fb0310debca403f1e3e3cf8825f6b40c391522ae1303d7d3fd792"
+  },
+  "src/pilot/tests/test_lirpf_estimated_income_valuation.catala_en.md:python": {
+    "failed": 0,
+    "passed": 19,
+    "total": 19,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "86ed76e2de9ab40b4088b5f2583c0d9b45c4453d8ac250cfd491ee0572724baa"
+  },
+  "src/pilot/tests/test_lirpf_estimated_income_valuation.catala_en.md:c": {
+    "failed": 0,
+    "passed": 19,
+    "total": 19,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "e9af005829b34f32f3c04358e255fbcffbbdd4fb11d623cc120816aff0226470"
+  },
+  "src/pilot/tests/test_madrid_charge_adjustment.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 7,
+    "total": 7,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "9bd993d95494c65277a73e00ef4f0db8f59932fe6e74f28d845fd0b418189338"
+  },
+  "src/pilot/tests/test_madrid_charge_adjustment.catala_en.md:python": {
+    "failed": 0,
+    "passed": 7,
+    "total": 7,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "45f5bf671b482181eac21d52e0dec1ea27719749158fd4fc226a1176e3bd4b16"
+  },
+  "src/pilot/tests/test_madrid_charge_adjustment.catala_en.md:c": {
+    "failed": 0,
+    "passed": 7,
+    "total": 7,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "628bc4952cf8944fd9e9a3f695fbab13e52c3bf985ff271f4a4c732f0bfd58f4"
+  },
+  "src/pilot/tests/test_madrid_ip_minimum.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 1,
+    "total": 1,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "78a0cc6daea2ecdd22a6d82392d93ba1ed2a7dc54f675b8c993ef105bacd13dd"
+  },
+  "src/pilot/tests/test_madrid_ip_minimum.catala_en.md:python": {
+    "failed": 0,
+    "passed": 1,
+    "total": 1,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "7787ae25b881066a13215aa387f7607cb08e871f1cf9fda9e248abb323e64e20"
+  },
+  "src/pilot/tests/test_madrid_ip_minimum.catala_en.md:c": {
+    "failed": 0,
+    "passed": 1,
+    "total": 1,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "a4330d8292586e84ffb8dac94ca4363dd37b88533619f8fc0d11625b32d8495c"
+  },
+  "src/pilot/tests/test_madrid_notarial_general_charge.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 20,
+    "total": 20,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "d3e9980a5ab19f83c40902315a5484bf5c882067a06caec3a62c8eff8ced3d5f"
+  },
+  "src/pilot/tests/test_madrid_notarial_general_charge.catala_en.md:python": {
+    "failed": 0,
+    "passed": 20,
+    "total": 20,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "cd9a4a0423a16726fe03b2caa098626230b5d01a1b419e97088168e1d6083e1c"
+  },
+  "src/pilot/tests/test_madrid_notarial_general_charge.catala_en.md:c": {
+    "failed": 0,
+    "passed": 20,
+    "total": 20,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "240121c0632620418a387e87765eed310f1dcd6f4593d1503ffcd276aecc0acd"
+  },
+  "src/pilot/tests/test_madrid_notarial_residual_rate.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 5,
+    "total": 5,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "ef4502d6d3a2d98a4b0becf51411df750a381664313906f775db83d369d8ec8c"
+  },
+  "src/pilot/tests/test_madrid_notarial_residual_rate.catala_en.md:python": {
+    "failed": 0,
+    "passed": 5,
+    "total": 5,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "10bb3d9d03182f0d6ade65af3f29d95afc25247a0075eb801892c0ebab548f1e"
+  },
+  "src/pilot/tests/test_madrid_notarial_residual_rate.catala_en.md:c": {
+    "failed": 0,
+    "passed": 5,
+    "total": 5,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "5f76d79d69761f58eae7d5ce6fb2879d17be00c358a385580054664a882f8b87"
+  },
+  "src/pilot/tests/test_madrid_notarial_vat_waiver.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 6,
+    "total": 6,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "65a61a61b2d4354d428410b0366d441bfd2a30b0315328127de40ccc51239815"
+  },
+  "src/pilot/tests/test_madrid_notarial_vat_waiver.catala_en.md:python": {
+    "failed": 0,
+    "passed": 6,
+    "total": 6,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "c47069f52337a8d72fd9f325d53e0dfe53600fa4227701a3940abd0ecd74e7af"
+  },
+  "src/pilot/tests/test_madrid_notarial_vat_waiver.catala_en.md:c": {
+    "failed": 0,
+    "passed": 6,
+    "total": 6,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "103d8e3ed19c674fdba98fd6b4885c9b4b085054f91f93d52a0629af15abfd0a"
+  },
+  "src/pilot/tests/test_madrid_property_general_charge.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 25,
+    "total": 25,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "c64a49052fcf961a97fb00010462ba3cc082235341e33c697d459c24e4f92700"
+  },
+  "src/pilot/tests/test_madrid_property_general_charge.catala_en.md:python": {
+    "failed": 0,
+    "passed": 25,
+    "total": 25,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "f9ccf6a7978ef9137cfe5aea452979077138c2bd5d8858918a3bd1197079d793"
+  },
+  "src/pilot/tests/test_madrid_property_general_charge.catala_en.md:c": {
+    "failed": 0,
+    "passed": 25,
+    "total": 25,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "8491f70004bd47d4ee563dc737aa7d4c3f1585640041e5011c365e33d7a05be3"
+  },
+  "src/pilot/tests/test_madrid_property_general_rate.catala_en.md:ocaml": {
+    "failed": 0,
+    "passed": 7,
+    "total": 7,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "9bd993d95494c65277a73e00ef4f0db8f59932fe6e74f28d845fd0b418189338"
+  },
+  "src/pilot/tests/test_madrid_property_general_rate.catala_en.md:python": {
+    "failed": 0,
+    "passed": 7,
+    "total": 7,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "45f5bf671b482181eac21d52e0dec1ea27719749158fd4fc226a1176e3bd4b16"
+  },
+  "src/pilot/tests/test_madrid_property_general_rate.catala_en.md:c": {
+    "failed": 0,
+    "passed": 7,
+    "total": 7,
+    "ratio": "100 %",
+    "status": "ok",
+    "failed_assertions": [],
+    "exit_code": 0,
+    "output_sha256": "628bc4952cf8944fd9e9a3f695fbab13e52c3bf985ff271f4a4c732f0bfd58f4"
+  }
+}

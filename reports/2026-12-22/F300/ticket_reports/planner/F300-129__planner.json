@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-129",
+  "module": "Batch_cmemberexclusionthreshold",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-352",
+      "summary": "Participación sobre capital que exige resolución judicial adicional para excluir al socio disconforme fuera de la excepción por condena del administrador.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

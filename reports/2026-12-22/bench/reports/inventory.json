@@ -1,0 +1,66 @@
+{
+  "fixtures": [
+    {
+      "file": "aeat_caso_practico_trabajo.json",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/caso-practico.html",
+      "source_year": 2025,
+      "year": 2026,
+      "sha256": "d6391fa1c38bc573f47b5f147e71b5ef8a36c8aa21d0da89f253ec8637c9581c"
+    },
+    {
+      "file": "aeat_cuota_integra_estatal.json",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
+      "source_year": 2025,
+      "year": 2026,
+      "sha256": "a5bfd082133bff819c32ef8edb7391de26ec1de79775bb48af59a498c7d64c54"
+    },
+    {
+      "file": "aeat_doble_imposicion_internacional.json",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-doble-imposicion-internacional/ejemplo-deduccion-doble-imposicion-internacional.html",
+      "source_year": 2025,
+      "year": 2026,
+      "sha256": "e14ed92c029422a38fbf5d02806e43c47eb1477e7632615c5e28bf85d66882b1"
+    },
+    {
+      "file": "aeat_manual_galicia_cuota_liquida_autonomica.json",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras.html",
+      "source_year": 2025,
+      "year": 2026,
+      "sha256": "cea967e182847a4c9474918206698e59033a0c3e00ff81b7747fd2ebb9089f14"
+    },
+    {
+      "file": "aeat_manual_madrid_cuota_liquida_autonomica.json",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras.html",
+      "source_year": 2025,
+      "year": 2026,
+      "sha256": "4586bea25b49402a81fe498c6406060478dd80fdeed482626be8fdb2d25fe33f"
+    },
+    {
+      "file": "aeat_minimo_personal_familiar.json",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-3.html",
+      "source_year": 2025,
+      "year": 2026,
+      "sha256": "7b2cc8e3536a430f9f1ed83f7c4fc72b548d7575590e6e247a407217130e1db7"
+    },
+    {
+      "file": "aeat_redondeo_manual_2025.json",
+      "url": [
+        "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c02-irpf-cuestiones-generales/sujecion-irpf-aspectos-materiales/delimitacion-negativa-hecho-imponible-rentas-sujetas/rentas-exentas-articulo-7-ley-irpf/rendimientos-trabajo-percibidos-trabajos-efectivamente-realizados.html",
+        "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c10-regimenes-especiales-imputacion-atribucion-rentas/regimen-imputacion-rentas-inmobiliarias/ejemplo-imputacion-rentas-inmobiliarias.html",
+        "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/caso-practico.html",
+        "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html"
+      ],
+      "source_year": 2025,
+      "year": 2026,
+      "sha256": "034c20951be1370ef550754a4f9baba024aa1d8a73e373a7388901c30d710ec7"
+    },
+    {
+      "file": "art57_minimo_personal.json",
+      "url": null,
+      "source_year": null,
+      "year": 2026,
+      "sha256": "af23eccd2b3e94a725ba916a84ae5bdfd815f16af6422bee68708e04c585f116"
+    }
+  ],
+  "official_verified": 0
+}

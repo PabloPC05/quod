@@ -1,0 +1,33 @@
+{
+  "ticket_id": "W2-BI-17",
+  "role": "oracle",
+  "module": "Bizkaia_tax_liability",
+  "thresholds_verified": [
+    "$1,615.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Bizkaia 77, Bizkaia 78",
+      "summary": "Se toma gross_tax antes de minorar. Se conserva el resto de la cuota y se sustituye la parte general por su exceso positivo sobre 1.615 euros (art. 74). La cuota líquida tiene suelo cero tras las deducciones. Cruce con Clerk a cargo del integrador.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-BI-17",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-17 --role oracle --base 7efe929",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "skipped"
+    }
+  ]
+}

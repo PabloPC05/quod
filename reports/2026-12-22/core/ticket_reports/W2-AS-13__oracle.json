@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W2-AS-13",
+  "role": "oracle",
+  "module": "Asturias_qualification_and_relocation_deductions",
+  "thresholds_verified": [
+    "$2,000.00",
+    "$1,000.00",
+    "15 %",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "14 septies.1",
+      "summary": "La deducción es el importe íntegro de los gastos de formación satisfechos, no un porcentaje: el precepto dice «por el importe de los gastos» y solo añade un tope. Esperados: $1,000.00 de gasto dan $1,000.00 y $2,750.00 dan $2,000.00.",
+      "adr": null
+    },
+    {
+      "article": "14 septies.1",
+      "summary": "El tope de 2.000 euros es cerrado y pertenece al tramo inferior (ADR 003 §1.2): $1,999.99 da $1,999.99, $2,000.00 da $2,000.00 y $2,000.01 da $2,000.00, sin arrastre del exceso.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septies.1.a) a c) y 14 septies.2",
+      "summary": "Los tres años desde el fin de la formación académica, la residencia mantenida tres años, el contrato o alta en el régimen especial y la «una sola vez» en el período de incorporación al mercado laboral no tienen superficie en la spec congelada: llegan acreditados en `training_requirements_met`, de modo que el único caso posible es que un hecho no acreditado deje la deducción en $0.00 (casos 08 a 10).",
+      "adr": "003"
+    },
+    {
+      "article": "14 octies.1",
+      "summary": "El tipo es el 15 por ciento exacto y se aplica en `decimal` con una sola conversión a `money` (ADR 003 §3.d.1): 0,15 × $1.20 = $0.18, 0,15 × $100.00 = $15.00 y 0,15 × $123.45 = 18,5175 → $18.52. Los casos 21 y 22 discriminan el 15 % frente al 14 %, 16 %, 20 % y frente al 100 % del art. 14 septies.",
+      "adr": "003"
+    },
+    {
+      "article": "14 octies.1",
+      "summary": "El tope es sobre la deducción, no sobre los gastos («el límite de la deducción será de 2000 euros»), y se aplica sobre el `money` ya redondeado. Frontera del tope de 1.000 en gasto: $6,666.60 → $999.99; $6,666.66 → 999,999 → $1,000.00; $6,667.00 → 1.000,05 → tope $1,000.00. Frontera del tope de 2.000: $13,333.00 → $1,999.95; $13,333.20 → $1,999.98; $13,333.40 → 2.000,01 → $2,000.00.",
+      "adr": "003"
+    },
+    {
+      "article": "14 octies.1, párrafo segundo",
+      "summary": "El trabajo especialmente cualificado eleva el tope de 1.000 a 2.000 euros y no toca el porcentaje: el caso 27 ($10,000.00 sin cualificar) da $1,000.00 y el caso 30 (idéntico, cualificado) da $1,500.00; el 21 y el 31 dan los dos $0.18.",
+      "adr": null
+    },
+    {
+      "article": "14 octies.2",
+      "summary": "El ejercicio del traslado y los tres posteriores llegan resueltos en `relocation_period_applies`; fuera del período no hay deducción aunque haya gastos ni aunque el trabajo sea cualificado (casos 38 a 40: $100.00, $10,000.00 y $6,666.60 dan $0.00).",
+      "adr": null
+    },
+    {
+      "article": "14 septies.4 y 14 octies.5",
+      "summary": "La `catala-metadata` congelada no declara `label` ni `exception`: la incompatibilidad se decide fuera de los dos `scopes`, con el `chooser: contribuyente` que el fragmento del Planner declara en `incompatibilities`. Los tests fijan que cada scope calcula solo con sus entradas y que la suma de los dos máximos es 4.000,00 euros (casos 45 y 46), sin condición negativa de uno sobre el otro (AGENTS.md §1.2).",
+      "adr": "004"
+    },
+    {
+      "article": "14 octies.1 y 14 septies.1",
+      "summary": "Suelo en $0 en toda deducción (ADR 003 §4.1) con importes negativos literales en los dos scopes: −$0.01, −$1,500.00, −$2,000.01, −$100.00, −$13,333.40 y −$5,000.00 dan todos $0.00, también en valor absoluto por encima del tope (casos 12 a 15 y 41 a 44).",
+      "adr": "003"
+    },
+    {
+      "article": "14 septies y 14 octies",
+      "summary": "`annual_cap` es `internal` y un test de Catala no puede definirlo ni aseverarlo, de modo que los dos topes se prueban por la salida en sus cuatro puntos de frontera ($0.00, $999.99/$1,999.98, $1,000.00/$2,000.00 y el exceso).",
+      "adr": null
+    },
+    {
+      "article": "14 octies.1",
+      "summary": "El tope de 1.000/2.000 se aplica por ejercicio y por contribuyente: la deducción se practica en cada uno de los cuatro ejercicios (art. 14 octies.2) y el Manual práctico de Renta 2025 fija el límite «por cada contribuyente que tengan derecho a su aplicación», que es lo que modela `annual_cap` sin pedir prorrateo.",
+      "adr": null
+    },
+    {
+      "article": "2",
+      "summary": "La escala autonómica no es superficie de este ticket: ni el art. 14 septies ni el 14 octies transcriben tramos ni reciben base liquidable, y el 15 por ciento del art. 14 octies.1 es un tipo de deducción. Los tramos del art. 2 y la coherencia de su columna «cuota íntegra» se prueban en W2-AS-01, con el caso de control del ADR 007 §5 ($11,377.61 para una base de $70,000.00, frente a los $11,377.62 publicados).",
+      "adr": "007"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 octies.2",
+      "summary": "El texto no dice si el tope de 1.000 o 2.000 euros se agota una sola vez para el cuatrienio (traslado más tres ejercicios) o si se repite en cada ejercicio. Se modela por ejercicio (`annual_cap`) porque la deducción se practica «en el período impositivo en el que se produzca el traslado … y durante los tres ejercicios posteriores» y el Manual habla del límite por contribuyente, pero ninguna cita lo dice con esas palabras. Nada del repo lo resuelve para otras comunidades con deducción plurianual.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 septies.4 y 14 octies.5",
+      "summary": "La incompatibilidad entre las dos deducciones no es comprobable desde los dos `scopes`, que calculan cada uno su importe íntegro: se delega en el `chooser: contribuyente` del llamador. Si el integrador no aplica ese chooser, un trabajador cualificado con traslado acumularía 4.000,00 euros (caso 46). Merece un caso en el cruce de la cuota líquida autonómica.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 septies.1.a) y 14 septies.1.b)",
+      "summary": "Los dos umbrales de tres años (desde el fin de la formación académica y de mantenimiento de la residencia), los cuatro años del art. 14 octies.1.a) y el año de alta del art. 14 septies.2 entran como hecho del llamador y no como entrada del modelo: un error de cómputo de fechas no lo detecta ningún test de este módulo. Se documenta para que la auditoría sepa que la frontera temporal no está probada por construcción.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-13 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

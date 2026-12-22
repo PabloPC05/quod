@@ -1,0 +1,214 @@
+{
+  "CCAA_GALICIA:2026:art-13": {
+    "source_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+    "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+    "inputs": [],
+    "outputs": [
+      "regional_minimum_amount"
+    ],
+    "cases": [
+      [
+        "700000.00"
+      ]
+    ]
+  },
+  "CCAA_MADRID:2026:art-19": {
+    "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "inputs": [],
+    "outputs": [
+      "regional_minimum_amount"
+    ],
+    "cases": [
+      [
+        "700000.00"
+      ]
+    ]
+  },
+  "CCAA_MADRID:2026:art-28": {
+    "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "inputs": [
+      "property_transfer",
+      "right_creation",
+      "right_assignment",
+      "security_right",
+      "special_regime"
+    ],
+    "outputs": [
+      "applicable",
+      "rate"
+    ],
+    "cases": [
+      [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        "0.06"
+      ],
+      [
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        "0.06"
+      ],
+      [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        "0.06"
+      ],
+      [
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        null
+      ],
+      [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        null
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        null
+      ],
+      [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        null
+      ]
+    ]
+  },
+  "CCAA_MADRID:2026:art-36": {
+    "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "inputs": [
+      "first_copy",
+      "deed",
+      "notarial_record",
+      "covered_by_previous_article"
+    ],
+    "outputs": [
+      "applicable",
+      "rate"
+    ],
+    "cases": [
+      [
+        true,
+        true,
+        false,
+        false,
+        true,
+        "0.0075"
+      ],
+      [
+        true,
+        false,
+        true,
+        false,
+        true,
+        "0.0075"
+      ],
+      [
+        false,
+        true,
+        false,
+        false,
+        false,
+        null
+      ],
+      [
+        true,
+        false,
+        false,
+        false,
+        false,
+        null
+      ],
+      [
+        true,
+        false,
+        true,
+        true,
+        false,
+        null
+      ]
+    ]
+  },
+  "LIRPF_35_2006:2026:art-40": {
+    "source_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
+    "source_sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
+    "inputs": [
+      "within_article_6_5",
+      "loan",
+      "capital_raising",
+      "use_of_borrowed_capital"
+    ],
+    "outputs": [
+      "use_period_end_legal_rate"
+    ],
+    "cases": [
+      [
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      [
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      [
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    ]
+  }
+}

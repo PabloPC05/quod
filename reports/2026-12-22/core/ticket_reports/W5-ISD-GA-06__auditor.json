@@ -1,0 +1,155 @@
+{
+  "ticket_id": "W5-ISD-GA-06",
+  "role": "auditor",
+  "module": "Galicia_isd_multiplier_coefficient",
+  "thresholds_verified": [
+    "$0",
+    "$402,678.11",
+    "$2,007,380.43",
+    "$4,020,770.98",
+    "1",
+    "1,5882",
+    "1,6676",
+    "1,7471",
+    "1,9059",
+    "2",
+    "2,1",
+    "2,2",
+    "2,4"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "10",
+      "summary": "Los tres límites de la tabla se comparan con `<=` porque la fila siguiente abre con «De más de», de modo que el importe exactamente igual al límite se queda en el tramo inferior; los dos ficheros lo prueban en u-0.01, u y u+0.01 sobre las columnas III y IV.",
+      "adr": "003"
+    },
+    {
+      "article": "10",
+      "summary": "El coeficiente se publica en `decimal` sin redondear ni convertir a `money` (1.0000 a 2.4000): la tabla ya lo expresa con cuatro decimales y ningún precepto manda redondear el tipo; el `internal applicable_coefficient` es `decimal`, no `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "10",
+      "summary": "La cuota tributaria es un único producto `gross_tax * multiplier_coefficient`, con un solo redondeo al céntimo y sin ningún `internal … content money` entre dos operaciones; los empates exactos en el tercer decimal de los dos ficheros confirman el redondeo alejándose de cero y no el bancario (`25,00 × 1,5882 = 39,705 → $39.71`).",
+      "adr": "003"
+    },
+    {
+      "article": "10",
+      "summary": "No se acota a `$0` la cuota tributaria: el art. 10 no contiene cláusula de no negatividad y el suelo del ADR 003 §4.1 alcanza a las deducciones en cuota, no al producto de un tipo por la cuota íntegra, de modo que una `gross_tax` negativa conserva su signo en los dos ficheros (-$1,588.20 y -$2,000.00).",
+      "adr": "003"
+    },
+    {
+      "article": "22.2",
+      "summary": "No se traslada la reducción del exceso del párrafo segundo del art. 22.2 de la Ley 29/1987: la tabla gallega del art. 10 publica los coeficientes y nada más, y el caso `$10,000,000.00 × 1,7471 = $17,471,000.00` fija que no se aplica.",
+      "adr": "012"
+    },
+    {
+      "article": "6.Dos",
+      "summary": "Se reutiliza `Isd_state_tariff_and_tax.IsdRelationshipGroup` en vez de declarar una enumeración paralela: los cuatro grupos del art. 6.Dos gallego son los del art. 20.2 del ISD y solo cambian las cuantías de la reducción, que la donación no aplica.",
+      "adr": "012"
+    },
+    {
+      "article": "11",
+      "summary": "El art. 11 (deducción del 99 % de la cuota) queda fuera del alcance porque alcanza solo a las adquisiciones mortis causa del Grupo I y el módulo calcula la cuota de la donación; los casos del grupo I fijan que `tax_liability` iguala a `gross_tax` y no al 1 % de ella.",
+      "adr": "012"
+    },
+    {
+      "article": "10",
+      "summary": "La spec congelada está intacta: el bloque `catala-metadata` del módulo tiene SHA-256 e7b8e7c37461d0003e969282795591c41dea8e74560adfe56c15ee69933934d0, idéntico al `catala_metadata_sha256` de docs/wave5_backlog/isd_donaciones.json, y declara los dos scopes con sus tres `input`, el `internal` y los tres `output` sin campo añadido ni cambiado.",
+      "adr": null
+    },
+    {
+      "article": "10",
+      "summary": "Texto literal: los cinco bloques del §1 del módulo son byte a byte los de sources/ (arts. 10, 11 y 6.Dos del BOE-A-2011-18161, art. 22.2 del BOE-A-1987-28141 y art. 48 de la Ley 22/2009), incluidas las tres tablas Markdown y el espacio tipográfico U+2003 de «Dos. Reducción por parentesco»; `check_legal_text.py --file` da 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": "10",
+      "summary": "Devengo: el módulo no mide ninguna circunstancia personal ni familiar y no recibe ninguna fecha; el grupo de parentesco del art. 6.Dos y el patrimonio preexistente llegan ya calificados por el llamador, así que no procede `reference_date` ni `CompletedAge` y la regla de las circunstancias personales a la fecha de devengo no tiene aquí sobre qué operar.",
+      "adr": null
+    },
+    {
+      "article": "10",
+      "summary": "Red 2B, regla 7: cada umbral monetario del ticket tiene sus tres literales en los dos ficheros —`$402,678.10`/`$402,678.11`/`$402,678.12`, `$2,007,380.42`/`$2,007,380.43`/`$2,007,380.44`, `$4,020,770.97`/`$4,020,770.98`/`$4,020,770.99`— y el suelo en `$0.00` y `$0.01`; `check_boundaries.py` queda en verde.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "ISD 22.2",
+      "summary": "src/ccaa/tests/test_galicia_isd_multiplier_coefficient_oracle.catala_en.md:286-288 presenta entre comillas una frase de la Ley 29/1987 que no existe en `sources/`: «la cuota tributaria así obtenida no podrá ser inferior a la que resultaría de aplicar a la misma cuota íntegra el coeficiente multiplicador inmediato inferior». El texto fijado (sources/isd_29_1987/2026/BOE-A-1987-28141.md:501) dice «Cuando la diferencia entre la cuota tributaria obtenida por la aplicación del coeficiente multiplicador que corresponda y la que resultaría de aplicar a la misma cuota íntegra el coeficiente multiplicador inmediato inferior sea mayor que la que exista entre el importe del patrimonio preexistente tenido en cuenta para la liquidación y el importe máximo del tramo de patrimonio preexistente que motivaría la aplicación del citado coeficiente multiplicador inferior, aquélla se reducirá en el importe del exceso»: no es un suelo, es una reducción por el exceso, y la cifra de contraste del mismo párrafo (16.768.619,57) sí está bien calculada con la regla literal. La cita debe sustituirse por la frase del BOE o dejar de ir entrecomillada (AGENTS.md §1.1). No cambia ningún esperado de este ticket.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "10",
+      "summary": "El Oracle afirma una cobertura del umbral `$0` que no tiene: la tabla de src/ccaa/tests/test_galicia_isd_multiplier_coefficient_oracle.catala_en.md:187-188 («Primer tramo, suelo | `$0.00`») y:300 («primer tramo de los cuatro grupos en `$0.00` y `$0.01`») van seguidas de «Cada fila es un caso independiente (`#[test]`)» (:199), pero ningún test del Oracle define `preexisting_wealth` en `$0.01` para los grupos III y IV: el §11.1 y el §11.2 solo recorren $402.678,10/11/12, $2.007.380,42/43/44 y $4.020.770,97/98/99 (:326-501) y el único `$0.01` de patrimonio está en los grupos I y II (:525 y :609). Falta el literal `$u+0.01` del suelo en la columna que discrimina; el fichero del Coder sí lo trae (src/ccaa/tests/test_galicia_isd_multiplier_coefficient.catala_en.md:416) y por eso `check_boundaries.py` está en verde.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.Dos",
+      "summary": "El bloque que el Oracle titula «copiado literalmente de `sources/`» no es byte a byte el del BOE en cuatro líneas (src/ccaa/tests/test_galicia_isd_multiplier_coefficient_oracle.catala_en.md:77, 81, 83 y 87): sources/ccaa/2026/galicia/BOE-A-2011-18161.md escribe «Dos.\\u2003Reducción por parentesco.», «a)\\u2003Grupo I», «b)\\u2003Grupo II» y «d)\\u2003Grupo IV» con espacio tipográfico U+2003 y el Oracle las copió con espacio normal U+0020. El módulo conserva el carácter original; `check_legal_text.py` no lo detecta porque excluye `src/**/tests/`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "10",
+      "summary": "Comentario que se contradice con su propia aritmética: src/ccaa/tests/test_galicia_isd_multiplier_coefficient.catala_en.md:557-558 dice «un céntimo de cuota íntegra por el coeficiente 2 sigue siendo un céntimo, porque 0,01 × 2 = 0,02». La aserción ($0.02) es la correcta; sobra la frase «sigue siendo un céntimo».",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "10",
+      "summary": "La nota 3 del módulo (src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md:143-146) respalda no acotar la cuota tributaria en «el importe de la deuda es una de las magnitudes que `ADR 012` §11.3 deja sin recorte», pero ADR 012 §11.3 nombra la base imponible (art. 9) y el «importe de la deuda no deducible (art. 17)», no la cuota tributaria del art. 10. La decisión es la correcta por ADR 003 §4.1 (el suelo protege las deducciones en cuota) y basta con citar ese apartado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "10",
+      "summary": "Red 2B, regla 10 (integración tras fusionar): el módulo y sus dos tests ya están en `main` (el diff de los tres ficheros contra `main` sale vacío) y `docs/SYMBOLS_INDEX.md` los indexa, pero docs/COVERAGE.md:403 mantiene `pendiente` la fila de W5-ISD-GA-06 —como las de los otros diez tickets de ISD de la oleada 5—. El `verify-scope` de este rol solo admite el cierre JSON, así que la fila queda para el paso de integración del Integrador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.17
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 77.58
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.77
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 9.33
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_isd_multiplier_coefficient.catala_en.md src/ccaa/tests/test_galicia_isd_multiplier_coefficient_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.64
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-06 --role auditor --base d0c5be10eda02d11f2d706d5c72533448b863dba",
+      "status": "ok",
+      "duration_seconds": 0.22
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "ticket_id": "W2-AS-15",
+  "role": "coder",
+  "module": "Asturias_emancipation_and_vital_expenses_deductions",
+  "thresholds_verified": [
+    "$1,000.00",
+    "$35,000.00",
+    "$45,000.00",
+    "$28,000.00",
+    "$2,000.00",
+    "$1,500.00",
+    "25 años",
+    "26 años",
+    "30 años",
+    "35 años",
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "14 terdecies.1",
+      "summary": "«Contribuyentes de hasta 35 años de edad que se emancipen durante el ejercicio impositivo» se mide a la fecha de la emancipación y no a la del devengo: el Manual práctico de Renta 2025 precisa que la deducción se aplica también en el ejercicio en que se cumplen los 36 años si la emancipación y los gastos son anteriores. El contrato congelado recibe `taxpayer_age_at_emancipation`, que el llamador calcula con `Fiscal_types.CompletedAge` a la fecha del hecho.",
+      "adr": "003"
+    },
+    {
+      "article": "14 terdecies.1 y 14 sexdecies.1",
+      "summary": "«De hasta N años» es `<= N`: 35 años cumplidos entran y 36 quedan fuera. La frontera se prueba en 34, 35 y 36 años en el art. 14 terdecies y en 24, 25, 26, 31, 35 y 36 en el art. 14 sexdecies.",
+      "adr": "002"
+    },
+    {
+      "article": "14 terdecies.4 y 14 sexdecies.1",
+      "summary": "La base imponible es la suma de la base imponible general y de la del ahorro con su signo (arts. 48.a y 50.3 LIRPF), sin recortar una base general negativa, y «no resulte superior a» es `<=`: el importe exacto del umbral conserva el derecho y el céntimo siguiente lo retira.",
+      "adr": "003"
+    },
+    {
+      "article": "14 sexdecies.1",
+      "summary": "El umbral de 28.000 euros es único por declaración, medido sobre la suma de las dos bases imponibles (casillas [0435] y [0460] del Manual práctico de Renta 2025), sin umbral de 45.000 en la conjunta; el tope de la deducción, en cambio, es por contribuyente, y el `scope` lo aplica una vez por contribuyente por construcción. Se acepta la consecuencia de que en conjunta la unidad familiar puede perder la deducción por la base agregada de uno solo de sus miembros.",
+      "adr": "007"
+    },
+    {
+      "article": "14 sexdecies.2",
+      "summary": "Los tramos de edad son hasta 25 años (2.000 euros), de 26 a 30 (1.500) y de 31 a 35 (1.000); el año 30, que el texto solapa, se asigna al tramo de mayor cuantía y la movilidad de tramos dentro del ejercicio se resuelve con la menor edad cumplida del período, que es lo que recibe `youngest_completed_age_in_period`. Los tramos son de años enteros y van cerrados por los dos extremos.",
+      "adr": "003"
+    },
+    {
+      "article": "14 terdecies.1",
+      "summary": "«Una deducción de hasta 1.000 euros» se modela como el 100 por cien de los gastos directamente vinculados a la emancipación con un máximo de 1.000 euros por contribuyente, que es la lectura del Manual práctico de Renta 2025 y sin la cual el `scope` no tendría base a la que aplicar el tope. El importe es un solo `Money.min` sobre céntimos exactos: ni un producto ni una división encadenados.",
+      "adr": "003"
+    },
+    {
+      "article": "14 terdecies.1 y 14 sexdecies.1",
+      "summary": "Cada deducción se modela con una regla base de `$0` y la concesión como `exception` bajo una condición positiva —edad dentro del techo y límite de base cumplido—, sin ningún `not` en `under condition`.",
+      "adr": "003"
+    },
+    {
+      "article": "14 terdecies.1 y 14 sexdecies.1",
+      "summary": "El importe se acota por abajo a `$0` en los dos `scope`: un gasto negativo entregado por el llamador no puede producir una deducción negativa ni vencer al tope positivo del precepto.",
+      "adr": "003"
+    },
+    {
+      "article": "14 terdecies.2, .3 y .5 y 14 sexdecies.3",
+      "summary": "Que la emancipación sea la primera y se haya producido en el ejercicio, que el contribuyente no haya retornado al hogar familiar antes de tres años, la calificación de los gastos de las letras a) a f) y su acreditación documental son hechos del llamador: el módulo no puede comprobarlos y entran como datos ya resueltos.",
+      "adr": "003"
+    },
+    {
+      "article": "14 terdecies y 14 sexdecies",
+      "summary": "La aplicación de las dos deducciones a la cuota líquida autonómica, sus incompatibilidades y su suma quedan fuera del módulo: cada `scope` publica su importe y el cierre de la comunidad los consume (W2-AS-20).",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 sexdecies.2",
+      "summary": "El tope por contribuyente en tributación conjunta —«el límite anterior se aplicará para cada uno de ellos y no por declaración», en la lectura del ADR 007 §7— solo se materializa si el llamador invoca el `scope` una vez por cada miembro de la unidad familiar que cumpla los requisitos. El contrato congelado no lleva un contador de contribuyentes, así que una invocación única por declaración aplicaría el tope una sola vez.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 sexdecies.1",
+      "summary": "El Manual práctico de Renta 2025 dice que en la conjunta «el límite anterior se aplicará para cada uno de ellos y no por declaración», y el ADR 007 §7 lee que ese límite es el tope de la deducción y no el umbral de 28.000 euros, que queda como umbral único de declaración. La letra del Manual admite la lectura contraria (28.000 por contribuyente) y `sources/` no la desempata: la duda se cierra con la lectura del ADR, no con el texto fijado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 terdecies.1",
+      "summary": "El precepto no dice sobre qué se aplica el tope de 1.000 euros; el módulo sigue la lectura del Manual (100 por cien de los gastos directamente vinculados a la emancipación). Si el llamador entrega gastos que no sean de mobiliario, transporte, arrendamiento o adquisición de vivienda, el resultado seguiría siendo el mismo importe porque el módulo no puede reclasificarlos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 terdecies.2",
+      "summary": "La pérdida de la deducción por retorno al hogar familiar antes de tres años no llega como dato del contrato congelado: el llamador debe entregar `emancipation_expenses` a `$0` si el retorno ya se ha producido o es seguro. El módulo no puede verificarlo ni distinguirlo de unos gastos nulos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "summary": "Las notas de consolidación del BOE no se pueden reproducir con el prefijo `>` en un `.catala_en.md`: el intérprete de Catala 1.3.2 falla con «Parsing error after token» en esa línea. Se transcriben con el prefijo de lista `- <small>`, que es el que ya usan los módulos de Galicia y `check_legal_text.py` acepta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 20.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 107.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.39
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-15 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}

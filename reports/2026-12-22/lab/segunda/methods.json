@@ -1,0 +1,118 @@
+[
+  {
+    "ticket": "W2-CV-23",
+    "expected": 3,
+    "methods": {
+      "previous": {
+        "correct": 1,
+        "extra": 0,
+        "missing": 2,
+        "exact": false,
+        "us": 15.8
+      },
+      "typed": {
+        "correct": 3,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 9.15
+      },
+      "context": {
+        "correct": 3,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 1.98
+      }
+    },
+    "roles_exact": true,
+    "render_us": 1692.75
+  },
+  {
+    "ticket": "W4-IVR-07",
+    "expected": 4,
+    "methods": {
+      "previous": {
+        "correct": 0,
+        "extra": 0,
+        "missing": 4,
+        "exact": false,
+        "us": 69.9
+      },
+      "typed": {
+        "correct": 4,
+        "extra": 1,
+        "missing": 0,
+        "exact": false,
+        "us": 41.87
+      },
+      "context": {
+        "correct": 4,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 7.29
+      }
+    },
+    "roles_exact": true,
+    "render_us": 2566.75
+  },
+  {
+    "ticket": "W5-IP-20",
+    "expected": 1,
+    "methods": {
+      "previous": {
+        "correct": 1,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 36.75
+      },
+      "typed": {
+        "correct": 1,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 25.39
+      },
+      "context": {
+        "correct": 1,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 2.07
+      }
+    },
+    "roles_exact": true,
+    "render_us": 1290.75
+  },
+  {
+    "ticket": "W2-BI-28",
+    "expected": 2,
+    "methods": {
+      "previous": {
+        "correct": 0,
+        "extra": 0,
+        "missing": 2,
+        "exact": false,
+        "us": 104.98
+      },
+      "typed": {
+        "correct": 2,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 54.45
+      },
+      "context": {
+        "correct": 2,
+        "extra": 0,
+        "missing": 0,
+        "exact": true,
+        "us": 3.28
+      }
+    },
+    "roles_exact": true,
+    "render_us": 2126.9
+  }
+]

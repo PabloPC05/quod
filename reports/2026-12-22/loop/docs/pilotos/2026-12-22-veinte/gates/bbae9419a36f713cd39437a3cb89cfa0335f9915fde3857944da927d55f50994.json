@@ -1,0 +1,60 @@
+{
+  "base_sha": "4a8f29398883fd4ba846af870930f74e6b956d27",
+  "candidate_sha": "3af8d486904a7f0b0810aef6b217c0e1cadc3e3a",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "e97b6572f7be158561cd40b4ddfbff1034226e369d260c83490f4cf64f0c6bab",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "4d13c9ad401a3a7a7af606db0c4f0ca03f40d0f7d93a01c1a20da1db221344d7",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "7e5028fb8b292908196f673a7702534ff6fd00a3391b60db2c2ecdd760040b66",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "obligations": {
+    "CCAA_ASTURIAS:2026:art-36": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/asturias_waiver_rate.catala_en.md",
+      "scope": "AsturiasWaiverRate",
+      "source_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "test": "src/pilot/tests/test_asturias_waiver_rate.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "6039a2a7f60372604fa62a5f19b6f893896b19c6103450e452734f939c938535",
+  "spec_hash": "c1ccd920d51d2bdba09a2cfbf52bf6629c85313cab6f02505cda0192edadd164",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "CCAA_ASTURIAS:2026:art-36"
+}

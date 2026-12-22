@@ -1,0 +1,215 @@
+{
+  "year": 2025,
+  "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+  "original_cli": {
+    "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+    "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178",
+    "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+    "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2"
+  },
+  "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+  "captures": {
+    "Madrid-1610000": {
+      "normalized_sha256": "16a727fe31eb602a4596dfd61f3ee14aac29340852178072e27451a44a3863d7",
+      "saved_utc": "2026-12-22T12:32:11.884346+00:00"
+    },
+    "Madrid-1680000": {
+      "normalized_sha256": "0e4a32fa86c759131b6c3023e5953c645d8e9a552a887209cbafd5e0cd52287d",
+      "saved_utc": "2026-12-22T12:32:34.326424+00:00"
+    },
+    "Madrid-1700000": {
+      "normalized_sha256": "ac5a7adec8e897179645576986a09662683727c7c3869e36667749922877d1ee",
+      "saved_utc": "2026-12-22T12:32:56.609216+00:00"
+    },
+    "Madrid-1750000": {
+      "normalized_sha256": "2aafb11aa7bae967b03a65db0ae8d3a749b3e2e7aeefd1680cdc9547833ec3f8",
+      "saved_utc": "2026-12-22T12:33:18.922349+00:00"
+    },
+    "Madrid-1800000": {
+      "normalized_sha256": "cb5bbef5a9575e081f6a96b877bce9d0183a213ab748f5372102aa4129207027",
+      "saved_utc": "2026-12-22T12:33:41.230457+00:00"
+    },
+    "Madrid-1850000": {
+      "normalized_sha256": "cbeeff9a2d1812ac6b805079383d214fce5ad4b8a99da6d645843188c0dc2f9f",
+      "saved_utc": "2026-12-22T12:34:04.436336+00:00"
+    },
+    "Madrid-1900000": {
+      "normalized_sha256": "569fe606efcb3424c6f5be543b132a78258f8a07a21a6bb5083dee37b02de75b",
+      "saved_utc": "2026-12-22T12:34:26.702531+00:00"
+    },
+    "Madrid-1950000": {
+      "normalized_sha256": "7ed81ee7365509f5c239edbf536762d54dc221e6ef6e32ddf0b9168f3a6d078a",
+      "saved_utc": "2026-12-22T12:34:48.958869+00:00"
+    },
+    "Madrid-2000000": {
+      "normalized_sha256": "d60ae204c0312aea0c9f1096c4233e2a3120fcb1973684f398757533ab9d369f",
+      "saved_utc": "2026-12-22T12:35:11.174319+00:00"
+    },
+    "Madrid-2050000": {
+      "normalized_sha256": "9db7418ff1241d8cf627cee83a84049eebce72e0967d3a320d39dd4c364799a8",
+      "saved_utc": "2026-12-22T12:35:33.416117+00:00"
+    },
+    "Madrid-2100000": {
+      "normalized_sha256": "c953f6360f331b5938be8334734033a69f0953efcc516eeff7c676e27f168eb9",
+      "saved_utc": "2026-12-22T12:35:55.712036+00:00"
+    },
+    "Madrid-2150000": {
+      "normalized_sha256": "3ee6637c3df47b1add0891a755ed379ccfe80799e9d246845f83ae20be75567e",
+      "saved_utc": "2026-12-22T12:36:18.000623+00:00"
+    },
+    "Madrid-2200000": {
+      "normalized_sha256": "9ddb062363385b74d133459f81089f9be1736f6451be1bb349a1cdf10ccc6bd8",
+      "saved_utc": "2026-12-22T12:36:40.276025+00:00"
+    },
+    "Madrid-3000025": {
+      "normalized_sha256": "7a11e2e6127a16e5873e8b17b72b4b3dd5e84905ce903bb69235462843a44b34",
+      "saved_utc": "2026-12-22T12:37:02.690427+00:00"
+    },
+    "Madrid-5000000": {
+      "normalized_sha256": "43d55db92845ff88d3f8974204ae9374cb3d2bd1480d1fa425613326d7e5ef20",
+      "saved_utc": "2026-12-22T12:37:24.969959+00:00"
+    },
+    "Madrid-9000000": {
+      "normalized_sha256": "243fa820ea1c2c04afd8578b213f863ef68fc57d73fd5943a6686904818a1b74",
+      "saved_utc": "2026-12-22T12:37:47.240851+00:00"
+    },
+    "Madrid-2100462": {
+      "normalized_sha256": "b2b14a73eccaccade6c240557c1d99c53e97e72d1dfd855dabd2c13aac402834",
+      "saved_utc": "2026-12-22T12:38:09.519665+00:00"
+    },
+    "Madrid-2100463": {
+      "normalized_sha256": "8660232b969f188884e24c2a246454762536b7c21c57c1b7a408668ebdb63165",
+      "saved_utc": "2026-12-22T12:38:31.868860+00:00"
+    },
+    "Madrid-2100464": {
+      "normalized_sha256": "2922322eb422eed5485c42babcdf26b8c165cd5976aaa5a7a874dc5d2b65f298",
+      "saved_utc": "2026-12-22T12:38:54.092739+00:00"
+    },
+    "Madrid-3742567": {
+      "normalized_sha256": "03c333eba5c1278bb81068afa8debcf096a15355435ef130366cc9c71c59446d",
+      "saved_utc": "2026-12-22T12:39:16.359672+00:00"
+    },
+    "Madrid-3742568": {
+      "normalized_sha256": "27f0dbedaec81e8d939114e642901fecab37f5b564908fc08b040395f1b8d2a6",
+      "saved_utc": "2026-12-22T12:39:38.604210+00:00"
+    },
+    "Madrid-3742569": {
+      "normalized_sha256": "259d7e74427b33a6fd46ef9d7871da346a4cb9b18579b4dca801ae5acf3917b1",
+      "saved_utc": "2026-12-22T12:40:00.871872+00:00"
+    },
+    "Madrid-5932039": {
+      "normalized_sha256": "e8e3264b027860aea80a423ce41135bc824a5613f6bcf56517c677fc0d6538dd",
+      "saved_utc": "2026-12-22T12:40:23.106496+00:00"
+    },
+    "Madrid-5932040": {
+      "normalized_sha256": "a3c688ad985a2851ee3ecbae6dbd350d8592ead720fcc967c889feb81ef2f344",
+      "saved_utc": "2026-12-22T12:40:45.344259+00:00"
+    },
+    "Madrid-5932041": {
+      "normalized_sha256": "dd56df38c8c70bb15d8c5b209be7f39886f4ebe17305f48f80df16ade52dfcdc",
+      "saved_utc": "2026-12-22T12:41:07.586271+00:00"
+    },
+    "Galicia-1610000": {
+      "normalized_sha256": "f4a6f96d59593d22ab77afeb2464c31ba6c2eeca4490a399dbf0b528c813dacc",
+      "saved_utc": "2026-12-22T12:41:29.834582+00:00"
+    },
+    "Galicia-1680000": {
+      "normalized_sha256": "278d974b2b537b14ff9b920dd1483229b23c115dda5741739760b08d71bf320a",
+      "saved_utc": "2026-12-22T12:41:52.443325+00:00"
+    },
+    "Galicia-1700000": {
+      "normalized_sha256": "9a2324c09676093c4193c785172fa375b3ba4c7dd8f2dcde2f05c7ca5ecaf766",
+      "saved_utc": "2026-12-22T12:42:14.664631+00:00"
+    },
+    "Galicia-1750000": {
+      "normalized_sha256": "c0510f66d9d90ed8c3aff5c21146a6404893ff953fd9946261dc70b5fdd0d984",
+      "saved_utc": "2026-12-22T12:42:37.030044+00:00"
+    },
+    "Galicia-1800000": {
+      "normalized_sha256": "63df6efd48cc6c352d7a2581a4a10cf0a9b3ae8251aaf0d9aefe38f7112f2e98",
+      "saved_utc": "2026-12-22T12:42:59.465320+00:00"
+    },
+    "Galicia-1850000": {
+      "normalized_sha256": "0024b5108e57a3d271b4a783d6ee209f85adc1a926b8a0d2b96ec29143fad526",
+      "saved_utc": "2026-12-22T12:43:21.754015+00:00"
+    },
+    "Galicia-1900000": {
+      "normalized_sha256": "f2747872ab58453d09f7a2384ed1ff678771ed9c1512dd63893824d09cc94c88",
+      "saved_utc": "2026-12-22T12:43:44.004832+00:00"
+    },
+    "Galicia-1950000": {
+      "normalized_sha256": "b48552a1a39f7452dc78b38e791dff3cce1163aa3b3f0c20f023a7754902aaf9",
+      "saved_utc": "2026-12-22T12:44:06.246738+00:00"
+    },
+    "Galicia-2000000": {
+      "normalized_sha256": "ab4d05d21b9d3700182528d9b663b07cfacdb2398e961889c70f9e488828c671",
+      "saved_utc": "2026-12-22T12:44:28.518229+00:00"
+    },
+    "Galicia-2050000": {
+      "normalized_sha256": "3b2c25ea59851e25293a821bc6bbdac62c473e893a6ffa6d50b70aa4ca17e4ac",
+      "saved_utc": "2026-12-22T12:44:50.796366+00:00"
+    },
+    "Galicia-2100000": {
+      "normalized_sha256": "fec80af789bd399ee6c848e3293f2927bc106955e2688c254eb1909a659cc442",
+      "saved_utc": "2026-12-22T12:45:13.076186+00:00"
+    },
+    "Galicia-2150000": {
+      "normalized_sha256": "d65f6d2c7508ee265833d9c4225f01e844ed0a4b3702d3f8d899ef51a937425c",
+      "saved_utc": "2026-12-22T12:45:35.266951+00:00"
+    },
+    "Galicia-2200000": {
+      "normalized_sha256": "30522fd59e4d4ac565572c231d9cdcba705db9b9b1b4f4fe56fe727f9e97486e",
+      "saved_utc": "2026-12-22T12:45:57.611757+00:00"
+    },
+    "Galicia-3000025": {
+      "normalized_sha256": "145852753816e5ff368cdf922d07352e65ebf9eb99e223f4a04f5447dc2e81e4",
+      "saved_utc": "2026-12-22T12:46:19.870855+00:00"
+    },
+    "Galicia-5000000": {
+      "normalized_sha256": "54958f806919c75286521cb69741b512d7dcbb1940b96dae550ffb91563edbee",
+      "saved_utc": "2026-12-22T12:46:42.165978+00:00"
+    },
+    "Galicia-9000000": {
+      "normalized_sha256": "c80346284153f8396ae094ce9ef80f08edb2263872a9b609de63311b7deb17a9",
+      "saved_utc": "2026-12-22T12:47:15.333621+00:00"
+    },
+    "Galicia-2306859": {
+      "normalized_sha256": "cd1c58d0f9e46da99ffca5b87421dd492652dd830a21bc356a3076740dddf236",
+      "saved_utc": "2026-12-22T12:47:37.601126+00:00"
+    },
+    "Galicia-2306860": {
+      "normalized_sha256": "1068dc40039f700f49c9be15f3b827a141749d98fa2c0d6e27aa7dac6c415dcb",
+      "saved_utc": "2026-12-22T12:48:06.566730+00:00"
+    },
+    "Galicia-2306861": {
+      "normalized_sha256": "15da4e07868afb9354fb606175c9d774d731538c3ab80d03d034467b8db115b8",
+      "saved_utc": "2026-12-22T12:48:28.830071+00:00"
+    },
+    "Galicia-3719999": {
+      "normalized_sha256": "9946a3f67adf5a5ec002f3a6ea69228d5468f46ba764049e58d4b7843f041433",
+      "saved_utc": "2026-12-22T12:48:51.083828+00:00"
+    },
+    "Galicia-3720000": {
+      "normalized_sha256": "cca172b5fbe93b453483baa2b3eb62bb0ac78f44634ac4affdcc965ff5c6acae",
+      "saved_utc": "2026-12-22T12:49:13.451844+00:00"
+    },
+    "Galicia-3720001": {
+      "normalized_sha256": "6aae0597c42e7670f31e185a7a636ae4a1c8fd2ee4731ca2efcbc7e4bb7cded5",
+      "saved_utc": "2026-12-22T12:49:35.830447+00:00"
+    },
+    "Galicia-6199999": {
+      "normalized_sha256": "0b018775232093016cb7191077f2cb6eb5d967ae7e92838a4677cad36440e14b",
+      "saved_utc": "2026-12-22T12:49:58.023599+00:00"
+    },
+    "Galicia-6200000": {
+      "normalized_sha256": "a9fbbc0bff877d03f9864895a000e2ce1f1230c5b2ec2d29620000ffb8a09193",
+      "saved_utc": "2026-12-22T12:50:20.271151+00:00"
+    },
+    "Galicia-6200001": {
+      "normalized_sha256": "bd51378f1fadb67d194300a2f7de3cf6d7b45e8a3968225579a222f89de7d7e3",
+      "saved_utc": "2026-12-22T12:50:42.526194+00:00"
+    }
+  },
+  "official_credit": false
+}

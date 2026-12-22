@@ -1,0 +1,128 @@
+{
+  "ticket_id": "W2-IB-10",
+  "role": "coder",
+  "module": "BalearicIslands_disability_and_ela_deductions",
+  "thresholds_verified": [
+    "$33,000.00",
+    "$52,800.00",
+    "$84,480.00",
+    "$3,500.00",
+    "33 %",
+    "65 %",
+    "$0",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "6.1.a) a c)",
+      "summary": "Las tres cuantías se leen de la combinación de naturaleza y grado: 88 euros por minusvalía física o sensorial en el tramo del 33 % al 65 %, 165 euros por la física o sensorial del 65 % o más y 165 euros por la psíquica del 33 % o más. El grado entra como `Fiscal_types.DisabilityLevel` (art. 60.3 LIRPF) y no como porcentaje, así que la frontera del 33 % es el paso de `None` a `Between33And65` y la del 65 % el de `Between33And65` a `AtLeast65`; un elemento con `None` no tiene la consideración legal de persona con discapacidad y aporta `$0.00`.",
+      "adr": "003"
+    },
+    {
+      "article": "6.1.c)",
+      "summary": "La minusvalía psíquica no distingue grados por encima del 33 %: `Between33And65` y `AtLeast65` cobran los mismos 165 euros, sin el escalón del 65 % que sí separa las letras a) y b) para la física o sensorial.",
+      "adr": null
+    },
+    {
+      "article": "6.2",
+      "summary": "No hay prorrateo entre cónyuges: «cada uno tiene derecho a aplicarse íntegramente la deducción». La entrada es una lista con un elemento por persona (contribuyente y miembros de la unidad familiar) y cada cuantía se suma entera, sin dividir por declarantes.",
+      "adr": null
+    },
+    {
+      "article": "6.3",
+      "summary": "«No supere el importe de 33.000 euros en caso de tributación individual y de 52.800 euros en caso de tributación conjunta» es `<=` sobre la suma de las bases imponibles general y del ahorro: los valores exactos dan derecho y un céntimo más lo retira. Son dos umbrales, uno por modalidad, y la suma conserva el signo de sus sumandos (arts. 48.a y 50.3 LIRPF).",
+      "adr": "003"
+    },
+    {
+      "article": "6",
+      "summary": "La deducción se modela con importe cero como regla base (`label`) y la concesión como excepción encadenada bajo la condición positiva `income_limit_met`, sin ningún `not cond_B` en `under condition`; el suelo `$0` de cada sumando se cumple por construcción porque las cuantías son importes legales fijos no negativos.",
+      "adr": null
+    },
+    {
+      "article": "6",
+      "summary": "`amount_per_member` es `list of money` porque así lo fija la `catala-metadata` congelada y la suma la hace `Money.sum` sobre céntimos ya exactos: no hay fracciones ni prorrateos, de modo que no existe redondeo por sumando y una lista vacía —ningún miembro con discapacidad— da `$0.00` sin regla aparte.",
+      "adr": "003"
+    },
+    {
+      "article": "6 sexties.1",
+      "summary": "El 100 % de los gastos con el tope de 3.500 euros es una sola magnitud: la interna `deductible_expenses` la arrastra en `decimal` acotada en `$0` y en el máximo legal, y la conversión a `money` es única, al final, con `$1.00 * deductible_expenses`. No se encadenan dos productos ni dos divisiones sobre `money` y el suelo deja en cero unos gastos negativos en lugar de restar de la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "6 sexties.2",
+      "summary": "«la base imponible total no supere el importe de 84.480 euros en el caso de tributación conjunta y de 52.800 euros en el caso de tributación individual» es `<=` y enumera la conjunta primero con el umbral más alto, al contrario que el art. 6.3; el umbral de una modalidad no se traslada a la otra.",
+      "adr": "003"
+    },
+    {
+      "article": "6 sexties.4",
+      "summary": "La base de la deducción llega depurada por el llamador: el módulo no comprueba que los gastos tengan causa de la ELA ni que los descendientes y ascendientes den derecho al mínimo de los arts. 58 y 59 LIRPF, y la compatibilidad con la deducción del art. 6 quinquies se declara fuera del módulo.",
+      "adr": "004"
+    },
+    {
+      "article": "6 sexties.1",
+      "summary": "El tope de 3.500 euros es un límite conjunto para todos los contribuyentes con derecho respecto de un mismo sujeto (Manual de la AEAT): el llamador entrega la parte imputable a este contribuyente y el módulo aplica el tope sobre esa parte sin volver a repartirla.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "`verify-scope` usa `main` como base por defecto y este worktree se cortó de `feat/wave2b-luffy`, que ya trae fusionados los tickets de Cantabria: ejecutado con `--base main` atribuye al ticket cambios ajenos. La puerta se corrió con `--base feat/wave2b-luffy` y solo ve los archivos del contrato del Coder.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6 sexties.1",
+      "summary": "El módulo no puede garantizar el carácter conjunto del tope de 3.500 euros entre varios contribuyentes que se apliquen el mínimo por descendientes o ascendientes respecto de un mismo sujeto: si el llamador entrega a cada uno el gasto completo en lugar de su parte, cada declarante agota el tope y la suma puede duplicarlo. La lectura está congelada en la spec y en el backlog, pero el contrato no tiene forma de verificarla.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.3 y 6 sexties.2",
+      "summary": "«La cuantía resultante de la suma de su base imponible total» (art. 6.3) y «la base imponible total» (art. 6 sexties.2) se leen como la suma de las bases imponibles general y del ahorro de los arts. 48 y 49 LIRPF, que es lo que recibe el contrato congelado. El texto no usa la expresión técnica «base imponible general y del ahorro» que emplean otras comunidades, así que la equivalencia es una lectura y no una cita literal del precepto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6.1",
+      "summary": "La enumeración congelada `BalearicIslandsDisabilityType` agrupa «física» y «sensorial» en un solo constructor y separa la «psíquica», que es exactamente como reparte las cuantías el art. 6.1. Si un ticket posterior necesitara distinguir la minusvalía física de la sensorial no habría dato para hacerlo, aunque hoy la letra no da importes distintos a una y otra.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_disability_and_ela_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 92.74
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.39
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.69
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-10 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-194",
+  "role": "oracle",
+  "module": "Batch_dcriminalassessmenthearing",
+  "thresholds_verified": [
+    "15 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-197-quater",
+      "summary": "<=15 days en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

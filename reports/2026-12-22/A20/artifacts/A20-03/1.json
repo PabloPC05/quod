@@ -1,0 +1,33 @@
+{
+  "id": "A20-03",
+  "turn": 1,
+  "sha256": "3a28dc352c0edd01bd012931af542b686a9ee2b5a17f3b653587686e4da9920b",
+  "path": "src/a20/2026/apluscatalunyaisd.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.6581680774688721,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.1166467666625977,
+      "sha256": "d824801b8291a342b6ec8795e2ebae48236b693f042802a1802c07933f7d5d53"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.8225579261779785,
+      "sha256": "f7838f665fffda59f1b2d4b515c645b4f964cb4036ddbc1a97759c77de36f167"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.4824018478393555,
+      "sha256": "6bf533258a6e048eec25f0e7df2a382d93a29a3e18423568a95a478e0aed340e"
+    }
+  ],
+  "accepted": true
+}

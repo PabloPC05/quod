@@ -1,0 +1,31 @@
+{
+  "ticket_id": "F50-33",
+  "role": "auditor",
+  "module": "Fifty_farmdivision",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-642-9",
+      "summary": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md L1922-1931. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 90% sobre gross_tax con redondeo final único. Revisión estática de 5 aserciones del Coder y de los indicadores como hechos aportados. Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-642-9",
+      "summary": "Se modifica por el art. 16.6 de la Ley 5/2026, de 20 de mayo.. Falta acreditar la fecha de efectos y delimitar los devengos de 2026 antes de admitir el cálculo anual.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 fe519c40 -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "ticket_id": "B0-A",
+  "decisions": [
+    {
+      "article": "37.1.b), párrafo quinto",
+      "summary": "Se transcribe el párrafo y se publica acquirer_acquisition_amount: Present del valor bruto de transmisión (antes de los gastos del transmitente) en la transmisión onerosa de valores no admitidos, Absent en lo demás, con label art_37_1_b_acquirer_acquisition_value como excepción de art_37_1_b_acquirer_not_applicable.",
+      "adr": "010 §4.1"
+    },
+    {
+      "article": "37.1.b)",
+      "summary": "La salida no cambia capital_gain_or_loss del transmitente; tests de los 4 puntos frente al suelo de 100.000,00, gastos del transmitente no trasladados, prueba de partes independientes, promedio negativo y cuatro casos Absent.",
+      "adr": "010 §4.1"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "37.1.b), párrafo quinto",
+      "summary": "Con prueba de partes independientes se publica el valor bruto del módulo, que conserva el suelo general del art. 35.2 (valor normal de mercado); el párrafo quinto no distingue. Si el puente de la Oleada 3 necesita solo el importe pactado, se separa la salida.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "role": "coder",
+  "module": "Capital_gains_rules",
+  "thresholds_verified": [
+    "$0",
+    "$99,999.99",
+    "$100,000.00",
+    "$100,000.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend interpret src/lirpf/tests/test_capital_gains_rules_b0.catala_en.md src/lirpf/tests/test_capital_gains_rules.catala_en.md (47/47)",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c (mismos ficheros, 47/47 en cada backend)",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/capital_gains_rules.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

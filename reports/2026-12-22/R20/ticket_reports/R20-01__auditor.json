@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-01",
+  "role": "auditor",
+  "module": "Raw_casino",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-140-6",
+      "summary": "Parcial. Tramos y tipo marginal completos para una base dada. base_amount exige la base imponible ya determinada sin trazabilidad a hechos o módulo de origen."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-140-6",
+      "summary": "Tramos y tipo marginal completos para una base dada. base_amount exige la base imponible ya determinada sin trazabilidad a hechos o módulo de origen.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

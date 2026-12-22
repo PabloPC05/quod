@@ -1,0 +1,135 @@
+{
+  "ticket_id": "W2-GA-10",
+  "role": "coder",
+  "module": "Galicia_energy_deductions",
+  "thresholds_verified": [
+    "$280.00",
+    "$9,000.00",
+    "$150.00",
+    "5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "5.Trece.1, párrafo primero y párrafo tercero",
+      "summary": "El tope de 280 euros es un límite «por sujeto pasivo» que se aplica al importe del propio contribuyente después de prorratearlo por su cuota en la comunidad de propietarios, no antes: topar primero limitaría cada propietario a 280 euros por su cuota, que es justo lo que la expresión «por sujeto pasivo» descarta. El Manual práctico de Renta 2025 de la AEAT lo reformula como un máximo «de 280 euros por contribuyente». El módulo compone el 5 % y la cuota de participación en `coefficient` y acota con `Decimal.min` el producto ya prorrateado.",
+      "adr": null
+    },
+    {
+      "article": "5.Trece.1",
+      "summary": "Redondeo único: el porcentaje, la cuota de participación y el tope se componen en `decimal` y la conversión a `money` se hace una sola vez sobre la base multiplicada (`$1.00 * …`). El único importe legal en `money` es el tope de 280 euros y entra en la cadena convertido a `decimal`, así que no hay segundo redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Trece.3 y 4; 5.Dieciocho.1, párrafos finales, y números 3 y 4",
+      "summary": "Los requisitos son derecho a la deducción y no datos del cálculo: se modelan con una regla general de importe `$0` y una `exception` con la conjunción de los requisitos, sin condiciones negativas en la regla general. Una sola excepción por `scope` porque ningún artículo establece prelación entre sus requisitos. En el mismo `requirements_met` entran los presupuestos que el módulo no puede comprobar: instalación en la vivienda habitual y destinada exclusivamente al autoconsumo (art. 5.Trece) y obras sobre inmuebles de uso residencial vivienda (art. 5.Dieciocho.1).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciocho.1.a)",
+      "summary": "Los 9.000 euros son un tope de la base y no del importe: el precepto dice que «la base de la deducción tendrá como límite 9.000 € por sujeto pasivo», de modo que la deducción máxima de la letra a) son 1.350 euros. Leerlo como tope del importe dejaría la base sin acotar y permitiría deducir 9.000.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciocho.1.a) y b)",
+      "summary": "Las dos letras describen dos importes que la ley nombra por separado, así que cada uno lleva su propio redondeo final —el `money` intermedio que el ADR 003 §3.c.2 admite cuando es él mismo un importe legal— y después se suman; la suma de dos importes de dos decimales es exacta. Encadenarlas en una sola expresión obligaría a redondear la suma de dos magnitudes antes de acotarlas.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciocho.1.b)",
+      "summary": "El tope de 150 euros y el importe de los honorarios y tasas se prorratean los dos: el Manual de ayuda de Renta 2025 de la AEAT (10.11.16) dice que «tanto este límite como el importe de los honorarios han de prorratearse en función del porcentaje de titularidad en la vivienda», y el Manual práctico añade que el límite es único por certificado e inscripción y que se prorratea entre los comuneros. Por eso el módulo toma el mínimo entre el coste y 150 euros antes de multiplicar por la cuota, con una sola conversión a `money`.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciocho.1.a)",
+      "summary": "El porcentaje de titularidad no prorratea la letra a): el art. 5.Dieciocho prorratea solo el límite de la letra b), la base de la letra a) son «las cantidades efectivamente satisfechas» por el contribuyente (número 2) y su tope de 9.000 euros es «por sujeto pasivo». El módulo no inventa un prorrateo que el texto no manda y el llamador aporta el importe satisfecho.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciocho.5",
+      "summary": "La incompatibilidad con la deducción del art. 5.Trece —y la del art. 5.Veinte, que su propio texto declara incompatible— la resuelve el contribuyente: cada `scope` calcula la suya y el llamador aporta `$0` en la base de las que no practique. No hay prelación que modelar y por eso no hay `label`/`exception`.",
+      "adr": "004"
+    },
+    {
+      "article": "5.Trece y 5.Dieciocho",
+      "summary": "El importe de una deducción en cuota nunca es negativo: con una cantidad satisfecha negativa el resultado se acota en `$0` en la misma cadena `decimal`, sin añadir un redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Trece.1; 5.Dieciocho.1.a) y b)",
+      "summary": "Qué umbrales llevan frontera: los tres topes en dinero (280, 9.000 y 150 euros) se prueban en `u-0.01`, `u` y `u+0.01`, y las dos bases en `$0` y `$0.01`. El 5 % y el 15 % son coeficientes y se prueban por el importe que producen (50,00 euros sobre 1.000 y 150,00 sobre 1.000). El tope de 280 se prueba además con cuota 0,25 sobre una base alta, donde el producto sin tope serían 1.250 euros, para fijar el orden entre tope y prorrateo. El tope de 150 se prueba con cuota 0,5 sobre 200 euros de honorarios, que dan 75,00 y no los 100,00 del importe sin acotar. El tope de 9.000 euros sobre la base no es observable al céntimo en el importe final porque el 15 % de 9.000 son 1.350 exactos: los tres puntos dan 1.350,00 y el caso de base alta (20.000 euros) fija que el tope muerde.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Trece.1, párrafo tercero",
+      "summary": "La AEAT publica el tope como «280 euros por contribuyente» y la ley permite a cada propietario aplicar la deducción «en el porcentaje que le corresponda en la comunidad», pero ningún manual ni ejemplo oficial resuelve si el tope se aplica antes o después de ese prorrateo. El módulo lo aplica después (280 euros por sujeto pasivo sobre el importe ya prorrateado), que es la lectura que da sentido a «por sujeto pasivo»; la lectura contraria haría que un propietario del 2 % de un edificio solo pudiera deducir 5,60 euros. Un contraste con un caso de Renta WEB en propiedad horizontal lo cerraría.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dieciocho.1.a) y número 2",
+      "summary": "El texto prorratea expresamente solo el límite de la letra b); la base de la letra a) son «las cantidades efectivamente satisfechas» por el contribuyente y su tope es «por sujeto pasivo». El Manual de ayuda de Renta 2025 de la AEAT menciona en la declaración «las cantidades invertidas con derecho a deducción» y «los porcentajes de titularidad» sin decir si la letra a) se prorratea. El módulo no prorratea la letra a) y recibe el importe satisfecho por el contribuyente; si la AEAT prorratea también esa base, el llamador debe aportar la cantidad ya repartida o el Planner debería cambiar el contrato del `scope`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dieciocho.1.b)",
+      "summary": "Que el importe de los honorarios se prorratee además del límite se apoya en el Manual de ayuda de la AEAT (10.11.16), que no está fijado en `sources/`: es una fuente autorizada por AGENTS.md §4 pero no un texto del `MANIFEST`. Ninguna consulta vinculante de la DGT localizada lo confirma, así que la decisión queda pendiente de una fuente fijada o de un ADR si el auditor prefiere otra lectura.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 24.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test src/ccaa/tests/test_galicia_energy_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 8.7
+    },
+    {
+      "command": "for b in ocaml python c; do LD_LIBRARY_PATH= nix develop --command bash -c \"clerk test --backend $b src/ccaa/tests/test_galicia_energy_deductions.catala_en.md\"; done",
+      "status": "ok",
+      "duration_seconds": 13.8
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast python3 -m pytest tests/fuzzing -n auto -q",
+      "status": "ok",
+      "duration_seconds": 30.9
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 32.5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-10 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

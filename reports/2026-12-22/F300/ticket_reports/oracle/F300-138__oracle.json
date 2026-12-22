@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-138",
+  "role": "oracle",
+  "module": "Batch_cconvertibleexpertexemption",
+  "thresholds_verified": [
+    "20 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-510",
+      "summary": "<20 percent_points en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "runner": "9cc27ec776cc6e27afb9f72bf2d7821ed55b57e984403163b4d53bd0d1d7ec13",
+  "generator": "9cc27ec776cc6e27afb9f72bf2d7821ed55b57e984403163b4d53bd0d1d7ec13",
+  "candidate": "ce5bbea891c33cf05fe41962f916c4b371d70b8a8285233a073809d009e5acd3",
+  "counts": {
+    "boundary": 10000,
+    "invariant": 100000
+  },
+  "errors": 0,
+  "examples": [],
+  "seconds": 61.92923629202414,
+  "cases_per_second": 1776.2208382693536,
+  "peak_mib": 26.546875,
+  "sha256": "82699842f9b28233aa0f93545b8887c88df72f4f36c0ff52967b5bd4409f6f76",
+  "year": 2026,
+  "tax": "IRPF",
+  "scope": "StateGrossTax",
+  "articles": [
+    56,
+    62,
+    63,
+    66
+  ]
+}

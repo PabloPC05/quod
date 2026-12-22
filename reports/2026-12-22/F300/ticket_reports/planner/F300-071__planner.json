@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-071",
+  "module": "Batch_bartistemploymentsolidarity",
+  "role": "planner",
+  "thresholds_verified": [
+    "9 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-153-ter",
+      "summary": "Cotización especial total de solidaridad del trabajo por cuenta ajena del artículo 249 quater compatible con jubilación sobre base de contingencias comunes.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

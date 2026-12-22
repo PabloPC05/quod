@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-138",
+  "module": "Batch_cconvertibleexpertexemption",
+  "role": "planner",
+  "thresholds_verified": [
+    "20 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-510",
+      "summary": "Emisión de obligaciones convertibles de cotizada respecto del capital para dispensa de informes de experto independiente.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

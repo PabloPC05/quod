@@ -1,0 +1,140 @@
+{
+  "ticket_id": "W2-M-01",
+  "role": "oracle",
+  "module": "Madrid_regional_gross_tax",
+  "thresholds_verified": [
+    "$0",
+    "$13,362.22",
+    "$19,004.63",
+    "$35,425.68",
+    "$57,320.40",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$1,980.00",
+    "$5,956.65",
+    "$2,575.85",
+    "$1,234.26",
+    "$3,219.81",
+    "8,50%",
+    "10,70%",
+    "12,80%",
+    "17,40%",
+    "20,50%",
+    "9,5%",
+    "10,5%",
+    "11,5%",
+    "13,5%",
+    "15%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "1 (CCAA_MADRID)",
+      "summary": "La tabla del art. 1 se transcribe como cinco tramos y el límite de cada tramo pertenece al tramo inferior (ADR 003 §1.2, regla 2). Los tests comprueban la columna «Cuota íntegra» del BOE, que no se guarda en el modelo, límite a límite: 1.135,79; 1.739,53; 3.841,42 y 7.651,10 cierran al céntimo, y las amplitudes suman el límite siguiente (0 + 13.362,22 = 13.362,22; 13.362,22 + 5.642,41 = 19.004,63; 19.004,63 + 16.421,05 = 35.425,68; 35.425,68 + 21.894,72 = 57.320,40).",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La cuota de la base general es escala(base liquidable general) − escala(parte de la base correspondiente al mínimo autonómico), aplicando la escala dos veces como ordena el número 2.º; no se simplifica a escala(base − mínimo). Se prueba con el mínimo del art. 2 a) de la norma madrileña (5.956,65 €), cuya escala es 506,32 €, y con el mínimo igual a la base (cuota 0,00 y tipo medio 0,0).",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio de gravamen general autonómico se devuelve como fracción de [0, 1] con cuatro decimales (los dos decimales del porcentaje que pide el precepto, ADR 003 §3.e.2) y es Absent cuando la base liquidable general es cero, porque el cociente no existe y la ley no fija entonces ningún tipo (ADR 003 §3.e.4). Valores calculados a mano: 0,085 (13.362,22); 0,0915 (19.004,63); 0,164 (100.000,00); 0,0649 (19.004,63 con mínimo 5.956,65); 0,0809 (40.000,00 con anualidades y art. 75); 0,1033 (40.000,00 sin art. 75).",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "El art. 75 exige tres hechos para aplicar la escala por separado: anualidades positivas, hijos sin derecho al mínimo por descendientes del art. 58 y anualidades inferiores a la base liquidable general. Se prueban los tres, incluida la frontera «inferior» en base ± $0.01 (19.004,62 aplica y da 1.571,23; 19.004,63 y 19.004,64 no aplican y dan 1.739,53). La minoración se calcula sobre el mínimo incrementado en 1.980,00 € y con suelo en cero: el caso base 13.400,00 con anualidades 1,00 y mínimo 11.500,00 da −0,01 antes del suelo y 0,00 después, que es el único caso en que la cláusula «sin que pueda resultar negativa» puede observarse.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "El recorte a la base del mínimo incrementado del art. 75 (min(mínimo + 1.980,00; base)) es inobservable por cálculo: cuando el mínimo incrementado supera la base, la suma de las dos escalas nunca es menor que la escala de la base, de modo que la cuota queda en 0,00 con las dos lecturas posibles (recortar el mínimo incrementado o incrementar el mínimo ya recortado). Los tests fijan el valor 0,00, que es el mismo con ambas.",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "La tabla del art. 76 se verificó literalmente contra la del art. 66.1 LIRPF y es idéntica (límites 0; 6.000; 50.000; 200.000; 300.000 y tipos 9,5; 10,5; 11,5; 13,5; 15), con la misma columna «Cuota íntegra» (570,00 / 5.190,00 / 22.440,00 / 35.940,00). Reutilizar State_gross_tax.StateSavingsScale no altera el resultado, y los tests del ahorro se calculan desde esa tabla: 5.999,99 ya da 570,00 y 6.000,01 sigue en 570,00 por el redondeo por operación.",
+      "adr": null
+    },
+    {
+      "article": "56.2 y 56.3",
+      "summary": "El mínimo personal y familiar autonómico es la suma de los cuatro mínimos de los arts. 2 a 2 quater y se reparte como el art. 56.2: forma parte de la base general por su importe cuando la base es superior, por el importe de la base cuando es inferior, y se recorta a la propia base del ahorro por el resto. Una base general negativa no puede absorber mínimo por un importe negativo y pasa íntegra al ahorro (arts. 48.a y 50.3 LIRPF); el test lo fija con base general −5.000,00 y mínimo en general 0,00.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de la cuota de la base general (art. 74) y la de la base del ahorro (art. 76); los tests comprueban las dos cuotas por separado y su suma en todos los casos de MadridGrossTax.",
+      "adr": null
+    },
+    {
+      "article": "74 y 76",
+      "summary": "Todos los importes esperados se obtuvieron con el redondeo nativo de money en cada operación (ADR 003 §3.d), no con el redondeo de la suma exacta: por eso u − 0,01, u y u + 0,01 dan la misma cuota y el incremento de 0,01 € en un tramo desaparece (0,085 × 0,01 = 0,00085 → 0,00).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "74.2",
+      "summary": "La spec congelada fija general_average_tax_rate como optional of decimal y la nota del backlog dice que es Absent «cuando la base liquidable general es cero», pero no dice qué ocurre con una base negativa. State_gross_tax devuelve Absent con base <= $0 y la alternativa sería una fracción negativa. No se prueba en ese punto porque el supuesto lo prohíben los arts. 48.a y 50.3 LIRPF; conviene que el Coder lo haga explícito (Absent o 0) en el comentario del módulo para que la auditoría no lo lea como divergencia.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "76",
+      "summary": "El art. 76 hereda la tabla del art. 66.1 a través de State_gross_tax.StateSavingsScale, pero el ticket declara solo tres artículos (CCAA_MADRID 1, LIRPF 74 y LIRPF 76) y no incluye el art. 66.1 en articles. La coincidencia de las dos tablas está verificada hoy; si una redacción futura las separase, la reutilización dejaría de ser válida y ningún test lo detectaría, porque el test del ahorro comprobaría dos veces la tabla del 66.1. Se propone que la spec cite el art. 66.1 como artículo consumido o que W2-M-01 lo añada a articles.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "El art. 75 LIRPF entra en este ticket como additional_articles del Integrador (nota del backlog) y eleva el ticket a cuatro artículos, cuando AGENTS.md §5.3 limita un ticket de la Oleada 2 a 1-3 artículos de un bloque homogéneo. Es una duda de forma, no de cálculo: los tests del art. 75 son los de §4 y §6 del fichero oracle. Se deja constancia para el cierre de la tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "El párrafo segundo del art. 56.2 dice que el mínimo «formará parte de la base liquidable general por el importe de esta última» sin contemplar una base negativa. La lectura del backlog (máximo en 0, mínimo íntegro al ahorro) es la única compatible con los arts. 48.a y 50.3 y es la que fija el test, pero el texto legal no la escribe: si la auditoría prefiere documentarla en el módulo, basta con la cita de los tres preceptos.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-M-01",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 19.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend all (no ejecutado: el módulo es un esqueleto sin lógica y las aserciones fallarían por construcción; el cruce corresponde a la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

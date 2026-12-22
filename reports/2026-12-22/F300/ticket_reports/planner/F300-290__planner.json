@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-290",
+  "module": "Batch_fchargeasturiasart27",
+  "role": "planner",
+  "thresholds_verified": [
+    "3 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-27",
+      "summary": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a la adquisición de viviendas calificadas de protección pública por el Principado de Asturias, así como a la constitución y cesión de derechos reales sobre los mismos.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

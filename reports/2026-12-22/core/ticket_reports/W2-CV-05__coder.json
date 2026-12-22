@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W2-CV-05",
+  "role": "coder",
+  "module": "Valencia_family_structure_deductions",
+  "thresholds_verified": [
+    "$246.00 (letras b y c, única persona con derecho), con su frontera en $245.99, $246.00 y $246.01",
+    "$303.00 (letra c, convivencia con otra persona que dé derecho), con su frontera en $302.99, $303.00 y $303.01",
+    "$330.00 (letra d, categoría general), con su frontera en $329.99, $330.00 y $330.01",
+    "$660.00 (letra d, categoría especial), con su frontera en $659.99, $660.00 y $660.01",
+    "65 %: grado de discapacidad general de la letra c). No es un importe y la spec congelada no lo recibe como `input`: se acredita por el hecho del llamador, con una persona en el recuento devengando la cuantía y cero personas no devengando ninguna",
+    "33 %: grado de discapacidad intelectual o mental de la letra c). Misma acreditación que el 65 %: el grado entra resuelto en el recuento del llamador, no como entrada del módulo",
+    "redondeo único (ADR 003 §3.d.1): 246 × 0,99995 ÷ 2 = 122,99385 → $122.99 frente a los $123.00 de la cadena con dos redondeos, y 660 × 0,99995 ÷ 2 = 329,9835 → $329.98 frente a $329.99",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.b), c) y d)",
+      "summary": "Un `scope` por letra: los tres hechos son distintos —parto múltiple o adopciones de la misma fecha, discapacidad de la persona nacida o acogida, y título de familia numerosa o monoparental— y el propio apartado uno declara las tres deducciones compatibles entre sí y con la letra a), de modo que quien las suma es el llamador y el módulo no condiciona ninguna a las demás.",
+      "adr": "004"
+    },
+    {
+      "article": "Valencia 4.Uno.b)",
+      "summary": "La cuantía de 246 euros es la del hecho «durante el período impositivo» y el precepto no la distribuye «por cada» nacimiento o adopción múltiples, a diferencia de otras letras de la misma ley: `multiple_birth_or_adoption_events` cuenta los eventos del período, basta 1 para devengar y el importe no se multiplica por el recuento.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.c), guiones primero y segundo",
+      "summary": "Las dos cuantías alternativas (246 y 303 euros) se eligen por el hecho de la convivencia, que entra como `another_person_generating_the_deduction` y no se deriva de `disabled_children_count`, porque el precepto no define quién es «otra persona que dé derecho a la aplicación de esta deducción». El recuento es la precondición de que exista al menos una persona con el grado exigido: con cero no hay deducción.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.c), párrafo primero",
+      "summary": "Los grados del 65 % y del 33 % —con las dos escalas que el precepto separa— son un hecho del llamador y no una entrada del módulo: la `catala-metadata` congelada no recibe el grado, y el módulo no lo reinterpreta ni lo recalcula. Se documenta en la nota 4 del módulo y en los dos lados del recuento en los tests.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.d), párrafo primero, y 4.Cuatro, párrafos primero y segundo",
+      "summary": "La categoría general se rige por el párrafo primero del apartado cuatro (30.000 euros individuales y 47.000 conjuntos) y la especial por el párrafo segundo (35.000 y 58.000), sin que una herede el límite de la otra: con una base por encima de 30.000 y por debajo de 35.000 la categoría especial devenga sus 660 euros y la general no devenga nada.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.d), guiones primero y segundo, y 4.Cinco.1 y Cinco.2",
+      "summary": "Cada categoría lleva su propio coeficiente —`deduction_amount_coefficient` para los 330 euros y `special_category_deduction_coefficient` para los 660—, y en las cuantías fijas el coeficiente multiplica el importe y no un límite en euros.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.d), párrafo primero",
+      "summary": "El escalón de la categoría especial se modela como `exception` del escalón general, que es el supuesto más específico. Los dos supuestos pueden cumplirse a la vez —el límite especial de 35.000 euros es más alto que el general de 30.000—, y la cadena evita el `Conflict` sin ninguna condición negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.d), párrafo tercero",
+      "summary": "«Las condiciones necesarias para la consideración de familia numerosa y su clasificación por categorías» remiten a la Ley 40/2003 y al Decreto 19/2018 del Consell, que no están en `sources/`: el título y la categoría entran como datos del llamador, igual que el requisito de que la deducción la practique el contribuyente con quien convivan los restantes miembros de la familia.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.b), c) y d), prorrateo entre declarantes",
+      "summary": "Las tres letras ordenan el reparto «por partes iguales» cuando más de un contribuyente declarante tiene derecho: el reparto se arrastra en `decimal` y el divisor se acota a 1, porque un cero es un dato fuera de la precondición «>= 1» del contrato congelado y no puede llegar al denominador.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.b), c) y d), importes",
+      "summary": "Redondeo único (ADR 003 §3.d.1): las tres cuantías son fijas y lo único que las compone son dos productos —el coeficiente del apartado cinco— y una división —el reparto—, así que la cadena se hace entera en `decimal` y se convierte a `money` una sola vez con `$1.00 * (…)`. Las tres salidas se acotan en cero porque una deducción en cuota es una minoración y su importe no es negativo (ADR 003 §4.1).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.b)",
+      "summary": "El número de eventos del período no cambia el importe en la lectura implementada: el precepto fija «durante el período impositivo … 246 euros» como cuantía única del hecho y no usa la fórmula distributiva «por cada». La lectura alternativa —246 euros por cada parto múltiple o conjunto de adopciones de la misma fecha— solo difiere si un contribuyente tiene dos hechos en el mismo ejercicio, supuesto que el texto no contempla y que ningún manual de la AEAT publica. Queda pendiente de contraste con Renta WEB; el test `Test_W2CV05_Coder_Parto_Multiple_Dos_Eventos_Misma_Cuantia` fija la lectura implementada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.c), párrafo primero",
+      "summary": "El grado de discapacidad del 65 % general y del 33 % intelectual o mental no entra en la `catala-metadata` congelada, que solo recibe `disabled_children_count`, de modo que los dos umbrales quedan fuera del alcance del módulo y de sus tests de frontera: los resuelve el llamador al contar las personas con derecho. Si el Planner quiere el grado como entrada propia (con las dos escalas y el umbral de cada una), hay que recongelar la metadata del ticket; mientras no se recongele, el módulo no puede distinguir un grado de 64,99 % de uno de 65 %.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Cuatro, párrafos primero y segundo",
+      "summary": "La cadena de reglas de la letra d) da prioridad al escalón especial sobre el general. Con un dato coherente del llamador no hay diferencia —el límite especial de 35.000 euros es más alto que el general de 30.000, así que el primero cumplido implica el segundo—, pero con un dato incoherente (límite general cumplido y base por encima de 35.000) el módulo devuelve los 660 euros de la categoría especial y no $0. La coherencia de los dos booleanos es una precondición del llamador que el contrato congelado no puede verificar.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA (cobertura mecánica del ticket)",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-05, así que las comprobaciones mecánicas no cubren este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de su fragmento con las cuatro cuantías legales como umbrales en dinero: `check_edge_classes` y `check_money_boundaries` devuelven `True` sin errores ni avisos. El ticket declara como `boundary_thresholds` los grados del 65 % y del 33 %, que no son importes.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 282.6
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test src/ccaa/tests/test_valencia_family_structure_deductions.catala_en.md --backend ocaml | python | c' (28 tests en cada backend)",
+      "status": "ok",
+      "duration_seconds": 3.1
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 24.5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 24.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

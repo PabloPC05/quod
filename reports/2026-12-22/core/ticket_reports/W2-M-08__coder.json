@@ -1,0 +1,123 @@
+{
+  "ticket_id": "W2-M-08",
+  "role": "coder",
+  "module": "Madrid_ascendants_and_selfemployment_deductions",
+  "thresholds_verified": [
+    "$515.50",
+    "$1,031.00",
+    "35 años"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 7 bis.1",
+      "summary": "El título de derecho al mínimo por ascendientes —«ascendiente mayor de 65 años o con discapacidad» por el que se aplique el mínimo del art. 59 LIRPF, con sus requisitos de convivencia y rentas— lo resuelve la Oleada 1 en Minimo_personal.AllowanceGeneratingAscendants: entitled_ascendants_count llega ya depurado y el módulo solo aplica la cuantía de 515,50 euros por ascendiente con derecho.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 7 bis.2",
+      "summary": "El prorrateo «por partes iguales» es un apartado que modifica la cuantía del apartado anterior, así que se modela con label y exception sobre deduction_amount, con la condición literal «dos o más» (taxpayers_sharing_deduction > 1), y no con una condición negativa en la regla base.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 7 bis.2",
+      "summary": "Con taxpayers_sharing_deduction igual a 0 o a 1 rige la regla general del art. 7 bis.1 y la deducción es íntegra: la excepción exige «dos o más», de modo que la división nunca tiene denominador cero ni hace falta acotar el divisor (clase zero_divisor del ticket).",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 7 bis.1",
+      "summary": "entitled_ascendants_count es una precondición (entero ≥ 0) y se acota con Integer.max of (…, 0): una cuenta negativa deja el importe en $0 en lugar de publicar una deducción negativa, que «515,50 euros por cada ascendiente» no admite. La cota fija el mismo resultado que no tener ascendientes con derecho.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 7 bis.1 y 7 bis.2",
+      "summary": "Un solo redondeo: la cuantía legal, el número de ascendientes y el prorrateo se componen en el interno decimal deduction_amount y la conversión a money es única en la salida con $1.00 * deduction_amount. Los tests fijan el céntimo con 515,50 / 3 = 171,83 y 1.031,00 / 3 = 343,67.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 16",
+      "summary": "«menores de treinta y cinco años» es taxpayer_age < 35 con la edad cumplida a la fecha de devengo del período (Fiscal_types.TaxPeriod.accrual_date, art. 61.3.ª LIRPF): el contribuyente que ha cumplido los 35 años queda fuera aunque sea por un día. El llamador calcula la edad con Fiscal_types.CompletedAge y el módulo no la recalcula.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 16",
+      "summary": "Los cuatro requisitos del artículo (edad, alta por primera vez en el censo, actividad principalmente en Madrid y un año de permanencia) son acumulativos y no se excluyen entre sí, así que se modela una regla general de $0 con una única excepción que es la conjunción de los cuatro datos: ningún `not` y ningún Conflict que silenciar.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 16",
+      "summary": "Los datos que la ley no define entran como input documentado: first_census_registration (el censo se remite al Real Decreto 1065/2007, que no está en sources/), activity_mainly_in_madrid y registered_for_one_year, este último un dato posterior al cierre del ejercicio en que se aplica la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 16",
+      "summary": "El período de aplicación («la deducción se practicará en el periodo impositivo en que se produzca el alta») no se modela: el scope no recibe fechas de alta ni período y es el llamador quien solo lo invoca en ese ejercicio.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 18.1",
+      "summary": "El art. 18.1 somete a límite de base imponible las deducciones de los arts. 4, 6, 7 y 8, no las de los arts. 7 bis y 16: ninguno de los dos scopes del módulo recibe los booleanos de Madrid_deduction_limits (W2-M-17).",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 7 bis.1 y 16",
+      "summary": "Ningún umbral del ticket se compara contra un importe de entrada: 515,50 y 1.031 euros son cuantías fijas que el módulo publica, así que no hay operador de desigualdad que elegir ni frontera de céntimo que desplazar en la tabla del ADR 003 §1.1. El único umbral con dos lados es la edad de 35 años.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 7 bis.1",
+      "summary": "La frontera de los 65 años que declara el backlog no tiene contrapartida en el contrato congelado: la spec recibe entitled_ascendants_count, no las edades de los ascendientes, porque el título de derecho lo decide el art. 59 LIRPF en la Oleada 1 (Minimo_personal.AllowanceGeneratingAscendants). No hay en este módulo un caso a 65 años que probar; la frontera queda cubierta por el módulo del art. 59.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 7 bis.1 y 16",
+      "summary": "Los 515,50 y 1.031 euros son cuantías fijas que el módulo publica, no umbrales de comparación: no existe un caso u-0,01 ni u+0,01 que las haga cambiar de lado y los tests afirman el valor exacto del BOE. La frontera $0 se prueba con 0 ascendientes con derecho (sola y prorrateada) y la serie del prorrateo (2, 3 y 4 contribuyentes) fija el céntimo del redondeo único.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 16",
+      "summary": "El art. 16 no ancla expresamente la edad de 35 años: se aplica la fecha de devengo del período por el art. 61.3.ª LIRPF y el ADR 003 §2.4, de modo que quien cumple los 35 años en el mismo ejercicio del alta, después de darse de alta, queda fuera de la deducción. Falta el contraste con un caso de Renta WEB; si la AEAT atiende a la fecha del alta, el módulo necesita un dato de fecha que la spec congelada no tiene.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 16",
+      "summary": "La permanencia de un año en el censo es un hecho que solo se conoce al cerrar el ejercicio siguiente al del alta, y ni el texto fijado ni sources/ dicen qué ocurre si el contribuyente no la completa. El módulo la recibe como booleano y no modela la regularización; la duda es documental y la resolvería un ADR si la AEAT publica criterio.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 52
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_ascendants_and_selfemployment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 47
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}

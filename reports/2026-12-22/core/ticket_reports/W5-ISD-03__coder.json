@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W5-ISD-03",
+  "role": "coder",
+  "module": "Isd_donation_taxable_base",
+  "thresholds_verified": ["$0"],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "17",
+      "summary": "`non_deductible_debt_amount` es el importe afectado por el derecho de devolución del párrafo segundo —el de la deuda garantizada con derechos reales sobre los bienes transmitidos y no asumida— y `$0` en los demás casos: una deuda sin derecho real no se deduce nunca y el párrafo segundo no le abre devolución, porque «esta obligación» es la del párrafo primero.",
+      "adr": "031"
+    },
+    {
+      "article": "16",
+      "summary": "`deductible_charges` publica el importe acreditado sin `Money.max`: el art. 16 ordena deducir «el importe» y una carga negativa es un dato del llamador fuera de dominio que el scope no corrige ni esconde; solo la falta de los requisitos del art. 12 la lleva a `$0`.",
+      "adr": "031"
+    },
+    {
+      "article": "17",
+      "summary": "`deductible_debts` exige a la vez la garantía con derechos reales sobre los bienes transmitidos y la asunción fehaciente de la obligación, y conserva el signo del importe sin acotarlo en `$0`.",
+      "adr": "031"
+    },
+    {
+      "article": "9.1.b",
+      "summary": "`net_value` resta las dos minoraciones sin acotar ninguna y `taxable_base` sigue siendo `net_value`, sin suelo: el precepto ordena minorar y no declara que el resultado no pueda ser negativo.",
+      "adr": "031"
+    },
+    {
+      "article": "9.2 y 9.3",
+      "summary": "El valor declarado solo desplaza al de mercado o al de referencia cuando es superior («la mayor de las siguientes magnitudes»), y el valor de referencia del inmueble es una excepción de `asset_value` condicionada a que exista y el catastro pueda certificarlo; las dos magnitudes entran como datos del llamador.",
+      "adr": "012"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_donation_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 118.75
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.49
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.32
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.08
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.68
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.21
+    }
+  ]
+}

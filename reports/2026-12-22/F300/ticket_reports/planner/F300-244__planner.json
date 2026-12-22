@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-244",
+  "module": "Batch_eprioracquisitions",
+  "role": "planner",
+  "thresholds_verified": [
+    "10000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-14",
+      "summary": "Importe computable de adquisiciones intracomunitarias del año natural anterior sin impuesto de origen para no sujeción.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

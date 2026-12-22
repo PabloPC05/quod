@@ -1,0 +1,16 @@
+{
+  "id": "A20-04",
+  "turn": 2,
+  "sha256": "789c0d1acc450e81e25ae16c540118944fb4d36e8913d9b776e6d8dfe9f4b31e",
+  "path": "src/a20/2026/aplusvalenciaisd.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.6431069374084473,
+      "sha256": "5dcdec238e3e5fa6fe2f6e02980410a91ed0a340953a1afebee51da50d4151e2"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck"
+}

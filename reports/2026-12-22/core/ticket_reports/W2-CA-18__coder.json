@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W2-CA-18",
+  "role": "coder",
+  "module": "Canarias_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$135.00",
+    "$900.00",
+    "15 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "56.3",
+      "summary": "El ajuste del minimo personal y familiar es la diferencia con signo entre el minimo autonomico del art. 18 quater (5.606,00 en su apartado Uno.a) y el minimo estatal antes de la modulacion: el precepto admite «incrementados o disminuidos» y el signo es el dato que el minimo estatal modulado necesita, asi que no se acota en $0. Se fija en los dos sentidos (+56,00 y -56,00) en los tests 11.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "El 50 por ciento del agregado de los arts. 68.2 a 68.5 se compone en decimal y se convierte a money una sola vez, con el redondeo de money documentado en src/core/fiscal_types.catala_en.md §4 (medio centimo alejandose de cero: 0,01 x 50 % = 0,005 -> 0,01 y 0,05 x 50 % = 0,025 -> 0,03). El agregado se acota en $0 antes del producto para que un importe negativo no aumente la cuota. El otro 50 por ciento lo resta el art. 67.1.b) a la cuota integra estatal en State_deductions (W1-16), que recibe el mismo agregado del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "73 y 77.1",
+      "summary": "La cuota liquida disminuye la cuota integra completa del art. 73 —la suma de las dos cuantias—, no cada cuota por separado: la resta del art. 77.1 se hace una sola vez sobre regional_gross_tax. Las dos cuotas por tipo de renta se publican igualmente porque las necesita el art. 80.2 (ADR 003 §3.e.5), y el modulo no las recalcula: las recibe del sub-scope de la escala (W2-CA-01).",
+      "adr": "003"
+    },
+    {
+      "article": "77.2",
+      "summary": "El suelo se modela con label regional_net_tax_liability_rule_art_77_1 y exception non_negative_rule_art_77_2 sobre la regla del apartado 1, no con una condicion negativa: el apartado 2 es un supuesto de hecho propio con su consecuencia propia (cero), y la excepcion solo actua cuando el resultado previo es negativo. Mismos nombres de etiqueta que el cierre de Andalucia (W2-AN-12) y el de Galicia (W2-GA-15).",
+      "adr": null
+    },
+    {
+      "article": "18.1",
+      "summary": "El tope del art. 18.1 recae sobre la lista completa del capitulo —las cuatro deducciones del art. 14 quater ya recortadas por su limite conjunto del 15 por 100 mas other_regional_deductions— y no sobre el 50 por ciento del art. 68: el precepto limita «las deducciones previstas en este capitulo», y las del art. 68 son estatales y el art. 77.1.a) las minora por su propio precepto. Una mitad del art. 68 que supere la cuota integra la acota el suelo del art. 77.2, no el art. 18.1 (test Mitad_Art_68_Fuera_Del_Tope_Art_18_1).",
+      "adr": "006"
+    },
+    {
+      "article": "18 quater y 14 quater",
+      "summary": "Los dos limites del capitulo se invocan como sub-scope y el cierre no los repite: Canarias_home_works_deductions.CanariasHousingDeductionsCap (W2-CA-07) aplica el 15 por 100 del art. 14 quater con el reparto a prorrata del ADR 006 §4 y Canarias_deduction_limits.CanariasDeductionsTotalLimit (W2-CA-03) aplica el tope de la cuota integra del art. 18.1 acotando cada sumando en $0. La lista regional_deductions se compone con las deducciones de la vivienda ya aplicadas mas el resto, en ese orden, para que el tope vea la suma completa.",
+      "adr": "006"
+    },
+    {
+      "article": "18.2 y 18.1",
+      "summary": "La lista de deducciones entra con las incompatibilidades resueltas por el llamador (ADR 004 §2): el art. 18.2 recorta a las deducciones sobre «un mismo bien» y el ADR 006 §3 resuelve que las cuotas de la Seguridad Social de la empleada del hogar no son un bien, de modo que las deducciones de los arts. 16 quater.4 y 16 quinquies son compatibles y cada una llega con su propio tope de 500,00. El cierre no puede elegir entre incompatibles ni repartir sus importes porque no conoce las circunstancias que las excluyen.",
+      "adr": "006"
+    },
+    {
+      "article": "48.a y 50.3",
+      "summary": "Una base liquidable general negativa se conserva en la cadena: Canarias_scale la acota en el reparto del minimo del art. 56.2 y Fiscal_math.ProgressiveScale no grava por debajo de $0, de modo que la cuota integra es cero y el suelo del art. 77.2 deja la cuota liquida en $0 (test Base_Liquidable_Negativa). El divisor cero del reparto y del tipo medio del art. 74.2 se fija en los tests con base $0.00 y base $0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "56, 73 y 77 LIRPF; 18 quater, 18 y 14 quater del Decreto Legislativo 1/2009",
+      "summary": "El texto legal se copia byte a byte de las lineas que declara source_lines del ticket (LIRPF 2100-2115, 2630-2633 y 2704-2723; Canarias 831-877, 775-791 y 573-577) y las notas de consolidacion «<small>» se transcriben como vinetas en vez de citas «> <small>»: en el modo literario de Catala una linea que empieza por «>» es una directiva de modulo. check_legal_text.py da 29 parrafos identicos byte a byte y 0 avisos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "18.1",
+      "summary": "El art. 18.1 no dice si la mitad autonómica de las deducciones del art. 68.2 a 68.5 entra en el tope de la cuota íntegra del capítulo. Se decide que no —el precepto limita «las deducciones previstas en este capítulo» y el art. 68 es una deducción estatal—, con el suelo del art. 77.2 como único recorte de esa mitad. Ni el texto ni el Manual de la AEAT traen un ejemplo con la suma de las dos por encima de la cuota, así que queda pendiente el contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "El agregado de los arts. 68.2 a 68.5 llega del llamador ya con los límites y los requisitos de situación patrimonial de los arts. 69 y 70 aplicados, porque ningún ticket de la Oleada 1 publica esa magnitud (hueco registrado como mismatch en W1-20). El cierre no puede comprobar esos límites: una entrada fuera de contrato no la detecta el módulo (ADR 003 §4.4).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 quater",
+      "summary": "El céntimo residual del reparto a prorrata del ADR 006 §4 se asigna a la deducción de mayor importe aplicado y, en empate, a la del artículo de número menor. Esa regla vive en Canarias_home_works_deductions.CanariasHousingDeductionsCap (W2-CA-07) y este cierre solo consume su total; el empate entre art. 6 y art. 14 no se prueba aquí. Pendiente el contraste con Renta WEB que el propio ADR 006 §4 deja abierto.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_canarias_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 74.17
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 97.98
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.58
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.48
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.88
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.86
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-18 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.28
+    }
+  ]
+}

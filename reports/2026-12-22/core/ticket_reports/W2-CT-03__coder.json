@@ -1,0 +1,132 @@
+{
+  "ticket_id": "W2-CT-03",
+  "role": "coder",
+  "module": "Catalonia_birth_and_foster_deductions",
+  "thresholds_verified": [
+    "$300.00",
+    "$150.00",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "612-1.1",
+      "summary": "Las tres cuantías del apartado 1 son importes fijos (300, 150 y 300 euros) y no umbrales de comparación: no hay operador de desigualdad que elegir en la tabla §1.1 del ADR 003 ni frontera de céntimo que desplazar, y el ticket no declara boundary_thresholds. Los tests fijan el importe exacto de cada supuesto y sus dos céntimos vecinos.",
+      "adr": "003"
+    },
+    {
+      "article": "612-1.1.b) y c)",
+      "summary": "La letra b) es la regla general de la declaración individual (150 euros por progenitor) y la letra c) es su excepción (300 euros para el progenitor de una familia monoparental, que declara individualmente): se encadenan con label/exception en ese orden y sin condición negativa sobre la regla general.",
+      "adr": null
+    },
+    {
+      "article": "612-1.1.a)",
+      "summary": "La letra a) (300 euros en la declaración conjunta de los progenitores) es una regla base propia con su condición complementaria, de modo que las tres ramas del apartado 1 son disjuntas: una declaración conjunta no puede ser a la vez la declaración individual de uno de los progenitores y no hay Conflict que silenciar.",
+      "adr": "003"
+    },
+    {
+      "article": "612-1.1 y 612-1.2",
+      "summary": "La cuantía del apartado 1 se aplica por cada hijo o persona acogida: el texto reformado por el Decreto-ley 5/2025 no repite «por cada hijo», y el ADR 005 §11 confirma la lectura congelada (el Manual de ayuda pide el «número de hijos» en la casilla). Queda como duda abierta pendiente de contraste con Renta WEB.",
+      "adr": "005"
+    },
+    {
+      "article": "612-1.2",
+      "summary": "El acogimiento familiar de personas menores de edad genera la misma deducción y con las mismas cuantías que el apartado 1; no hay tabla propia ni importe distinto, así que la salida foster_care_deduction reutiliza amount_per_child.",
+      "adr": null
+    },
+    {
+      "article": "612-1.3",
+      "summary": "La incompatibilidad entre la deducción por adopción y la de acogimiento no deja elección al contribuyente: la misma persona menor de edad no puede generar las dos. Se modela como requisito del supuesto —la entrada fostered_minors_not_adopted_in_period excluye a los adoptados en el período— y no con label/exception ni como elección del llamador.",
+      "adr": "004"
+    },
+    {
+      "article": "612-1.1",
+      "summary": "Un solo producto sobre money y ninguna división posterior: la cuantía legal ya está en money y el número de hijos es un entero, de modo que no hay magnitud compuesta que arrastrar en decimal (ADR 003 §3.c.1 y §3.d.1); la letra b) ya reparte los 300 euros de la conjunta y no hay prorrateo posterior.",
+      "adr": "003"
+    },
+    {
+      "article": "612-1.1",
+      "summary": "Los dos contadores son datos del llamador (enteros >= 0) y un valor negativo es un error de quien llama; aun así se acotan en 0 con Integer.max of (…, 0) para que el importe de la deducción no herede el signo, porque toda deducción en cuota es una minoración y nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "612-1",
+      "summary": "El artículo no remite a ningún índice, acta ni magnitud de otro impuesto y no somete la deducción a límites de base imponible ni de renta: el scope solo recibe la modalidad de tributación, la condición de familia monoparental y los dos contadores.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "612-1.1",
+      "summary": "El texto reformado por el Decreto-ley 5/2025 fija las cuantías por declaración («la deducción es de 300 euros») sin repetir «por cada hijo». El módulo aplica la cuantía por cada hijo nacido, adoptado o acogido en el período, que es la lectura congelada y la que confirma el ADR 005 §11; la lectura contraria —una sola cuantía por declaración— no se puede descartar con el texto fijado y queda pendiente de contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-1.1.c) y 612-1.2",
+      "summary": "La ley no dice si la cuantía de 300 euros de la familia monoparental y la del acogimiento se acumulan cuando el progenitor de una familia monoparental acoge a un menor: el módulo aplica a cada rama la cuantía del apartado 1 que corresponde y no crea ninguna regla de acumulación ni de exclusión que el texto no contiene, pero el caso no está fijado por ninguna fuente del repo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "612-1.3",
+      "summary": "El módulo no comprueba que fostered_minors_not_adopted_in_period excluya de verdad a los adoptados en el período: si el llamador contara dos veces al mismo menor, las dos salidas sumarían una deducción incompatible. Es contrato del llamador (ADR 003 §4.4), y conviene fijarlo en el integrador autonómico de W2-CT-13, que suma las dos salidas.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 111.14
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.35
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 8.55
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.58
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.25
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 32.9
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.62
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 28.61
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

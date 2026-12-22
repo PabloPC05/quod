@@ -1,0 +1,147 @@
+{
+  "ticket_id": "W2-IB-04",
+  "role": "oracle",
+  "module": "BalearicIslands_rent_deductions",
+  "thresholds_verified": [
+    "$530.00",
+    "$650.00",
+    "$440.00",
+    "$33,000.00",
+    "$39,600.00",
+    "$42,900.00",
+    "$52,800.00",
+    "$63,360.00",
+    "$68,640.00",
+    "15 %",
+    "20 %",
+    "36 años",
+    "30 años",
+    "65 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "3 bis.1",
+      "summary": "La deducción es max($0, min(tipo × rent_paid, tope)) con el 15 % y 530,00 en el tramo del apartado 1, y $0 cuando falla la edad, requirements_met o el límite de renta. Frontera del tipo probada con 1.000,00 (150,00), 1.000,10 (150,015 → 150,02, mitad al alza), 1.234,55 (185,1825 → 185,18) y 1.234,57 (185,1855 → 185,19).",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.1",
+      "summary": "El tope de 530,00 euros anuales muerde a partir de un alquiler de 3.533,3333..., que no existe en céntimos: se prueba con 3.500,00 → 525,00 (sin tope), 3.533,30 → 529,995 → 530,00 (el redondeo llega al tope), 3.533,33 → 529,9995 → 530,00 y 3.533,40 → 530,01 → 530,00 (el tope recorta el céntimo), más 4.000,00 y 10.000,00 que se quedan en 530,00.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.3",
+      "summary": "El tramo reforzado es el 20 % con tope de 650,00 anuales, y es alternativo con el del 15 %: con enhanced = false el mismo alquiler de 2.000,00 da 300,00 y no 700,00 (D-IB-02). El caso del 15 % se plantea con 35 años y no con 25, porque el art. 3 bis.3 hace «menor de treinta años» al contribuyente de 25 y ese supuesto obliga al 20 %: con 35 años sigue entrando por el art. 3 bis.1 («menores de treinta y seis») y puede no tener ninguna de las circunstancias del apartado 3, que es el único estado en el que el texto permite el 15 %. Frontera del tope, que aquí cae en céntimos porque 650 ÷ 0,20 = 3.250,00: 3.249,95 → 649,99; 3.250,00 → 650,00; 3.250,05 → 650,01 → 650,00; 3.500,00 → 700,00 → 650,00.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.2",
+      "summary": "«La base imponible total» es general_tax_base + savings_tax_base y el límite es un «no supere» (<=, ADR 003 §1.1): 33.000,00 en individual con 32.999,99 dentro, 33.000,00 dentro y 33.000,01 fuera; 52.800,00 en conjunta con los mismos tres puntos. La suma se prueba con 20.000,00 + 13.000,00 = 33.000,00 (dentro) y 20.000,00 + 13.000,01 = 33.000,01 (fuera), y con la base del ahorro sola por encima del límite.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.3, párrafo segundo",
+      "summary": "Los incrementos del párrafo segundo se aplican a los dos modos de tributación: 33.000,00 × 1,2 = 39.600,00 y 52.800,00 × 1,2 = 63.360,00 para familias numerosas o monoparentales del art. 7.7, y 33.000,00 × 1,3 = 42.900,00 y 52.800,00 × 1,3 = 68.640,00 para las de categoría especial. Cada cifra se prueba en u−0,01, u y u+0,01, más un caso intermedio (35.000,00 y 55.000,00 para el 20 %; 41.000,00 para el 30 %) que solo tiene deducción si el incremento existe.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.3, párrafo segundo",
+      "summary": "Con los dos booleanos de familia numerosa a cierto el límite es ×1,3 (42.900,00 / 68.640,00) y no ×1,2 ni ×1,5: «en el caso particular ... en un 30 %» sustituye al 20 %, no se suma. Se fija con 42.900,00 dentro y 42.900,01 fuera en individual, y con 65.000,00 dentro y 68.640,01 fuera en conjunta.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.1",
+      "summary": "La condición de edad es disyuntiva: menor de 36 años (35 entra, 36 no) o mayor de 65 que no ejerza actividad laboral o profesional (64 no entra, 65 sin actividad sí, 65 y 70 con actividad no). La edad entra como entero ya cumplido y la frontera inferior del dominio se prueba con 0 años, que cae en el tramo del 20 % porque a esa edad concurre la primera circunstancia del art. 3 bis.3 («menor de treinta años»); el 66 que resulta de un nacimiento el 29 de febrero en año no bisiesto se prueba en el tramo del 15 %.",
+      "adr": "002"
+    },
+    {
+      "article": "3 bis.1 a) a c) y 3 bis.3",
+      "summary": "requirements_met = false anula la deducción en los dos tramos y en los dos modos de tributación: el apartado 3 exige «que se cumplan los requisitos establecidos en el apartado 1» y el apartado 2 limita la conjunta a los contribuyentes que cumplan «las condiciones establecidas en el apartado anterior». Con 4.000,00 de alquiler y enhanced = true, la falta de requisitos da $0.00 y no $650.00.",
+      "adr": null
+    },
+    {
+      "article": "4 quinquies.1",
+      "summary": "La segunda deducción es max($0, min(0,15 × rent_paid, $440)) con el mismo esquema: 1.000,00 → 150,00; 1.000,10 → 150,015 → 150,02; 2.900,00 → 435,00; 2.933,30 → 439,995 → 440,00; 2.933,33 → 439,9995 → 440,00; 2.933,40 → 440,01 → 440,00; 3.000,00 y 10.000,00 → 440,00. El tope de 650,00 del art. 3 bis no se traslada a este scope.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quinquies.1.c)",
+      "summary": "El límite de esta deducción no se incrementa nunca: 33.000,00 en individual y 52.800,00 en conjunta, probados en u−0,01, u y u+0,01, más 40.000,00 que deducción en conjunta y no en individual y 39.600,00 (el límite incrementado del art. 3 bis.3) que aquí queda fuera.",
+      "adr": null
+    },
+    {
+      "article": "3 bis y 4 quinquies",
+      "summary": "Las dos deducciones son compatibles y ningún precepto las declara incompatibles: dos scopes independientes dan deducción a la misma persona (300,00 + 300,00 con 2.000,00 de alquiler) y cada tope muerde en su propio scope (650,00 y 440,00 con el mismo alquiler de 4.000,00). No hay label ni exception que modelar.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.1 y 4 quinquies.1",
+      "summary": "negative_money: un alquiler negativo (-$100.00, -$10.00 en el 20 % y -$250.00 en el 4 quinquies) da $0.00 por el suelo de ADR 003 §4.1, y una base imponible general o del ahorro negativa (-$5.000,00 y -$3.000,00) no impide la deducción: compensa dentro de la base total y el límite se sigue cumpliendo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3 bis.3",
+      "summary": "La spec congelada deja el tramo del 20 % sin condición de edad: enhanced_tier_circumstances_met es un booleano del llamador y el scope no comprueba taxpayer_age < 36 cuando ese booleano es cierto. El texto dice «siempre que se cumplan los requisitos establecidos en el apartado 1 de este artículo», y el requisito de edad está en el chapeau del apartado 1, no en las letras a) a c). Las dos lecturas solo discrepan con un contribuyente de 36 años o más que tenga una circunstancia del apartado 3 (discapacidad del 33 %, familia numerosa, autónomo): con la lectura literal no deduciría y con la spec sí. Este fichero evita la zona ambigua (el tramo reforzado se prueba siempre con edad < 36 o con edad >= 65 sin actividad, donde las dos lecturas coinciden) y deja la decisión al ADR. El mismo hueco existe en el sentido contrario: el booleano a falso con un contribuyente de menos de 30 años contradice la primera circunstancia del apartado 3 («menor de treinta años»), así que este fichero no plantea ningún caso del 15 % por debajo de los 30 años: el caso del límite inferior del dominio usa 0 años con el booleano a cierto ($200.00) y el de alternatividad usa 35 años ($300.00). Resuelta por la spec congelada: el comentario de `requirements_met` en la `catala_metadata` del ticket (`docs/wave2_backlog/illes_balears.json`, `W2-IB-04`) identifica «los requisitos establecidos en el apartado 1» con las letras a) a c), y la nota del ticket sobre el art. 3 bis.3 enuncia las seis circunstancias del apartado 3 como la condición del 20 %, sin exigir la edad del chapeau; el texto fijado lo confirma, porque la circunstancia «sea menor de treinta años» sería superflua si rigiera la edad del apartado 1 (todo menor de 30 años es ya menor de 36).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.3, párrafo segundo",
+      "summary": "Los incrementos del 20 % y del 30 % del límite de renta están en el párrafo segundo del apartado 3, es decir, dentro del supuesto del tramo reforzado; la spec los expone como dos entradas de nivel superior (large_family_general_or_single_parent_category y large_family_special_category) que el scope aplica sin mirar enhanced_tier_circumstances_met. En la práctica un contribuyente de familia numerosa siempre tiene enhanced = true, así que solo discrepan con entradas incoherentes del llamador (large_family = true y enhanced = false), que este fichero no prueba. Falta que la spec o el ADR digan si el incremento debe condicionarse al tramo reforzado. Se deja sin needs_adr porque solo discrepa con entradas incoherentes del llamador; si el Coder condiciona el incremento al tramo reforzado, este fichero sigue en verde.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.1 a), b) y 3 bis.3; 4 quinquies.1 a) a f)",
+      "summary": "Cuatro umbrales del backlog quedan fuera del alcance de los dos scopes porque la spec congelada los agrega en booleanos del llamador: el año de duración del contrato y los 70 quilómetros del art. 3 bis.1 (requirements_met), los 183 días de alta en el RETA y los 30 años del art. 3 bis.3 (enhanced_tier_circumstances_met), y el máximo de tres años de traslado del art. 4 quinquies.1.f) (requirements_met). No hay ninguna frontera numérica que probar en el módulo: quien los calcula es el llamador. Este fichero prueba el efecto de los booleanos (cambian el tramo y anulan la deducción), pero la cobertura de sus fronteras (u−0,01 / u / u+0,01 o 182 / 183 / 184 días) debe quedar asignada a un scope o a un test del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis y 4 quinquies",
+      "summary": "El ticket declara la clase de entrada boundary_dates, pero ninguno de los dos scopes recibe una fecha: taxpayer_age entra como entero ya cumplido (Fiscal_types.CompletedAge, ADR 002). La evidencia de fecha del fichero es documental (los literales |1960-02-29|, |2026-02-28| y |2024-02-29| en el comentario del caso de 66 años), no un caso de prueba del módulo. La frontera real del 29 de febrero y del fin de mes se ejercita en W1-11 (CompletedAge) y en el llamador; conviene que check_boundaries.py no exija la clase o que el ticket la declare en el scope que sí tiene fechas.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.1",
+      "summary": "El chapeau del apartado 1 llama arrendatarios a los contribuyentes «menores de treinta y seis años» y también a los «mayores de sesenta y cinco años que no ejerzan ninguna actividad laboral o profesional». «Menores de» es age < 36 sin discusión; «mayores de sesenta y cinco» es literalmente age > 65 y el backlog congela taxpayer_age >= 65. La divergencia es de un año y cambia el signo del caso: con la lectura literal, quien cumple 65 años dentro del período impositivo no deduciría ($0.00), y con la frontera congelada deduce $300.00. ADR 002 resuelve «mayores de N» como >= N, pero su evidencia es el Manual de la AEAT sobre el art. 57.2 LIRPF, otro precepto, y ADR 003 §3.e advierte que un criterio no se traslada de un precepto a otro sin fuente propia: no se ha localizado ninguna publicación de la AEAT sobre este art. 3 bis del Decreto Legislativo 1/2014. Este fichero mantiene >= 65 (Edad_64_Sin_Actividad → $0.00 y Edad_65_Sin_Actividad → $300.00) porque la frontera está congelada en la spec y en el backlog, y pide al ADR que la confirme o la cambie en los dos lados a la vez. Resuelta por ADR 003 §1.1 (fila «mayor de N años», «edad superior a N años» → `completed_age >= N`, que integra el ADR 002) y §1.3, y por el `threshold_articles` del ticket congelado («65 años» → `taxpayer_age >= 65`): el ADR 002 alcanza expresamente a «cualquier umbral de edad futuro con la misma redacción». La cita de ADR 003 §3.e no sostiene la duda: ese apartado regula el truncamiento del art. 80.2 LIRPF, no el traslado de criterios entre preceptos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.2 y 3 bis.3",
+      "summary": "El art. 3 bis.2 limita la conjunta a los contribuyentes que «cumplan las condiciones establecidas en el apartado anterior y por el importe de las cuantías efectivamente satisfechas por estos», y el Manual precisa que solo deducen las cantidades que satisface el cónyuge firmante del contrato. La spec congela que no hay prorrateo y ninguna entrada de titularidad, de modo que el scope no puede detectar el caso en que el alquiler lo paga otra persona de la unidad familiar: la restricción queda entera en el llamador y el fichero solo puede probar el límite de renta y la ausencia de división de la cuantía.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "recálculo ciego de los 91 casos (93 aserciones) desde el texto fijado del BOE, con aritmética decimal y mitad al alza, sin leer el módulo",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: la puerta del Oracle es el typecheck y el módulo aún no tiene lógica; el cruce lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "ticket_id": "W4-IVR-07",
+  "role": "coder",
+  "module": "Iva_retail_surcharge_rate",
+  "thresholds_verified": [
+    "5,2 %",
+    "1,4 %",
+    "0,50 %",
+    "1,75 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "161",
+      "summary": "Los cuatro números del art. 161 son los cuatro constructores de `IvaRetailSurchargeRateClass` y el tipo se selecciona con una distinción de casos sobre la clase, no con una cadena de `label`/`exception`: los constructores son excluyentes entre sí y no hay una definición común donde dos ramas concurran, así que no nace ningún `Conflict` que silenciar (AGENTS.md §1.2 prohíbe la condición negativa, no el `match`).",
+      "adr": null
+    },
+    {
+      "article": "161.2.º y 161.3.º",
+      "summary": "La clase del tipo no se deduce en este módulo: el número 2.º remite al apartado uno del art. 91 y el número 3.º al apartado dos, y qué bienes caen en cada apartado es materia del núcleo del IVA (`W4-IVA-04`). La clase entra del llamador en `rate_class` y el régimen especial no reconstruye la tabla del art. 91.",
+      "adr": "015"
+    },
+    {
+      "article": "160",
+      "summary": "La base imponible del recargo no se reconstruye aquí: el art. 160 la identifica con la del Impuesto y entra del llamador en `vat_taxable_base_of_the_operation`, con `from: null` y `status: \"pending\"` en el contrato. Repetir la base del art. 78 en este módulo crearía dos fuentes para el mismo número.",
+      "adr": "015"
+    },
+    {
+      "article": "161.1.º a 161.4.º",
+      "summary": "Los cuatro tipos se publican como fracciones `decimal` en `[0, 1]` —`5.2%`, `1.4%`, `0.5%` y `1.75%`, es decir `0.052`, `0.014`, `0.005` y `0.0175`— y nunca se convierten a `money`: un tipo no es un importe. El 0,50 por ciento es `0.005` exacto y no necesita redondeo previo.",
+      "adr": "003"
+    },
+    {
+      "article": "161 y 162",
+      "summary": "Redondeo único: la cuota es `$1.00 * (applicable_surcharge_rate * (decimal of vat_taxable_base_of_the_operation))`. La fracción se compone con la base en `decimal` y la conversión a `money` ocurre una sola vez, al cerrar el producto; no hay ningún intermedio `money` entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "161 y 162",
+      "summary": "La cuota no se acota en `$0`: el art. 161 fija el tipo y el art. 162 solo ordena liquidar e ingresar el recargo con el Impuesto, así que una base negativa conserva su signo y el error de quien llama se ve. El suelo de `$0` alcanza a las deducciones en cuota, no al producto de un tipo por una base.",
+      "adr": "003"
+    },
+    {
+      "article": "162",
+      "summary": "La cuota del recargo no se suma a la cuota del Impuesto: el art. 162 manda liquidar e ingresar el recargo conjuntamente con el IVA y con las mismas normas, que es una regla de gestión y no de cuantía. El módulo devuelve la cuota repercutida y la suma al Impuesto devengado, el calendario y el modelo quedan del llamador (`W4-IVR-09`).",
+      "adr": null
+    },
+    {
+      "article": "161",
+      "summary": "Los cuatro umbrales del backlog son porcentajes y no importes, de modo que su frontera se prueba donde se mueve, en el producto del art. 162: cada tipo lleva tres casos con la cuota `u - 0.01`, `u` y `u + 0.01` (`$5.19`/`$5.20`/`$5.21` al 5,2 %, `$13.99`/`$14.00`/`$14.01` al 1,4 %, `$4.99`/`$5.00`/`$5.01` al 0,50 % y `$17.49`/`$17.50`/`$17.51` al 1,75 %), además de `$0` en `$0.00` y `$0.01`.",
+      "adr": null
+    },
+    {
+      "article": "161.4.º",
+      "summary": "La sujeción al Impuesto Especial sobre las Labores del Tabaco entra como constructor propio (`ManufacturedTobacco`) y no como un booleano añadido: el número 4.º es un supuesto excluyente de los otros tres, y el llamador ya lo resuelve al elegir la clase. Los tipos del 2.º y el 3.º no se leen del número del art. 91 sino del apartado aplicable, como fija el backlog.",
+      "adr": "015"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "161.2.º y 161.3.º",
+      "summary": "La enumeración ata `GoodsUnderTheArticle91OneRate` y `GoodsUnderTheArticle91TwoRate` al apartado del art. 91 y no al porcentaje del tipo, que es lo que dice el texto («el tipo impositivo establecido en el artículo 91, apartado uno»). Si una reforma cambiara el porcentaje de un apartado, el tipo del recargo seguiría al apartado y el módulo ya lo hace así; solo se deja anotado porque el nombre del constructor no lo dice de forma explícita.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "162",
+      "summary": "El art. 162 ordena liquidar e ingresar el recargo con las mismas normas del Impuesto, pero el calendario de autoliquidación y el modelo (303) no están en `sources/`: se quedan fuera del `scope` y los aporta el llamador. Si el Planner esperaba que este ticket publicara la periodicidad, haría falta un ticket de calendario y no una ampliación de este.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_retail_surcharge_rate.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_retail_surcharge_rate.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 290.4
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_retail_surcharge_rate.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 6.5
+    }
+  ]
+}

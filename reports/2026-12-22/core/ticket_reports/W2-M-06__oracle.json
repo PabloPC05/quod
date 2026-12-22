@@ -1,0 +1,168 @@
+{
+  "ticket_id": "W2-M-06",
+  "role": "oracle",
+  "module": "Madrid_foster_care_deductions",
+  "thresholds_verified": [
+    "618,60 euros (art. 6.1.a, primer menor)",
+    "773,25 euros (art. 6.1.b, segundo menor)",
+    "927,90 euros (art. 6.1.c, tercer menor y sucesivos)",
+    "más de 183 días (arts. 6.1, 6.2 y 7.1): 182 fuera, 183 fuera, 184 dentro y 0 fuera",
+    "mayor de 65 años (arts. 7.1 y 7.2): 64 fuera, 65 dentro, 66 dentro",
+    "33 por 100 de discapacidad (art. 7.1): DisabilityLevel None fuera, Between33And65 dentro, AtLeast65 dentro",
+    "grado igual o inferior al cuarto (art. 7.2): grado 1 y 4 excluidos, grado 5 admitido",
+    "1.546,50 euros (art. 7.1, por persona acogida)",
+    "26.414,22 euros (límite de base imponible del art. 18.1, recibido como booleano)",
+    "prorrateo por partes iguales (arts. 6.4 y 7.3) en 2, 3, 4, 5, 7 y 8 contribuyentes"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "6.1 y 6.2",
+      "summary": "Un menor computa si y solo si foster_care_days > 183 y adopted_during_period = false; los que no computan no consumen puesto, de modo que la lista se recorre en orden y los importes se asignan 618,60 / 773,25 / 927,90 por posición.",
+      "adr": "003"
+    },
+    {
+      "article": "6.1",
+      "summary": "«más de ciento ochenta y tres días» es > 183: los 183 exactos no dan derecho y los 184 sí. Se prueban 0, 182, 183 y 184 días en ambos scope.",
+      "adr": "003"
+    },
+    {
+      "article": "6.1.c",
+      "summary": "El tercer menor y todos los siguientes se llevan 927,90; se verifica con 3, 4, 5 y 6 menores (2.319,75 / 3.247,65 / 4.175,55 / 5.103,45).",
+      "adr": null
+    },
+    {
+      "article": "6.2 y 6.3",
+      "summary": "«En ningún caso, se computarán los menores que hayan sido adoptados durante dicho período impositivo» más la exclusión expresa del acogimiento preadoptivo con adopción en el período (art. 6.3) se leen como exclusión total del menor adoptado: ni deducción ni puesto.",
+      "adr": null
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "El prorrateo se hace por elemento en decimal, se suman los cocientes y se convierte a money una sola vez (ADR 003 §3.c.1 y §3.d.1). Dos casos discriminan el redondeo por cuota: 3 menores entre 8 → $289.97 (289,98 si se redondea cuota a cuota) y 2 personas entre 8 → $386.63 (386,62 en la alternativa).",
+      "adr": "003"
+    },
+    {
+      "article": "7.1",
+      "summary": "Computa la persona con más de 183 días, sin ayudas de la Comunidad de Madrid, que sea mayor de 65 años O tenga discapacidad igual o superior al 33 % (DisabilityLevel distinto de None). Basta una de las dos ramas.",
+      "adr": null
+    },
+    {
+      "article": "7.1 y 7.2",
+      "summary": "«mayor de sesenta y cinco años» se traduce como age >= 65 (ADR 003 §1.1 y §1.3), así que los 65 años exactos dan derecho; «grado igual o inferior al cuarto» se traduce como relationship_degree <= 4, así que el cuarto grado queda excluido y el quinto no.",
+      "adr": "003"
+    },
+    {
+      "article": "7.2",
+      "summary": "La excepción del art. 7.2 es una excepción de la regla general del art. 7.1 y solo alcanza al supuesto de mayores de 65 años: una persona con discapacidad menor de 65 años ligada por parentesco sí genera derecho (probado con 40 años, 33 % de discapacidad y tercer grado).",
+      "adr": null
+    },
+    {
+      "article": "18.1",
+      "summary": "El límite de base imponible de los arts. 6, 7 y 8 llega como booleano del ticket W2-M-17; con articles_6_7_8_income_limit_met = false ambos scope devuelven $0 aunque las personas o menores computen.",
+      "adr": null
+    },
+    {
+      "article": "6 y 7",
+      "summary": "Este ticket no contiene escala autonómica ni tipos de gravamen, así que la comprobación genérica de la columna «cuota íntegra» del cuadro del BOE no tiene objeto; su análogo son los tres puestos de la escala del art. 6.1, probados en sus tres fronteras.",
+      "adr": null
+    },
+    {
+      "article": "6.1 a 6.4, 7.1 a 7.3 y 18.1",
+      "summary": "Cruce con el Coder ya integrado en main (2026-12-11): los 52 tests de este Oracle pasan sin tocar ni un caso y sin modificar el módulo, junto con los 33 tests del Coder (85 en total) en los backends interpret, ocaml, python y c. No hay divergencia que escalar: las cuantías 618,60 / 773,25 / 927,90 y 1.546,50, las fronteras de 183 días (182 y 183 fuera, 184 dentro), los 65 años y el 33 % de discapacidad, el grado de parentesco del art. 7.2 y los dos casos que discriminan el redondeo por cuota (3 menores entre 8 → $289.97 y 2 personas entre 8 → $386.63) reproducen el texto del BOCM al céntimo. Las seis dudas de este cierre se confirman como precondiciones reales del llamador sobre la spec congelada, no como defectos de la implementación: el módulo hace lo que la spec dice y la spec es la que no recibe `fostering_modality`, el criterio de ordenación ni la contraprestación del art. 7.1.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6.2 y 6.3",
+      "summary": "La spec congelada solo distingue adopted_during_period y no la modalidad de acogimiento. El art. 6.3 niega la deducción únicamente al acogimiento preadoptivo en el que se produce la adopción, mientras que el art. 6.2 habla de no «computar» al adoptado dentro del apartado que regula el número de orden. El módulo no puede separar los dos supuestos, así que los tests asumen la exclusión total (ni deducción ni puesto). Si el Planner prefiere la lectura literal del art. 6.3, el acogimiento simple o permanente seguido de adopción en el período sí deduciría y habría que añadir el dato de modalidad a la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.1 y 6.2",
+      "summary": "El BOE numera a los menores por el orden de los acogimientos, no por el orden en que el llamador construye la lista; la spec congelada deja el número de orden a la lista del llamador. Como el puesto cambia el importe en 154,65 euros entre el primero y el segundo, la precondición «lista ordenada por antigüedad del acogimiento» debería quedar escrita en el contrato del scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.2",
+      "summary": "relationship_degree es un entero y la spec no dice qué valor representa «sin parentesco»; un 0 haría saltar la exclusión del art. 7.2 en una lectura ingenua de «grado igual o inferior al cuarto». Los tests evitan el 0 y usan 5 y 9 para el no pariente, pero el contrato del campo debería fijar el valor centinela.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.1",
+      "summary": "El art. 7.1 exige «acogimiento sin contraprestación» además de la ausencia de ayudas de la Comunidad de Madrid; la spec congelada solo modela received_regional_grants. Si la contraprestación es un hecho distinto de la subvención, falta una entrada y el módulo no puede negar la deducción por ese motivo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "El BOE no prevé un divisor de cero contribuyentes. La spec congelada protege el divisor con Integer.max of 1, de modo que los tests esperan el importe íntegro con taxpayers_sharing_deduction = 0; es una protección de la spec y no una lectura legal, así que la auditoría debe confirmar que ambos roles la entienden igual.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "Si una misma lista mezcla elementos con distinto taxpayers_sharing_deduction, la spec no dice si el prorrateo es por elemento o una sola división del total. Se considera dato fuera de dominio (ADR 003 §4.4) y no se prueba: en el supuesto legal todos los menores o personas del mismo contribuyente comparten el mismo divisor.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend interpret src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git worktree add --detach <wt temporal> 8e5ceba && python3 scripts/orchestrate_wave2.py --root . verify-scope W2-M-06 --role oracle --base b7b49b7",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "sobre la rama completa el mismo verify-scope devuelve rc=1 porque el commit de cierre de W2-GA-08 toca a la vez el módulo y el test del Coder de ese otro ticket: el contrato por rol se comprueba por tanto sobre el commit que contiene solo esta entrega",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

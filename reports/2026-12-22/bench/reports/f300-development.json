@@ -1,0 +1,1264 @@
+{
+  "revision": "7fba948a",
+  "method": "planner-contextual-regex-catala",
+  "stage": "development",
+  "evidence": "mathematical",
+  "scope": "one_clause_per_article",
+  "official_cases": 0,
+  "batches": {
+    "a": {
+      "hashes_sha256": "5a58230381add802934117c306538fe52bb17e036f38c5f6360d6ca735f1e10a",
+      "tree": "edcf7242108d0218d095619b39f412a408c8b9c0c10393d62eac96f295ab808a",
+      "inputs_sha256": "752dbe1e7e34f4e08493b55383912f30fe372a39f735d5c51aa32754902187c9",
+      "exact": 4800,
+      "cases": 4800,
+      "articles": {
+        "F300-001": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-002": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-003": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-004": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-005": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-006": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-007": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-008": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-009": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-010": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-011": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-012": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-013": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-014": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-015": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-016": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-017": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-018": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-019": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-020": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-021": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-022": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-023": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-024": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-025": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-026": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-027": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-028": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-029": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-030": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-031": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-032": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-033": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-034": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-035": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-036": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-037": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-038": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-039": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-040": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-041": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-042": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-043": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-044": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-045": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-046": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-047": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-048": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-049": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-050": {
+          "cases": 96,
+          "exact": 96
+        }
+      }
+    },
+    "b": {
+      "hashes_sha256": "e7de5a0cca5092a296305ef622785f38b30e10b7b060804203716738b5d4c9da",
+      "tree": "1b62e8dc81afe854417a4d800671164dddb9e3daf7fe905c76232795290883d7",
+      "inputs_sha256": "9b57c2ce8d31f8126d84dd69f2506a1cca0bc8c62a1ecd17310c7169a2177f2b",
+      "exact": 4034,
+      "cases": 4034,
+      "articles": {
+        "F300-051": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-052": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-053": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-054": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-055": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-056": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-057": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-058": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-059": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-060": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-061": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-062": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-063": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-064": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-065": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-066": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-067": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-068": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-069": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-070": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-071": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-072": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-073": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-074": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-075": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-076": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-077": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-078": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-079": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-080": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-081": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-082": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-083": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-084": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-085": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-086": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-087": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-088": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-089": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-090": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-091": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-092": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-093": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-094": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-095": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-096": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-097": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-098": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-099": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-100": {
+          "cases": 2,
+          "exact": 2
+        }
+      }
+    },
+    "c": {
+      "hashes_sha256": "d907f0b17756aaccffe253f3d09c02f09ea2a90a27431b1d78bd9cf929ac9f10",
+      "tree": "63c8cda17217be287e114d7a09c5932b72f614134990fdca6333a219eb0e6cef",
+      "inputs_sha256": "b0ccb6624eea6e4be1cbefee583fdce32bb1150f3fca0467bbb92a8ec08419cf",
+      "exact": 2568,
+      "cases": 2568,
+      "articles": {
+        "F300-101": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-102": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-103": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-104": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-105": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-106": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-107": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-108": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-109": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-110": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-111": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-112": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-113": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-114": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-115": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-116": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-117": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-118": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-119": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-120": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-121": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-122": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-123": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-124": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-125": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-126": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-127": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-128": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-129": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-130": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-131": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-132": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-133": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-134": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-135": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-136": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-137": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-138": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-139": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-140": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-141": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-142": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-143": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-144": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-145": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-146": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-147": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-148": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-149": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-150": {
+          "cases": 24,
+          "exact": 24
+        }
+      }
+    },
+    "d": {
+      "hashes_sha256": "84aab68995256ddcb983b3866b59325fdeef3ae813b9b877f35d3383abe3c46e",
+      "tree": "133832cbc5cec1692b1b02b2677e77d95704bd60c25bb66bb37f416ab576b5b6",
+      "inputs_sha256": "6d35e315a49130dd9e896eec48532fbdcdd1688a6befa0e6f2fe16c7edf10b88",
+      "exact": 2008,
+      "cases": 2008,
+      "articles": {
+        "F300-151": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-152": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-153": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-154": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-155": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-156": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-157": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-158": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-159": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-160": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-161": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-162": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-163": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-164": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-165": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-166": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-167": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-168": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-169": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-170": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-171": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-172": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-173": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-174": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-175": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-176": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-177": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-178": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-179": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-180": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-181": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-182": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-183": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-184": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-185": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-186": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-187": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-188": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-189": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-190": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-191": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-192": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-193": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-194": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-195": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-196": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-197": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-198": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-199": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-200": {
+          "cases": 24,
+          "exact": 24
+        }
+      }
+    },
+    "e": {
+      "hashes_sha256": "bd24174968c41741cac4ae6a8efd7fa88df9d4161c7846a543247ce433cba8c8",
+      "tree": "390dd0ec130ada3f380e2e8f32af264552bf7748111012e091578b37795081d4",
+      "inputs_sha256": "75f3532b6738aaac7c8e23ebe3122b70af3ccc907203e944453a918ae3fbc89e",
+      "exact": 3054,
+      "cases": 3054,
+      "articles": {
+        "F300-201": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-202": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-203": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-204": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-205": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-206": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-207": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-208": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-209": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-210": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-211": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-212": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-213": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-214": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-215": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-216": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-217": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-218": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-219": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-220": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-221": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-222": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-223": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-224": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-225": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-226": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-227": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-228": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-229": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-230": {
+          "cases": 2,
+          "exact": 2
+        },
+        "F300-231": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-232": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-233": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-234": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-235": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-236": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-237": {
+          "cases": 24,
+          "exact": 24
+        },
+        "F300-238": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-239": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-240": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-241": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-242": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-243": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-244": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-245": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-246": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-247": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-248": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-249": {
+          "cases": 48,
+          "exact": 48
+        },
+        "F300-250": {
+          "cases": 48,
+          "exact": 48
+        }
+      }
+    },
+    "f": {
+      "hashes_sha256": "991c1de3bdaaeae55cba396e1ac2a0df0b08251871a169ef965c97888ed3f75b",
+      "tree": "bcf7320c92906dd554de3a7d5d121b43adebf47a7cf259a531d724276f9ad8de",
+      "inputs_sha256": "6745db040df1a9e3beadc596984983ab749627655e95cddc74a09e7493f23833",
+      "exact": 4800,
+      "cases": 4800,
+      "articles": {
+        "F300-251": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-252": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-253": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-254": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-255": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-256": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-257": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-258": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-259": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-260": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-261": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-262": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-263": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-264": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-265": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-266": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-267": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-268": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-269": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-270": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-271": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-272": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-273": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-274": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-275": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-276": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-277": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-278": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-279": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-280": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-281": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-282": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-283": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-284": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-285": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-286": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-287": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-288": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-289": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-290": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-291": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-292": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-293": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-294": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-295": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-296": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-297": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-298": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-299": {
+          "cases": 96,
+          "exact": 96
+        },
+        "F300-300": {
+          "cases": 96,
+          "exact": 96
+        }
+      }
+    }
+  }
+}

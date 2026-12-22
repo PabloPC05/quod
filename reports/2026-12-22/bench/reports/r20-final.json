@@ -1,0 +1,28 @@
+{
+  "stage": "final",
+  "revision": "0add4a17",
+  "evidence": "mathematical",
+  "official_credit": false,
+  "full_legal_credit": false,
+  "source_list_sha256": "d7cca3d4e7d375c7bcb4cb121e426f53260178b994ccf6124ea92520a0335246",
+  "tree": "b04fe2abf33b21803f87c33c07a83abed8cc9fdc6c0cdec38f38a2faa907408f",
+  "panel": {
+    "cases": 8803,
+    "fields": 45409,
+    "units": 20,
+    "commitment": "7ca4b9df484cab9ad01452fa77686ea42d2b41b32c304348be017c20b0d36059"
+  },
+  "exact_cases": 8803,
+  "metrics": {
+    "requested": 45409,
+    "emitted": 45409,
+    "exact": 45409,
+    "coverage": 1.0,
+    "exact_all": 1.0,
+    "accuracy": 1.0,
+    "monetary_emitted": 2526,
+    "absolute_error": 0,
+    "mae": 0.0,
+    "max_error": 0
+  }
+}

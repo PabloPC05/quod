@@ -1,0 +1,4 @@
+{"id": "F50-02", "seconds": 3.655, "answer": {"condition": "(passenger_vehicle and fiscal_horsepower > 15.0) or (recreational_boat and length_metres > 8.0) or art_or_antique", "exclusion": null, "waiver": null}, "usage": {"tokens_in": 393, "tokens_out": 55}}
+{"id": "F50-23", "seconds": 2.687, "answer": {"condition": "rural_transfer and gross_tax > 0", "exclusion": "unrelated_building", "waiver": null}, "usage": {"tokens_in": 357, "tokens_out": 30}}
+{"id": "F50-49", "seconds": 3.007, "answer": {"condition": "spouse_or_descendant and local_heritage and retention_met or spouse_or_descendant and local_heritage and qualifying_public_donation", "exclusion": null, "waiver": "qualifying_public_donation"}, "usage": {"tokens_in": 379, "tokens_out": 50}}
+{"id": "F50-50", "seconds": 2.778, "answer": {"condition": "protected_estate and qualifying_value > 0", "exclusion": "article_48_applied", "waiver": null}, "usage": {"tokens_in": 331, "tokens_out": 31}}

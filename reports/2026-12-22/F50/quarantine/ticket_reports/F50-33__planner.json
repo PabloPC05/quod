@@ -1,0 +1,30 @@
+{
+  "ticket_id": "F50-33",
+  "role": "planner",
+  "module": "Fifty_farmdivision",
+  "thresholds_verified": [
+    "90 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "642-9",
+      "summary": "CCAA_CATALUNA · 90 % sobre gross_tax para relief_amount. Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "642-9",
+      "summary": "Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "status": "ok"
+    }
+  ]
+}

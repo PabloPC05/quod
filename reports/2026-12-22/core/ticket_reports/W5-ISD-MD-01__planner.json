@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W5-ISD-MD-01",
+  "role": "planner",
+  "module": "Isd_madrid_relationship_assimilation",
+  "thresholds_verified": [
+    "21 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "Madrid 26",
+      "summary": "Las asimilaciones del apartado 1 (uniones de hecho inscritas) y del apartado 2 (menores en tutela o acogimiento) se modelan en un *scope* propio que publica el grupo efectivo del art. 20.2.a) y no el parentesco bruto.",
+      "adr": "021"
+    },
+    {
+      "article": "ISD 20.2.a)",
+      "summary": "La asimilación a descendientes se reparte entre el grupo I y el grupo II por la edad cumplida del donatario, que entra como entero calculado con `Fiscal_types.CompletedAge`.",
+      "adr": "002"
+    },
+    {
+      "article": "ISD 20.2",
+      "summary": "No se declara ninguna enumeración de grupos: se reutiliza `IsdRelationshipGroup` de `Isd_state_tariff_and_tax` importada con `> Using`, porque los cuatro grupos madrileños son los cuatro del art. 20.2.a) del ISD.",
+      "adr": "012"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Madrid 26",
+      "summary": "La asimilación a descendientes no dice cómo se reparte entre el grupo I y el grupo II, que el art. 20.2.a) separa por la edad.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I <directorio temporal con el módulo de apoyo Isd_state_tariff_and_tax> sobre la catala-metadata del módulo en un fichero temporal fuera del repo, sin comentar (Catala 1.3.2, LD_LIBRARY_PATH= nix develop --command catala typecheck)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git diff --stat -- sources/ (norma fijada, sin cambios)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

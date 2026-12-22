@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-236",
+  "module": "Batch_eequalisationreserve",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-105",
+      "summary": "Límite porcentual de minoración por reserva de nivelación sobre base imponible positiva antes del límite absoluto.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,330 @@
+{
+  "protocol": "contest-1",
+  "inputs_sha256": "d5ff2f40445b757b386fe46f4fc9a68e3f8e7b79bf3d875080ab0a6247b34f09",
+  "panel_sha256": "e3ad1f021cf17cc88dd218b5d284ba68031eb186397c63c4b33a8b6df356cbe9",
+  "cases": 4245,
+  "evidence": "mathematical",
+  "stage": "development",
+  "method": "F50-attempt1-unspecified",
+  "source_sha256": {
+    "F50-01": "2a494438dba6ad7cc09ebe0e01b37b8fc84c0ee2c087256adf2b3f80f2e0eb2e",
+    "F50-02": "c12343c293e398b74ac0558bea133296cc8b1f89ddb152affd4667afe2949f45",
+    "F50-03": "e7b5c4a251fdef6f46456db66260dfd24cf4670b8c72f719a16ec389bc0d28a2",
+    "F50-04": "8d62f9ba47ea1b3eb7db35d0eac4ddcd96903cf874ab8d08f28ace53159fc798",
+    "F50-05": "494632cd8df38cfaa71db386efcb99d57d7a46741888c2d126c14c36826367b6",
+    "F50-06": "cb452e2438dff137af0f1cb22f7a6f393bd1e935ac56472f46bc1ae7e0a1e09e",
+    "F50-07": "f3a629b94cd8ad25a7af46068bb74f53445c746cd42e959e7dd96249a640c716",
+    "F50-08": "5d66fd34c23b0f1e5e8a46e02514645a7a562f17946f57e447858635f8924ab9",
+    "F50-09": "aea969063036528cb9438d1b4c126ec058a3039dc2793a2c014aa7f7034ae5fd",
+    "F50-10": "1bc0577f2c43269e29a2e0eaac098c78582268ead2c6830080f01d73cd53d8b6",
+    "F50-11": "749112bc45a7137560c968d7cf3f5849a8ea6867367e9cdf28e12b599c425dbe",
+    "F50-12": "28340fc6b0a4fbd5d45da8a3ba7bc95721b6620c34497fa9e6c895c63ae35319",
+    "F50-13": "e9179e489eabfa78827e848095e608179e6a71f9317407398418b33b884fbccf",
+    "F50-14": "41e808e421f0bbc5ee74f9ae771f96e20be7a1275678d3c7a53144720d8d2983",
+    "F50-15": "4fce082103e680a0a0e50fc5b802ba51c24a4098580e263175b5e1fd4f65aae7",
+    "F50-16": "2c3655c7fb272be374acc0bc5514a2447a502f306a403db061e414007688c717",
+    "F50-17": "a35213ea14fd6ca2dd13bd8d367ac8e55e31ce5bd32a8fb06a309309ff1dfbd9",
+    "F50-18": "fe3672133fdf719d4daf08af598b95947325d174a422f07042f527fb4163a8f2",
+    "F50-19": "a697d697ec86821038aa8801f1032b94662d65c88b3ff0bfc2474cd8b59513ad",
+    "F50-20": "1813de6ddb599ca0be944dfa462abfc55300c9bf915df288503aec8ef51e8030",
+    "F50-21": "256632a375d743bc2541d32d97da3e9c905d7e43d4087a984a8bdae277ed70e9",
+    "F50-22": "f13562add3c7d784cef6285b2f4ec9261bda6e2759924b2084c5df298055397a",
+    "F50-23": "ba81105ea723fbae373384642d68c62ba93ed91e73af59e745b5f09eaaa662cb",
+    "F50-24": "670b4c6a7e502a7cf96fc32b8349eb436b637271f649779296bd9c1bfa186868",
+    "F50-25": "71d08e1eb698576b599dbcd240dd664546e331d8678dd9615bbdbab6d3a33574",
+    "F50-26": "eddd37332880e7adbe07f5b3940153cd9441dcc10f10657b462c49ce184a6f2c",
+    "F50-27": "bb8d97435d8e9ea125290cd986966dcbe3ea88b75508b01e1e1750a06e3fe8e2",
+    "F50-28": "846076e8c80b001638bf3eeb45f27b4cf3f9da7d5f4a0e3ae14a53486757685a",
+    "F50-29": "90159800b2b1b12db4e44ddaa262a29b202a5b3566f13adb188a7cf2c32e60c4",
+    "F50-30": "8d51d75e6fcd3c581b170c942596c643267cd75e9f7dc46e0fb04e7f88d5d159",
+    "F50-31": "71e5c17a8da733114ff2e4b17fecb707832015502d674cc35f423e69a3a25c4f",
+    "F50-32": "936b255495b20e7df3b622978631f94dd9b5d625e57ced5b233870d388e86beb",
+    "F50-35": "0b6d3a9f9174c3c2ae08ea5ce0ef6ffda512506e98d2f8efbe4b42d8606855ba",
+    "F50-36": "68671a714e66a28efbb99d0c2db5592b4052579a05f04b07dc8d1b0868666995",
+    "F50-37": "23ec4a5ee8ae5285e412694598af4bd866599a30b37e9bace784f20d2d7a3a3a",
+    "F50-40": "3a42f3156e33f8be55cee71b5758a5e2e8a58b3a9eb011ec4cf72c5e142f8ed3",
+    "F50-41": "848c2693cff872ab6ce2487439e78fe2bac91998bc8ed92b1c3afc597b43e9d6",
+    "F50-42": "967b38ad470c863899a3db863418f9411fef6700f2d7b1d93caaf972bb2f5940",
+    "F50-43": "76feecb32551243beced6043336d9ecf42872eb6e4382212bd48bc8a6fdf09d7",
+    "F50-44": "3eebd6e81c1972ca14d96c5f0eb0b1a2368f155d94fdd188148322dc56cf60f6",
+    "F50-45": "a7478297b6ed8f87233654953cdb718cb11526ac3c61e089fe4ab31f38589a31",
+    "F50-46": "7a9043ae6a289b97d6ef18e7dac1acbeccc1f1df05f599fd3978f43c6078a557",
+    "F50-47": "7490e760f1cdd9f490b2f00b7d10a70589e0b1abe9c651dabe5637a8f76a0678",
+    "F50-48": "35f7b282c5a239e2b09c1bf2409ac020be01b83cb9591f8bbcead26a09c5670a",
+    "F50-49": "18cbe3dae545b8cbdbbae756febbb259910170237c233b75baeba75baaa2ff94",
+    "F50-50": "e2a4874ccdf777d9325190557df28e5354f9fc9247fb59d12616a84d3e8f5ead",
+    "F50-33": "3417576997ba090607ed24bfc275e37e55247056db5362665a5d9509483e0b43",
+    "F50-34": "377592b6c09c14b9f54e6d6863c553561e1c1feeac77616f1db5550a63e817e4",
+    "F50-38": "63a9a67b5eb87781c2a45e63b0352d2cb18a159e34980853cf828a26a57b9c23",
+    "F50-39": "34959a8856370a06739dc4c2e97d16c66c04e7d7e71f3636607126eb50bdbd42"
+  },
+  "tree": "0bd118aa8c9e3a27d2a5d86acbe189be8ec42977b84e2c598c93ed138443a180",
+  "articles": {
+    "F50-01": {
+      "cases": 20,
+      "exact": 20,
+      "amount_only_temporal_review": false
+    },
+    "F50-02": {
+      "cases": 504,
+      "exact": 504,
+      "amount_only_temporal_review": false
+    },
+    "F50-03": {
+      "cases": 14,
+      "exact": 14,
+      "amount_only_temporal_review": false
+    },
+    "F50-04": {
+      "cases": 14,
+      "exact": 14,
+      "amount_only_temporal_review": false
+    },
+    "F50-05": {
+      "cases": 20,
+      "exact": 20,
+      "amount_only_temporal_review": false
+    },
+    "F50-06": {
+      "cases": 49,
+      "exact": 49,
+      "amount_only_temporal_review": false
+    },
+    "F50-07": {
+      "cases": 28,
+      "exact": 28,
+      "amount_only_temporal_review": false
+    },
+    "F50-08": {
+      "cases": 168,
+      "exact": 168,
+      "amount_only_temporal_review": false
+    },
+    "F50-09": {
+      "cases": 72,
+      "exact": 72,
+      "amount_only_temporal_review": false
+    },
+    "F50-10": {
+      "cases": 36,
+      "exact": 36,
+      "amount_only_temporal_review": false
+    },
+    "F50-11": {
+      "cases": 108,
+      "exact": 108,
+      "amount_only_temporal_review": false
+    },
+    "F50-12": {
+      "cases": 112,
+      "exact": 112,
+      "amount_only_temporal_review": false
+    },
+    "F50-13": {
+      "cases": 360,
+      "exact": 360,
+      "amount_only_temporal_review": false
+    },
+    "F50-14": {
+      "cases": 18,
+      "exact": 18,
+      "amount_only_temporal_review": false
+    },
+    "F50-15": {
+      "cases": 56,
+      "exact": 56,
+      "amount_only_temporal_review": false
+    },
+    "F50-16": {
+      "cases": 40,
+      "exact": 40,
+      "amount_only_temporal_review": false
+    },
+    "F50-17": {
+      "cases": 20,
+      "exact": 20,
+      "amount_only_temporal_review": false
+    },
+    "F50-18": {
+      "cases": 28,
+      "exact": 28,
+      "amount_only_temporal_review": false
+    },
+    "F50-19": {
+      "cases": 36,
+      "exact": 36,
+      "amount_only_temporal_review": false
+    },
+    "F50-20": {
+      "cases": 36,
+      "exact": 36,
+      "amount_only_temporal_review": false
+    },
+    "F50-21": {
+      "cases": 72,
+      "exact": 72,
+      "amount_only_temporal_review": false
+    },
+    "F50-22": {
+      "cases": 18,
+      "exact": 18,
+      "amount_only_temporal_review": false
+    },
+    "F50-23": {
+      "cases": 28,
+      "exact": 28,
+      "amount_only_temporal_review": false
+    },
+    "F50-24": {
+      "cases": 224,
+      "exact": 224,
+      "amount_only_temporal_review": false
+    },
+    "F50-25": {
+      "cases": 112,
+      "exact": 112,
+      "amount_only_temporal_review": false
+    },
+    "F50-26": {
+      "cases": 112,
+      "exact": 112,
+      "amount_only_temporal_review": false
+    },
+    "F50-27": {
+      "cases": 128,
+      "exact": 128,
+      "amount_only_temporal_review": false
+    },
+    "F50-28": {
+      "cases": 40,
+      "exact": 40,
+      "amount_only_temporal_review": false
+    },
+    "F50-29": {
+      "cases": 36,
+      "exact": 36,
+      "amount_only_temporal_review": false
+    },
+    "F50-30": {
+      "cases": 28,
+      "exact": 28,
+      "amount_only_temporal_review": true
+    },
+    "F50-31": {
+      "cases": 28,
+      "exact": 28,
+      "amount_only_temporal_review": false
+    },
+    "F50-32": {
+      "cases": 28,
+      "exact": 28,
+      "amount_only_temporal_review": false
+    },
+    "F50-33": {
+      "cases": 40,
+      "exact": 40,
+      "amount_only_temporal_review": true
+    },
+    "F50-34": {
+      "cases": 80,
+      "exact": 80,
+      "amount_only_temporal_review": true
+    },
+    "F50-35": {
+      "cases": 72,
+      "exact": 72,
+      "amount_only_temporal_review": false
+    },
+    "F50-36": {
+      "cases": 40,
+      "exact": 40,
+      "amount_only_temporal_review": false
+    },
+    "F50-37": {
+      "cases": 224,
+      "exact": 224,
+      "amount_only_temporal_review": false
+    },
+    "F50-38": {
+      "cases": 32,
+      "exact": 32,
+      "amount_only_temporal_review": true
+    },
+    "F50-39": {
+      "cases": 128,
+      "exact": 128,
+      "amount_only_temporal_review": true
+    },
+    "F50-40": {
+      "cases": 112,
+      "exact": 112,
+      "amount_only_temporal_review": false
+    },
+    "F50-41": {
+      "cases": 56,
+      "exact": 56,
+      "amount_only_temporal_review": false
+    },
+    "F50-42": {
+      "cases": 160,
+      "exact": 160,
+      "amount_only_temporal_review": false
+    },
+    "F50-43": {
+      "cases": 72,
+      "exact": 72,
+      "amount_only_temporal_review": false
+    },
+    "F50-44": {
+      "cases": 72,
+      "exact": 72,
+      "amount_only_temporal_review": false
+    },
+    "F50-45": {
+      "cases": 80,
+      "exact": 80,
+      "amount_only_temporal_review": false
+    },
+    "F50-46": {
+      "cases": 40,
+      "exact": 40,
+      "amount_only_temporal_review": false
+    },
+    "F50-47": {
+      "cases": 40,
+      "exact": 40,
+      "amount_only_temporal_review": false
+    },
+    "F50-48": {
+      "cases": 224,
+      "exact": 224,
+      "amount_only_temporal_review": false
+    },
+    "F50-49": {
+      "cases": 144,
+      "exact": 144,
+      "amount_only_temporal_review": false
+    },
+    "F50-50": {
+      "cases": 36,
+      "exact": 36,
+      "amount_only_temporal_review": false
+    }
+  },
+  "negative_controls": {
+    "cent": {
+      "comparable": 4245,
+      "changed": 4245,
+      "lost": 0,
+      "status": "detected",
+      "modules_detected": 50
+    },
+    "gates": {
+      "comparable": 4245,
+      "changed": 2545,
+      "lost": 0,
+      "status": "detected",
+      "modules_detected": 49
+    }
+  }
+}

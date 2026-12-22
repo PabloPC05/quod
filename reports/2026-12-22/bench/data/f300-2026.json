@@ -1,0 +1,72 @@
+{
+  "manifests": {
+    "b": "4231b6ed849fe8d76de66efa39be6de0b89cde983655461c82ad86af985bd962",
+    "a": "f95deedb8bf62f6b7715e5bb2599f97f133d96cf53141fc2c3c1ae530cc86661",
+    "c": "574a2f9530b22082c07a1149dc53f8a95bf67905115f45810ca36e3ba686c68f",
+    "d": "c7654d72b19ebaa41d5e95917692d6b5ae30f3c6359c78753f47a26d7018310a",
+    "f": "51bdc6845a7751a1029c845710789affdc996b1f2a0444f7d04cef4307387069",
+    "e": "da8eedb1d905dd54032774ba81bd7279049906ef008b31dff2fa253ad68a0043"
+  },
+  "panels": {
+    "dev-b": {
+      "cases": 4034,
+      "units": 50,
+      "commitment": "903e76de9771988bc8de9630458357951b6434c62f17b0da996176e88dff9900"
+    },
+    "blind-b": {
+      "cases": 4032,
+      "units": 49,
+      "commitment": "dd98c11a6a5c73ee79b0f1c270c1f6198112b76fdbdeb09eb7452f78157b447f"
+    },
+    "dev-a": {
+      "cases": 4800,
+      "units": 50,
+      "commitment": "2d3c0d9ea8a173e5c2fb8df5ee15bc130ea15c2209041c8cc9d99caf12cbfa5c"
+    },
+    "blind-a": {
+      "cases": 4800,
+      "units": 50,
+      "commitment": "e58a31dc5bd6053229e1f4baf36370fdac07bfa623b590503902a513037c4ad0"
+    },
+    "dev-c": {
+      "cases": 2568,
+      "units": 50,
+      "commitment": "8e865ada3fdd61c6d59eb13c0cf973169993f7f2ef57b4228f17f8c2f799d6cd"
+    },
+    "blind-c": {
+      "cases": 2568,
+      "units": 50,
+      "commitment": "2470071f1f2d22f5503b90a998dfff854ba192aee92cc9268ce8fbc5fea5a5c1"
+    },
+    "dev-d": {
+      "cases": 2008,
+      "units": 50,
+      "commitment": "819c124c332e73e3d9be008cda2a81d108524972a6816067955b205148789396"
+    },
+    "blind-d": {
+      "cases": 1992,
+      "units": 42,
+      "commitment": "372b50b2a554e2cfaf1a6e72b863d8e4aef85e7986dbb0341990f1839d75a399"
+    },
+    "dev-f": {
+      "cases": 4800,
+      "units": 50,
+      "commitment": "919e26a88087af7c8c901c25e68104e8c720c11b52769149a8f294776dbc8c76"
+    },
+    "blind-f": {
+      "cases": 4800,
+      "units": 50,
+      "commitment": "e017a42c06e51efa232a9670c0853d7aa431990509bd09b6c94f8fce1d5f39c6"
+    },
+    "dev-e": {
+      "cases": 3054,
+      "units": 50,
+      "commitment": "d444d8fb5ca3a198a8d769dc8641946d6bea42bd22fc4454ccceb31a2e664700"
+    },
+    "blind-e": {
+      "cases": 3048,
+      "units": 47,
+      "commitment": "e19e107ab28e5db55544a8ad5476a7c073fbcc540e501aba59c3f3bfc1ed0269"
+    }
+  }
+}

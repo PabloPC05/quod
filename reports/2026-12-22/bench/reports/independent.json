@@ -1,0 +1,2851 @@
+{
+  "mode": "fresh",
+  "manifest": {
+    "panels": "26913b059bf411b21ce858b03c72ff47cb92ea58e600c0c2934020b78066dc92",
+    "legislation": "4ddb5bfd29c73ec6dc002ec339e51b68e88d1a91d5411d3328f165825ccd0e82",
+    "engines": {
+      "cuota-acumulada": {
+        "configuration": "049675b580bfdc5f2a0fda210cefc23ed6b9fdc9726f01c967926d3855031305",
+        "artifacts": {
+          "executable": "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+          "executable_realpath_sha256": "67aa856322090cdff8fbb37fbd4b0e240d48df0b4872a20938f9e28d39759642",
+          "same_interpreter_as_evaluator": true,
+          "python_version": "3.15.2",
+          "argument-1/scale.py": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+        },
+        "dependency_closure": "unverified"
+      },
+      "por-tramo": {
+        "configuration": "e7362008bc6af950f1dd8abcd2a5cdb733e027d9a2c60af52c94962b6e2854a1",
+        "artifacts": {
+          "executable": "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+          "executable_realpath_sha256": "67aa856322090cdff8fbb37fbd4b0e240d48df0b4872a20938f9e28d39759642",
+          "same_interpreter_as_evaluator": true,
+          "python_version": "3.15.2",
+          "argument-1/scale.py": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+        },
+        "dependency_closure": "unverified"
+      },
+      "al-final": {
+        "configuration": "ae7761615b6a9a2ba1b7b4cf4185280655bc20a847641851f2987c8c3d78b52a",
+        "artifacts": {
+          "executable": "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+          "executable_realpath_sha256": "67aa856322090cdff8fbb37fbd4b0e240d48df0b4872a20938f9e28d39759642",
+          "same_interpreter_as_evaluator": true,
+          "python_version": "3.15.2",
+          "argument-1/scale.py": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+        },
+        "dependency_closure": "unverified"
+      }
+    },
+    "evaluator": {
+      "__init__.py": "a3972ff7544819d8be61fe189d37326284ddd924f134700e0bbe5283972d10ab",
+      "__main__.py": "20e0b900aecbfcc88a73f7d3770f07bfea4fab942dc4d77dd2615192d43d2c0d"
+    },
+    "runtime": {
+      "python": "3.15.2",
+      "system": "Darwin",
+      "machine": "arm64"
+    },
+    "origin": {
+      "manifest_sha256": "4da77eccdc9355de89256b144d4756df73914e89084429abea1c228d2237a486",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "authentication": "operator_pinned_digest",
+      "external_sha256": "ca69c5c6da86706e7a0db170ba1e2198a679da98fc1c3f858f16ccd0d9b19cf8"
+    }
+  },
+  "seed_already_public": false,
+  "parent_report": null,
+  "timing_failures": 0,
+  "end_to_end_batches": {
+    "cuota-acumulada": {
+      "1": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "submitted_cases": 1,
+        "n": 9,
+        "median_seconds": 0.025622833985835314,
+        "mad_seconds": 0.00041804101783782244
+      },
+      "2500": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "submitted_cases": 2500,
+        "n": 9,
+        "median_seconds": 0.04600425000535324,
+        "mad_seconds": 0.00041466602124273777
+      },
+      "5000": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "submitted_cases": 5000,
+        "n": 9,
+        "median_seconds": 0.06892945803701878,
+        "mad_seconds": 0.001106583047658205
+      }
+    },
+    "por-tramo": {
+      "1": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "submitted_cases": 1,
+        "n": 9,
+        "median_seconds": 0.025689208006951958,
+        "mad_seconds": 0.000462958007119596
+      },
+      "2500": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "submitted_cases": 2500,
+        "n": 9,
+        "median_seconds": 0.0479783330229111,
+        "mad_seconds": 0.0012631670106202364
+      },
+      "5000": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "submitted_cases": 5000,
+        "n": 9,
+        "median_seconds": 0.07115799997700378,
+        "mad_seconds": 0.001378374989144504
+      }
+    },
+    "al-final": {
+      "1": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "submitted_cases": 1,
+        "n": 9,
+        "median_seconds": 0.025631541037000716,
+        "mad_seconds": 0.0009394589578732848
+      },
+      "2500": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          360,
+          360,
+          360,
+          360,
+          360,
+          360,
+          360,
+          360,
+          360
+        ],
+        "submitted_cases": 2500,
+        "n": 9,
+        "median_seconds": 0.047885124979075044,
+        "mad_seconds": 0.0016811670502647758
+      },
+      "5000": {
+        "status": "ok",
+        "coverage": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "discrepancies": [
+          739,
+          739,
+          739,
+          739,
+          739,
+          739,
+          739,
+          739,
+          739
+        ],
+        "submitted_cases": 5000,
+        "n": 9,
+        "median_seconds": 0.0694236250128597,
+        "mad_seconds": 0.0007404580246657133
+      }
+    }
+  },
+  "time_estimates": {
+    "cuota-acumulada": {
+      "diagnostic_discrepancies": false,
+      "intervals": [
+        {
+          "start": 1,
+          "end": 2500,
+          "delta_seconds": 0.02038141601951793,
+          "noise_seconds": 0.0008327070390805602,
+          "seconds_per_extra_case": 8.155828739302893e-06
+        },
+        {
+          "start": 2500,
+          "end": 5000,
+          "delta_seconds": 0.022925208031665534,
+          "noise_seconds": 0.0015212490689009428,
+          "seconds_per_extra_case": 9.170083212666213e-06
+        }
+      ],
+      "method": "adjacent_observed_batch_differences"
+    },
+    "por-tramo": {
+      "diagnostic_discrepancies": false,
+      "intervals": [
+        {
+          "start": 1,
+          "end": 2500,
+          "delta_seconds": 0.022289125015959144,
+          "noise_seconds": 0.0017261250177398324,
+          "seconds_per_extra_case": 8.919217693461042e-06
+        },
+        {
+          "start": 2500,
+          "end": 5000,
+          "delta_seconds": 0.02317966695409268,
+          "noise_seconds": 0.0026415419997647405,
+          "seconds_per_extra_case": 9.271866781637073e-06
+        }
+      ],
+      "method": "adjacent_observed_batch_differences"
+    },
+    "al-final": {
+      "diagnostic_discrepancies": true,
+      "intervals": [
+        {
+          "start": 1,
+          "end": 2500,
+          "delta_seconds": 0.02225358394207433,
+          "noise_seconds": 0.0026206260081380606,
+          "seconds_per_extra_case": 8.904995575059755e-06
+        },
+        {
+          "start": 2500,
+          "end": 5000,
+          "delta_seconds": 0.021538500033784658,
+          "noise_seconds": 0.002421625074930489,
+          "seconds_per_extra_case": 8.615400013513862e-06
+        }
+      ],
+      "method": "adjacent_observed_batch_differences"
+    }
+  },
+  "commitment": "24a2d65deae2a943de4edd12781c84e31dda7cf234e541b9aef4efb24eff0a79",
+  "released_seed": "e306e9141dd7aab26e655175c327d9920aff6ad371b27571564c3db2bbd8ebe3",
+  "external_passed": false,
+  "diagnostic_controls": {
+    "derived": {
+      "cuota-acumulada": true,
+      "por-tramo": true,
+      "al-final": false
+    },
+    "reduction": {
+      "cuota-acumulada": true,
+      "por-tramo": true,
+      "al-final": true
+    }
+  },
+  "controls_status": "inconclusive",
+  "production_certified": false,
+  "passed": false,
+  "panels": {
+    "public": {
+      "official_credit": false,
+      "unit": "EUR-cent",
+      "input_sha256": "de19ececa90ef6d2b3c2935aeede4dff81d75d3f73fc39f9d250388121979f61",
+      "reference_sha256": "4173f2676c1a2c95e21c69681f213323ca5d7fbc09454786b9a6e57c92bcebb1",
+      "engines": {
+        "cuota-acumulada": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 50,
+          "command_sha256": "df438f9b869a08059b7bb4472b0ac7a3a1d040042ee6f192af01638d1f6b7c9e",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.025353957957122475,
+          "output_sha256": "fea45ca664fb55a460b1c73f75c1ca66efcd3a8621c79d04e4630806d8147499",
+          "cases": 50,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 50,
+          "fields": {
+            "0545": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "0546": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "base": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "minimum": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "net": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "reduced": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "regional_minimum": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 350,
+          "emitted": 350,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 1.0,
+          "exact_emitted": 1.0,
+          "within_cent": 1.0,
+          "mae": 0.0,
+          "maxae": 0,
+          "discrepancies": 0,
+          "deltas": [],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 63/0545": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 63/0545": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 50,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 50,
+            "requested": 100,
+            "emitted": 100,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 1.0,
+            "exact_emitted": 1.0,
+            "within_cent": 1.0,
+            "mae": 0.0,
+            "maxae": 0,
+            "discrepancies": 0,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.5070791591424495
+        },
+        "por-tramo": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 50,
+          "command_sha256": "382e0b1af035cb107a4263917e38ec65be74fd0d71e431b665b77504047acdb6",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.02546441601589322,
+          "output_sha256": "fea45ca664fb55a460b1c73f75c1ca66efcd3a8621c79d04e4630806d8147499",
+          "cases": 50,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 50,
+          "fields": {
+            "0545": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "0546": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "base": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "minimum": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "net": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "reduced": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "regional_minimum": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 350,
+          "emitted": 350,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 1.0,
+          "exact_emitted": 1.0,
+          "within_cent": 1.0,
+          "mae": 0.0,
+          "maxae": 0,
+          "discrepancies": 0,
+          "deltas": [],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 63/0545": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 63/0545": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 50,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 50,
+            "requested": 100,
+            "emitted": 100,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 1.0,
+            "exact_emitted": 1.0,
+            "within_cent": 1.0,
+            "mae": 0.0,
+            "maxae": 0,
+            "discrepancies": 0,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.5092883203178644
+        },
+        "al-final": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 50,
+          "command_sha256": "12a68b6408ff1306180d30de55379f97cbac884ac5aa109eb2a74f4adc6a1279",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.025956333032809198,
+          "output_sha256": "f01c1aeb690b301dded49e91d3d0cbb3237531b735ac175f91b94038f97fc3b4",
+          "cases": 50,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 48,
+          "fields": {
+            "0545": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "0546": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 48,
+              "within_cent": 50,
+              "absolute_sum": 2,
+              "maxae": 1,
+              "mae": 0.04,
+              "coverage": 1.0
+            },
+            "base": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "minimum": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "net": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "reduced": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "regional_minimum": {
+              "total": 50,
+              "emitted": 50,
+              "exact": 50,
+              "within_cent": 50,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 350,
+          "emitted": 350,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 0.9942857142857143,
+          "exact_emitted": 0.9942857142857143,
+          "within_cent": 1.0,
+          "mae": 0.005714285714285714,
+          "maxae": 1,
+          "discrepancies": 2,
+          "deltas": [
+            [
+              "Madrid-2150000",
+              "0546",
+              -1
+            ],
+            [
+              "Madrid-2200000",
+              "0546",
+              -1
+            ]
+          ],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 63/0545": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 63/0545": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 23,
+                "within_cent": 25,
+                "absolute_sum": 2,
+                "maxae": 1,
+                "mae": 0.08,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 25,
+                "emitted": 25,
+                "exact": 25,
+                "within_cent": 25,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 50,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 48,
+            "requested": 100,
+            "emitted": 100,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 0.98,
+            "exact_emitted": 0.98,
+            "within_cent": 1.0,
+            "mae": 0.02,
+            "maxae": 1,
+            "discrepancies": 2,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.519126660656184
+        }
+      },
+      "execution_errors": 0,
+      "discrepancies": 2,
+      "passed": false,
+      "order": [
+        "cuota-acumulada",
+        "por-tramo",
+        "al-final"
+      ],
+      "ties": [
+        [
+          "cuota-acumulada",
+          "por-tramo"
+        ],
+        [
+          "al-final"
+        ]
+      ],
+      "ranks": {
+        "cuota-acumulada": 1,
+        "por-tramo": 1,
+        "al-final": 2
+      },
+      "repeat_execution_errors": 0,
+      "ranking_fields": [
+        "0545",
+        "0546"
+      ],
+      "reference_kind": "external_capture",
+      "scope": {
+        "tax": "IRPF",
+        "year": 2025,
+        "fields": {
+          "net": "LIRPF 19",
+          "reduced": "LIRPF 20",
+          "base": "LIRPF 50",
+          "minimum": "LIRPF 57",
+          "regional_minimum": "LIRPF 56.3",
+          "0545": "LIRPF 63",
+          "0546": "LIRPF 74"
+        },
+        "regions": [
+          "Madrid",
+          "Galicia"
+        ],
+        "primary": [
+          "0545",
+          "0546"
+        ],
+        "source": "Renta WEB Open 2025",
+        "reference_kind": "external_capture",
+        "salary_generator": {
+          "year": 2025,
+          "tax": "IRPF",
+          "wages": [
+            3000025,
+            5000000
+          ],
+          "state": [
+            [
+              2020000,
+              150
+            ],
+            [
+              3520000,
+              185
+            ]
+          ],
+          "regional": {
+            "Madrid": [
+              [
+                1900463,
+                128
+              ],
+              [
+                3542568,
+                174
+              ]
+            ],
+            "Galicia": [
+              [
+                2106860,
+                149
+              ],
+              [
+                3520000,
+                184
+              ]
+            ]
+          },
+          "reduction_edges": [
+            1485200,
+            1767352,
+            1974750
+          ],
+          "expense": 200000,
+          "reduction_amounts": [
+            730200,
+            236434
+          ],
+          "reduction_rates": [
+            "1.75",
+            "1.14"
+          ]
+        },
+        "public_inventory": {
+          "half-cent-v1.jsonl": "ae87805e3a534bd05b11b89de6caaf066867ab70f2ab3356f8175718fabb98e2",
+          "manual-2025.jsonl": "6f413ad071e66766470b187e222ee8f1b1ad788da136a03834897d39241e7deb",
+          "reduction-v1.jsonl": "12acbacdbb59aa67cd13c78aff480d7db5e190074b354a72035db8666c5e81f5",
+          "web-2025.jsonl": "04f0be796b6c105daec83c2138b8ac4ec9f9e56c7f920e3e5accc3d9f1fb7481"
+        }
+      },
+      "environment": "trusted_local_processes"
+    },
+    "derived": {
+      "official_credit": false,
+      "unit": "EUR-cent",
+      "input_sha256": "261528094e0ac5bd42a07386a2677b84efcf370a4cb59ad767dde07c48b3e357",
+      "reference_sha256": "90c44524440f7dbf6e2db1e3150f53aa7981c27a329cd2bd0c2ca94ff3ffb266",
+      "engines": {
+        "cuota-acumulada": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 256,
+          "command_sha256": "df438f9b869a08059b7bb4472b0ac7a3a1d040042ee6f192af01638d1f6b7c9e",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.029303791001439095,
+          "output_sha256": "7416053c888a494e739d3c2cb1cae59508f9c5099a5b71074b8612ccb63a63bf",
+          "cases": 256,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 256,
+          "fields": {
+            "0545": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "0546": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "base": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "minimum": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "net": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "reduced": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "regional_minimum": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 1792,
+          "emitted": 1792,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 1.0,
+          "exact_emitted": 1.0,
+          "within_cent": 1.0,
+          "mae": 0.0,
+          "maxae": 0,
+          "discrepancies": 0,
+          "deltas": [],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 63/0545": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 63/0545": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 256,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 256,
+            "requested": 512,
+            "emitted": 512,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 1.0,
+            "exact_emitted": 1.0,
+            "within_cent": 1.0,
+            "mae": 0.0,
+            "maxae": 0,
+            "discrepancies": 0,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.11446793359937146
+        },
+        "por-tramo": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 256,
+          "command_sha256": "382e0b1af035cb107a4263917e38ec65be74fd0d71e431b665b77504047acdb6",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.027646750037092716,
+          "output_sha256": "7416053c888a494e739d3c2cb1cae59508f9c5099a5b71074b8612ccb63a63bf",
+          "cases": 256,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 256,
+          "fields": {
+            "0545": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "0546": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "base": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "minimum": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "net": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "reduced": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "regional_minimum": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 1792,
+          "emitted": 1792,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 1.0,
+          "exact_emitted": 1.0,
+          "within_cent": 1.0,
+          "mae": 0.0,
+          "maxae": 0,
+          "discrepancies": 0,
+          "deltas": [],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 63/0545": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 63/0545": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 256,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 256,
+            "requested": 512,
+            "emitted": 512,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 1.0,
+            "exact_emitted": 1.0,
+            "within_cent": 1.0,
+            "mae": 0.0,
+            "maxae": 0,
+            "discrepancies": 0,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.10799511733239342
+        },
+        "al-final": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 256,
+          "command_sha256": "12a68b6408ff1306180d30de55379f97cbac884ac5aa109eb2a74f4adc6a1279",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.027577375003602356,
+          "output_sha256": "8e1b480ba688a0d98b605f0769140d9e2296dede7c004fb7cbc9177dabdfa29e",
+          "cases": 256,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 220,
+          "fields": {
+            "0545": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "0546": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 220,
+              "within_cent": 256,
+              "absolute_sum": 36,
+              "maxae": 1,
+              "mae": 0.140625,
+              "coverage": 1.0
+            },
+            "base": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "minimum": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "net": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "reduced": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            },
+            "regional_minimum": {
+              "total": 256,
+              "emitted": 256,
+              "exact": 256,
+              "within_cent": 256,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 1792,
+          "emitted": 1792,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 0.9799107142857143,
+          "exact_emitted": 0.9799107142857143,
+          "within_cent": 1.0,
+          "mae": 0.020089285714285716,
+          "maxae": 1,
+          "discrepancies": 36,
+          "deltas": [
+            [
+              "38a1a19c0f35a22409e67543fa5d7e24",
+              "0546",
+              -1
+            ],
+            [
+              "8dd1be885a4f309b16aab7068bceec37",
+              "0546",
+              1
+            ],
+            [
+              "cea2c0366fbc91b5de7c6387cbe07860",
+              "0546",
+              -1
+            ],
+            [
+              "37a4828b169c34a1750f3971ae064f54",
+              "0546",
+              -1
+            ],
+            [
+              "2bd55519b3320bcbfc0039d9f806588e",
+              "0546",
+              -1
+            ],
+            [
+              "5a3603b887ab76de040fa205034011da",
+              "0546",
+              -1
+            ],
+            [
+              "d0d589698b4d1ee19bc38417409a3349",
+              "0546",
+              -1
+            ],
+            [
+              "3eb601621166d01ff236a9b81c80f80a",
+              "0546",
+              1
+            ],
+            [
+              "adf36dc9050916b1b7885588ece8404b",
+              "0546",
+              -1
+            ],
+            [
+              "0a21f2f6b975f1d719c75c21e22b16a6",
+              "0546",
+              -1
+            ],
+            [
+              "823dbd7d2905e4f5f407744b746e3b13",
+              "0546",
+              -1
+            ],
+            [
+              "b63ff10282ea99142ad5e36c850dc4c3",
+              "0546",
+              1
+            ],
+            [
+              "c7d6a8bf4b17a298cfdc828428bf0782",
+              "0546",
+              -1
+            ],
+            [
+              "065750774d82ab3fe71018a4642809f1",
+              "0546",
+              -1
+            ],
+            [
+              "5c8df89f7d66ffb3c09e4d49fa49ac9a",
+              "0546",
+              -1
+            ],
+            [
+              "af15a7e45d8ff5a7f0cd4d84c3f35ff6",
+              "0546",
+              -1
+            ],
+            [
+              "b86d2dfb8a9cd59037db28f92a7588bf",
+              "0546",
+              -1
+            ],
+            [
+              "264ae3a218e3e284e82b8600589ec613",
+              "0546",
+              -1
+            ],
+            [
+              "89fe53f34884e78504e049044b23f365",
+              "0546",
+              -1
+            ],
+            [
+              "db06688b31616cd307e64c9adc661560",
+              "0546",
+              -1
+            ],
+            [
+              "5905abf25dcd25e93854035ec06140a6",
+              "0546",
+              1
+            ],
+            [
+              "fbaa839f7627ac2cb710ea1264ec16e1",
+              "0546",
+              -1
+            ],
+            [
+              "8cc0e122e8c9f72719a967097532e53f",
+              "0546",
+              -1
+            ],
+            [
+              "89eca13e78206d686b76b296562c4b97",
+              "0546",
+              -1
+            ],
+            [
+              "6222140ba6eec601b524ecedf24377ff",
+              "0546",
+              -1
+            ],
+            [
+              "da6d2526aa19e78e49db7ecf0932f079",
+              "0546",
+              1
+            ],
+            [
+              "b21046ec1e30d112d7a799382660a55a",
+              "0546",
+              1
+            ],
+            [
+              "e49181df9c1212a8a00cea6ccb7a1b91",
+              "0546",
+              -1
+            ],
+            [
+              "ea87679509201e4401add84b0761cdcf",
+              "0546",
+              -1
+            ],
+            [
+              "a5561f0e4d0d0c57eeb0b2f663277408",
+              "0546",
+              -1
+            ],
+            [
+              "f37bcf14cb3ec2ceee69e584c09a4c5f",
+              "0546",
+              -1
+            ],
+            [
+              "e84c165c92f2e0cea94cb54cf89b0bb9",
+              "0546",
+              -1
+            ],
+            [
+              "0747f4c4aa9862b62e144febf4bf0837",
+              "0546",
+              -1
+            ],
+            [
+              "df2320eb2c721b53092f7b1be82b5660",
+              "0546",
+              1
+            ],
+            [
+              "94a83c0e802a8f4069e13257fdec3b0d",
+              "0546",
+              -1
+            ],
+            [
+              "250fb63f2dc58667fa8bd5941e8283da",
+              "0546",
+              -1
+            ]
+          ],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 63/0545": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 123,
+                "within_cent": 128,
+                "absolute_sum": 5,
+                "maxae": 1,
+                "mae": 0.0390625,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 63/0545": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 74/0546": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 97,
+                "within_cent": 128,
+                "absolute_sum": 31,
+                "maxae": 1,
+                "mae": 0.2421875,
+                "coverage": 1.0
+              },
+              "LIRPF 50/base": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 57/minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 19/net": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 20/reduced": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              },
+              "LIRPF 56.3/regional_minimum": {
+                "total": 128,
+                "emitted": 128,
+                "exact": 128,
+                "within_cent": 128,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 256,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 220,
+            "requested": 512,
+            "emitted": 512,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 0.9296875,
+            "exact_emitted": 0.9296875,
+            "within_cent": 1.0,
+            "mae": 0.0703125,
+            "maxae": 1,
+            "discrepancies": 36,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.1077241211078217
+        }
+      },
+      "execution_errors": 0,
+      "discrepancies": 36,
+      "repeat_execution_errors": 0,
+      "reference_kind": "derived",
+      "diagnostic_only": true,
+      "scope": {
+        "tax": "IRPF",
+        "year": 2025,
+        "fields": {
+          "net": "LIRPF 19",
+          "reduced": "LIRPF 20",
+          "base": "LIRPF 50",
+          "minimum": "LIRPF 57",
+          "regional_minimum": "LIRPF 56.3",
+          "0545": "LIRPF 63",
+          "0546": "LIRPF 74"
+        },
+        "regions": [
+          "Madrid",
+          "Galicia"
+        ],
+        "primary": [
+          "0545",
+          "0546"
+        ],
+        "source": "Local marginal rate model",
+        "reference_kind": "derived",
+        "salary_generator": {
+          "year": 2025,
+          "tax": "IRPF",
+          "wages": [
+            3000025,
+            5000000
+          ],
+          "state": [
+            [
+              2020000,
+              150
+            ],
+            [
+              3520000,
+              185
+            ]
+          ],
+          "regional": {
+            "Madrid": [
+              [
+                1900463,
+                128
+              ],
+              [
+                3542568,
+                174
+              ]
+            ],
+            "Galicia": [
+              [
+                2106860,
+                149
+              ],
+              [
+                3520000,
+                184
+              ]
+            ]
+          },
+          "reduction_edges": [
+            1485200,
+            1767352,
+            1974750
+          ],
+          "expense": 200000,
+          "reduction_amounts": [
+            730200,
+            236434
+          ],
+          "reduction_rates": [
+            "1.75",
+            "1.14"
+          ]
+        },
+        "public_inventory": {
+          "half-cent-v1.jsonl": "ae87805e3a534bd05b11b89de6caaf066867ab70f2ab3356f8175718fabb98e2",
+          "manual-2025.jsonl": "6f413ad071e66766470b187e222ee8f1b1ad788da136a03834897d39241e7deb",
+          "reduction-v1.jsonl": "12acbacdbb59aa67cd13c78aff480d7db5e190074b354a72035db8666c5e81f5",
+          "web-2025.jsonl": "04f0be796b6c105daec83c2138b8ac4ec9f9e56c7f920e3e5accc3d9f1fb7481"
+        }
+      },
+      "environment": "trusted_local_processes"
+    },
+    "reduction": {
+      "official_credit": false,
+      "unit": "EUR-cent",
+      "input_sha256": "f7731b503823bb33f7bbaae6ef13375aa5bdb611a806b4c20d1b8d3d30360b26",
+      "reference_sha256": "d844ff06ae63b4107d6dc7de737ec1e8cc1a107d8945ede62ee3daeaa6f717eb",
+      "engines": {
+        "cuota-acumulada": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 192,
+          "command_sha256": "df438f9b869a08059b7bb4472b0ac7a3a1d040042ee6f192af01638d1f6b7c9e",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.027492749970406294,
+          "output_sha256": "14693eae3413e3fcc0070b5bbcd57507ad13d1cb00db24b18dd6c996921e1755",
+          "cases": 192,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 192,
+          "fields": {
+            "reduced": {
+              "total": 192,
+              "emitted": 192,
+              "exact": 192,
+              "within_cent": 192,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 192,
+          "emitted": 192,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 1.0,
+          "exact_emitted": 1.0,
+          "within_cent": 1.0,
+          "mae": 0.0,
+          "maxae": 0,
+          "discrepancies": 0,
+          "deltas": [],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 20/reduced": {
+                "total": 96,
+                "emitted": 96,
+                "exact": 96,
+                "within_cent": 96,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 20/reduced": {
+                "total": 96,
+                "emitted": 96,
+                "exact": 96,
+                "within_cent": 96,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 192,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 192,
+            "requested": 192,
+            "emitted": 192,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 1.0,
+            "exact_emitted": 1.0,
+            "within_cent": 1.0,
+            "mae": 0.0,
+            "maxae": 0,
+            "discrepancies": 0,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.14319140609586611
+        },
+        "por-tramo": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 192,
+          "command_sha256": "382e0b1af035cb107a4263917e38ec65be74fd0d71e431b665b77504047acdb6",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.026397083012852818,
+          "output_sha256": "14693eae3413e3fcc0070b5bbcd57507ad13d1cb00db24b18dd6c996921e1755",
+          "cases": 192,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 192,
+          "fields": {
+            "reduced": {
+              "total": 192,
+              "emitted": 192,
+              "exact": 192,
+              "within_cent": 192,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 192,
+          "emitted": 192,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 1.0,
+          "exact_emitted": 1.0,
+          "within_cent": 1.0,
+          "mae": 0.0,
+          "maxae": 0,
+          "discrepancies": 0,
+          "deltas": [],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 20/reduced": {
+                "total": 96,
+                "emitted": 96,
+                "exact": 96,
+                "within_cent": 96,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 20/reduced": {
+                "total": 96,
+                "emitted": 96,
+                "exact": 96,
+                "within_cent": 96,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 192,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 192,
+            "requested": 192,
+            "emitted": 192,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 1.0,
+            "exact_emitted": 1.0,
+            "within_cent": 1.0,
+            "mae": 0.0,
+            "maxae": 0,
+            "discrepancies": 0,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.13748480735860844
+        },
+        "al-final": {
+          "status": "ok",
+          "invoked": true,
+          "submitted_cases": 192,
+          "command_sha256": "12a68b6408ff1306180d30de55379f97cbac884ac5aa109eb2a74f4adc6a1279",
+          "artifacts": {
+            "1": "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          },
+          "runtime_sha256": [
+            "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+            "21c344d7b71f410d724cede97d2581d04430b6449fcb490e9b434bfe3cbe59d0"
+          ],
+          "seconds": 0.02625925000756979,
+          "output_sha256": "14693eae3413e3fcc0070b5bbcd57507ad13d1cb00db24b18dd6c996921e1755",
+          "cases": 192,
+          "unsupported_cases": 0,
+          "partial_cases": 0,
+          "exact_cases": 192,
+          "fields": {
+            "reduced": {
+              "total": 192,
+              "emitted": 192,
+              "exact": 192,
+              "within_cent": 192,
+              "absolute_sum": 0,
+              "maxae": 0,
+              "mae": 0.0,
+              "coverage": 1.0
+            }
+          },
+          "requested": 192,
+          "emitted": 192,
+          "coverage": 1.0,
+          "unsupported": 0,
+          "unsupported_rate": 0.0,
+          "exact_all": 1.0,
+          "exact_emitted": 1.0,
+          "within_cent": 1.0,
+          "mae": 0.0,
+          "maxae": 0,
+          "discrepancies": 0,
+          "deltas": [],
+          "deterministic": true,
+          "outside_scope": 0,
+          "applicable_coverage": 1.0,
+          "missing_across_panel": 0,
+          "by_territory": {
+            "Galicia": {
+              "LIRPF 20/reduced": {
+                "total": 96,
+                "emitted": 96,
+                "exact": 96,
+                "within_cent": 96,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            },
+            "Madrid": {
+              "LIRPF 20/reduced": {
+                "total": 96,
+                "emitted": 96,
+                "exact": 96,
+                "within_cent": 96,
+                "absolute_sum": 0,
+                "maxae": 0,
+                "mae": 0.0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "repeat_status": "ok",
+          "primary": {
+            "cases": 192,
+            "unsupported_cases": 0,
+            "partial_cases": 0,
+            "exact_cases": 192,
+            "requested": 192,
+            "emitted": 192,
+            "coverage": 1.0,
+            "unsupported": 0,
+            "unsupported_rate": 0.0,
+            "exact_all": 1.0,
+            "exact_emitted": 1.0,
+            "within_cent": 1.0,
+            "mae": 0.0,
+            "maxae": 0,
+            "discrepancies": 0,
+            "outside_scope": 0,
+            "applicable_coverage": 1.0,
+            "missing_across_panel": 0
+          },
+          "batch_ms_per_case_including_startup": 0.1367669271227593
+        }
+      },
+      "execution_errors": 0,
+      "discrepancies": 0,
+      "repeat_execution_errors": 0,
+      "reference_kind": "derived",
+      "diagnostic_only": true,
+      "scope": {
+        "tax": "IRPF",
+        "year": 2025,
+        "fields": {
+          "net": "LIRPF 19",
+          "reduced": "LIRPF 20",
+          "base": "LIRPF 50",
+          "minimum": "LIRPF 57",
+          "regional_minimum": "LIRPF 56.3",
+          "0545": "LIRPF 63",
+          "0546": "LIRPF 74"
+        },
+        "regions": [
+          "Madrid",
+          "Galicia"
+        ],
+        "primary": [
+          "reduced"
+        ],
+        "source": "Local art. 20 model",
+        "reference_kind": "derived",
+        "salary_generator": {
+          "year": 2025,
+          "tax": "IRPF",
+          "wages": [
+            3000025,
+            5000000
+          ],
+          "state": [
+            [
+              2020000,
+              150
+            ],
+            [
+              3520000,
+              185
+            ]
+          ],
+          "regional": {
+            "Madrid": [
+              [
+                1900463,
+                128
+              ],
+              [
+                3542568,
+                174
+              ]
+            ],
+            "Galicia": [
+              [
+                2106860,
+                149
+              ],
+              [
+                3520000,
+                184
+              ]
+            ]
+          },
+          "reduction_edges": [
+            1485200,
+            1767352,
+            1974750
+          ],
+          "expense": 200000,
+          "reduction_amounts": [
+            730200,
+            236434
+          ],
+          "reduction_rates": [
+            "1.75",
+            "1.14"
+          ]
+        },
+        "public_inventory": {
+          "half-cent-v1.jsonl": "ae87805e3a534bd05b11b89de6caaf066867ab70f2ab3356f8175718fabb98e2",
+          "manual-2025.jsonl": "6f413ad071e66766470b187e222ee8f1b1ad788da136a03834897d39241e7deb",
+          "reduction-v1.jsonl": "12acbacdbb59aa67cd13c78aff480d7db5e190074b354a72035db8666c5e81f5",
+          "web-2025.jsonl": "04f0be796b6c105daec83c2138b8ac4ec9f9e56c7f920e3e5accc3d9f1fb7481"
+        }
+      },
+      "environment": "trusted_local_processes"
+    }
+  }
+}

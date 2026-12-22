@@ -1,0 +1,177 @@
+{
+  "ticket_id": "W2-M-13",
+  "role": "coder",
+  "module": "Madrid_studies_deductions",
+  "thresholds_verified": [
+    "$400.00",
+    "50%",
+    "30 años",
+    "300 días"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "12 bis",
+      "summary": "La deducción es el importe íntegro de los intereses satisfechos: el precepto no fija porcentaje ni tope y no se le inventa uno. El contraste con el art. 12.1 del mismo Texto Refundido, que sí dice «el 25 por ciento … con el límite máximo de deducción de 1.031 euros anuales», confirma que el legislador autonómico escribe el tope cuando lo quiere. El test Test_Art12bis_No_Cap_On_The_Interest fija que 5.000,00 euros se deducen enteros.",
+      "adr": null
+    },
+    {
+      "article": "12 bis.1 y 12 bis.3",
+      "summary": "«Sólo serán deducibles los intereses satisfechos por préstamos concedidos por entidades de crédito» se modela como filtro de la lista (list of … such that granted_by_credit_entity) y no como condición negativa sobre la salida: el módulo no contiene ningún `not` y no hay `Conflict` que silenciar (AGENTS.md §1.2). El inciso de la gestión por programas u organismos públicos no cambia el dato: describe al concedente, no al gestor.",
+      "adr": null
+    },
+    {
+      "article": "12 bis.1 y 12 bis.3",
+      "summary": "Redondeo único: la suma se arrastra en decimal (tipo que fija la spec congelada para interest_total) y se convierte a money una sola vez con $1.00 * interest_total; nunca se encadenan dos operaciones sobre money.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis.2",
+      "summary": "La titularidad del préstamo (contribuyente, cónyuge o descendientes con derecho al mínimo del art. 58 LIRPF, o anualidades por alimentos de los arts. 64 y 75) y el carácter oficial de los estudios del apartado 1, párrafo segundo, son precondiciones del llamador: la catala-metadata congelada recibe una lista de préstamos sin titular ni parentesco y el scope no los reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "El tope de 400 euros recae sobre la deducción y no sobre la base: la sintaxis del precepto hace que el límite acompañe a «una deducción del 50 por 100 de las cuantías …», igual que en el art. 12.1, y el comentario congelado del Planner ya lo lee así. La lectura alternativa dejaría la deducción máxima en 200,00 euros y el tope en la mitad del que el legislador escribió. Una matrícula de 800,00 euros agota el tope; 799,98 dan 399,99 y 800,02 dan 400,01 antes del límite.",
+      "adr": null
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "El 50 por 100 se escribe 50% y se aplica sobre las cuantías en decimal; la conversión a money es única y previa a la comparación con el tope. Multiplicar money por decimal redondearía a céntimos antes de comparar y desplazaría la frontera: 600,01 euros dan 300,005 arrastrados y $300.01, y 600,03 dan 300,015 y $300.02.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "«Los contribuyentes menores de 30 años» es taxpayer_age < 30, desigualdad estricta con la edad cumplida al devengo (Fiscal_types.CompletedAge): 29 años da derecho y 30 no. A diferencia del art. 12.2, el art. 12 ter no tiene regla temporal que amplíe el derecho al ejercicio del cumpleaños, así que no se lee «a lo largo del período impositivo».",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "«al menos, durante 300 días dentro del periodo impositivo» es social_security_registered_days >= 300: el «al menos» incluye el valor exacto. Probado en 299, 300 y 301 días.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.2 y 12 ter.3",
+      "summary": "La matriculación en el curso completo entra como full_course_enrolled. Los cinco meses de concurrencia de la actividad con la formación (apartado 2) y la exclusión del contrato de formación (apartado 3) no tienen entrada en la catala-metadata congelada: quedan como precondiciones del llamador y como dudas abiertas, y social_security_registered_days no sirve de sustituto porque son 300 días de alta en el período y no cinco meses de solapamiento con el curso.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis y 12 ter",
+      "summary": "Toda deducción en cuota se acota en $0 con Money.max of $0, (…): una minoración no puede ser negativa. El acotado solo actúa sobre datos fuera de dominio del llamador (un interés negativo) y no convierte el signo en una minoración.",
+      "adr": "003"
+    },
+    {
+      "article": "18",
+      "summary": "El art. 18 no limita la base imponible de estos dos preceptos: el apartado 1 enumera los arts. 6, 7 y 8 (además del 4 en su párrafo segundo) y el apartado 2 los arts. 10, 10 bis, 10 ter, 11, 11 bis, 13 y 13 bis. Ni el 12 bis ni el 12 ter están en ninguna lista, así que los dos scope no reciben booleano de Madrid_deduction_limits.MadridDeductionsIncomeLimits (W2-M-17). Lo único que el art. 18 les añade es la justificación documental del apartado 4.e) y 4.f), que no se modela por ser requisito de prueba y no magnitud del cálculo.",
+      "adr": null
+    },
+    {
+      "article": "12 bis y 12 ter",
+      "summary": "El módulo no divide por nada: los dos scope suman y multiplican decimal por un porcentaje, y el reparto mensual y el prorrateo son del llamador. La guarda Integer.max of (…, 1) de ADR 003 §4.4 no tiene denominador sobre el que actuar y no se añade de forma ceremonial.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "La lista vacía da $0.00 sin regla aparte porque Decimal.sum de una lista vacía es cero, y el extremo de un solo préstamo fija que la suma no se pierde con un elemento: los dos extremos de la clase empty_and_singleton_list están probados.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 ter.1",
+      "summary": "El tope de 400 euros admite dos lecturas —sobre la deducción (aplicada) o sobre las cuantías abonadas—. La elegida es la primera por la sintaxis del precepto, por el paralelismo con el art. 12.1 y por el comentario congelado del Planner, pero el Manual práctico de Renta 2025 no puede confirmarla: su índice de epígrafes autonómicos de Madrid recoge el art. 12 bis y ningún epígrafe habla de matrícula ni de estudios cursados por jóvenes, porque la deducción se incorpora con la Ley 6/2025, de 23 de diciembre, y el Manual describe el ejercicio 2025. Con la lectura alternativa la deducción máxima serían 200,00 euros y cambiarían todos los casos por encima de 800,00 euros de matrícula. Para cerrarla hace falta el Manual de Renta 2026, el primero que puede cubrir el precepto, o una consulta a la Dirección General de Tributos de la Comunidad de Madrid.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "El umbral de 5 meses que declara el backlog no se puede probar: la catala-metadata congelada no recibe los meses de concurrencia de la actividad con la formación, solo 300 días de alta en el período. Hoy el requisito es precondición del llamador y el test Test_Art12ter_Five_Months_Of_Registration_Only fija que 150 días —cinco meses— no bastan por sí solos. Probarlo de verdad exige una entrada nueva (p. ej. concurrent_activity_with_training_months) y recongelar la spec, que es decisión del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter.3",
+      "summary": "«No se podrá aplicar la deducción cuando la actividad se desarrolle mediante un contrato de formación» no tiene entrada en la metadata congelada: el módulo no puede excluir ese supuesto y lo deja como precondición del llamador. Cerrarlo exige un booleano (p. ej. training_contract) en la spec, que es decisión del Planner; sin él, un contribuyente con contrato de formación y 300 días de alta recibiría la deducción.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis",
+      "summary": "La ausencia de tope del art. 12 bis se apoya en la letra y en el contraste con el art. 12.1, no en el cuerpo del epígrafe del Manual de Renta 2025: el Manual se sirve como índice de epígrafes sin el texto de cada deducción en la página consultada, así que no se ha podido leer su redacción. Si el Manual añadiera una limitación no escrita en el Texto Refundido, este es el punto donde aparecería; el módulo aplica la letra.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.1 y 12 bis.2",
+      "summary": "Los requisitos de hecho del préstamo —que los estudios sean oficiales de Grado, Máster o Doctorado, o un título propio de Máster de una entidad que imparta también formación oficial, y que el préstamo se haya concedido para estudios del contribuyente, de su cónyuge o de un descendiente con derecho al mínimo del art. 58 LIRPF— no tienen entrada en la metadata congelada: son precondiciones del llamador (ADR 003 §4.4) y el scope no puede detectar un préstamo de un tercero ni un máster no oficial. Quedan escritas al lado del scope, no verificadas por test.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 12 bis y 12 ter",
+      "summary": "docs/WAVE2_BACKLOG.json (la fusión que leen check_repo.py y check_boundaries.py) todavía no incluye W2-M-13 —solo los tickets de la Oleada 2A—, así que las comprobaciones mecánicas de fronteras y de la clase empty_and_singleton_list no verifican este ticket: la cobertura queda acreditada por sus 26 tests hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 12 bis y 12 ter",
+      "summary": "La comprobación repo-wide exigida por el ticket, «python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures», sale en rojo exclusivamente por dos dudas del informe ajeno docs/ticket_reports/W2-GA-14__oracle.json (art. 5.Veinticinco.1 y 5.Veinticinco.5 de Galicia), que ya estaban en main (commit 1b3816d) antes de esta rama: collect_reports.py --strict las marca como «la duda exige ADR antes del cierre». Este ticket no puede tocarlas —verify-scope le prohíbe editar ficheros de otro ticket— y la misma orden con --skip-reports sale en verde (exit 0), lo que acota el rojo a los cierres de terceros. Se registra el check como fail en lugar de declararlo verde; cuando el ADR de W2-GA-14 se cierre, la orden vuelve a verde sin cambios en esta rama.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 20.31
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_studies_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.89
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_studies_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_madrid_studies_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_madrid_studies_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures (ejecutado en el worktree del Coder sobre 40017b2: rojo por las dos dudas con needs_adr del cierre de W2-GA-14, ya presente en la base; la salida no mencionaba W2-M-13). Re-ejecutado en la auditoría de integración de la Tanda 3B tras el revert cd003e1 de W2-GA-14: verde, sin hallazgos imputables al ticket.",
+      "status": "ok",
+      "duration_seconds": 36.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures --skip-reports",
+      "status": "ok",
+      "duration_seconds": 24.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.45
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-13 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.19
+    }
+  ]
+}

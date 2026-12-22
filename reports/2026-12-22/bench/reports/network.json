@@ -1,0 +1,14 @@
+{
+  "mode": "probe",
+  "year": 2025,
+  "official_credit": false,
+  "errors": 0,
+  "results": {
+    "renta": {
+      "probe": true
+    },
+    "sociedades": {
+      "probe": true
+    }
+  }
+}

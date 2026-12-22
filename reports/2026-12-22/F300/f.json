@@ -1,0 +1,502 @@
+[
+  {
+    "index": 174,
+    "name": "ReductionCanariasArt21",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por seguros de vida.",
+    "quote": " ascendiente, descendiente, adoptante o adoptado, se aplicará una reducción del 100 por ciento, con un límite de 23.150 euros. En caso de seguros colectivos o ",
+    "doubt": ""
+  },
+  {
+    "index": 175,
+    "name": "ReductionCanariasArt22",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de una empresa individual o de un negocio profesional.",
+    "quote": "resa o negocio afectado, se podrá aplicar a la base imponible una reducción del 99 por ciento del valor neto de los elementos patrimoniales afectos a la activ",
+    "doubt": ""
+  },
+  {
+    "index": 176,
+    "name": "ReductionCanariasArt22Bis",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de participaciones en entidades.",
+    "quote": "en mercados organizados, se podrá aplicar a la base imponible una reducción del 99 por ciento del valor de las participaciones, por la parte que corresponda e",
+    "doubt": ""
+  },
+  {
+    "index": 177,
+    "name": "ReductionCanariasArt22Ter",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de la vivienda habitual del causante.",
+    "quote": "a habitual del causante, se podrá aplicar a la base imponible una reducción del 99 por ciento del valor de tal vivienda, con un límite de 200.000 euros por el",
+    "doubt": ""
+  },
+  {
+    "index": 178,
+    "name": "ReductionCanariasArt23",
+    "kind": "percent",
+    "value": "97",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de bienes integrantes del Patrimonio Histórico o Cultural.",
+    "quote": "sto sobre el Patrimonio, se podrá aplicar a la base imponible una reducción del 97 por ciento del valor de tales bienes. 2\\. La aplicación de la reducción a q",
+    "doubt": ""
+  },
+  {
+    "index": 179,
+    "name": "ReductionCanariasArt23Bis",
+    "kind": "percent",
+    "value": "97",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de bienes integrantes del Patrimonio Natural.",
+    "quote": "s Naturales de Canarias, se podrá aplicar a la base imponible una reducción del 97 por ciento del valor de tales bienes. 2\\. La aplicación de la reducción a q",
+    "doubt": ""
+  },
+  {
+    "index": 180,
+    "name": "ReductionCanariasArt24",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por sobreimposición decenal.",
+    "quote": "ción que resulte de la aplicación de la siguiente escala: 1.º Una reducción del 50 por ciento del valor real de los bienes y derechos si la transmisión se pro",
+    "doubt": ""
+  },
+  {
+    "index": 183,
+    "name": "ReductionCanariasArt26",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de una empresa o negocio profesional.",
+    "quote": "rrollada por el donante, se podrá aplicar a la base imponible una reducción del 95 por ciento del valor neto de los elementos adquiridos. A los efectos de la ",
+    "doubt": ""
+  },
+  {
+    "index": 184,
+    "name": "ReductionCanariasArt26Bis",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de participaciones en entidades.",
+    "quote": "en mercados organizados, se podrá aplicar a la base imponible una reducción del 95 por ciento por la parte que corresponda en razón de la proporción existente",
+    "doubt": ""
+  },
+  {
+    "index": 185,
+    "name": "ReductionCanariasArt26Ter",
+    "kind": "percent",
+    "value": "85",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la donación de cantidades en metálico con destino a la adquisición o rehabilitación de la vivienda habitual.",
+    "quote": "refiere la letra e) siguiente, con el límite de 24.040 euros, se reducirá en un 85 por ciento, siempre y cuando concurran las condiciones siguientes: a) Que l",
+    "doubt": ""
+  },
+  {
+    "index": 186,
+    "name": "ReductionCanariasArt26Quater",
+    "kind": "percent",
+    "value": "85",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la donación de cantidades en metálico con destino a la constitución o adquisición de una empresa individual o un negocio profesional o para adquirir participaciones en entidades.",
+    "quote": "efiere la letra b) siguiente, con el límite de 100.000 euros, se reducirá en un 85 por ciento, siempre y cuando concurran las condiciones siguientes: a) Que l",
+    "doubt": ""
+  },
+  {
+    "index": 187,
+    "name": "ReductionCanariasArt26Quinquies",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por aportaciones a patrimonios protegidos de personas con discapacidad.",
+    "quote": "es, se le podrá aplicar en la base imponible de este Impuesto una reducción del 95 por ciento del importe excedente. 2\\. La aplicación de la presente reducció",
+    "doubt": ""
+  },
+  {
+    "index": 218,
+    "name": "ReductionCantabriaArt5",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducciones de la base imponible.",
+    "quote": " Con independencia de las reducciones anteriores, se aplicará una reducción del 100 por 100, con el límite de 50.000 euros, a las cantidades percibidas por ",
+    "doubt": ""
+  },
+  {
+    "index": 238,
+    "name": "ReductionCastillaLaManchaArt14",
+    "kind": "percent",
+    "value": "4",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en adquisiciones «mortis causa» de una empresa individual, un negocio profesional o participaciones en entidades.",
+    "quote": "iquidable se aplicará sobre el valor neto de la adquisición una reducción de un 4 por ciento en la base imponible. 2\\. Para la aplicación de la reducción ser",
+    "doubt": ""
+  },
+  {
+    "index": 240,
+    "name": "ReductionCastillaLaManchaArt16",
+    "kind": "percent",
+    "value": "4",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en adquisiciones «inter vivos» de una empresa individual, un negocio profesional o participaciones en entidades.",
+    "quote": "iquidable se aplicará sobre el valor neto de la adquisición una reducción de un 4 por ciento en la base imponible. 2\\. Para la aplicación de la reducción ser",
+    "doubt": ""
+  },
+  {
+    "index": 241,
+    "name": "ReductionCastillaLaManchaArt16Bis",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducciones de la base imponible por la cesión de bienes inscritos en el Catálogo del Patrimonio Cultural de Castilla-La Mancha.",
+    "quote": "odo de cesión, del siguiente porcentaje del valor de los bienes cedidos: a) Del 100 por ciento, para cesiones permanentes. b) Del 95 por ciento, para cesiones ",
+    "doubt": ""
+  },
+  {
+    "index": 261,
+    "name": "ReductionCastillaYLeonArt14",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en las adquisiciones de bienes muebles integrantes del patrimonio cultural.",
+    "quote": "rimonio Histórico Español, se aplicará una reducción propia de la Comunidad del 99 por 100 del valor de los mismos siempre que sean cedidos para su exposic",
+    "doubt": ""
+  },
+  {
+    "index": 262,
+    "name": "ReductionCastillaYLeonArt15",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por indemnizaciones y por adquisiciones de víctimas del terrorismo y de violencia de género.",
+    "quote": "dos por el Síndrome Tóxico se aplicará una reducción propia de la Comunidad del 99 por 100 sobre los importes percibidos, con independencia de las otras re",
+    "doubt": ""
+  },
+  {
+    "index": 263,
+    "name": "ReductionCastillaYLeonArt16",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la adquisición de explotaciones agrarias.",
+    "quote": " usufructo sobre la misma, se aplicará una reducción propia de la Comunidad del 99 por 100 del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 264,
+    "name": "ReductionCastillaYLeonArt17",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la adquisición de empresas individuales, negocios profesionales y participaciones en entidades.",
+    "quote": "situado en Castilla y León se aplicará una reducción propia de la Comunidad del 99 por 100 del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 265,
+    "name": "ReductionCastillaYLeonArt18",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por las donaciones realizadas al patrimonio especialmente protegido de contribuyentes con discapacidad.",
+    "quote": "uellos bienes y derechos sujetos a este impuesto, se aplicará una reducción del 100 por 100 del valor de los mismos, con el límite de 60.000 euros.",
+    "doubt": ""
+  },
+  {
+    "index": 266,
+    "name": "ReductionCastillaYLeonArt19",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por donaciones para la adquisición de vivienda habitual.",
+    "quote": "un acogimiento familiar permanente o preadoptivo, se aplicará una reducción del 99 por 100 del importe de la donación, siempre que se cumplan los siguiente",
+    "doubt": ""
+  },
+  {
+    "index": 267,
+    "name": "ReductionCastillaYLeonArt20",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por donaciones para la constitución o ampliación de una empresa individual o de un negocio profesional.",
+    "quote": "ta el tercer grado por consanguinidad o afinidad, se aplicará una reducción del 99 por 100, siempre que se cumplan los siguientes requisitos: a) Que la emp",
+    "doubt": ""
+  },
+  {
+    "index": 148,
+    "name": "CreditAsturiasArt32Sexies",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción aplicable a las transmisiones de inmuebles para construcción de vivienda protegida.",
+    "quote": "1\\. Se aplicará una deducción del 100 por ciento de la cuota a la transmisión de terrenos y solares y la cesión d",
+    "doubt": ""
+  },
+  {
+    "index": 149,
+    "name": "CreditAsturiasArt32Septies",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción aplicable a las transmisiones patrimoniales onerosas en el desarrollo de políticas públicas.",
+    "quote": "1\\. Se aplicará una deducción del 100 por ciento de la cuota en el supuesto de transmisiones patrimoniales oneros",
+    "doubt": ""
+  },
+  {
+    "index": 154,
+    "name": "CreditAsturiasArt39Bis",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción aplicable a las escrituras y actas notariales que contengan actos o contratos relacionados con la construcción de vivienda protegida.",
+    "quote": "1\\. Se aplicará una deducción del 100 por ciento de la cuota en las escrituras y actas notariales cuando se forma",
+    "doubt": ""
+  },
+  {
+    "index": 188,
+    "name": "CreditCanariasArt26Sexies",
+    "kind": "percent",
+    "value": "99.9",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota por parentesco.",
+    "quote": "bre, del Impuesto sobre Sucesiones y Donaciones, aplicarán una bonificación del 99,9 por 100 de la cuota tributaria derivada de las adquisiciones “inter vivo",
+    "doubt": ""
+  },
+  {
+    "index": 198,
+    "name": "CreditCanariasArt35",
+    "kind": "percent",
+    "value": "20",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota por transmisiones de la vivienda habitual para el adquirente.",
+    "quote": "1\\. Se aplicará una bonificación del 20 % a la cuota resultante de aplicar el tipo impositivo del 5 % a qu",
+    "doubt": ""
+  },
+  {
+    "index": 199,
+    "name": "CreditCanariasArt35Bis",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones en la cuota en relación a determinadas operaciones sujetas al impuesto sobre transmisiones patrimoniales y actos jurídicos documentados.",
+    "quote": "1\\. Se aplicará una bonificación del 100% a la cuota tributaria del impuesto sobre transmisiones patrimoni",
+    "doubt": ""
+  },
+  {
+    "index": 221,
+    "name": "CreditCantabriaArt8",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones autonómicas.",
+    "quote": "1\\. Se establece una bonificación autonómica del 100 por ciento de la cuota tributaria en las adquisiciones \"mortis causa\" de lo",
+    "doubt": ""
+  },
+  {
+    "index": 226,
+    "name": "CreditCantabriaArt15",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota en caso de arrendamientos destinados a vivienda.",
+    "quote": "nual satisfecha no sea superior a 8.000 euros, se aplicará una bonificación del 99 por 100 sobre la cuota tributaria obtenida aplicando la tarifa del impue",
+    "doubt": ""
+  },
+  {
+    "index": 242,
+    "name": "CreditCastillaLaManchaArt17",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota del Impuesto sobre Sucesiones y Donaciones, en adquisiciones “mortis causa”.",
+    "quote": "utarias cuya base liquidable sea inferior a 175.000 euros, una bonificación del 100 por ciento de la cuota tributaria. b) Declaraciones tributarias cuya base l",
+    "doubt": ""
+  },
+  {
+    "index": 243,
+    "name": "CreditCastillaLaManchaArt17Bis",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota del Impuesto sobre Sucesiones y Donaciones en adquisiciones “inter vivos”.",
+    "quote": "utarias cuya base liquidable sea inferior a 120.000 euros, una bonificación del 95 por ciento de la cuota tributaria. b) Declaraciones tributarias cuya base l",
+    "doubt": ""
+  },
+  {
+    "index": 248,
+    "name": "CreditCastillaLaManchaArt23",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducciones en transmisiones onerosas de explotaciones agrarias.",
+    "quote": "1\\. Se establece una deducción del 100 por ciento, con un límite de 5.000 euros en la cuota del Impuesto sobre Tra",
+    "doubt": ""
+  },
+  {
+    "index": 249,
+    "name": "CreditCastillaLaManchaArt24",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción en las adquisiciones de local de negocios para la constitución de una empresa o puesta en marcha de un negocio profesional.",
+    "quote": "1\\. Se establece una deducción del 100 por ciento, con un límite de 3.000 euros, en la cuota gradual de la modalid",
+    "doubt": ""
+  },
+  {
+    "index": 250,
+    "name": "CreditCastillaLaManchaArt25",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria por actuaciones en suelo industrial y terciario.",
+    "quote": "1\\. Se establece una bonificación del 50 por ciento de la cuota tributaria del Impuesto sobre Transmisiones Patrimon",
+    "doubt": ""
+  },
+  {
+    "index": 251,
+    "name": "CreditCastillaLaManchaArt26",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria para comunidades de regantes y sociedades de garantía recíproca.",
+    "quote": "1\\. Se establece una bonificación del 99 por ciento de la cuota del impuesto, aplicable a los hechos imponibles, señ",
+    "doubt": ""
+  },
+  {
+    "index": 252,
+    "name": "CreditCastillaLaManchaArt27",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria en la constitución y ejecución de opción de compra en contratos de arrendamiento vinculados a determinadas operaciones de dación en pago.",
+    "quote": "arrendamiento a que se refiere el apartado anterior tendrá una bonificación del 100 por ciento de la cuota tributaria por el concepto de transmisiones patrimon",
+    "doubt": ""
+  },
+  {
+    "index": 268,
+    "name": "CreditCastillaYLeonArt20Bis",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en adquisiciones «inter vivos».",
+    "quote": "ada de adquisiciones lucrativas «inter vivos», se aplicará una bonificación del 99 por 100 siempre que el adquirente sea cónyuge, descendiente o adoptado, ",
+    "doubt": ""
+  },
+  {
+    "index": 142,
+    "name": "ChargeAsturiasArt27",
+    "kind": "percent",
+    "value": "3",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a la adquisición de viviendas calificadas de protección pública por el Principado de Asturias, así como a la constitución y cesión de derechos reales sobre los mismos.",
+    "quote": "de derechos reales sobre las mismas, con exclusión de los de garantía, será del 3 por ciento siempre que las mismas constituyan o vayan a constituir la vivie",
+    "doubt": ""
+  },
+  {
+    "index": 143,
+    "name": "ChargeAsturiasArt28",
+    "kind": "percent",
+    "value": "3",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a los inmuebles incluidos en la transmisión global de empresas individuales o negocios profesionales.",
+    "quote": "ndo se transmitan empresas individuales o negocios profesionales se aplicará el 3 por ciento a los inmuebles incluidos en la transmisión global, siempre que ",
+    "doubt": ""
+  },
+  {
+    "index": 144,
+    "name": "ChargeAsturiasArt31Bis",
+    "kind": "percent",
+    "value": "20",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las transmisiones de inmuebles cuando el adquirente sea una persona física o jurídica que tenga la consideración de gran tenedor.",
+    "quote": "a persona física o jurídica que tenga la consideración de gran tenedor será del 20 por ciento. 2\\. Se consideran grandes tenedores a los efectos de lo previst",
+    "doubt": ""
+  },
+  {
+    "index": 145,
+    "name": "ChargeAsturiasArt32",
+    "kind": "percent",
+    "value": "4",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipos de gravamen aplicables a la transmisión onerosa de bienes muebles.",
+    "quote": "chos reales sobre los mismos, excepto los derechos reales de garantía, será del 4 por ciento. b) No obstante lo dispuesto en la letra anterior, el tipo aplic",
+    "doubt": ""
+  },
+  {
+    "index": 151,
+    "name": "ChargeAsturiasArt35",
+    "kind": "percent",
+    "value": "0.3",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las escrituras y actas notariales que contengan actos o contratos por los que se transmitan viviendas de protección pública.",
+    "quote": "1\\. Se aplicará el tipo del 0,3 por ciento a la adquisición de viviendas por beneficiarios de ayudas económ",
+    "doubt": ""
+  },
+  {
+    "index": 152,
+    "name": "ChargeAsturiasArt37",
+    "kind": "percent",
+    "value": "0.3",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las escrituras y actas notariales en las que se formalice la declaración de obra nueva o la división horizontal de edificios destinados a viviendas en alquiler para vivienda habitual.",
+    "quote": "1\\. Se aplicará el tipo del 0,3 por ciento en las escrituras públicas para formalizar la declaración de obr",
+    "doubt": ""
+  },
+  {
+    "index": 153,
+    "name": "ChargeAsturiasArt38",
+    "kind": "percent",
+    "value": "0.3",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las escrituras y actas notariales que contengan actos o contratos por los que se transmitan viviendas destinadas a arrendamiento para vivienda habitual.",
+    "quote": "1\\. Se aplicará el tipo del 0,3 por ciento en las escrituras y actas notariales en las que se documente la ",
+    "doubt": ""
+  },
+  {
+    "index": 194,
+    "name": "ChargeCanariasArt31",
+    "kind": "percent",
+    "value": "6.5",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen general aplicable en las transmisiones patrimoniales onerosas.",
+    "quote": "smos, excepto los derechos reales de garantía, con carácter general el tipo del 6,5%. No obstante, el tipo será del 5% siempre y cuando se cumplan lo",
+    "doubt": ""
+  },
+  {
+    "index": 195,
+    "name": "ChargeCanariasArt32",
+    "kind": "percent",
+    "value": "1",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido en la adquisición de vivienda habitual por familias numerosas.",
+    "quote": "ueble que vaya a constituir la vivienda habitual de una familia numerosa es del 1%, siempre y cuando se cumplan simultáneamente todos y cada uno de",
+    "doubt": ""
+  },
+  {
+    "index": 196,
+    "name": "ChargeCanariasArt33",
+    "kind": "percent",
+    "value": "1",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido en la adquisición de vivienda habitual por personas con discapacidad.",
+    "quote": "ideración legal de persona con discapacidad física, psíquica o sensorial es del 1%. Se aplicará el mismo tipo impositivo cuando la condición de una",
+    "doubt": ""
+  },
+  {
+    "index": 197,
+    "name": "ChargeCanariasArt33Bis",
+    "kind": "percent",
+    "value": "1",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido en la adquisición de vivienda habitual por familias monoparentales.",
+    "quote": "e que vaya a constituir la vivienda habitual de una familia monoparental es del 1%, siempre y cuando se cumplan simultáneamente todos y cada uno de",
+    "doubt": ""
+  }
+]

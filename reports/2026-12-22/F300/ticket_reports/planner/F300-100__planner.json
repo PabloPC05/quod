@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-100",
+  "module": "Batch_bbirthsinglepayment",
+  "role": "planner",
+  "thresholds_verified": [
+    "1000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-358",
+      "summary": "Pago único íntegro por nacimiento o adopción en los supuestos de la sección sin reducción por ingresos.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

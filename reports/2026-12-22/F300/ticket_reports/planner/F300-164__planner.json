@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-164",
+  "module": "Batch_daccountingdefaultfine",
+  "role": "planner",
+  "thresholds_verified": [
+    "150 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-200",
+      "summary": "Multa residual por una infracción contable o registral grave sin supuesto específico de cuantificación.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

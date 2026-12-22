@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W2-AS-05",
+  "role": "oracle",
+  "module": "Asturias_foster_care_deductions",
+  "thresholds_verified": [
+    "183 días",
+    "90 días",
+    "$26,000.00",
+    "$37,000.00",
+    "$500.00",
+    "$250.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "3.1",
+      "summary": "«conviva con él durante más de 183 días al año» es `días > 183` (ADR 003 §1.1, fila «más de U»): 184 días dan los 500,00 y 183 exactos no dan nada. Los tres puntos del umbral son A04 (182 → $0.00), A03 (183 → $0.00) y A02 (184 → $500.00). No hay tramo intermedio en el art. 3, a diferencia del art. 13.1.",
+      "adr": "003"
+    },
+    {
+      "article": "13.1",
+      "summary": "«siempre que conviva con el menor 183 días» es `días >= 183`, porque el precepto nombra la convivencia de 183 días como condición del derecho y no dice «más de» (nota del backlog del ticket). El par B03 (183 → $500.00) y B04 (182 → $250.00) fija la diferencia con el art. 3.1. El tramo reducido es `días > 90 and días < 183`: B06 (90 exactos → $0.00), B05 (91 → $250.00), B07 (89 → $0.00) y B04 (182 → $250.00).",
+      "adr": "003"
+    },
+    {
+      "article": "3.3",
+      "summary": "«no resulte superior a 26.000 euros en tributación individual ni a 37.000 euros en tributación conjunta» es `<=` en cada modo, y el modo elige un único umbral: A17/A18/A19 (25.999,99 / 26.000,00 / 26.000,01), A20/A21/A22 (36.999,99 / 37.000,00 / 37.000,01) y A23/A24 prueban que 30.000,00 no da derecho en individual y sí en conjunta.",
+      "adr": "003"
+    },
+    {
+      "article": "3.3",
+      "summary": "La base imponible que se compara es la suma de la general y la del ahorro: `savings_tax_base` es una entrada del scope sin otro uso posible y el ADR 007 §7 fija para Asturias esa misma lectura (casillas [0435] y [0460] de la declaración) para el umbral de 28.000 de la deducción por gastos vitales. A25 (20.000,00 + 6.000,01) prueba que el límite mide la suma, y A28 (30.000,00 − 4.000,00 = 26.000,00) que se suma con signo.",
+      "adr": "007"
+    },
+    {
+      "article": "3.4 y 13.2",
+      "summary": "El prorrateo «por partes iguales» se compone en `decimal` y se convierte a `money` una sola vez, al final de la suma de cuantías; el divisor es `taxpayers_sharing_deduction` con la guarda `Integer.max of (n, 1)`. Dos casos discriminan la alternativa prohibida de redondear cada cuota antes de sumar: A13 (1.500,00 ÷ 3 → $500.00, frente a 500,01) y B16/B17 (1.500,00 ÷ 3 → $500.00 y 750,00 ÷ 3 → $250.00, frente a 500,01 y 249,99).",
+      "adr": "003"
+    },
+    {
+      "article": "3.4",
+      "summary": "El art. 3.4 no limita el prorrateo a la tributación individual —a diferencia del art. 13.2, que exige «y éstos realicen declaración individual»—, así que el reparto se aplica con independencia del modo; el caso A16 lo ejerce en conjunta (tres personas, dos contribuyentes: 1.500,00 ÷ 2 = $750.00). El art. 13.2 no necesita prueba del modo porque su scope no recibe `filing_mode`: el prorrateo es siempre el de su declaración individual.",
+      "adr": null
+    },
+    {
+      "article": "3.1 y 3.2",
+      "summary": "El requisito de edad («persona mayor de 65 años») y las dos exclusiones del art. 3.2 (ayudas o subvenciones del Principado por causa del acogimiento y parentesco de consanguinidad o afinidad de grado igual o inferior al tercero) son hechos que acredita el llamador: la `catala-metadata` congelada no los recibe, de modo que `fostered_elderly_cohabitation_days` trae exactamente las personas con derecho y el fichero de tests no puede hacerlos fallar. La lista vacía (A01) es el caso que recoge el efecto de las exclusiones.",
+      "adr": null
+    },
+    {
+      "article": "13.1",
+      "summary": "La exclusión de los menores «que tengan finalidad preadoptiva» es un hecho del llamador, igual que la modalidad del acogimiento: `fostered_minors_cohabitation_days` trae solo menores en acogimiento familiar sin esa finalidad (B01 cubre la lista vacía). El art. 13 no tiene límite de base imponible: el precepto no lo fija, `AGENTS.md` §1.1 prohíbe añadirlo y el scope no recibe ninguna base.",
+      "adr": null
+    },
+    {
+      "article": "3.1, 3.4, 13.1 y 13.2",
+      "summary": "Suelo de $0,00 en la cuantía: una lista con días negativos (A08, B12) no genera un importe negativo ni un descuento; tampoco un divisor negativo (A15, B23), que la guarda `Integer.max of (…, 1)` lleva a 1. Coherente con ADR 003 §4.1 y §4.4 (dato fuera de dominio del llamador).",
+      "adr": "003"
+    },
+    {
+      "article": "3.3",
+      "summary": "Una base imponible negativa no es superior al límite, así que el requisito del art. 3.3 se cumple y la deducción no se anula (A26 con −1.000,00; A27 con −1.000,00 y −1.000,00; A28 con la base del ahorro negativa). Es la misma lectura que el Oracle de W2-AR-09 fijó para los umbrales formulados como «no superior a».",
+      "adr": "003"
+    },
+    {
+      "article": "2 (escala autonómica)",
+      "summary": "El ticket no modela ningún tipo de gravamen ni tramo de escala, así que la comprobación de la columna «Cuota íntegra» del cuadro del art. 2 no tiene objeto aquí; la escala y su divergencia de redondeo de un céntimo son el objeto de W2-AS-01 (ADR 007 §5: manda el cálculo por tramos de `Fiscal_math.ProgressiveScale`, 11.377,61 y no 11.377,62). En este fichero la base imponible se usa solo como dato de entrada del límite del art. 3.3.",
+      "adr": "007"
+    },
+    {
+      "article": "3.1, 3.3, 13.1",
+      "summary": "No hay caso de fecha: la `catala-metadata` no declara ningún `date` y las `edge_classes` del ticket son `negative_money`, `zero_divisor` y `empty_and_singleton_list` (`edge_classes_strict: true`), sin `boundary_dates`. Los días de convivencia son enteros, así que las fronteras se prueban en `u-1`, `u` y `u+1` y no hay fin de mes ni 29 de febrero que probar.",
+      "adr": null
+    },
+    {
+      "article": "3.1, 3.4, 13.1 y 13.2",
+      "summary": "Recálculo ciego de los 58 casos desde el texto fijado, sin ejecutar el módulo: `money(500,00 × P ÷ max(N,1))` con el límite de base del art. 3.3 según el modo reproduce los 34 casos del scope A (166,67; 333,33; 71,43; 750,00; y los tres puntos de cada umbral en dinero también con el importe literal, A29 a A34) y la suma de tramos del art. 13 por `money(Σ m(días) ÷ max(N,1))` reproduce los 24 del scope B (125,00; 83,33; 62,50; 15,63; 375,00; 142,86; 500,00; 250,00). Ningún caso se ha ajustado a lo que devuelve la implementación.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3.4",
+      "summary": "El precepto dice que la deducción «se prorrateará por partes iguales entre los contribuyentes que convivan con el acogido y se aplicará únicamente en la declaración de aquéllos que cumplan las condiciones establecidas para ser beneficiarios». Leído al pie de la letra, el divisor es el número de convivientes y solo algunos aplican su parte: con dos convivientes y uno por encima de 26.000,00, el otro deduciría 250,00 y los otros 250,00 se perderían. La `catala-metadata` congelada solo recibe `taxpayers_sharing_deduction`, sin el número total de convivientes, así que el modelo no distingue los dos supuestos y este fichero no puede probarlo. No es un fallo de ningún caso: es un hueco de la interfaz que conviene documentar al lado del scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3.3",
+      "summary": "«base imponible» no se define en el art. 3.3. Se ha modelado como la suma de la base general y la del ahorro (A25 y A28 dependen de ello), apoyado en que `savings_tax_base` es entrada del scope y en que el ADR 007 §7 fija esa misma lectura para el umbral de 28.000 de esta ley. Falta el contraste con el Manual práctico de Renta 2025, «Por acogimiento no remunerado de mayores de 65 años»: mi material no transcribe esa página y el backlog solo afirma que confirma los 500 euros, los 183 días y los umbrales de 26.000 y 37.000, sin decir sobre qué bases se miden.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "13.1",
+      "summary": "El art. 13.1 no dice qué pasa si el menor convive exactamente 183 días, y las dos lecturas dan importes distintos (500,00 frente a 250,00). Se ha fijado la del backlog («los 183 días del art. 13.1 conceden los 500 euros porque el precepto los nombra como condición de la convivencia»), que es también la que hace coherente el tramo «superior a 90 e inferior a 183». B03 es el caso que la discrimina: si la implementación usara `> 183`, el hallazgo es del módulo, no del caso.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 254
+    },
+    {
+      "command": "python3 -c 'check_boundaries.check_edge_classes / check_money_boundaries contra docs/wave2_backlog/asturias.json con test_file apuntando al fichero del Oracle (sonda en memoria, sin escribir nada)'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

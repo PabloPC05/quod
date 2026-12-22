@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-019",
+  "module": "Batch_areductionaragonart1324",
+  "role": "planner",
+  "thresholds_verified": [
+    "99 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-132-4",
+      "summary": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición ínter vivos sobre participaciones en entidades por donatarios distintos del cónyuge o descendientes.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

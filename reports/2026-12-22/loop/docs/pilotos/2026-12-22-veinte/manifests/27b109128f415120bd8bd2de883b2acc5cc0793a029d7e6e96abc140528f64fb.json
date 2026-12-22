@@ -1,0 +1,61 @@
+{
+  "base_sha": "1645a83b78dea69ba90ea705a10396d2a1dfd8f4",
+  "candidate_sha": "f0044f3d470b83472adf94c473aae2efb699add3",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "4457511339fe6a86866bca9654da887b6d2db57149d0a59e2c3c543ac66e6cb9",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "b8580a21357025f661db6c9febd6d9be3cfc21bb494e6f9d9e2c12b11a4fc4f3",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "acd2e7defe27da8969413e34fe1213a88a1f73b79e6dc5b329da0696031035a6",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "gate_ref": "f0a6734cdd7ed4d9989f5fcfb10009145cb0fb31e842851343ad018323e6b763",
+  "obligations": {
+    "CCAA_ARAGON:2026:art-150-2": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/aragon_personal_minimum.catala_en.md",
+      "scope": "AragonPersonalMinimum",
+      "source_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "test": "src/pilot/tests/test_aragon_personal_minimum.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "1c36bbc40a8efbebe0adc274f89b22290d869cfbdd10b78feabca0993d98f789",
+  "spec_hash": "c6ddacbe5c53e85f2d3a4ed2987427ee839b90429d02a6d3d74f34479da38278",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "CCAA_ARAGON:2026:art-150-2"
+}

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-10",
+  "role": "auditor",
+  "module": "Aplusmanchadisability",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-15",
+      "summary": "Aplica grado y adquisición. El tipo de discapacidad no diferencia importes en el artículo. Revisión estática de e8b18b0f1c09f6252315c17756b80196f3089720216163947715b22c28d1d51e."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-15",
+      "summary": "Parentesco externo. La mejora presupone que nadie agregó previamente la reducción estatal sustituida.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py ~/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

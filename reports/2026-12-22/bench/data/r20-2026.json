@@ -1,0 +1,19 @@
+{
+  "manifest_sha256": "b98b78fb078563ce8fc79e66a0671f83b3501435252137d01d245ea73e87681a",
+  "articles_sha256": "05a9d52b55ef4aa6c6e750b37a94fcb2f657c7bb043c5f9a1db0e738c12187ce",
+  "checklist_sha256": "449ccf815511339789f5b0a8e11c90d7d543e22c45ff812a2c8d932d237b622e",
+  "panels": {
+    "dev-r20": {
+      "cases": 13804,
+      "fields": 74217,
+      "units": 20,
+      "commitment": "a0c2cba5a7f69c10652d11811e8499c0b53f5e647aa460e7d60b923bce7af1c9"
+    },
+    "blind-r20": {
+      "cases": 8803,
+      "fields": 45409,
+      "units": 20,
+      "commitment": "7ca4b9df484cab9ad01452fa77686ea42d2b41b32c304348be017c20b0d36059"
+    }
+  }
+}

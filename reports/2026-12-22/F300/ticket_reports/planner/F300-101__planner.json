@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-101",
+  "module": "Batch_cfounderbenefitlimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-27",
+      "summary": "Importe máximo conjunto de derechos económicos especiales de fundadores sobre beneficios netos de balance tras deducir la dotación a reserva legal.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

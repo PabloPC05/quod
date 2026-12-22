@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-092",
+  "module": "Batch_bselfemployedartistsolidarity",
+  "role": "planner",
+  "thresholds_verified": [
+    "9 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-310-bis",
+      "summary": "Cotización especial de solidaridad por actividad artística autónoma compatible con jubilación sobre base de contingencias comunes.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

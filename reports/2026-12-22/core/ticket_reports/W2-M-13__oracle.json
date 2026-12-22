@@ -1,0 +1,176 @@
+{
+  "ticket_id": "W2-M-13",
+  "role": "oracle",
+  "module": "Madrid_studies_deductions",
+  "thresholds_verified": [
+    "$400.00",
+    "50%",
+    "30 años",
+    "300 días",
+    "$800.00",
+    "$799.98",
+    "$799.99",
+    "$800.01",
+    "$800.02",
+    "$20,000.00",
+    "$100,000.00",
+    "$0.00",
+    "$0.01",
+    "-$0.01",
+    "$0.05",
+    "$0.09",
+    "$399.99",
+    "$0.99",
+    "$0.50",
+    "$0.03"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "12 bis.1",
+      "summary": "La deducción es el importe íntegro de los intereses satisfechos, sin porcentaje ni tope: 1.250,00 dan $1,250.00 y 100.000,00 dan $100,000.00, de modo que un módulo que importara el 25 % del art. 12, el 50 % del art. 12 ter o cualquiera de sus límites (1.031 y 400 euros) se detecta en el acto. Es lectura literal del precepto, sin tope que la spec tenga que inventar.",
+      "adr": null
+    },
+    {
+      "article": "12 bis.3",
+      "summary": "El filtro por `granted_by_credit_entity` es por elemento de la lista y no una exclusión del scope: 1.000,00 de entidad de crédito más 500,00 de un prestamista que no lo es dan $1,000.00, y dos préstamos sin entidad de crédito dan $0. La suma de importes legales en `money` es exacta y no redondea (ADR 003 §3.b), así que este scope no tiene casos de céntimo: el único recorte posible es el suelo.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "La spec congela `interest_total` en `decimal`, es decir, una única suma; el suelo en $0 del ADR 003 §4.1 actúa sobre el total y no sobre cada préstamo. Por eso 1.000,00 − 300,00 da $700.00 (un módulo que acotara por elemento daría $1,000.00) y 100,00 − 300,00 da $0. Los dos casos fijan la lectura y quedan anotados para la auditoría.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "El 50 por 100 se calcula en `decimal`, se compara con el tope de 400,00 en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.a, §3.c.1 y §3.d.1; mismo criterio que ADR 004 §7). El tope se alcanza con una matrícula de 800,00 euros exactos (400,00 ÷ 0,50) y el primer importe de dos decimales cuyo 50 % queda por encima es 800,01 (400,005).",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "«menores de 30 años» es `taxpayer_age < 30` (ADR 003 §1.1, fila «menor de N años»): 29 años deduce y 30 años da $0. Se prueba además la edad 0, porque el texto no fija umbral inferior y el contrato no recibe otra condición de edad.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "«al menos, durante 300 días» es «igual o superior a U» y por tanto `>= 300` (ADR 003 §1.1): 299 días dan $0 y 300 y 301 deducen. El umbral se mide en días del período impositivo, que el contrato recibe ya contados.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "La matriculación en el curso completo es condición necesaria, no un supuesto que module el importe: con `full_course_enrolled` a false y una matrícula de 800,00 (la del tope exacto) la salida es $0. El cuarteto de casos con esa misma matrícula (solo falla la edad, solo fallan los días, solo falla el curso completo, y los tres cumplidos → $400.00) fija que las condiciones son acumulativas.",
+      "adr": null
+    },
+    {
+      "article": "18.2",
+      "summary": "El art. 18.2 enumera las deducciones con puerta de base imponible (arts. 10, 10 bis, 10 ter, 11, 11 bis, 13 y 13 bis) y no incluye los arts. 12 bis ni 12 ter, así que ninguno de los dos scopes recibe booleano de límite y no se prueba un $0 que el texto no ordena. Los dos preceptos solo arrastran el requisito documental del art. 18.4 e) y f), que es del llamador.",
+      "adr": null
+    },
+    {
+      "article": "12 ter",
+      "summary": "En este scope la cadena es un solo producto, así que el riesgo de doble redondeo del ADR 003 §3.d.1 es nulo y lo que discrimina el céntimo es la regla de redondeo: las mitades exactas (0,005, 0,015, 0,025, 0,045, 0,055, 199,995, 399,985 y 399,995) van al alza hacia $0.01, $0.02, $0.03, $0.05, $0.06, $200.00, $399.99 y $400.00, y separan la media al alza del redondeo bancario (que daría 0,00, 0,02, 0,02, 0,04 y 0,06) y del truncamiento.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 ter.2",
+      "summary": "El segundo requisito del art. 12 ter.2 —«la concurrencia en el mismo ejercicio de al menos 5 meses de la realización de la actividad con la formación recibida»— no tiene entrada en la `catala-metadata` congelada, aunque el backlog lo declara como umbral («5») y las notas del ticket afirman que los tres requisitos del 12 ter.2 llegan como datos del llamador. El contrato solo recibe `full_course_enrolled`, así que un llamador puede aplicar la deducción sin que nadie haya contado los cinco meses. Falta o un input de meses de concurrencia o la constancia expresa de la precondición en el comentario del scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter.3",
+      "summary": "La exclusión «cuando la actividad se desarrolle mediante un contrato de formación» no está modelada: no hay entrada que la transporte, de modo que un contrato de formación con 300 días de alta y curso completo deduciría contra el texto. La nota del ticket la da por dato del llamador, pero el comentario de la spec congelada no la enuncia y el Oracle no puede probarla; el caso queda como deuda del contrato, no como caso del fichero.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter.1",
+      "summary": "El tipo de estudios (estudios universitarios oficiales de Grado, primer ciclo del art. 9 de la Ley Orgánica 2/2023 o ciclos formativos de grado superior de formación profesional) no es una entrada del scope: el módulo deduce el 50 % de cualquier matrícula que reciba, incluidas las de enseñanzas que el precepto no ampara. Es precondición del llamador (ADR 003 §4.4) y no está documentada en el contrato congelado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.2",
+      "summary": "`MadridStudyLoan` no lleva a quién corresponde el estudio (contribuyente, cónyuge, descendiente con derecho al mínimo del art. 58 LIRPF o alimentista de los arts. 64 y 75), ni el requisito de que sea el obligado a satisfacer los intereses quien deduce: un préstamo para los estudios de un sobrino entraría en el total sin que el módulo lo detecte. El filtro es del llamador y la spec no lo documenta.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.1",
+      "summary": "El requisito del título propio de Máster —que la entidad imparta también formación que permita obtener un título oficial de los del art. 8 de la Ley Orgánica 2/2023— y el del art. 18.4 e) (hacer constar el destino de los fondos en el contrato y acreditarlo) son precondiciones del llamador que el contrato no transporta. El Manual práctico de Renta 2025 los recoge como condiciones de la deducción, así que conviene dejarlos escritos junto al scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis y 12 ter",
+      "summary": "El contrato recibe `taxpayer_age` como entero, pero no fija a qué fecha se mide la edad. El art. 12.2 del mismo texto establece para la deducción por intereses de vivienda que se aplica «hasta el mes anterior a aquel en que el contribuyente cumpla los treinta años», regla que el art. 12 ter no reproduce; el anclaje (edad cumplida a la fecha de devengo, ADR 002) es del llamador. Los casos de 29, 30 y 31 años van con esa convención y se anotan aquí para que la auditoría no los lea como un caso perdido.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis",
+      "summary": "Los intereses negativos son datos fuera de dominio (ADR 003 §4.4) y el texto no dice cómo tratarlos. El Oracle adopta la lectura que impone la spec congelada —`interest_total` es una suma única en `decimal` y el suelo en $0 se aplica al total— y por eso 1.000,00 − 300,00 asevera $700.00. La lectura alternativa (acotar cada préstamo en $0 antes de sumar) daría $1,000.00 y no tiene apoyo en el texto ni en el ADR; si el Coder la implementó, el hallazgo es suyo y no se ajusta el caso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter",
+      "summary": "No existe contraste posible con el Manual práctico de Renta 2025 para el art. 12 ter: el precepto se añade por la disposición final 1.4 de la Ley 6/2025, de 23 de diciembre, para períodos que se inicien a partir del 1 de enero de 2026, y el Manual de 2025 liquida el ejercicio 2025. El 50 % y el tope de 400 euros se han calculado desde el BOE y no hay ejemplo oficial con el que validar el céntimo hasta que la AEAT publique el Manual de 2026, como pide el ADR 004 §6 para los topes y porcentajes adicionales.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter",
+      "summary": "El fichero de la norma transcribe la adición del art. 12 ter con la referencia a la disposición final 1.4 de la Ley 6/2025 pero sin nota «Téngase en cuenta» de aplicación, mientras que el art. 12 bis sí la lleva. El ejercicio queda fijado por la ruta del módulo (`src/ccaa/2026/`) y no por un dato del contrato; si la spec tuviera que servir a otro ejercicio, la fecha de aplicación habría que tomarla de la ley y no del árbol de ficheros.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.4 y cierre de la tanda",
+      "summary": "La puerta `python3 scripts/check_repo.py --skip-symbol-index` sale en rojo (rc=1) por dos dudas con `needs_adr` del cierre ya fusionado de W2-GA-14 (arts. 5.Veinticinco.1 y 5.Veinticinco.5), presentes en HEAD y ajenas a este ticket: ninguna comprobación del script reporta nada de W2-M-13. La misma pasada con `--skip-reports` está en verde, igual que `collect_reports.py` sin `--strict` (0 errores, 2 avisos, los dos de W2-GA-14). El ADR de W2-GA-14 es lo que falta para que la tanda cierre; este fichero no lo puede resolver porque `verify-scope` limita el rol Oracle a su test y a su cierre. La entrada `fail` de `checks_run` es la foto de esta ejecución: en cuanto el cierre de W2-GA-14 tenga su ADR, `check_repo.py` vuelve a verde sin tocar este fichero.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-M-13",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 51.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index (ejecutado durante el Oracle: rc=1 por los dos avisos con needs_adr del cierre W2-GA-14, ya presentes en HEAD; ninguna comprobación reportaba nada de W2-M-13). Re-ejecutado en la auditoría de integración de la Tanda 3B tras el revert cd003e1 de W2-GA-14: verde, sin hallazgos imputables al ticket.",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-reports",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-13 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend all (no ejecutado: el módulo es un esqueleto de declaraciones sin lógica y las aserciones fallarían por construcción; el cruce corresponde a la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

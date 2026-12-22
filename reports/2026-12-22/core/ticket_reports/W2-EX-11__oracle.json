@@ -1,0 +1,97 @@
+{
+  "ticket_id": "W2-EX-11",
+  "role": "oracle",
+  "module": "Extremadura_patronage_donations_deduction",
+  "thresholds_verified": [
+    "$500.00",
+    "20%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "11 quinquies.1 y 2",
+      "summary": "Las dos deducciones son el 20 por 100 de su propia base: la de entidades culturales, artísticas y de patrimonio (apartado 1, letras a a g) y la de patrocinio de deportistas (apartado 2). El tipo es el mismo en los dos apartados y la spec lo congela en una sola internal coefficient; los casos 19, 20 y 25 prueban cada base por separado con la otra a cero para fijar que la ausencia de una donación no rebaja ni bloquea la otra.",
+      "adr": null
+    },
+    {
+      "article": "11 quinquies.3",
+      "summary": "El tope de 500 euros es CONJUNTO para las dos deducciones: el apartado 3 dice «el importe máximo de las deducciones» en plural y el Manual práctico de Renta 2025 que cita la spec lo explicita («Se trata de un límite máximo conjunto para las 2 deducciones anteriores»). Los casos 14 (2.000,00 + 1.000,00 → 400,00 + 200,00 = 600,00 → 500,00) y 15 (2.500,00 + 2.500,00 → 500,00 + 500,00 = 1.000,00 → 500,00) discriminan el tope conjunto de un tope por base o de dos topes independientes; el caso 16 (1.000,00 + 1.000,00 = 400,00) impide que un modelo que devuelve siempre el tope pase la prueba.",
+      "adr": null
+    },
+    {
+      "article": "11 quinquies.3",
+      "summary": "Los tres puntos de la frontera de 500,00 se prueban en las dos formas en que el precepto la alcanza: con una sola base (donación 2.499,95 / 2.500,00 / 2.500,05 → deducción 499,99 / 500,00 / 500,01) y con la suma de las dos (1.249,95 + 1.250,00 = 499,99; 1.250,00 + 1.250,00 = 500,00; 1.250,00 + 1.250,05 = 500,01). «No podrá superar los 500 euros» incluye los 500 (ADR 003 §1.2) y el céntimo de exceso no se deduce.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quinquies.4 y 5",
+      "summary": "Los requisitos de forma del apartado 4 y las exclusiones subjetivas del apartado 5 (socio o partícipe con cuota igual o superior al 50 %, cónyuge, pareja de hecho, ascendiente o descendiente; y para los deportistas, cónyuge, pareja de hecho, ascendiente o descendiente del beneficiario) llegan en la única entrada booleana requirements_met. «No dará derecho a la deducción» se modela como salida 0,00: casos 17 y 18, contrastados con el caso 14, que con las mismas cantidades y los requisitos cumplidos da 500,00.",
+      "adr": null
+    },
+    {
+      "article": "11 quinquies.6",
+      "summary": "La comunicación a la Consejería competente en materia de Hacienda en el mes de enero es una obligación formal de la ENTIDAD DONATARIA, no del contribuyente: no genera ninguna entrada del scope ni ninguna condición del cálculo, y ningún caso la prueba. El dato del código CNAE de la actividad que da derecho a la deducción tampoco entra: el llamador ya certifica, con la entrada de donaciones culturales, que la entidad desarrolla una de las actividades de las letras a a g.",
+      "adr": null
+    },
+    {
+      "article": "11 quinquies.1 y 2",
+      "summary": "El 20 por 100 exacto de una donación de c céntimos son 2c milésimas de euro, y 2c es siempre par: el dígito de las milésimas nunca es 5, de modo que el redondeo a céntimos nunca cae en el medio céntimo y no depende del desempate (ADR 003 §3.d.1). Los casos 21 a 25 fijan los dos lados del umbral y el caso 24 (1.249,99 → 249,998 → 250,00) separa el redondeo del truncamiento, que daría 249,99.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quinquies.3",
+      "summary": "Ninguna deducción es negativa (ADR 003 §4.1: toda deducción en cuota es una minoración). Los casos 26, 27 y 28 prueban las bases negativas aisladas y las dos a la vez: el suelo 0,00 y el tope son mecanismos distintos, porque un Money.min sin suelo devolvería -600,00 en el caso 28.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quinquies.3",
+      "summary": "El precepto no prevé arrastre del exceso a ejercicios siguientes: los casos 10, 29 y 30 pierden la deducción que excede de 500,00 sin compensación posterior (200.000,00 → 500,00; 999,99 → 500,00).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 quinquies.1 y 2",
+      "summary": "La spec congelada no fija el orden del redondeo entre las dos bases: declara un único internal coefficient (decimal) y un único internal maximum_deduction, de modo que tanto vale redondear el 20 por 100 de cada base y sumar como sumar las bases y redondear una sola vez. Los dos órdenes pueden diferir en un céntimo cuando las dos bases son de céntimos bajos: con 0,03 y 0,03 la vía por base da 0,006 + 0,006 → 0,01 + 0,01 = 0,02 y la conjunta da 0,20 × 0,06 = 0,012 → 0,01. Todos los casos compuestos de este fichero usan importes cuyo 20 por 100 es exacto al céntimo (múltiplos de 0,05), así que el valor esperado es el mismo bajo las dos lecturas y ningún caso falla por esta ambigüedad; queda escrito en el §1 del fichero de tests. Para cerrarla, la spec debería decir si el redondeo es por base o conjunto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 quinquies.3 y ADR 003 §4.1",
+      "summary": "Una donación negativa AISLADA no plantea duda (20 por 100 negativo, acotado a 0,00; casos 26 a 28), pero una donación negativa junto a una positiva sí: el ADR 003 §4.1 dice que se acota «la salida», y no fija si el suelo actúa sobre cada sumando antes de sumar (0,00 + 200,00 = 200,00) o una sola vez sobre el total (-246,91 + 200,00 = -46,91 → 0,00). Los dos resultados son defendibles y no hay texto legal que los desempate, porque una donación negativa es un dato fuera de dominio del llamador (ADR 003 §4.4). No se escribe aserción sobre ese supuesto para no producir un falso hallazgo contra el Coder; si el auditor quiere fijarlo, la enmienda es del ADR 003 §4.1 (alcance del suelo: salida o sumando).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 quinquies.3",
+      "summary": "El tope es de «500 euros anuales por contribuyente», y el precepto no dice cómo se aplica cuando dos contribuyentes de la misma unidad familiar aplican la deducción por separado en una declaración conjunta: el scope recibe una sola pareja de bases y no hay entrada de cotitularidad (a diferencia del art. 3 bis.3, que sí tiene taxpayers_sharing_deduction). La lectura coherente es que el tope es individual y que el llamador invoca el scope una vez por contribuyente, que es lo que hace la spec; se deja escrito porque ningún caso puede probarlo desde el módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 quinquies.3 y ADR 003 §1.2",
+      "summary": "El apartado 3 se modela como tope conjunto sobre la suma ya calculada, y los casos 11 a 16 solo usan cantidades cuya deducción queda por encima o por debajo del tope sin ambigüedad de reparto. Un supuesto con la suma muy por encima del tope y una sola base grande (por ejemplo 5.000,00 cultural y 5.000,00 de patrocinio) no permite deducir cuál de las dos partes absorbe el recorte, porque el precepto no lo ordena; el importe total coincide en cualquier reparto, así que no se escribe aserción sobre el desglose. Solo afectaría a un consumidor que necesitara las deducciones por separado, y la spec publica únicamente el total.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado como criterio de entrega: el módulo del Coder corre en paralelo y las aserciones fallarían por construcción)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-110",
+  "module": "Batch_cordinarymeetingquorum",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-193",
+      "summary": "Quórum ordinario de primera convocatoria de anónima sin refuerzo estatutario sobre capital suscrito con voto presente o representado respecto del total con voto.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

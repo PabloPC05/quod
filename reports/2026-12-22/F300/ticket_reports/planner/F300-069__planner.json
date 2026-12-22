@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-069",
+  "module": "Batch_bseniorsicknessreduction",
+  "role": "planner",
+  "thresholds_verified": [
+    "75 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-144",
+      "summary": "Reducción sobre cuotas empresariales por contingencias comunes durante la incapacidad temporal de quien ya cumplió sesenta y dos años.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

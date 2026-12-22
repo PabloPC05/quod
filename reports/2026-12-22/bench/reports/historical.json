@@ -1,0 +1,19 @@
+{
+  "source": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
+  "source_year": 2025,
+  "engine_year": 2026,
+  "ccaa": "Arag\u00f3n",
+  "scope": "StateGrossTax",
+  "official_credit": false,
+  "expected": [
+    214050,
+    26600,
+    240650
+  ],
+  "actual": [
+    214050,
+    26600,
+    240650
+  ],
+  "errors": 0
+}

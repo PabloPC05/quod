@@ -1,0 +1,101 @@
+{
+  "ticket_id": "W4-IVA-02",
+  "role": "oracle",
+  "module": "Iva_base_special_rules",
+  "thresholds_verified": [
+    "$0",
+    "0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "79.uno",
+      "summary": "La base es el importe acordado si se acredita y, si no, los importes de los apartados tres y cuatro; el párrafo tercero solo se encadena con parte dineraria positiva y la base es el máximo entre la de los dos primeros párrafos y la suma del importe no dinerario más la parte dineraria. Los casos 1 y 2 de la sección 4 son la pareja que fija la prelación del párrafo segundo y el caso 3, 4 y 5 la del tercero (superior, no superior e igual).",
+      "adr": "022"
+    },
+    {
+      "article": "79.dos",
+      "summary": "Cada base es el precio único multiplicado por su proporción en el valor de mercado total, con el cociente arrastrado en decimal y un solo redondeo por base; la accesoriedad del párrafo segundo se publica en split_applies y deja las dos bases en $0.00. Con la suma de valores de mercado en $0.00 el reparto sigue rigiendo y las dos bases valen $0.00, sin repartir el precio por mitades, por la parte con más valor ni por base residual.",
+      "adr": "022"
+    },
+    {
+      "article": "79.tres y 79.cuatro",
+      "summary": "Cada clase de la enumeración devuelve la magnitud de su regla: la base de adquisición (regla 1.ª), el coste de los bienes y servicios utilizados más los gastos de personal (regla 2.ª), el valor en el momento de la entrega (regla 3.ª) y el coste de prestación más la amortización de los bienes cedidos (apartado cuatro). Los cuatro primeros casos llevan los seis importes de entrada distintos para que una clase mal resuelta se vea en la salida.",
+      "adr": null
+    },
+    {
+      "article": "79.cinco",
+      "summary": "La regla del valor normal de mercado exige vinculación y alguna de las tres condiciones, que se prueban una a una y por su reverso: a) sin derecho a deducir totalmente y contraprestación inferior; b) prorrata con operación que no genera derecho e inferior; c) prorrata con operación que genera derecho y superior. «Inferior» y «superior» son estrictos, así que la igualdad con el valor normal de mercado deja la base en la contraprestación pactada.",
+      "adr": "022"
+    },
+    {
+      "article": "79.seis a 79.nueve",
+      "summary": "La comisión se resta en las operaciones del comitente al comisionista (apartados seis y ocho) y se suma en las del comisionista al comitente (siete y nueve); los cuatro primeros casos comparten contraprestación y comisión para que la única diferencia sea el signo del precepto.",
+      "adr": null
+    },
+    {
+      "article": "79.diez",
+      "summary": "El valor de mercado del oro aportado se añade a la contraprestación solo cuando concurren las dos condiciones —que se emplee oro aportado por el destinatario y que su adquisición o importación hubiera estado exenta por el art. 140 bis.uno.1.º—, y los casos 2, 3 y 4 fijan que son conjuntivas.",
+      "adr": null
+    },
+    {
+      "article": "79.once",
+      "summary": "La contraprestación en divisa se multiplica por el tipo vendedor del Banco de España en un solo producto compuesto en decimal, con un único redondeo al céntimo; los casos con fracción de céntimo separan el redondeo del truncamiento.",
+      "adr": "003"
+    },
+    {
+      "article": "79 (todos los apartados)",
+      "summary": "La base conserva el signo: el artículo 79 no tiene cláusula de no negatividad, así que los importes negativos del llamador atraviesan la regla y se ven en la salida, sin suelo de $0 (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "79.doce",
+      "summary": "El ajuste de gastos de los apartados dos y tres del art. 78 se aplica antes de las reglas especiales, de modo que cada scope recibe la contraprestación ya ajustada y el ajuste no es observable desde estas entradas; probarlo aquí sería probar el art. 78 (ticket W4-IVA-01).",
+      "adr": "014"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "79.diez",
+      "summary": "El precepto exige que la operación «no tenga por objeto o resultado oro de inversión», y la catala-metadata congelada no tiene campo para ese hecho: el llamador lo afirma al invocar el scope, que modela solo el supuesto en que la regla se aplica. No se puede probar desde las entradas y no cambia ningún resultado del contrato actual, pero un llamador podría invocarlo sobre una entrega de oro de inversión y obtener una base que el precepto no manda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "79.tres",
+      "summary": "Dos hechos de la regla 1.ª y de la regla 3.ª no tienen campo en la spec congelada: el párrafo segundo de la regla 1.ª (bienes importados, con la base que hubiera prevalecido para la liquidación del impuesto a la importación) y la presunción de deterioro total del párrafo final de la regla 3.ª (bienes adquiridos por entidades sin fines lucrativos). Los dos llegan por las entradas acquisition_base_amount y value_at_delivery, que el llamador rellena con el importe que la ley manda; el módulo no puede distinguir el origen del bien ni la naturaleza del adquirente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 <script de verificación aritmética en un directorio propio sin commitear>: recomputa las 77 aserciones del fichero con un modelo propio de los siete apartados del art. 79 y aritmética decimal exacta, y contrasta el resultado con el valor esperado escrito a mano",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (deliberadamente no ejecutado: el ticket se entrega sobre un esqueleto sin lógica, en paralelo al Coder, y sus aserciones fallarían por construcción; el cruce lo hace la auditoría streaming al juntar las dos ramas)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

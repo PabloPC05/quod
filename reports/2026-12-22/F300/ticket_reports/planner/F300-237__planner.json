@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-237",
+  "module": "Batch_emovablelease",
+  "role": "planner",
+  "thresholds_verified": [
+    "2 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-106",
+      "summary": "Duración mínima en años del arrendamiento financiero de bienes muebles.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

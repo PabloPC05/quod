@@ -1,0 +1,146 @@
+{
+  "ticket_id": "W2-IB-08",
+  "role": "oracle",
+  "module": "BalearicIslands_cultural_and_research_donations_deductions",
+  "thresholds_verified": [
+    "15 %",
+    "25 %",
+    "$660.00",
+    "$1,200.00",
+    "$33,000.00",
+    "$52,800.00",
+    "365 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.1",
+      "summary": "La deducción es el 25 % de las donaciones dinerarias (coeficiente exacto 0.25) con tope del 15 % de la cuota íntegra autonómica que llega en `regional_gross_tax`: max($0, min(0,25 × donaciones, 0,15 × cuota)). La cadena va en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1). Casos I01-I08 fijan el coeficiente y el redondeo (1.234,50 × 0,25 = 308,625 → $308.63; 1.000,10 × 0,25 = 250,025 → $250.03; 0,02 × 0,25 = 0,005 → $0.01).",
+      "adr": "003"
+    },
+    {
+      "article": "5.1",
+      "summary": "«hasta el límite del 15% de la cuota íntegra autonómica» es `<=` y el límite se aplica íntegro (ADR 003 §1.2). Con cuota 10.000,00 el tope es 1.500,00 y la frontera se cruza en los tres puntos de la deducción: 5.999,96 → $1,499.99, 6.000,00 → $1,500.00 y 6.000,04 → $1,500.00; con 60.000,00 de donación el recorte deja $1,500.00 frente a los $15,000.00 sin tope (I12-I15). El caso I16 (5.999,99 → 1.499,9975) fija que el tope se compara antes de redondear y que el producto sube al céntimo siguiente.",
+      "adr": "003"
+    },
+    {
+      "article": "5.1",
+      "summary": "El tope usa el mismo umbral de 660 euros del backlog por otra vía: 0,15 × 4.400,00 = 660,00, probado en I09 (2.640,00 × 0,25 = 660,00 exacto), I10 (2.639,96 → $659.99) e I11 (2.640,04 → $660.00). Con cuota nula (I17) el tope es 0,00 y la deducción $0.00 aunque se donen 1.000,00; con cuota 0,06 (I18) el tope vale 0,009 y la salida es $0.01, no $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "5.2",
+      "summary": "El certificado de la entidad donataria (y la resolución de la consejería para la letra c) es una condición, no un factor: con `requirements_met = false` y una donación de 10.000,00 la deducción es $0.00 (I21), y con el certificado son $2,500.00 (I22). No hay `label`/`exception` que modelar porque la metadata lo resuelve con la entrada booleana.",
+      "adr": null
+    },
+    {
+      "article": "5 bis.1, 5 bis.4",
+      "summary": "Las dos ramas son sumandos independientes con topes distintos: 0,15 × importe con tope de 660 euros y 0,25 × importe con tope de 1.200 euros, cada uno en su salida. Se prueban los dos topes a la vez en C22 (4.800,00 → $660.00 y $1,200.00) y C24 (100.000,00 → $660.00 y $1,200.00), que descartan recortar el 25 % al tope de 660. La frontera del tope de 1.200 se cruza en C21 (4.799,96 → $1,199.99), C22 (4.800,00 → $1,200.00) y C23 (4.800,04 → $1,200.00), y C20 fija el 25 % exacto en 1.000,00 → $250.00.",
+      "adr": "003"
+    },
+    {
+      "article": "5 bis.3, 5 ter.3",
+      "summary": "«la base imponible total del contribuyente no exceda de la cuantía de 33.000 euros en el caso de tributación individual y de 52.800 euros en el caso de tributación conjunta» se evalúa con `<=` (ADR 003 §1.1, fila «no exceda U») sobre `general_tax_base + savings_tax_base` (arts. 48 y 49 LIRPF). Fronteras de las cuatro combinaciones: 32.999,99 / 33.000,00 / 33.000,01 en individual (C12, C13, C14 y D12, D13, D14) y 52.799,99 / 52.800,00 / 52.800,01 en conjunta (C16, C15, C17 y D15, D16, D17). El modo discrimina con la misma base de 40.000,00: $0.00 en individual (C18, D18) y $150.00 en conjunta (C19, D18).",
+      "adr": "003"
+    },
+    {
+      "article": "5 bis.4",
+      "summary": "«En estos casos no serán aplicables los límites relativos a la base imponible del apartado 3» afecta solo a la rama del 25 %: con base total de 100.000,00 en individual la salida del 15 % es $0.00 y la del proyecto propio $1,200.00 (C26). Es la lectura de la nota de redondeo del fragmento, que declara el límite de renta como condición únicamente de la rama del 15 %.",
+      "adr": null
+    },
+    {
+      "article": "5 bis.2, 5 ter.2",
+      "summary": "El prorrateo se aplica con el factor `min(1, max(0, contract_days ÷ 365))`: «inferior a un año» es `< 365` (ADR 003 §1.1) y la fracción se acota en [0, 1]. Probado con 364 días (660,00 × 364 ÷ 365 = 658,1917808… → $658.19, C28, D21), 365 (factor 1 → $660.00, C29), 366 (acotado a 1 → $660.00, C30, D22), 1 día (1,808219… → $1.81, C33), 182 (329,0958904… → $329.10, C34) y 183 (330,9041096… → $330.90, C35).",
+      "adr": "003"
+    },
+    {
+      "article": "5 bis.2, 5 ter.2",
+      "summary": "El prorrateo multiplica a la cuantía y no al tope: 30.000,00 a 182 días da 4.500,00 × 182 ÷ 365 = 2.243,8356164… y el tope anual deja $660.00 (C36, D23); prorratear el límite habría dado $329.10. Con 4.800,00 a 182 días y proyecto propio el factor alcanza también a la rama del 25 % (720,00 × 182 ÷ 365 = 359,0136… → $359.01 y 1.200,00 × 182 ÷ 365 = 598,3561… → $598.36, C37), como manda «sin perjuicio del resto de las condiciones del apartado 2».",
+      "adr": "003"
+    },
+    {
+      "article": "5 bis.2, 5 ter.2",
+      "summary": "Clase `zero_divisor`: el divisor es el año del período (365), no `contract_days`, así que no hay cociente con denominador cero; `contract_days = 0` da factor 0 y $0.00 (C31, D19), y los días negativos se acotan a 0 (C32, C40, D20). Clase `negative_money`: importe negativo en los tres scopes (I20, C38, C39, D24) y cuota íntegra negativa en el art. 5 (I19), todos a $0.00 por el suelo de las deducciones de ADR 003 §4.1.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Cadena de excepciones: ninguna. La metadata congelada no declara `label` ni `exception` en los tres scopes y el texto no contiene supuestos de prelación que se excluyan (el apartado 4 del art. 5 bis añade con «Asimismo» y solo desactiva el límite de base imponible de su propia rama). Por eso todos los casos aseveran las dos salidas del art. 5 bis y no se prueba ningún `label` prevalente.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "No hay escala en este ticket: el art. 5 no transcribe tramos y el 15 % se mide sobre `regional_gross_tax` ya calculada en W2-IB-01. Los casos I13, I14 e I17 fijan que el porcentaje se aplica sobre el total de la cuota recibida y no sobre una de sus partes.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Un scope de test de Catala solo expone los `output` del scope probado: los `internal` congelados (`donation_deduction`, `gross_tax_cap`, `income_limit_met`, `generic_deduction`, `own_project_deduction`, `deduction_amount`) no se pueden aseverar. Todos los casos están montados para que el importe de las salidas identifique la rama y el tope aplicados.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5 bis.2 y 5 ter.2",
+      "summary": "El texto no dice si el tope de 660 / 1.200 euros se prorratea cuando la cesión de uso o el comodato dura menos de un año; solo dice que «esta deducción se debe prorratear». He deducido que el prorrateo multiplica a la cuantía y que el tope sigue siendo anual («por ejercicio»), de modo que 30.000,00 a 182 días dan $660.00 (C36, D23) y no $329.10. Si el módulo prorratea el tope, esos dos casos fallan y la spec debería decirlo en el contrato del scope. Resuelta por el ADR 007 §12 (Integrador): el Manual práctico de la AEAT prorratea también el límite máximo, así que los casos C36, C37 y D23 se corrigieron a $329.10.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5 bis.4",
+      "summary": "El apartado 1 y el apartado 4 podrían leerse como ramas alternativas (la operación con la Administración tributa al 25 % en lugar del 15 %) en vez de como deducciones acumulables sobre la misma cuantía. La nota de redondeo del fragmento dice que son «sumandos independientes» y que el límite de renta solo condiciona la rama del 15 %, y así están construidos C20-C26 (las dos salidas se calculan del mismo `cultural_patronage_amount`). Falta una cita del Manual de la AEAT o de una consulta de la DGT que cierre la acumulación.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5 bis.2 y 5 ter.2, párrafo segundo",
+      "summary": "«Si la duración es superior a un año, la deducción no se puede aplicar a más de tres ejercicios» es una restricción plurianual y ningún campo de la metadata congelada la recoge: el scope solo recibe `contract_days` de un contrato. No hay test posible sin una entrada nueva (ejercicio del contrato o número de ejercicios ya aplicados), y esta duda es de alcance del Planner, no del Coder.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5 bis.2 y 5 ter.2",
+      "summary": "La interfaz congelada obliga a entregar `contract_days` también en las donaciones puras, que no tienen duración, y el artículo solo prorratea cesiones de uso y comodatos. He fijado la convención de entregar 365 (factor 1) en todos los casos de donación, pero no está escrita en el contrato del scope: un llamador que entregue 0 en una donación perderá la deducción sin aviso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.2",
+      "summary": "La entrada booleana `requirements_met` mezcla el certificado de la entidad donataria y la resolución de la consejería que exige la letra c) del apartado 1. El BOE impone ambos documentos y el módulo no puede distinguirlos, de modo que un certificado sin resolución también da la deducción por la vía de la letra c). No hay contradicción con el texto, pero conviene que el contrato del scope lo advierta.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5 quater.3",
+      "summary": "El art. 5 quater.3 declara incompatible la deducción por donaciones a entidades de fomento del catalán (W2-IB-09) con la del art. 5 bis, y ninguna de las dos interfaces recibe la elección del contribuyente. La incompatibilidad queda declarada en `incompatibilities` del fragmento, fuera de este scope, así que no hay test posible aquí; si se quiere que el sistema rechace la doble aplicación hace falta una decisión de cierre (un scope que sume las deducciones y las haga excluyentes).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5 bis.2 y 5 ter.2",
+      "summary": "El backlog declara `zero_divisor_fields: [\"contract_days\"]`, pero el divisor del prorrateo es el año del período (365) y `contract_days` es el numerador: no existe ningún cociente con denominador cero. Los casos C31, C40 y D19 prueban el 0 de todos modos porque es el valor que rompería una implementación que dividiera por los días de contrato. La clase queda cubierta, pero la declaración del backlog no describe la operación real.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 65
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck src/ccaa/tests/test_balearicislands_cultural_and_research_donations_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-08 --role oracle --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

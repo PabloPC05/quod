@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-11",
+  "role": "auditor",
+  "module": "Apluscatalunyadisability",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-631-3",
+      "summary": "Comprueba primero el grado superior y preserva la compatibilidad. Revisión estática de c71b0c2d566a1a4bda2f0a54c00916d895489e7c6537810537aecc270cdbfc38."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-631-3",
+      "summary": "Grado reconocido externamente y falta enlace al parentesco.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py ~/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

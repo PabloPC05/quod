@@ -1,0 +1,31 @@
+{
+  "candidate": "ce5bbea891c33cf05fe41962f916c4b371d70b8a8285233a073809d009e5acd3",
+  "runner": "3a82e5cf0541712024ef2bce89e70818ec39d08463c57688c99614570d2fa0ab",
+  "mutations": [
+    {
+      "module": "lirpf_2026.State_gross_tax",
+      "old": "Decimal('19/200')",
+      "new": "Decimal('18/200')",
+      "killed": true
+    },
+    {
+      "module": "lirpf_2026.State_gross_tax",
+      "old": "general_base_gross_tax + savings_base_gross_tax",
+      "new": "general_base_gross_tax - savings_base_gross_tax",
+      "killed": true
+    },
+    {
+      "module": "lirpf_2026.Fiscal_math",
+      "old": "money_en.min(base_excess",
+      "new": "money_en.max(base_excess",
+      "killed": true
+    },
+    {
+      "module": "lirpf_2026.Fiscal_math",
+      "old": "base_amount - bracket.bracket_floor",
+      "new": "base_amount + bracket.bracket_floor",
+      "killed": true
+    }
+  ],
+  "errors": 0
+}

@@ -1,0 +1,146 @@
+{
+  "ticket_id": "W4-LSC-06",
+  "role": "auditor",
+  "module": "Lsc_profit_sharing_remuneration",
+  "thresholds_verified": [
+    "$0",
+    "10 %",
+    "4 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "218.1",
+      "summary": "El porcentaje aplicable es el que concreta la junta general dentro del máximo estatutario: `min(general_meeting_percentage, statutory_maximum_percentage)` acotado en `[0, 1]`, de modo que un acuerdo por encima del máximo se reduce al máximo y no se anula, que es lo que impone «la junta general determinará el porcentaje aplicable dentro del máximo establecido en los estatutos sociales».",
+      "adr": "003"
+    },
+    {
+      "article": "218.2",
+      "summary": "El tope del diez por ciento alcanza solo a la sociedad de responsabilidad limitada y a su porcentaje máximo: la composición usa `10%` como techo únicamente con `is_limited_liability_company`, y `statutory_maximum_exceeded` publica la infracción de la cláusula estatutaria (`statutory_maximum_percentage > 10%`), no el exceso de la junta. Fuera de la limitada el techo es el estatutario y la marca es `false`, porque el art. 218 no fija tope a la anónima.",
+      "adr": "003"
+    },
+    {
+      "article": "218.3",
+      "summary": "El dividendo preferente es un único producto `money * decimal` del valor nominal por `max(4%, min(tipo estatutario, 100%))`: el cuatro por ciento es suelo legal y «el tipo más alto que los estatutos hayan establecido» se toma tal cual, sin rama especial ni truncamiento del tipo.",
+      "adr": "003"
+    },
+    {
+      "article": "218.3",
+      "summary": "Solo la anónima recorre la cadena de atenciones previas: en la limitada `priority_dividend_amount` es `$0.00` y la base es `distributable_profit`, porque el art. 218.2 no impone reservas ni dividendo y el art. 218.3 empieza «En la sociedad anónima».",
+      "adr": null
+    },
+    {
+      "article": "218.3",
+      "summary": "El remanente «beneficios líquidos» menos las dos atenciones y el dividendo preferente conserva su signo —es un importe que el precepto nombra y no tiene cláusula de no negatividad— y el suelo `$0` recae sobre la detracción (`profit_sharing_amount`), no sobre el remanente: un remanente negativo intermedio da `$0.00` de participación solo por el suelo final.",
+      "adr": "030"
+    },
+    {
+      "article": "218.2 y 218.3",
+      "summary": "No hay producto ni división encadenados sobre `money` ni un `internal ... content money` entre dos operaciones: la única cadena con `money` son restas exactas al céntimo entre importes ya redondeados y cada importe legal se obtiene con un solo producto y un solo redondeo al céntimo, con los porcentajes en `decimal` y acotados en `[0, 1]`.",
+      "adr": "003"
+    },
+    {
+      "article": "219.1",
+      "summary": "Los dos requisitos del art. 219.1 son acumulativos y se publican juntos en `share_based_remuneration_applicable`; la falta de previsión estatutaria o de acuerdo no se convierte en exceso, porque el precepto no dice qué ocurre cuando se aplica el sistema sin ellos y deducir una consecuencia de su silencio es cobertura inventada.",
+      "adr": "003"
+    },
+    {
+      "article": "219.2",
+      "summary": "`shares_exceeding_agreement` es el exceso aritmético `max(acciones_asignadas − máximo_acordado, 0)` en los dos regímenes de aplicabilidad, y la aplicabilidad no lo replica: con previsión estatutaria ausente, 50 acciones asignadas y máximo de 1.000 el exceso es `0`, y con máximo de 1.000 y 1.200 asignadas es `200` aunque falte el acuerdo.",
+      "adr": "030"
+    },
+    {
+      "article": "218 y 219",
+      "summary": "Los nueve párrafos de los dos artículos (líneas 2303-2319 de `sources/lsc_1_2010/2026/BOE-A-2010-10544.md`) están copiados byte a byte, con el `>` de las notas `<small>` retirado para que no se lean como directiva de módulo: `check_legal_text.py` revisa 22 párrafos con 5 idénticos al BOE y 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": "218 y 219",
+      "summary": "La `catala-metadata` del módulo es byte a byte la spec congelada de `docs/wave4_backlog/lsc.json` para este ticket (huella `ffaee9e695e02cb017e1030100b61bca7d939251f252bb3a79eab7d42833674f`, la de la recongelación del ADR 030 §8.6): ningún `input`, `output` ni sub-scope cambiado, y los tres imports de `produces` existen como scopes declarados.",
+      "adr": "030"
+    },
+    {
+      "article": "218 y 219",
+      "summary": "No hay condición negativa ni excepción hermana que silencie un `Conflict`: las cuatro definiciones internas son definiciones únicas de una línea cada una y ninguna regla usa `under condition … not (…)`; el módulo no tiene ramas en conflicto que resolver.",
+      "adr": "003"
+    },
+    {
+      "article": "218 y 219",
+      "summary": "El devengo no se activa: los arts. 218 y 219 no contienen fecha de corte ni circunstancia personal o familiar, el módulo no recibe fechas y el ticket no declara `boundary_dates`, así que `TaxPeriod.accrual_date`, `CompletedAge` y ADR 001 no tienen entrada donde aplicarse.",
+      "adr": "001"
+    },
+    {
+      "article": "218 y 219",
+      "summary": "Los tres umbrales del ticket llevan sus tres literales con `#[test]` exacto y dentro de bloque `catala`: el diez por ciento en `9.99 %`, `10 %` y `10.01 %` (máximo estatutario y acuerdo de la junta), el cuatro por ciento en `3.99 %`, `4 %` y `4.01 %` (más `3 %`, `5 %` y `6 %` en el fichero del Oracle) y el `$0` en `$0.00` y `$0.01` de beneficio más cero acciones; la clase `negative_money` se acredita con beneficios negativos en los dos tipos sociales.",
+      "adr": null
+    },
+    {
+      "article": "218 y 219",
+      "summary": "Los 70 casos (29 del Coder y 41 del Oracle) pasan en `clerk test --backend interpret` y coinciden con el recálculo independiente hecho desde el texto: una implementación propia de los dos artículos —tope del diez por ciento solo en la limitada, dividendo preferente `max(4 %, tipo estatutario)`, restas de atenciones, suelo sobre la detracción y exceso aritmético del art. 219— reproduce las 70 aserciones con 0 divergencias y redondeo al céntimo mitad alejándose de cero.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "218.3",
+      "summary": "`src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md:142-144` afirma que `profit_available_for_sharing` «se publica con su signo» y que acotar el remanente «escondería un importe que el precepto nombra y que el llamador necesita ver», y `src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md:43` y `:571` hablan de «el remanente publicado»; pero la `catala-metadata` congelada declara ese campo `internal`, de modo que no forma parte de la salida del scope, ningún consumidor puede leerlo (no hay ningún `consumes` que lo pida) y ningún test puede afirmarlo, así que el argumento de la prosa no se sostiene con la interfaz congelada. La frase del BOE de la que sale el importe es «la participación solo podrá ser detraída de los beneficios líquidos y después de estar cubiertas las atenciones de la reserva legal y de la estatutaria y de haberse reconocido a los accionistas un dividendo del cuatro por ciento del valor nominal de las acciones o el tipo más alto que los estatutos hayan establecido» (art. 218.3). Ningún valor esperado cambia —con el suelo sobre la detracción el resultado es `$0.00` también con el remanente negativo—, pero la prosa debe decir «conserva su signo» en vez de «se publica», o el Planner tendrá que decidir si ese remanente debe ser `output`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "218.2",
+      "summary": "El epígrafe `src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md:144` anuncia «`9 %`, `10 %` y `11 %`», pero los tres casos que le siguen en §2.2 usan `9.99 %`, `10 %` y `10.01 %` y la prosa de la misma sección (`:147-148`) habla de `10.01 %`; el epígrafe quedó con los literales de un borrador anterior. La frase del BOE es «el porcentaje máximo de participación en ningún caso podrá ser superior al diez por ciento de los beneficios repartibles entre los socios» (art. 218.2), y las fronteras que exige la red de seguridad son `$u-0.01`, `$u` y `$u+0.01`: los tests son los correctos y `check_boundaries.py` está en verde, así que solo hay que corregir el epígrafe a `9.99 %`, `10 %` y `10.01 %`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.67
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.22
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.55
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_profit_sharing_remuneration.catala_en.md src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.14
+    },
+    {
+      "command": "python3 (cruce ciego: recálculo independiente de los 70 casos desde los arts. 218 y 219 y las definiciones de los dos ficheros de tests)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (comparación byte a byte del bloque catala-metadata con docs/wave4_backlog/lsc.json y de las líneas 2303-2319 de sources/lsc_1_2010/2026/BOE-A-2010-10544.md con el módulo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-06 --role auditor --base a4432081c18b50e0eaa7148c8bcc8b091c9bbfca",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}

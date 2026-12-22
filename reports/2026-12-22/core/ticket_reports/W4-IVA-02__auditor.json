@@ -1,0 +1,161 @@
+{
+  "ticket_id": "W4-IVA-02",
+  "role": "auditor",
+  "module": "Iva_base_special_rules",
+  "thresholds_verified": [
+    "$0",
+    "0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "79",
+      "summary": "Texto legal literal: las 41 líneas con texto del bloque sources/liva_37_1992/2026/BOE-A-1992-28740.md:3157-3238 aparecen como párrafo propio y byte a byte en src/iva/2026/iva_base_special_rules.catala_en.md, comprobadas una a una además del script. `check_legal_text.py --file` cierra con 48 párrafos revisados, 35 idénticos byte a byte y 0 avisos: el único párrafo del módulo que se parece al BOE sin serlo (similitud 0,59) es un comentario `#` de contrato que cita entrecomillado el párrafo segundo, no una redacción sustitutiva. Las cinco notas de consolidación (`> <small>…</small>`) se copian con su `>` inicial pero sangradas cuatro espacios, de modo que Catala no las confunde con directivas. No hay resumen, paráfrasis ni texto de la redacción con efectos 2027.",
+      "adr": null
+    },
+    {
+      "article": "79",
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo es el `catala_metadata` de docs/wave4_backlog/iva_nucleo.json para W4-IVA-02, cuyo SHA-256 es 4e8e260718ea225904cd0a8c808b252b270d1453d3ccd765cbd1bddacc460189 (la huella que el prompt fija). La única diferencia es el salto de línea final del bloque, sin efecto en la declaración. Los dos `input` de `IvaNonMonetaryConsideration`, los cuatro de `IvaMixedOperationSplit`, los siete de `IvaSelfConsumptionBase`, los seis de `IvaLinkedPartyBase`, los tres de `IvaCommissionBase`, los cuatro de `IvaInvestmentGoldSuppliedBase` y los dos de `IvaForeignCurrencyBase` están todos con el mismo nombre, tipo y orden, y los nueve `internal` y los diez `output` coinciden uno a uno: ningún `input`, `output` ni sub-scope se ha cambiado sin pasar por el Planner.",
+      "adr": null
+    },
+    {
+      "article": "79",
+      "summary": "Redondeo único (red de seguridad §1): el módulo no encadena ningún producto ni división sobre `money`. Los tres `internal … content money` son sumas de importes legales —`partial_monetary_total` (art. 79.uno, párrafo tercero: «el resultado de añadir … el importe de la parte dineraria»), `market_value_total` (art. 79.dos) y `transformation_cost` (art. 79.tres, regla 2.ª: «incluidos los gastos de personal»)— y no van seguidos de otra operación sobre `money`; las sumas de `money` son exactas al céntimo. Las dos magnitudes compuestas se hacen en `decimal` y se convierten a `money` una sola vez con `$1.00 * (…)`: la proporción del art. 79.dos (`(decimal of single_price_amount) * goods_share`) y el producto del art. 79.once (`(decimal of consideration_in_foreign_currency) * bank_of_spain_selling_rate_at_accrual`). Nada se trunca (ADR 003 §3.e.1) y ninguna fracción que prorratea se sale de `[0, 1]`.",
+      "adr": "003"
+    },
+    {
+      "article": "79.dos",
+      "summary": "Proporción acotada, no producto encadenado: `goods_share` y `services_share` se componen en `decimal` como cociente del valor de mercado de cada parte entre la suma, con `Decimal.max of (0.0, Decimal.min of (1.0, …))`, que es la acotación en `[0, 1]` que manda ADR 003 §3.e.2, y se aplican una sola vez al precio único. El caso de la suma nula no calcula ningún cociente: el guardián `market_value_total <= $0` deja la proporción en 0.0 y las dos bases salen del literal `$0.00`, que es exactamente lo que decide ADR 022 §1.2 (sin mitades, sin base residual y sin atribuir el precio a la parte con más valor).",
+      "adr": "003"
+    },
+    {
+      "article": "79.uno",
+      "summary": "Cadena de los tres párrafos como excepciones encadenadas y nunca hermanas (ADR 003 §4.3, AGENTS.md §1.2): `self_consumption_rules_art_79_uno_paragraph_two` (párrafo segundo, regla general) → `non_monetary_agreed_amount_art_79_uno_paragraph_one` con `exception` del anterior (párrafo primero, el «lo contrario» del «salvo que se acredite») → `partial_monetary_consideration_art_79_uno_paragraph_three` con `exception` del primero (párrafo tercero, «No obstante»), en el orden de prelación del texto. La comparación del párrafo tercero es contra «el determinado por aplicación de lo dispuesto en los párrafos anteriores», que el módulo reconstruye con `if agreed_amount_is_accredited then agreed_amount_in_money else value_by_self_consumption_rules`. La exigencia de parte dineraria positiva es la duda 1 de las «Dudas del mismo lote» de ADR 022, que pide compare contra `$0` antes de encadenar el párrafo tercero.",
+      "adr": "022"
+    },
+    {
+      "article": "79.dos",
+      "summary": "`split_applies` es la aplicabilidad legal del reparto, no la calculabilidad del cociente: el BOE lo escribe en negativo —«Lo dispuesto en el párrafo anterior no se aplicará cuando dichos bienes o servicios constituyan el objeto de prestaciones accesorias de otra principal sujeta al impuesto»— y el módulo lo publica como `not (is_accessory_prestation_of_a_principal_operation)` en una `definition`, no en un `under condition` que silencie un `Conflict`, tal como congela el comentario de la metadata y decide ADR 022 §1.1. Con accesoriedad, las dos bases son `$0.00` (ADR 022 §1.3). La clase de operación «por precio único … de diversa naturaleza» la afirma el llamador al invocar el scope.",
+      "adr": "022"
+    },
+    {
+      "article": "79.cinco",
+      "summary": "La regla de valoración no es automática y las tres letras son alternativas del mismo requisito: `market_value_rule_applies` exige `parties_are_linked` y una de las letras a) («no tenga derecho a deducir totalmente el impuesto» y contraprestación inferior), b) (prorrata, operación que no genera el derecho y contraprestación inferior) o c) (prorrata, operación que genera el derecho y contraprestación superior), con `not (recipient_has_total_deduction_right)` y `not (operation_generates_right_to_deduction)` dentro de una `definition` booleana y no como condición negativa de una regla general: las dos son literales del precepto. «Inferior» y «superior» se comparan de forma estricta (`<` y `>`), de modo que la igualdad no cumple ninguna letra. La base es `normal_market_value` bajo `exception` de la regla general (`ordinary_consideration_rule_art_78`), que devuelve la contraprestación pactada. La letra a) se mide con `normal_market_value` porque «la que correspondería en condiciones de libre competencia» y «el valor normal de mercado» son la misma magnitud (ADR 022, dudas del mismo lote, punto 2).",
+      "adr": "022"
+    },
+    {
+      "article": "79.tres",
+      "summary": "Las tres reglas del apartado tres y el supuesto del apartado cuatro comparten magnitud de salida y entran como la enumeración congelada `IvaSelfConsumptionClass`: regla 1.ª la base de la operación de adquisición (con los bienes importados subsumidos en `acquisition_base_amount`, porque el precepto remite al impuesto a la importación y `sources/` no fija esa liquidación), regla 2.ª `cost_of_goods_and_services_used + personnel_expenses_amount` («incluidos los gastos de personal efectuados con la misma finalidad», suma y no tope), regla 3.ª `value_at_delivery` («No obstante» desplaza a las dos anteriores, y la presunción de deterioro total del párrafo final llega como valor de entrega del llamador) y apartado cuatro `service_provision_cost + assigned_assets_depreciation_amount` («incluida, en su caso, la amortización de los bienes cedidos»).",
+      "adr": null
+    },
+    {
+      "article": "79.seis a 79.nueve",
+      "summary": "Las cuatro operaciones de comisión en nombre propio son la contraprestación convenida por el comisionista con la comisión restada (apartados seis y ocho) o sumada (apartados siete y nueve), en `match` sobre `IvaCommissionOperationClass`; el signo de la comisión lo pone el texto («menos» / «más») y no se acota el resultado.",
+      "adr": null
+    },
+    {
+      "article": "79.diez",
+      "summary": "El oro aportado se añade como excepción encadenada de la contraprestación general, bajo las dos condiciones conjuntas que el precepto enumera en una sola frase: «en las que se emplee oro aportado por el destinatario de la operación cuya adquisición o importación hubiese estado exenta por aplicación de la exención prevista en el apartado uno, número 1.º del artículo 140 bis». Los dos hechos entran como booleanos y el valor de mercado del oro entra «determinado en la fecha de devengo del Impuesto» como dato ya referido al devengo. La exclusión «que no tengan por objeto o resultado oro de inversión» no tiene campo en el contrato congelado y la afirma el llamador al invocar el scope.",
+      "adr": null
+    },
+    {
+      "article": "79.once",
+      "summary": "La contraprestación en divisa se convierte con un único producto: «se aplicará el tipo de cambio vendedor, fijado por el Banco de España, que esté vigente en el momento del devengo». El tipo entra como `decimal` y el producto se compone en `decimal` antes de la conversión a `money`, de modo que un tipo de cuatro decimales no pierde precisión ni redondea dos veces (ADR 003 §3.c.1 y §3.d.1).",
+      "adr": "003"
+    },
+    {
+      "article": "79.doce",
+      "summary": "El apartado doce no añade regla propia: manda incluir o excluir en estas bases los gastos y componentes de los apartados dos y tres del art. 78, y ADR 014 §9 decide que el ajuste se hace una sola vez en el llamador con el scope del art. 78, no dentro de cada regla especial. Ningún scope de este módulo duplica las siete partidas del art. 78 ni las vuelve a acotar.",
+      "adr": "014"
+    },
+    {
+      "article": "79",
+      "summary": "Sin suelo `$0` en ninguna salida (ADR 003 §4.1 y ADR 023 §2.2): el art. 79 no contiene cláusula de no negatividad y sus salidas son bases, no deducciones en cuota, de modo que el suelo que ADR 003 §4.1 reserva a las deducciones no alcanza a ningún `output` del módulo. El signo se conserva en los siete scopes y los tests lo fijan con importes negativos literales en el apartado uno, dos, tres, cinco, seis, diez y once.",
+      "adr": "003"
+    },
+    {
+      "article": "79.diez y 79.once",
+      "summary": "Devengo: el art. 79 no mide ninguna circunstancia personal ni familiar ni ninguna edad, así que no hay fecha de devengo que aplicar a un cómputo de edad (`CompletedAge` / `TaxPeriod.accrual_date` no intervienen, y no se usan los arts. 12 y 13 LIRPF). Las dos únicas referencias temporales del precepto —«el valor de mercado de dicho oro, determinado en la fecha de devengo del Impuesto» (art. 79.diez) y «el tipo de cambio vendedor … vigente en el momento del devengo» (art. 79.once)— entran ya referidas al devengo en campos cuyo nombre lo dice (`investment_gold_market_value_at_accrual`, `bank_of_spain_selling_rate_at_accrual`), que es lo que congeló el Planner. El artículo no tiene fechas de corte, listas ni escalas, así que no procede ningún `boundary_dates`.",
+      "adr": "001"
+    },
+    {
+      "article": "79",
+      "summary": "Tests: 129 casos con el atributo exacto `#[test]` dentro de un bloque ```catala (52 del Coder y 77 del Oracle; 129 `declaration scope Test_` y 129 marcas, sin `##[test]`, `#[Test]` ni `# [test]`), y `clerk test --backend interpret` los ejecuta de verdad: 129/129, 0 fallos, ratio 100 por cien. No es el «0 fallos sobre cero casos» de la red de seguridad §6. Reescritas las siete reglas del art. 79 en un modelo decimal independiente y contrastadas contra las 184 aserciones de los dos ficheros, el resultado es 0 discrepancias: los esperados del Coder y del Oracle se deducen del BOE. El redondeo del céntimo que usan (mitad alejándose de cero) es el de src/core/fiscal_types.catala_en.md §4.2.",
+      "adr": null
+    },
+    {
+      "article": "79",
+      "summary": "Fronteras y clases de borde: el umbral `$0` se prueba en `$0.00` y en `$0.01` en los seis apartados que lo contienen (uno, dos, tres/cuatro, cinco, seis a nueve, diez y once) y el umbral `0` de la proporción en la suma de valores de mercado nula y en el tipo de cambio `0.0`; `check_boundaries.py` queda en verde sin aviso para W4-IVA-02. `zero_divisor` se cubre con los dos divisores declarados, `goods_market_value` y `services_market_value`, en `$0.00` —con precio único nulo, con precio positivo y con un solo divisor positivo—, y `negative_money` con importes negativos literales en siete apartados. Los `zero_divisor_fields` del ticket son campos de la interfaz del scope (`input` de `IvaMixedOperationSplit`) y los diez `produces[].scope` están declarados en la metadata, como exige la red de seguridad §5; el módulo no tiene ningún `consumes` con `via: subscope`, así que §8 no le alcanza.",
+      "adr": null
+    },
+    {
+      "article": "79",
+      "summary": "Hacks anti-conflicto: los bloques ```catala``` del módulo no contienen ningún `under condition` que empiece por `not`; las tres apariciones de `not` están dentro de `definition` y son literales del precepto («Lo dispuesto en el párrafo anterior no se aplicará cuando…», «Que el destinatario de la operación no tenga derecho a deducir totalmente el impuesto», «tratándose de una operación que no genere el derecho a la deducción»), y `check_repo.py` no emite para este módulo el aviso de condición negativa que sí emite para otros ocho ficheros. Las tres excepciones del art. 79.uno están encadenadas una sobre otra y no hay excepciones hermanas en ningún scope.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "79",
+      "summary": "Referencia documental rota en los tests del Coder: src/iva/tests/test_iva_base_special_rules.catala_en.md:17 sitúa las dos clases de entrada en «el apartado 8» («Las dos clases de entrada del ticket se cubren en el apartado 8: `negative_money` … y `zero_divisor` …»), pero el fichero solo tiene los apartados 1 a 7 y las clases están repartidas por ellos, con `negative_money` en los apartados uno, dos, cinco, seis y once y `zero_divisor` en el dos. La cobertura existe y está verificada —`check_boundaries.py` da 281/281 tickets con sus clases cubiertas y yo he visto los casos uno a uno—, y no cambia ningún resultado; falta corregir el puntero o añadir el índice que anuncia.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "79",
+      "summary": "Integración tras la fusión (red de seguridad §10): el ticket ya está integrado en lo que cuenta —entrada en clerk.toml:34, sus siete scopes y dos enumeraciones en docs/SYMBOLS_INDEX.md:9223-9281 y fila propia en docs/COVERAGE.md:432—, pero el párrafo de cabecera de esa sección, docs/COVERAGE.md:427, sigue afirmando «Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda», que ya es falso para este módulo, y la fila del ticket sigue en `pendiente`. ADR 022, consecuencia 6, asigna ese refresco al Integrador cuando se cierre la tanda; lo anoto para que no quede atrás como en la cola de la 2B.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de `verify-scope`: 024a1e040deb17fde2f18c5409b7923d2ad270f9)",
+      "status": "ok",
+      "duration_seconds": 0.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_base_special_rules.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.61
+    },
+    {
+      "command": "python3 - <<'PY' (las 41 líneas del bloque sources/liva_37_1992/2026/BOE-A-1992-28740.md:3157-3238 contra el módulo y contra el extracto del Oracle, como párrafo propio y byte a byte; las 5 notas del BOE; y comparación del bloque `catala-metadata` con la spec congelada y su SHA-256)",
+      "status": "ok",
+      "duration_seconds": 0.09
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.60
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.12
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_base_special_rules.catala_en.md src/iva/tests/test_iva_base_special_rules_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.84
+    },
+    {
+      "command": "python3 - <<'PY' (modelo decimal independiente de los siete scopes del art. 79 contra las 184 aserciones de los dos ficheros de tests: 0 discrepancias; recuento de marcas `#[test]` frente a `declaration scope Test_`; búsqueda de `under condition … not` y de `internal … content money` entre dos operaciones)",
+      "status": "ok",
+      "duration_seconds": 0.04
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-02 --role auditor --base 024a1e040deb17fde2f18c5409b7923d2ad270f9",
+      "status": "ok",
+      "duration_seconds": 0.16
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.38
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W2-CT-03",
+  "role": "oracle",
+  "module": "Catalonia_birth_and_foster_deductions",
+  "thresholds_verified": [
+    "$300.00",
+    "$150.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "612-1.1 a)",
+      "summary": "La declaración conjunta de los progenitores deduce 300 euros por cada hijo nacido o adoptado en el período, sin dividir esa cuantía entre los dos progenitores: el reparto ya está hecho en la letra b). Se prueba con 1, 2, 3 y 7 hijos (300,00 / 600,00 / 900,00 / 2.100,00).",
+      "adr": "005"
+    },
+    {
+      "article": "612-1.1 b)",
+      "summary": "La declaración individual deduce 150 euros por progenitor y por hijo; el prorrateo de la conjunta no se aplica otra vez. Se fija con 1, 2, 3 y 37 hijos (150,00 / 300,00 / 450,00 / 5.550,00).",
+      "adr": "005"
+    },
+    {
+      "article": "612-1.1 c)",
+      "summary": "La letra c) es la excepción de la b) en la declaración individual (nota 2 del fragmento del Planner): el progenitor de una familia monoparental aplica 300 euros por hijo y no 150, así que 1 hijo en monoparental vale 300,00 frente a los 150,00 del mismo caso con single_parent_family falso. En la declaración conjunta las letras a) y c) coinciden en 300 euros, de modo que ese caso no discrimina numéricamente y se incluye como control de que la excepción no duplica ni resta la cuantía.",
+      "adr": null
+    },
+    {
+      "article": "612-1.2",
+      "summary": "«La misma deducción es aplicable en caso de acogimiento familiar»: las cuantías de las tres letras se aplican idénticas al contador de menores acogidos (1 y 2 en conjunta: 300,00 y 600,00; 1 y 3 en individual: 150,00 y 450,00; 2 en monoparental: 600,00).",
+      "adr": null
+    },
+    {
+      "article": "612-1.3",
+      "summary": "Cada salida se calcula con su propio contador, porque la incompatibilidad del apartado 3 y la definición de la entrada de acogimiento (que excluye a los adoptados en el período) convierten a las dos poblaciones en disjuntas. El caso que discrimina el doble cómputo es 1 nacido y 1 acogido en individual: 150,00 y 150,00, no 300,00 y 300,00.",
+      "adr": null
+    },
+    {
+      "article": "612-1",
+      "summary": "Las cuantías son 300 y 150 euros enteros multiplicados por un contador entero, así que todo el ticket es aritmética exacta: no hay fracción de céntimo ni redondeo que ejercitar. El producto se compone en decimal y se convierte a money una sola vez por salida (ADR 003 §3.d.1), como manda la nota de redondeo del fragmento.",
+      "adr": "003"
+    },
+    {
+      "article": "612-1",
+      "summary": "Los contadores negativos son datos fuera de dominio del llamador (ADR 003 §4.4) y, si llegaran, la deducción se acota en $0 por salida (ADR 003 §4.1 y la nota de redondeo del ticket): se prueba con −1 nacido, −1 acogido, ambos negativos y con un contador negativo junto a otro positivo, que no se arrastra.",
+      "adr": "003"
+    },
+    {
+      "article": "612-1",
+      "summary": "El ticket no tiene fronteras de importe u−0,01 / u / u+0,01: boundary_thresholds está vacío y ninguna entrada del contrato es un importe (filing_mode, un booleano y dos contadores enteros), así que no existe valor de entrada al que restar o sumar un céntimo. La cuantía se fija en su valor exacto con escenarios gemelos que solo cambian de letra (150,00 frente a 300,00) y el contador se prueba en su punto 0 (lista vacía) y en el singleton 1.",
+      "adr": "003"
+    },
+    {
+      "article": "612-1",
+      "summary": "No hay tramos de escala autonómica ni columna «cuota íntegra» que comprobar en este artículo: es una deducción de cuantía fija sin límite de base ni umbral de edad, de modo que esa parte de la plantilla de tests no aplica y no se simula.",
+      "adr": null
+    },
+    {
+      "article": "612-1",
+      "summary": "Puerta de entrega: `clerk typecheck` en verde («Typechecking successful!», cero `[ERROR]` y ningún diagnóstico sobre el fichero del Oracle), no `clerk test`, porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción. Se comprobó con un control negativo que el fichero se typechequea de verdad: una `definition result.campo_que_no_existe` en el primer caso produjo «unknown identifier for a variable of scope Catalonia_birth_and_foster_deductions.CataloniaBirthOrAdoptionDeduction» sobre este fichero y salida 123, y el fichero se restauró idéntico (SHA-256 68f97923a97715308c9c1cfb7d9a83500f6f4753ade0a34c1ac1bbc4d2dc69cb).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "612-1.1",
+      "summary": "La duda del Planner sobre la lectura «por declaración» frente a «por cada hijo» queda resuelta a favor de la segunda por el ADR 005 §11 (el Manual de ayuda pide el «número de hijos» en la casilla) y así se prueba en los 30 casos, pero sigue pendiente el contraste con Renta WEB o con el Manual de Renta 2026: si la AEAT liquidara una sola cuantía por declaración, todos los escenarios de más de un hijo cambian de importe.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-1.2",
+      "summary": "La spec congelada declara un único `internal children_generating_deduction` para las dos salidas. La lectura del Oracle es un contador por salida (el de nacidos/adoptados para `birth_or_adoption_deduction` y el de acogidos para `foster_care_deduction`), porque cargar el contador combinado en las dos deducciones daría dos veces la misma persona y contradiría el apartado 3. Conviene que el Coder y la auditoría confirmen que el interno no se usa como contador único de las dos salidas; el caso que lo discrimina es 1 nacido y 1 acogido en individual (150,00 y 150,00 frente a 300,00 y 300,00).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-1.3",
+      "summary": "La incompatibilidad entre adopción y acogimiento no es comprobable con el contrato congelado: el scope recibe dos contadores y no puede detectar que la misma persona menor se haya contado en los dos. Queda como precondición del llamador (el fragmento ya define la entrada de acogimiento como «excluidos los adoptados en el período») y así se documenta en el fichero de tests; los escenarios mixtos usan poblaciones disjuntas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "612-1",
+      "summary": "El fragmento declara `edge_classes: [\"negative_money\"]` con `edge_classes_strict: true`, pero la spec congelada no tiene ninguna entrada de tipo `money`: la evidencia que exige `scripts/check_boundaries.py` (un literal `-$…`) no se puede escribir en un test de este scope, y el Oracle solo puede aportar el equivalente en el contrato, un contador entero negativo. El Coder se encontrará el mismo muro al pasar `check_repo.py`. Procede declarar `edge_classes: []` en el fragmento de este ticket o aceptar el contador negativo como evidencia.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-CT-03",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "segunda pasada de recálculo a mano (script temporal en mktemp -d, fuera del worktree): re-derivación del importe por hijo (letra a 300 / letra b 150 / letra c 300) y del producto con cada contador, con suelo en $0, contrastada contra las 60 aserciones del fichero",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 186.4
+    },
+    {
+      "command": "control negativo: `definition result.campo_que_no_existe equals 1` sembrada en el primer caso y `clerk typecheck`",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "restauración del fichero desde la copia con `cp` y SHA-256 idéntico al de antes del control negativo, más `clerk typecheck` de confirmación",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: por instrucción del ticket la puerta del Oracle es `clerk typecheck`, porque el módulo es el esqueleto sin lógica y las aserciones fallarían por construcción; el cruce lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

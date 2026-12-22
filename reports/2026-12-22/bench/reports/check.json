@@ -1,0 +1,81 @@
+{
+  "candidate": {
+    "revision": "1964d41a14901e81af33eaea2e66348d14f12d9e",
+    "sources": "614b168b6df89ecb768130545b8b576a56a620859c4db15fddde0360cd3889eb",
+    "generated": "c25884b62dc1910a97c14e38fc68619c13611151c1d7d246142c7a1ef5fd6547"
+  },
+  "version": "IRPF-2026-art64-v1",
+  "panel": "d15ae3229ee47581a6ec149fe5d2a569c83f69be6d357a8cecd04147e6c56f42",
+  "protocol": "fc5247886efb472d2875be1e8e4c45a73949cb791bcafd96073cdb5ba494c92f",
+  "official_credit": false,
+  "cases": 8000,
+  "fields": 24000,
+  "regressions": [],
+  "known": [
+    [
+      "irpf-748",
+      "general_tax",
+      1
+    ],
+    [
+      "irpf-748",
+      "state_tax",
+      1
+    ],
+    [
+      "irpf-2890",
+      "general_tax",
+      1
+    ],
+    [
+      "irpf-2890",
+      "state_tax",
+      1
+    ],
+    [
+      "irpf-6950",
+      "general_tax",
+      1
+    ],
+    [
+      "irpf-6950",
+      "state_tax",
+      1
+    ],
+    [
+      "irpf-13341",
+      "general_tax",
+      1
+    ],
+    [
+      "irpf-13341",
+      "state_tax",
+      1
+    ],
+    [
+      "irpf-19648",
+      "general_tax",
+      1
+    ],
+    [
+      "irpf-19648",
+      "state_tax",
+      1
+    ],
+    [
+      "irpf-21818",
+      "general_tax",
+      1
+    ],
+    [
+      "irpf-21818",
+      "state_tax",
+      1
+    ]
+  ],
+  "fixed": [],
+  "lost_coverage": [],
+  "execution_errors": [],
+  "passed": true,
+  "strict": false
+}

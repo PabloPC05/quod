@@ -1,0 +1,60 @@
+{
+  "base_sha": "5e66925d6871da02a5d08f2f04e681e400251891",
+  "candidate_sha": "c6634346233f50fade751d10fb0463e7b384ebc6",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "4b3cbfe4ac1c341a8b7cd8eeed2b6eb0f7e2d79d490f20b6a344ae30b92407fd",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "997ff14e457891e422dfd2ffa4f18add3d04909cfb6e3669677bac0590599e9d",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "44e4b351f9efe2458fd6b2d9bdbf5bc88f0644bf08a58816f19533c4798e96d1",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "obligations": {
+    "LGT_58_2003:2026:art-54": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/general_liquidable_base.catala_en.md",
+      "scope": "GeneralLiquidableBase",
+      "source_path": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "test": "src/pilot/tests/test_general_liquidable_base.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "cc7b554f4d194334f66988ca7663f67ef58d17e742c4e064354e47cb65695b5e",
+  "spec_hash": "056ad1222bff9509e85c39bbdd6d764daddfd85bde6f0b0c3d1ab254743ead7e",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "LGT_58_2003:2026:art-54"
+}

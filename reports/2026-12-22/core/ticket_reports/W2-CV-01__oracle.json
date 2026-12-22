@@ -1,0 +1,196 @@
+{
+  "ticket_id": "W2-CV-01",
+  "role": "oracle",
+  "module": "Valencia_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$1,980.00",
+    "$6,000.00",
+    "$6,105.00",
+    "$12,000.00",
+    "$22,000.00",
+    "$32,000.00",
+    "$42,000.00",
+    "$52,000.00",
+    "$62,000.00",
+    "$72,000.00",
+    "$100,000.00",
+    "$150,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "8,8 %",
+    "11,7 %",
+    "14,6 %",
+    "17 %",
+    "19,4 %",
+    "21,9 %",
+    "24,4 %",
+    "26,1 %",
+    "27,35 %",
+    "28,35 %",
+    "29,35 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "2.1",
+      "summary": "La tabla transcrita es la del CUERPO del art. 2 (12.000 / 22.000 / 32.000 / 42.000 / 52.000 / 62.000 / 72.000 / 100.000 / 150.000 / 200.000 con 8,8 %, 11,7 %, 14,6 %, 17 %, 19,4 %, 21,9 %, 24,4 %, 26,1 %, 27,35 %, 28,35 % y 29,35 %) y el límite de cada tramo pertenece al inferior: la columna «Cuota íntegra» cierra al céntimo en los diez límites (12.000 × 8,8 % = 1.056,00; + 10.000 × 11,7 % = 1.170,00 → 2.226,00; + 1.460,00 → 3.686,00; + 1.700,00 → 5.386,00; + 1.940,00 → 7.326,00; + 2.190,00 → 9.516,00; + 2.440,00 → 11.956,00; + 28.000 × 26,1 % = 7.308,00 → 19.264,00; + 50.000 × 27,35 % = 13.675,00 → 32.939,00; + 50.000 × 28,35 % = 14.175,00 → 47.114,00). Se contrasta la lista completa de tramos con sus once tipos.",
+      "adr": "003"
+    },
+    {
+      "article": "2.1 (nota de 2027)",
+      "summary": "La nota «Téngase en cuenta» que sigue al art. 2 transcribe la disposición transitoria 3.ª de la Ley 5/2026 (8,7 % a 29,25 %, efectos desde el 1 de enero de 2027) y queda fuera del ejercicio 2026. El caso de transcripción de la tabla la detecta: fija los once tipos del cuerpo del artículo y ninguna fila puede llevar los de 2027.",
+      "adr": null
+    },
+    {
+      "article": "6",
+      "summary": "La tributación conjunta aplica «la establecida en el artículo Segundo de la presente Ley», es decir la misma tabla: no hay segunda escala que transcribir ni importes distintos en conjunta, así que los casos de la escala general valen en las dos modalidades.",
+      "adr": null
+    },
+    {
+      "article": "2 bis.1.a)",
+      "summary": "El mínimo autonómico de referencia de los casos es 6.105,00 euros anuales, el mínimo del contribuyente del art. 2 bis.1.a) de la Ley 13/1997; entra como input del llamador y el art. 56.2 reparte su parte entre las dos bases. escala(6.105,00) = 6.105 × 8,8 % = 537,24, que es la minoración que se resta en el art. 74.1.2.º, de modo que la cuota en cada umbral es la columna del BOE menos 537,24 (518,76 / 1.688,76 / 3.148,76 / 4.848,76 / 6.788,76 / 8.978,76 / 11.418,76 / 18.726,76 / 32.401,76 / 46.576,76).",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "El resto del mínimo que no cabe en la base liquidable general se acota en la base liquidable del ahorro, porque el precepto dice que el mínimo «formará parte de» esa base y una parte no puede exceder su todo. Caso: general 1.000,00, ahorro 2.000,00 y mínimo 6.105,00 → 1.000,00 / 2.000,00.",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "Con base liquidable general negativa (arts. 48.a y 50.3 LIRPF) el mínimo va íntegro a la base del ahorro y la parte en la general es cero; es el párrafo tercero y la evidencia de la clase negative_money en ValenciaMinimumAllocation.",
+      "adr": null
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La minoración se aplica a la parte del mínimo que corresponde a la base liquidable general (regional_minimum_in_general_base), no al mínimo total: con base 2.000,00 y mínimo 6.105,00 la cuota es escala(2.000,00) − escala(2.000,00) = 176,00 − 176,00 = 0,00. Restar el mínimo total daría una cuota negativa que el art. 74 no contempla.",
+      "adr": null
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La cuota general no se acota en $0: la cláusula «sin que pueda resultar negativa» solo aparece en el art. 75, de modo que fuera de esa especialidad el resultado es la resta exacta de dos importes de escala ya redondeados al céntimo (ADR 003 §3.c.2).",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se devuelve como fracción en [0, 1] redondeada una sola vez a cuatro decimales, que son los dos decimales del porcentaje del precepto: 518,76 / 12.000,00 = 0,0432; 1.688,76 / 22.000,00 = 0,0768; 3.148,76 / 32.000,00 = 0,0984; 4.848,76 / 42.000,00 = 0,1154; 6.788,76 / 52.000,00 = 0,1306; 8.978,76 / 62.000,00 = 0,1448; 11.418,76 / 72.000,00 = 0,1586; 18.726,76 / 100.000,00 = 0,1873; 32.401,76 / 150.000,00 = 0,2160; 46.576,76 / 200.000,00 = 0,2329; 134.626,76 / 500.000,00 = 0,2693.",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "Con base liquidable general cero el cociente tiene denominador nulo y el tipo medio es Absent, y con base negativa tampoco hay tipo de gravamen: el caso de base −5.000,00 espera Absent, que es lo que hace State_gross_tax.StateGeneralScale.general_average_tax_rate con el mismo esquema del art. 63.2 y lo que la nota de la spec congelada anuncia («es el mismo esquema de State_gross_tax»).",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige las tres condiciones del precepto a la vez: anualidades del art. 7.k) positivas e inferiores a la base liquidable general y que los hijos no tengan derecho al mínimo por descendientes del art. 58; en cualquier otro caso prevalece el art. 74.1. La cuota es escala(anualidades) + escala(resto) − escala(parte del mínimo + 1.980,00), con suelo en cero. Con base 40.000,00, mínimo 6.105,00 y anualidades 10.000,00: escala(10.000) = 880,00, escala(30.000) = 3.394,00, suma 4.274,00, minoración escala(8.085,00) = 711,48 → 3.562,52; sin la especialidad, escala(40.000,00) = 5.046,00 − 537,24 = 4.508,76.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "El incremento de 1.980 euros anuales no es un dato del llamador: es la cifra del propio art. 75 y se suma a la parte del mínimo antes de aplicarle la escala. Se fija aislado con el caso de mínimo nulo, donde la minoración es escala(1.980,00) = 174,24 y la cuota 4.274,00 − 174,24 = 4.099,76.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "La parte del mínimo incrementado no puede exceder de la base liquidable general: con base 1.000,00, mínimo 1.000,00 y anualidades 500,00, escala(500) + escala(500) = 88,00 y la minoración es escala(1.000,00) = 88,00 → 0,00. Y el suelo del precepto se prueba con base 40.000,00, mínimo 39.000,00 y anualidades 10.000,00: 4.274,00 − 5.046,00 = −772,00 → 0,00. Con estas dos acotaciones las dos lecturas posibles del mínimo incrementado (acotarlo en la base o acotar la cuota en cero) dan el mismo importe en todo el dominio.",
+      "adr": null
+    },
+    {
+      "article": "76.1.º",
+      "summary": "La escala del ahorro se transcribe del texto estatal fijado (0 / 6.000 / 50.000 / 200.000 / 300.000 con 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %; la columna «Cuota íntegra» cierra en 570,00, 5.190,00, 22.440,00 y 35.940,00) porque la Ley 13/1997 no aprueba escala autonómica del ahorro. La minoración del número 2.º se prueba con un mínimo de 5.500,00 en la base del ahorro, reparto válido del mínimo total del art. 2 bis por el art. 56.2: escala(5.500,00) = 522,50 y cuotas 47,50 / 4.667,50 / 21.917,50 / 35.417,50 en los cuatro umbrales.",
+      "adr": null
+    },
+    {
+      "article": "76.1.º",
+      "summary": "El redondeo de money se fija con una fracción de céntimo exacta: en la base 6.105,00 el segundo tramo aporta 105 × 10,5 % = 11,025 € → 11,03 (alejándose de cero), escala 581,03 y cuota 581,03 − 522,50 = 58,53. Truncar daría 58,52.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas de base y el precepto no autoriza ninguna minoración ni ningún recorte de signo en este paso: 4.848,76 + 47,50 = 4.896,26; 134.626,76 + 50.417,50 = 185.044,26; y −100,00 + 95,00 = −5,00, que es la evidencia de negative_money en ValenciaGrossTax.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "75",
+      "summary": "Es la discrepancia de más riesgo del ticket, y es un silencio y no una contradicción: la spec congelada no escribe el incremento de 1.980 euros anuales del art. 75 ni lo declara como internal. Si el Coder no lo toma del texto legal, la cuota de todo contribuyente con anualidades por alimentos por debajo de la base sale 1.980 × tipo más alta (711,48 en lugar de 174,24 de minoración con el mínimo de 6.105,00). Se deja en severidad media y sin ADR porque el precepto y el precedente de State_gross_tax.StateGeneralScale (art. 64 LIRPF) no dejan nada que interpretar: lo que falta es la instrucción al Coder, no una decisión que un ADR pueda aportar. Casos que lo discriminan: Test_Valencia_Oracle_Food_Annuities_Subtraction_Base_Includes_1980 y Test_Valencia_Oracle_Food_Annuities_Specialty_Applies.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "La spec declara a la vez regional_personal_and_family_allowance (mínimo total) y regional_minimum_in_general_base (parte en la base general), y no dice cuál de los dos alimenta la minoración del art. 75, que habla de «la parte de la base liquidable general correspondiente al mínimo personal y familiar … incrementado en 1.980 euros». Las dos lecturas coinciden en todo el dominio si el llamador entrega el reparto del art. 56.2 (min(mínimo, base)) y solo divergen con una entrada incoherente, que es precondición del llamador (ADR 003 §4.4); los casos del fichero se han elegido para que ambas den el mismo importe.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El backlog declara edge_classes [negative_money, zero_divisor] pero no declara zero_divisor_fields, y el único divisor del ticket es la base liquidable general del art. 74.2. La clase se cubre con base cero → Absent (ADR 003 §3.e.4); conviene que el backlog declare el campo para que scripts/check_boundaries.py lo vigile.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "76.2.º",
+      "summary": "Ni el art. 76 ni la spec fijan un suelo en cero para la cuota del ahorro, mientras que el art. 75 lo dice expresamente para la general. Con una base del ahorro menor que la parte del mínimo que se le imputa la resta daría un importe negativo; los casos solo son coherentes si ValenciaMinimumAllocation acota el mínimo en la base (Test_Valencia_Oracle_Minimum_Split_Savings_Base_Below_Remainder). Queda por fijar si el scope del ahorro debe acotar en $0 por sí mismo para un llamador que pase un mínimo mayor que la base.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "La spec no dice si el «resto» del mínimo se acota en la base liquidable del ahorro. Los tests lo esperan acotado (general 1.000,00 y ahorro 2.000,00 con mínimo 6.105,00 → 1.000,00 / 2.000,00; sin bases → 0 / 0; con base del ahorro negativa → 0 / 0). Si la implementación devuelve 1.000,00 / 5.105,00 o −800,00, la discrepancia es de lectura del párrafo segundo y se escala en la auditoría streaming.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "La spec no escribe la condición de que las anualidades sean positivas. Leído al pie de la letra, unas anualidades de $0 son «inferiores a la base liquidable general» y la minoración se aplicaría sin contrapartida, alterando la cuota de todo contribuyente sin anualidades. Los tests esperan la regla general en anualidades nulas, negativas, iguales o superiores a la base: Test_Valencia_Oracle_Food_Annuities_Zero_Amount, ..._Negative_Amount, ..._Not_Applicable_Equals_General_Base y ..._Not_Applicable_Above_General_Base.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.1",
+      "summary": "El umbral $1,980.00 del backlog de la comunidad no es una frontera de este ticket: pertenece al incremento del art. 75 LIRPF, no se compara con ninguna magnitud y por eso no se prueba en u−0.01 / u / u+0.01, sino con la minoración escala(1.980,00) = 174,24 del caso de mínimo nulo. Se advierte para que la auditoría no lo busque como frontera de la tabla autonómica.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 66
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "clerk test --module Valencia_scale (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

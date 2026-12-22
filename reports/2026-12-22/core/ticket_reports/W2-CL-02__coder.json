@@ -1,0 +1,114 @@
+{
+  "ticket_id": "W2-CL-02",
+  "role": "coder",
+  "module": "CastileAndLeon_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "tres años",
+    "33 %",
+    "65 %",
+    "$5,550.00",
+    "$1,150.00",
+    "$1,400.00",
+    "$2,400.00",
+    "$2,700.00",
+    "$4,000.00",
+    "$4,500.00",
+    "$2,800.00",
+    "$3,000.00",
+    "$9,000.00"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "1 bis.Uno.b)",
+      "summary": "«Edad superior a 65 años» y «superior a 75 años» se aplican con 65 y 75 años cumplidos o más a la fecha de devengo (art. 61.3.ª LIRPF), y el segundo aumento es «adicional»: la regla de los 75 años es excepción encadenada de la de los 65 y suma 1.150 + 1.400 sobre los 5.550 generales, no los sustituye. Tests en 64, 65, 66, 74, 75 y 76 años más dos fronteras de mes (nacimiento el 31 de enero y el 31 de diciembre).",
+      "adr": "003"
+    },
+    {
+      "article": "1 bis.Dos.a)",
+      "summary": "Se sustituyen cuantías, no supuestos: la lista llega ya depurada por Minimo_personal.AllowanceGeneratingDescendants (W1-11) y el módulo solo aplica 2.400, 2.700, 4.000 y 4.500 euros. El ordinal no tiene criterio legal, así que es el orden de la lista del llamador (nota 2 de Minimo_personal) y se materializa con `List.sequence of 1, (n + 1)`, que cubre la lista vacía y la de cinco descendientes.",
+      "adr": null
+    },
+    {
+      "article": "1 bis.Dos.b)",
+      "summary": "La letra no repite el requisito de edad: remite al «supuesto contemplado en el apartado 2 del artículo 58» entero, de modo que los 2.800 euros se practican por el menor de tres años y también en la ventana de adopción o acogimiento con independencia de la edad (segundo párrafo del art. 58.2). Tests en el aniversario exacto de los tres años (sin aumento), un día antes (con aumento) y un día después (sin aumento), más el caso de ventana de adopción con un menor de 10 años.",
+      "adr": null
+    },
+    {
+      "article": "1 bis.Tres.b)",
+      "summary": "El apartado 3.b) del art. 1 bis —1.400 euros adicionales «en el supuesto previsto en el apartado 2 del artículo 59», es decir el ascendiente mayor de 75 años— se transcribe de `sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md:154` y se implementa: el bloque de `source_lines` del ticket corta en la línea 153 y deja fuera la letra b) del apartado 3 (y también el encabezamiento del apartado 2, línea 136), sin los cuales el artículo queda incompleto y el ascendiente de 75 años perdería un aumento legal de 1.400 euros. Tests del mínimo por ascendientes en 74, 75 y 76 años y dos fronteras de mes.",
+      "adr": null
+    },
+    {
+      "article": "1 bis y 61.4.ª LIRPF",
+      "summary": "El descendiente o ascendiente fallecido computa por la cuantía del art. 61.4.ª LIRPF (2.400 euros el descendiente y 1.150 el ascendiente), no por la del art. 1 bis, porque el artículo no fija cuantía autonómica propia para el fallecimiento: la regla estatal sustituye el importe de esa persona, no el supuesto. Se aplica con la condición explícita `death_date != Absent` de cada elemento, sin condiciones negativas, y no alcanza al mínimo por discapacidad del art. 60.",
+      "adr": "004"
+    },
+    {
+      "article": "61.1.ª LIRPF",
+      "summary": "Prorrateo por persona con `taxpayers_sharing_minimum` (nota 3 de Minimo_personal), divisor acotado con `Integer.max of (…, 1)` y toda la cadena —división y suma— en `decimal`, con una sola conversión a `money` con `$1.00 * …`. El test de tres descendientes compartidos por tres contribuyentes da 3.966,67 y no los 3.966,66 de redondear cada parte; el de dos ascendientes de 1.150 compartidos por tres da 766,67.",
+      "adr": "003"
+    },
+    {
+      "article": "1 bis.Cuatro y 60 LIRPF",
+      "summary": "Ser persona con discapacidad es `Fiscal_types.DisabilityLevel` distinto de `None` (art. 60.3, grado ≥ 33 %) y el umbral del 65 % es el constructor `AtLeast65`. El aumento por gastos de asistencia reproduce la doble condición del párrafo segundo de los arts. 60.1 y 60.2 —65 % o, con el 33 %, ayuda de terceras personas o movilidad reducida— y se modela con etiquetas encadenadas, nunca hermanas, porque los dos supuestos pueden concurrir y el aumento es uno: 12.000 euros con y sin la ayuda acreditada cuando el grado ya es del 65 %.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3 LIRPF",
+      "summary": "El mínimo personal y familiar autonómico es la suma en `money` de los cuatro mínimos, que son importes legales ya redondeados; la diferencia con Minimo_personal.TotalPersonalAndFamilyAllowance es el incremento o disminución autonómica del art. 56.3, que publica W2-CL-15. Las dos listas pueden venir vacías y su mínimo es `$0` (clase `empty_and_singleton_list`), y la suma de los cuatro ceros es `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "1 bis, apartados 1 a 4",
+      "summary": "Texto literal copiado sin modificar de `sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md:130-173`: se comprobó con un script que cada línea no vacía del rango aparece byte a byte en el módulo, y `check_legal_text.py --file` da 18 párrafos idénticos y 0 avisos. Se excluye la nota `<small>` de consolidación de la línea 174, que no forma parte del texto articulado y que Catala 1.3.2 no admite (una línea `>` solo se acepta como directiva de módulo).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1 bis.Tres.b)",
+      "summary": "El `source_lines` del ticket (`sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md:148-153`) corta el art. 1 bis justo antes de la letra b) del apartado 3, y el encabezamiento del apartado 2 (línea 136) cae entre los bloques 130-135 y 137-146; ambos párrafos están implementados y transcritos, con la cita de su línea en el módulo. Si el texto fijado del Oracle salió del mismo bloque recortado, un caso de ascendiente de 75 años o más esperará 1.150 euros y fallará en el cruce ciego: ese desajuste se escala al Planner para que reajuste el `source_lines` (y, si hace falta, las `boundary_thresholds`), no se corrige bajando el módulo ni retocando el caso del Oracle.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castileandleon_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.11
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 84.62
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.22
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.99
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-02 --role coder --base c204ca4",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-124",
+  "module": "Batch_coutstandingcapitallimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "3 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-299",
+      "summary": "Máximo pendiente de desembolso respecto del capital social para permitir aumento dinerario en anónima.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

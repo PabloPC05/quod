@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-107",
+  "module": "Batch_cessentialassetpresumption",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-160",
+      "summary": "Presunción de activo esencial por importe de la operación respecto del valor de activos del último balance aprobado.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

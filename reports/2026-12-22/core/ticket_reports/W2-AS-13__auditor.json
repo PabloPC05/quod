@@ -1,0 +1,131 @@
+{
+  "ticket_id": "W2-AS-13",
+  "role": "auditor",
+  "module": "Asturias_qualification_and_relocation_deductions",
+  "thresholds_verified": [
+    "$2,000.00",
+    "$1,000.00",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "14 septies y 14 octies",
+      "summary": "Los 44 párrafos legales del módulo (src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md:113-199) son byte a byte los de sources/ccaa/2026/asturias/BOE-A-2015-945.md:561-613 y :615-647, comparados línea a línea con un diff propio además de con check_legal_text.py: las únicas diferencias son estructurales de Markdown (el encabezado baja de `######` a `##` y las seis notas de consolidación pierden el `>` del BOE, que se convierte en `- ` para que Catala no lo lea como directiva). Sin resumen, sin paráfrasis y sin redacción con efectos 2027.",
+      "adr": null
+    },
+    {
+      "article": "14 septies.1",
+      "summary": "«una deducción por el importe de los gastos de formación satisfechos, con el límite máximo de 2.000 euros»: la deducción es el 100 por cien del gasto y el tope es un recorte superior, así que la salida es `Money.max of $0, (Money.min of qualifying_training_expenses, $2,000.00)` (módulo:231), sin producto ni cociente. Un porcentaje aquí sería inventar una regla que el precepto no escribe. Los tests del Coder (`Test_W2AS13_Gastos_De_Formacion_Integros_Sin_Tope`, 1.234,56 → 1.234,56) y del Oracle (C02, C03) discriminan el 100 por cien frente al 15 por ciento del art. 14 octies.",
+      "adr": "003 §3.b"
+    },
+    {
+      "article": "14 octies.1",
+      "summary": "La cadena del 15 por ciento se arrastra entera en `decimal` —`(decimal of relocation_expenses) * 15%`, el tope en la misma cadena con `Decimal.min` y una sola conversión a `money` con `$1.00 * (…)`— (módulo:258-259). No hay ningún producto ni división encadenados sobre `money` y el `internal annual_cap` no es un intermedio de cálculo: es el importe legal del apartado 1 y entra como operando, nunca como resultado de una operación. Los casos con fracción de céntimo lo fijan (C23: 123,45 → 18,5175 → $18.52; C25: 6.666,66 → 999,999 → $1,000.00), y ningún esperado del Oracle se ha deducido de la salida del módulo: los 79 casos se recalcularon a mano desde el BOE, con 0 discrepancias.",
+      "adr": "003 §3.a, §3.c.3 y §3.d.1"
+    },
+    {
+      "article": "14 octies.1, párrafo segundo",
+      "summary": "«el límite de la deducción será de 2000 euros» se aplica sobre la deducción, no sobre los gastos, y sustituye al del párrafo primero: `annual_cap` vale $2,000.00 con trabajo especialmente cualificado y $1,000.00 sin él (módulo:238-239). El par C27/C30 (10.000,00 de gastos, idéntico salvo `highly_qualified_work`) discrimina los dos topes y el C32/`Test_W2AS13_Tope_Mil_No_Aplica_Al_Cualificado` fija que la elevación no altera el tipo ni la parte baja.",
+      "adr": "003 §3.b y §3.c.2"
+    },
+    {
+      "article": "14 septies.1 y 14 octies.1",
+      "summary": "Toda deducción en cuota se acota en $0 después del tope, que es el último paso de las dos cadenas (módulo:231 y :258): un gasto negativo entregado por el llamador devuelve $0.00 y no una deducción de signo contrario. La clase `negative_money` del ticket está cubierta en los dos scopes (Coder: gastos de formación −1.234,56 y −0,01, traslado −1.234,56 en las dos ramas del tope; Oracle: C12-C15 y C41-C44, incluidos −2.000,01 y −13.333,40, que un modelo que acotara en valor absoluto convertiría en 2.000,00).",
+      "adr": "003 §4.1"
+    },
+    {
+      "article": "14 septies.1.a) a c), 14 septies.2, 14 septies.3 y 14 octies.1.a) a d), 14 octies.2",
+      "summary": "Los plazos de tres años, la residencia mantenida, el contrato o alta, el Grupo de Cotización 1 con las actividades enumeradas, la aplicación única en el período de incorporación y los cuatro ejercicios del traslado entran como hechos acreditados del llamador (`training_requirements_met`, `relocation_period_applies`), que es lo que congela la spec; el módulo no reconstruye ninguna fecha ni porcentaje de participación y documenta el contrato en la nota 5. Consecuencia obligada: el ticket no declara `boundary_dates` y sus tests prueban las dos ramas de cada booleano (Coder: requisitos sí/no por debajo y por encima del tope, período sí/no con y sin trabajo cualificado; Oracle C08-C10, C15, C38-C40 y C44).",
+      "adr": "003 §4.2 y §4.4"
+    },
+    {
+      "article": "14 septies.4 y 14 octies.5",
+      "summary": "La incompatibilidad recíproca no se silencia ni se resuelve dentro de los dos scopes: el módulo la documenta en la nota 7, cada scope calcula su importe con hechos independientes y el llamador entrega $0 en la que no aplique, por contribuyente y no por declaración. Es exactamente lo que el fragmento del Planner declara en `incompatibilities` (chooser `contribuyente`, `docs/wave2_backlog/asturias.json`) con la cita del Manual y el ADR 004 §2, y lo que fijan los casos C45 y C46: ningún scope consulta al otro ni se anula con una condición negativa.",
+      "adr": "004 §2"
+    },
+    {
+      "article": "14 septies.1 y 14 octies.2",
+      "summary": "Cada scope tiene una regla general de $0 bajo `label` y el derecho al importe entra como `exception` de condición positiva (módulo:219-231 y :245-259). No hay ninguna condición negativa en el módulo: check_legal_text.py devuelve 0 avisos y check_repo.py no lista este fichero entre las condiciones `not`, así que no hay ninguna excepción hermana ni ningún `Conflict` silenciado que juzgar contra el BOE.",
+      "adr": null
+    },
+    {
+      "article": "14 septies y 14 octies",
+      "summary": "Ninguno de los dos artículos prorratea la deducción ni reparte límites entre declarantes: no hay apartado de reparto que activar, así que el criterio de «acotar antes de prorratear» (ADR 007 §6) no se aplica y el tope es el del contribuyente que soporta el gasto, como precisa el Manual para la conjunta. El alcance de cada tope es el de su propio artículo y ni uno más: el de 2.000 euros del art. 14 septies.1 no alcanza al art. 14 octies, y el de 1.000/2.000 del art. 14 octies.1 no alcanza al art. 14 septies; el modelo los mantiene separados en dos scopes y en dos internos distintos.",
+      "adr": null
+    },
+    {
+      "article": "14 septies y 14 octies",
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo (líneas 81-110) es idéntico al de la spec del ticket y su SHA-256 es `cac4c6df18742139a4095daaec1f8209975db0a841e9d17953b08745de8d5bed`, la huella declarada. Los dos scopes exponen exactamente las dos salidas `money`, los cuatro inputs y el único `internal annual_cap` congelados; no hay ni un input, output o sub-scope añadido, quitado ni renombrado.",
+      "adr": null
+    },
+    {
+      "article": "14 septies y 14 octies",
+      "summary": "No hay ninguna circunstancia personal o familiar, ninguna edad y ninguna fecha de corte en la interfaz congelada —solo dos importes y tres booleanos—, de modo que no hay magnitud que medir a la fecha de devengo: los arts. 12 y 13 y el 61.3.ª LIRPF y `CompletedAge` no tienen superficie aquí, y la clase `boundary_dates` no pertenece al ticket (tampoco la declara el backlog).",
+      "adr": "001"
+    },
+    {
+      "article": "14 septies y 14 octies",
+      "summary": "Los 79 casos de los dos ficheros son `#[test]` reales dentro de bloques ```catala``` (31 del Coder y 48 del Oracle, uno por cada `declaration scope`) y `clerk test --backend interpret` los ejecuta: 79 pasan y 0 fallan, así que ningún caso del Oracle se ha ajustado a la salida del módulo. Las tres fronteras de cada umbral están vistas por el lado del gasto (Coder: 1.999,99/2.000,00/2.000,01 del tope de formación; 6.666,60/6.666,70/6.666,80 en el tope de 1.000, con productos 999,99, 1.000,005 y 1.000,02; 13.333,20/13.333,40/13.333,60 en el de 2.000 cualificado; Oracle C04-C06, C24-C26, C33-C35) y el tipo del 15 por ciento se fija contra el 14, el 16 y el 20 por ciento en C21, C22 y C31, porque el precio de un céntimo hace inalcanzable el punto exacto del tope.",
+      "adr": "007 §17"
+    },
+    {
+      "article": "14 septies y 14 octies",
+      "summary": "Integración posterior a la fusión completa (regla 10 de la red): el ticket está en docs/WAVE2_BACKLOG.json con su `catala_metadata_sha256`, su fila de docs/COVERAGE.md dice `auditado`, el módulo está registrado en el target `ccaa_2026` de clerk.toml y `generate_symbol_index.py --check` queda en verde con los dos scopes indexados.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 octies.1",
+      "summary": "Documental, no afecta a ningún importe. El módulo aplica el tope dentro de la cadena en `decimal` («con el límite de 1000 euros», src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md:259) mientras que el preámbulo del Oracle afirma que «El tope se aplica sobre ese `money` ya redondeado» (src/ccaa/tests/test_asturias_qualification_and_relocation_deductions_oracle.catala_en.md:141). Las dos órdenes dan el mismo céntimo para todo importe, porque los topes 1.000,00 y 2.000,00 son múltiplos exactos de un céntimo y el redondeo es monótono: min(redondeo(x), c) = redondeo(min(x, c)). Los 79 casos lo confirman (C25: 999,999 → 1.000,00 por los dos caminos). Lo que sobra es la frase del Oracle, que describe una implementación distinta de la del módulo para el mismo precepto y puede hacer pensar en un doble redondeo que no existe.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 octies.1",
+      "summary": "Documental, no afecta a ningún importe. La cabecera de los tests del Coder justifica que el punto `u` del tope de 1.000 euros no es alcanzable con un argumento que no lo prueba: «el 15 por ciento de un céntimo de gasto son 0,15 céntimos, de modo que ningún gasto de dos decimales da exactamente 1.000,00 euros» (src/ccaa/tests/test_asturias_qualification_and_relocation_deductions.catala_en.md:8-10). La razón es que 1.000,00 ÷ 0,15 = 6.666,666… no es un número entero de céntimos de gasto; que el 15 por ciento de un céntimo valga 0,15 céntimos no dice nada del punto `u`. La conclusión y los tres casos son correctos (999,99 / 1.000,005 / 1.000,02), así que solo la frase debe reescribirse.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.76
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.9
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 21.23
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_qualification_and_relocation_deductions.catala_en.md src/ccaa/tests/test_asturias_qualification_and_relocation_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.11
+    },
+    {
+      "command": "python3 scripts/generate_symbol_index.py --check",
+      "status": "ok",
+      "duration_seconds": 1.6
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-13 --role auditor --base 34b57138ef52ae34570fdb36c1e3cf05740168b5",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}

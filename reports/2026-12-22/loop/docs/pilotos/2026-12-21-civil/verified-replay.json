@@ -1,0 +1,175 @@
+{
+  "branch": "refs/heads/pilot/civil",
+  "base": "d68d2afde9cd01680d550f005b0f640c04347e95",
+  "head": "6019f690ea467a4f352e9b12fe3f47a1d088c68a",
+  "integrity": "ok",
+  "units": [
+    {
+      "unit_id": "CODIGO_CIVIL:2026:art-240",
+      "state": "PARTIAL",
+      "head_sha": "03317218ccedd6157958e2d43a1ef8ae42179ce1",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "CODIGO_CIVIL:2026:art-241",
+      "state": "PARTIAL",
+      "head_sha": "6019f690ea467a4f352e9b12fe3f47a1d088c68a",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    }
+  ],
+  "verified": [
+    {
+      "unit_id": "CODIGO_CIVIL:2026:art-240",
+      "manifest": "4eade7510d9f9937368ee89fce3cabddce65771cdf25b08387f56708897dbd0b",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "b74d21de659c3a4c6cd70312209ec76028c0e6c43708c80a97409dbdb425e802",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "bd22fef30378b4b814b27b37fceaf7412acb6aebe971ae09807b1283f55feebd",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "f802830bc40eb9012378708d75f90808bb6f284fa469d3e59d9c45a681d9c14e",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "f1c30028a38c9ff6f9b5e7c73a84afbafe9c076ecd6df79265d14a71091e148f",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 4
+    },
+    {
+      "unit_id": "CODIGO_CIVIL:2026:art-241",
+      "manifest": "06d8a81f60bb83f8d3d8e321fe6ba276e525dbacedd3c70233ff01416068c11a",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "2c28635c464555aaf54bf9f67f241322ee0ec79053c4a5bc08eb8c81b634c251",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "bd22fef30378b4b814b27b37fceaf7412acb6aebe971ae09807b1283f55feebd",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "f802830bc40eb9012378708d75f90808bb6f284fa469d3e59d9c45a681d9c14e",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "4b81848e588d71f9e97d584c49626d7d9b2f4a5d799e9268ca13a984d0f746e0",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 6
+    }
+  ],
+  "attempts": [
+    {
+      "unit_id": "CODIGO_CIVIL:2026:art-240",
+      "attempt_id": "ce6d232e-4ff0-43ae-be56-438389d2a10c",
+      "base_sha": "d68d2afde9cd01680d550f005b0f640c04347e95",
+      "generation": 0,
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T21:30:35.867Z",
+      "duration_ms": 76828,
+      "outcome": "ok"
+    },
+    {
+      "unit_id": "CODIGO_CIVIL:2026:art-241",
+      "attempt_id": "3273456a-479c-4c01-ab97-8230d35d2ecd",
+      "base_sha": "03317218ccedd6157958e2d43a1ef8ae42179ce1",
+      "generation": 0,
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T21:31:55.380Z",
+      "duration_ms": 75915,
+      "outcome": "ok"
+    }
+  ],
+  "escalations": [],
+  "protected_files_unchanged": true,
+  "drain": {
+    "command": "drain",
+    "ok": true,
+    "target_ref": "refs/heads/pilot/civil",
+    "head": "6019f690ea467a4f352e9b12fe3f47a1d088c68a",
+    "units": [
+      {
+        "unit_id": "CODIGO_CIVIL:2026:art-240",
+        "state": "PARTIAL"
+      },
+      {
+        "unit_id": "CODIGO_CIVIL:2026:art-241",
+        "state": "PARTIAL"
+      }
+    ],
+    "partial": 2,
+    "formalized": 0,
+    "blocked": 0,
+    "coverage_complete": false
+  },
+  "inventory": {
+    "snapshot_id": "33b16f0936735920e526b9e04a3609d2ca9ae57d3af1cb9dbf09eba9115c4bb6",
+    "total_seen": 5771,
+    "computable": 5437,
+    "no_computable": 334,
+    "indeterminada": 0,
+    "units_created": 5437,
+    "stale_invalidated": 0,
+    "retired": 142,
+    "cycles_escalated": 0,
+    "unblocked": 5437,
+    "requeued_stale": 0,
+    "dry_run": false,
+    "duration_ms": 3594
+  },
+  "tools_sha": "7ffefd836c1e19c59944b636eb8dba124a77768b",
+  "loop_sha": "f4abd1e2fbc13fc7f1ce60b5117d27278b3c140f",
+  "replay_verified": true,
+  "pilot_repair_events": []
+}

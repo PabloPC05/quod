@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W2-GA-14",
+  "role": "coder",
+  "module": "Galicia_school_materials_deduction",
+  "thresholds_verified": [
+    "$105.00",
+    "$30,000.00",
+    "15%",
+    "33%"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.1 y 5.Veinticinco.5",
+      "summary": "El tope de 105 euros y la incompatibilidad con las becas se modelan por descendiente, con una lista de entrada `list of GaliciaSchoolMaterialsExpense` y no con una base agregada (ADR 004 §8). Con dos descendientes y gastos de 1.000,00 y 100,00 euros la deducción es 105,00 + 15,00 = 120,00; la lectura agregada —un solo tope sobre el total— daría 165,00. Los tests `Test_W2GA14_Coder_Dos_Descendientes_Tope_Por_Descendiente` y `Test_W2GA14_Coder_Beca_Un_Descendiente_No_Deduce` fijan las dos ramas.",
+      "adr": "004"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.4",
+      "summary": "La renta per cápita se calcula en `decimal` (`decimal of family_income / Decimal.max of computable_family_members, 1.0`) y se compara exacta con `decimal of $30,000`, sin redondearla a `money` (ADR 003 §3.c.2 y ADR 004 §8). «Igual o inferior a 30.000 euros» es `<=` y el valor exacto queda dentro (ADR 003 §1.1). El test `Test_W2GA14_Coder_Renta_Per_Capita_Sin_Redondeo` discrimina la lectura: 90.000,01 / 3 = 30.000,00333… no concede la deducción, y el cociente redondeado a céntimos sí la concedería.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.1",
+      "summary": "Un solo redondeo por sumando (ADR 003 §3.d.1 y §3.d.3, AGENTS.md §5.4): el 15 % de cada descendiente se compone en `decimal` (`coefficient * decimal of deductible_expense`) y se convierte a `money` una sola vez con `$1.00 * (…)`; el tope entra después con `Money.min` sobre ese producto ya redondeado y la suma se hace con `Money.sum` sobre céntimos exactos, sin segundo redondeo. `Test_W2GA14_Coder_Dos_Descendientes_Redondeo_Por_Sumando` lo fija con dos descendientes de 0,10 euros (0,04, no 0,03).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco",
+      "summary": "La deducción se acota en `$0` con `Money.max of $0, (…)`: una deducción en cuota nunca es una minoración negativa aunque una entrada fuera de dominio (un gasto negativo) diera una suma negativa (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.4",
+      "summary": "La precondición del divisor es «miembros computables >= 1» y se documenta en el módulo; el denominador se blinda con `Decimal.max of computable_family_members, 1.0` para que un dato fuera de contrato no llegue nunca a la división (ADR 003 §4.4, clase `zero_divisor` del ticket). Se prueba con el divisor a 0 por debajo y por encima del umbral y con 0,5.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.2, 5.Veinticinco.3 y 5.Veinticinco.6; Orden de la Consellería de Hacienda de 26 de marzo de 2026",
+      "summary": "Los límites de la base y el reparto son del llamador: los topes de gasto de 300 euros por período impositivo y 150 euros en material escolar deportivo, el prorrateo del apartado 3 entre los contribuyentes con derecho, el filtro del apartado 2 (solo los descendientes que dan derecho al mínimo por descendientes) y la acreditación documental del apartado 6 llegan resueltos en `descendants` y en `deductible_expense`, que es un gasto ya acotado y atribuido (ADR 003 §4.2 y §4.4, ADR 004 §8). El módulo no los recalcula.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.4",
+      "summary": "El umbral del 33 % y su regla de «computan por dos» son un hecho acreditado del llamador: `computable_family_members` llega ya contado, y los tests prueban su efecto sobre el cociente —dos personas con una que acredita el grado son tres miembros computables y 90.000,00 euros dan 30.000,00; sin el grado son dos y dan 45.000,00— porque la `catala-metadata` congelada no recibe el grado (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.5",
+      "summary": "La beca del mismo curso escolar se modela como filtro de la lista (`d.public_scholarship_for_same_school_year = false`) y no como `label`/`exception`: excluye el gasto de su descendiente y no deroga la deducción de los demás, así que no hay dos reglas que concurran sobre la misma salida y no hay `Conflict` que silenciar (AGENTS.md §1.2, ADR 004 §8, Manual práctico de Renta 2025, que particulariza la incompatibilidad «para cada descendiente»).",
+      "adr": "004"
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco, nota de consolidación",
+      "summary": "La nota de consolidación del artículo —efectos desde el 1 de enero de 2025 y remisión a la disposición adicional quinta de la Ley 5/2025 para la declaración de 2025— se cita en la cabecera del módulo y no se modela: la disposición adicional quinta no está fijada en `sources/` y el cálculo se hace con el texto del cuerpo para el período impositivo de 2026.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.1",
+      "summary": "El ADR 004 §8 manda un redondeo «por cada sumando», y así se implementa, pero la letra no dice si el 15 por 100 se redondea por descendiente antes de sumar o si la suma se redondea una sola vez al final. Las dos lecturas coinciden en todos los casos con céntimos exactos y difieren cuando el producto tiene fracción de céntimo: dos descendientes de 0,10 euros dan 0,04 con redondeo por sumando y 0,03 con una sola conversión al cerrar la suma. `Test_W2GA14_Coder_Dos_Descendientes_Redondeo_Por_Sumando` fija la lectura del ADR (0,04). Si el Oracle calcula un caso con fracción de céntimo por la otra vía, la discrepancia se resuelve con el ADR 004 §8 y no ajustando el test.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.4",
+      "summary": "`computable_family_members` es `decimal` en la spec congelada, pero el número de miembros computables del precepto solo puede producir valores enteros (los miembros con discapacidad del 33 % o pensión computan por dos, lo que mantiene el entero). Un valor fraccionario como 2,5 divide por un número de miembros que la ley no puede generar; el módulo solo blinda el 0 y los valores por debajo de 1 con `Decimal.max of …, 1.0`, y un valor entre 1 y el número real de personas es un error de quien llama, no un supuesto regulado (ADR 003 §4.4). Si el Integrador quiere el dominio cerrado, la spec debería recongelarse con `integer` o con una precondición explícita de integralidad.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.4",
+      "summary": "El umbral del 33 % no se puede probar como comparación dentro de este módulo: la `catala-metadata` congelada recibe el número de miembros computables ya contado y no el grado de los miembros, de modo que la cobertura del umbral queda en los tests de `Minimo_personal`/`Galicia_minimum` (que sí reciben el grado) y aquí solo se prueba su efecto sobre el cociente. Es la consecuencia de la decisión 7 y no cambia ningún importe.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_GALICIA 5.Veinticinco.1 y 5.Veinticinco.4",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-GA-14, así que las comprobaciones mecánicas de las fronteras de `$105.00` y `$30,000.00` y de la clase `zero_divisor` no verifican este ticket: la cobertura queda acreditada por los 28 tests del módulo hasta que el Integrador regenere la fusión. Los importes `$104.99`, `$105.00` y `$105.01` y los `$29,999.99`, `$30,000.00` y `$30,000.01` están presentes en el fichero de tests para que la comprobación pase en cuanto se fusione el fragmento.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 12.16
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_galicia_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.26
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_galicia_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.09
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_galicia_school_materials_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.83
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_galicia_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.83
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 7.16
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 8.12
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-14 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.06
+    }
+  ]
+}

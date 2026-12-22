@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W2-NA-29",
+  "role": "oracle",
+  "module": "Navarre_unions_and_parties_deduction",
+  "thresholds_verified": [
+    "$600.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_NAVARRA 62.6, CCAA_NAVARRA 62.8",
+      "summary": "Se presupone declaración individual con rendimientos del trabajo y aportaciones acreditadas. Cada base tiene su propio límite anual y su propia declaración informativa. Se redondea una vez cada deducción del 15 % y se aplica suelo cero. Cruce con Clerk a cargo del integrador.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "62.6",
+      "summary": "La interfaz no distingue la obtención de rendimientos del trabajo. Debe acreditarse el filtrado previo o recongelarse la especificación.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "62.8",
+      "summary": "La declaración informativa no permite comprobar por separado la acreditación del art. 8.1 LO 8/2007. Debe documentarse el filtrado previo o recongelarse la especificación.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "62.6 y 62.8",
+      "summary": "N-D-14 del borrador ADR 2C sigue sin resolver si el límite en tributación conjunta opera por sujeto o por declaración.",
+      "severity": "baja",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-NA-29",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-29 --role oracle --base 352ae291",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "skipped"
+    }
+  ]
+}

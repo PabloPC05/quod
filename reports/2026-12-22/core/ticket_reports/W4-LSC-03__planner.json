@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W4-LSC-03",
+  "role": "planner",
+  "module": "Lsc_dividend_distribution",
+  "thresholds_verified": [
+    "$0",
+    "0 %",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "273.2",
+      "summary": "El máximo distribuible se compone en cadena: beneficio menos la dotación de la reserva legal del art. 274.1, compensación de las pérdidas de ejercicios anteriores, exclusión de los beneficios imputados al patrimonio neto y test de patrimonio neto no inferior al capital.",
+      "adr": "020"
+    },
+    {
+      "article": "273.4",
+      "summary": "El apartado 4 está suprimido por la disposición final 4.12 de la Ley 22/2015 (efectos 17-6-2016, ejercicios desde 1-1-2016): no se modela la reserva por fondo de comercio y el módulo cita la supresión.",
+      "adr": "020"
+    },
+    {
+      "article": "273.3",
+      "summary": "La prohibición de distribuir mientras las reservas disponibles no igualen los gastos de investigación y desarrollo del activo se modela como umbral propio y booleano, comparando dos importes legales en `money`.",
+      "adr": null
+    },
+    {
+      "article": "275",
+      "summary": "La prorrata se calcula con la participación (SL) o el capital desembolsado (SA) arrastrados en `decimal` y un solo redondeo al céntimo sobre el importe acordado.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command clerk start",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core /tmp/lsc_scratch.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

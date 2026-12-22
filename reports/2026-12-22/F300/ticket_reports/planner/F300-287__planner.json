@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-287",
+  "module": "Batch_fcreditcastillalamanchaart26",
+  "role": "planner",
+  "thresholds_verified": [
+    "99 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-26",
+      "summary": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria para comunidades de regantes y sociedades de garantía recíproca.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

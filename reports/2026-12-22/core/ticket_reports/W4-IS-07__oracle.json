@@ -1,0 +1,163 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "oracle",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "10.1 y 10.3",
+      "summary": "La renta del período es el resultado contable más la suma de las correcciones recibidas y la base es esa renta menos la compensación ya acreditada; es una suma y una resta de money, sin producto que redondee. Cinco casos deterministas lo fijan, incluido el de resultado contable negativo, en el que la base conserva el signo y no se acota en $0 (art. 26.1, ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "10.1 y 26.1",
+      "summary": "Con la compensación acreditada pero el agregado de correcciones sin certificar, y con el agregado certificado pero la compensación sin acreditar su límite, la base no publica cifra: base_status lo dice y amounts es Absent. Los dos estados se prueban por separado con las mismas cifras del caso determinado, para que se vea que la aritmética posible no basta.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "La renta de la operación y la contraprestación son magnitudes distintas: la proporción se forma con los cobros exigibles sobre la contraprestación y se aplica a la renta. Todos los casos deterministas usan coste distinto del precio (operation_rent distinto de total_consideration), que es donde derivar la renta de los cobros se vería.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero, y 10.1",
+      "summary": "El importe del período es la diferencia de dos acumulados ya redondeados y el pendiente es la renta menos el acumulado. La serie de tres períodos con proporciones de un tercio (2.333,33 + 2.333,34 + 2.333,33) fija el redondeo único al céntimo más próximo, mitad al alza, y el telescopaje exacto al último acumulado.",
+      "adr": "003 y 038"
+    },
+    {
+      "article": "10.3",
+      "summary": "El ajuste que la operación a plazos lleva a la base es el delta fiscal-contable (renta del período menos renta contabilizada en el período) y nunca la renta fiscal: el caso del ADR 038 §4 bis da -200 y +200 con base 200 en cada período y suma cero, y el caso con renta contabilizada igual a la fiscal deja como residuo exactamente el ajuste de valoración de W4-IS-04.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo segundo",
+      "summary": "«El período transcurrido entre el devengo y el vencimiento del último o único plazo sea superior al año» se prueba con la comparación estricta sobre Date.add_round_down: el año exacto no es operación a plazos y un día más sí, y el 29 de febrero de un bisiesto vence el 28 de febrero del año siguiente (art. 5.1 CC).",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafos primero y segundo",
+      "summary": "Gobierna la exigibilidad y no el cobro: un vencimiento que cae en el cierre del período está exigible y uno que cae al día siguiente no. El corte se fija por los dos lados con las mismas cifras.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo tercero",
+      "summary": "El endoso, descuento o cobro anticipado que alcanza a todos los importes aplazados imputa toda la renta pendiente en el período del suceso y los posteriores publican cero; el suceso parcial devuelve PartialEarlyRealisationNotDeterminable y no publica importe (O-4, W4-IS-10).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "El componente financiero (O-1) y la opción por el criterio del devengo (O-3) devuelven estado no determinista con amounts Absent: el núcleo no reparte el componente ni presume la opción, y ninguno de los dos se sustituye por un cero consumible como renta.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafos primero y segundo",
+      "summary": "El calendario incoherente se publica en vez de taparse: suma de vencimientos distinta de la contraprestación, último plazo que no es el máximo, vencimiento anterior al devengo, cierres de período invertidos, importe negativo en un vencimiento y suceso anterior al devengo. Cada caso rompe una sola condición y el contrato vence en más de un año, así que la única causa del estado es la incoherencia.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo primero",
+      "summary": "El gasto no registrado en la cuenta de pérdidas y ganancias ni en una cuenta de reservas amparada por norma legal o reglamentaria no es deducible (ExpenseNotDeductible, sin importe), y la excepción de los elementos amortizables libremente o de forma acelerada lo devuelve al período de su devengo. La reserva con norma y sin norma se prueban con el mismo importe.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "La excepción solo alcanza a gastos contabilizados en un período posterior al del devengo y a ingresos contabilizados en uno anterior, con registro efectivo; las dos direcciones contrarias se prueban y mandan la regla general. El mismo ítem se evalúa en los dos períodos afectados y el importe aparece en uno solo: el par del gasto de $10,000.00 y las dos vistas del ingreso contabilizado antes lo fijan.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo, y 11.1",
+      "summary": "Cada fecha entra con el cierre del período impositivo al que pertenece (accrual_period_end_date y accounting_record_period_end_date) y el conjunto afectado se deriva de esos dos cierres: un período si son iguales, dos sin repetir si son distintos. La pertenencia de cada fecha a su período se decide por ramas (r7): cierre period_end_date si y solo si la fecha cae en el período calculado, cierre posterior a period_end_date si y solo si cae después, y en el resto no posterior al cierre anterior ni anterior a la propia fecha. El caso del hallazgo —gasto devengado el 2024-11-15 y registrado el 2024-12-20, los dos con cierre 2024-12-31, en un período anterior al que se calcula (2026-12-31)— no es el supuesto del párrafo segundo, porque no hay «un período impositivo distinto» entre devengo y registro: decide la regla general del apartado 1 y en el período calculado no queda deducción ($0.00, ImputedInAnotherPeriod). Un día distinto dentro del mismo período impositivo no reabre la excepción ni pide prueba de cuotas.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo (ADR 038 §18.1)",
+      "summary": "La duda sobre la redacción de la pertenencia de una fecha a su período, que este rol abrió con la r6, queda resuelta por el Planner en la r7 (commit 7012b4bc, huella del ticket e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4): «la comprobación es de posición, con las tres ramas posibles» —cierre period_end_date si y solo si la fecha cae en (previous_period_end_date, period_end_date]; cierre posterior a period_end_date si y solo si la fecha cae después de él, que es el período en que el gasto se registra más tarde y el supuesto que el párrafo segundo nombra; y en el resto cierre no posterior a previous_period_end_date ni anterior a la propia fecha—, de modo que ningún cierre declarado cae estrictamente entre el cierre anterior y el calculado. La r7 no cambia ninguna declaración ni ninguna entrada: los 62 casos se han revisado uno a uno contra esa lectura, los que declaran un cierre posterior a period_end_date son coherentes a posta y los tres de incoherencia lo siguen siendo por una razón que la r7 escribe (cierre dentro del período calculado para una fecha que no cae en él, cierre anterior a la propia fecha y cierres del período calculado invertidos). No se ha añadido ni retirado ningún caso ni cambiado ningún valor esperado.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo, in fine",
+      "summary": "La prueba se deriva de cuotas comparadas período a período y su conjunto es exactamente el afectado. Se prueban las seis formas de no serlo: falta el período del devengo, falta el del registro contable, un período repetido (también con los dos presentes), un período ajeno solo y un período ajeno además de los dos con la cuota inferior siguiendo el registro contable. En todas el estado es ImputationEvidenceIncomplete, la prueba ProofNotAvailable y la determinación Absent: la cuota de un ejercicio que no es de ninguna de las dos fechas no mueve la deducción del período, y la falta de prueba no se confunde con la prueba negativa ProvenLowerTaxation, que sí decide la excepción.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Fuera del par asimétrico no hay excepción que acreditar: un gasto contabilizado antes de su devengo se determina por la regla general aunque la lista de evidencia venga vacía, y ProofNotAvailable no bloquea nada en ese caso. Es la comprobación de que el estado de evidencia incompleta no se ha convertido en una puerta general.",
+      "adr": "038"
+    },
+    {
+      "article": "27.2 y 28",
+      "summary": "El período impositivo no se supone coincidente con el año natural: en el caso del cierre 2027-03-31 con anterior 2026-03-31 el devengo del 2026-02-10 pertenece al período cerrado el 2026-03-31 y el registro del 2026-11-05 al que se calcula, y la materialidad se decide entre esos dos cierres sin comparar nada con un 31 de diciembre («El impuesto se devengará el último día del período impositivo»).",
+      "adr": null
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Un cierre declarado que no es el del período de la fecha se publica como incoherencia y no se corrige por dentro: la fecha que cae en (previous_period_end_date, period_end_date] solo puede declarar period_end_date (caso con cierre 2026-06-30 para una fecha del 2026-05-31) y una fecha no puede declarar un cierre anterior a sí misma (registro del 2027-03-31 con cierre 2027-01-31). Los dos dan ImputationDatesIncoherent con determination Absent, junto con los cierres de período invertidos que ya se probaban.",
+      "adr": "038"
+    },
+    {
+      "article": "11.5 y 11.6",
+      "summary": "La reversión no se prueba porque no es una entrada de este contrato: su dueño único es W4-IS-11. Que el llamador no certifique completo un agregado al que le falta una reversión aplicable es un hecho suyo que el scope no puede verificar, y queda declarado como límite de la entrega.",
+      "adr": "039 y 038"
+    },
+    {
+      "article": "10.1 y 10.3",
+      "summary": "No se prueba la combinación de las dos certificaciones ausentes a la vez: el contrato enumera los dos estados de denegación pero no fija cuál prevalece cuando fallan las dos, y el Oracle no elige por el Planner. No se promueve a duda bloqueante porque la consecuencia en los dos casos es la misma (no hay cifra publicable) y ningún consumidor recibe un importe distinto; queda a la vista en el fichero de tests y en el cuerpo de la PR.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4",
+      "summary": "imputation_criterion solo se asevera en los dos casos que el contrato nombra (DueInstalmentsOfDeferredPrice en la operación determinista y AccrualNotADeferredOperation en la no aplazada). No se asevera en los estados no deterministas porque el contrato no declara qué criterio los acompaña.",
+      "adr": "038"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.3.1.º, párrafo segundo, in fine",
+      "summary": "La metadata dice que con los dos cierres iguales «no se pide prueba de cuotas», pero lower_taxation_proof no es opcional y no fija qué valor publica cuando la excepción no es material (cierres iguales, o dirección contraria a la del precepto). Este fichero asevera ProofNotAvailable en esos casos, leyendo la enumeración —«ProofNotAvailable es un estado propio: no acredita nada y no se confunde con la prueba negativa»—, y los casos afectados son Imputation_Not_Material_No_Evidence_Needed, Imputation_Same_Period_Both_Facts_Prior, Imputation_Item_In_Previous_Period, Imputation_Expense_Earlier_Record_General_Rule, Imputation_Income_Later_Record_General_Rule y los de registro no efectivo. Si el módulo publica ahí ProvenNoLowerTaxation, el desacuerdo es de la spec, no del caso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º, párrafo primero",
+      "summary": "El contrato exige accrual_date/accrual_period_end_date y accounting_record_date/accounting_record_period_end_date también cuando accounting_record es NotRecordedInAccounts, es decir, cuando no hay registro contable y la fecha de imputación contable no existe. Los casos de gasto no registrado y de elemento amortizable libremente rellenan esas dos entradas con la fecha y el cierre del devengo para no inventar una fecha ajena al ítem, y quedan así en el mismo período impositivo; la spec no dice qué debe declarar el llamador en ese supuesto.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (con un esqueleto temporal local del módulo: la metadata congelada r7 —huella e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4— pegada en src/lis/2026/lis_taxable_base.catala_en.md, sin definiciones, y el test del Coder apartado mientras duró la comprobación; los dos ficheros restaurados con git checkout -- y git status --porcelain limpio salvo los dos ficheros del rol)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role oracle --base c7c058432d787f65535f9efaf0e67e4f8a7d1171",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python src/lis/tests/test_lis_taxable_base_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

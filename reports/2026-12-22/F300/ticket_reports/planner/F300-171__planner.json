@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-171",
+  "module": "Batch_dlargebusinessregister",
+  "role": "planner",
+  "thresholds_verified": [
+    "6010121.04 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-3",
+      "summary": "Umbral de volumen de operaciones del año natural inmediato anterior conforme al IVA para el Registro de grandes empresas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

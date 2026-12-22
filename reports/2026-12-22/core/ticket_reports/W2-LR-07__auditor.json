@@ -1,0 +1,109 @@
+{
+  "ticket_id": "W2-LR-07",
+  "role": "auditor",
+  "module": "LaRioja_foster_care_deduction",
+  "thresholds_verified": [
+    "90 días",
+    "183 días",
+    "$300.00",
+    "$150.00",
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Los cinco párrafos del apartado 4 son byte a byte los de sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md líneas 489-498 (check_legal_text.py: 5 párrafos idénticos, 0 avisos), incluido el espacio fino U+200A de «50 %» de la línea 491, que el módulo conserva en su línea 33. La única nota de consolidación próxima, «Se añade por el art. 1.1 de la Ley 9/2025, de 29 de diciembre» (línea 443), cierra el art. 31 ter.3 y precede al «Artículo 32» de la línea 445; ninguna nota posterior alcanza al apartado 4, y la única aparición de «Deducción de 300 euros» en la norma es la línea 489.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Escala de días traducida literalmente: «183 o más días» es `>= 183` (el día exacto devenga los 300 euros) y «inferior a 183 días y superior a 90 días» es `> 90` en la rama que la primera condición deja abierta. Probado en los dos ficheros en 182/183/184 días (150,00 / 300,00 / 300,00) y en 89/90/91 días (0,00 / 0,00 / 150,00).",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Párrafo cuarto: la suma de los períodos de los acogimientos que no superan los 90 días devenga un solo importe para el grupo («la deducción correspondiente», en singular) con los tramos del párrafo tercero aplicados a la suma —300 euros si alcanza 183, 150 si supera 90—, y la suma tiene que «sí supere» el plazo, o sea `> 90`: 45 + 45 = 90 no devenga. La lectura del grupo como un único importe y los tres ejemplos del Manual que la sostienen (3 × 40 → 150,00; 3 × 70 = 210 → 300,00; 200 + 2 × 60 → 450,00) están congelados en las `notes` del Planner y probados en los dos ficheros.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "«No procederá la deducción ... cuando se hubiese producido la adopción del menor por la misma familia»: la exclusión vive en el campo de la estructura congelada y opera por menor, no sobre el alcance entero; el menor adoptado no devenga sumando y tampoco computa días en el grupo. Cubierto con adoptado único, adoptado junto a otro que sí devenga, adoptado dentro del grupo (60 + 60 → 0,00, que discrimina la lectura) y ambos adoptados.",
+      "adr": "006"
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "«Si se optase por declaraciones individuales, cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma»: una sola fracción, `1 / taxpayers_sharing_deduction` en la declaración individual y 1 en la conjunta, sin apilar un 0,5 adicional. Los cuatro casos de control de ADR 006 §16 están en los tests que corren: 150,00 (dos progenitores, individual), 300,00 (conjunta), 300,00 (un solo contribuyente con derecho) y 75,00 (120 días y dos progenitores en individual). El 50 % alcanza a la deducción entera, grupo incluido (200 días + 2 × 60 con dos declarantes → 225,00).",
+      "adr": "006"
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Redondeo único: las cuantías por menor y la del grupo se arrastran en `decimal` (`individual_placement_amounts` es `list of decimal`, `short_stays_amount` es `decimal`) y hay una sola conversión a `money`, con `$1.00 *` al cerrar la cadena; ningún `internal` de tipo `money` entre dos operaciones. Se redondea al céntimo más próximo y no se trunca, como manda ADR 003 §3.d.1 y §3.e.1: 600,00 ÷ 7 → 85,71 y 150,00 ÷ 7 → 21,43 (el truncamiento daría 21,42). La fracción del reparto va acotada en [0, 1] con `Decimal.min of (1.0, …)` y el divisor blindado con `Integer.max of (…, 1)`, así que no hay cociente con denominador cero.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Suelo `$0` en la deducción en cuota (ADR 003 §4.1): `Decimal.max of (0.0, …)` sobre el total y sumandos no negativos por construcción, con los días negativos acotados a 0 en la suma del grupo para que no resten. Clases de entrada del ticket con evidencia en los dos ficheros: `zero_divisor` (`taxpayers_sharing_deduction` a 0 en conjunta y en individual, ambas 300,00 con el divisor acotado a 1) y `empty_and_singleton_list` (lista vacía → 0,00 y listas de un solo menor en 89/90/91/182/183/184 días).",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Ningún atajo anti-conflicto: el módulo no contiene ni una sola condición `not (…)` (check_repo.py no emite aviso para este fichero), el derecho es un `label` con `exception` de condición positiva —`(sumandos) > 0.0`— y la regla general es el suelo `$0`, sin dos excepciones hermanas. Las dos son las formas que pide AGENTS.md §1.2 y ADR 003 §4.3.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo, recalculado, da la huella 5cf06ea9966fb8b02cbdb4a00b71048f5444648f5e8d1fdbb888ac938efd7ec3 y coincide carácter a carácter con `tickets[W2-LR-07].catala_metadata` de docs/wave2_backlog/la_rioja.json; un solo `input` de estructura y tres `input` de scope, tres `internal` y un `output` `foster_care_deduction` de tipo `money`, tal cual. El `produces` publica un scope declarado y el único `zero_divisor_fields` (`taxpayers_sharing_deduction`) es un campo de la interfaz.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja 32.4",
+      "summary": "Devengo: la interfaz congelada no recibe ninguna fecha ni edad —la convivencia llega ya contada en días del período impositivo y la adopción como booleano del período—, así que no hay circunstancia personal o familiar que medir a la fecha de devengo (arts. 12, 13 y 61.3.ª LIRPF) ni `CompletedAge` que anclar, y la clase `boundary_dates` no aplica; el Oracle lo razona en su §3 y no la declara.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "La Rioja 32.4",
+      "summary": "src/ccaa/tests/test_larioja_foster_care_deduction_oracle.catala_en.md:20 (§«0. Texto fijado (cita literal)») reproduce el párrafo segundo con un espacio normal en «se aplicará el 50 % de la misma», donde el BOE fijado (sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:491) lleva un espacio fino U+200A tras el «50». El resto del párrafo es idéntico y los otros cuatro párrafos citados en ese bloque son byte a byte iguales. No cambia ningún resultado ni afecta al módulo, cuyo párrafo legal (larioja_foster_care_deduction.catala_en.md:33) sí conserva el U+200A: es un defecto de fidelidad documental del bloque ilustrativo del fichero del Oracle, que check_legal_text.py no compara porque excluye src/**/tests/. Lo corrige el Oracle reponiendo el carácter; el ticket no se rechaza por ello.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.02
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.52
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 19.08
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_foster_care_deduction.catala_en.md src/ccaa/tests/test_larioja_foster_care_deduction_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 35.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-07 --role auditor --base 1060c0ca2a5a4c232a619b55f45118d6ffb913a6",
+      "status": "ok",
+      "duration_seconds": 1.9
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "ticket_id": "W2-IB-15",
+  "role": "auditor",
+  "module": "BalearicIslands_tax_liability",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuantías del art. 73: el módulo publica los dos sumandos (`regional_general_gross_tax` y `regional_savings_gross_tax`) y resta sobre `gross_tax_scope.regional_gross_tax`, la suma que el sub-*scope* de la escala calcula en `src/ccaa/2026/illes_balears/balearicislands_scale.catala_en.md:451`, de modo que el art. 77.1 se aplica una sola vez sobre la cuota íntegra completa y no sobre cada mitad.",
+      "adr": null
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "Un único producto en `money` sobre el agregado del art. 68.2 a 68.5 (`article_68_2_to_68_5_deductions * 50%`), acotado después en $0: un solo redondeo, al céntimo y alejándose de cero (0,01 × 50 % → 0,01 y 0,05 × 50 % → 0,03, probados en los dos ficheros de test), sin `decimal` intermedio ni segundo redondeo, y con la misma fórmula que el art. 67.1.b) usa en `State_deductions.StateNetTaxLiability` (`src/lirpf/2026/state_deductions.catala_en.md:425`), así que las dos mitades no se solapan ni se duplican.",
+      "adr": "004"
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "Cada sumando de `regional_deductions` se acota en $0 antes de sumarse y el total se obtiene con `Money.sum` sobre céntimos exactos: ninguna deducción negativa sube la cuota y la suma no añade una segunda operación que redondear. El *scope* no reordena la lista; el orden del art. 6 ter.7 y del art. 6 quater.6 lo entrega el llamador, como fija la spec congelada.",
+      "adr": "003"
+    },
+    {
+      "article": "77.2",
+      "summary": "El suelo se modela con `label regional_net_tax_liability_rule_art_77_1` y una `exception` de condición positiva (`regional_net_tax_liability_before_floor < $0`): es el supuesto de hecho del apartado 2, no una condición negativa que silencie un `Conflict`. `check_repo.py` no emite para este módulo ninguno de los avisos de condición negativa.",
+      "adr": null
+    },
+    {
+      "article": "56.3",
+      "summary": "El ajuste es la diferencia con signo y sin recorte entre el mínimo autonómico y el estatal. `Minimo_personal.TotalPersonalAndFamilyAllowance` lo suma al mínimo estatal (`src/lirpf/2026/minimo_personal.catala_en.md:92`), de modo que el signo publicado es el que el consumidor necesita; el caso de control del ADR 007 §4 (6.815,00 − 6.700,00) da $115.00 en el test A2 del Oracle.",
+      "adr": "003"
+    },
+    {
+      "article": "2 del Decreto Legislativo 1/2014",
+      "summary": "Los mínimos autonómicos que usan los tests son el 10 % del art. 2 sobre los importes estatales de los arts. 57 a 60 LIRPF, con el mínimo general del contribuyente sin incrementar: comprobados cuantía a cuantía contra `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` y contra el ADR 007 §4 (1.265,00; 1.540,00; 2.970,00; 4.400,00; 4.950,00; 3.300,00 y 9.900,00 incrementados; 5.550,00, 2.400,00 y 2.800,00 sin incremento).",
+      "adr": "007"
+    },
+    {
+      "article": "1, 73, 74, 75, 76 y 77",
+      "summary": "Los valores esperados de los 85 casos se contrastaron con un modelo de referencia escrito desde el texto fijado (escala del art. 1 del Decreto Legislativo 1/2014, escala del art. 76 LIRPF y arts. 56.2, 73, 74.1, 75 y 77 LIRPF), sin usar la salida del módulo: coinciden las 85 tuplas de entradas y salidas al céntimo, las 16 del Coder y las 69 del Oracle.",
+      "adr": null
+    },
+    {
+      "article": "73 y 77",
+      "summary": "Literalidad: `check_legal_text.py --file` deja los cinco párrafos legales byte a byte contra `sources/` (el del art. 73 y los cuatro del art. 77) y las cinco notas `<small>` del art. 77 se transcriben sin el `>` inicial. Ninguno de los dos artículos está entre los ocho preceptos con redacción de efectos 2027 que enumera `sources/README.md` (arts. 24, 85, 101.11 y DA 61.ª LIRPF y los cuatro del RIRPF), así que el texto de `2026/` es el vigente del ejercicio.",
+      "adr": null
+    },
+    {
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo es byte a byte el de `docs/wave2_backlog/illes_balears.json` y su SHA-256 es 077b5a7853d6503977980ac418565d3030f0e2b7a57e4ecc8e22c04d7fb1c961; los 8 `input`, 3 `internal`, 4 `output` y el sub-*scope* de la spec son exactamente los del fichero, sin añadidos ni omisiones.",
+      "adr": null
+    },
+    {
+      "article": "77.1 y 77.2",
+      "summary": "Tests: 85 casos con el atributo exacto `#[test]` dentro de bloques ```catala``` (16 del Coder y 69 del Oracle), los 85 ejecutados por `clerk test --backend interpret` sin fallos. El umbral $0 del ticket lleva sus tres literales en los dos ficheros ($0,00, un céntimo por encima y un céntimo por debajo de la cuota antes del suelo), y las dos clases de entrada tienen casos: `negative_money` en el agregado del art. 68, en un sumando autonómico y en las dos bases liquidables; `empty_and_singleton_list` en `regional_deductions` vacía y de un solo importe.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6 ter.7 y 6 quater.6",
+      "summary": "Cita no literal en las notas de modelado §4 del módulo (`src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md:196`): atribuye al BOE, entre comillas, «se aplicarán en primer lugar», y el texto fijado dice «En el caso de que esta deducción concurra con otras deducciones autonómicas, esta se aplicará en primer lugar» (`sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:696` y `:742`, en singular). El modelo no cambia —la lista llega ordenada del llamador y el *scope* no reordena—, pero la frase entrecomillada no existe en `sources/` y debe pasar a la forma literal o a paráfrasis sin comillas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "El contrato congelado del ticket (`docs/wave2_backlog/illes_balears.json:1800-1806`) enlaza el sub-*scope* con `from_name: \"regional_gross_tax\"` junto a `via: \"subscope\"`, contra la regla 8 de la red de la 2B: un `consumes` con `via: subscope` enlaza el sub-*scope* entero y va sin `from_name`. Está amparado como excepción en `FREEZE_INTERFACE_EXCEPTIONS` de `scripts/wire_wave2.py` (`(\"W2-IB-15\", \"subscope_from_name\", \"gross_tax_scope\")`), de modo que `check_repo.py` y `wire_wave2.py --check` pasan, pero el recongelado del fragmento tiene que quitarlo. El código no depende de él: las cinco entradas del sub-*scope* se cablean una a una en el módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.48
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.9
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 22.63
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md src/ccaa/tests/test_balearicislands_tax_liability_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 96.91
+    },
+    {
+      "command": "python3 -c \"import sys,json; sys.path.insert(0,'scripts'); import collect_reports as c; r=json.load(open('docs/ticket_reports/W2-IB-15__auditor.json')); print(c.validate(r,c.load_schema())+c.check_protocol(r,'W2-IB-15__auditor.json'))\"",
+      "status": "ok",
+      "duration_seconds": 0.63
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-15 --role auditor --base 1060c0ca2a5a4c232a619b55f45118d6ffb913a6",
+      "status": "ok",
+      "duration_seconds": 0.82
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": 246.88
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "A20-08",
+  "turn": 1,
+  "sha256": "ac9a26c20ecee031dae31d5e058724093d5cb9586b34c21ff13f4aeda566296d",
+  "path": "src/a20/2026/aplusmurciaip.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.6758761405944824,
+      "sha256": "385dc237712a064d9376dc842e35a85186440452fafd8e25a1aa4be476d2a4ac"
+    },
+    {
+      "name": "typecheck-repeat",
+      "exit": 123,
+      "seconds": 0.6565260887145996,
+      "sha256": "385dc237712a064d9376dc842e35a85186440452fafd8e25a1aa4be476d2a4ac"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck",
+  "feedback": "Corrige el error reproducido en typecheck del candidato. Devuelve el bloque catala entero conforme al contrato, sin codificar ejemplos. Diagn\u00f3stico p\u00fablico:\n\u250c\u2500[ERROR]\u2500 1/2 \u2500\n\u2502\n\u2502  Parsing error after token \" \": what comes after could not be recognised\n\u2502\n\u2502    \u2502\n\u2502 22 \u2502 > <small>Se modifica, con efectos de 1 de enero de 2025, por el art. 55.17 de la Ley 3/2025, de 23 de julio. [Ref. BOE-A-2025-16147](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-16147)</small>\n\u2502    \u2502  \u203e\n\u250c\u2500[ERROR]\u2500 2/2 \u2500\n\u2502\n\u2502  Unclosed block or missing newline at the end of file.\n\u2502  Did you forget a ``` delimiter ?\n\u2502\n\u2502    \u2502\n\u2502 22 \u2502 > <small>Se modifica, con efectos de 1 de enero de 2025, por el art. 55.17 de la Ley 3/2025, de 23 de julio. [Ref. BOE-A-2025-16147](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-16147)</small>\n\u2502    \u2502 \u203e"
+}

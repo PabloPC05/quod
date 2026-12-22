@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-105",
+  "module": "Batch_creciprocalreservetrigger",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-153",
+      "summary": "Detección del exceso de participación recíproca computada en activo respecto del capital para constituir reserva mientras se reduce.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

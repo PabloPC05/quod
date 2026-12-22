@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-028",
+  "module": "Batch_areductionasturiasart19ter",
+  "role": "planner",
+  "thresholds_verified": [
+    "95 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-19-ter",
+      "summary": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de empresas individuales, negocios profesionales y participaciones en entidades por donatarios sin grado de parentesco con el donante.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

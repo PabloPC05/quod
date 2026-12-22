@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-189",
+  "module": "Batch_dtaxaccountcreditratio",
+  "role": "planner",
+  "thresholds_verified": [
+    "40 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-138",
+      "summary": "Proporción mínima de créditos reconocidos sobre deudas devengadas computables positivas del ejercicio anterior para la solicitud de cuenta corriente tributaria.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

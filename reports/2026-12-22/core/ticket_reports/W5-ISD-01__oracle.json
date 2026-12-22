@@ -1,0 +1,101 @@
+{
+  "ticket_id": "W5-ISD-01",
+  "role": "oracle",
+  "module": "Isd_transfer_and_taxable_event",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "3.1.b)",
+      "summary": "La calificación se prueba como función total con el orden de exclusión del ADR 024 §6: título sucesorio o seguro, deuda exigible del art. 619 CC, contraprestación onerosa, donación remuneratoria, donación del art. 618 o modal y cláusula residual. Los 27 escenarios de calificación de mi fichero recorren las seis filas y sus combinaciones solapadas.",
+      "adr": "024"
+    },
+    {
+      "article": "3.1.b)",
+      "summary": "El segundo supuesto del precepto —«cualquier otro negocio jurídico a título gratuito, «intervivos»»— se prueba en la variante OtherGratuitousInterVivos: liberalidad sin aceptación, aceptación sin liberalidad y entrega sin ningún hecho acreditado. Las tres conservan las tres consecuencias de la donación porque el art. 3.1.b) grava la gratuidad, no solo la donación.",
+      "adr": "024"
+    },
+    {
+      "article": "619",
+      "summary": "El gravamen inferior al valor de lo donado (art. 619 CC, segunda parte) publica LucrativeInterVivos y no RemuneratoryInterVivos: el texto no menciona mérito ni servicio, y el gravamen minora la base por los arts. 9.1.b) y 16. Se prueba con y sin aceptación, y con la donación del art. 20.6.",
+      "adr": "024"
+    },
+    {
+      "article": "619",
+      "summary": "La aceptación se exige en las dos ramas del art. 619 CC (ADRs 622 y 623 del Código Civil): con la aceptación sin acreditar, la donación remuneratoria y la modal caen en la cláusula residual del art. 3.1.b) con las mismas consecuencias tributarias. Se prueban los dos cruces.",
+      "adr": "024"
+    },
+    {
+      "article": "619",
+      "summary": "Cuando el llamador afirma a la vez mérito o servicio prestado al donante y deuda exigible, la naturaleza es PayableServicePayment y no OnerousTransmission, aunque también afirme la contraprestación onerosa: el supuesto específico del art. 619 CC prevalece sobre la figura general. Se prueba en las cuatro combinaciones.",
+      "adr": "024"
+    },
+    {
+      "article": "3.2",
+      "summary": "El hecho imponible se prueba en las seis naturalezas por las dos naturalezas del adquirente (12 escenarios): las cuatro que nacen del art. 3.1 pasan al Impuesto sobre Sociedades cuando el perceptor es persona jurídica, y PayableServicePayment y OnerousTransmission no están sujetas a ninguno de los dos impuestos porque el art. 3.2 solo alcanza a «los incrementos de patrimonio a que se refiere el número anterior».",
+      "adr": "024"
+    },
+    {
+      "article": "6.4",
+      "summary": "La renta del perceptor se prueba como la negación exacta de la sujeción al ISD: no sujeta en las cuatro naturalezas del art. 3.1 y sujeta en el pago de servicios y en la transmisión onerosa, que no pueden ampararse en una exclusión que solo alcanza a la renta sujeta al ISD.",
+      "adr": "012"
+    },
+    {
+      "article": "33",
+      "summary": "La ganancia del donante es cierta en las tres naturalezas gratuitas (arts. 33.1 y 36 LIRPF, incluida la entrega gratuita de la cláusula residual, que es transmisión lucrativa), falsa en el título sucesorio (art. 33.3.b) y en las dos no lucrativas, y se anula en las gratuitas cuando assets_covered_by_article_20_6 es cierto (art. 33.3.c). Se prueba la entrada del art. 20.6 en las tres gratuitas y en las tres que no lo son, donde no tiene efecto.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "El ticket no maneja ningún importe: no hay umbrales en dinero ni clases de borde que cubrir, ni redondeo que fijar. Los tests prueban enumeración y booleanos, y el fichero no contiene ni un literal monetario (ADR 003 §3).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "619",
+      "summary": "Con service_constitutes_payable_debt cierto y merit_or_service_rendered_to_donor falso, la fila 2 de la tabla del ADR 024 §6 no se cumple y la entrega cae en la cláusula residual del art. 3.1.b): el scope publica que la entrega es gratuita y está sujeta al ISD mientras el llamador afirma que existe una deuda exigible y que no hay contraprestación. Es una combinación incoherente como hecho del llamador, que la spec no declara fuera de dominio; la he probado como OtherGratuitousInterVivos y el escenario Test_W5ISD01_Deuda_Exigible_Sin_Meritos documenta el caso. Cerrarla exige decir si la deuda exigible solo se lee dentro del art. 619 CC (mi lectura) o si basta por sí sola para afirmar el pago de un servicio.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3.1.a)",
+      "summary": "Con title_is_succession_or_life_insurance cierto y onerous_consideration_paid cierto, la fila 1 del ADR 024 §6 publica SuccessionOrLifeInsurance y la entrega queda sujeta al ISD. El art. 3.1.a) grava la adquisición «por herencia, legado o cualquier otro título sucesorio», que no es lo que hace quien adquiere onerosamente de un heredero (una cesión onerosa de derechos hereditarios es una transmisión inter vivos entre vivos). El ADR fija el orden, así que la prueba declara lo que manda la spec, pero la combinación merece un apartado en la próxima enmienda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6.4",
+      "summary": "donee_income_subject_to_personal_income_tax es cierto en OnerousTransmission porque se define como la negación exacta de la sujeción al ISD. El art. 6.4 LIRPF solo dice que no está sujeta la renta que sí lo está al ISD; no afirma que el adquirente de una transmisión onerosa perciba renta alguna (en una compraventa la variación patrimonial es del transmitente). El ADR 012 §2 razona el caso del pago de una deuda exigible y el ADR 024 §6 extiende la regla a la transmisión onerosa; el boolean no cambia ninguna cuota y queda documentado.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'catala typecheck -I src/** --stdlib=$PWD/_build/libcatala src/isd/tests/test_isd_transfer_and_taxable_event_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo: copia del fichero en un directorio de mktemp con «definition result.campo_que_no_existe equals true» y catala typecheck de un solo fichero (se esperaba y dio [ERROR] «unknown identifier for a variable of scope Isd_transfer_and_taxable_event.IsdTransferClassification» sobre el fichero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

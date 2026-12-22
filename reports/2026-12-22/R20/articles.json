@@ -1,0 +1,322 @@
+[
+  {
+    "id": "R20-01",
+    "unit": "CCAA_ARAGON:2026:art-140-6",
+    "norm": "CCAA_ARAGON",
+    "article": "art-140-6",
+    "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+    "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+    "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+    "territory": "aragon",
+    "tax_year": 2026,
+    "lines": [
+      1747,
+      1764
+    ],
+    "title": "Tasa fiscal sobre el juego relativa a casinos."
+  },
+  {
+    "id": "R20-02",
+    "unit": "ORDEN_HFP_793_2023_VEHICULO:2026:art-1",
+    "norm": "ORDEN_HFP_793_2023_VEHICULO",
+    "article": "art-1",
+    "source": "sources/aux/2026/BOE-A-2023-16462.md",
+    "source_sha256": "14e2d0add643bbe23bfdf29a67a9e065c34c2c46857a629a0c2266922c9a45a5",
+    "version": "a0bbc237cc954cca6f98bf74d397db305e2b055e",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      63,
+      66
+    ],
+    "title": "Revisión del importe de la indemnización."
+  },
+  {
+    "id": "R20-03",
+    "unit": "RDL_1_2002_PLANES_PENSIONES:2026:art-18",
+    "norm": "RDL_1_2002_PLANES_PENSIONES",
+    "article": "art-18",
+    "source": "sources/aux/2026/BOE-A-2002-24252.md",
+    "source_sha256": "b894ad498afc3e47dfaedfe677b88140136415e6d4b7e27d91e69b1baba51ffe",
+    "version": "38be79828b64d254e4c30f7ecd685eb9cb2e1e08",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      912,
+      917
+    ],
+    "title": "Obligaciones frente a tercero."
+  },
+  {
+    "id": "R20-04",
+    "unit": "ISD_29_1987:2026:art-15",
+    "norm": "ISD_29_1987",
+    "article": "art-15",
+    "source": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+    "source_sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
+    "version": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      276,
+      283
+    ],
+    "title": "Ajuar doméstico."
+  },
+  {
+    "id": "R20-05",
+    "unit": "RIVA_1624_1992:2026:art-51-bis",
+    "norm": "RIVA_1624_1992",
+    "article": "art-51-bis",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28925.md",
+    "source_sha256": "169fb7ce1ed9a621dd5633f6496075ea297e7830618b97db16355ea5b55b443f",
+    "version": "4e90a689cede4a4fd9acced448678cc731698503",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      2178,
+      2187
+    ],
+    "title": "Concepto de oro de inversión."
+  },
+  {
+    "id": "R20-06",
+    "unit": "LGSS_8_2015:2026:art-185",
+    "norm": "LGSS_8_2015",
+    "article": "art-185",
+    "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+    "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+    "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      3133,
+      3144
+    ],
+    "title": "Prestación económica."
+  },
+  {
+    "id": "R20-07",
+    "unit": "CCAA_CATALUNA:2026:art-631-14",
+    "norm": "CCAA_CATALUNA",
+    "article": "art-631-14",
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+    "territory": "cataluna",
+    "tax_year": 2026,
+    "lines": [
+      689,
+      694
+    ],
+    "title": "Regla de mantenimiento."
+  },
+  {
+    "id": "R20-08",
+    "unit": "CCAA_CATALUNA:2026:art-631-28",
+    "norm": "CCAA_CATALUNA",
+    "article": "art-631-28",
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+    "territory": "cataluna",
+    "tax_year": 2026,
+    "lines": [
+      847,
+      852
+    ],
+    "title": "Regla de mantenimiento."
+  },
+  {
+    "id": "R20-09",
+    "unit": "CCAA_CATALUNA:2026:art-631-21",
+    "norm": "CCAA_CATALUNA",
+    "article": "art-631-21",
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+    "territory": "cataluna",
+    "tax_year": 2026,
+    "lines": [
+      749,
+      758
+    ],
+    "title": "Regla de mantenimiento."
+  },
+  {
+    "id": "R20-10",
+    "unit": "CCAA_CATALUNA:2026:art-631-26",
+    "norm": "CCAA_CATALUNA",
+    "article": "art-631-26",
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+    "territory": "cataluna",
+    "tax_year": 2026,
+    "lines": [
+      837,
+      842
+    ],
+    "title": "Regla de mantenimiento."
+  },
+  {
+    "id": "R20-11",
+    "unit": "CCAA_CATALUNA:2026:art-632-17",
+    "norm": "CCAA_CATALUNA",
+    "article": "art-632-17",
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+    "territory": "cataluna",
+    "tax_year": 2026,
+    "lines": [
+      1109,
+      1114
+    ],
+    "title": "Regla de mantenimiento."
+  },
+  {
+    "id": "R20-12",
+    "unit": "CCAA_CATALUNA:2026:art-632-15",
+    "norm": "CCAA_CATALUNA",
+    "article": "art-632-15",
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+    "territory": "cataluna",
+    "tax_year": 2026,
+    "lines": [
+      1089,
+      1094
+    ],
+    "title": "Regla de mantenimiento."
+  },
+  {
+    "id": "R20-13",
+    "unit": "CCAA_GALICIA:2026:art-13-quater",
+    "norm": "CCAA_GALICIA",
+    "article": "art-13-quater",
+    "source": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+    "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+    "version": "0cf377100bb14930bea220ecc7128940ffb15f5a",
+    "territory": "galicia",
+    "tax_year": 2026,
+    "lines": [
+      1327,
+      1338
+    ],
+    "title": "Bonificación en la cuota íntegra."
+  },
+  {
+    "id": "R20-14",
+    "unit": "CCAA_ILLES_BALEARS:2026:art-8",
+    "norm": "CCAA_ILLES_BALEARS",
+    "article": "art-8",
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+    "territory": "illes_balears",
+    "tax_year": 2026,
+    "lines": [
+      888,
+      897
+    ],
+    "title": "Mínimo exento."
+  },
+  {
+    "id": "R20-15",
+    "unit": "CCAA_EXTREMADURA:2026:art-62",
+    "norm": "CCAA_EXTREMADURA",
+    "article": "art-62",
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "version": "63d32a0bcea7b274aeb235759cbe7879c99d2eb1",
+    "territory": "extremadura",
+    "tax_year": 2026,
+    "lines": [
+      1778,
+      1781
+    ],
+    "title": "Exenciones."
+  },
+  {
+    "id": "R20-16",
+    "unit": "LEY_16_1985_PATRIMONIO_HISTORICO:2026:art-78",
+    "norm": "LEY_16_1985_PATRIMONIO_HISTORICO",
+    "article": "art-78",
+    "source": "sources/ip_19_1991/2026/BOE-A-1985-12534.md",
+    "source_sha256": "8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082",
+    "version": "7edb24699e599860979ffcf80ee55cc45c8553c6",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      749,
+      756
+    ],
+    "title": ""
+  },
+  {
+    "id": "R20-17",
+    "unit": "LGSS_8_2015:2026:art-143",
+    "norm": "LGSS_8_2015",
+    "article": "art-143",
+    "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+    "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+    "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      2475,
+      2480
+    ],
+    "title": "Nulidad de pactos."
+  },
+  {
+    "id": "R20-18",
+    "unit": "CCAA_LA_RIOJA:2026:art-9",
+    "norm": "CCAA_LA_RIOJA",
+    "article": "art-9",
+    "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+    "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+    "version": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+    "territory": "la_rioja",
+    "tax_year": 2026,
+    "lines": [
+      147,
+      150
+    ],
+    "title": "Base imponible."
+  },
+  {
+    "id": "R20-19",
+    "unit": "CCAA_LA_RIOJA:2026:art-12",
+    "norm": "CCAA_LA_RIOJA",
+    "article": "art-12",
+    "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+    "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+    "version": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+    "territory": "la_rioja",
+    "tax_year": 2026,
+    "lines": [
+      177,
+      182
+    ],
+    "title": "Devengo."
+  },
+  {
+    "id": "R20-20",
+    "unit": "LIS_27_2014:2026:art-28",
+    "norm": "LIS_27_2014",
+    "article": "art-28",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+    "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+    "territory": "estatal",
+    "tax_year": 2026,
+    "lines": [
+      1536,
+      1543
+    ],
+    "title": "Devengo del impuesto."
+  }
+]

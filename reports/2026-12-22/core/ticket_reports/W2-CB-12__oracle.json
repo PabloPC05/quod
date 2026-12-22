@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W2-CB-12",
+  "role": "oracle",
+  "module": "Cantabria_investment_deductions",
+  "thresholds_verified": [
+    "15%",
+    "20%",
+    "50%",
+    "25%",
+    "$1,000.00",
+    "$3,000.00",
+    "15% u-0.01: base $6,666.63 → $999.99",
+    "15% u: base $6,666.64 → $1,000.00",
+    "15% u+0.01: base $6,666.74 → deducción antes del tope $1,000.01 → $1,000.00",
+    "20% tope: base $15,000.00 → $3,000.00",
+    "50% tope: base $6,000.00 → $3,000.00",
+    "25% tope: base $12,000.00 → $3,000.00",
+    "tope conjunto u-0.01: suma $2,999.99",
+    "tope conjunto u+0.01: suma $3,000.01 → $3,000.00",
+    "base $0.00 y base $0.01 en los dos scopes"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "2.6.1",
+      "summary": "El art. 2.6.1 da un tipo fijo del 15 % sobre «las cantidades invertidas», sin escalones ni cuantía fija: la deducción es `decimal of company_share_investment_amount × 15%`, calculada en la cadena decimal y convertida a `money` una sola vez (ADR 003 §3.c.1). Casos de cierre: $1,000.00 → $150.00 y $3,000.00 → $450.00; un 20 % daría $200.00 y $600.00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.6.2",
+      "summary": "«El límite de deducción aplicable será de 1.000 euros anuales» es un tope sobre el importe ya redondeado al céntimo, no un tipo. La base que lo alcanza es 1.000 ÷ 0,15 = 6.666,666…, así que la frontera del redondeo cae en $6,666.64 (999,996 → 1.000,00) y no en una base redonda; $6,666.63 se queda en $999.99. Se prueban los dos lados y tres casos de recorte efectivo ($10,000.00 → $1,000.00, $100,000.00 → $1,000.00, $6,666.74 → $1,000.00 con $1,000.01 antes del tope).",
+      "adr": null
+    },
+    {
+      "article": "2.12.a), 2.12.b) y 2.12.c)",
+      "summary": "Las tres letras son acumulativas y cada una tiene su tipo sobre su propia base: 20 % de las aportaciones para ser socio, 50 % de las donaciones para actividades económicas y 25 % de las donaciones para fomento y difusión. Caso de cierre con las tres a $1,000.00: 200,00 + 500,00 + 250,00 = $950.00, por debajo del tope, de modo que el tope no puede confundir la prueba de los tipos.",
+      "adr": null
+    },
+    {
+      "article": "2.12.2",
+      "summary": "«El importe máximo de los tres supuestos contemplados de esta deducción es de 3.000 euros» es un tope conjunto sobre la suma, no un tope por modalidad: cada una de las tres puede agotarlo por sí sola ($15,000.00 al 20 %, $6,000.00 al 50 % y $12,000.00 al 25 % dan $3,000.00) y la suma conjunta se recorta igual ($95,000.00 → $3,000.00). Un modelo con tope por modalidad daría $9,000.00 en el último caso.",
+      "adr": null
+    },
+    {
+      "article": "2.12.2",
+      "summary": "Frontera del tope conjunto en la suma: $2,999.99 (u-0.01) no se recorta, $3,000.00 (u) es el tope y $3,000.01 (u+0.01) se recorta a $3,000.00. El mismo trío se prueba con una sola modalidad ($11,999.96 al 25 %, $12,000.00 y $12,000.04) para que el tope conjunto no se pueda implementar como tope por concepto.",
+      "adr": null
+    },
+    {
+      "article": "2.6 y 2.12",
+      "summary": "Un solo redondeo al céntimo más próximo y mitad al alza, sobre la magnitud legal completa (ADR 003 §3.d.1 y §3.d.2: no se trunca). Casos que discriminan: 0,10 × 0,15 = 0,015 → $0.02 y 0,30 × 0,15 = 0,045 → $0.05 (truncar daría $0.01 y $0.04); en el art. 2.12, dos sumandos de medio céntimo (0,005 + 0,005 = 0,010) dan $0.01 y no $0.02, y 246,912 + 1.172,835 + 864,195 = 2.283,942 → $2,283.94, mientras que redondear cada modalidad daría $2,283.95.",
+      "adr": "003"
+    },
+    {
+      "article": "2.6 y 2.12",
+      "summary": "Suelo de $0 en los dos scopes, y en el art. 2.12 aplicado a cada sumando por separado (ADR 003 §4.1). Con aportaciones de -$1,000.00, una donación de $100.00 y donaciones de fomento de -$4,000.00 el resultado es $50.00; sumar primero (-200,00 + 50,00 - 1.000,00 = -1.150,00) y acotar después daría $0.00. La `catala-metadata` congelada no dice si el suelo es por sumando o sobre el total: lo fija el ADR 003 §4.1, no hace falta un ADR nuevo.",
+      "adr": "003"
+    },
+    {
+      "article": "2.6.3 y 2.12.3 a 7",
+      "summary": "Los requisitos subjetivos y de la entidad —participación no superior al 40 % (art. 2.6.3.a y 2.12.3.a), mantenimiento de tres años y de cinco años en la modalidad 12.a, domicilio social y fiscal en Cantabria, forma societaria y condición de PYME, plantilla, escritura pública, certificación de la donación y medio de pago distinto del efectivo— son precondiciones del llamador y llegan ya resueltos (ADR 003 §4.2): la interfaz congelada no los recibe y este fichero no inventa campos ni cifras para probarlos. Su efecto se prueba en el contrato del llamador y en el cierre del art. 77.1.b).",
+      "adr": "003"
+    },
+    {
+      "article": "2.12.2 y 2.12.9",
+      "summary": "La incompatibilidad del art. 2.12.9 y la prohibición de deducir dos veces la misma cantidad en dos modalidades no se pueden modelar dentro de los scopes: el de 2.6 y el de 2.12 no comparten ninguna entrada, y las tres modalidades del 2.12 llegan como importes independientes. Se acata la lectura de la spec (elección del contribuyente, el llamador entrega $0 en la que no aplica; ADR 004 §2) y se deja constancia como duda en este informe.",
+      "adr": "004"
+    },
+    {
+      "article": "2.6 y 2.12",
+      "summary": "No hay escala, ni `label`, ni `exception`, ni listas, ni fechas, ni divisores en esta interfaz, así que no se prueba la columna «cuota íntegra» (ADR 003 §1.2) ni las clases de entrada `zero_divisor`, `empty_and_singleton_list` y `boundary_dates`. El backlog solo declara `negative_money` y `zero_divisor_fields` vacío; `negative_money` se cubre con importes negativos literales en los dos scopes (-$0.01, -$1,000.00, -$4,000.00, -$100,000.00).",
+      "adr": "003"
+    },
+    {
+      "article": "scripts/orchestrate_wave2.py",
+      "summary": "`verify-scope` toma `main` como base por defecto, pero este worktree nace de `feat/wave2b-luffy` (`c204ca4`), que lleva commits de la tanda sin fusionar en `main`: con el valor por defecto el comando enumera los ficheros heredados de la rama (informes de otros tickets, módulos de Illes Balears y Cantabria y `flake.nix`) y falla sin que el Oracle haya tocado nada. La puerta se corre con `--base feat/wave2b-luffy` y entonces acota los cambios a `src/ccaa/tests/test_cantabria_investment_deductions_oracle.catala_en.md` y `docs/ticket_reports/W2-CB-12__oracle.json`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.6.2",
+      "summary": "El BOE dice «El límite de deducción aplicable será de 1.000 euros anuales» y no aclara si el tope es por declaración o por contribuyente. La spec congelada añade el criterio del Manual 2025 («tanto en tributación individual como en conjunta») y lo modela como tope único por declaración. La lectura del BOE admitiría 1.000 euros por cada cónyuge que hubiera invertido en tributación conjunta; la del Manual solo 1.000 en total. El fichero de tests fija la lectura de la spec ($10,000.00 → $1,000.00) y deja la duda abierta para que el cierre del art. 77.1.b) decida.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.12.9",
+      "summary": "El art. 2.12.9 «será incompatible, para las mismas inversiones» con el art. 2.6 y con los donativos del art. 2.4; a diferencia de la incompatibilidad gallega del ADR 004 §2, el texto cántabro no dice «podrá optar», así que la elección no está en la letra. La spec congelada no publica `label`/`exception` ni ninguna entrada compartida entre `CantabriaNewCompanyInvestmentDeduction` y `CantabriaSocialEconomyDeduction`, de modo que nada dentro de los scopes impide aplicar las dos deducciones a la misma inversión. Falta que el Planner decida si la incompatibilidad impuesta se modela con `label`/`exception` (ADR 003 §4.3) o si basta la instrucción al llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.12.2",
+      "summary": "«Sin que ninguna cantidad pueda ser objeto de deducción simultáneamente en dos o más de las modalidades» no es comprobable en el scope: las tres modalidades entran como tres importes independientes y no hay marca de origen de cada cantidad. El fichero prueba la suma de las tres (§6.7) y el tope conjunto, pero la deduplicación queda como obligación del llamador y no se puede verificar con aserciones.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15 %, 20 %, 50 % y 25 %",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_boundaries.py` y `check_repo.py`, no incluye ningún ticket de Cantabria (68 tickets, ninguno W2-CB), así que la comprobación mecánica de los cuatro umbrales y de la clase `negative_money` no verifica este ticket todavía: la cobertura queda acreditada por los 39 escenarios de `test_cantabria_investment_deductions_oracle.catala_en.md` hasta que el Integrador regenere la fusión desde `docs/wave2_backlog/cantabria.json`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.6.3.f) y 2.12.8",
+      "summary": "Los arts. 2.6.4 y 2.12.8 obligan a devolver la parte del impuesto dejada de pagar, con intereses de demora, en el ejercicio del incumplimiento: es una obligación de ejercicios posteriores y la interfaz congelada no recibe ni declara el ejercicio, así que no se modela ni se prueba aquí. Conviene que quede escrito en el cierre del art. 77.1.b) para que no se pierda.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-12 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

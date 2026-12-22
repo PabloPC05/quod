@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "year": 2025,
+  "official_credit": false,
+  "errors": 0,
+  "results": {
+    "renta": {
+      "probe": true,
+      "simulate": true,
+      "cache_checked": false,
+      "field": "0545",
+      "cents": 275554
+    },
+    "sociedades": {
+      "probe": true,
+      "simulate": true,
+      "cache_checked": false,
+      "field": "00550",
+      "cents": 3000025
+    }
+  }
+}

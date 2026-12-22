@@ -1,0 +1,13 @@
+=== quod-loop benchmark ===
+Corpus source: synthetic-7000 (normative_coverage.json unavailable)
+
+[1] syncCorpus (estatal, galicia, madrid)
+  total=7000 computable=6300 effective=700 pending_computable=5600 units_created=2100 sync_ms=251
+
+[2] Scheduler Comparison Table
+Scenario        | W | Units | Wall ms  | Thru u/s | claim p50/95/99 | hb p50/95/99 | finish p50/95/99 | DB+WAL KB | RSS MB
+----------------|---|-------|----------|----------|-----------------|--------------|------------------|-----------|-------
+pilot-30 (5ms)  | 1 |    30 |    225.5 |    133.0 |  0.43/0.51/0.64 | 0.00/0.00/0.00 |   6.85/8.86/9.15 |      8822 |  108.6
+pilot-30 (5ms)  | 6 |    30 |     69.5 |    431.8 |  0.39/0.45/0.45 | 0.00/0.00/0.00 | 12.60/16.60/18.39 |      8814 |  109.8
+sat-100  (0ms)  | 1 |   100 |    195.0 |    512.9 |  0.37/0.40/0.44 | 0.00/0.00/0.00 |   1.13/2.89/4.09 |      9314 |   66.3
+sat-100  (0ms)  | 6 |   100 |    222.4 |    449.7 |  0.37/0.42/0.92 | 0.00/0.00/0.00 | 12.56/17.46/18.47 |      9302 |   80.0

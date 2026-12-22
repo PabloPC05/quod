@@ -1,0 +1,21 @@
+{
+  "manifest_sha256": "27c36a116c87f2769f22665d09802d489df524773da08191f0c986f90fc6ac21",
+  "selection_sha256": "8770dcb70262cb5221752063378dbc280c63e8e8de2e8e50f3dd1875a39fee65",
+  "quarantine": {
+    "A20-19": "reference_without_content_67_3"
+  },
+  "panels": {
+    "dev-a20": {
+      "cases": 7225,
+      "fields": 10388,
+      "units": 19,
+      "commitment": "312753bbd636f6ace4a0de45614a5d9541695a47fb4cab0f3fc58d20b2f06d70"
+    },
+    "blind-a20": {
+      "cases": 6617,
+      "fields": 9759,
+      "units": 19,
+      "commitment": "1f6bc5de08c512205c7925a945da16a73cfa439466325443d392b16b42280d43"
+    }
+  }
+}

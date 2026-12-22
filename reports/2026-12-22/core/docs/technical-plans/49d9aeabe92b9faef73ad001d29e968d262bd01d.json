@@ -1,0 +1,95 @@
+{
+  "schema": "quod.technical_units/1",
+  "units": {
+    "CCAA_GALICIA:2026:art-13": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "galicia",
+      "obligations": {
+        "CCAA_GALICIA:2026:art-13": {
+          "module": "src/pilot/2026/galicia_ip_minimum.catala_en.md",
+          "scope": "GaliciaIpMinimum",
+          "test": "src/pilot/tests/test_galicia_ip_minimum.catala_en.md",
+          "source_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+          "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Importe autonómico fijo en euros del artículo completo. Sin entradas. La liquidación estatal se realiza en otro módulo. Para money usa la sintaxis Catala $1,234.00."
+      ]
+    },
+    "CCAA_MADRID:2026:art-19": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-19": {
+          "module": "src/pilot/2026/madrid_ip_minimum.catala_en.md",
+          "scope": "MadridIpMinimum",
+          "test": "src/pilot/tests/test_madrid_ip_minimum.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Importe autonómico fijo en euros del artículo completo. Sin entradas. La liquidación estatal se realiza en otro módulo. Para money usa la sintaxis Catala $1,234.00."
+      ]
+    },
+    "CCAA_MADRID:2026:art-28": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-28": {
+          "module": "src/pilot/2026/madrid_property_general_rate.catala_en.md",
+          "scope": "MadridPropertyGeneralRate",
+          "test": "src/pilot/tests/test_madrid_property_general_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "partial"
+        }
+      },
+      "invariants": [
+        "Operaciones inmobiliarias clasificadas externamente. La transmisión, constitución y cesión son alternativas excluyentes. security_right identifica derechos de garantía. special_regime indica prioridad de un régimen especial ajeno al módulo. Devolver aplicabilidad de la regla general y el tipo en tanto por uno como optional of decimal (Present content con decimal o Absent si no aplica). No calcular cuota."
+      ]
+    },
+    "CCAA_MADRID:2026:art-36": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-36": {
+          "module": "src/pilot/2026/madrid_notarial_residual_rate.catala_en.md",
+          "scope": "MadridNotarialResidualRate",
+          "test": "src/pilot/tests/test_madrid_notarial_residual_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "partial"
+        }
+      },
+      "invariants": [
+        "Determinar aplicabilidad y tipo en tanto por uno. deed y notarial_record identifican escrituras y actas. covered_by_previous_article es la clasificación externa según los artículos anteriores de la subsección. Usar optional of decimal (Present content con decimal o Absent si no aplica). No calcular cuota."
+      ]
+    },
+    "LIRPF_35_2006:2026:art-40": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "estatal",
+      "obligations": {
+        "LIRPF_35_2006:2026:art-40": {
+          "module": "src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md",
+          "scope": "LirpfEstimatedIncomeCriterion",
+          "test": "src/pilot/tests/test_lirpf_estimated_income_criterion.catala_en.md",
+          "source_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
+          "source_sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
+          "completeness": "partial"
+        }
+      },
+      "invariants": [
+        "Solo la selección del criterio del apartado segundo. within_article_6_5 indica inclusión previa según el artículo 6.5. loan, capital_raising y use_of_borrowed_capital son clasificaciones externas de préstamo, captación y utilización de capitales ajenos. Devolver si procede el interés legal al final del período. No valorar la renta ni determinar el interés."
+      ]
+    }
+  }
+}

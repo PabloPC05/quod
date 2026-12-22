@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-181",
+  "module": "Batch_dforeignsecuritiesexclusion",
+  "role": "planner",
+  "thresholds_verified": [
+    "50000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-42-ter",
+      "summary": "Límite conjunto para la exención informativa sobre la suma de valores computables de títulos, activos, derechos, seguros y rentas en el extranjero.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W5-ISD-02",
+  "role": "oracle",
+  "module": "Isd_donation_taxpayer",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "ISD 5",
+      "summary": "`obligation_to_pay_tax` es verdadera si y solo si `recipient_is_physical_person`: el art. 5 obliga «cuando sean personas físicas» y el art. 1 ciñe el tributo a los incrementos lucrativos obtenidos por personas físicas (art. 3.2 para la jurídica). Se prueba con donatario persona física y con dos destinatarios que no lo son.",
+      "adr": null
+    },
+    {
+      "article": "ISD 4.1",
+      "summary": "La presunción es una conjunción de dos hechos: disminución del patrimonio que resulte de los registros o datos de la Administración y incremento correspondiente en cónyuge, descendientes, herederos o legatarios dentro del plazo del art. 25. Faltando cualquiera de los dos no hay presunción; se prueban los cuatro vértices de la tabla de verdad.",
+      "adr": null
+    },
+    {
+      "article": "ISD 4.1",
+      "summary": "`presumed_taxable_base` es `Absent` cuando solo se cumple la presunción del art. 4.1: el apartado 1 presume «la existencia de una transmisión lucrativa» (`:136`) y no fija cuantía, mientras que el único importe que el art. 4 fija es el del apartado 2, «por el valor de los bienes o derechos transmitidos» (`:138`). La base de la transmisión presumida por el 4.1 se determina por el art. 9.1.b) (`:198`), que es otra magnitud y no la publica este *scope*. El caso `Art4_1_Applies` asevera ahora esa salida.",
+      "adr": "031"
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "La presunción exige la adquisición onerosa del ascendiente como representante del descendiente menor de edad y que no se pruebe la previa existencia de bienes o medios suficientes del menor aplicados a la adquisición («a menos que»). Probada la excepción no hay presunción ni base presumida.",
+      "adr": null
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "`presumed_taxable_base` es `Present` del valor de los bienes o derechos transmitidos cuando se cumple la presunción del 4.2 —el único importe que el art. 4 cuantifica— y `Absent` en los demás casos, en lugar de un `$0` que afirmaría una presunción con base nula.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "El importe recibido se publica sin acotar: el art. 4.2 fija la presunción «por el valor de los bienes o derechos transmitidos» y no manda recorte a $0, así que el signo se conserva (ADR 003 §4.1) y un valor negativo se ve como error del llamador (ADR 003 §4.4). La frontera se prueba con `$0`, `$0.01` y `-$1,000.00`.",
+      "adr": "003"
+    },
+    {
+      "article": "ISD 5.b) y 4.2",
+      "summary": "`taxpayer_kind` es `MinorDescendantUnderArticle4Two` cuando se cumple la presunción del 4.2, porque la ley presume la transmisión «a favor de éstos» y el art. 5.b) hace contribuyente al favorecido; en cualquier otro caso es `DoneeOrFavouredParty`, el donatario del art. 5.b).",
+      "adr": null
+    },
+    {
+      "article": "ISD 5.b)",
+      "summary": "`obligation_to_pay_tax` publica el requisito de la letra b) —que el perceptor sea persona física— sobre una entrega que el llamador ya calificó como donación o transmisión lucrativa equiparable: no reclasifica la entrega ni niega la obligación en el vértice en que una presunción del art. 4 queda rebatida. Por eso el caso `Art4_2_Rebutted_By_Minor_Means` no asevera esa salida, mientras que el resto de casos con donatario persona física la aseveran verdadera.",
+      "adr": "031"
+    },
+    {
+      "article": "ISD 4.3",
+      "summary": "El trámite de audiencia se publica tal cual llega en `presumption_duly_communicated` y no condiciona ni la presunción ni la obligación de pago: es un dato con el que el llamador rechaza una liquidación girada sin oír al interesado.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 25",
+      "summary": "El plazo de prescripción no se computa en el módulo: se remite a los arts. 64 y siguientes de la LGT, que no están en `sources/`, y entra ya valorado en `related_party_wealth_increase_within_prescription`. El único caso que se prueba es su ausencia, que rompe la conjunción del art. 4.1.",
+      "adr": "012"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "ISD 5 y 4.2",
+      "summary": "La enumeración congelada `IsdDonationTaxpayerKind` tiene dos valores y ninguno expresa «no hay contribuyente»: con un destinatario que no es persona física (arts. 1, 3.2 y 5) el módulo tendrá que devolver una de las dos clases aunque la obligación de pago sea falsa. Los casos de persona no física aseveran solo `obligation_to_pay_tax = false`, sin fijar la clase. Una tercera clase o un ADR que fije la lectura cerrarían la duda.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 4.3",
+      "summary": "La spec no dice qué vale `presumption_duly_communicated` cuando no se cumple ninguna presunción: el art. 4.3 se refiere a «las presunciones a que se refieren los números anteriores» y sin presunción el trámite no tiene objeto. El fichero solo asevera la salida en los casos con presunción, que son los únicos deducibles del texto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "El backlog justifica el umbral `$0` con «la lista vacía de bienes», pero la `catala-metadata` congelada no tiene ninguna lista: la entrada es un `money` suelto. El umbral no es una frontera del texto legal, sino la convención de pruebas del proyecto, y por eso se prueba en `$0` (con y sin presunción) y en `$0.01`, con el negativo como punto inferior.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 4 y 4.1",
+      "summary": "El comentario de la `catala-metadata` recongelada dice que con la presunción del art. 4.1 la base es `Absent` «(ADR 031 §2.1)», pero el apartado que decide eso es el §1.1 del ADR; el §2.1 arbitra el art. 17 en `W5-ISD-03` (`non_deductible_debt_amount`). La referencia del fichero de tests apunta al apartado correcto. No cambia ninguna salida: es una cita cruzada que conviene corregir cuando se vuelva a tocar la spec, para que un lector no aplique a la donación una regla de deudas.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

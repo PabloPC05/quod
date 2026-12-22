@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-28",
+  "role": "planner",
+  "module": "Fifty_forestwealth",
+  "thresholds_verified": [
+    "95 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "622-2",
+      "summary": "CCAA_CATALUNA · 95 % sobre gross_tax para relief_amount. Cuota proporcional incluye construcciones de uso exclusivo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "status": "ok"
+    }
+  ]
+}

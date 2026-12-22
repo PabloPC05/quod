@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-GA-03",
+  "role": "coder",
+  "module": "Galicia_birth_deduction",
+  "thresholds_verified": [
+    "$22,000.00",
+    "$22,000.01",
+    "$31,000.00",
+    "5.000 habitantes",
+    "20 %",
+    "33 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Dos.1.a) y b), 2.a) y b)",
+      "summary": "Los dos tramos de renta son exhaustivos y contiguos: 300 euros con base «mayor o igual de 22.000,01 euros» es `>=` y 360 euros con base «menor o igual a 22.000 euros» es `<=`, de modo que el importe exacto de cada límite cae en su propio tramo y no existe ningún valor entre 22.000 y 22.000,01 porque `money` tiene dos decimales.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.2.a)",
+      "summary": "El techo de 31.000 euros solo existe en los dos períodos siguientes al nacimiento o adopción: su rango «comprendida entre 22.000,01 y 31.000 euros» es cerrado por los dos extremos y por encima no hay deducción, mientras que el art. 5.Dos.1.a) no fija techo para el período del hecho; el período llega como `periods_since_birth_or_adoption` (0, 1 y 2) y el módulo no calcula plazos.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.1.a)",
+      "summary": "El incremento por parto múltiple («ascenderá a 360 euros por cada hijo») solo está en la letra a) del apartado 1, que el art. 5.Dos.2.a) no reproduce al fijar sus propias cuantías, así que se aplica únicamente en el período del nacimiento o adopción; el `scope` se invoca una vez por hijo, de modo que devuelve 360 euros por cada nacido.",
+      "adr": null
+    },
+    {
+      "article": "5.Dos.1.b) y 2.b)",
+      "summary": "«El segundo hijo» y «el tercer hijo o siguientes» (1.200 y 2.400 euros) sustituyen la cuantía del tramo inferior y su ordinal lo aporta el llamador en `child_position_among_qualifying_children`, porque ni el art. 5.Dos ni el art. 58.1 LIRPF fijan cómo se ordenan los hijos.",
+      "adr": null
+    },
+    {
+      "article": "5.Dos.4",
+      "summary": "«Un grado de discapacidad igual o superior al 33 %» es `Fiscal_types.DisabilityLevel` distinto de `None` (art. 60.3 LIRPF) y la duplicación alcanza a «las cuantías fijadas por esta deducción», es decir a la cuantía base ya incrementada por el último párrafo del apartado 1.",
+      "adr": null
+    },
+    {
+      "article": "5.Dos.1, último párrafo",
+      "summary": "«Municipios de menos de 5.000 habitantes» es `municipality_population < 5000` y los dos supuestos del párrafo son alternativos: un municipio resultante de un procedimiento de fusión o incorporación se incrementa en el 20 % sin límite de población.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.3",
+      "summary": "El reparto «por partes iguales» se modela como fracción en `decimal` (`1.0 / n`) que se aplica antes del único redondeo, y el divisor se acota a 1 con `Integer.max`: 1 o más declarantes es precondición del llamador y una entrada a 0 no es un supuesto regulado.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.1, último párrafo, 5.Dos.3 y 5.Dos.4",
+      "summary": "El incremento del 20 %, la duplicación del apartado 4 y el prorrateo del apartado 3 se componen en `decimal` (`increment_coefficient` y `sharing_share`) y se aplican a la cuantía base con un único producto convertido a `money` una sola vez; la sonda de siete declarantes fija el criterio (360 × 1,2 entre 7 son 61,71 y no los 61,72 de la cadena de dos redondeos).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.1 y 2",
+      "summary": "Las cuantías de 300, 360, 1.200 y 2.400 euros, el 20 % del incremento y la duplicación del apartado 4 son importes y coeficientes que el texto fija, no umbrales de comparación: no llevan pruebas en `u - 0,01`, `u` y `u + 0,01`, y se prueban por su valor exacto y por el del coeficiente (432 con el 20 %, 720 con la duplicación, 864 con los dos). Los únicos umbrales con céntimos del artículo son 22.000, 22.000,01 y 31.000 euros.",
+      "adr": null
+    },
+    {
+      "article": "5.Uno y 61.3.ª LIRPF",
+      "summary": "La convivencia del hijo con el contribuyente a la fecha de devengo y la justificación documental del supuesto de hecho son precondiciones del llamador: el módulo se invoca por cada hijo que las cumpla y no reclasifica a nadie ni calcula fechas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Dos.2.a)",
+      "summary": "El incremento por parto múltiple del art. 5.Dos.1.a) no se repite en el art. 5.Dos.2.a), y se ha aplicado la letra del texto: en los dos períodos siguientes un parto múltiple deduce 300 euros y no 360. Si la AEAT lo entendiera como una cuantía que se mantiene, la deducción subiría 60 euros por hijo y período en ese caso concreto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dos.1.b) y 2.b)",
+      "summary": "Ni el art. 5.Dos ni el art. 58.1 LIRPF fijan el criterio para decidir quién es el segundo hijo y quién el tercero: se recibe ya contado en `child_position_among_qualifying_children`. Un contraste con Renta WEB podría mostrar otro orden (por edad, por ejemplo) y mover los importes entre posiciones.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dos.1",
+      "summary": "«La base imponible total menos los mínimos personal y familiar» entra como `input` porque ningún ticket de la Oleada 1 publica ese cociente (así lo registra el `consumes` en estado `pending` del backlog): queda para el Integrador decidir qué `scope` lo produce y con qué redondeo, de modo que el valor que reciba el módulo no arrastre una resta de importes ya redondeados.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 12.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_galicia_birth_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 10.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'python3 -m pytest tests/fuzzing -n auto -q'",
+      "status": "ok",
+      "duration_seconds": 91.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 29.3
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.08
+    }
+  ]
+}

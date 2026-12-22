@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W4-SS-02",
+  "role": "planner",
+  "module": "Ss_contribution_quota",
+  "thresholds_verified": [
+    "$0",
+    "10 % de la tarifa de primas",
+    "20 % de la tarifa de primas",
+    "tipo de cotización por contingencia (parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "LGSS 145.1",
+      "summary": "El tipo de cotización entra como `list of SsContingencyRate` del llamador porque lo fija la Ley de Presupuestos Generales del Estado; el módulo no contiene ninguna cifra de tipo.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 145.1 y 308.1.b)",
+      "summary": "`SsContingencyRate` se declara una sola vez, en este módulo, y lo consumen `W4-SS-04` y `W4-SS-05` para no duplicar el tipo entre regímenes.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 147.2.e)",
+      "summary": "`applies_to_overtime_remuneration` recoge la salvedad de las horas extraordinarias por contingencia, y la base de desempleo se marca igual que la de AT y EP (art. 19.4).",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 146.3",
+      "summary": "El ajuste de la tarifa de primas se modela con sus dos umbrales (10 por ciento y 20 por ciento con reiteración) y se compone en `decimal` por ser un tipo y no un importe.",
+      "adr": "003"
+    },
+    {
+      "article": "LGSS 146.4",
+      "summary": "El tipo más alto para los trabajadores con coeficiente reductor de la edad de jubilación entra agregado en `contingency_rates`: el RD 1539/2003 no está en sources/.",
+      "adr": "016"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LGSS 146.4",
+      "summary": "La lista de coeficientes reductores de la edad de jubilación y el RD 1539/2003 no están en sources/: el tipo aplicable entra ya elegido por el llamador y el módulo no puede comprobarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core sobre la catala-metadata congelada de la oleada (Catala 1.3.2, fichero temporal fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

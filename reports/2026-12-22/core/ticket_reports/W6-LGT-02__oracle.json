@@ -1,0 +1,164 @@
+{
+  "ticket_id": "W6-LGT-02",
+  "role": "oracle",
+  "module": "Lgt_late_filing_surcharge",
+  "thresholds_verified": [
+    "1%",
+    "1% por mes completo",
+    "12 meses",
+    "15%",
+    "25%",
+    "6 meses"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "27.2, párrafo primero",
+      "summary": "El tipo de la escala es «un porcentaje igual al 1 por ciento MÁS otro 1 por ciento adicional por cada mes completo de retraso»: el primer 1 por ciento es un sumando fijo y el variable arranca en el primer mes completo. Con cero meses completos (un día de retraso) el tipo es 0.01 y no 0. Casos Test_W6LGT02_Scale_Zero_Months_1000 (1,000.00 × 1% = 10.00) y Test_W6LGT02_Scale_One_Month_1000 (2% = 20.00).",
+      "adr": null
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "summary": "La rama del 15 por ciento se decide por FECHAS, no por el número de meses completos que aporta el llamador: «una vez transcurridos 12 meses desde el término del plazo». El término de los 12 meses es add_round_down(deadline, 12 month) y el aniversario es el último día del plazo (ADR 003 §2.1, fila «dentro del año siguiente a F»), así que en el aniversario todavía rige la escala (1 + 12 = 13 por ciento) y el 15 por ciento entra el día siguiente aunque el llamador siga contando 12 meses. Casos Test_W6LGT02_Twelve_Months_Minus_One_Day_1000 (0.12), Test_W6LGT02_Twelve_Months_Exactly_1000 (0.13), Test_W6LGT02_Twelve_Months_Plus_One_Day_1000 (0.15).",
+      "adr": "003"
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "summary": "El umbral de los 12 meses se prueba además con un plazo que termina el 29 de febrero bisiesto, donde el aniversario se recorta al 28 de febrero (ADR 003 §2.2): Test_W6LGT02_Leap_Deadline_Minus_One_Day_1000 (2025-02-27, 0.12), _Exactly_1000 (2025-02-28, 0.13) y _Plus_One_Day_1000 (2025-03-01, 0.15).",
+      "adr": "003"
+    },
+    {
+      "article": "27.2, párrafos segundo y tercero",
+      "summary": "Las dos ramas excluyen cosas distintas y el output lo publica: la escala excluye «las sanciones ... y los intereses de demora devengados hasta la presentación» (interest_excluded_by_surcharge = true), y el 15 por ciento excluye solo las sanciones y exige intereses desde el día siguiente al término de los 12 meses (interest_excluded_by_surcharge = false). Coherente en los 21 casos del scope.",
+      "adr": null
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "summary": "El recargo es un solo producto importe × tipo con un único redondeo al céntimo, y la conversion de money redondea alejándose de cero (ADR 003 §3.d; CATALA_1X_SPEC §2: «$1 / 8 = $0.13»). Casos de fracción de céntimo: 3,333.33 × 15% = 499.9995 → 500.00, 12,345.67 × 15% = 1,851.8505 → 1,851.85, 0.50 × 1% = 0.005 → 0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "27.1 y 27.3",
+      "summary": "El recargo del art. 27 exige la conjunción de presentación fuera de plazo y ausencia de requerimiento previo; los recargos del período ejecutivo son «también» exigibles solo si el recargo del art. 27 se exige (el 27.3 habla de «la liquidación ... derivada de la presentación extemporánea según lo dispuesto en el apartado anterior») y si no hubo ingreso ni solicitud de aplazamiento al presentar. Se prueban las ocho combinaciones de los tres booleanos, con los dos casos discriminantes Test_W6LGT02_Applicability_Late_Unpaid_Deferral_Not_Requested (true/true) y Test_W6LGT02_Applicability_Prior_Requirement_Unpaid (false/false).",
+      "adr": null
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "summary": "El inicio de los intereses de demora es el día siguiente al término de los 12 meses: add_round_down(deadline, 12 month) + 1 día. Casos: 2025-01-31 → 2026-02-01; 2024-02-29 → 2025-03-01; 2026-06-30 → 2027-07-01; 2025-12-31 → 2027-01-01; 2025-08-31 → 2026-09-01. La fecha no depende de que el acto sea una liquidación derivada porque el scope congelado solo recibe el plazo (ver open_doubts).",
+      "adr": "003"
+    },
+    {
+      "article": "27.2, párrafo cuarto",
+      "summary": "En las liquidaciones derivadas de declaraciones presentadas fuera de plazo sin requerimiento previo no se exigen intereses desde la presentación hasta la finalización del plazo de pago en período voluntario de la liquidación: interest_waived_from_presentation_to_voluntary_period_end es true en esa clase de liquidaciones y false en las demás (seis casos del scope, tres de cada lado).",
+      "adr": null
+    },
+    {
+      "article": "27.2, párrafos quinto a séptimo",
+      "summary": "La supresión del recargo es una excepción («No obstante lo anterior») con cuatro circunstancias acumulativas y el párrafo séptimo exige el recargo «sin más requisito que la notificación» en cuanto se incumple cualquiera de ellas: es una cadena de cuatro excepciones, no una conjunción silenciada con un `not`. Cada circunstancia tiene su caso propio (Test_W6LGT02_Waiver_No_Full_Payment, _Rectification_Or_Appeal, _Sanction_Derived) y uno con tres incumplidas (_Three_Circumstances_Fail), todos con el plazo de la letra a) cumplido.",
+      "adr": null
+    },
+    {
+      "article": "27.2, letra a)",
+      "summary": "El plazo de seis meses «a contar desde el día siguiente» a la notificación se computa con add_round_down(notice, 6 month), que es el último día del plazo (ADR 003 §2.1 y §2.2; ADR 018 §9): notificado el 2025-12-31 vence el 2026-06-30, y presentar ese día está dentro (Test_W6LGT02_Waiver_Six_Months_Exactly) mientras que el 2026-07-01 queda fuera (_Plus_One_Day). Frontera reproducida con 29 de febrero y con 31 de enero.",
+      "adr": "003"
+    },
+    {
+      "article": "27.5, párrafo primero",
+      "summary": "La reducción del 25 por ciento exige el ingreso del recargo en el plazo del art. 62.2 abierto con la notificación de la liquidación «de dicho recargo» Y, además, el ingreso de la deuda tributaria al presentar o en su plazo del art. 62.2 O BIEN el cumplimiento de un aplazamiento o fraccionamiento de «dicha deuda» con garantía de aval o certificado de seguro de caución: es `A y (B o C)`, no `(A y B) o C`. La alternativa final se refiere a la deuda, junto al «al tiempo de su presentación o en el plazo del apartado 2 del artículo 62» que ya agota los tiempos de esa misma deuda, y el párrafo segundo exige la devolución de la reducción cuando faltan «los ingresos» en plural, «incluidos los correspondientes al acuerdo de aplazamiento». Si el aplazamiento dispensara del ingreso del recargo, el recargo quedaría sin ingresar y la reducción se conservaría igualmente. Casos: Test_W6LGT02_Reduction_Both_Payments (250.00 / 750.00), Test_W6LGT02_Reduction_Instalment_With_Guarantee (recargo ingresado + aplazamiento garantizado: 250.00 / 750.00), Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment (solo aplazamiento garantizado: la reducción no procede, 0.00 / 1,000.00) y Test_W6LGT02_Reduction_All_Three (las tres a la vez no acumulan: 25 por ciento una sola vez).",
+      "adr": null
+    },
+    {
+      "article": "27.5, párrafo primero",
+      "summary": "El aplazamiento del art. 27.5 no es un booleano libre: el texto exige que la Administración lo haya concedido «con garantía de aval o certificado de seguro de caución» y que el obligado lo hubiera solicitado «al tiempo de presentar la autoliquidación extemporánea o con anterioridad a la finalización del plazo del apartado 2 del artículo 62». Esas dos condiciones entran en el hecho del llamador (instalment_granted_with_guarantee), que este fichero supone concurrente en los cuatro casos que lo usan.",
+      "adr": null
+    },
+    {
+      "article": "27.5, párrafos primero y segundo",
+      "summary": "La reducción es el producto único 25% × recargo y el importe reducido es la RESTA de dos importes legales, no un segundo producto del 75 por ciento (ADR 003 §3.c.2 y §3.d). Casos: 1,234.57 × 25% = 308.6425 → 308.64 y 1,234.57 − 308.64 = 925.93; 33.33 × 25% = 8.3325 → 8.33 y 33.33 − 8.33 = 25.00. Si no se realizan los ingresos en plazo, el párrafo segundo exige la reducción y el recargo queda íntegro: reducción 0.00 y recargo reducido = recargo (cuatro casos, uno por cada requisito incumplido).",
+      "adr": "003"
+    },
+    {
+      "article": "27",
+      "summary": "Ninguno de los umbrales de este ticket es un importe en dinero (son 1%, 1% por mes completo, 12 meses, 15%, 25% y 6 meses), así que no hay frontera `u - 0.01` en `$` que cubrir: la frontera de un tipo es su literal exacto y la de un plazo son el día anterior, el día del vencimiento y el día siguiente. El detalle en la sección 7 del fichero de tests.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "27.5, párrafo primero",
+      "summary": "Alcance del «o» final del art. 27.5. La lectura conjuntiva `recargo ingresado y (deuda ingresada o aplazamiento garantizado)` es la que aplican el fichero y el módulo, y es la que sostienen el referente «de dicha deuda» y el plural «los ingresos ... incluidos los correspondientes al acuerdo de aplazamiento» del párrafo segundo; la lectura disyuntiva `(recargo y deuda) o aplazamiento garantizado` también es gramaticalmente posible y cambiaría tres importes (250.00 y 750.00 pasarían a 0.00 y 1,000.00). La primera verificación ciega marcó justamente esos tres casos porque este fichero aplicaba la lectura disyuntiva: el error era del Oracle y está corregido en esta entrega (Test_W6LGT02_Reduction_Instalment_With_Guarantee, _Instalment_100 y _Rounds_Down_0_05 pasan a exigir el ingreso del recargo, y se añade Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment para fijar la consecuencia de no ingresarlo). Queda como recomendación documental, no como bloqueo: ningún ADR fija la lectura y conviene congelarla en el ADR 018.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "27.1 y 27.3",
+      "summary": "La catala-metadata congelada declara enforcement_period_surcharges_also_chargeable sin decir si presupone que el recargo del art. 27 se exige. Este fichero fija la lectura literal del 27.3 (la exigencia simultánea se anuncia sobre «la liquidación ... derivada de la presentación extemporánea según lo dispuesto en el apartado anterior»), así que devuelve false cuando no hay recargo del 27 o cuando hubo ingreso o solicitud al presentar (Test_W6LGT02_Applicability_Prior_Requirement_Unpaid y _On_Time_Unpaid). Si el módulo publica solo la negación de paid_or_requested_deferral_at_presentation, los dos casos discrepan en el output; la duda se cierra diciendo si el booleano publica la compatibilidad del recargo o la del período ejecutivo en abstracto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "summary": "late_filing_interest_start_date es un output incondicional del scope congelado y solo recibe filing_deadline_date, mientras que el BOE condiciona los intereses a la rama del 15 por ciento («En estos casos, se exigirán los intereses de demora ...»). Este fichero espera siempre add_round_down(deadline, 12 month) + 1 día, también cuando la presentación fue anterior a los 12 meses, porque es la única regla calculable con las entradas declaradas. Si la implementación devuelve un centinela o deja la fecha indefinida fuera de esa rama, el hallazgo es de la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "27.2, párrafo primero",
+      "summary": "`complete_months_of_delay` (dato del llamador) y las dos fechas pueden contradecirse: el llamador puede enviar 13 meses completos con una presentación anterior al aniversario, o 12 meses con una presentación posterior. El único desacuerdo que el fichero resuelve es el de la rama del 15 por ciento (manda la fecha, ADR 018 §7); para el resto de la escala no hay caso discordante y el fichero no prueba ninguna prioridad. Si el módulo impone una prioridad, la spec debería declararla.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "27.2, letra a)",
+      "summary": "El ADR 003 §2.1 modela las ventanas de dos extremos con el día inicial excluido (F < fecha), mientras que la letra a) solo fija un término máximo. Test_W6LGT02_Waiver_Notice_Day_Itself fija la lectura del término máximo (presentar el mismo día de la notificación no incumple los seis meses). Si el módulo modela además el día inicial excluido, ese caso es el único del fichero que cambia de resultado y la duda se cierra en el ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "27.2, párrafo quinto",
+      "summary": "La primera condición de la supresión —que se regularicen «unos hechos o circunstancias idénticos a los regularizados por la Administración»— no tiene entrada en la catala-metadata congelada: el scope solo recibe las cuatro circunstancias de las letras a) a d). Este fichero la supone concurrente en los trece casos. Si el módulo la tratara como una quinta condición, la supresión sería inalcanzable con la interfaz actual.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "27.5, párrafo segundo",
+      "summary": "El párrafo segundo describe un supuesto de devolución (reducción ya practicada e ingresos incumplidos después), que la interfaz congelada no puede distinguir de una reducción nunca concedida: sus tres booleanos son hechos del llamador y no hay estado previo. Los casos de requisito incumplido esperan por eso reducción 0.00 y recargo íntegro, que es el resultado de no aplicar la reducción.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.57
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 79.14
+    },
+    {
+      "command": "worktree temporal con la rama wave-2c/W6-LGT-02/coder y clerk test --backend python|ocaml|c solo del fichero del Oracle: diagnóstico para enumerar qué casos divergían en la verificación ciega; ningún valor esperado se tomó de la salida. Los 14 fallos iniciales eran los tres casos de la lectura disyuntiva del art. 27.5 y, tras corregirlos, 64/64 en los tres backends (el backend java no está instalado: javac ausente)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

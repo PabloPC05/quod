@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-170",
+  "module": "Batch_dwithholdingdatafine",
+  "role": "planner",
+  "thresholds_verified": [
+    "35 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-205",
+      "summary": "Multa leve sobre la diferencia de retención procedente y practicada por datos incorrectos al pagador, con obligación de autoliquidar las rentas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

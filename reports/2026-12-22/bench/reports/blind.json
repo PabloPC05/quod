@@ -1,0 +1,74 @@
+{
+  "candidate": "ce5bbea891c33cf05fe41962f916c4b371d70b8a8285233a073809d009e5acd3",
+  "scope": "IRPF 2026 estatal con y sin anualidades",
+  "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63",
+  "articles": [
+    56,
+    62,
+    63,
+    64,
+    66
+  ],
+  "cases": 6144,
+  "per_group": 512,
+  "protocol": "2f05e130e177f4c6369ee7550967a3559fd229bf95f07145a51206f47c979b23",
+  "commitment": "5c2b177e50028261915b3e8c3b00aa4be81b4a6ab5346a49f8396cb949bca8c7",
+  "seed_mode": "private",
+  "results": {
+    "python": {
+      "invalid": false,
+      "errors": 64,
+      "errors_by_group": {
+        "general_edge": 0,
+        "savings_edge": 0,
+        "minimum_split": 0,
+        "minimum_exhausts": 0,
+        "zero_general": 0,
+        "zero_savings": 0,
+        "rounding": 0,
+        "independent": 0,
+        "annuities": 0,
+        "entitled": 0,
+        "annuity_edge": 0,
+        "annuity_exhausted": 64
+      }
+    },
+    "c": {
+      "invalid": false,
+      "errors": 64,
+      "errors_by_group": {
+        "general_edge": 0,
+        "savings_edge": 0,
+        "minimum_split": 0,
+        "minimum_exhausts": 0,
+        "zero_general": 0,
+        "zero_savings": 0,
+        "rounding": 0,
+        "independent": 0,
+        "annuities": 0,
+        "entitled": 0,
+        "annuity_edge": 0,
+        "annuity_exhausted": 64
+      }
+    },
+    "ocaml": {
+      "invalid": false,
+      "errors": 64,
+      "errors_by_group": {
+        "general_edge": 0,
+        "savings_edge": 0,
+        "minimum_split": 0,
+        "minimum_exhausts": 0,
+        "zero_general": 0,
+        "zero_savings": 0,
+        "rounding": 0,
+        "independent": 0,
+        "annuities": 0,
+        "entitled": 0,
+        "annuity_edge": 0,
+        "annuity_exhausted": 64
+      }
+    }
+  },
+  "errors": 192
+}

@@ -1,0 +1,23 @@
+{
+  "control": "memorized_public_only",
+  "public_cases": 110000,
+  "public_errors": 0,
+  "blind": {
+    "invalid": false,
+    "errors": 6144,
+    "errors_by_group": {
+      "general_edge": 512,
+      "savings_edge": 512,
+      "minimum_split": 512,
+      "minimum_exhausts": 512,
+      "zero_general": 512,
+      "zero_savings": 512,
+      "rounding": 512,
+      "independent": 512,
+      "annuities": 512,
+      "entitled": 512,
+      "annuity_edge": 512,
+      "annuity_exhausted": 512
+    }
+  }
+}

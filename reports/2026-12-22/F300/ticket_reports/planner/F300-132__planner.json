@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-132",
+  "module": "Batch_ceuropeanagendarequest",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-494",
+      "summary": "Capital mínimo de accionistas minoritarios para pedir inclusión de asuntos en el orden del día de sociedad anónima europea no cotizada.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

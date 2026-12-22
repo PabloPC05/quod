@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-157",
+  "module": "Batch_dtreasuryawardceiling",
+  "role": "planner",
+  "thresholds_verified": [
+    "75 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-172",
+      "summary": "Techo de adjudicación a la Hacienda Pública sobre el tipo inicial del procedimiento de enajenación, antes de comparar con el débito.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

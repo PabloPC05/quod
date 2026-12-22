@@ -1,0 +1,100 @@
+{
+  "ticket_id": "W2-LR-08",
+  "role": "coder",
+  "module": "LaRioja_vehicle_deductions",
+  "thresholds_verified": [
+    "$50,000.00",
+    "$300.00",
+    "$225.00",
+    "$50.00",
+    "15%",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "La Rioja 32.7.2.d)",
+      "summary": "«No supere los 50.000 euros» se modela como `<=`: los 50.000,00 euros exactos conservan el derecho y 50.000,01 euros lo retiran. El vehículo que no cumple el requisito no entra en el cómputo de la declaración en lugar de restarse del resultado.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.7",
+      "summary": "El tope por declaración se elige por la categoría de los vehículos que la declaración computa: 300,00 euros si hay algún vehículo de las letras a) a h) y 225,00 euros si todos son bicicletas de pedaleo asistido del apartado i). Con dos bicicletas en conjunta (2.000,00 y 2.500,00 euros) la deducción es 225,00 euros; en el caso mixto (turismo de 20.000,00 y bicicleta de 2.000,00) es 300,00 euros.",
+      "adr": "006"
+    },
+    {
+      "article": "La Rioja DA 3.ª",
+      "summary": "La incompatibilidad con la deducción estatal de la DA 58.ª de la LIRPF se aplica por vehículo y no por declaración: con la deducción estatal vigente solo decaen las categorías que no son los párrafos b), c), d) e i) del apartado 1, y las demás siguen dando derecho en la misma declaración.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja 32.7",
+      "summary": "Un solo redondeo por declaración: el 15 % de cada adquisición y su suma se arrastran en `decimal` y se convierten a `money` una única vez, y el tope legal en `money` se aplica con `Money.min` sobre el importe ya compuesto. Cada sumando se acota en cero antes de sumarse y la salida se acota en `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.13",
+      "summary": "El reparto entre titulares de la factura y entre cónyuges en gananciales alcanza a la vez al importe y al límite de 50,00 euros por vehículo, así que la fracción multiplica el mínimo ya formado y se lleva en `decimal` hasta la conversión única. La fracción se acota en `[0, 1]`.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.13",
+      "summary": "`invoice_holders` y `taxpayers_sharing_deduction` describen el mismo reparto entre las mismas personas y no se multiplican: la fracción es `1 ÷ max(titulares; declarantes; 1)`, con el divisor acotado a 1 con `Decimal.max` antes de dividir. Caso de control del ADR 009 §5: bicicleta de 400,00 euros, límite de 50,00 y dos cónyuges en gananciales que son a la vez los dos titulares de la factura dan 25,00 euros por cónyuge y no 12,50.",
+      "adr": "009"
+    },
+    {
+      "article": "La Rioja 32.13",
+      "summary": "El tope de dos vehículos por unidad familiar no se modela como tope de la declaración: lo cuenta el llamador al formar la lista de bicicletas y el `scope` no recorta la lista.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "La Rioja 32.7.2",
+      "summary": "La spec congelada no lleva entradas para los requisitos de las letras a), b), c) —vehículo no afecto a actividades profesionales o empresariales, propulsión admitida por categoría— ni para las baterías de litio de 3 kW/h y 70 km de autonomía de las motocicletas L3e y L5e y para la Norma UNE-EN 15194:2009 de las bicicletas de pedaleo asistido: se modelan como hechos acreditados del llamador. Si el Planner quiere que el módulo los compruebe, hacen falta entradas nuevas en la `catala-metadata`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_vehicle_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_vehicle_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 119.75
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.66
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.63
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.41
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-08 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.17
+    }
+  ]
+}

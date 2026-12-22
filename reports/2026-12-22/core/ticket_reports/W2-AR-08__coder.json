@@ -1,0 +1,159 @@
+{
+  "ticket_id": "W2-AR-08",
+  "role": "coder",
+  "module": "Aragon_school_materials_deduction",
+  "thresholds_verified": [
+    "$12,000.00",
+    "$20,000.00",
+    "$25,000.00",
+    "$6,500.00",
+    "$10,000.00",
+    "$12,500.00",
+    "$30,000.00",
+    "$40,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "110-11.1",
+      "summary": "La base de la deducción es el 100 % del gasto atribuido a este declarante: el precepto no fija porcentaje corrector (el Manual práctico de Renta 2025, Aragón, lo confirma), así que `deductible_expense` llega ya calificado y atribuido por el llamador y el módulo solo lo acota con el límite por descendiente.",
+      "adr": null
+    },
+    {
+      "article": "110-11.2.1.a) y 2.2.a)",
+      "summary": "Cada modalidad de declaración tiene su propia tabla y no se extrapola el par de una a otra: 100, 50 y 37,50 euros por descendiente en conjunta y 50, 37,50 y 25 en individual. Los tramos se comparan en `money` con `<=`, porque el texto cierra el límite inferior y el superior de cada uno («Hasta 12.000 euros», «Entre 12.000,01 y 20.000,00 euros») y el céntimo siguiente ya pertenece al tramo siguiente.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.2.1.b) y 2.2.b)",
+      "summary": "Con la condición legal de familia numerosa la cuantía es fija —150 euros por descendiente en conjunta y 75 en individual— y no recorre la tabla: el importe de la suma de las bases solo opera como requisito de acceso del apartado 5.b).",
+      "adr": null
+    },
+    {
+      "article": "160-2.6.1 y 6.2",
+      "summary": "El incremento del 20 por 100 de la fiscalidad diferenciada alcanza los puntos 2.1 y 2.2 enteros, letras a) y b) incluidas, de modo que las cuantías pasan a 120, 60, 45 y 180 euros en conjunta y 60, 45, 30 y 90 en individual, que son las cifras incrementadas que publica el Manual; el incremento no amplía los límites de acceso del apartado 5. El 20 por 100 entra con un único producto sobre la cuantía legal, ya en céntimos, de modo que no hay dos operaciones encadenadas sobre `money` y los ocho importes resultantes son céntimos exactos.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.3",
+      "summary": "La beca minora la deducción ya acotada por el apartado 2, no el gasto: con 500,00 de gasto, un límite de 100,00 y una beca de 40,00 la deducción es 60,00. La resta se hace sobre céntimos exactos y el resultado se acota en `$0` para que la minoración no deje un sumando negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.5.a) y b)",
+      "summary": "El requisito de acceso se mide sobre la suma de las bases imponibles general y del ahorro con `<=` («no supere»): 25.000 y 12.500 euros con carácter general y 40.000 y 30.000 con familia numerosa. La familia numerosa no se mide con el límite general, de modo que 25.000,01 euros en conjunta con título siguen dando derecho a la cuantía fija de 150 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.2 y 110-11.4",
+      "summary": "El límite y la minoración se aplican por descendiente y no sobre la deducción entera: `descendants` trae un elemento por descendiente con derecho al mínimo del art. 58 LIRPF. Con un descendiente que agota su límite y otro que no, el agregado daría de menos (100,00 frente a 120,00).",
+      "adr": "004"
+    },
+    {
+      "article": "110-11.5",
+      "summary": "Sin derecho, importe cero: la deducción se modela con una regla base de importe cero y la concesión como excepción de la anterior bajo la condición positiva `access_limit_met`, de modo que no aparece ningún `not` en `under condition`.",
+      "adr": null
+    },
+    {
+      "article": "110-11.3 y 110-11.2",
+      "summary": "Suelo en `$0` por sumando y en el total: un gasto negativo —entrada fuera de dominio, clase `negative_money`— aporta 0,00 en lugar de restar de los demás descendientes, y la deducción nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.5.c)",
+      "summary": "La acreditación documental no se modela: el precepto admite la factura o «cualquier otro medio del tráfico jurídico o económico admitido en Derecho» y no convierte la tenencia del justificante en una condición cuyo incumplimiento reduzca el importe, así que es un hecho acreditado del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.4 y 110-11.6",
+      "summary": "La depuración de la lista (solo los descendientes que generan el mínimo estatal) y la atribución del gasto al ascendiente que paga —con reparto por partes iguales en el consorcio conyugal aragonés— son hechos del llamador: el módulo recibe por descendiente el gasto ya atribuido y no lo reparte ni lo recalifica.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "160-2.6.1 y 6.2",
+      "summary": "El art. 160-2.6 incrementa «la deducción prevista en el punto 2.1/2.2» del art. 110-11, y aquí se lee como incremento de la cuantía que fija ese punto, es decir del límite por descendiente (el Manual publica 120, 60, 45 y 180 en conjunta y 60, 45, 30 y 90 en individual). La lectura alternativa —incrementar la deducción entera, gasto incluido— daría 96,00 en lugar de 80,00 cuando el gasto queda por debajo del límite ya incrementado. Ninguna fuente oficial publica un caso con gasto inferior al límite y régimen de fiscalidad diferenciada: queda pendiente de contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-11.2 y 110-11.3",
+      "summary": "La frontera entre «Hasta 12.000 euros» y «Entre 12.000,01 y 20.000,00 euros» la cierra el propio texto al céntimo, pero el Manual práctico no publica ningún ejemplo de esta deducción que permita confirmar el orden entre el límite del apartado 2 y la minoración por becas del apartado 3. El módulo aplica el orden literal del apartado 3 («la deducción resultante de la aplicación de los apartados anteriores»), que es el único compatible con la letra del precepto, y queda a la espera de un caso publicado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Infraestructura de la cola 2B (no es un precepto)",
+      "summary": "El «0 fallidos de 0 (—)» de los tres backends que devuelve el cruce ciego de la cola no se reproduce: el mismo fichero da 55/55 en ocaml, python y c con el devShell real y el cruce de coder-r2 contra oracle-r2 sale EN VERDE (83/83 del Oracle y 55/55 del Coder en los tres backends). La causa es de infraestructura y está reproducida: con el entorno cacheado de la cola, `clerk test` aborta con «Required OCaml library not found at …/ocaml-5.5.2/lib/ocaml/zarith» antes de imprimir el cuadro de resultados, sea cual sea el backend, porque clerk compila su runtime OCaml (`_build/libcatala/ocaml/catala_runtime.ml`, que usa Zarith) para los tres. El origen es `NixEnvironment.prepare` de `scripts/run_wave2_queue.py`: `nix print-dev-env --json` devuelve el PATH anterior al `shellHook` del flake y pierde `/nix/store/…-ocamlc/bin`, el envoltorio que hace que `ocamlc -where` apunte a `catala-ocaml-libdir` (el único sitio con zarith). Arreglo verificado: sobrescribir esa entrada con el PATH de `nix develop --command printenv PATH`, que sí lo incluye (con ese PATH `ocamlc -where` apunta al libdir con zarith y `clerk` resuelve 1.3.2). No surte efecto hasta reiniciar el demonio —el actual arrancó a las 14:33 sobre 3a0c66c y sigue sirviendo `_target/nix-bin/nix`—, así que afecta a todos los tickets de la tanda (siete escalados y cinco en vuelo con la misma firma de seis líneas en los dos roles). Fuera del contrato de ficheros del Coder (AGENTS.md §5.8): se escala al Integrador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python --color=never src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c --color=never src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-08 --coder-branch wave2/W2-AR-08/coder-r2 --oracle-branch wave2/W2-AR-08/oracle-r2 --backends ocaml",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-08 --coder-branch wave2/W2-AR-08/coder-r2 --oracle-branch wave2/W2-AR-08/oracle-r2",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "recálculo independiente en Decimal de los 55 casos del test propio contra el art. 110-11 y el art. 160-2.6 (0 discrepancias)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.45
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py (árbol fusionado coder-r2 + oracle-r2; en la rama del Coder marca solo la falta del cierre y del test del Oracle, que viven en la suya)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}

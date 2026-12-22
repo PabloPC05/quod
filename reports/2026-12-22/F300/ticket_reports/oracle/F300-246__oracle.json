@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-246",
+  "role": "oracle",
+  "module": "Batch_etravellerluggage",
+  "thresholds_verified": [
+    "300 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-35",
+      "summary": "<=300 EUR en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-299",
+  "module": "Batch_fchargecanariasart33",
+  "role": "planner",
+  "thresholds_verified": [
+    "1 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-33",
+      "summary": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido en la adquisición de vivienda habitual por personas con discapacidad.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

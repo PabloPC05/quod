@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-165",
+  "module": "Batch_dmissinginvoicefine",
+  "role": "planner",
+  "thresholds_verified": [
+    "300 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-201",
+      "summary": "Multa base por una operación de importe desconocido sin emisión o conservación de la factura exigida, antes de graduación.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,156 @@
+{
+  "ticket_id": "W5-ISD-GA-04",
+  "role": "auditor",
+  "module": "Galicia_isd_new_business_and_fire_reductions",
+  "thresholds_verified": [
+    "$0",
+    "$30,000.00",
+    "$118,750.00",
+    "$237,500.00",
+    "$250,000.00",
+    "$4,000.00",
+    "$402,678.11",
+    "33 %",
+    "95 %",
+    "100 %",
+    "6 meses",
+    "12 meses",
+    "4 años",
+    "2025-07-28",
+    "2026-06-30"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "8.Ocho, 8.Diez, 20.6 ISD",
+      "summary": "Literalidad comprobada por dos vías independientes: los 63 renglones de los tres bloques fijados (BOE-A-2011-18161:1040-1066 y :1088-1110, BOE-A-1987-28141:366-378) aparecen íntegros en el módulo, y check_legal_text.py da 0 avisos con los 33 párrafos legales idénticos byte a byte. Los seis párrafos que no coinciden son prosa propia del módulo (notas de modelado y epígrafes), no texto legal.",
+      "adr": null
+    },
+    {
+      "article": "8.Ocho.1",
+      "summary": "«una reducción del 95 % de la base imponible [...] con un límite de 118.750 euros» se modela como tope de la reducción y no de la base, con el importe alternativo de 237.500 euros por discapacidad. La lectura no es del Coder: `statutory_limit` viene congelado como `internal` en la catala-metadata del Planner, y ADR 012 §11.2 fija el umbral del 8.Ocho.1 como importe comparado en `money`.",
+      "adr": "012"
+    },
+    {
+      "article": "8.Ocho.1, párrafo segundo",
+      "summary": "El «límite es único» acumulado se resuelve como margen `statutory_limit - 95 % de las donaciones previas`, sin prorrateo, y con la reducción acotada por `Money.min`. Comprobado a mano contra el BOE con el escenario que discrimina: 100.000,00 previos y 25.000,00 nuevos dan 23.750,00 y no 18.750,00.",
+      "adr": "012"
+    },
+    {
+      "article": "8.Ocho.1 y 8.Diez",
+      "summary": "Redondeo único por importe legal. Los dos productos del 95 % (donación actual y donaciones previas) son dos importes legales distintos, cada uno con su único redondeo, y se combinan con `Money.min`/`Money.max` sobre `money`, que es exacto en céntimos: no hay producto ni división encadenados sobre `money` ni `internal ... content money` entre dos operaciones. El 100 % del 8.Diez no necesita producto.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Diez.a) y 8.Diez.c)",
+      "summary": "Suelo `$0` en cada término de la deducción: `reduction_limit` y `damage_not_covered_amount` se acotan con `Money.max of $0, (...)` antes de compararse, y la cuantía final lleva su propio `Money.max of $0`. Con ayudas o reducciones previas por encima del tope la reducción es 0,00 y nunca negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Ocho.2.a) y 8.Diez.b)",
+      "summary": "Lados cerrados: «no podrá ser superior a 30.000 euros», «no podrá superar el importe de 250.000 euros», «no podrá exceder los 250.000 euros» y «no podrá exceder los 402.678,11 euros» se comparan con `<=`, de modo que el importe exacto del umbral sigue cumpliendo. Verificado en las dos tablas de frontera del Oracle (§3, §4, §12) y en los tres escenarios del Coder.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Diez, párrafo segundo",
+      "summary": "«entre el 28 de julio de 2025 y el 30 de junio de 2026, ambos inclusive» se modela con dos comparaciones de fecha cerradas sobre `donation_date`, con sus fronteras probadas en los dos extremos (2025-07-27 / 2025-07-28 / 2025-07-29, 2026-06-30 / 2026-07-01) y los casos de fin de mes y de 29 de febrero.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Ocho.2.b) a f) y 8.Diez.f) y g)",
+      "summary": "Las letras que no componen un importe entran como hechos acreditados del llamador (escritura con la voluntad del destino, plazo de seis meses, ubicación y mantenimiento del centro cuatro años, contrato laboral, actividad e inversión, documento público y destino en doce meses), cada uno con su cita en la interfaz congelada. No se inventa ningún cómputo de plazo que el contrato no reciba.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Ocho y 8.Diez",
+      "summary": "Sin hacks anti-conflicto: cada `scope` tiene una regla base con `label` y una única `exception`, sin excepciones hermanas y sin ninguna condición `under condition ... not (...)`. El módulo no contiene un solo `not`, así que check_legal_text.py no tiene ningún aviso de condición negativa que justificar.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Ocho, 8.Diez",
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo coincide línea a línea con la de docs/wave5_backlog/isd_donaciones.json (huella 3ea161ace76ae3d8ae296fef0cc80c3ca4cda0b115d2d748a04b0722292d72a5; la única diferencia de bytes es el salto de línea de la valla de markdown). Los once `input`, dos `internal` y dos `output` del primer scope y los ocho `input`, tres `internal` y dos `output` del segundo son los congelados, sin añadidos ni omisiones.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Tests que corren de verdad: 100 casos con el atributo exacto `#[test]` (41 del Coder + 59 del Oracle), 0 fallos. Cada esperado del Oracle deducido del BOE, y el escenario §7 discrimina además las dos lecturas del límite único (restar la reducción previa frente a restar el importe donado).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La clase `zero_divisor` no se ejercita y es correcto: el módulo no divide ni prorratea en ningún punto y el fragmento declara `zero_divisor_fields: []`. `empty_and_singleton_list` tampoco, porque no hay listas en la interfaz.",
+      "adr": "003"
+    },
+    {
+      "article": "20.6 ISD",
+      "summary": "El texto del art. 20.6 estatal se reproduce íntegro como contexto (es la reducción a la que la gallega sustituye) sin publicar `scope` propio, que es lo que declara `additional_articles` del ticket. La ventana del 8.Diez está en la instantánea de 2026 de la fuente: el apartado diez consta añadido por el art. 4 de la Ley 5/2025 en sources/ccaa/2026/galicia/BOE-A-2011-18161.md:1112.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "8.Ocho.1",
+      "summary": "El tercer literal del tope de 118.750 se prueba con la discapacidad acreditada. src/ccaa/tests/test_galicia_isd_new_business_and_fire_reductions.catala_en.md:246 (`Test_W5ISDGA04_Coder_Nueva_Empresa_Limite_118_750_01`) fija `donee_disability_degree_at_least_33 = true`, de modo que el límite en juego es el del «237.500 euros» del BOE y no el de 118.750: el 95 % de 125.000,01 son 118.750,01 y no muerde ningún tope. El triple 124.999,99 / 125.000,00 / 125.000,01 no queda así controlado —cambia una segunda entrada— y el cruce real de «con un límite de 118.750 euros» solo lo ejerce el Oracle en :558 (`Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_118_750_01`, sin discapacidad, que espera $118,750.00). La frontera está cubierta por el Oracle; falta el test del Coder que la aísle. Sin efecto sobre el resultado del módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "8.Diez.f)",
+      "summary": "Los tres literales de «exceda los 4.000 euros» no discriminan nada. src/ccaa/tests/test_galicia_isd_new_business_and_fire_reductions.catala_en.md:799, :818 y src/ccaa/tests/test_galicia_isd_new_business_and_fire_reductions_oracle.catala_en.md:1326, :1344 fijan `acquisition_formalized_in_public_deed = true` en los tres y solo cambian `donated_amount` (3.999,99 / 4.000,00 / 4.000,01), así que las tres aserciones comprueban el 100 % del importe donado y no el `>` de la letra f). La causa es la interfaz congelada, que reduce la letra a un booleano sin umbral (así lo reconoce el propio Oracle en su §0.4 y §15): el módulo no puede observar la frontera. `check_boundaries.py` queda en verde porque los literales aparecen, pero el umbral de la letra f) no tiene test que lo ejerza. Cerrarlo pide recongelar la spec con el Planner, no un ADR.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "8.Ocho.1",
+      "summary": "El suelo `$0` del scope de empresa nueva no se prueba en `$0.01`. src/ccaa/tests/test_galicia_isd_new_business_and_fire_reductions.catala_en.md:382 (`Test_W5ISDGA04_Coder_Nueva_Empresa_Donacion_Cero`) solo lleva la donación a `$0.00`, y el Oracle declara en su §8 que no asevera el céntimo porque el 95 % de $0.01 es 0,0095 y el valor dependería del modo de redondeo. La pareja `$0`/`$0.01` queda cubierta en el otro scope (`Test_Oracle_Galicia_Isd_GA04_Wildfire_Donation_One_Cent`) y check_boundaries.py pasa, pero el 95 % sobre un céntimo no tiene test. Con ADR 003 §3.d (mitad al alza) el esperado sería $0.01 y no $0.00, y ningún caso lo fija.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Tanda (integración)",
+      "summary": "Deuda de integración de la tanda, no del módulo: el ticket ya está en `main` pero su fila de docs/COVERAGE.md:401 sigue en `pendiente` dentro de una sección que afirma que la Oleada 5B «todavía no hay fichero en src/ ni entrada en clerk.toml», y ninguna de las seis entradas `galicia_isd_*` existe aún en clerk.toml pese a que los seis ficheros están en src/. Afecta por igual a W5-ISD-GA-01 a -06, así que es el paso pendiente del Integrador (regla 10). El índice de símbolos sí incluye ya `GaliciaIsdNewBusinessReduction`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.69
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.98
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": 93.06
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_isd_new_business_and_fire_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_new_business_and_fire_reductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.4
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-04 --role auditor --base 5ad1099a723ebfc033d97ceadfc4a79e35140dcd",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "ticket_id": "F50-38",
+  "role": "planner",
+  "module": "Fifty_limitedhousing",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "14 septies",
+      "summary": "CCAA_ILLES_BALEARS · 50 % sobre gross_tax para relief_amount. Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 septies",
+      "summary": "Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "status": "ok"
+    }
+  ]
+}

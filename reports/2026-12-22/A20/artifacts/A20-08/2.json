@@ -1,0 +1,16 @@
+{
+  "id": "A20-08",
+  "turn": 2,
+  "sha256": "ac9a26c20ecee031dae31d5e058724093d5cb9586b34c21ff13f4aeda566296d",
+  "path": "src/a20/2026/aplusmurciaip.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.6715691089630127,
+      "sha256": "385dc237712a064d9376dc842e35a85186440452fafd8e25a1aa4be476d2a4ac"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck"
+}

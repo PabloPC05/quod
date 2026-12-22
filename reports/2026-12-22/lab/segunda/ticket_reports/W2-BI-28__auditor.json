@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W2-BI-28",
+  "role": "auditor",
+  "module": "Bizkaia_deduction_carryforward",
+  "thresholds_verified": [
+    "36 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "93 bis y 93 ter",
+      "summary": "La revisión estática confirma la edad estrictamente inferior a 36 años al devengo para los artículos 79 y 87 y el límite de cuota disponible. La suma en dinero es exacta."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "93 bis.1 y 93 ter.1",
+      "severity": "alta",
+      "needs_adr": true,
+      "summary": "El contrato solo recibe saldos agregados. Con 12 euros de alquiler pendiente y cuota suficiente se aplicarían 12 euros tanto en el quinto ejercicio como en el sexto si llegara saldo caducado. Falta acreditar el filtro previo del llamador por ejercicio y requisitos de origen o ampliar el contrato. El Planner debe fijar la responsabilidad y permitir probar los años 0, 4, 5 y 6."
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff 85481dc1 lab2/bi",
+      "status": "ok"
+    },
+    {
+      "command": "git diff --check 85481dc1 lab2/bi",
+      "status": "ok"
+    },
+    {
+      "command": "shasum -a 256 sources/ip_19_1991/2026/BOE-A-1991-14392.md sources/ccaa/2026/bizkaia/NF-13-2013.md",
+      "status": "ok"
+    }
+  ]
+}

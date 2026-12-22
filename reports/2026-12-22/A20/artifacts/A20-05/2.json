@@ -1,0 +1,33 @@
+{
+  "id": "A20-05",
+  "turn": 2,
+  "sha256": "de6992a443cdb61656999ae8286513e2e94a64dd4ce224bd7857453e26a3bae2",
+  "path": "src/a20/2026/aplusbalearskinship.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.7824420928955078,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.395817995071411,
+      "sha256": "17f93f8e3ed3cd97529efd1cc8eb538ffadcbbb33c31fd2470da60265517ade7"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.8285560607910156,
+      "sha256": "8b8cbdbdb46f8d0ed69415842b3976010e5ebb355d5be72f55f2ef3af915cefc"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.521122932434082,
+      "sha256": "e4ad835080618dbd65cf86a083ddff98f1b0bc8a0f84264999f0683777359659"
+    }
+  ],
+  "accepted": true
+}

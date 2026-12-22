@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W2-CB-04",
+  "role": "oracle",
+  "module": "Cantabria_family_care_and_birth_deductions",
+  "thresholds_verified": [
+    "$100.00",
+    "$1,400.00",
+    "$1,600.00",
+    "tres años",
+    "70 años",
+    "65%",
+    "33%",
+    "0 familiares",
+    "1 familiar",
+    "2 familiares",
+    "10 familiares",
+    "fracción de reparto 0",
+    "fracción de reparto 0.5",
+    "fracción de reparto 1",
+    "fracción de reparto 1.5"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "2.2",
+      "summary": "La enumeración del art. 2.2 es acumulativa y cada familiar vale 100 euros: la deducción se calcula como 100 × (menores de tres + mayores de setenta + con discapacidad ≥ 65 %). Caso de cierre: 100 × (2 + 1 + 1) = 400,00. Un descendiente menor de tres años con grado ≥ 65 % computa en los dos contadores (100 + 100 = 200,00), porque el párrafo cuarto excluye la incompatibilidad «para … descendientes … con el grado de discapacidad regulado en el primer párrafo» y el Manual 2025 lo publica así.",
+      "adr": null
+    },
+    {
+      "article": "2.2",
+      "summary": "Los requisitos de la letra a) (más de 183 días de convivencia, con excepción de los menores de tres años) y de la letra b) (rentas brutas no superiores a 6.000 euros, y 1,5 veces el IPREM en los supuestos de discapacidad) son requisitos del supuesto y llegan ya resueltos en los contadores, tal como declara la spec congelada: el scope no recibe días, rentas ni IPREM y no se inventa ninguna cifra (ADR 003 §4.2). Los tests fijan el efecto en el contador ya neto.",
+      "adr": "003"
+    },
+    {
+      "article": "2.2",
+      "summary": "Las fronteras de edad del art. 2.2 se traducen con ADR 003 §1.1: «menor de tres años» es `completed_age < 3` y «mayor de setenta» es `> 70` (esto es, 71 años cumplidos), de modo que el ascendiente de setenta años exactos no computa. En la interfaz congelada la frontera se manifiesta en el contador: 0 y 1 son los dos valores que separan «no hay familiar que deducir» de «hay uno», y se prueban ambos.",
+      "adr": "003"
+    },
+    {
+      "article": "2.10",
+      "summary": "«1.400 euros por nacimiento o adopción de hijos» es una cuantía por hijo de la lista, sin tope por número de hijos: 1.400 × 3 = 4.200,00 y 1.400 + 1.400 + 1.600 = 4.400,00. El párrafo segundo, «se incrementará hasta 1.600 euros», sustituye la cuantía del hijo con discapacidad ≥ 33 % (1.600,00), no la incrementa en 1.600: un modelo que sumara daría 3.000,00 para un solo hijo y el test `Birth_Singleton_With_Disability_At_Least_33` lo fija en 1.600,00.",
+      "adr": null
+    },
+    {
+      "article": "2.10",
+      "summary": "El prorrateo «por mitad … en caso de declaración individual» se modela como producto por la fracción de reparto acotada en [0, 1] (ADR 003 §3.e.2 y §4.1): 1.400 × 0,5 = 700,00 y (1.400 + 1.600) × 0,5 = 1.500,00; una fracción de −0,5 se acota a 0 y deja la deducción en 0,00, y una de 1,5 se acota a 1 y no permite deducir 2.100,00 sobre una cuantía de 1.400,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.10",
+      "summary": "La cadena se arrastra en decimal y se convierte a money una sola vez al final (ADR 003 §3.c.1 y §3.d.1), con redondeo al céntimo más próximo y mitad al alza: (1.400 + 1.400) × 0,333333 = 933,3324 → 933,33, mientras que redondear hijo a hijo daría 466,67 + 466,67 = 933,34; y (1.400 + 1.600) × 0,333335 = 1.000,005 → 1.000,01, que el truncamiento dejaría en 1.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.2",
+      "summary": "Suelo de la deducción (ADR 003 §4.1, regla de las deducciones de la Oleada 2): un contador negativo da un sumando negativo que se acota en $0, y el suelo se aplica a cada sumando por separado, no al total. Con descendientes −1, ascendientes 2 y discapacidad 0 el resultado es max(0, −100) + max(0, 200) + 0 = 200,00; sumar primero los contadores y acotar después daría 100,00 y el test `Care_Negative_Count_Does_Not_Reduce_Other_Terms` lo distingue.",
+      "adr": "003"
+    },
+    {
+      "article": "2.2 y 2.10",
+      "summary": "Ni el art. 2.2 ni el art. 2.10 traen escala, tramos, tipos ni columna «cuota íntegra»: son cuantías fijas de 100, 1.400 y 1.600 euros, así que la comprobación de la columna «cuota íntegra» del cuadro del BOE (ADR 003 §1.2) no se aplica a este ticket y en su lugar se cierra cada cuantía con su caso (100,00 / 1.400,00 / 1.600,00) y las fronteras de los contadores y de la fracción de reparto.",
+      "adr": "003"
+    },
+    {
+      "article": "2.2",
+      "summary": "La `catala-metadata` congelada no publica ningún `label` ni `exception`, así que no hay cadena de excepciones que probar dentro del scope: la incompatibilidad del párrafo cuarto con la deducción del apartado 10 (que no alcanza a los ascendientes mayores de setenta ni a los familiares con grado ≥ 65 %) la resuelve el llamador al entregar los contadores netos, según el fragmento del backlog (`incompatibilities` con `chooser: contribuyente`).",
+      "adr": null
+    },
+    {
+      "article": "2.10",
+      "summary": "El alcance temporal del precepto («en el ejercicio en que se produzca y los dos siguientes») no entra como fecha: la lista `children` contiene los hijos cuyo nacimiento o adopción genera la deducción en el período del devengo, tal como declara la spec. Por eso el ticket no declara la clase `boundary_dates` y el fichero no incluye ningún caso de fecha de fin de mes ni de 29 de febrero.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.2.a y 2.2.b",
+      "summary": "Los umbrales que el backlog declara para este ticket —tres años, 70 años, 183 días, $6,000.00, 1,5 veces el IPREM, 65 %— no son entradas del scope: los contadores y el `boolean` del 33 % llegan ya resueltos. Por tanto no existe el `u-0.01 / u / u+0.01` que pide AGENTS.md §2 para un importe, y el 183 días / 6.000 / IPREM quedan sin ninguna prueba en esta rama. Falta que el backlog declare esas entradas, o un test a nivel del llamador, para que la frontera quede cubierta por código y no solo por la precondición escrita.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.2, párrafo cuarto",
+      "summary": "La incompatibilidad con la deducción del apartado 10 se resuelve fuera de los dos scopes: nada impide que un llamador entregue el mismo hijo al contador de menores de tres años y a la lista de `CantabriaBirthOrAdoptionDeduction`, con lo que se deducirían las dos cuantías sobre el mismo hijo. El módulo no puede detectarlo porque no recibe un identificador de familiar; conviene fijar en un ADR si la precondición se documenta como contrato del llamador o si pasa a ser una entrada (por ejemplo, un contador de hijos ya deducidos por el art. 2.10).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.10",
+      "summary": "La spec abre `prorated_share` a todo el intervalo [0, 1], mientras que el BOE solo nombra la mitad de la declaración individual: un llamador puede entregar 1 en declaración individual y deducir el doble de lo que el texto permite. No es una contradicción (la fracción genérica evita recongelar la spec si cambia la lectura) y los tests solo prueban los extremos del acotado, pero la decisión de quién fija la mitad queda sin documentar en el ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.2.b",
+      "summary": "El límite de «1,5 veces el IPREM» en los supuestos de discapacidad no se puede cerrar con `sources/`: el IPREM del ejercicio no está en la norma fijada. El Manual 2025 que cita el backlog publica 8.400 euros anuales, lo que daría 12.600,00, pero ese dato no se modela (ADR 003 §4.2) y aquí no se usa ninguna cifra; si alguna vez se modela, el valor y su fuente tienen que entrar por ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.10, párrafo segundo",
+      "summary": "El incremento hasta 1.600 euros por hijo con grado ≥ 33 % es nuevo de 2026 y el Manual de Renta 2025 no lo recoge (duda D-CB-02 del fragmento del Planner). El texto fijado lo dice expresamente, así que los tests lo esperan; queda como duda documental para el contraste con el Manual del ejercicio siguiente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-04 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Cantabria_family_care_and_birth_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

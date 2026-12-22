@@ -1,0 +1,96 @@
+{
+  "year": 2025,
+  "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "captures": {
+    "Galicia-1974749": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "c2eefcbc40bdfd0691c156a00e96a5effa77c86b517798ccb7479b8ce6b5d46b",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:24:07.644355+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Galicia-1974751": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "15ac0cfa154b0eb3bc792da3681c8a179aa0a91b3034a4a49c14dad76a126e0b",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:24:30.328370+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Madrid-1485199": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "49974852932ce95a27d9f49eaa4bc95159c34e8b423fc74c9eeff7dd1bf5efc4",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:24:52.732037+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Madrid-1485201": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "e48015c67ba8737479dc8e4770dc6b0f8ad58c4dc0abc525ad9e49dae9b35a3c",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:25:14.980726+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Madrid-1767351": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "55cd91a0263339afdb0e51bda164cd35b445e54d4e02d6c4e9867d9ddf015336",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:23:22.263037+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    },
+    "Madrid-1767353": {
+      "adapted_cli": "86a5c2d7979c037c5810aa8db38f4ef83f8b7ceac28c570019dda4aec8247972",
+      "normalized_sha256": "50299d032fac02b143cde3fa648e6e5b9330f5f6149632dd37c9573e0753d31e",
+      "official_credit": false,
+      "original_cli": {
+        "tools/renta-open-cli/cli.ts": "8b38a07174655f0b1e9de8030693949ee898546f8531162fabda36c2ecd5928b",
+        "tools/renta-open-cli/zk_client.ts": "8e03b62291bb1ab5e15af8ef02d2b43c6862fafb67c5ffa4adfa4c811ba808a2",
+        "tools/shared/sample.ts": "6791295e505a170d0cadb217170fbaac3b0e387e1d1583e6ce50c8263b479259",
+        "tools/shared/zk_client.ts": "3e741aac81cea238790e668fcc8783ac6bef9b699081ecf6adc44597b95c8178"
+      },
+      "saved_utc": "2026-12-22T13:23:44.603629+00:00",
+      "source": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "verified_against_revision": "c87cb094c24f6ed11835e40a616a8e45747aea47",
+      "year": 2025
+    }
+  }
+}

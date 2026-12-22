@@ -1,0 +1,96 @@
+{
+  "ticket_id": "W2-CB-13",
+  "role": "coder",
+  "module": "Cantabria_vacant_dwelling_deduction",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$1,000.00",
+    "tres años",
+    "un año",
+    "tres viviendas"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "2.17.1 y 2.17.4",
+      "summary": "Los requisitos del apartado 4 —duración efectiva de tres años con la excepción del nuevo contrato dentro de los seis meses siguientes, arrendatario no cónyuge ni pariente hasta el tercer grado, precio mensual con anejos no superior a 1.000 euros y titularidad de no más de tres viviendas— y la vacancia de al menos un año del apartado 1 son derecho a la deducción, no datos del importe: el llamador entrega la lista ya depurada y el scope no reconstruye ninguno de los cuatro umbrales ni recibe fechas ni precios.",
+      "adr": "003"
+    },
+    {
+      "article": "2.17.4.d)",
+      "summary": "El límite de tres viviendas es por contribuyente —individualizado en tributación conjunta, Manual 2025— y se modela como precondición sobre la lista, no como tope agregado del scope: el módulo no vuelve a contar los elementos ni recorta el importe, y no se declara en `global_caps`.",
+      "adr": null
+    },
+    {
+      "article": "2.17.3",
+      "summary": "El prorrateo por el porcentaje de participación se acota en `[0, 1]` por los dos extremos: por abajo con `Decimal.max of 0.0, (…)` y por arriba con un `if` explícito, porque Catala 1.3.2 solo documenta `Decimal.max`. La misma fracción sirve para la plena propiedad y para el usufructo, que el apartado 1 nombra al mismo nivel y el apartado 3 no distingue.",
+      "adr": "003"
+    },
+    {
+      "article": "2.17.1",
+      "summary": "Redondeo único: los 500 euros por inmueble, el producto por la fracción y su suma se arrastran en `decimal` (`Decimal.sum of map …`) y la conversión a `money` se hace una sola vez, con `$1.00 * (…)`. Un test de tres inmuebles a un tercio de participación fija la diferencia: la cadena da 500,00 y el redondeo inmueble a inmueble daría 500,01.",
+      "adr": "003"
+    },
+    {
+      "article": "2.17.1 y 2.17.3",
+      "summary": "El suelo en `$0` se aplica a cada sumando —con el acotado de la fracción— y al resultado con `Money.max of $0, (…)`: una participación negativa es un dato fuera de dominio que no resta del importe de los demás inmuebles ni devuelve una deducción negativa que subiría la cuota íntegra autonómica.",
+      "adr": "003"
+    },
+    {
+      "article": "2.17.1",
+      "summary": "Sin cláusula de derecho condicionada: no hay booleano de requisitos que negar en una regla base, así que el scope publica solo el importe de los inmuebles que la lista trae y una lista vacía da `$0` por la suma vacía, sin segunda regla ni `exception`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "`docs/WAVE2_BACKLOG.json` (la fusión que leen `check_boundaries.py` y `check_contracts.py`) no incluye el fragmento de Cantabria —68 tickets, ninguno `W2-CB`—, así que los cuatro umbrales del ticket y sus dos clases de entrada no se verifican mecánicamente en esta rama. La cobertura queda acreditada por los 21 tests del módulo; el Integrador debe regenerar la fusión al cerrar la tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.17.1 y 2.17.3",
+      "summary": "El Manual práctico de Renta 2025 precisa tres criterios que no están en `sources/`: el cómputo del año de vacancia «de fecha a fecha», el precio mensual del primer año de contrato y la individualización de la titularidad en tributación conjunta. Se han documentado como contrato del llamador y no como cálculo del módulo, de modo que ningún umbral del artículo se reconstruye aquí; si el Integrador quiere fijarlos, necesitan cita propia.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.17.4.d)",
+      "summary": "Si el llamador entregara cuatro inmuebles, el scope devolvería 2.000,00 euros: no re-cuenta los elementos de la lista porque la spec congelada declara el límite de tres viviendas como requisito de cada elemento. La precondición está escrita en el tipo y en la entrada, pero no hay una comprobación mecánica de que la lista nunca exceda de tres.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_cantabria_vacant_dwelling_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 45.42
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_vacant_dwelling_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.16
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.55
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-13 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.12
+    }
+  ]
+}

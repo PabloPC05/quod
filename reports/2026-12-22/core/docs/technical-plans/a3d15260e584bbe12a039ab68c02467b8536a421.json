@@ -1,0 +1,95 @@
+{
+  "schema": "quod.technical_units/1",
+  "units": {
+    "CCAA_GALICIA:2026:art-13": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "galicia",
+      "obligations": {
+        "CCAA_GALICIA:2026:art-13": {
+          "module": "src/pilot/2026/galicia_ip_minimum.catala_en.md",
+          "scope": "GaliciaIpMinimum",
+          "test": "src/pilot/tests/test_galicia_ip_minimum.catala_en.md",
+          "source_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+          "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Importe autonómico fijo en euros del artículo completo. Sin entradas. La liquidación estatal se realiza en otro módulo. Para money usa la sintaxis Catala $1,234.00."
+      ]
+    },
+    "CCAA_MADRID:2026:art-19": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-19": {
+          "module": "src/pilot/2026/madrid_ip_minimum.catala_en.md",
+          "scope": "MadridIpMinimum",
+          "test": "src/pilot/tests/test_madrid_ip_minimum.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Importe autonómico fijo en euros del artículo completo. Sin entradas. La liquidación estatal se realiza en otro módulo. Para money usa la sintaxis Catala $1,234.00."
+      ]
+    },
+    "CCAA_MADRID:2026:art-28:residual": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-28": {
+          "module": "src/pilot/2026/madrid_property_general_charge.catala_en.md",
+          "scope": "MadridPropertyGeneralCharge",
+          "test": "src/pilot/tests/test_madrid_property_general_charge.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Ámbito del art. 28 y cuota del art. 27 para operaciones sujetas, una vez conocidos los hechos, incluidos los posteriores. Transmisión inmobiliaria, constitución y cesión son alternativas; security_right solo para derechos. Calcular las dos excepciones al tipo general por los requisitos de los arts. 29 y 30, solo para transmisiones. documented_large_family acredita titularidad al devengo, habitual_home incluye los requisitos de ocupación y sus salvedades; previous_home_owned se refiere a cualquier titular; sold_within_two_years incluye ambos sentidos temporales; adjoining_union exige finalidad de unión. housing_and_annexes incluye adquisiciones parciales; eligible_company acredita la adaptación contable; las demás entradas se corresponden con las letras del art. 30. Pasar su disyunción a el módulo anterior, campo special_regime y las otras cuatro entradas homónimas. general_rate es el tipo opcional del art. 28. Devolverlo y multiplicar la base monetaria por el tipo presente, con Absent para ambas salidas si no aplica. Los tipos especiales y la regularización de otros artículos son obligaciones distintas. Para extraer el decimal: match general_rate with pattern seguido de ramas -- Absent: Absent y -- Present content r: Present content (taxable_base * r). Para definir general_rate invoca el módulo anterior mediante la expresión Catala (output of Madrid_property_general_rate.MadridPropertyGeneralRate with { -- property_transfer: property_transfer -- right_creation: right_creation -- right_assignment: right_assignment -- security_right: security_right -- special_regime: EXPRESION }).rate. Sustituye EXPRESION por la condición pertinente entre paréntesis. Cada campo empieza por -- y no lleva coma. No declares subámbitos. Usa una definición por cada internal y output, agrupando and/or con paréntesis. Para optional usa Absent o Present content expresión."
+      ]
+    },
+    "CCAA_MADRID:2026:art-36:residual": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-36": {
+          "module": "src/pilot/2026/madrid_notarial_general_charge.catala_en.md",
+          "scope": "MadridNotarialGeneralCharge",
+          "test": "src/pilot/tests/test_madrid_notarial_general_charge.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Arts. 36 y 31, para operaciones sujetas y no exentas. Identificar los supuestos de los arts. 32 a 35 que desplazan el tipo residual, sin calcular sus tipos. home_loan_mortgage significa constitución de hipoteca por préstamo para adquisición de vivienda. qualifying_sgr significa sociedad de garantía recíproca con domicilio fiscal en Madrid beneficiaria de la garantía o participante en la alteración de rango. rank_change indica una de las alteraciones del art. 34.2. vat_exemption_waived se refiere al art. 20.Dos. Pasar la disyunción de las cuatro exclusiones a el módulo anterior, campo covered_by_previous_article y las otras tres entradas homónimas. residual_rate es el tipo opcional del art. 36. Devolverlo y calcular cuota solo cuando esté presente; usar match residual_rate with pattern seguido de ramas -- Absent: Absent y -- Present content r: Present content (taxable_base * r). Para definir residual_rate invoca el módulo anterior mediante la expresión Catala (output of Madrid_notarial_residual_rate.MadridNotarialResidualRate with { -- first_copy: first_copy -- deed: deed -- notarial_record: notarial_record -- covered_by_previous_article: EXPRESION }).rate. Sustituye EXPRESION por la condición pertinente entre paréntesis. Cada campo empieza por -- y no lleva coma. No declares subámbitos. Usa una definición por cada internal y output, agrupando and/or con paréntesis. Para optional usa Absent o Present content expresión."
+      ]
+    },
+    "LIRPF_35_2006:2026:art-40:residual": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "estatal",
+      "obligations": {
+        "LIRPF_35_2006:2026:art-40": {
+          "module": "src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md",
+          "scope": "LirpfEstimatedIncomeValuation",
+          "test": "src/pilot/tests/test_lirpf_estimated_income_valuation.catala_en.md",
+          "source_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
+          "source_sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Aplicar los dos apartados del art. 40. Determinar el supuesto del art. 6.5: una prestación de bienes, derechos o servicios susceptible de generar rendimiento de trabajo o capital, sin prueba que desvirtúe la retribución. Pasar ese resultado a el módulo anterior, campo within_article_6_5 y las tres entradas homónimas de operaciones financieras al módulo anterior. Usar use_period_end_legal_rate para la rama especial. Fuera de la presunción ambas salidas opcionales ausentes. En la rama ordinaria devolver solo market_value con la contraprestación independiente o, si contrary_market_proof, el valor de mercado ya acreditado; la valoración probatoria es externa. En la especial devolver solo el tipo legal aportado si period_end está dentro de su intervalo de vigencia cerrado, sin inventar una tasa ni un prorrateo. missing_rate solo si corresponde el tipo y el intervalo no cubre el último día. El dato de tipo y las fechas proceden de una fuente externa acreditada. Para definir use_period_end_legal_rate invoca el módulo anterior mediante la expresión Catala (output of Lirpf_estimated_income_criterion.LirpfEstimatedIncomeCriterion with { -- within_article_6_5: EXPRESION -- loan: loan -- capital_raising: capital_raising -- use_of_borrowed_capital: use_of_borrowed_capital }).use_period_end_legal_rate. Sustituye EXPRESION por la condición pertinente entre paréntesis. Cada campo empieza por -- y no lleva coma. No declares subámbitos. Usa una definición por cada internal y output, agrupando and/or con paréntesis. Para optional usa Absent o Present content expresión."
+      ]
+    }
+  }
+}

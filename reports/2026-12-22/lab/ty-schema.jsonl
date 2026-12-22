@@ -1,0 +1,7 @@
+{"model": "ty", "case": "NA62.6", "ok": false, "schema": true, "error": "JSONDecodeError", "seconds": 5.825334}
+{"model": "ty", "case": "NA62.8", "ok": false, "schema": true, "error": "JSONDecodeError", "seconds": 6.1210415}
+{"model": "ty", "case": "NA62.9c", "ok": false, "schema": true, "error": "JSONDecodeError", "seconds": 6.2034446}
+{"model": "ty", "case": "NA64.1", "ok": false, "schema": true, "error": "JSONDecodeError", "seconds": 6.0960565}
+{"model": "ty", "case": "BI77", "ok": false, "schema": true, "error": "JSONDecodeError", "seconds": 6.2452054}
+{"model": "ty", "case": "BI78", "ok": false, "schema": true, "error": "JSONDecodeError", "seconds": 5.9877557}
+{"model": "ty", "case": "BI93", "ok": false, "schema": true, "error": "JSONDecodeError", "seconds": 6.0913406}

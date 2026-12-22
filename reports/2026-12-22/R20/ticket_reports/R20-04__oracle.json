@@ -1,0 +1,29 @@
+{
+  "ticket_id": "R20-04",
+  "role": "oracle",
+  "module": "Raw_household",
+  "thresholds_verified": [
+    "3%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-15",
+      "summary": "11 casos independientes según el texto fijado, las remisiones y las convenciones del contrato público R20. Ejecución pendiente de cruce."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-15",
+      "summary": "El contrato presupone el caudal relevante. No identifica los bienes susceptibles de formar parte del ajuar.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

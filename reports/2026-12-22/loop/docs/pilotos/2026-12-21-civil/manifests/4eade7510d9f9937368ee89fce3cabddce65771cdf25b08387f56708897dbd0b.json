@@ -1,0 +1,61 @@
+{
+  "base_sha": "d68d2afde9cd01680d550f005b0f640c04347e95",
+  "candidate_sha": "03317218ccedd6157958e2d43a1ef8ae42179ce1",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "b74d21de659c3a4c6cd70312209ec76028c0e6c43708c80a97409dbdb425e802",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "bd22fef30378b4b814b27b37fceaf7412acb6aebe971ae09807b1283f55feebd",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "f802830bc40eb9012378708d75f90808bb6f284fa469d3e59d9c45a681d9c14e",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "f1c30028a38c9ff6f9b5e7c73a84afbafe9c076ecd6df79265d14a71091e148f",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "b43313570b24cd07b8ee55294d61378e394bc13691999374396d34dcdfc0d05f",
+  "env_hash": "ea4c52ff547f6130e9bb8ac78ccf786e06fa84b7a2a22a871404a92d87ce780a",
+  "gate_ref": "2f3a31185e1c53a6a952f6a0b05899223fdb56aa3a1d02c2dc6464777592c49b",
+  "obligations": {
+    "CODIGO_CIVIL:2026:art-240": {
+      "completeness": "partial",
+      "module": "src/aux/2026/civil_majority_age.catala_en.md",
+      "scope": "CivilMajorityAge",
+      "source_path": "sources/aux/2026/BOE-A-1889-4763.md",
+      "source_sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660",
+      "test": "src/aux/tests/test_civil_majority_age.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "a073f20e22af33536a162561206a340e9461f64675611dff8edd0bfa837369bc",
+  "spec_hash": "179d0c9da9d3bad91f5169e4d402de47be945d8ef85b9f82fcac36347e7cb86d",
+  "tools_fingerprint": "f8d4eccc7ae33fc3051ed183ff686372e91225a1dfc3d019c7760255506dabac",
+  "tools_sha": "7ffefd836c1e19c59944b636eb8dba124a77768b",
+  "unit_id": "CODIGO_CIVIL:2026:art-240"
+}

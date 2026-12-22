@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-14",
+  "role": "auditor",
+  "module": "Raw_balearic",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-8",
+      "summary": "Parcial. El mínimo se activa solo por residencia. Falta determinar obligación personal según art. 5 de la Ley del Impuesto sobre el Patrimonio y trazar la base."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-8",
+      "summary": "El mínimo se activa solo por residencia. Falta determinar obligación personal según art. 5 de la Ley del Impuesto sobre el Patrimonio y trazar la base.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

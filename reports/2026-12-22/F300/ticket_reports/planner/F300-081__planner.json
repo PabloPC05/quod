@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-081",
+  "module": "Batch_binactiveartistcontribution",
+  "role": "planner",
+  "thresholds_verified": [
+    "11.50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-249-ter",
+      "summary": "Cotización de artista en inactividad sobre la base mensual aplicable del grupo siete del régimen general.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

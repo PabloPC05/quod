@@ -1,0 +1,110 @@
+{
+  "ticket_id": "W4-IVA-07",
+  "role": "coder",
+  "module": "Iva_deduction_requirements",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "97.dos",
+      "summary": "El derecho se compone con la disyuncion del ADR 026 §4.1: `document_meets_legal_and_regulatory_requirements or (document_is_rectified and deduction_period_is_open)`. El plazo del segundo inciso solo alcanza a la cuota cuyo ejercicio se justifica mediante documento rectificativo, asi que un documento conforme deduce aunque el llamador lo declare ademas rectificado y el periodo este cerrado. Se descarta la composicion con condicional doble porque hace depender del plazo a un documento que no lo necesita.",
+      "adr": "026"
+    },
+    {
+      "article": "97.tres",
+      "summary": "El techo del art. 97.tres no se condiciona al derecho: `deductible_amount` es `Money.max of $0, (Money.min of (requested_deduction_amount, limit_of_the_deductible_quota))` y se publica aunque `deduction_exercisable` sea falso, porque el precepto limita la cuantia y el 97.uno y el 97.dos gobiernan el ejercicio. La composicion de las dos salidas es del llamador.",
+      "adr": "026"
+    },
+    {
+      "article": "97.cuatro",
+      "summary": "La porcion consignada en la factura se aplica sobre `quota_expressly_and_separately_stated` y no sobre el importe reclamado: la factura consigna la porcion de base imponible y cuota repercutida a cada destinatario. Con cuota de $2,000.00, reclamacion de $1,000.00 y porcion del 50 por 100 el limite es $1,000.00, y no $500.00.",
+      "adr": "022"
+    },
+    {
+      "article": "97.cuatro",
+      "summary": "Un solo redondeo: el producto se compone en `decimal` sobre la cuota convertida con `decimal of` y se convierte a `money` una sola vez con `$1.00 * (...)`. La porcion se acota en [0, 1] como toda fraccion que prorratea, y la comparacion del techo con lo reclamado se hace ya en `money`, sin operaciones intermedias.",
+      "adr": "003"
+    },
+    {
+      "article": "97.tres y 97.cuatro",
+      "summary": "Suelo `$0` en `deductible_amount`, que es una deduccion en cuota y no puede aumentar la cuota a ingresar, y signo conservado en el limite: una cuota consignada negativa no se acota, es un dato fuera del dominio del llamador, y el suelo del resultado absorbe el efecto. La regla unica de la Parte 7 del ADR 026 resuelve la aparente contradiccion entre ADR 003 §4.1 y ADR 023 §2: la conservacion del signo alcanza a bases y sumandos de base, no a la deduccion en cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "97.uno",
+      "summary": "Los cinco documentos justificativos entran como enumeracion y la posesion del documento —condicion del parrafo primero— la acredita el llamador al declarar la clase. El cumplimiento de los requisitos reglamentarios de la factura, del art. 226 de la Directiva 2006/112/CE y de la constancia en la declaracion-liquidacion del art. 164.uno.6.º entra plegado en `document_meets_legal_and_regulatory_requirements`, porque ninguna de esas normas esta fijada en sources/.",
+      "adr": "022"
+    },
+    {
+      "article": "98",
+      "summary": "El modulo solo elige la fecha del devengo que cada apartado nombra y no reconstruye ninguna: `operation_accrual_date` para el 98.uno, `delivery_date` para la entrega ocasional de medios de transporte nuevos del 98.tres, `art_objects_delivery_accrual_date` para el devengo de las entregas de los objetos de arte, antiguedades y objetos de coleccion del 98.cuatro —devengo de otra operacion, posterior al de la adquisicion— y `travel_agency_operation_accrual_date` para el 98.cinco. El apartado dos esta derogado y no se modela.",
+      "adr": "022"
+    },
+    {
+      "article": "97.dos y 100",
+      "summary": "El plazo del art. 97.dos llega ya resuelto en `deduction_period_is_open` y el art. 100 se transcribe sin calcularse: la caducidad —los plazos y cuantias del art. 99 y los cuatro años desde la firmeza de la resolucion— es el objeto del ticket W4-IVA-08. La remision del 97.dos al art. 114.dos tampoco se modela, porque el art. 114 esta fuera del alcance de la oleada.",
+      "adr": "022"
+    },
+    {
+      "article": "97 y 98",
+      "summary": "No hacen falta `label`/`exception`: ninguna de las dos salidas recibe dos reglas que concurran sobre la misma consecuencia. El derecho es una disyuncion booleana y la fecha es una seleccion total sobre la enumeracion de reglas de devengo, sin ninguna condicion negativa que silencie un `Conflict`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "97.uno",
+      "summary": "`supporting_document_class` es un `input` de la spec congelada que no contribuye a ninguna salida, y `clerk typecheck` emite por ello el aviso «Unused variable». Es correcto que no contribuya —la posesion del documento es la condicion del parrafo primero y la clase no gradua ni el derecho ni el techo—, pero si el Planner quiere que el modulo discrimine por clase documental hace falta una regla legal que hoy no existe en los arts. 97 y 98.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "97.cuatro",
+      "summary": "El precepto habla de «la porcion de base imponible y cuota repercutida a cada uno de los destinatarios» y la spec recibe una sola fraccion, `share_of_base_and_quota_stated_in_invoice`, para las dos magnitudes. Si una factura consignara porciones distintas de base y de cuota, el contrato no puede representarlo; se asume que la porcion consignada es unica, que es lo que la practica de la factura con varios destinatarios refleja.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_deduction_requirements.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_deduction_requirements.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 759
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_deduction_requirements.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.96
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 36.95
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.91
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.17
+    }
+  ]
+}

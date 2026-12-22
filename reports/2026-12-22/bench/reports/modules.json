@@ -1,0 +1,4821 @@
+{
+  "candidate": "ce5bbea891c33cf05fe41962f916c4b371d70b8a8285233a073809d009e5acd3",
+  "suite": "bf61713210986d7b44fcf93641b8a88db22159abfd3023434a9878777aeac6ba",
+  "runner": "660597863c0e56eac70822b1b280ed3ad4a25c98fcd10866369008c8fa414d56",
+  "summary": {
+    "killed": 147,
+    "no_matching_test": 118,
+    "survived": 3
+  },
+  "rows": [
+    {
+      "module": "Andalucia_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('400.00')",
+      "after": "Money('401.00')",
+      "test": "test_andalucia_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "Andalucia_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('80000.00')",
+      "after": "Money('80001.00')",
+      "test": "test_andalucia_care_deductions",
+      "status": "killed",
+      "line": 147
+    },
+    {
+      "module": "Andalucia_company_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_andalucia_company_investment_deduction",
+      "status": "killed",
+      "line": 50
+    },
+    {
+      "module": "Andalucia_disability_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('25000.00')",
+      "after": "Money('25001.00')",
+      "test": "test_andalucia_disability_deductions",
+      "status": "killed",
+      "line": 86
+    },
+    {
+      "module": "Andalucia_education_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('80000.00')",
+      "after": "Money('80001.00')",
+      "test": "test_andalucia_education_deduction",
+      "status": "killed",
+      "line": 59
+    },
+    {
+      "module": "Andalucia_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('80000.00')",
+      "after": "Money('80001.00')",
+      "test": "test_andalucia_family_deductions",
+      "status": "killed",
+      "line": 107
+    },
+    {
+      "module": "Andalucia_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('25000.00')",
+      "after": "Money('25001.00')",
+      "test": "test_andalucia_housing_deductions",
+      "status": "killed",
+      "line": 129
+    },
+    {
+      "module": "Andalucia_legal_defence_and_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('200.00')",
+      "after": "Money('201.00')",
+      "test": "test_andalucia_legal_defence_and_donations_deductions",
+      "status": "killed",
+      "line": 60
+    },
+    {
+      "module": "Andalucia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('5790.00')",
+      "after": "Money('5791.00')",
+      "test": "test_andalucia_minimum",
+      "status": "killed",
+      "line": 181
+    },
+    {
+      "module": "Andalucia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_andalucia_scale",
+      "status": "killed",
+      "line": 168
+    },
+    {
+      "module": "Andalucia_sport_veterinary_and_celiac_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_andalucia_sport_veterinary_and_celiac_deductions",
+      "status": "killed",
+      "line": 106
+    },
+    {
+      "module": "Andalucia_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Aragon_adoption_and_first_child_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('720.00')",
+      "after": "Money('721.00')",
+      "test": "test_aragon_adoption_and_first_child_deductions",
+      "status": "killed",
+      "line": 90
+    },
+    {
+      "module": "Aragon_birth_and_disability_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('35000.00')",
+      "after": "Money('35001.00')",
+      "test": "test_aragon_birth_and_disability_deductions",
+      "status": "killed",
+      "line": 100
+    },
+    {
+      "module": "Aragon_childcare_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Aragon_dependent_care_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Aragon_depopulation_residence_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Aragon_ecological_and_research_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_aragon_ecological_and_research_donations_deduction",
+      "status": "killed",
+      "line": 47
+    },
+    {
+      "module": "Aragon_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_aragon_investment_deductions",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Aragon_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('15000.00')",
+      "after": "Money('15001.00')",
+      "test": "test_aragon_rent_deductions",
+      "status": "killed",
+      "line": 86
+    },
+    {
+      "module": "Aragon_rural_housing_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Aragon_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_aragon_scale",
+      "status": "killed",
+      "line": 168
+    },
+    {
+      "module": "Aragon_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_aragon_school_materials_deduction",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "Aragon_senior_and_transport_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('35000.00')",
+      "after": "Money('35001.00')",
+      "test": "test_aragon_senior_and_transport_deductions",
+      "status": "killed",
+      "line": 85
+    },
+    {
+      "module": "Aragon_support_classes_and_autonomy_training_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Aragon_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_birth_and_adoption_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_childcare_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_company_investment_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_descendants_minimum",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_disability_minimum",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_emancipation_and_vital_expenses_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_family_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_forest_certification_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_foster_care_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_home_acquisition_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_housing_and_vehicle_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_qualification_and_relocation_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_rent_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_scale",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_school_materials_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_selfemployment_and_transport_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_subsidy_and_celiac_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_taxpayer_and_ascendants_minimum",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Asturias_work_accident_descendants_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_birth_and_adoption_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_care_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_company_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('12000')",
+      "after": "Decimal('12001')",
+      "test": "test_balearicislands_company_investment_deduction",
+      "status": "killed",
+      "line": 70
+    },
+    {
+      "module": "BalearicIslands_cultural_and_research_donations_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_disability_and_ela_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('33000.00')",
+      "after": "Money('33001.00')",
+      "test": "test_balearicislands_disability_and_ela_deductions",
+      "status": "killed",
+      "line": 100
+    },
+    {
+      "module": "BalearicIslands_education_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_home_sustainability_and_mortgage_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_landlord_and_occupied_home_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_language_and_third_sector_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_balearicislands_language_and_third_sector_donations_deductions",
+      "status": "killed",
+      "line": 69
+    },
+    {
+      "module": "BalearicIslands_minimum",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_rent_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_scale",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_selfemployment_and_hard_to_fill_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_subsidy_average_rate_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "BalearicIslands_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Beckham_regime",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('2/5')",
+      "after": "Decimal('3/5')",
+      "test": "test_beckham_regime",
+      "status": "killed",
+      "line": 268
+    },
+    {
+      "module": "Business_direct_estimation",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('600000.00')",
+      "after": "Money('600001.00')",
+      "test": "test_business_direct_estimation",
+      "status": "killed",
+      "line": 128
+    },
+    {
+      "module": "Business_objective_and_reductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('150000.00')",
+      "after": "Money('150001.00')",
+      "test": "test_business_objective_and_reductions",
+      "status": "killed",
+      "line": 166
+    },
+    {
+      "module": "Canarias_birth_and_large_family_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_built_heritage_and_home_investment_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_company_investment_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_cultural_and_nonprofit_donations",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_deduction_limits",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_ecological_and_heritage_donations",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_foster_care_and_childcare_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_health_and_care_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_home_works_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_landlord_expense_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_minimum",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_personal_circumstances_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_primary_residence_rent_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_relocation_and_unemployment_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_rental_market_placement_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_scale",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_study_expense_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Canarias_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Cantabria_childcare_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Cantabria_depopulation_relocation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('500.00')",
+      "after": "Money('501.00')",
+      "test": "test_cantabria_depopulation_relocation_deductions",
+      "status": "killed",
+      "line": 67
+    },
+    {
+      "module": "Cantabria_depopulation_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_cantabria_depopulation_residence_deduction",
+      "status": "killed",
+      "line": 65
+    },
+    {
+      "module": "Cantabria_donations_deduction",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_cantabria_donations_deduction",
+      "status": "survived",
+      "line": 66
+    },
+    {
+      "module": "Cantabria_education_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_cantabria_education_deduction",
+      "status": "killed",
+      "line": 48
+    },
+    {
+      "module": "Cantabria_family_care_and_birth_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('100.00')",
+      "after": "Money('101.00')",
+      "test": "test_cantabria_family_care_and_birth_deductions",
+      "status": "killed",
+      "line": 79
+    },
+    {
+      "module": "Cantabria_foster_and_single_parent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('240')",
+      "after": "Decimal('241')",
+      "test": "test_cantabria_foster_and_single_parent_deductions",
+      "status": "killed",
+      "line": 65
+    },
+    {
+      "module": "Cantabria_health_expense_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('700.00')",
+      "after": "Money('701.00')",
+      "test": "test_cantabria_health_expense_deductions",
+      "status": "killed",
+      "line": 112
+    },
+    {
+      "module": "Cantabria_home_improvement_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Cantabria_household_employee_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_cantabria_household_employee_deduction",
+      "status": "killed",
+      "line": 50
+    },
+    {
+      "module": "Cantabria_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_cantabria_investment_deductions",
+      "status": "killed",
+      "line": 62
+    },
+    {
+      "module": "Cantabria_new_residents_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_cantabria_new_residents_deductions",
+      "status": "killed",
+      "line": 73
+    },
+    {
+      "module": "Cantabria_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/10')",
+      "after": "Decimal('2/10')",
+      "test": "test_cantabria_rent_deductions",
+      "status": "killed",
+      "line": 117
+    },
+    {
+      "module": "Cantabria_scale",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Cantabria_sport_and_environment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('31485.00')",
+      "after": "Money('31486.00')",
+      "test": "test_cantabria_sport_and_environment_deductions",
+      "status": "killed",
+      "line": 78
+    },
+    {
+      "module": "Cantabria_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Cantabria_vacant_dwelling_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_cantabria_vacant_dwelling_deduction",
+      "status": "killed",
+      "line": 49
+    },
+    {
+      "module": "Cantabria_young_home_acquisition_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('22946.00')",
+      "after": "Money('22947.00')",
+      "test": "test_cantabria_young_home_acquisition_deduction",
+      "status": "killed",
+      "line": 99
+    },
+    {
+      "module": "Capital_gains_exemptions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('240000.00')",
+      "after": "Money('240001.00')",
+      "test": "test_capital_gains_exemptions",
+      "status": "killed",
+      "line": 283
+    },
+    {
+      "module": "Capital_gains_rules",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_capital_gains_rules",
+      "status": "killed",
+      "line": 222
+    },
+    {
+      "module": "CastileAndLeon_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1010')",
+      "after": "Decimal('1011')",
+      "test": "test_castileandleon_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 77
+    },
+    {
+      "module": "CastileAndLeon_childcare_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('18900.00')",
+      "after": "Money('18901.00')",
+      "test": "test_castileandleon_childcare_deductions",
+      "status": "killed",
+      "line": 147
+    },
+    {
+      "module": "CastileAndLeon_disability_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('31500.00')",
+      "after": "Money('31501.00')",
+      "test": "test_castileandleon_disability_deduction",
+      "status": "killed",
+      "line": 84
+    },
+    {
+      "module": "CastileAndLeon_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('18900.00')",
+      "after": "Money('18901.00')",
+      "test": "test_castileandleon_donations_deductions",
+      "status": "killed",
+      "line": 120
+    },
+    {
+      "module": "CastileAndLeon_electric_vehicle_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileAndLeon_entrepreneurship_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileAndLeon_heritage_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileAndLeon_household_employee_contributions_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('18900.00')",
+      "after": "Money('18901.00')",
+      "test": "test_castileandleon_household_employee_contributions_deduction",
+      "status": "killed",
+      "line": 73
+    },
+    {
+      "module": "CastileAndLeon_housing_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileAndLeon_large_family_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('2500.00')",
+      "after": "Money('2501.00')",
+      "test": "test_castileandleon_large_family_deduction",
+      "status": "killed",
+      "line": 75
+    },
+    {
+      "module": "CastileAndLeon_minimum",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileAndLeon_multiple_birth_and_adoption_expenses_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileAndLeon_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_castileandleon_scale",
+      "status": "killed",
+      "line": 168
+    },
+    {
+      "module": "CastileAndLeon_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileAndLeon_young_tenant_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('18900.00')",
+      "after": "Money('18901.00')",
+      "test": "test_castileandleon_young_tenant_deductions",
+      "status": "killed",
+      "line": 90
+    },
+    {
+      "module": "CastileLaMancha_assistance_dog_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('36000.00')",
+      "after": "Money('36001.00')",
+      "test": "test_castilelamancha_assistance_dog_deduction",
+      "status": "killed",
+      "line": 57
+    },
+    {
+      "module": "CastileLaMancha_birth_and_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('36000.00')",
+      "after": "Money('36001.00')",
+      "test": "test_castilelamancha_birth_and_family_deductions",
+      "status": "killed",
+      "line": 127
+    },
+    {
+      "module": "CastileLaMancha_disability_and_elderly_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('27000.00')",
+      "after": "Money('27001.00')",
+      "test": "test_castilelamancha_disability_and_elderly_deductions",
+      "status": "killed",
+      "line": 131
+    },
+    {
+      "module": "CastileLaMancha_donations_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileLaMancha_education_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('40000.00')",
+      "after": "Money('40001.00')",
+      "test": "test_castilelamancha_education_deductions",
+      "status": "killed",
+      "line": 136
+    },
+    {
+      "module": "CastileLaMancha_family_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('25000.00')",
+      "after": "Money('25001.00')",
+      "test": "test_castilelamancha_family_rent_deductions",
+      "status": "killed",
+      "line": 192
+    },
+    {
+      "module": "CastileLaMancha_foster_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('12500.00')",
+      "after": "Money('12501.00')",
+      "test": "test_castilelamancha_foster_care_deductions",
+      "status": "killed",
+      "line": 99
+    },
+    {
+      "module": "CastileLaMancha_housing_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "CastileLaMancha_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('4000.00')",
+      "after": "Money('4001.00')",
+      "test": "test_castilelamancha_investment_deductions",
+      "status": "killed",
+      "line": 71
+    },
+    {
+      "module": "CastileLaMancha_relocation_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('31485.00')",
+      "after": "Money('31486.00')",
+      "test": "test_castilelamancha_relocation_deduction",
+      "status": "killed",
+      "line": 63
+    },
+    {
+      "module": "CastileLaMancha_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('12500.00')",
+      "after": "Money('12501.00')",
+      "test": "test_castilelamancha_rent_deductions",
+      "status": "killed",
+      "line": 135
+    },
+    {
+      "module": "CastileLaMancha_rural_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_castilelamancha_rural_residence_deduction",
+      "status": "killed",
+      "line": 60
+    },
+    {
+      "module": "CastileLaMancha_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_castilelamancha_scale",
+      "status": "killed",
+      "line": 168
+    },
+    {
+      "module": "CastileLaMancha_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_angel_investor_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300.00')",
+      "after": "Money('301.00')",
+      "test": "test_catalonia_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 62
+    },
+    {
+      "module": "Catalonia_cooperative_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_environment_and_forest_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('9040.00')",
+      "after": "Money('9041.00')",
+      "test": "test_catalonia_housing_deductions",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "Catalonia_language_and_research_donations_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_master_loan_and_multipayer_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('5550.00')",
+      "after": "Money('5551.00')",
+      "test": "test_catalonia_minimum",
+      "status": "killed",
+      "line": 74
+    },
+    {
+      "module": "Catalonia_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_catalonia_rent_deductions",
+      "status": "killed",
+      "line": 143
+    },
+    {
+      "module": "Catalonia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_catalonia_scale",
+      "status": "killed",
+      "line": 168
+    },
+    {
+      "module": "Catalonia_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_thalidomide_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Catalonia_widowhood_and_celiac_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('150.00')",
+      "after": "Money('151.00')",
+      "test": "test_catalonia_widowhood_and_celiac_deductions",
+      "status": "killed",
+      "line": 77
+    },
+    {
+      "module": "Differential_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_differential_deductions",
+      "status": "killed",
+      "line": 358
+    },
+    {
+      "module": "Employment_gross",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1000000.00')",
+      "after": "Money('1000001.00')",
+      "test": "test_employment_gross",
+      "status": "killed",
+      "line": 260
+    },
+    {
+      "module": "Employment_net",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('500.00')",
+      "after": "Money('501.00')",
+      "test": "test_employment_net",
+      "status": "killed",
+      "line": 153
+    },
+    {
+      "module": "Exemptions_and_accrual",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('180000.00')",
+      "after": "Money('180001.00')",
+      "test": "test_exemptions_and_accrual",
+      "status": "killed",
+      "line": 229
+    },
+    {
+      "module": "Extremadura_als_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('4000.00')",
+      "after": "Money('4001.00')",
+      "test": "test_extremadura_als_deductions",
+      "status": "killed",
+      "line": 87
+    },
+    {
+      "module": "Extremadura_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('55000.00')",
+      "after": "Money('55001.00')",
+      "test": "test_extremadura_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 138
+    },
+    {
+      "module": "Extremadura_business_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_extremadura_business_investment_deduction",
+      "status": "killed",
+      "line": 46
+    },
+    {
+      "module": "Extremadura_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_extremadura_care_deductions",
+      "status": "killed",
+      "line": 148
+    },
+    {
+      "module": "Extremadura_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('55000.00')",
+      "after": "Money('55001.00')",
+      "test": "test_extremadura_deduction_limits",
+      "status": "killed",
+      "line": 59
+    },
+    {
+      "module": "Extremadura_employment_and_widowhood_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('12000.00')",
+      "after": "Money('12001.00')",
+      "test": "test_extremadura_employment_and_widowhood_deductions",
+      "status": "killed",
+      "line": 87
+    },
+    {
+      "module": "Extremadura_patronage_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_extremadura_patronage_donations_deduction",
+      "status": "killed",
+      "line": 50
+    },
+    {
+      "module": "Extremadura_primary_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_extremadura_primary_housing_deductions",
+      "status": "killed",
+      "line": 167
+    },
+    {
+      "module": "Extremadura_relocation_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/4')",
+      "after": "Decimal('4/4')",
+      "test": "test_extremadura_relocation_deduction",
+      "status": "killed",
+      "line": 67
+    },
+    {
+      "module": "Extremadura_rural_housing_deductions",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Money('180000.00')",
+      "after": "Money('180001.00')",
+      "test": "test_extremadura_rural_housing_deductions",
+      "status": "survived",
+      "line": 114
+    },
+    {
+      "module": "Extremadura_scale",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Extremadura_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30.00')",
+      "after": "Money('31.00')",
+      "test": "test_extremadura_school_materials_deduction",
+      "status": "killed",
+      "line": 91
+    },
+    {
+      "module": "Extremadura_small_municipality_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_extremadura_small_municipality_deduction",
+      "status": "killed",
+      "line": 77
+    },
+    {
+      "module": "Extremadura_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Extremadura_vacant_housing_and_rehabilitation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_extremadura_vacant_housing_and_rehabilitation_deductions",
+      "status": "killed",
+      "line": 74
+    },
+    {
+      "module": "Extremadura_veterinary_expenses_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/10')",
+      "after": "Decimal('4/10')",
+      "test": "test_extremadura_veterinary_expenses_deduction",
+      "status": "killed",
+      "line": 61
+    },
+    {
+      "module": "Filing_obligation_and_modelo100",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1500.00')",
+      "after": "Money('1501.00')",
+      "test": "test_modelo100",
+      "status": "killed",
+      "line": 259
+    },
+    {
+      "module": "Fiscal_math",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "base_amount - bracket.bracket_floor",
+      "after": "base_amount + bracket.bracket_floor",
+      "test": "test_fiscal_math",
+      "status": "killed",
+      "line": 52
+    },
+    {
+      "module": "Fiscal_types",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "elapsed_years - Integer(1)",
+      "after": "elapsed_years + Integer(1)",
+      "test": "test_fiscal_types",
+      "status": "killed",
+      "line": 208
+    },
+    {
+      "module": "Galicia_assistance_and_internet_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/10')",
+      "after": "Decimal('2/10')",
+      "test": "test_galicia_assistance_and_internet_deductions",
+      "status": "killed",
+      "line": 95
+    },
+    {
+      "module": "Galicia_birth_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('31000.00')",
+      "after": "Money('31001.00')",
+      "test": "test_galicia_birth_deduction",
+      "status": "killed",
+      "line": 75
+    },
+    {
+      "module": "Galicia_care_and_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('600.00')",
+      "after": "Money('601.00')",
+      "test": "test_galicia_care_and_rent_deductions",
+      "status": "killed",
+      "line": 118
+    },
+    {
+      "module": "Galicia_donations_and_agrarian_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_galicia_donations_and_agrarian_deductions",
+      "status": "killed",
+      "line": 66
+    },
+    {
+      "module": "Galicia_empty_dwelling_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('6000.00')",
+      "after": "Money('6001.00')",
+      "test": "test_galicia_empty_dwelling_deductions",
+      "status": "killed",
+      "line": 83
+    },
+    {
+      "module": "Galicia_energy_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/20')",
+      "after": "Decimal('2/20')",
+      "test": "test_galicia_energy_deductions",
+      "status": "killed",
+      "line": 77
+    },
+    {
+      "module": "Galicia_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('2')",
+      "after": "Decimal('3')",
+      "test": "test_galicia_family_deductions",
+      "status": "killed",
+      "line": 92
+    },
+    {
+      "module": "Galicia_heritage_and_village_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_galicia_heritage_and_village_deductions",
+      "status": "killed",
+      "line": 70
+    },
+    {
+      "module": "Galicia_market_and_project_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_galicia_market_and_project_deductions",
+      "status": "killed",
+      "line": 73
+    },
+    {
+      "module": "Galicia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('5789.00')",
+      "after": "Money('5790.00')",
+      "test": "test_galicia_minimum",
+      "status": "killed",
+      "line": 181
+    },
+    {
+      "module": "Galicia_new_company_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/10')",
+      "after": "Decimal('4/10')",
+      "test": "test_galicia_new_company_deductions",
+      "status": "killed",
+      "line": 78
+    },
+    {
+      "module": "Galicia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_galicia_scale",
+      "status": "killed",
+      "line": 168
+    },
+    {
+      "module": "Galicia_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_galicia_school_materials_deduction",
+      "status": "killed",
+      "line": 62
+    },
+    {
+      "module": "Galicia_subsidy_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('0.00')",
+      "after": "Money('1.00')",
+      "test": "test_galicia_subsidy_deductions",
+      "status": "killed",
+      "line": 76
+    },
+    {
+      "module": "Galicia_tax_liability",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_galicia_tax_liability",
+      "status": "killed",
+      "line": 76
+    },
+    {
+      "module": "Imputed_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_imputed_income",
+      "status": "killed",
+      "line": 311
+    },
+    {
+      "module": "Joint_filing",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('2150.00')",
+      "after": "Money('2151.00')",
+      "test": "test_joint_filing",
+      "status": "killed",
+      "line": 215
+    },
+    {
+      "module": "LaRioja_agrarian_and_celiac_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "LaRioja_birth_and_adoption_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('600')",
+      "after": "Decimal('601')",
+      "test": "test_larioja_birth_and_adoption_deduction",
+      "status": "killed",
+      "line": 67
+    },
+    {
+      "module": "LaRioja_childcare_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('600')",
+      "after": "Decimal('601')",
+      "test": "test_larioja_childcare_deductions",
+      "status": "killed",
+      "line": 112
+    },
+    {
+      "module": "LaRioja_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('18030.00')",
+      "after": "Money('18031.00')",
+      "test": "test_larioja_deduction_limits",
+      "status": "killed",
+      "line": 48
+    },
+    {
+      "module": "LaRioja_emancipated_young_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('2/5')",
+      "after": "Decimal('3/5')",
+      "test": "test_larioja_emancipated_young_deductions",
+      "status": "killed",
+      "line": 112
+    },
+    {
+      "module": "LaRioja_foster_care_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "LaRioja_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('9900.00')",
+      "after": "Money('9901.00')",
+      "test": "test_larioja_minimum",
+      "status": "killed",
+      "line": 75
+    },
+    {
+      "module": "LaRioja_patronage_and_heritage_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "LaRioja_rural_and_disability_works_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "LaRioja_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('12450.00')",
+      "after": "Money('12451.00')",
+      "test": "test_larioja_scale",
+      "status": "killed",
+      "line": 181
+    },
+    {
+      "module": "LaRioja_small_municipality_home_deduction",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Money('9040.00')",
+      "after": "Money('9041.00')",
+      "test": "test_larioja_small_municipality_home_deduction",
+      "status": "survived",
+      "line": 42
+    },
+    {
+      "module": "LaRioja_sport_and_ela_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_larioja_sport_and_ela_deductions",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "LaRioja_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "LaRioja_transitional_home_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "LaRioja_vehicle_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_larioja_vehicle_deductions",
+      "status": "killed",
+      "line": 115
+    },
+    {
+      "module": "LaRioja_young_home_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('9000.00')",
+      "after": "Money('9001.00')",
+      "test": "test_larioja_young_home_deductions",
+      "status": "killed",
+      "line": 107
+    },
+    {
+      "module": "Madrid_ascendants_and_selfemployment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1031/2')",
+      "after": "Decimal('1032/2')",
+      "test": "test_madrid_ascendants_and_selfemployment_deductions",
+      "status": "killed",
+      "line": 68
+    },
+    {
+      "module": "Madrid_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('2')",
+      "after": "Decimal('3')",
+      "test": "test_madrid_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 101
+    },
+    {
+      "module": "Madrid_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('26414.22')",
+      "after": "Money('26415.22')",
+      "test": "test_madrid_deduction_limits",
+      "status": "killed",
+      "line": 67
+    },
+    {
+      "module": "Madrid_deferred_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/10')",
+      "after": "Decimal('2/10')",
+      "test": "test_madrid_deferred_housing_deductions",
+      "status": "killed",
+      "line": 86
+    },
+    {
+      "module": "Madrid_descendants_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('2400.00')",
+      "after": "Money('2401.00')",
+      "test": "test_madrid_descendants_minimum",
+      "status": "killed",
+      "line": 58
+    },
+    {
+      "module": "Madrid_disability_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('9659.44')",
+      "after": "Money('9660.44')",
+      "test": "test_madrid_disability_minimum",
+      "status": "killed",
+      "line": 71
+    },
+    {
+      "module": "Madrid_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_madrid_donations_deduction",
+      "status": "killed",
+      "line": 53
+    },
+    {
+      "module": "Madrid_education_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_madrid_education_deductions",
+      "status": "killed",
+      "line": 94
+    },
+    {
+      "module": "Madrid_foster_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3093/5')",
+      "after": "Decimal('3094/5')",
+      "test": "test_madrid_foster_care_deductions",
+      "status": "killed",
+      "line": 117
+    },
+    {
+      "module": "Madrid_housing_lease_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_madrid_housing_lease_deductions",
+      "status": "killed",
+      "line": 76
+    },
+    {
+      "module": "Madrid_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('2/5')",
+      "after": "Decimal('3/5')",
+      "test": "test_madrid_investment_deductions",
+      "status": "killed",
+      "line": 99
+    },
+    {
+      "module": "Madrid_large_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_madrid_large_family_deductions",
+      "status": "killed",
+      "line": 91
+    },
+    {
+      "module": "Madrid_mortgage_interest_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_madrid_mortgage_interest_deductions",
+      "status": "killed",
+      "line": 83
+    },
+    {
+      "module": "Madrid_regional_gross_tax",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_madrid_regional_gross_tax",
+      "status": "killed",
+      "line": 128
+    },
+    {
+      "module": "Madrid_regional_settlement",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_madrid_regional_settlement",
+      "status": "killed",
+      "line": 64
+    },
+    {
+      "module": "Madrid_studies_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_studies_deductions",
+      "status": "killed",
+      "line": 86
+    },
+    {
+      "module": "Madrid_taxpayer_and_ascendants_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('5956.65')",
+      "after": "Money('5957.65')",
+      "test": "test_madrid_taxpayer_and_ascendants_minimum",
+      "status": "killed",
+      "line": 81
+    },
+    {
+      "module": "Madrid_vacant_and_depopulation_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1000')",
+      "after": "Decimal('1001')",
+      "test": "test_madrid_vacant_and_depopulation_housing_deductions",
+      "status": "killed",
+      "line": 74
+    },
+    {
+      "module": "Minimo_personal",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('5550.00')",
+      "after": "Money('5551.00')",
+      "test": "test_minimo_personal",
+      "status": "killed",
+      "line": 378
+    },
+    {
+      "module": "Movable_capital_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300000.00')",
+      "after": "Money('300001.00')",
+      "test": "test_movable_capital_income",
+      "status": "killed",
+      "line": 301
+    },
+    {
+      "module": "Murcia_birth_and_disability_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_business_investment_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_childcare_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_donations_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_education_and_health_expense_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_energy_and_electric_vehicle_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_foster_care_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_household_care_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_housing_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_rent_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_scale",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_school_materials_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_single_parent_family_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_sport_veterinary_and_internet_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_transitional_housing_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_water_and_charging_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Murcia_working_women_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Real_estate_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/100')",
+      "after": "Decimal('4/100')",
+      "test": "test_real_estate_income",
+      "status": "killed",
+      "line": 292
+    },
+    {
+      "module": "State_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('100000.00')",
+      "after": "Money('100001.00')",
+      "test": "test_state_deductions",
+      "status": "killed",
+      "line": 191
+    },
+    {
+      "module": "State_gross_tax",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1980.00')",
+      "after": "Money('1981.00')",
+      "test": "test_state_gross_tax",
+      "status": "killed",
+      "line": 137
+    },
+    {
+      "module": "Tax_base_reductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('4250.00')",
+      "after": "Money('4251.00')",
+      "test": "test_tax_base_reductions",
+      "status": "killed",
+      "line": 309
+    },
+    {
+      "module": "Tax_bases_integration",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_tax_bases_integration",
+      "status": "killed",
+      "line": 180
+    },
+    {
+      "module": "Valencia_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_valencia_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 101
+    },
+    {
+      "module": "Valencia_business_investment_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_childcare_and_reconciliation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_valencia_childcare_and_reconciliation_deductions",
+      "status": "killed",
+      "line": 106
+    },
+    {
+      "module": "Valencia_cultural_and_music_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_cultural_patronage_donations",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_valencia_deduction_limits",
+      "status": "killed",
+      "line": 102
+    },
+    {
+      "module": "Valencia_depopulation_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('132')",
+      "after": "Decimal('133')",
+      "test": "test_valencia_depopulation_residence_deduction",
+      "status": "killed",
+      "line": 61
+    },
+    {
+      "module": "Valencia_disabled_and_ascendants_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_disabled_and_ascendants_deductions",
+      "status": "killed",
+      "line": 109
+    },
+    {
+      "module": "Valencia_ecological_and_heritage_donations",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_electric_vehicle_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_energy_installation_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_family_structure_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_valencia_family_structure_deductions",
+      "status": "killed",
+      "line": 117
+    },
+    {
+      "module": "Valencia_fertility_treatment_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_health_and_sport_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_home_acquisition_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_home_lease_deductions",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_home_works_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_household_employee_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1100')",
+      "after": "Decimal('1101')",
+      "test": "test_valencia_household_employee_deduction",
+      "status": "killed",
+      "line": 69
+    },
+    {
+      "module": "Valencia_housing_loan_cost_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('6105.00')",
+      "after": "Money('6106.00')",
+      "test": "test_valencia_minimum",
+      "status": "killed",
+      "line": 181
+    },
+    {
+      "module": "Valencia_rental_income_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('3300.00')",
+      "after": "Money('3301.00')",
+      "test": "test_valencia_rental_income_deduction",
+      "status": "killed",
+      "line": 60
+    },
+    {
+      "module": "Valencia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('12000.00')",
+      "after": "Money('12001.00')",
+      "test": "test_valencia_scale",
+      "status": "killed",
+      "line": 181
+    },
+    {
+      "module": "Valencia_school_materials_deduction",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Valencia_tax_liability",
+      "status": "no_matching_test"
+    },
+    {
+      "module": "Withholdings",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('17644.00')",
+      "after": "Money('17645.00')",
+      "test": "test_withholdings",
+      "status": "killed",
+      "line": 288
+    }
+  ],
+  "extra": [
+    {
+      "module": "Andalucia_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_andalucia_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 101
+    },
+    {
+      "module": "Andalucia_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_andalucia_care_deductions",
+      "status": "killed",
+      "line": 188
+    },
+    {
+      "module": "Andalucia_company_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_andalucia_company_investment_deduction",
+      "status": "killed",
+      "line": 51
+    },
+    {
+      "module": "Andalucia_disability_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('25000.00')",
+      "after": "Money('25001.00')",
+      "test": "test_andalucia_disability_deductions",
+      "status": "killed",
+      "line": 108
+    },
+    {
+      "module": "Andalucia_education_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_andalucia_education_deduction",
+      "status": "killed",
+      "line": 63
+    },
+    {
+      "module": "Andalucia_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('25000.00')",
+      "after": "Money('25001.00')",
+      "test": "test_andalucia_family_deductions",
+      "status": "killed",
+      "line": 151
+    },
+    {
+      "module": "Andalucia_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('25000.00')",
+      "after": "Money('25001.00')",
+      "test": "test_andalucia_housing_deductions",
+      "status": "killed",
+      "line": 185
+    },
+    {
+      "module": "Andalucia_legal_defence_and_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('150.00')",
+      "after": "Money('151.00')",
+      "test": "test_andalucia_legal_defence_and_donations_deductions",
+      "status": "killed",
+      "line": 71
+    },
+    {
+      "module": "Andalucia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1460.00')",
+      "after": "Money('1461.00')",
+      "test": "test_andalucia_minimum",
+      "status": "killed",
+      "line": 252
+    },
+    {
+      "module": "Andalucia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('9/40')",
+      "after": "Decimal('10/40')",
+      "test": "test_andalucia_scale",
+      "status": "killed",
+      "line": 188
+    },
+    {
+      "module": "Andalucia_sport_veterinary_and_celiac_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/10')",
+      "after": "Decimal('4/10')",
+      "test": "test_andalucia_sport_veterinary_and_celiac_deductions",
+      "status": "killed",
+      "line": 142
+    },
+    {
+      "module": "Aragon_adoption_and_first_child_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('200.00')",
+      "after": "Money('201.00')",
+      "test": "test_aragon_adoption_and_first_child_deductions",
+      "status": "killed",
+      "line": 119
+    },
+    {
+      "module": "Aragon_birth_and_disability_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_aragon_birth_and_disability_deductions",
+      "status": "killed",
+      "line": 111
+    },
+    {
+      "module": "Aragon_ecological_and_research_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/10')",
+      "after": "Decimal('2/10')",
+      "test": "test_aragon_ecological_and_research_donations_deduction",
+      "status": "killed",
+      "line": 48
+    },
+    {
+      "module": "Aragon_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('4000.00')",
+      "after": "Money('4001.00')",
+      "test": "test_aragon_investment_deductions",
+      "status": "killed",
+      "line": 98
+    },
+    {
+      "module": "Aragon_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_aragon_rent_deductions",
+      "status": "killed",
+      "line": 122
+    },
+    {
+      "module": "Aragon_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('10000.00')",
+      "after": "Money('10001.00')",
+      "test": "test_aragon_scale",
+      "status": "killed",
+      "line": 193
+    },
+    {
+      "module": "Aragon_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('10000.00')",
+      "after": "Money('10001.00')",
+      "test": "test_aragon_school_materials_deduction",
+      "status": "killed",
+      "line": 125
+    },
+    {
+      "module": "Aragon_senior_and_transport_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('75.00')",
+      "after": "Money('76.00')",
+      "test": "test_aragon_senior_and_transport_deductions",
+      "status": "killed",
+      "line": 98
+    },
+    {
+      "module": "BalearicIslands_company_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_balearicislands_company_investment_deduction",
+      "status": "killed",
+      "line": 77
+    },
+    {
+      "module": "BalearicIslands_disability_and_ela_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('165.00')",
+      "after": "Money('166.00')",
+      "test": "test_balearicislands_disability_and_ela_deductions",
+      "status": "killed",
+      "line": 121
+    },
+    {
+      "module": "BalearicIslands_language_and_third_sector_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('165')",
+      "after": "Decimal('166')",
+      "test": "test_balearicislands_language_and_third_sector_donations_deductions",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "Beckham_regime",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('150000.00')",
+      "after": "Money('150001.00')",
+      "test": "test_beckham_regime",
+      "status": "killed",
+      "line": 418
+    },
+    {
+      "module": "Business_direct_estimation",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/20')",
+      "after": "Decimal('2/20')",
+      "test": "test_business_direct_estimation",
+      "status": "killed",
+      "line": 158
+    },
+    {
+      "module": "Business_objective_and_reductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('3500.00')",
+      "after": "Money('3501.00')",
+      "test": "test_business_objective_and_reductions",
+      "status": "killed",
+      "line": 252
+    },
+    {
+      "module": "Cantabria_depopulation_relocation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_cantabria_depopulation_relocation_deductions",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Cantabria_depopulation_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('500')",
+      "after": "Decimal('501')",
+      "test": "test_cantabria_depopulation_residence_deduction",
+      "status": "killed",
+      "line": 66
+    },
+    {
+      "module": "Cantabria_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_cantabria_donations_deduction",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Cantabria_education_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_cantabria_education_deduction",
+      "status": "killed",
+      "line": 53
+    },
+    {
+      "module": "Cantabria_family_care_and_birth_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_cantabria_family_care_and_birth_deductions",
+      "status": "killed",
+      "line": 91
+    },
+    {
+      "module": "Cantabria_foster_and_single_parent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_cantabria_foster_and_single_parent_deductions",
+      "status": "killed",
+      "line": 70
+    },
+    {
+      "module": "Cantabria_health_expense_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1200.00')",
+      "after": "Money('1201.00')",
+      "test": "test_cantabria_health_expense_deductions",
+      "status": "killed",
+      "line": 153
+    },
+    {
+      "module": "Cantabria_household_employee_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_cantabria_household_employee_deduction",
+      "status": "killed",
+      "line": 55
+    },
+    {
+      "module": "Cantabria_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_cantabria_investment_deductions",
+      "status": "killed",
+      "line": 74
+    },
+    {
+      "module": "Cantabria_new_residents_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/10')",
+      "after": "Decimal('2/10')",
+      "test": "test_cantabria_new_residents_deductions",
+      "status": "killed",
+      "line": 96
+    },
+    {
+      "module": "Cantabria_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_rent_deductions",
+      "status": "killed",
+      "line": 145
+    },
+    {
+      "module": "Cantabria_sport_and_environment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('150')",
+      "after": "Decimal('151')",
+      "test": "test_cantabria_sport_and_environment_deductions",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Cantabria_vacant_dwelling_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('500')",
+      "after": "Decimal('501')",
+      "test": "test_cantabria_vacant_dwelling_deduction",
+      "status": "killed",
+      "line": 53
+    },
+    {
+      "module": "Cantabria_young_home_acquisition_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('22946.00')",
+      "after": "Money('22947.00')",
+      "test": "test_cantabria_young_home_acquisition_deduction",
+      "status": "killed",
+      "line": 136
+    },
+    {
+      "module": "Capital_gains_exemptions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('400000.00')",
+      "after": "Money('400001.00')",
+      "test": "test_capital_gains_exemptions",
+      "status": "killed",
+      "line": 345
+    },
+    {
+      "module": "CastileAndLeon_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1010')",
+      "after": "Decimal('1011')",
+      "test": "test_castileandleon_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 99
+    },
+    {
+      "module": "CastileAndLeon_childcare_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castileandleon_childcare_deductions",
+      "status": "killed",
+      "line": 172
+    },
+    {
+      "module": "CastileAndLeon_disability_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('656.00')",
+      "after": "Money('657.00')",
+      "test": "test_castileandleon_disability_deduction",
+      "status": "killed",
+      "line": 102
+    },
+    {
+      "module": "CastileAndLeon_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('31500.00')",
+      "after": "Money('31501.00')",
+      "test": "test_castileandleon_donations_deductions",
+      "status": "killed",
+      "line": 159
+    },
+    {
+      "module": "CastileAndLeon_household_employee_contributions_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300.00')",
+      "after": "Money('301.00')",
+      "test": "test_castileandleon_household_employee_contributions_deduction",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "CastileAndLeon_large_family_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('600.00')",
+      "after": "Money('601.00')",
+      "test": "test_castileandleon_large_family_deduction",
+      "status": "killed",
+      "line": 91
+    },
+    {
+      "module": "CastileAndLeon_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('43/200')",
+      "after": "Decimal('44/200')",
+      "test": "test_castileandleon_scale",
+      "status": "killed",
+      "line": 188
+    },
+    {
+      "module": "CastileAndLeon_young_tenant_deductions",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Decimal('612')",
+      "after": "Decimal('613')",
+      "test": "test_castileandleon_young_tenant_deductions",
+      "status": "survived",
+      "line": 104
+    },
+    {
+      "module": "CastileLaMancha_assistance_dog_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('100.00')",
+      "after": "Money('101.00')",
+      "test": "test_castilelamancha_assistance_dog_deduction",
+      "status": "killed",
+      "line": 61
+    },
+    {
+      "module": "CastileLaMancha_birth_and_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300.00')",
+      "after": "Money('301.00')",
+      "test": "test_castilelamancha_birth_and_family_deductions",
+      "status": "killed",
+      "line": 181
+    },
+    {
+      "module": "CastileLaMancha_disability_and_elderly_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('300')",
+      "after": "Decimal('301')",
+      "test": "test_castilelamancha_disability_and_elderly_deductions",
+      "status": "killed",
+      "line": 175
+    },
+    {
+      "module": "CastileLaMancha_education_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('75.00')",
+      "after": "Money('76.00')",
+      "test": "test_castilelamancha_education_deductions",
+      "status": "killed",
+      "line": 185
+    },
+    {
+      "module": "CastileLaMancha_family_rent_deductions",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_castilelamancha_family_rent_deductions",
+      "status": "survived",
+      "line": 285
+    },
+    {
+      "module": "CastileLaMancha_foster_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_castilelamancha_foster_care_deductions",
+      "status": "killed",
+      "line": 105
+    },
+    {
+      "module": "CastileLaMancha_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('4000.00')",
+      "after": "Money('4001.00')",
+      "test": "test_castilelamancha_investment_deductions",
+      "status": "killed",
+      "line": 95
+    },
+    {
+      "module": "CastileLaMancha_relocation_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('22946.00')",
+      "after": "Money('22947.00')",
+      "test": "test_castilelamancha_relocation_deduction",
+      "status": "killed",
+      "line": 65
+    },
+    {
+      "module": "CastileLaMancha_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('12500.00')",
+      "after": "Money('12501.00')",
+      "test": "test_castilelamancha_rent_deductions",
+      "status": "killed",
+      "line": 206
+    },
+    {
+      "module": "CastileLaMancha_rural_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_castilelamancha_rural_residence_deduction",
+      "status": "killed",
+      "line": 66
+    },
+    {
+      "module": "CastileLaMancha_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('9/40')",
+      "after": "Decimal('10/40')",
+      "test": "test_castilelamancha_scale",
+      "status": "killed",
+      "line": 188
+    },
+    {
+      "module": "Catalonia_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('150.00')",
+      "after": "Money('151.00')",
+      "test": "test_catalonia_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 63
+    },
+    {
+      "module": "Catalonia_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('9/100')",
+      "after": "Decimal('10/100')",
+      "test": "test_catalonia_housing_deductions",
+      "status": "killed",
+      "line": 128
+    },
+    {
+      "module": "Catalonia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1400.00')",
+      "after": "Money('1401.00')",
+      "test": "test_catalonia_minimum",
+      "status": "killed",
+      "line": 80
+    },
+    {
+      "module": "Catalonia_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_catalonia_rent_deductions",
+      "status": "killed",
+      "line": 194
+    },
+    {
+      "module": "Catalonia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('120000.00')",
+      "after": "Money('120001.00')",
+      "test": "test_catalonia_scale",
+      "status": "killed",
+      "line": 192
+    },
+    {
+      "module": "Catalonia_widowhood_and_celiac_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('250.00')",
+      "after": "Money('251.00')",
+      "test": "test_catalonia_widowhood_and_celiac_deductions",
+      "status": "killed",
+      "line": 108
+    },
+    {
+      "module": "Differential_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('12')",
+      "after": "Decimal('13')",
+      "test": "test_differential_deductions",
+      "status": "killed",
+      "line": 426
+    },
+    {
+      "module": "Employment_gross",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_employment_gross",
+      "status": "killed",
+      "line": 325
+    },
+    {
+      "module": "Employment_net",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('14852.00')",
+      "after": "Money('14853.00')",
+      "test": "test_employment_net",
+      "status": "killed",
+      "line": 248
+    },
+    {
+      "module": "Exemptions_and_accrual",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3')",
+      "after": "Decimal('4')",
+      "test": "test_exemptions_and_accrual",
+      "status": "killed",
+      "line": 313
+    },
+    {
+      "module": "Extremadura_als_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_extremadura_als_deductions",
+      "status": "killed",
+      "line": 89
+    },
+    {
+      "module": "Extremadura_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1000.00')",
+      "after": "Money('1001.00')",
+      "test": "test_extremadura_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 187
+    },
+    {
+      "module": "Extremadura_business_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('4000.00')",
+      "after": "Money('4001.00')",
+      "test": "test_extremadura_business_investment_deduction",
+      "status": "killed",
+      "line": 47
+    },
+    {
+      "module": "Extremadura_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_extremadura_care_deductions",
+      "status": "killed",
+      "line": 226
+    },
+    {
+      "module": "Extremadura_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_extremadura_deduction_limits",
+      "status": "killed",
+      "line": 61
+    },
+    {
+      "module": "Extremadura_employment_and_widowhood_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_extremadura_employment_and_widowhood_deductions",
+      "status": "killed",
+      "line": 122
+    },
+    {
+      "module": "Extremadura_patronage_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('500.00')",
+      "after": "Money('501.00')",
+      "test": "test_extremadura_patronage_donations_deduction",
+      "status": "killed",
+      "line": 51
+    },
+    {
+      "module": "Extremadura_primary_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_extremadura_primary_housing_deductions",
+      "status": "killed",
+      "line": 234
+    },
+    {
+      "module": "Extremadura_relocation_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_extremadura_relocation_deduction",
+      "status": "killed",
+      "line": 69
+    },
+    {
+      "module": "Extremadura_rural_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1000.00')",
+      "after": "Money('1001.00')",
+      "test": "test_extremadura_rural_housing_deductions",
+      "status": "killed",
+      "line": 165
+    },
+    {
+      "module": "Extremadura_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_extremadura_school_materials_deduction",
+      "status": "killed",
+      "line": 95
+    },
+    {
+      "module": "Extremadura_small_municipality_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30000.00')",
+      "after": "Money('30001.00')",
+      "test": "test_extremadura_small_municipality_deduction",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Extremadura_vacant_housing_and_rehabilitation_deductions",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Money('180000.00')",
+      "after": "Money('180001.00')",
+      "test": "test_extremadura_vacant_housing_and_rehabilitation_deductions",
+      "status": "survived",
+      "line": 99
+    },
+    {
+      "module": "Extremadura_veterinary_expenses_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('200.00')",
+      "after": "Money('201.00')",
+      "test": "test_extremadura_veterinary_expenses_deduction",
+      "status": "killed",
+      "line": 69
+    },
+    {
+      "module": "Filing_obligation_and_modelo100",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('15876.00')",
+      "after": "Money('15877.00')",
+      "test": "test_modelo100",
+      "status": "killed",
+      "line": 267
+    },
+    {
+      "module": "Galicia_assistance_and_internet_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('600')",
+      "after": "Decimal('601')",
+      "test": "test_galicia_assistance_and_internet_deductions",
+      "status": "killed",
+      "line": 109
+    },
+    {
+      "module": "Galicia_birth_deduction",
+      "primary_status": "runtime_error",
+      "oracle_status": "not_run",
+      "before": "Money('22000.01')",
+      "after": "Money('22001.01')",
+      "test": "test_galicia_birth_deduction",
+      "status": "runtime_error",
+      "line": 85
+    },
+    {
+      "module": "Galicia_care_and_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_galicia_care_and_rent_deductions",
+      "status": "killed",
+      "line": 171
+    },
+    {
+      "module": "Galicia_donations_and_agrarian_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_galicia_donations_and_agrarian_deductions",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Galicia_empty_dwelling_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('500.00')",
+      "after": "Money('501.00')",
+      "test": "test_galicia_empty_dwelling_deductions",
+      "status": "killed",
+      "line": 120
+    },
+    {
+      "module": "Galicia_energy_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_galicia_energy_deductions",
+      "status": "killed",
+      "line": 99
+    },
+    {
+      "module": "Galicia_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_galicia_family_deductions",
+      "status": "killed",
+      "line": 122
+    },
+    {
+      "module": "Galicia_heritage_and_village_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('9000.00')",
+      "after": "Money('9001.00')",
+      "test": "test_galicia_heritage_and_village_deductions",
+      "status": "killed",
+      "line": 91
+    },
+    {
+      "module": "Galicia_market_and_project_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('4')",
+      "after": "Decimal('5')",
+      "test": "test_galicia_market_and_project_deductions",
+      "status": "killed",
+      "line": 79
+    },
+    {
+      "module": "Galicia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1460.00')",
+      "after": "Money('1461.00')",
+      "test": "test_galicia_minimum",
+      "status": "killed",
+      "line": 252
+    },
+    {
+      "module": "Galicia_new_company_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/10')",
+      "after": "Decimal('4/10')",
+      "test": "test_galicia_new_company_deductions",
+      "status": "killed",
+      "line": 116
+    },
+    {
+      "module": "Galicia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('9/40')",
+      "after": "Decimal('10/40')",
+      "test": "test_galicia_scale",
+      "status": "killed",
+      "line": 188
+    },
+    {
+      "module": "Galicia_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_galicia_school_materials_deduction",
+      "status": "killed",
+      "line": 64
+    },
+    {
+      "module": "Imputed_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('3000.00')",
+      "after": "Money('3001.00')",
+      "test": "test_imputed_income",
+      "status": "killed",
+      "line": 392
+    },
+    {
+      "module": "Joint_filing",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('3400.00')",
+      "after": "Money('3401.00')",
+      "test": "test_joint_filing",
+      "status": "killed",
+      "line": 219
+    },
+    {
+      "module": "LaRioja_birth_and_adoption_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('600')",
+      "after": "Decimal('601')",
+      "test": "test_larioja_birth_and_adoption_deduction",
+      "status": "killed",
+      "line": 93
+    },
+    {
+      "module": "LaRioja_childcare_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_larioja_childcare_deductions",
+      "status": "killed",
+      "line": 141
+    },
+    {
+      "module": "LaRioja_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('30050.00')",
+      "after": "Money('30051.00')",
+      "test": "test_larioja_deduction_limits",
+      "status": "killed",
+      "line": 50
+    },
+    {
+      "module": "LaRioja_emancipated_young_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_larioja_emancipated_young_deductions",
+      "status": "killed",
+      "line": 155
+    },
+    {
+      "module": "LaRioja_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('3000.00')",
+      "after": "Money('3001.00')",
+      "test": "test_larioja_minimum",
+      "status": "killed",
+      "line": 79
+    },
+    {
+      "module": "LaRioja_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('60000.00')",
+      "after": "Money('60001.00')",
+      "test": "test_larioja_scale",
+      "status": "killed",
+      "line": 199
+    },
+    {
+      "module": "LaRioja_small_municipality_home_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/20')",
+      "after": "Decimal('2/20')",
+      "test": "test_larioja_small_municipality_home_deduction",
+      "status": "killed",
+      "line": 52
+    },
+    {
+      "module": "LaRioja_sport_and_ela_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_larioja_sport_and_ela_deductions",
+      "status": "killed",
+      "line": 99
+    },
+    {
+      "module": "LaRioja_vehicle_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_larioja_vehicle_deductions",
+      "status": "killed",
+      "line": 148
+    },
+    {
+      "module": "LaRioja_young_home_deductions",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Decimal('400')",
+      "after": "Decimal('401')",
+      "test": "test_larioja_young_home_deductions",
+      "status": "survived",
+      "line": 150
+    },
+    {
+      "module": "Madrid_ascendants_and_selfemployment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_ascendants_and_selfemployment_deductions",
+      "status": "killed",
+      "line": 76
+    },
+    {
+      "module": "Madrid_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/2')",
+      "after": "Decimal('4/2')",
+      "test": "test_madrid_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 131
+    },
+    {
+      "module": "Madrid_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('61860.00')",
+      "after": "Money('61861.00')",
+      "test": "test_madrid_deduction_limits",
+      "status": "killed",
+      "line": 76
+    },
+    {
+      "module": "Madrid_deferred_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/10')",
+      "after": "Decimal('2/10')",
+      "test": "test_madrid_deferred_housing_deductions",
+      "status": "killed",
+      "line": 110
+    },
+    {
+      "module": "Madrid_descendants_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('4400.00')",
+      "after": "Money('4401.00')",
+      "test": "test_madrid_descendants_minimum",
+      "status": "killed",
+      "line": 65
+    },
+    {
+      "module": "Madrid_disability_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('3219.81')",
+      "after": "Money('3220.81')",
+      "test": "test_madrid_disability_minimum",
+      "status": "killed",
+      "line": 86
+    },
+    {
+      "module": "Madrid_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_donations_deduction",
+      "status": "killed",
+      "line": 58
+    },
+    {
+      "module": "Madrid_education_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_education_deductions",
+      "status": "killed",
+      "line": 109
+    },
+    {
+      "module": "Madrid_foster_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_foster_care_deductions",
+      "status": "killed",
+      "line": 138
+    },
+    {
+      "module": "Madrid_housing_lease_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_housing_lease_deductions",
+      "status": "killed",
+      "line": 87
+    },
+    {
+      "module": "Madrid_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('12372.00')",
+      "after": "Money('12373.00')",
+      "test": "test_madrid_investment_deductions",
+      "status": "killed",
+      "line": 116
+    },
+    {
+      "module": "Madrid_large_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('24744.00')",
+      "after": "Money('24745.00')",
+      "test": "test_madrid_large_family_deductions",
+      "status": "killed",
+      "line": 103
+    },
+    {
+      "module": "Madrid_mortgage_interest_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300.00')",
+      "after": "Money('301.00')",
+      "test": "test_madrid_mortgage_interest_deductions",
+      "status": "killed",
+      "line": 91
+    },
+    {
+      "module": "Madrid_regional_gross_tax",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('16421.05')",
+      "after": "Money('16422.05')",
+      "test": "test_madrid_regional_gross_tax",
+      "status": "killed",
+      "line": 141
+    },
+    {
+      "module": "Madrid_regional_settlement",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_regional_settlement",
+      "status": "killed",
+      "line": 77
+    },
+    {
+      "module": "Madrid_studies_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_studies_deductions",
+      "status": "killed",
+      "line": 100
+    },
+    {
+      "module": "Madrid_taxpayer_and_ascendants_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1150.00')",
+      "after": "Money('1151.00')",
+      "test": "test_madrid_taxpayer_and_ascendants_minimum",
+      "status": "killed",
+      "line": 117
+    },
+    {
+      "module": "Madrid_vacant_and_depopulation_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_vacant_and_depopulation_housing_deductions",
+      "status": "killed",
+      "line": 80
+    },
+    {
+      "module": "Minimo_personal",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_minimo_personal",
+      "status": "killed",
+      "line": 674
+    },
+    {
+      "module": "Movable_capital_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/10')",
+      "after": "Decimal('4/10')",
+      "test": "test_movable_capital_income",
+      "status": "killed",
+      "line": 311
+    },
+    {
+      "module": "Real_estate_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_real_estate_income",
+      "status": "killed",
+      "line": 391
+    },
+    {
+      "module": "State_deductions",
+      "primary_status": "survived",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_state_deductions",
+      "status": "survived",
+      "line": 253
+    },
+    {
+      "module": "State_gross_tax",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300000.00')",
+      "after": "Money('300001.00')",
+      "test": "test_state_gross_tax",
+      "status": "killed",
+      "line": 209
+    },
+    {
+      "module": "Tax_base_reductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1250.00')",
+      "after": "Money('1251.00')",
+      "test": "test_tax_base_reductions",
+      "status": "killed",
+      "line": 374
+    },
+    {
+      "module": "Tax_bases_integration",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_tax_bases_integration",
+      "status": "killed",
+      "line": 229
+    },
+    {
+      "module": "Valencia_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_valencia_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 131
+    },
+    {
+      "module": "Valencia_childcare_and_reconciliation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('460')",
+      "after": "Decimal('461')",
+      "test": "test_valencia_childcare_and_reconciliation_deductions",
+      "status": "killed",
+      "line": 131
+    },
+    {
+      "module": "Valencia_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('35000.00')",
+      "after": "Money('35001.00')",
+      "test": "test_valencia_deduction_limits",
+      "status": "killed",
+      "line": 124
+    },
+    {
+      "module": "Valencia_depopulation_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('66')",
+      "after": "Decimal('67')",
+      "test": "test_valencia_depopulation_residence_deduction",
+      "status": "killed",
+      "line": 65
+    },
+    {
+      "module": "Valencia_disabled_and_ascendants_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1800.00')",
+      "after": "Money('1801.00')",
+      "test": "test_valencia_disabled_and_ascendants_deductions",
+      "status": "killed",
+      "line": 127
+    },
+    {
+      "module": "Valencia_family_structure_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_family_structure_deductions",
+      "status": "killed",
+      "line": 149
+    },
+    {
+      "module": "Valencia_household_employee_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('550')",
+      "after": "Decimal('551')",
+      "test": "test_valencia_household_employee_deduction",
+      "status": "killed",
+      "line": 78
+    },
+    {
+      "module": "Valencia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1540.00')",
+      "after": "Money('1541.00')",
+      "test": "test_valencia_minimum",
+      "status": "killed",
+      "line": 252
+    },
+    {
+      "module": "Valencia_rental_income_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_rental_income_deduction",
+      "status": "killed",
+      "line": 66
+    },
+    {
+      "module": "Valencia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('261/1000')",
+      "after": "Decimal('262/1000')",
+      "test": "test_valencia_scale",
+      "status": "killed",
+      "line": 203
+    },
+    {
+      "module": "Withholdings",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('19/100')",
+      "after": "Decimal('20/100')",
+      "test": "test_withholdings",
+      "status": "killed",
+      "line": 540
+    },
+    {
+      "module": "Andalucia_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('600.00')",
+      "after": "Money('601.00')",
+      "test": "test_andalucia_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 134
+    },
+    {
+      "module": "Andalucia_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('500.00')",
+      "after": "Money('501.00')",
+      "test": "test_andalucia_care_deductions",
+      "status": "killed",
+      "line": 245
+    },
+    {
+      "module": "Andalucia_company_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_andalucia_company_investment_deduction",
+      "status": "killed",
+      "line": 61
+    },
+    {
+      "module": "Andalucia_disability_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('100.00')",
+      "after": "Money('101.00')",
+      "test": "test_andalucia_disability_deductions",
+      "status": "killed",
+      "line": 121
+    },
+    {
+      "module": "Andalucia_education_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_andalucia_education_deduction",
+      "status": "killed",
+      "line": 74
+    },
+    {
+      "module": "Andalucia_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_andalucia_family_deductions",
+      "status": "killed",
+      "line": 159
+    },
+    {
+      "module": "Andalucia_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_andalucia_housing_deductions",
+      "status": "killed",
+      "line": 212
+    },
+    {
+      "module": "Andalucia_legal_defence_and_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_andalucia_legal_defence_and_donations_deductions",
+      "status": "killed",
+      "line": 80
+    },
+    {
+      "module": "Andalucia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_andalucia_minimum",
+      "status": "killed",
+      "line": 356
+    },
+    {
+      "module": "Andalucia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_andalucia_scale",
+      "status": "killed",
+      "line": 239
+    },
+    {
+      "module": "Andalucia_sport_veterinary_and_celiac_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_andalucia_sport_veterinary_and_celiac_deductions",
+      "status": "killed",
+      "line": 175
+    },
+    {
+      "module": "Aragon_adoption_and_first_child_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_aragon_adoption_and_first_child_deductions",
+      "status": "killed",
+      "line": 142
+    },
+    {
+      "module": "Aragon_birth_and_disability_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_aragon_birth_and_disability_deductions",
+      "status": "killed",
+      "line": 144
+    },
+    {
+      "module": "Aragon_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_aragon_investment_deductions",
+      "status": "killed",
+      "line": 122
+    },
+    {
+      "module": "Aragon_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_aragon_rent_deductions",
+      "status": "killed",
+      "line": 138
+    },
+    {
+      "module": "Aragon_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_aragon_scale",
+      "status": "killed",
+      "line": 251
+    },
+    {
+      "module": "Aragon_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('6/5')",
+      "after": "Decimal('7/5')",
+      "test": "test_aragon_school_materials_deduction",
+      "status": "killed",
+      "line": 146
+    },
+    {
+      "module": "Aragon_senior_and_transport_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('50.00')",
+      "after": "Money('51.00')",
+      "test": "test_aragon_senior_and_transport_deductions",
+      "status": "killed",
+      "line": 106
+    },
+    {
+      "module": "BalearicIslands_company_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_balearicislands_company_investment_deduction",
+      "status": "killed",
+      "line": 93
+    },
+    {
+      "module": "BalearicIslands_disability_and_ela_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_balearicislands_disability_and_ela_deductions",
+      "status": "killed",
+      "line": 163
+    },
+    {
+      "module": "BalearicIslands_language_and_third_sector_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_balearicislands_language_and_third_sector_donations_deductions",
+      "status": "killed",
+      "line": 94
+    },
+    {
+      "module": "Beckham_regime",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('600000.00')",
+      "after": "Money('600001.00')",
+      "test": "test_beckham_regime",
+      "status": "killed",
+      "line": 457
+    },
+    {
+      "module": "Business_direct_estimation",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('2000.00')",
+      "after": "Money('2001.00')",
+      "test": "test_business_direct_estimation",
+      "status": "killed",
+      "line": 159
+    },
+    {
+      "module": "Business_objective_and_reductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_business_objective_and_reductions",
+      "status": "killed",
+      "line": 318
+    },
+    {
+      "module": "Cantabria_depopulation_relocation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_depopulation_relocation_deductions",
+      "status": "killed",
+      "line": 90
+    },
+    {
+      "module": "Cantabria_depopulation_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_depopulation_residence_deduction",
+      "status": "killed",
+      "line": 69
+    },
+    {
+      "module": "Cantabria_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_donations_deduction",
+      "status": "killed",
+      "line": 87
+    },
+    {
+      "module": "Cantabria_education_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_education_deduction",
+      "status": "killed",
+      "line": 58
+    },
+    {
+      "module": "Cantabria_family_care_and_birth_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_family_care_and_birth_deductions",
+      "status": "killed",
+      "line": 100
+    },
+    {
+      "module": "Cantabria_foster_and_single_parent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('200.00')",
+      "after": "Money('201.00')",
+      "test": "test_cantabria_foster_and_single_parent_deductions",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Cantabria_health_expense_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_health_expense_deductions",
+      "status": "killed",
+      "line": 189
+    },
+    {
+      "module": "Cantabria_household_employee_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_household_employee_deduction",
+      "status": "killed",
+      "line": 61
+    },
+    {
+      "module": "Cantabria_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('3000.00')",
+      "after": "Money('3001.00')",
+      "test": "test_cantabria_investment_deductions",
+      "status": "killed",
+      "line": 79
+    },
+    {
+      "module": "Cantabria_new_residents_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_new_residents_deductions",
+      "status": "killed",
+      "line": 117
+    },
+    {
+      "module": "Cantabria_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_rent_deductions",
+      "status": "killed",
+      "line": 174
+    },
+    {
+      "module": "Cantabria_sport_and_environment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_sport_and_environment_deductions",
+      "status": "killed",
+      "line": 110
+    },
+    {
+      "module": "Cantabria_vacant_dwelling_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_vacant_dwelling_deduction",
+      "status": "killed",
+      "line": 60
+    },
+    {
+      "module": "Cantabria_young_home_acquisition_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_cantabria_young_home_acquisition_deduction",
+      "status": "killed",
+      "line": 150
+    },
+    {
+      "module": "Capital_gains_exemptions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_capital_gains_exemptions",
+      "status": "killed",
+      "line": 366
+    },
+    {
+      "module": "CastileAndLeon_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castileandleon_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 128
+    },
+    {
+      "module": "CastileAndLeon_childcare_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castileandleon_childcare_deductions",
+      "status": "killed",
+      "line": 240
+    },
+    {
+      "module": "CastileAndLeon_disability_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300.00')",
+      "after": "Money('301.00')",
+      "test": "test_castileandleon_disability_deduction",
+      "status": "killed",
+      "line": 132
+    },
+    {
+      "module": "CastileAndLeon_donations_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castileandleon_donations_deductions",
+      "status": "killed",
+      "line": 195
+    },
+    {
+      "module": "CastileAndLeon_household_employee_contributions_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_castileandleon_household_employee_contributions_deduction",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "CastileAndLeon_large_family_deduction",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_castileandleon_large_family_deduction",
+      "status": "survived",
+      "line": 103
+    },
+    {
+      "module": "CastileAndLeon_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_castileandleon_scale",
+      "status": "killed",
+      "line": 239
+    },
+    {
+      "module": "CastileAndLeon_young_tenant_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('612.00')",
+      "after": "Money('613.00')",
+      "test": "test_castileandleon_young_tenant_deductions",
+      "status": "killed",
+      "line": 122
+    },
+    {
+      "module": "CastileLaMancha_assistance_dog_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/10')",
+      "after": "Decimal('4/10')",
+      "test": "test_castilelamancha_assistance_dog_deduction",
+      "status": "killed",
+      "line": 62
+    },
+    {
+      "module": "CastileLaMancha_birth_and_family_deductions",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_castilelamancha_birth_and_family_deductions",
+      "status": "survived",
+      "line": 227
+    },
+    {
+      "module": "CastileLaMancha_disability_and_elderly_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('150')",
+      "after": "Decimal('151')",
+      "test": "test_castilelamancha_disability_and_elderly_deductions",
+      "status": "killed",
+      "line": 222
+    },
+    {
+      "module": "CastileLaMancha_education_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castilelamancha_education_deductions",
+      "status": "killed",
+      "line": 261
+    },
+    {
+      "module": "CastileLaMancha_family_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castilelamancha_family_rent_deductions",
+      "status": "killed",
+      "line": 405
+    },
+    {
+      "module": "CastileLaMancha_foster_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_castilelamancha_foster_care_deductions",
+      "status": "killed",
+      "line": 145
+    },
+    {
+      "module": "CastileLaMancha_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castilelamancha_investment_deductions",
+      "status": "killed",
+      "line": 106
+    },
+    {
+      "module": "CastileLaMancha_relocation_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('500.00')",
+      "after": "Money('501.00')",
+      "test": "test_castilelamancha_relocation_deduction",
+      "status": "killed",
+      "line": 67
+    },
+    {
+      "module": "CastileLaMancha_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_castilelamancha_rent_deductions",
+      "status": "killed",
+      "line": 225
+    },
+    {
+      "module": "CastileLaMancha_rural_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_castilelamancha_rural_residence_deduction",
+      "status": "killed",
+      "line": 83
+    },
+    {
+      "module": "CastileLaMancha_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_castilelamancha_scale",
+      "status": "killed",
+      "line": 239
+    },
+    {
+      "module": "Catalonia_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('300.00')",
+      "after": "Money('301.00')",
+      "test": "test_catalonia_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 64
+    },
+    {
+      "module": "Catalonia_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_catalonia_housing_deductions",
+      "status": "killed",
+      "line": 145
+    },
+    {
+      "module": "Catalonia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1150.00')",
+      "after": "Money('1151.00')",
+      "test": "test_catalonia_minimum",
+      "status": "killed",
+      "line": 87
+    },
+    {
+      "module": "Catalonia_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_catalonia_rent_deductions",
+      "status": "killed",
+      "line": 268
+    },
+    {
+      "module": "Catalonia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_catalonia_scale",
+      "status": "killed",
+      "line": 248
+    },
+    {
+      "module": "Catalonia_widowhood_and_celiac_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_catalonia_widowhood_and_celiac_deductions",
+      "status": "killed",
+      "line": 119
+    },
+    {
+      "module": "Differential_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_differential_deductions",
+      "status": "killed",
+      "line": 529
+    },
+    {
+      "module": "Employment_gross",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('11.00')",
+      "after": "Money('12.00')",
+      "test": "test_employment_gross",
+      "status": "killed",
+      "line": 374
+    },
+    {
+      "module": "Employment_net",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('57/50')",
+      "after": "Decimal('58/50')",
+      "test": "test_employment_net",
+      "status": "killed",
+      "line": 266
+    },
+    {
+      "module": "Exemptions_and_accrual",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/2')",
+      "after": "Decimal('4/2')",
+      "test": "test_exemptions_and_accrual",
+      "status": "killed",
+      "line": 314
+    },
+    {
+      "module": "Extremadura_als_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_extremadura_als_deductions",
+      "status": "killed",
+      "line": 96
+    },
+    {
+      "module": "Extremadura_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 249
+    },
+    {
+      "module": "Extremadura_business_investment_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_business_investment_deduction",
+      "status": "killed",
+      "line": 57
+    },
+    {
+      "module": "Extremadura_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_care_deductions",
+      "status": "killed",
+      "line": 250
+    },
+    {
+      "module": "Extremadura_employment_and_widowhood_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('100.00')",
+      "after": "Money('101.00')",
+      "test": "test_extremadura_employment_and_widowhood_deductions",
+      "status": "killed",
+      "line": 129
+    },
+    {
+      "module": "Extremadura_patronage_donations_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_patronage_donations_deduction",
+      "status": "killed",
+      "line": 63
+    },
+    {
+      "module": "Extremadura_primary_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_primary_housing_deductions",
+      "status": "killed",
+      "line": 267
+    },
+    {
+      "module": "Extremadura_rural_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_rural_housing_deductions",
+      "status": "killed",
+      "line": 193
+    },
+    {
+      "module": "Extremadura_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_school_materials_deduction",
+      "status": "killed",
+      "line": 123
+    },
+    {
+      "module": "Extremadura_small_municipality_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_small_municipality_deduction",
+      "status": "killed",
+      "line": 104
+    },
+    {
+      "module": "Extremadura_vacant_housing_and_rehabilitation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_extremadura_vacant_housing_and_rehabilitation_deductions",
+      "status": "killed",
+      "line": 103
+    },
+    {
+      "module": "Extremadura_veterinary_expenses_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_extremadura_veterinary_expenses_deduction",
+      "status": "killed",
+      "line": 90
+    },
+    {
+      "module": "Filing_obligation_and_modelo100",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1000.00')",
+      "after": "Money('1001.00')",
+      "test": "test_modelo100",
+      "status": "killed",
+      "line": 270
+    },
+    {
+      "module": "Galicia_assistance_and_internet_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('100')",
+      "after": "Decimal('101')",
+      "test": "test_galicia_assistance_and_internet_deductions",
+      "status": "killed",
+      "line": 130
+    },
+    {
+      "module": "Galicia_birth_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_galicia_birth_deduction",
+      "status": "killed",
+      "line": 111
+    },
+    {
+      "module": "Galicia_care_and_rent_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_galicia_care_and_rent_deductions",
+      "status": "killed",
+      "line": 213
+    },
+    {
+      "module": "Galicia_donations_and_agrarian_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('20000.00')",
+      "after": "Money('20001.00')",
+      "test": "test_galicia_donations_and_agrarian_deductions",
+      "status": "killed",
+      "line": 88
+    },
+    {
+      "module": "Galicia_empty_dwelling_deductions",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_galicia_empty_dwelling_deductions",
+      "status": "survived",
+      "line": 126
+    },
+    {
+      "module": "Galicia_energy_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_galicia_energy_deductions",
+      "status": "killed",
+      "line": 114
+    },
+    {
+      "module": "Galicia_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('300')",
+      "after": "Decimal('301')",
+      "test": "test_galicia_family_deductions",
+      "status": "killed",
+      "line": 150
+    },
+    {
+      "module": "Galicia_heritage_and_village_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_galicia_heritage_and_village_deductions",
+      "status": "killed",
+      "line": 95
+    },
+    {
+      "module": "Galicia_market_and_project_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/5')",
+      "after": "Decimal('2/5')",
+      "test": "test_galicia_market_and_project_deductions",
+      "status": "killed",
+      "line": 99
+    },
+    {
+      "module": "Galicia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_galicia_minimum",
+      "status": "killed",
+      "line": 356
+    },
+    {
+      "module": "Galicia_new_company_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('20000.00')",
+      "after": "Money('20001.00')",
+      "test": "test_galicia_new_company_deductions",
+      "status": "killed",
+      "line": 133
+    },
+    {
+      "module": "Galicia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_galicia_scale",
+      "status": "killed",
+      "line": 239
+    },
+    {
+      "module": "Galicia_school_materials_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_galicia_school_materials_deduction",
+      "status": "killed",
+      "line": 79
+    },
+    {
+      "module": "Imputed_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('17/20')",
+      "after": "Decimal('18/20')",
+      "test": "test_imputed_income",
+      "status": "killed",
+      "line": 516
+    },
+    {
+      "module": "LaRioja_birth_and_adoption_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_larioja_birth_and_adoption_deduction",
+      "status": "killed",
+      "line": 126
+    },
+    {
+      "module": "LaRioja_childcare_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_larioja_childcare_deductions",
+      "status": "killed",
+      "line": 157
+    },
+    {
+      "module": "LaRioja_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1800.00')",
+      "after": "Money('1801.00')",
+      "test": "test_larioja_deduction_limits",
+      "status": "killed",
+      "line": 56
+    },
+    {
+      "module": "LaRioja_emancipated_young_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_larioja_emancipated_young_deductions",
+      "status": "killed",
+      "line": 180
+    },
+    {
+      "module": "LaRioja_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_larioja_minimum",
+      "status": "killed",
+      "line": 105
+    },
+    {
+      "module": "LaRioja_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_larioja_scale",
+      "status": "killed",
+      "line": 318
+    },
+    {
+      "module": "LaRioja_small_municipality_home_deduction",
+      "primary_status": "survived",
+      "oracle_status": "survived",
+      "before": "Money('452.00')",
+      "after": "Money('453.00')",
+      "test": "test_larioja_small_municipality_home_deduction",
+      "status": "survived",
+      "line": 52
+    },
+    {
+      "module": "LaRioja_sport_and_ela_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_larioja_sport_and_ela_deductions",
+      "status": "killed",
+      "line": 117
+    },
+    {
+      "module": "LaRioja_vehicle_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_larioja_vehicle_deductions",
+      "status": "killed",
+      "line": 175
+    },
+    {
+      "module": "LaRioja_young_home_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_larioja_young_home_deductions",
+      "status": "killed",
+      "line": 173
+    },
+    {
+      "module": "Madrid_ascendants_and_selfemployment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1031.00')",
+      "after": "Money('1032.00')",
+      "test": "test_madrid_ascendants_and_selfemployment_deductions",
+      "status": "killed",
+      "line": 85
+    },
+    {
+      "module": "Madrid_birth_and_adoption_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('721.70')",
+      "after": "Money('722.70')",
+      "test": "test_madrid_birth_and_adoption_deductions",
+      "status": "killed",
+      "line": 143
+    },
+    {
+      "module": "Madrid_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/10')",
+      "after": "Decimal('2/10')",
+      "test": "test_madrid_deduction_limits",
+      "status": "killed",
+      "line": 78
+    },
+    {
+      "module": "Madrid_deferred_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_deferred_housing_deductions",
+      "status": "killed",
+      "line": 116
+    },
+    {
+      "module": "Madrid_descendants_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_descendants_minimum",
+      "status": "killed",
+      "line": 87
+    },
+    {
+      "module": "Madrid_disability_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_disability_minimum",
+      "status": "killed",
+      "line": 123
+    },
+    {
+      "module": "Madrid_education_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_education_deductions",
+      "status": "killed",
+      "line": 137
+    },
+    {
+      "module": "Madrid_foster_care_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_foster_care_deductions",
+      "status": "killed",
+      "line": 164
+    },
+    {
+      "module": "Madrid_housing_lease_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_housing_lease_deductions",
+      "status": "killed",
+      "line": 104
+    },
+    {
+      "module": "Madrid_investment_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_investment_deductions",
+      "status": "killed",
+      "line": 151
+    },
+    {
+      "module": "Madrid_large_family_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_large_family_deductions",
+      "status": "killed",
+      "line": 134
+    },
+    {
+      "module": "Madrid_mortgage_interest_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1031.00')",
+      "after": "Money('1032.00')",
+      "test": "test_madrid_mortgage_interest_deductions",
+      "status": "killed",
+      "line": 110
+    },
+    {
+      "module": "Madrid_regional_gross_tax",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('41/200')",
+      "after": "Decimal('42/200')",
+      "test": "test_madrid_regional_gross_tax",
+      "status": "killed",
+      "line": 148
+    },
+    {
+      "module": "Madrid_studies_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('400.00')",
+      "after": "Money('401.00')",
+      "test": "test_madrid_studies_deductions",
+      "status": "killed",
+      "line": 100
+    },
+    {
+      "module": "Madrid_taxpayer_and_ascendants_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_madrid_taxpayer_and_ascendants_minimum",
+      "status": "killed",
+      "line": 147
+    },
+    {
+      "module": "Madrid_vacant_and_depopulation_housing_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1000.00')",
+      "after": "Money('1001.00')",
+      "test": "test_madrid_vacant_and_depopulation_housing_deductions",
+      "status": "killed",
+      "line": 96
+    },
+    {
+      "module": "Minimo_personal",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_minimo_personal",
+      "status": "killed",
+      "line": 887
+    },
+    {
+      "module": "Real_estate_income",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('4/5')",
+      "after": "Decimal('5/5')",
+      "test": "test_real_estate_income",
+      "status": "killed",
+      "line": 483
+    },
+    {
+      "module": "State_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_state_deductions",
+      "status": "killed",
+      "line": 331
+    },
+    {
+      "module": "State_gross_tax",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/10')",
+      "after": "Decimal('4/10')",
+      "test": "test_state_gross_tax",
+      "status": "killed",
+      "line": 249
+    },
+    {
+      "module": "Tax_base_reductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('24250.00')",
+      "after": "Money('24251.00')",
+      "test": "test_tax_base_reductions",
+      "status": "killed",
+      "line": 468
+    },
+    {
+      "module": "Tax_bases_integration",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/4')",
+      "after": "Decimal('2/4')",
+      "test": "test_tax_bases_integration",
+      "status": "killed",
+      "line": 320
+    },
+    {
+      "module": "Valencia_birth_and_foster_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_birth_and_foster_deductions",
+      "status": "killed",
+      "line": 165
+    },
+    {
+      "module": "Valencia_childcare_and_reconciliation_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_childcare_and_reconciliation_deductions",
+      "status": "killed",
+      "line": 142
+    },
+    {
+      "module": "Valencia_deduction_limits",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1')",
+      "after": "Decimal('2')",
+      "test": "test_valencia_deduction_limits",
+      "status": "killed",
+      "line": 265
+    },
+    {
+      "module": "Valencia_depopulation_residence_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_depopulation_residence_deduction",
+      "status": "killed",
+      "line": 82
+    },
+    {
+      "module": "Valencia_disabled_and_ascendants_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_disabled_and_ascendants_deductions",
+      "status": "killed",
+      "line": 138
+    },
+    {
+      "module": "Valencia_family_structure_deductions",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('330')",
+      "after": "Decimal('331')",
+      "test": "test_valencia_family_structure_deductions",
+      "status": "killed",
+      "line": 187
+    },
+    {
+      "module": "Valencia_household_employee_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/2')",
+      "after": "Decimal('2/2')",
+      "test": "test_valencia_household_employee_deduction",
+      "status": "killed",
+      "line": 98
+    },
+    {
+      "module": "Valencia_minimum",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('1.00')",
+      "after": "Money('2.00')",
+      "test": "test_valencia_minimum",
+      "status": "killed",
+      "line": 356
+    },
+    {
+      "module": "Valencia_rental_income_deduction",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('1/20')",
+      "after": "Decimal('2/20')",
+      "test": "test_valencia_rental_income_deduction",
+      "status": "killed",
+      "line": 66
+    },
+    {
+      "module": "Valencia_scale",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Decimal('3/20')",
+      "after": "Decimal('4/20')",
+      "test": "test_valencia_scale",
+      "status": "killed",
+      "line": 327
+    },
+    {
+      "module": "Withholdings",
+      "primary_status": "killed",
+      "oracle_status": "not_run",
+      "before": "Money('660.14')",
+      "after": "Money('661.14')",
+      "test": "test_withholdings",
+      "status": "killed",
+      "line": 721
+    }
+  ],
+  "extra_summary": {
+    "killed": 273,
+    "survived": 9,
+    "runtime_error": 1
+  }
+}

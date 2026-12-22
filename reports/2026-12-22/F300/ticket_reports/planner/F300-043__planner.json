@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-043",
+  "module": "Batch_achargeandaluciaart43",
+  "role": "planner",
+  "thresholds_verified": [
+    "6 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-43",
+      "summary": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para promover una política social de vivienda.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

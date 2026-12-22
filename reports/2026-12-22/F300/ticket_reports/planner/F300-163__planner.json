@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-163",
+  "module": "Batch_dinaccuratereturnfine",
+  "role": "planner",
+  "thresholds_verified": [
+    "150 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-199",
+      "summary": "Multa por una autoliquidación incompleta sin perjuicio económico presentada por el medio correcto, fuera de supuestos especiales.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-083",
+  "module": "Batch_bfarmwageguarantee",
+  "role": "planner",
+  "thresholds_verified": [
+    "0.10 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-255",
+      "summary": "Cotización empresarial al Fondo de Garantía Salarial sobre base agraria aplicable en actividad.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-02",
+  "role": "auditor",
+  "module": "Aplusasturiasip",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-15",
+      "summary": "Ocho filas. Respeta la nueva fila, incluido el salto de un céntimo en 5.347.998,03. Revisión estática de 7474b33ed2fa4b2a31c07318a889afa45c6d9c3220f148dfacb396d685a5d0e6."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-15",
+      "summary": "Base liquidable recibida sin productor.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py ~/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

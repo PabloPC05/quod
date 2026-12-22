@@ -1,0 +1,60 @@
+{
+  "base_sha": "3f5799f237e69e08d6c8698bb3aa951ef9dc1f67",
+  "candidate_sha": "8a04894b58bdc6896bd5d2b94e486eaea2b9abfa",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "691c876c4d68e69be8326e6470c7f752c916441e9f9d408a06dc6d9b1ac9eb1e",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "08d3e4ff3b001c5d6a80566b2dd3ca2fa87713e9e70c7a109204a37231dbb3ca",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "f802830bc40eb9012378708d75f90808bb6f284fa469d3e59d9c45a681d9c14e",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "0ef0ba9d78a5f74cc27f6f152d5d431714aeac2987fdf85493e2be8d7757143c",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "055b1ffc38e7c1e5569b141462c25469ea91d96b271b78ed8ce4696a016feeb0",
+  "env_hash": "ea4c52ff547f6130e9bb8ac78ccf786e06fa84b7a2a22a871404a92d87ce780a",
+  "obligations": {
+    "LIRPF_35_2006:2026:art-40": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md",
+      "scope": "LirpfEstimatedIncomeValuation",
+      "source_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
+      "source_sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
+      "test": "src/pilot/tests/test_lirpf_estimated_income_valuation.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "14a22465afaa759bbbba25e8a0b93ec1d6dace3e0ea06f7ed4c759366489f96f",
+  "spec_hash": "c4a209e206953b9b0bdf1e391acf549641799379397bb1fd298ef5b5ef1bd1bb",
+  "tools_fingerprint": "f9c9b8e145b92be78a8d7b57d5e159e34a304d42efdd3d3ec03f3e8e9516f873",
+  "tools_sha": "e9684145e2d9be74052569ab3534d366f62f3a24",
+  "unit_id": "LIRPF_35_2006:2026:art-40:residual"
+}

@@ -1,0 +1,112 @@
+{
+  "ticket_id": "W4-LSC-05",
+  "role": "oracle",
+  "module": "Lsc_director_remuneration",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "217.1",
+      "summary": "El carácter gratuito es la regla general del apartado 1 y el hecho que publica el llamador es su excepción, así que office_is_gratuitous = not (remuneration_system_set_in_bylaws): false significa cargo gratuito y true significa que los estatutos fijan un sistema de remuneración.",
+      "adr": null
+    },
+    {
+      "article": "217.2",
+      "summary": "Los siete conceptos de las letras a) a g) se prueban uno por uno en una sola lista (asignación fija, dietas, participación en beneficios, retribución variable, remuneración en acciones, indemnización por cese y sistemas de ahorro) y el módulo solo clasifica: no elige el sistema de remuneración.",
+      "adr": null
+    },
+    {
+      "article": "217.3",
+      "summary": "total_annual_remuneration es la suma exacta de los importes de la lista: no hay producto ni división, así que la suma de importes con dos decimales tiene dos decimales y no hay redondeo que fijar; el intermedio puede seguir en money sin infringir la regla del redondeo único.",
+      "adr": "003"
+    },
+    {
+      "article": "217.3",
+      "summary": "excess_remuneration es una resta acotada en $0 (Money.max of $0, (total - techo)) mientras el total conserva el signo de sus sumandos, de modo que un total negativo sigue siendo negativo y solo el exceso se acota.",
+      "adr": "003"
+    },
+    {
+      "article": "217.3",
+      "summary": "remuneration_within_approved_maximum es total <= techo: el apartado 3 habla de «importe máximo» y el máximo se cumple cuando el total no lo excede, así que el caso igual está dentro y se prueba en $u, $u - 0.01 y $u + 0.01.",
+      "adr": null
+    },
+    {
+      "article": "249.3 y 249.4",
+      "summary": "Sin contrato aprobado por el consejo no hay previsión alguna y nada de lo devengado es percibible: payable_executive_remuneration es $0.00 y todo lo devengado es retribución no contractual, aunque la cuantía esté detallada y los conceptos previstos.",
+      "adr": "030"
+    },
+    {
+      "article": "249.4",
+      "summary": "Con contrato aprobado, lo percibible es Money.min of (devengado, previsto en el contrato) y lo no contractual es Money.max of $0, (devengado - previsto): el precepto prohíbe percibir lo no previsto, no obliga a pagar lo previsto y no devengado, y la resta se acota en $0. Con devengado $120,000.00 y cuantía prevista $100,000.00 lo percibible es $100,000.00 y lo no contractual $20,000.00.",
+      "adr": "003"
+    },
+    {
+      "article": "249.4",
+      "summary": "La prohibición de percibir retribución por funciones ejecutivas «cuyas cantidades o conceptos no estén previstos» alcanza a la parte de lo devengado que no cabe en la cuantía prevista, no a todo el devengado: un concepto ausente no anula la parte que el contrato sí prevé, y las dos salidas suman el devengado. Se prueba con devengado $120,000.00 y previsto $100,000.00 (percibible $100,000.00, no contractual $20,000.00) y con devengado $100,000.00 y previsto $120,000.00 (percibible $100,000.00, no contractual $0.00).",
+      "adr": "030"
+    },
+    {
+      "article": "249.4",
+      "summary": "Un devengo negativo conserva su signo en payable (Money.min of (-$2,000.00, $0.00) = -$2,000.00, porque es un importe devengado y no una cuota) mientras non_contractual se acota en $0.00 por ser una resta acotada; el par suma el devengado: -2,000.00 + 0.00 = -2,000.00.",
+      "adr": "023"
+    },
+    {
+      "article": "217.4",
+      "summary": "La «proporción razonable con la importancia de la sociedad … y los estándares de mercado» no tiene importe calculable y no se prueba; el art. 249.1 y 249.2 (delegación y mayorías de dos tercios) son procedimiento y tampoco, coherente con la congelación del Planner.",
+      "adr": "020"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "217.2.f)",
+      "summary": "La salvedad del art. 217.2.f) —la indemnización por cese solo es concepto del sistema «siempre y cuando el cese no estuviese motivado por el incumplimiento de las funciones de administrador»— no tiene entrada ni variante en la catala-metadata congelada: la enumeración LscDirectorRemunerationConcept admite SeveranceIndemnities sin ningún hecho que acredite la causa del cese, así que una indemnización por cese motivado por incumplimiento se sumaría al total del art. 217.3 como concepto válido. No cambia ningún cálculo de este ticket porque la salvedad es un hecho del llamador que la spec no recibe; requiere una decisión del Planner (añadir el hecho al alcance o documentar la salvedad fuera del cálculo) antes de que el módulo se use para esa indemnización.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "217.1",
+      "summary": "El apartado 1 desplaza la gratuidad solo si los estatutos establecen lo contrario «determinando el sistema de remuneración», y la entrada congelada es un único booleano que no distingue entre unos estatutos que fijan una retribución y unos estatutos que determinan el sistema. Si el llamador marca true con unos estatutos que prevén una retribución sin sistema, el módulo publica office_is_gratuitous = false y el texto permitiría la gratuidad. Se prueba la lectura del booleano como «los estatutos determinan el sistema», que es la que documenta la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "217.3",
+      "summary": "El apartado 3 exige que el importe máximo «deberá ser aprobado por la junta general y permanecerá vigente en tanto no se apruebe su modificación», pero el hecho de la aprobación no llega al módulo: annual_maximum_approved_by_general_meeting es solo un importe, así que un techo sin aprobación se trataría como vigente y el módulo no puede publicar esa infracción. No cambia ningún cálculo de este ticket; queda como duda documental para el Auditor.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "249.3",
+      "summary": "La mayoría de dos tercios de los componentes del consejo y el deber del consejero afectado de abstenerse de deliberar y votar no se modelan: la spec recibe contract_approved_by_the_board como hecho del llamador, coherente con dejar fuera el procedimiento. La duda es de trazabilidad: el módulo no puede publicar que la aprobación se obtuvo con la mayoría exigida.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

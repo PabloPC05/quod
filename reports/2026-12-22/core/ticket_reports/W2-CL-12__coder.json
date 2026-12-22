@@ -1,0 +1,133 @@
+{
+  "ticket_id": "W2-CL-12",
+  "role": "coder",
+  "module": "CastileAndLeon_heritage_deductions",
+  "thresholds_verified": [
+    "$18,900.00",
+    "$31,500.00",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9.a y 9.b",
+      "summary": "Las letras a) y b) comparten el tipo del párrafo primero del art. 9 y describen dos clases de titular —bienes inmuebles y bienes naturales— cuyas cantidades destinadas a la misma finalidad suman una sola base: `heritage_investment_amounts` recibe esa suma y el 15 % se aplica una vez.",
+      "adr": null
+    },
+    {
+      "article": "9.a y 9.b",
+      "summary": "Los dos requisitos del precepto llegan como los dos booleanos congelados y `requirements_met` es su conjunción: en la letra a) la inscripción, declaración o inclusión conforme a la Ley de Patrimonio Cultural —con las condiciones del art. 61 del Real Decreto 111/1986— y la autorización de las obras, y en la letra b) la integración en un espacio natural o lugar de la Red Natura 2000 y la autorización o informe favorable, que el llamador afirma en los mismos booleanos. El módulo no comprueba hechos acreditados.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "El límite de renta sí se aplica a las letras a), b) y c): la lista de excepciones del precepto («salvo … artículo 8 y artículo 9 [letras f) y g)]») no las incluye, así que los dos scopes reciben las bases, el mínimo estatal y la modalidad.",
+      "adr": null
+    },
+    {
+      "article": "10.1",
+      "summary": "La base imponible total es la general más la del ahorro (art. 10.2.h) y el mínimo que se resta es el estatal (art. 10.2.i). «Supere» es `>` (ADR 003 §1.1), así que el derecho se conserva hasta el umbral incluido: `<=` 18.900,00 euros en tributación individual y `<=` 31.500,00 en conjunta.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "Las bases entran con su signo: una base imponible general negativa es un supuesto legal de los arts. 48.a y 50.3 LIRPF y el precepto compara la diferencia tal como resulta, sin recortarla; por eso un mínimo personal y familiar mayor que la base también cumple el límite. El suelo en `$0` se aplica solo a la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "9 y 10.1",
+      "summary": "Un solo redondeo por deducción: el 15 % se compone en `decimal` y la conversión a `money` es única, con `$1.00 * (Decimal.max of (0.0, (decimal of base * coefficient)))`. El suelo en `0.0` impide que una cantidad negativa devuelva una deducción negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "9 y 10.1",
+      "summary": "Las excepciones legales se modelan con `label`/`exception` y condición positiva: la regla general del scope es `$0` (sin requisitos o superando el límite) y el derecho es la única excepción, con `requirements_met and income_limit_met` (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.b",
+      "summary": "El tope del 10 % de la base liquidable sobre la suma de las bases de las letras a) a f) del art. 9 no se calcula en estos scopes: abarca las cinco deducciones de W2-CL-12 y W2-CL-13 y ninguno de los dos recibe la base liquidable ni las bases ajenas. Se transcribe como texto fijado y se deja al `global_caps` del fragmento, que el Integrador aplica al componer el conjunto de deducciones autonómicas de W2-CL-15.",
+      "adr": null
+    },
+    {
+      "article": "10.4.b",
+      "summary": "La justificación documental del art. 24 de la Ley 49/2002 es un hecho acreditado del llamador (`donation_requirements_met`): el módulo no comprueba el documento ni los requisitos de las tres clases de entidad del art. 9.c).",
+      "adr": "003"
+    },
+    {
+      "article": "9",
+      "summary": "El 15 % es un tipo fijo que la ley no compara con nada, así que sus tests no usan `u-0,01/u/u+0,01` sino tres importes que lo hacen discriminante: 1.000,00 (150,00), 1.234,56 (185,184 → 185,18 con una sola conversión) y la frontera inferior del dinero, con 0,04 como primer céntimo de deducción y 0,01 redondeando a 0,00.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "10.3.b",
+      "summary": "El tope conjunto del 10 % de la base liquidable necesita datos que la spec congelada de este ticket no recibe (la base liquidable del contribuyente y las bases de las letras 9.a a 9.f de los dos tickets). Queda asignado por el fragmento de la comunidad a `global_caps` y al Integrador; si al cerrar W2-CL-15 no hay un scope que lo aplique, hará falta una enmienda de Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.b",
+      "summary": "La spec congelada da un solo booleano de inscripción o declaración para las letras a) y b), y la letra b) no habla de registro sino de que el bien natural esté «ubicado en espacios naturales y lugares integrados en la Red Natura 2000 sitos en el territorio de Castilla y León». Se implementa como la condición equivalente de la letra y la afirma el llamador; si el Planner quiere separar las dos condiciones, la spec necesita un tercer booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "9.a",
+      "summary": "Las condiciones del art. 61 del Real Decreto 111/1986, de 10 de enero, y los registros e inventarios de la Ley 12/2002 y de la Ley 16/1985 que cita la letra a) no están fijados en `sources/`: son hechos acreditados del llamador y el módulo no puede comprobarlos. Si un ticket futuro los necesita como cálculo, hay que incorporar esas normas con `scripts/fetch_norm.sh`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "cruce ciego",
+      "summary": "El cruce `python3 scripts/cross_check_wave2.py W2-CL-12 --coder-branch wave2/W2-CL-12/coder-r2 --oracle-branch wave2/W2-CL-12/oracle` sale en rojo por el fichero del Oracle, no por el módulo: `test_castileandleon_heritage_deductions_oracle.catala_en.md` solo importa `> Using CastileAndLeon_heritage_deductions` y escribe `Individual` y `Joint` sin cualificar, así que el `clerk typecheck` global revienta con 55 errores «The name of this constructor has not been defined before» en ese fichero. Con la línea `> Using Fiscal_types` añadida **solo en una copia desechable** del worktree de cruce, el typecheck global pasa y los 55 casos del Oracle pasan contra el módulo (55/55 en OCaml), de modo que no hay divergencia de modelo: falta únicamente el import en el fichero del Oracle, que este rol no puede tocar (AGENTS.md §5.2 y §5.8).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-12 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}

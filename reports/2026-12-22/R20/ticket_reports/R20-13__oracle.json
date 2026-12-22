@@ -1,0 +1,30 @@
+{
+  "ticket_id": "R20-13",
+  "role": "oracle",
+  "module": "Raw_galicia",
+  "thresholds_verified": [
+    "50%",
+    "50% más otras deducciones"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-13-quater",
+      "summary": "9 casos independientes según el texto fijado, las remisiones y las convenciones del contrato público R20. Ejecución pendiente de cruce."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-13-quater",
+      "summary": "Se supone vigente el ITSGF y conocida la cuota a pagar por ese impuesto.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

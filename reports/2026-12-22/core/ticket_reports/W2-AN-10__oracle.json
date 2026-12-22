@@ -1,0 +1,156 @@
+{
+  "ticket_id": "W2-AN-10",
+  "role": "oracle",
+  "module": "Andalucia_legal_defence_and_donations_deductions",
+  "thresholds_verified": [
+    "$200.00",
+    "$150.00",
+    "10%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "21.1",
+      "summary": "La deducción es el importe satisfecho, no un porcentaje: «por el importe que hayan satisfecho … con el límite de 200 euros». La salida es idéntica a la entrada por debajo del tope (0,01 → 0,01; 150,00 → 150,00) y el tope después. Frontera del art. 21.1 en el propio importe: 199,99 → 199,99, 200,00 → 200,00 y 200,01 → 200,00; 1.250,00 satura en 200,00. El caso de 50,00 → 50,00 descarta que se aplique el 10 % del artículo vecino.",
+      "adr": "003"
+    },
+    {
+      "article": "21.1",
+      "summary": "El límite de 200 euros es único para el contribuyente y no por procedimiento: el texto dice «por el importe que hayan satisfecho … con el límite de 200 euros», sin prorrateo por actuación. Con tres procedimientos de 110,00 el llamador entrega 330,00 y la deducción es 200,00, no 3 × 110,00.",
+      "adr": null
+    },
+    {
+      "article": "22.1 y 22.2",
+      "summary": "El 10 % se compone en `decimal` sobre la donación y se convierte a `money` una sola vez antes de acotar (ADR 003 §3.d.1 y nota de redondeo del backlog). Casos exactos: 1.000,00 × 10 % = 100,000 → 100,00; 1.440,00 × 10 % = 144,000 → 144,00; 1.200,00 → 120,00.",
+      "adr": "003"
+    },
+    {
+      "article": "22.2",
+      "summary": "El tope de 150 euros es de la deducción, así que la frontera se traduce a la donación que la produce, 150 ÷ 0,10 = 1.500,00: 1.499,90 × 10 % = 149,990 → 149,99 (u - 0,01); 1.500,00 × 10 % = 150,000 → 150,00 (u); 1.500,10 × 10 % = 150,010 → 150,00 (u + 0,01); 10.000,00 → 150,00. El límite es un techo, no una deducción fija: 1.200,00 → 120,00 y no 150,00 (control obligatorio de la lectura contraria).",
+      "adr": null
+    },
+    {
+      "article": "22.2 y 21.1",
+      "summary": "Los dos topes no se cruzan: 2.000,00 de donación produce 200,00, que el art. 22.2 corta en 150,00, y 150,00 de gasto de defensa jurídica se deduce íntegro porque su tope es 200,00. Los dos casos fijan que cada artículo lleva su propio límite.",
+      "adr": "005"
+    },
+    {
+      "article": "22.1",
+      "summary": "Redondeo al céntimo más próximo, mitad alejándose de cero (`src/core/fiscal_types.catala_en.md` §4). El medio céntimo exacto que produce el 10 % se aísla en 0,05 × 10 % = 0,005 → 0,01 y 1.000,05 × 10 % = 100,005 → 100,01, que descartan el truncamiento y el redondeo al par. Las dos direcciones de la tercera decimal: 1.234,57 → 123,457 → 123,46 y 1.234,53 → 123,453 → 123,45; el acarreo a la unidad en 999,99 × 10 % = 99,999 → 100,00.",
+      "adr": "003"
+    },
+    {
+      "article": "22.1 y 22.2",
+      "summary": "Una sola conversión a `money`: 1.000,01 × 10 % = 100,001 → 100,00 y 1.499,99 × 10 % = 149,999 → 150,00, que queda justo en el límite y no lo rebasa. Si el producto se redondeara antes de compararlo con el tope, 1.500,06 × 10 % = 150,006 daría 150,01; con el tope sobre el producto exacto nunca se rebasa 150,00.",
+      "adr": "003"
+    },
+    {
+      "article": "21.1 y 22.1",
+      "summary": "Suelo en `$0` de cada deducción (ADR 003 §4.1), y el suelo manda sobre el tope: -1.000,00 de gasto da $0.00 y no -1.000,00, y -100.000,00 de donación da $0.00 y no 150,00. Se cubre el negativo mínimo (-0,01) y el que supera el tope en valor absoluto en los dos scopes.",
+      "adr": "003"
+    },
+    {
+      "article": "21 y 22",
+      "summary": "Ninguno de los dos artículos tiene escala ni cadena de excepciones: no hay tabla de tramos, ni columna «Cuota íntegra» del BOE que cerrar (las fronteras de la escala autonómica son del ticket `andalucia_scale`), ni dos `label` en prelación. La estructura son un importe acotado y un producto porcentual acotado.",
+      "adr": "003"
+    },
+    {
+      "article": "21.2 y 22.3",
+      "summary": "La justificación documental no es aritmética: el art. 21.2 remite al art. 60 (conservar justificantes durante el plazo de prescripción) y el art. 22.3 al art. 24 de la Ley 49/2002 (acreditar la efectividad de la donación). Son hechos acreditados del llamador (ADR 003 §4.2) y no alteran ningún céntimo, por eso no hay caso que los introduzca.",
+      "adr": "003"
+    },
+    {
+      "article": "21 y 22",
+      "summary": "Única clase de entrada declarada, `negative_money`, cubierta con importes negativos literales en las dos entradas (-$0.01, -$150.00, -$1,000.00 y -$100,000.00). La interfaz congelada no tiene divisores (`zero_divisor_fields` vacío), ni listas, ni fechas: son dos entradas `money` y dos salidas `money`, así que `zero_divisor`, `empty_and_singleton_list` y `boundary_dates` no tienen objeto.",
+      "adr": null
+    },
+    {
+      "article": "21 y 22",
+      "summary": "Re-verificación a mano de los 34 casos desde `sources/ccaa/2026/andalucia/BOE-A-2021-17915.md` (arts. 21, 22 y 60): ningún valor esperado cambia y el fichero no se toca. Art. 21: deducción = importe satisfecho con techo de 200 euros (0,00→0,00; 0,01→0,01; 50,00→50,00; 150,00→150,00; 199,99→199,99; 200,00→200,00; 200,01→200,00; 330,00→200,00; 1.250,00→200,00; −0,01, −150,00 y −1.000,00→0,00). Art. 22: 10 % compuesto en `decimal`, una sola conversión a `money` y techo de 150 euros (0,01→0,001→0,00; 0,05→0,005→0,01; 999,99→99,999→100,00; 1.000,00→100,00; 1.000,01→100,001→100,00; 1.000,05→100,005→100,01; 1.200,00→120,00; 1.234,53→123,453→123,45; 1.234,57→123,457→123,46; 1.440,00→144,00; 1.499,90→149,990→149,99; 1.499,99→149,999→150,00; 1.500,00→150,00; 1.500,06→150,006→150,00; 1.500,10→150,010→150,00; 2.000,00→200,000→150,00; 10.000,00→1.000,00→150,00; −0,01, −1.000,00 y −100.000,00→0,00). Ninguna frontera `u±0,01` ni ningún redondeo del fichero salen del texto fijado.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "22.1",
+      "summary": "El art. 22.1 no admite cualquier donación: solo la realizada a favor de las entidades del apartado a) (públicas dependientes de la Comunidad Autónoma de Andalucía o de corporaciones locales andaluzas, con finalidad de defensa y conservación del medio ambiente) y del b), que además exige fin exclusivo de defensa del medio ambiente e inscripción en los registros andaluces. La `catala-metadata` congelada no tiene ninguna entrada que acredite la elegibilidad del donatario (ni un booleano tipo `requirements_met`, ni una lista de entidades): la puerta queda como precondición del llamador sin campo, y el scope devuelve el 10 % de cualquier importe que se le entregue. Conviene que el Integrador lo deje escrito junto al scope, porque un llamador que pase una donación a una entidad no elegible obtendrá una deducción que la ley no concede.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "21.1",
+      "summary": "El art. 21.1 limita el objeto a «gastos de defensa jurídica derivados de la relación laboral en procedimientos judiciales de despido, extinción de contrato y reclamación de cantidades». La `catala-metadata` congelada reduce el contrato a un solo importe `legal_defence_expenses` sin ningún campo que acredite que el gasto es de esos procedimientos ni que deriva de una relación laboral, así que el filtro es precondición del llamador y el Oracle solo puede probar la aritmética del tope. Se deja constancia para que la auditoría streaming no lo lea como un caso de `requirements_met` omitido por el Coder.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22.1",
+      "summary": "El texto dice «cantidades donadas», en dinero; las donaciones en especie y su valoración (art. 18 y art. 24 de la Ley 49/2002, a los que remite tácitamente la mecánica del precepto) no están modeladas y el scope recibe un `money` ya valorado por el llamador. No hay contradicción con el BOE, pero la valoración de la donación en especie queda fuera del ticket y sin fuente en `sources/`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "21.2",
+      "summary": "El art. 21.2 remite la justificación al art. 60, que no impone un umbral ni un importe sino el deber de conservar justificantes durante el plazo de prescripción. Al no ser aritmético no se modela, pero eso deja el artículo 60 del ticket (los `additional_articles`) sin ninguna huella en el módulo más allá de la cita: si la auditoría espera una comprobación de plazo, no la hay y no la puede haber en un *scope* de cálculo puro.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "22.2",
+      "summary": "El límite de 150 euros no dice si es por donatario, por entidad o por ejercicio agregado. El Oracle toma la lectura literal de un tope único de la deducción del contribuyente en el período («el límite de deducción aplicable será de 150 euros»), que es la que fija la `catala-metadata` al tener un solo `maximum_deduction`; si la AEAT admitiera un tope por entidad beneficiaria, el caso de una donación repartida entre dos entidades daría un resultado distinto y el modelo tendría que cambiar de forma. No hay contraste documental disponible en `sources/` para cerrarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "21 y 22",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_repo.py` y `check_boundaries.py`, todavía no incluye W2-AN-10 (55 tickets, ninguno es este), así que la comprobación mecánica de los umbrales $200.00 y $150.00 y de la clase `negative_money` no cubre esta entrega: la cobertura queda acreditada por los 34 escenarios de `test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md` hasta que el Integrador regenere la fusión con `docs/wave2_backlog/andalucia.json`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "21 y 22",
+      "summary": "El cruce ciego de esta ronda devolvió «backend c: 0 fallidos de 0 (—)», «backend ocaml: 0 fallidos de 0 (—)» y «backend python: 0 fallidos de 0 (—)», y la divergencia no está en ningún caso: se midió sobre un estado anterior de la rama: el cruce se lanzó con `--oracle-branch wave2/W2-AN-10/oracle` —así constaba en el estado de la cola hasta las 14:22 UTC, cuando pasó a `wave2/W2-AN-10/oracle-r2`— y esa rama apuntaba entonces a `fe563ad`. En el commit `fe563ad`, `src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md` era todavía el esqueleto «Pendiente.»; `clerk test` imprime entonces «NO TESTS WERE RUN» sin cuadro de resumen, y `parse_test_output` de `scripts/cross_check_wave2.py` traduce esa salida a `total: 0`, `ratio: \"—\"` y `status: \"error\"`. Los 34 casos se han recalculado a mano desde el texto fijado y se han vuelto a correr en un cruce contra `wave2/W2-AN-10/coder-r2` (repetido dos veces, la segunda con los tips actuales, coder `d5f1ed1` y oracle `d253707`): 34/34 en `ocaml`, `python` y `c`, con `clerk typecheck` del proyecto en verde. (En el worktree del propio Oracle `clerk test` falla con «no applicable rule», que es lo esperado: allí el módulo es el esqueleto del Planner y el criterio de entrega del rol es `clerk typecheck`.) Lo que necesita decisión, y por eso esta duda pide ADR, es el verificador: una salida «NO TESTS WERE RUN» debe ser un fallo explícito del cruce —o al menos no debe leerse como «0 fallidos de 0», que parece un fichero sin problemas— porque cualquier esqueleto «Pendiente» o cualquier carrera con un commit anterior produce ese mismo veredicto en todos los backends y consume una ronda del ticket. Mientras siga abierta, `collect_reports.py --strict` y `check_repo.py` quedan en rojo por esta única duda (`check_repo.py --skip-reports` pasa en verde), así que su resolución no es opcional para cerrar el ticket. Resuelta por el Integrador: el «0 fallidos de 0 (—)» era un fallo del devShell cacheado de la cola (sin el shellHook, clerk no encontraba zarith), corregido en 537f3c4; repetido el cruce ciego con las ramas del ticket, Coder y Oracle pasan al 100 % en ocaml, python y c.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-10 --coder-branch wave2/W2-AN-10/coder-r2 --oracle-branch wave2/W2-AN-10/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-10 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-reports",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict  # en rojo solo por la duda anterior; sustituida por la repetición del Integrador",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict  # Integrador, tras cerrar la duda (537f3c4)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

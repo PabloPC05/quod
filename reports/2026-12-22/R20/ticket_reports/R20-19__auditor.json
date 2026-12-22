@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-19",
+  "role": "auditor",
+  "module": "Raw_waste_delivery",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-12",
+      "summary": "Suspendido. DA primera desde 2023. No hay devengo observable en 2026. Las fechas son marcadores ignorados y faltan las remisiones del art. 4 y exenciones del art. 6."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-12",
+      "summary": "DA primera desde 2023. No hay devengo observable en 2026. Las fechas son marcadores ignorados y faltan las remisiones del art. 4 y exenciones del art. 6.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

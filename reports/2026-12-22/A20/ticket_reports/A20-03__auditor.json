@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-03",
+  "role": "auditor",
+  "module": "Apluscatalunyaisd",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-633-1",
+      "summary": "Cinco filas. En igualdad usa la anterior. Revisión estática de 3a28dc352c0edd01bd012931af542b686a9ee2b5a17f3b653587686e4da9920b."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-633-1",
+      "summary": "Base recibida y elección de tarifa general frente a 633-2 externa.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py ~/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-133",
+  "module": "Batch_cassociationidentification",
+  "role": "planner",
+  "thresholds_verified": [
+    "1 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-497",
+      "summary": "Porcentaje mínimo de capital de la asociación de accionistas constituida en la emisora para conocer la identidad de accionistas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

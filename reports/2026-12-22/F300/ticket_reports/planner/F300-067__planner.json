@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-067",
+  "module": "Batch_boccupationalfundtransfer",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-96",
+      "summary": "Ingreso al Fondo de Contingencias Profesionales sobre el excedente de gestión del artículo 95.1.a una vez dotada la reserva de estabilización.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

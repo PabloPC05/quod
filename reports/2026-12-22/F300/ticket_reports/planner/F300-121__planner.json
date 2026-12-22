@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-121",
+  "module": "Batch_cauditorremovalrequest",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-266",
+      "summary": "Participación mínima sobre derechos de voto para instar revocación de auditor en sociedad de interés público.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

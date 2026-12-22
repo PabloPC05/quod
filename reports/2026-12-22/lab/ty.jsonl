@@ -1,0 +1,7 @@
+{"model": "ty", "case": "NA62.6", "ok": false, "error": "JSONDecodeError", "seconds": 6.1397499}
+{"model": "ty", "case": "NA62.8", "ok": false, "error": "JSONDecodeError", "seconds": 6.125498}
+{"model": "ty", "case": "NA62.9c", "ok": false, "error": "JSONDecodeError", "seconds": 6.5862226}
+{"model": "ty", "case": "NA64.1", "ok": false, "error": "JSONDecodeError", "seconds": 6.837105}
+{"model": "ty", "case": "BI77", "ok": false, "error": "JSONDecodeError", "seconds": 6.8719604}
+{"model": "ty", "case": "BI78", "ok": false, "error": "JSONDecodeError", "seconds": 5.8102549}
+{"model": "ty", "case": "BI93", "ok": false, "error": "JSONDecodeError", "seconds": 6.0648039}

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W5-IP-20",
+  "role": "planner",
+  "module": "Ip_filing_obligation",
+  "thresholds_verified": [
+    "$0",
+    "$2,000,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "36.1 y 37",
+      "summary": "La cuota a ingresar es la diferencia positiva tras las deducciones y bonificaciones procedentes, o cero en otro caso. Hay obligación si queda cuota a ingresar o si los bienes y derechos valorados según la ley superan estrictamente 2.000.000 euros."
+    },
+    {
+      "article": "36.2 y 38",
+      "summary": "La modalidad de pago y los trámites quedan fuera del cálculo. El llamador aporta el valor de los bienes y derechos, la cuota tras el límite y los beneficios aplicables."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 -c 'import json, hashlib; d=json.load(open(\"docs/wave5_backlog/ip_itsgf.json\")); t=next(t for t in d[\"tickets\"] if t[\"id\"]==\"W5-IP-20\"); assert all(hashlib.sha256(x[\"catala_metadata\"].encode()).hexdigest()==x[\"catala_metadata_sha256\"] for x in (t,d[\"planner_freeze\"])); assert t[\"catala_metadata\"] in d[\"planner_freeze\"][\"catala_metadata\"]'",
+      "status": "ok"
+    }
+  ]
+}

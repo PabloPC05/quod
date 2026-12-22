@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W2-CL-13",
+  "role": "coder",
+  "module": "CastileAndLeon_donations_deductions",
+  "thresholds_verified": [
+    "$18,900.00",
+    "$31,500.00",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9",
+      "summary": "El 15 % del párrafo primero es un producto único sobre el importe donado, con la cadena en `decimal` y una sola conversión a `money`: `$1.00 * ((decimal of donated_amounts) * 15%)`, que es el patrón que fija la nota de redondeo del ticket. 33,33 × 15 % = 4,9995 da 5,00 y no 4,99 (test Test_W2CL13_Fundaciones_Quince_Por_Ciento_Redondeo_Al_Centimo).",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "El límite se mide sobre la base imponible total del art. 10.2.h) —general más ahorro— menos el mínimo personal y familiar, y se cumple cuando no supera la cuantía: el supuesto de exclusión del precepto es «supere», de modo que 18.900,00 y 31.500,00 exactos sí tienen derecho y un céntimo más no.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "Las tres magnitudes del límite son importes legales y se suman y restan en `money`, donde la operación es exacta; no se convierte a `decimal` porque no se pregunta si un importe supera un porcentaje de otro. La modalidad de tributación elige la cuantía (18.900,00 individual, 31.500,00 conjunta).",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "El límite de renta alcanza a las letras d) y e) y no a la f): el párrafo exceptúa «artículo 9 [letras f) y g)]». Por eso el scope CastileAndLeonResearchDonationDeduction no recibe bases ni mínimo personal y familiar y la deducción del 15 % se aplica con cualquier renta.",
+      "adr": null
+    },
+    {
+      "article": "9.d), 9.e) y 10.4.b)",
+      "summary": "La calificación de la entidad y el destino de la donación (Red Natura 2000 en Castilla y León a favor de administraciones públicas o de sus entidades dependientes; fundación inscrita en el Registro de Fundaciones de Castilla y León con fines culturales, asistenciales o ecológicos; universidad pública o fundación e institución de I+D+i para proyectos desarrollados en Castilla y León) son hechos del expediente que entran en `donation_requirements_met`; el módulo no los recalcula.",
+      "adr": "003"
+    },
+    {
+      "article": "10.4.b)",
+      "summary": "La justificación documental de la Ley 49/2002, que el precepto exige para las letras c), d) y e), y el límite del art. 10.1 se conjuntan en `requirements_met` con `and`: es una condición positiva. La regla general del scope devuelve 0,00 con `label` y el derecho es la única `exception`, sin condición negativa que silencie un Conflict.",
+      "adr": "003"
+    },
+    {
+      "article": "9.d), 9.e) y 9.f)",
+      "summary": "Suelo en `$0` en cada una de las tres deducciones con `Money.max of $0, (…)`: una donación negativa es un dato fuera de dominio del llamador y una deducción en cuota es una minoración que nunca vale menos que cero; el recorte no toca las entradas.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "Una base imponible general negativa se conserva con su signo (arts. 48.a y 50.3 LIRPF) y hace que el límite se cumpla con más holgura; el test Test_W2CL13_Espacios_Base_Imponible_Negativa lo fija con −20.000,00 + 1.000,00 − 5.550,00 = −24.550,00.",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.a)",
+      "summary": "Los tres scopes no dividen ni prorratean: el reparto por partes iguales del art. 10.3.a) alcanza a «las deducciones establecidas en los artículos 3 a 5» y no a las del art. 9. Por eso no hay divisor que proteger con `Integer.max of (…, 1)` ni fracción que acotar en [0, 1], y `zero_divisor_fields` está vacío en el ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.b)",
+      "summary": "El límite conjunto del 10 por 100 de la base liquidable sobre la suma de las bases de las letras a) a f) no se modela en estos scopes: necesita las bases de las seis letras y la base liquidable, y la catala-metadata congelada no recibe ninguna de las dos. El Planner lo declara en `global_caps` (duda D-9 del fragmento) y el módulo reproduce el párrafo como texto fijado, sin cálculo.",
+      "adr": null
+    },
+    {
+      "article": "4.4",
+      "summary": "El único apartado de ADR que nombra Castilla y León (ADR 006 §9) decide cómo se compone el porcentaje del art. 4.4 sobre las cuantías del art. 4.1, que es otro precepto y otro ticket (W2-CL-05); no resuelve el art. 9.d) a f), que se modela con la letra del BOE y las convenciones del ADR 003.",
+      "adr": "006"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "10.3.b)",
+      "summary": "El límite conjunto del 10 por 100 de la base liquidable —«la suma de las bases de las deducciones previstas en las letras a) a f) del artículo 9»— no lo calcula ningún ticket de la oleada de Castilla y León: la spec congelada de W2-CL-13 no recibe las bases de las otras letras ni la base liquidable, y W2-CL-15 (cuota) solo consume la cuota íntegra autonómica. El fragmento del Planner lo sitúa en `global_caps` (duda D-9), pero hace falta que un ticket de cierre reciba las seis bases y la base liquidable para aplicarlo, o el límite queda sin modelar en la comunidad.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.f)",
+      "summary": "La letra f) dice «las cantidades donadas a las Universidades públicas de la Comunidad y las cantidades donadas a las fundaciones y otras instituciones cuya actividad principal sea la investigación, el desarrollo y la innovación empresarial para la financiación de proyectos desarrollados en Castilla y León con alguna de estas finalidades»: el complemento «para la financiación de proyectos desarrollados en Castilla y León» se lee aquí como común a los dos miembros de la coordinación, de modo que también la donación a una universidad pública debe financiar proyectos en la Comunidad. La lectura no cambia ningún importe, porque el destino viaja en `donation_requirements_met`, pero conviene que el Planner o un ADR la fijen por escrito.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castileandleon_donations_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.8
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_donations_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 47.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.21
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.34
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.18
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-13 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 57.5
+    }
+  ]
+}

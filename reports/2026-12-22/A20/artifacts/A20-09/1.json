@@ -1,0 +1,23 @@
+{
+  "id": "A20-09",
+  "turn": 1,
+  "sha256": "9ecd72d73ab800a7063e1fa6f1e7c9632a44aac29181641b1d58a444d759ddf9",
+  "path": "src/a20/2026/apluscanariasdisability.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.6665909290313721,
+      "sha256": "f560e9437c3a34589ec490d0b6f82a6f2e3b66b6f14533b31c3b147eab22b026"
+    },
+    {
+      "name": "typecheck-repeat",
+      "exit": 123,
+      "seconds": 0.6372461318969727,
+      "sha256": "f560e9437c3a34589ec490d0b6f82a6f2e3b66b6f14533b31c3b147eab22b026"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck",
+  "feedback": "Corrige el error reproducido en typecheck del candidato. Devuelve el bloque catala entero conforme al contrato, sin codificar ejemplos. Diagn\u00f3stico p\u00fablico:\n\u250c\u2500[ERROR]\u2500 1/2 \u2500\n\u2502\n\u2502  Parsing error after token \" \": what comes after could not be recognised\n\u2502\n\u2502    \u2502\n\u2502 15 \u2502 > <small>Se a\u00f1ade por el art. 46 de la Ley 4/2012, de 25 de junio. [Ref. BOE-A-2012-9282](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9282).</small>\n\u2502    \u2502  \u203e\n\u250c\u2500[ERROR]\u2500 2/2 \u2500\n\u2502\n\u2502  Unclosed block or missing newline at the end of file.\n\u2502  Did you forget a ``` delimiter ?\n\u2502\n\u2502    \u2502\n\u2502 15 \u2502 > <small>Se a\u00f1ade por el art. 46 de la Ley 4/2012, de 25 de junio. [Ref. BOE-A-2012-9282](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9282).</small>\n\u2502    \u2502 \u203e"
+}

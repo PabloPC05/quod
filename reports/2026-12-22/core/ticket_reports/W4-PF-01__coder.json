@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W4-PF-01",
+  "role": "coder",
+  "module": "Pf_objective_estimation_installment",
+  "thresholds_verified": [
+    "4 %",
+    "3 %",
+    "2 %",
+    "$9,000.00",
+    "$10,000.00",
+    "$11,000.00",
+    "$12,000.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "110.1.b",
+      "summary": "El párrafo tercero se modela como `exception` con su `label` sobre la regla general de la base y sobre la del porcentaje: sin dato-base la base pasa a ser el volumen de ventas o ingresos del trimestre y el tipo pasa al 2 por ciento, con independencia del personal asalariado. La condición se escribe en forma positiva (`objective_estimation_data_base_available = false`) para no silenciar ningún `Conflict` con una negación.",
+      "adr": null
+    },
+    {
+      "article": "110.1.b",
+      "summary": "El personal asalariado corta en 0, 1 y 2 o más personas con los literales del texto y sin horquilla: no disponga de personal → 2 por ciento, «sólo una persona asalariada» → 3 por ciento, dos o más → 4 por ciento. Un número negativo de personas asalariadas está fuera del contrato del llamador y se resuelve con el supuesto de ausencia de personal.",
+      "adr": "003"
+    },
+    {
+      "article": "110.1.b, 110.2 y 110.4",
+      "summary": "Los porcentajes se componen en `decimal` y la base se multiplica una sola vez por la fracción resultante: el 4, el 3, el 2 por ciento, la reducción al 40 por ciento del art. 110.2 y el porcentaje voluntario del art. 110.4 nunca se convierten a `money` por separado, de modo que el pago fraccionado redondea al céntimo una única vez.",
+      "adr": "003"
+    },
+    {
+      "article": "110.2",
+      "summary": "La reducción del 60 por ciento alcanza a «los porcentajes señalados en el apartado anterior», que es todo el apartado 1, incluido el 2 por ciento del párrafo tercero: en Ceuta y Melilla el tipo queda en 1,6 por ciento con dos o más asalariados y en 0,8 por ciento sin personal. La fracción se compone (`0.04 × 0.4`) para no encadenar dos productos sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "110.4",
+      "summary": "El porcentaje superior voluntario se toma como máximo entre el legal y el del llamador, y el voluntario se acota al 100 por ciento: el precepto solo admite «porcentajes superiores» y un tipo mayor que la unidad daría un pago por encima de la propia base.",
+      "adr": "003"
+    },
+    {
+      "article": "110.3.b).1.º",
+      "summary": "Las retenciones e ingresos a cuenta del trimestre se deducen hasta la cantidad resultante y el exceso se publica en `retentions_excess_carried_forward`, porque el precepto permite deducirlo «en cualquiera de los siguientes pagos fraccionados ... hasta el límite máximo de dicho importe». El módulo cuantifica el arrastre y no lo aplica: los pagos siguientes no son entrada de este trimestre.",
+      "adr": null
+    },
+    {
+      "article": "110.3.c",
+      "summary": "El cuadro se relee aquí en vez de consumir `QuarterlyInstallmentsMod130.prior_year_minoracion`, porque en W1-18 la minoración es `internal` y el contrato `produces` solo admite `output`; no se crea ningún tipo compartido. Los cuatro tramos son una cadena de comparaciones sobre `money` con los literales del texto, y «Entre 9.000,01 y 10.000» se lee como «superior a 9.000 y no superior a 10.000» al tener `money` dos decimales.",
+      "adr": "017"
+    },
+    {
+      "article": "110.3.c",
+      "summary": "El techo de la minoración es «la cantidad resultante por aplicación de lo dispuesto en los apartados anteriores y en las letras a) y b) de este apartado», es decir, el pago fraccionado menos las retenciones ya deducidas; el exceso se publica en `prior_year_minoracion_carried_forward`. Las dos deducciones y el importe a ingresar llevan suelo `$0` por separado.",
+      "adr": "003"
+    },
+    {
+      "article": "111.1",
+      "summary": "El importe a ingresar se acota a `$0`: «Cuando de la aplicación de lo dispuesto en el artículo anterior no resultasen cantidades a ingresar, los contribuyentes presentarán una declaración negativa». Un rendimiento neto negativo del método objetivo produce un pago de `$0.00`, no una cantidad a devolver, y el tipo aplicado se conserva en `applicable_installment_percentage` para no perder el dato.",
+      "adr": "003"
+    },
+    {
+      "article": "110.1.b y 110.3.b).1.º",
+      "summary": "El rendimiento neto de la estimación objetiva, la disponibilidad de los datos-base, el volumen de ventas o ingresos del trimestre, las retenciones e ingresos a cuenta y los rendimientos netos del ejercicio anterior son entradas del llamador: la Oleada 1 no modela los arts. 31 LIRPF ni 32 a 39 RIRPF, y los otros dos importes son agregados de los modelos informativos del pagador y de la declaración anterior.",
+      "adr": null
+    },
+    {
+      "article": "110 y 111",
+      "summary": "El art. 110 y el art. 111.1 se transcriben de la instantánea `pre2027` (redacción vigente durante 2026); el art. 110.5, la disposición transitoria 22.ª y el art. 109.2 quedan fuera del ticket y el art. 109.2 sigue modelado en `Withholdings.QuarterlyInstallmentsMod130`. Las notas de consolidación del BOE se copian sangradas, con su `>`, para que no sean directivas de módulo.",
+      "adr": "017"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110.4",
+      "summary": "El orden entre el porcentaje superior voluntario del art. 110.4 y la reducción del 60 por ciento del art. 110.2 es discutible: el módulo aplica el voluntario sobre el porcentaje ya reducido (la cadena de campos de la spec congelada impone ese orden, `statutory_percentage` → `percentage_after_ceuta_or_melilla_reduction` → `applicable_percentage`), mientras que una lectura literal de «porcentajes superiores a los indicados» admitiría aplicar la reducción del apartado 2 también al porcentaje voluntario. Solo cambia un resultado cuando concurren las dos cosas —actividad en Ceuta o Melilla con deducción del art. 68.4 y opción por un porcentaje superior— y no se puede cerrar sin una enmienda de la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110.3.b).1.º y 110.3.c)",
+      "summary": "El módulo publica los dos excesos que el texto permite arrastrar (`retentions_excess_carried_forward` y `prior_year_minoracion_carried_forward`) pero no los aplica, porque su deducción depende del importe positivo de los pagos fraccionados siguientes del mismo período impositivo, que no son entrada de este trimestre. Si el Planner quiere cerrar el arrastre dentro del ejercicio hace falta un módulo o un scope que encadene los cuatro trimestres.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 557
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/pf_objective_estimation_installment.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 3.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.4
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-PF-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

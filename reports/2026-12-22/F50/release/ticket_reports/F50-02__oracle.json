@@ -1,0 +1,27 @@
+{
+  "ticket_id": "F50-02",
+  "role": "oracle",
+  "module": "Fifty_vehicletransfer",
+  "thresholds_verified": [
+    "15.00",
+    "8.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-47",
+      "summary": "17 casos independientes según CCAA_ANDALUCIA, con importe cero y positivo, aplicación y exclusión, y redondeo final al céntimo. Tipado aislado contra la interfaz congelada."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/q50oracle-verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "catala typecheck --no-stdlib -I /tmp/q50_oracle src/fifty/tests/test_fifty_vehicletransfer_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W2-CB-08",
+  "role": "coder",
+  "module": "Cantabria_household_employee_deduction",
+  "thresholds_verified": [
+    "20 %",
+    "75 años",
+    "65 %",
+    "$300.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "2.14, párrafos a) a c) y último inciso del párrafo primero",
+      "summary": "Los tres supuestos del precepto y la afiliación en Cantabria al Sistema Especial para Empleados de Hogar son requisitos de derecho, no datos del importe, y se modelan con una regla general de `$0` y una sola `exception` encadenada con condición positiva (`requirements_met`), sin condición negativa en la regla general.",
+      "adr": "003"
+    },
+    {
+      "article": "2.14, párrafos a) a c)",
+      "summary": "Los tres supuestos son disyuntivos y no se acumulan: basta uno —hijos menores de edad con rentas del trabajo o de actividades económicas de los dos miembros o familia monoparental con rentas del progenitor, edad igual o superior a setenta y cinco años, o grado de discapacidad igual o superior al 65 %— y la deducción es única por cada persona empleada. Declararlos como tres supuestos hermanos sobre la misma definición habría abierto un `Conflict` en cuanto concurrieran dos.",
+      "adr": null
+    },
+    {
+      "article": "2.14",
+      "summary": "El 20 % se compone en `decimal` sobre la cotización (`deduction_before_cap`) y la conversión a `money` es única, al cerrar la cadena: el ADR 003 §3.d.1 prohíbe encadenar dos redondeos sobre la misma magnitud y la AEAT arrastra la cadena exacta y redondea una sola vez.",
+      "adr": "003"
+    },
+    {
+      "article": "2.14 y Manual 2025",
+      "summary": "El tope de 300 euros se aplica en `decimal` y antes del reparto, y no con `Money.min`, porque el párrafo del Manual 2025 que congela la spec —«se prorrateará por mitades la suma de los pagos realizados por ambos y el límite de 300 euros anuales»— multiplica la fracción sobre el importe ya acotado. Aplicarlo sobre `money` encadenaría dos redondeos; con la fracción igual a 1 el resultado coincide con `Money.min of ($300.00, …)` y el test `Test_W2CB08_Reparto_Mitad_Sobre_Tope` distingue el orden (150,00 y no 200,00).",
+      "adr": "003"
+    },
+    {
+      "article": "2.14, párrafo segundo",
+      "summary": "La fracción de reparto llega del llamador y se acota en `[0, 1]` con `Decimal.max`/`Decimal.min` por ser un coeficiente que prorratea: un dato fuera de dominio no puede inflar la deducción ni invertir su signo. Vale 1 cuando un solo cónyuge es empleador.",
+      "adr": "003"
+    },
+    {
+      "article": "2.14",
+      "summary": "El resultado se acota en cero con `Decimal.max of 0.0` sobre la cadena completa —después del reparto— antes de la conversión única a `money`: una cotización o una fracción negativas son datos fuera de dominio del llamador y toda deducción en cuota es una minoración que nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "2.14.c)",
+      "summary": "El grado del 65 % de la letra c) es el del baremo del art. 367 LGSS, no la escala fiscal del art. 60.3 LIRPF; como la `catala-metadata` congelada lo resume en `requirements_met`, el módulo no reconstruye el grado ni lo compara con una escala, y el cómputo queda en la capa que acredita el hecho.",
+      "adr": null
+    },
+    {
+      "article": "2.14",
+      "summary": "Los datos que el precepto no fija —la vivienda habitual del empleador, la inscripción de la afiliación en la Tesorería General de la Seguridad Social y la condición de empleado del hogar familiar— no se reconstruyen aquí: entran resueltos por el llamador en `requirements_met` y en la cotización satisfecha.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.14 y Manual 2025, párrafo del prorrateo",
+      "summary": "El Manual 2025 dice que, si ambos cónyuges son empleadores, «se prorrateará por mitades la suma de los pagos realizados por ambos y el límite de 300 euros anuales», de modo que la base es la suma de las cotizaciones de los dos y el reparto posterior. La spec congelada recibe una sola `household_employee_social_security_contributions` y una `prorated_share`, así que el módulo solo acierta si el llamador entrega la suma de los dos pagos y 0,5 como fracción; nada en la interfaz lo obliga. Si la capa de interfaz prefiere recibir la cotización de cada cónyuge por separado, hace falta otra entrada y la huella de la spec cambia.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.14, párrafos a) a c)",
+      "summary": "Los umbrales de setenta y cinco años (letra b) y del 65 % (letra c) no llegan al `scope` como datos numéricos: la `catala-metadata` congelada los resume, con la afiliación, en el hecho acreditado `requirements_met`. Los tests cubren sus dos valores —hecho cumplido y hecho no cumplido— pero no la frontera `u-0.01`/`u`/`u+0.01`, que solo se podrá probar donde se construya el hecho (la capa de interfaz). Se anota para que el Oracle no interprete la ausencia de esos casos como un hueco de la implementación.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.14, párrafo segundo",
+      "summary": "El texto dice que la deducción se puede «prorratear entre ellos» al optar por declaración individual y el Manual la concreta en mitades; la spec congela una fracción genérica en `[0, 1]`. El módulo respeta la fracción que recibe, pero si Renta WEB 2026 solo admite el reparto por mitades exactas, la interfaz debería restringir el dato a 0,5 o 1 y no a cualquier valor del intervalo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_cantabria_household_employee_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 26.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_cantabria_household_employee_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 65.3
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_household_employee_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.62
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.16
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-08 --role coder --base c042262",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "ticket_id": "W2-GA-07",
+  "role": "coder",
+  "module": "Galicia_new_company_deductions",
+  "thresholds_verified": [
+    "$6,000.00",
+    "$9,000.00",
+    "$20,000.00",
+    "1 %",
+    "40 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Nueve.1 y 5.Diez.1",
+      "summary": "Las letras a) a d) del art. 5.Nueve y las letras a) a e) del art. 5.Diez condicionan la deducción entera, así que cada scope tiene una regla general de $0 con label y una sola exception con el hecho acreditado participation_and_entity_requirements_met, sin ninguna condición negativa en la regla general.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Nueve.2",
+      "summary": "«Podrá incrementarse en un 15 % adicional, con límite de 9.000 euros» se modela como deducción adicional sobre la misma base con su propio tope, no como elevación del límite de 6.000 euros del número 1: additional_coefficient vale 15 % si concurre alguna circunstancia de las letras a), b) y c) y 0 % si no, de modo que el importe adicional es $0 sin negar la condición de la otra rama.",
+      "adr": null
+    },
+    {
+      "article": "5.Nueve.1 y 5.Nueve.2",
+      "summary": "Redondeo único por importe legal: cada porcentaje es un producto único sobre la base y su tope se aplica después con Money.min sobre money, y la suma de los dos importes del artículo no encadena ninguna operación porque son dos importes legales distintos con un límite cada uno.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Diez.1",
+      "summary": "Las cantidades invertidas y las prestadas o garantizadas se suman en money —la suma es exacta— antes de aplicar el único 30 %, porque el texto describe una sola base «con límite conjunto de 20.000 euros»; el test de 1.000,01 + 1.000,01 fija la diferencia con redondear cada cantidad por separado.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Diez, último párrafo",
+      "summary": "La incompatibilidad «para las mismas inversiones» con los números 9 y 11 se resuelve como en el resto del artículo 5: cada scope calcula su deducción y el llamador aplica una sola (art. 77.1.b) LIRPF). El módulo no puede comprobarla porque el hecho de haber aplicado otra deducción no forma parte del contrato congelado, y no se añade ninguna condición negativa que la fuerce.",
+      "adr": "004"
+    },
+    {
+      "article": "5.Nueve.1.a) y 5.Diez.1.a)",
+      "summary": "Los umbrales del 1 % y del 40 % de participación entran como hecho acreditado del llamador: el Planner agrupa todos los requisitos en participation_and_entity_requirements_met para no convertir el módulo en un comprobador de la sociedad, y los tests ejercitan el requisito en sus dos estados en lugar de una comparación de porcentajes que el contrato no recibe.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Nueve.1 y 5.Diez.1",
+      "summary": "Las bases no se recortan a $0 ni se les quita el signo: la ley no manda ningún recorte y un importe negativo de cantidades invertidas, prestadas o garantizadas es un dato fuera de dominio del llamador, cuya precondición es que sean importes positivos.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Nueve.2",
+      "summary": "«Incrementarse en un 15 % adicional» admite leerse como el 15 % de la base invertida —la lectura aplicada, que es la de las notas de redondeo del backlog y la que sostiene el límite propio de 9.000 euros— o como el 15 % del importe ya deducido por el número 1. No se ha podido contrastar con un ejemplo del Manual práctico de Renta 2025 porque la página de la AEAT de la deducción no se sirve con contenido sin JavaScript; falta un caso de Renta WEB o del Manual para cerrarla.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 40.36
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_new_company_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.58
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_galicia_new_company_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.18
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_galicia_new_company_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.19
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_galicia_new_company_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.17
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build'",
+      "status": "ok",
+      "duration_seconds": 26.39
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'python3 -m pytest tests/fuzzing -n auto -q'",
+      "status": "ok",
+      "duration_seconds": 173.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 7.5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.08
+    }
+  ]
+}

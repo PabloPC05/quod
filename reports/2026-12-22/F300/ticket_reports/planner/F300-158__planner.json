@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-158",
+  "module": "Batch_djointinspectionnotice",
+  "role": "planner",
+  "thresholds_verified": [
+    "60 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-177-quinquies",
+      "summary": "Plazo en días naturales desde la emisión del informe final de inspección conjunta para notificarlo a los obligados.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

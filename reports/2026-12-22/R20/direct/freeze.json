@@ -1,0 +1,145 @@
+{
+  "public_sha256": "b98b78fb078563ce8fc79e66a0671f83b3501435252137d01d245ea73e87681a",
+  "tickets": [
+    {
+      "id": "R20-01",
+      "catala_metadata": "declaration scope RawCasino:\n  input casino_game content boolean\n  input base_amount content money\n  output applicable_rate content decimal\n  output scale_gross_tax content money\n",
+      "catala_metadata_sha256": "2ac91cf2f5ffb45f908e5ded033db302f7983a8e66a5c8aee078ed2e935677c2",
+      "article_and_dependencies_sha256": "2f2e9b72cb70f51e6b5871d8349113438d48ca9756d7c2c0544a175e00942e33",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-02",
+      "catala_metadata": "declaration scope RawMileage:\n  input service_assignment content boolean\n  input private_vehicle content boolean\n  input vehicle_kind content integer\n  input distance content decimal\n  output covered content boolean\n  output kilometre_rate content decimal\n  output allowance content money\n",
+      "catala_metadata_sha256": "f222c0d23f5bd46e6ec735b175d5c53fbf4c63d41fbb3ae1f425de1f1ab20656",
+      "article_and_dependencies_sha256": "646a028ff899c1c20820524b2e7ff9bd2c811cb43afaf952090f11e2d0c69b30",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-03",
+      "catala_metadata": "declaration scope RawFund:\n  input fund_assets content money\n  input other_debt content money\n  input purchase_debt content money\n  input purchase_settled content boolean\n  input benefit_debt content money\n  input benefit_paid content boolean\n  output excluded_debt content money\n  output counted_debt content money\n  output debt_limit content money\n  output exceeded content boolean\n",
+      "catala_metadata_sha256": "9ade066657490423c85c86a2318e179f9b394dfb14dde7d9efef812877e66cae",
+      "article_and_dependencies_sha256": "00ec8fa2622f5f01f986da43f3281f414aab1db5b217cf572b5d8f970a2d5e6f",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-04",
+      "catala_metadata": "declaration scope RawHousehold:\n  input estate_value content money\n  input assigned_value content money\n  input absence_proof content boolean\n  input valuation_proof content boolean\n  input appraisal content money\n  output presumed_value content money\n  output household_value content money\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "d367c8eb637c9e4c35cbd5c1324b8c63d06e3273e045416f31106f55ca47451d",
+      "article_and_dependencies_sha256": "841a550f9a069a41ef379c7739699d2685a5cced9e6f13d043f6ff1af771edd5",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-05",
+      "catala_metadata": "declaration scope RawBullion:\n  input weight_unit content integer\n  input nominal_weight content decimal\n  input actual_weight content decimal\n  input pure_gold content decimal\n  input is_bar content boolean\n  input fineness content decimal\n  output listed_weight content boolean\n  output accepted_weight content boolean\n  output investment_gold content boolean\n",
+      "catala_metadata_sha256": "04724f45681fdc64967f1f5a00c3529efdf0dc231d7a2a0c39bdc791b7be81f9",
+      "article_and_dependencies_sha256": "f35c91836e403e0c2d12db6b083c934456060710be4ab52f8fdc7108d2c26fe4",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-06",
+      "catala_metadata": "declaration scope RawNursing:\n  input birth_date content date\n  input reference_date content date\n  input regular_minutes content integer\n  input current_minutes content integer\n  input daily_base content money\n  output expired content boolean\n  output daily_subsidy content money\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "a287eedc9e975489e089f42de4dbe8aeb0c60d85634cde2529d3cdc4335f7fc9",
+      "article_and_dependencies_sha256": "3ebe92a8bfc4df4eca2285c5c0254f7970f7ffddf2e363cebb7ea7f62aa717c9",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-07",
+      "catala_metadata": "declaration scope RawShares:\n  input deceased_on content date\n  input reference_date content date\n  input owner_died content boolean\n  input death_date content date\n  input loss_kind content integer\n  input loss_date content date\n  input transaction_kind content integer\n  input transaction_date content date\n  input substantial_risk content boolean\n  output deadline content date\n  output exception_applies content boolean\n  output pending content boolean\n  output breach content boolean\n  output maintained content boolean\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "530070f7ceb21f4fd47f26a023d751b45d61dd3cb8dea660f419b874ab07a513",
+      "article_and_dependencies_sha256": "076bceb77be2593a8c5f3a0eebb2faaaf7b646e954c66c76a4d3419e7b72d2f1",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-08",
+      "catala_metadata": "declaration scope RawNatural:\n  input deceased_on content date\n  input reference_date content date\n  input owner_died content boolean\n  input death_date content date\n  input loss_kind content integer\n  input loss_date content date\n  input transaction_kind content integer\n  input transaction_date content date\n  input substantial_risk content boolean\n  output deadline content date\n  output exception_applies content boolean\n  output pending content boolean\n  output breach content boolean\n  output maintained content boolean\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "6bde26c2bdc3cbd76b64fffc689e11b80703ae3f24c96edeae3f49049de57a91",
+      "article_and_dependencies_sha256": "d1f945f37ad8c7bc618bdd2ef837b6e5114c4e545a94268ed27c8b837f55d4ee",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-09",
+      "catala_metadata": "declaration scope RawForest:\n  input deceased_on content date\n  input reference_date content date\n  input owner_died content boolean\n  input death_date content date\n  input loss_kind content integer\n  input loss_date content date\n  input transaction_kind content integer\n  input transaction_date content date\n  input substantial_risk content boolean\n  output deadline content date\n  output exception_applies content boolean\n  output pending content boolean\n  output breach content boolean\n  output maintained content boolean\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "7ff6a2ba4c5cea8f974b9b4d29467928334996603ff196400d69b7cc23bd4303",
+      "article_and_dependencies_sha256": "d51a17aa6808dd66d2022c7a5d28c0473bdb7564aef4a35c01407b4baabea73d",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-10",
+      "catala_metadata": "declaration scope RawHeritage:\n  input deceased_on content date\n  input reference_date content date\n  input owner_died content boolean\n  input death_date content date\n  input loss_kind content integer\n  input loss_date content date\n  input transaction_kind content integer\n  input transaction_date content date\n  input substantial_risk content boolean\n  input gratuitous content boolean\n  input recipient content integer\n  output deadline content date\n  output exception_applies content boolean\n  output pending content boolean\n  output breach content boolean\n  output maintained content boolean\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "0fd63c14cfb9c1fce4367ac69671476507601f211c8223cc05ef77c9541b982e",
+      "article_and_dependencies_sha256": "8fb6a7a7904b0423a0f7c3d302ba3b56b9099b49bd81aaee06e34634de477323",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-11",
+      "catala_metadata": "declaration scope RawForestGift:\n  input gift_date content date\n  input reference_date content date\n  input owner_died content boolean\n  input death_date content date\n  input loss_kind content integer\n  input loss_date content date\n  input transaction_kind content integer\n  input transaction_date content date\n  input substantial_risk content boolean\n  output deadline content date\n  output exception_applies content boolean\n  output pending content boolean\n  output breach content boolean\n  output maintained content boolean\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "9080f4bc964889d12c7b55c8ab34fc5fd02a505120b80ead43b0744430c9b8d4",
+      "article_and_dependencies_sha256": "b0b15f5f6e52f78f9594ce8edf86c00d40447c1acbf99deda538e51cd18ef404",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-12",
+      "catala_metadata": "declaration scope RawHeritageGift:\n  input gift_date content date\n  input reference_date content date\n  input owner_died content boolean\n  input death_date content date\n  input loss_kind content integer\n  input loss_date content date\n  input transaction_kind content integer\n  input transaction_date content date\n  input substantial_risk content boolean\n  input gratuitous content boolean\n  input recipient content integer\n  output deadline content date\n  output exception_applies content boolean\n  output pending content boolean\n  output breach content boolean\n  output maintained content boolean\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "9cf67e2d57ddad731ab358f3b927e28bf24e41cc7b4b5d725c60b32b9daba24a",
+      "article_and_dependencies_sha256": "6598793904b2027d13b711275278fbd047bd3f0c56ed505a86cb6671d39fb77b",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-13",
+      "catala_metadata": "declaration scope RawGalicia:\n  input gross_tax content money\n  input solidarity_tax content money\n  input other_deductions content money\n  output suspended content boolean\n  output ordinary_rebate content money\n  output rebate content money\n  output remaining_deductions content money\n",
+      "catala_metadata_sha256": "c4f51d84cec4b7cbe91ba4e4b641882a2600a465fbb54389383ba0b711d1b764",
+      "article_and_dependencies_sha256": "54db46a5936d8425af83bac10f375ecc5e19bd69f5ea74c8d2ad79d49e039547",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-14",
+      "catala_metadata": "declaration scope RawBalearic:\n  input habitual_residence content integer\n  input taxable_base content money\n  output applicable content boolean\n  output exempt_minimum content money\n  output reduced_base content money\n",
+      "catala_metadata_sha256": "bacccd24b849c1c29b49bcc3e1bebcdacb8a29d1fbf072f54ef7b12f6b1a9e7d",
+      "article_and_dependencies_sha256": "ce32c6877cc61674995f7333a5637dc74c05c94985bc292596a03a5c89a15f19",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-15",
+      "catala_metadata": "declaration scope RawRaffles:\n  input game_kind content integer\n  input nonprofit content boolean\n  input prize_value content money\n  output regional_exemption content boolean\n  output needs_review content boolean\n",
+      "catala_metadata_sha256": "1342b43ae56edc8785be31bf983ce7d81a713ef914b8c070f3500f9af2e30e4c",
+      "article_and_dependencies_sha256": "47fb8f3236e64dc78cd9b294921965789640ea81293e61b70235653988374d1d",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-16",
+      "catala_metadata": "declaration scope RawFine:\n  input fine_amount content money\n  output executive_body content boolean\n  output council content boolean\n",
+      "catala_metadata_sha256": "2d8bfce863386c05452200aaa52d937676dc08cc645d852f0d2f85605a4088e7",
+      "article_and_dependencies_sha256": "cf8c7551d4732bc952e2c844033a6a62b45a9077ebb5dfcec164c6cbc230bb1c",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-17",
+      "catala_metadata": "declaration scope RawAgreements:\n  input agreement_kind content integer\n  input premium_shift content money\n  input contribution_shift content money\n  input base_clause content boolean\n  input agreed_base content money\n  input recorded_base content money\n  output payment_invalid content boolean\n  output base_invalid content boolean\n  output void_agreement content boolean\n",
+      "catala_metadata_sha256": "982d7111b5ee79fe7d966b792f5eba18d7ea7b0fa8dc7269c50ac759386b9ed1",
+      "article_and_dependencies_sha256": "a2002b60ab74cf87007cec5716f681c0ac1a825e057c60dc0d15c98ade9fdc8d",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-18",
+      "catala_metadata": "declaration scope RawWasteWeight:\n  input landfill_in_region content boolean\n  input for_disposal content boolean\n  input delivered content boolean\n  input delivery_date content date\n  input weight content decimal\n  output suspended content boolean\n  output taxable_event content boolean\n  output nominal_base content decimal\n  output effective_base content decimal\n",
+      "catala_metadata_sha256": "8fdf7643369dd0a3907df8f5458bfcfb0103cae847ad4abd81c270656d2fb69a",
+      "article_and_dependencies_sha256": "81957eb65bcfe7d458fd5b3647203d1b82b4b4bdaf69423dba03766519399e27",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-19",
+      "catala_metadata": "declaration scope RawWasteDelivery:\n  input landfill_in_region content boolean\n  input for_disposal content boolean\n  input delivered content boolean\n  input delivery_date content date\n  input delivery_second content integer\n  output suspended content boolean\n  output taxable_event content boolean\n  output accrued content boolean\n  output accrual_date content date\n  output accrual_second content integer\n",
+      "catala_metadata_sha256": "cce683ebdfeacb82de5727c8da7a39da0b7755b387151398626e6d5c0d7318e6",
+      "article_and_dependencies_sha256": "0a16f778c12047102e3bd6b250e4660a5bc9b674d7318852113ccb8954993ba3",
+      "edge_classes_strict": true
+    },
+    {
+      "id": "R20-20",
+      "catala_metadata": "declaration scope RawCorporate:\n  input period_start content date\n  input financial_close content date\n  input dissolved content boolean\n  input dissolution_date content date\n  input moved_abroad content boolean\n  input move_date content date\n  input legal_change content boolean\n  input change_date content date\n  input form_changed content boolean\n  input still_subject content boolean\n  input old_rate content decimal\n  input new_rate content decimal\n  input old_regime content integer\n  input new_regime content integer\n  output period_end content date\n  output accrual_date content date\n",
+      "catala_metadata_sha256": "e61606382316d09d449539e251c5b0f79525e6869b9aab424e9218c7d950bbc5",
+      "article_and_dependencies_sha256": "953ca15b7bc36827812136bd4de39427870c32f60a6e5600673f2be4543cde0b",
+      "edge_classes_strict": true
+    }
+  ]
+}

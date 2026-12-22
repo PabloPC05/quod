@@ -1,0 +1,2002 @@
+{
+  "year": 2026,
+  "base": "b59d3332",
+  "contract": "Una cláusula por artículo. conditions_met acredita todos los demás presupuestos del supuesto seleccionado. Si es falso devolver cero o false. Magnitudes no negativas. measure en unidades indicadas, puntos porcentuales sobre 100. eligible_amount es el importe al que aplicar el porcentaje o límite descrito, sin otros topes, ajustes ni liquidación. Prestaciones por su unidad de devengo. No se resuelven vigencia individual ni excepciones ajenas a la cláusula.",
+  "units": [
+    {
+      "id": "F300-051",
+      "unit": "LETA_20_2007:2026:art-11",
+      "norm": "LETA_20_2007",
+      "article": "art-11",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        379,
+        424
+      ],
+      "clause_line": 381,
+      "title": "Concepto y ámbito subjetivo.",
+      "module": "Batch_bclientincomeshare",
+      "scope": "BatchBClientIncomeShare",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Mínimo de ingresos del cliente sobre los rendimientos totales de trabajo y actividades económicas o profesionales para la dependencia económica.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-052",
+      "unit": "LETA_20_2007:2026:art-14",
+      "norm": "LETA_20_2007",
+      "article": "art-14",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        455,
+        468
+      ],
+      "clause_line": 461,
+      "title": "Jornada de la actividad profesional.",
+      "module": "Batch_bextraactivitylimit",
+      "scope": "BatchBExtraActivityLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Máximo incremento del tiempo de actividad sobre el ordinario pactado individualmente sin acuerdo de interés profesional.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-053",
+      "unit": "LETA_20_2007:2026:art-30",
+      "norm": "LETA_20_2007",
+      "article": "art-30",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        787,
+        838
+      ],
+      "clause_line": 795,
+      "title": "Bonificación a los trabajadores por cuenta propia por conciliación de la vida profesional y familiar vinculada a la contratación.",
+      "module": "Batch_bcarerelativedisability",
+      "scope": "BatchBCareRelativeDisability",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Grado mínimo reconocido al familiar a cargo con discapacidad intelectual en la bonificación de conciliación.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-054",
+      "unit": "LETA_20_2007:2026:art-34",
+      "norm": "LETA_20_2007",
+      "article": "art-34",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        925,
+        966
+      ],
+      "clause_line": 939,
+      "title": "Capitalización de la prestación por desempleo.",
+      "module": "Batch_bcapitalizedunemploymentadvice",
+      "scope": "BatchBCapitalizedUnemploymentAdvice",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe máximo de la prestación capitalizada por desempleo destinable a asesoramiento, formación e información admisibles.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-055",
+      "unit": "LETA_20_2007:2026:art-35",
+      "norm": "LETA_20_2007",
+      "article": "art-35",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        967,
+        978
+      ],
+      "clause_line": 969,
+      "title": "Bonificaciones por altas de familiares colaboradores de trabajadores autónomos.",
+      "module": "Batch_bcollaboratingrelativediscount",
+      "scope": "BatchBCollaboratingRelativeDiscount",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación de los primeros dieciocho meses del familiar colaborador sobre la cuota común de la base mínima del tramo primero general.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-056",
+      "unit": "LETA_20_2007:2026:art-36",
+      "norm": "LETA_20_2007",
+      "article": "art-36",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        979,
+        994
+      ],
+      "clause_line": 981,
+      "title": "Trabajadores autónomos de Ceuta y Melilla.",
+      "module": "Batch_bcitycontributiondiscount",
+      "scope": "BatchBCityContributionDiscount",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación del autónomo de sector admisible residente y activo en Ceuta o Melilla sobre la cuota común de la base aplicable.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-057",
+      "unit": "LETA_20_2007:2026:art-37",
+      "norm": "LETA_20_2007",
+      "article": "art-37",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        995,
+        1006
+      ],
+      "clause_line": 997,
+      "title": "Bonificación de cuotas en favor de determinados familiares del titular de la explotación agraria.",
+      "module": "Batch_bfarmrelativediscount",
+      "scope": "BatchBFarmRelativeDiscount",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación del familiar del titular agrario durante los cinco años siguientes al alta sobre la cuota común de la base mínima del primer tramo general.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-058",
+      "unit": "LETA_20_2007:2026:art-38-bis",
+      "norm": "LETA_20_2007",
+      "article": "art-38-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        1029,
+        1048
+      ],
+      "clause_line": 1031,
+      "title": "Bonificación a las trabajadoras autónomas que se reincorporen al trabajo en determinados supuestos.",
+      "module": "Batch_breturntoworkdiscount",
+      "scope": "BatchBReturnToWorkDiscount",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación de la autónoma reincorporada en plazo durante los veinticuatro meses siguientes sobre cuota común de base media sin incapacidad temporal.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-059",
+      "unit": "LETA_20_2007:2026:art-38-quater",
+      "norm": "LETA_20_2007",
+      "article": "art-38-quater",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        1097,
+        1106
+      ],
+      "clause_line": 1099,
+      "title": "Bonificación en la cotización por cuidado de menor afectado por cáncer u otra enfermedad grave.",
+      "module": "Batch_bchildcarediscount",
+      "scope": "BatchBChildCareDiscount",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación del autónomo mientras cobra la prestación por cuidado de menor enfermo grave sobre cuota común de base media sin incapacidad temporal.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-060",
+      "unit": "LETA_20_2007:2026:art-39",
+      "norm": "LETA_20_2007",
+      "article": "art-39",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2007-13409.md",
+      "source_sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "version": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "lines": [
+        1123,
+        1158
+      ],
+      "clause_line": 1137,
+      "title": "Pago único de la prestación por cese de actividad.",
+      "module": "Batch_bcapitalizedcessationadvice",
+      "scope": "BatchBCapitalizedCessationAdvice",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe máximo de la prestación capitalizada por cese de actividad destinable a asesoramiento, formación e información admisibles.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-061",
+      "unit": "LGSS_8_2015:2026:art-12",
+      "norm": "LGSS_8_2015",
+      "article": "art-12",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        279,
+        294
+      ],
+      "clause_line": 287,
+      "title": "Familiares.",
+      "module": "Batch_badultchilddisability",
+      "scope": "BatchBAdultChildDisability",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Grado mínimo reconocido de discapacidad intelectual del hijo mayor de treinta años para apreciar especiales dificultades de inserción al contratarlo el autónomo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-062",
+      "unit": "LGSS_8_2015:2026:art-23",
+      "norm": "LGSS_8_2015",
+      "article": "art-23",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        453,
+        474
+      ],
+      "clause_line": 467,
+      "title": "Aplazamiento de pago.",
+      "module": "Batch_bdeferreddebtsurcharge",
+      "scope": "BatchBDeferredDebtSurcharge",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Recargo sobre principal aún sin apremiar al incumplir el aplazamiento habiendo cumplido en plazo las obligaciones del artículo 29.1 y 2.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-063",
+      "unit": "LGSS_8_2015:2026:art-30",
+      "norm": "LGSS_8_2015",
+      "article": "art-30",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        567,
+        586
+      ],
+      "clause_line": 573,
+      "title": "Recargos por ingreso fuera de plazo.",
+      "module": "Batch_blatepaymentsurcharge",
+      "scope": "BatchBLatePaymentSurcharge",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Recargo sobre deuda de cuotas pagadas en el primer mes natural siguiente al vencimiento con obligaciones del artículo 29.1 y 2 cumplidas en plazo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-064",
+      "unit": "LGSS_8_2015:2026:art-34",
+      "norm": "LGSS_8_2015",
+      "article": "art-34",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        635,
+        658
+      ],
+      "clause_line": 657,
+      "title": "Actas de liquidación de cuotas.",
+      "module": "Batch_bsettlementpenalty",
+      "scope": "BatchBSettlementPenalty",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Sanción resultante sobre la cuantía propuesta en acta de infracción concurrente con liquidación aceptada e ingresada en plazo, cumplidos los demás requisitos de reducción.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-065",
+      "unit": "LGSS_8_2015:2026:art-38",
+      "norm": "LGSS_8_2015",
+      "article": "art-38",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        713,
+        750
+      ],
+      "clause_line": 735,
+      "title": "Providencia de apremio, otros actos del procedimiento ejecutivo y procedimiento de deducción.",
+      "module": "Batch_benforcementcosts",
+      "scope": "BatchBEnforcementCosts",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Anticipo de costas sobre el principal de la deuda perseguida en el procedimiento de apremio.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-066",
+      "unit": "LGSS_8_2015:2026:art-95",
+      "norm": "LGSS_8_2015",
+      "article": "art-95",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        1701,
+        1736
+      ],
+      "clause_line": 1715,
+      "title": "Resultado económico y reservas.",
+      "module": "Batch_boccupationalreserveminimum",
+      "scope": "BatchBOccupationalReserveMinimum",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuantía mínima de la reserva de estabilización de contingencias profesionales sobre la media anual de cuotas computables del último trienio.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-067",
+      "unit": "LGSS_8_2015:2026:art-96",
+      "norm": "LGSS_8_2015",
+      "article": "art-96",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        1737,
+        1758
+      ],
+      "clause_line": 1741,
+      "title": "Excedentes.",
+      "module": "Batch_boccupationalfundtransfer",
+      "scope": "BatchBOccupationalFundTransfer",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Ingreso al Fondo de Contingencias Profesionales sobre el excedente de gestión del artículo 95.1.a una vez dotada la reserva de estabilización.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-068",
+      "unit": "LGSS_8_2015:2026:art-100",
+      "norm": "LGSS_8_2015",
+      "article": "art-100",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        1795,
+        1848
+      ],
+      "clause_line": 1799,
+      "title": "Medidas cautelares y responsabilidad mancomunada.",
+      "module": "Batch_boccupationalreserveshortfall",
+      "scope": "BatchBOccupationalReserveShortfall",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Insuficiencia de la reserva de estabilización de contingencias profesionales para medidas cautelares, medida como porcentaje de su mínimo positivo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-069",
+      "unit": "LGSS_8_2015:2026:art-144",
+      "norm": "LGSS_8_2015",
+      "article": "art-144",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        2481,
+        2510
+      ],
+      "clause_line": 2491,
+      "title": "Duración de la obligación de cotizar.",
+      "module": "Batch_bseniorsicknessreduction",
+      "scope": "BatchBSeniorSicknessReduction",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Reducción sobre cuotas empresariales por contingencias comunes durante la incapacidad temporal de quien ya cumplió sesenta y dos años.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-070",
+      "unit": "LGSS_8_2015:2026:art-153",
+      "norm": "LGSS_8_2015",
+      "article": "art-153",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        2617,
+        2622
+      ],
+      "clause_line": 2619,
+      "title": "Cotización en supuestos de compatibilidad de jubilación y trabajo.",
+      "module": "Batch_bemploymentsolidarity",
+      "scope": "BatchBEmploymentSolidarity",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cotización especial total de solidaridad por jubilación compatible con trabajo por cuenta ajena sobre base de contingencias comunes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-071",
+      "unit": "LGSS_8_2015:2026:art-153-ter",
+      "norm": "LGSS_8_2015",
+      "article": "art-153-ter",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        2641,
+        2648
+      ],
+      "clause_line": 2643,
+      "title": "Cotización de las personas pensionistas de jubilación cuando realicen actividades artísticas.",
+      "module": "Batch_bartistemploymentsolidarity",
+      "scope": "BatchBArtistEmploymentSolidarity",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cotización especial total de solidaridad del trabajo por cuenta ajena del artículo 249 quater compatible con jubilación sobre base de contingencias comunes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-072",
+      "unit": "LGSS_8_2015:2026:art-190",
+      "norm": "LGSS_8_2015",
+      "article": "art-190",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3173,
+        3202
+      ],
+      "clause_line": 3175,
+      "title": "Situación protegida.",
+      "module": "Batch_bchildcarehoursreduction",
+      "scope": "BatchBChildCareHoursReduction",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Reducción mínima de jornada para la prestación de cuidado de menor con cáncer u otra enfermedad grave.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-073",
+      "unit": "LGSS_8_2015:2026:art-196",
+      "norm": "LGSS_8_2015",
+      "article": "art-196",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3305,
+        3324
+      ],
+      "clause_line": 3317,
+      "title": "Prestaciones económicas.",
+      "module": "Batch_bassistanceminimumcomponent",
+      "scope": "BatchBAssistanceMinimumComponent",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Componente del complemento por gran incapacidad calculado sobre la base mínima de cotización al hecho causante, antes de sumar el otro componente y aplicar el mínimo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-074",
+      "unit": "LGSS_8_2015:2026:art-197",
+      "norm": "LGSS_8_2015",
+      "article": "art-197",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3325,
+        3362
+      ],
+      "clause_line": 3349,
+      "title": "Base reguladora de las pensiones de incapacidad permanente derivada de contingencias comunes.",
+      "module": "Batch_bshortcontributionbase",
+      "scope": "BatchBShortContributionBase",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Base reguladora por incapacidad permanente derivada de enfermedad común sobre resultado previo del apartado 1.a al no alcanzar quince años computables.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-075",
+      "unit": "LGSS_8_2015:2026:art-206-bis",
+      "norm": "LGSS_8_2015",
+      "article": "art-206-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3465,
+        3474
+      ],
+      "clause_line": 3467,
+      "title": "Jubilación anticipada en caso de discapacidad.",
+      "module": "Batch_bearlyretirementdisability",
+      "scope": "BatchBEarlyRetirementDisability",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Grado mínimo de discapacidad de la primera vía de reducción de edad de jubilación del artículo 206 bis.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-076",
+      "unit": "LGSS_8_2015:2026:art-210",
+      "norm": "LGSS_8_2015",
+      "article": "art-210",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3663,
+        3720
+      ],
+      "clause_line": 3667,
+      "title": "Cuantía de la pensión.",
+      "module": "Batch_binitialretirementshare",
+      "scope": "BatchBInitialRetirementShare",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Componente de pensión de jubilación por los primeros quince años cotizados sobre la base reguladora.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-077",
+      "unit": "LGSS_8_2015:2026:art-214",
+      "norm": "LGSS_8_2015",
+      "article": "art-214",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3755,
+        3804
+      ],
+      "clause_line": 3763,
+      "title": "Pensión de jubilación activa.",
+      "module": "Batch_bactiveretirementfirstyear",
+      "scope": "BatchBActiveRetirementFirstYear",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuantía inicial compatible sobre pensión computable por demora de un año en la escala general de jubilación activa, sin reglas especiales ni incrementos posteriores.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-078",
+      "unit": "LGSS_8_2015:2026:art-215",
+      "norm": "LGSS_8_2015",
+      "article": "art-215",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3805,
+        3850
+      ],
+      "clause_line": 3807,
+      "title": "Jubilación parcial.",
+      "module": "Batch_bpartialretirementminimum",
+      "scope": "BatchBPartialRetirementMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite inferior de reducción de jornada para jubilación parcial sin contrato de relevo una vez cumplida la edad ordinaria, comprobado aparte el máximo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-079",
+      "unit": "LGSS_8_2015:2026:art-220",
+      "norm": "LGSS_8_2015",
+      "article": "art-220",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        3903,
+        3914
+      ],
+      "clause_line": 3911,
+      "title": "Pensión de viudedad en supuestos de separación, divorcio o nulidad matrimonial.",
+      "module": "Batch_bwidowguaranteedshare",
+      "scope": "BatchBWidowGuaranteedShare",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Garantía mínima del cónyuge superviviente sobre pensión de viudedad en concurrencia de beneficiarios por divorcio.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-080",
+      "unit": "LGSS_8_2015:2026:art-229",
+      "norm": "LGSS_8_2015",
+      "article": "art-229",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4045,
+        4062
+      ],
+      "clause_line": 4059,
+      "title": "Límite de las cuantías de las pensiones.",
+      "module": "Batch_bwidowrateexception",
+      "scope": "BatchBWidowRateException",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral estricto del porcentaje de viudedad sobre su base reguladora para la excepción al límite conjunto al concurrir con orfandad.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-081",
+      "unit": "LGSS_8_2015:2026:art-249-ter",
+      "norm": "LGSS_8_2015",
+      "article": "art-249-ter",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4311,
+        4354
+      ],
+      "clause_line": 4337,
+      "title": "Inactividad de artistas en espectáculos públicos incluidos en el Régimen General de la Seguridad Social.",
+      "module": "Batch_binactiveartistcontribution",
+      "scope": "BatchBInactiveArtistContribution",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cotización de artista en inactividad sobre la base mensual aplicable del grupo siete del régimen general.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-082",
+      "unit": "LGSS_8_2015:2026:art-253",
+      "norm": "LGSS_8_2015",
+      "article": "art-253",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4419,
+        4468
+      ],
+      "clause_line": 4423,
+      "title": "Reglas de inclusión.",
+      "module": "Batch_bfarminactivityratio",
+      "scope": "BatchBFarmInactivityRatio",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Detección de inactividad agraria por jornadas reales como porcentaje de los días naturales de inclusión del mes, con denominador positivo y sin excepciones.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-083",
+      "unit": "LGSS_8_2015:2026:art-255",
+      "norm": "LGSS_8_2015",
+      "article": "art-255",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4475,
+        4526
+      ],
+      "clause_line": 4499,
+      "title": "Cotización.",
+      "module": "Batch_bfarmwageguarantee",
+      "scope": "BatchBFarmWageGuarantee",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cotización empresarial al Fondo de Garantía Salarial sobre base agraria aplicable en actividad.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-084",
+      "unit": "LGSS_8_2015:2026:art-260",
+      "norm": "LGSS_8_2015",
+      "article": "art-260",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4563,
+        4576
+      ],
+      "clause_line": 4567,
+      "title": "Normas específicas en materia de accidentes de trabajo y enfermedades profesionales.",
+      "module": "Batch_bmandatoryreinsuranceminimum",
+      "scope": "BatchBMandatoryReinsuranceMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite inferior del porcentaje de riesgos asumidos que debe reasegurarse en la Tesorería General, sin comprobar el máximo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-085",
+      "unit": "LGSS_8_2015:2026:art-262",
+      "norm": "LGSS_8_2015",
+      "article": "art-262",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4585,
+        4596
+      ],
+      "clause_line": 4593,
+      "title": "Objeto de la protección.",
+      "module": "Batch_bpartialunemploymentmaximum",
+      "scope": "BatchBPartialUnemploymentMaximum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite superior de reducción temporal de jornada diaria ordinaria en desempleo parcial con reducción salarial análoga y mínimo ya comprobado.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-086",
+      "unit": "LGSS_8_2015:2026:art-270",
+      "norm": "LGSS_8_2015",
+      "article": "art-270",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4814,
+        4843
+      ],
+      "clause_line": 4822,
+      "title": "Cuantía de la prestación por desempleo.",
+      "module": "Batch_binitialunemploymentbenefit",
+      "scope": "BatchBInitialUnemploymentBenefit",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Prestación contributiva por desempleo sobre base reguladora durante los primeros ciento ochenta días, antes de topes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-087",
+      "unit": "LGSS_8_2015:2026:art-275",
+      "norm": "LGSS_8_2015",
+      "article": "art-275",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        4996,
+        5039
+      ],
+      "clause_line": 4998,
+      "title": "Carencia de rentas y responsabilidades familiares.",
+      "module": "Batch_bsubsidyincomelimit",
+      "scope": "BatchBSubsidyIncomeLimit",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Límite de rentas propias del mes natural anterior para el subsidio, sobre salario mínimo interprofesional sin prorrata de pagas extraordinarias.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-088",
+      "unit": "LGSS_8_2015:2026:art-278",
+      "norm": "LGSS_8_2015",
+      "article": "art-278",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5105,
+        5122
+      ],
+      "clause_line": 5107,
+      "title": "Cuantía del subsidio.",
+      "module": "Batch_binitialunemploymentsubsidy",
+      "scope": "BatchBInitialUnemploymentSubsidy",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Subsidio ordinario de desempleo durante los primeros ciento ochenta días sobre IPREM mensual vigente.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-089",
+      "unit": "LGSS_8_2015:2026:art-280",
+      "norm": "LGSS_8_2015",
+      "article": "art-280",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5135,
+        5206
+      ],
+      "clause_line": 5153,
+      "title": "Beneficiarios del subsidio por desempleo para mayores de cincuenta y dos años.",
+      "module": "Batch_bseniorunemploymentsubsidy",
+      "scope": "BatchBSeniorUnemploymentSubsidy",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Subsidio de desempleo para mayores de cincuenta y dos años sobre IPREM mensual vigente.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-090",
+      "unit": "LGSS_8_2015:2026:art-289",
+      "norm": "LGSS_8_2015",
+      "article": "art-289",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5351,
+        5372
+      ],
+      "clause_line": 5359,
+      "title": "Cotización durante la percepción de las prestaciones.",
+      "module": "Batch_bfarmunemploymentcontribution",
+      "scope": "BatchBFarmUnemploymentContribution",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Parte de la aportación del trabajador agrario a la Seguridad Social asumida por la entidad gestora durante la prestación de desempleo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-091",
+      "unit": "LGSS_8_2015:2026:art-310",
+      "norm": "LGSS_8_2015",
+      "article": "art-310",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5719,
+        5728
+      ],
+      "clause_line": 5721,
+      "title": "Cotización en supuestos de compatibilidad de jubilación y trabajo por cuenta propia.",
+      "module": "Batch_bselfemploymentsolidarity",
+      "scope": "BatchBSelfEmploymentSolidarity",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cotización especial de solidaridad del autónomo con jubilación compatible sobre su base de contingencias comunes del apartado primero.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-092",
+      "unit": "LGSS_8_2015:2026:art-310-bis",
+      "norm": "LGSS_8_2015",
+      "article": "art-310-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5729,
+        5734
+      ],
+      "clause_line": 5731,
+      "title": "Cotización de los perceptores de pensión de jubilación cuando realicen actividades artísticas.",
+      "module": "Batch_bselfemployedartistsolidarity",
+      "scope": "BatchBSelfEmployedArtistSolidarity",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cotización especial de solidaridad por actividad artística autónoma compatible con jubilación sobre base de contingencias comunes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-093",
+      "unit": "LGSS_8_2015:2026:art-313",
+      "norm": "LGSS_8_2015",
+      "article": "art-313",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5753,
+        5764
+      ],
+      "clause_line": 5755,
+      "title": "Cotización en supuestos de pluriactividad.",
+      "module": "Batch_bconcurrentworkrefund",
+      "scope": "BatchBConcurrentWorkRefund",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Reintegro por pluriactividad sobre exceso de cotizaciones comunes computables respecto del umbral anual, antes del tope.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-094",
+      "unit": "LGSS_8_2015:2026:art-324",
+      "norm": "LGSS_8_2015",
+      "article": "art-324",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5927,
+        5962
+      ],
+      "clause_line": 5931,
+      "title": "Reglas de inclusión.",
+      "module": "Batch_bfarmincomeshare",
+      "scope": "BatchBFarmIncomeShare",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima de actividades agrarias y complementarias en la renta total positiva del titular para inclusión en el sistema especial.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-095",
+      "unit": "LGSS_8_2015:2026:art-325",
+      "norm": "LGSS_8_2015",
+      "article": "art-325",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5963,
+        5986
+      ],
+      "clause_line": 5967,
+      "title": "Especialidades en materia de cotización.",
+      "module": "Batch_bfarmbasethreshold",
+      "scope": "BatchBFarmBaseThreshold",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Límite de base elegida para el primer tipo agrario de cobertura obligatoria sobre base mínima del primer tramo de la tabla general.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-096",
+      "unit": "LGSS_8_2015:2026:art-329",
+      "norm": "LGSS_8_2015",
+      "article": "art-329",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        6015,
+        6032
+      ],
+      "clause_line": 6025,
+      "title": "Acción protectora.",
+      "module": "Batch_bcessationcontributionshare",
+      "scope": "BatchBCessationContributionShare",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Parte de la cuota asumida por el órgano gestor durante la prestación por cese en los supuestos del artículo 331.1.a epígrafes cuarto y quinto.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-097",
+      "unit": "LGSS_8_2015:2026:art-331",
+      "norm": "LGSS_8_2015",
+      "article": "art-331",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        6059,
+        6102
+      ],
+      "clause_line": 6069,
+      "title": "Situación legal de cese de actividad.",
+      "module": "Batch_bcessationlossratio",
+      "scope": "BatchBCessationLossRatio",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Pérdidas de un año completo respecto de ingresos positivos del mismo periodo para cese económico, excluido el primer año de actividad.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-098",
+      "unit": "LGSS_8_2015:2026:art-339",
+      "norm": "LGSS_8_2015",
+      "article": "art-339",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        6307,
+        6326
+      ],
+      "clause_line": 6313,
+      "title": "Cuantía de la prestación económica por cese de la actividad.",
+      "module": "Batch_bordinarycessationbenefit",
+      "scope": "BatchBOrdinaryCessationBenefit",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Prestación ordinaria por cese de actividad sobre base reguladora antes de topes y fuera de los supuestos especiales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-099",
+      "unit": "LGSS_8_2015:2026:art-346",
+      "norm": "LGSS_8_2015",
+      "article": "art-346",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        6453,
+        6476
+      ],
+      "clause_line": 6459,
+      "title": "Órgano gestor.",
+      "module": "Batch_bcessationreserveminimum",
+      "scope": "BatchBCessationReserveMinimum",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Dotación mínima de la reserva de estabilización por cese de actividad sobre cuotas ingresadas en el ejercicio por esa contingencia.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-100",
+      "unit": "LGSS_8_2015:2026:art-358",
+      "norm": "LGSS_8_2015",
+      "article": "art-358",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        6639,
+        6650
+      ],
+      "clause_line": 6641,
+      "title": "Cuantía de la prestación.",
+      "module": "Batch_bbirthsinglepayment",
+      "scope": "BatchBBirthSinglePayment",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Pago único íntegro por nacimiento o adopción en los supuestos de la sección sin reducción por ingresos.",
+      "rounding": "EUR 0.01 half up once"
+    }
+  ]
+}

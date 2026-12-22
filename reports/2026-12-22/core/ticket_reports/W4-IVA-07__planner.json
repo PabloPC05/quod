@@ -1,0 +1,102 @@
+{
+  "ticket_id": "W4-IVA-07",
+  "role": "planner",
+  "module": "Iva_deduction_requirements",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "97.uno",
+      "summary": "Los cinco documentos justificativos se modelan como enumeración y el cumplimiento de los requisitos reglamentarios entra como booleano, porque el RD 1619/2012 no está fijado.",
+      "adr": "014"
+    },
+    {
+      "article": "97.tres",
+      "summary": "La cuota deducible no puede exceder de la cuota expresa y separadamente consignada: `Money.min` de dos importes legales.",
+      "adr": null
+    },
+    {
+      "article": "98",
+      "summary": "El apartado dos está derogado; el nacimiento general y las tres excepciones se modelan como enumeración de regla de devengo.",
+      "adr": null
+    },
+    {
+      "article": "97.cuatro",
+      "summary": "La porción consignada en la factura es la de la base imponible y la cuota repercutida a cada destinatario, así que `limit_of_the_deductible_quota` es `quota_expressly_and_separately_stated` —multiplicada por la porción, en `decimal`, cuando la adquisición es en común—, nunca una porción del importe reclamado; `deductible_amount` es su `Money.min` con `requested_deduction_amount` (ADR 022 §3.1).",
+      "adr": "022"
+    },
+    {
+      "article": "98.cuatro",
+      "summary": "El art. 98.cuatro tiene fecha propia, `art_objects_delivery_accrual_date`: el devengo del impuesto correspondiente a las entregas de los objetos de arte, antigüedades y objetos de colección adquiridos es un devengo de operación distinto del general del 98.uno (ADR 022 §3.2).",
+      "adr": "022"
+    },
+    {
+      "article": "97.dos",
+      "summary": "`deduction_period_is_open` solo se lee para la cuota justificada mediante documento rectificativo; un documento que cumple todos los requisitos permite deducir sin leer esa entrada, y el plazo del art. 100 en los demás supuestos es del ticket W4-IVA-08 (ADR 022 §3.3).",
+      "adr": "022"
+    },
+    {
+      "article": "97.uno.2.º y 4.º",
+      "summary": "La constancia de la operación en la declaración-liquidación del art. 164.uno.6.º y los requisitos del Reglamento de facturación y del art. 226 de la Directiva 2006/112/CE del número 4.º se pliegan en `document_meets_legal_and_regulatory_requirements`, que certifica el llamador (ADR 022 §3.4).",
+      "adr": "022"
+    },
+    {
+      "article": "97.dos y 114.dos",
+      "summary": "La remisión del art. 97.dos al apartado dos del art. 114 no se modela: la rectificación de deducciones está fuera del alcance de la oleada y la cuota llega ya rectificada (ADR 022 §3.5).",
+      "adr": "022"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_deduction_requirements>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los catorce módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata>).hexdigest() == catala_metadata_sha256\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata recongelada de Iva_deduction_requirements, dentro de una valla ```catala-metadata de un fichero temporal fuera del repo>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata recongelada de los catorce módulos unidos por una línea en blanco, en un módulo Iva_scratch fuera del repo>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo del anterior: un tipo inexistente dentro de la valla falla y fuera de ella pasa, así que el typecheck no termina en verde sin leer las declaraciones",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata del ticket>).hexdigest() == catala_metadata_sha256 y la unión de module_order coincide con planner_freeze.catala_metadata\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-137",
+  "module": "Batch_ctreasurysharelimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-509",
+      "summary": "Máximo de autocartera computable respecto del capital suscrito de cotizada.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

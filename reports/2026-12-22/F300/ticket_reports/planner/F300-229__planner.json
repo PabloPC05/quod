@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-229",
+  "module": "Batch_econtributionholding",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-87",
+      "summary": "Participación mínima del aportante en fondos propios de la receptora tras aportación no dineraria.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

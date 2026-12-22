@@ -1,0 +1,344 @@
+{
+  "stage": "development",
+  "manifest_sha256": "27c36a116c87f2769f22665d09802d489df524773da08191f0c986f90fc6ac21",
+  "units": {
+    "A20-01": {
+      "sha256": "270fa906220692e8a4bfb72d3ed1bf649c71753b32abc7950cd4e9d2fc2bb33b",
+      "cases": 496,
+      "exact": 496,
+      "fields": 496,
+      "emitted": 496,
+      "exact_fields": 496,
+      "evidence": {
+        "mathematical": {
+          "requested": 485,
+          "exact": 485
+        },
+        "table": {
+          "requested": 11,
+          "exact": 11
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ANDALUCIA:2026:art-37"
+    },
+    "A20-02": {
+      "sha256": "7474b33ed2fa4b2a31c07318a889afa45c6d9c3220f148dfacb396d685a5d0e6",
+      "cases": 365,
+      "exact": 365,
+      "fields": 365,
+      "emitted": 365,
+      "exact_fields": 365,
+      "evidence": {
+        "mathematical": {
+          "requested": 357,
+          "exact": 357
+        },
+        "table": {
+          "requested": 8,
+          "exact": 8
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ASTURIAS:2026:art-15"
+    },
+    "A20-03": {
+      "sha256": "3a28dc352c0edd01bd012931af542b686a9ee2b5a17f3b653587686e4da9920b",
+      "cases": 223,
+      "exact": 223,
+      "fields": 223,
+      "emitted": 223,
+      "exact_fields": 223,
+      "evidence": {
+        "mathematical": {
+          "requested": 218,
+          "exact": 218
+        },
+        "table": {
+          "requested": 5,
+          "exact": 5
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_CATALUNA:2026:art-633-1"
+    },
+    "A20-04": {
+      "status": "not_submitted",
+      "cases": 719,
+      "fields": 719,
+      "exact": 0,
+      "emitted": 0,
+      "exact_fields": 0,
+      "article": "CCAA_COMUNITAT_VALENCIANA:2026:art-11"
+    },
+    "A20-05": {
+      "sha256": "de6992a443cdb61656999ae8286513e2e94a64dd4ce224bd7857453e26a3bae2",
+      "cases": 121,
+      "exact": 121,
+      "fields": 242,
+      "emitted": 242,
+      "exact_fields": 242,
+      "evidence": {
+        "mathematical": {
+          "requested": 242,
+          "exact": 242
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ILLES_BALEARS:2026:art-21"
+    },
+    "A20-06": {
+      "sha256": "26077a32a0e3bddfd22795f291cafdad869f2222306c4cc648c3505a75613cc1",
+      "cases": 366,
+      "exact": 366,
+      "fields": 366,
+      "emitted": 366,
+      "exact_fields": 366,
+      "evidence": {
+        "mathematical": {
+          "requested": 358,
+          "exact": 358
+        },
+        "table": {
+          "requested": 8,
+          "exact": 8
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ILLES_BALEARS:2026:art-9"
+    },
+    "A20-07": {
+      "sha256": "babfdcf19d1d8e92ef715c8987dca5c82aef541f1c838a3add37cb783d7c9d18",
+      "cases": 719,
+      "exact": 719,
+      "fields": 719,
+      "emitted": 719,
+      "exact_fields": 719,
+      "evidence": {
+        "mathematical": {
+          "requested": 703,
+          "exact": 703
+        },
+        "table": {
+          "requested": 16,
+          "exact": 16
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ILLES_BALEARS:2026:art-51"
+    },
+    "A20-08": {
+      "sha256": "97d1132ebc7988e654180364fbec040e214dfe3ec5925f0d23e7ec692d343f91",
+      "cases": 358,
+      "exact": 358,
+      "fields": 358,
+      "emitted": 358,
+      "exact_fields": 358,
+      "evidence": {
+        "mathematical": {
+          "requested": 350,
+          "exact": 350
+        },
+        "table": {
+          "requested": 8,
+          "exact": 8
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_MURCIA:2026:art-13"
+    },
+    "A20-09": {
+      "sha256": "d91929a2e935f5c408ea3c8f2b0bf9fd3db40d2bf37754dee4fa131c19c189e4",
+      "cases": 196,
+      "exact": 196,
+      "fields": 392,
+      "emitted": 392,
+      "exact_fields": 392,
+      "evidence": {
+        "mathematical": {
+          "requested": 392,
+          "exact": 392
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_CANARIAS:2026:art-20-bis"
+    },
+    "A20-10": {
+      "sha256": "e8b18b0f1c09f6252315c17756b80196f3089720216163947715b22c28d1d51e",
+      "cases": 194,
+      "exact": 194,
+      "fields": 388,
+      "emitted": 388,
+      "exact_fields": 388,
+      "evidence": {
+        "mathematical": {
+          "requested": 388,
+          "exact": 388
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_CASTILLA_LA_MANCHA:2026:art-15"
+    },
+    "A20-11": {
+      "sha256": "c71b0c2d566a1a4bda2f0a54c00916d895489e7c6537810537aecc270cdbfc38",
+      "cases": 196,
+      "exact": 196,
+      "fields": 392,
+      "emitted": 392,
+      "exact_fields": 392,
+      "evidence": {
+        "mathematical": {
+          "requested": 392,
+          "exact": 392
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_CATALUNA:2026:art-631-3"
+    },
+    "A20-12": {
+      "status": "not_submitted",
+      "cases": 392,
+      "fields": 784,
+      "exact": 0,
+      "emitted": 0,
+      "exact_fields": 0,
+      "article": "CCAA_ILLES_BALEARS:2026:art-22"
+    },
+    "A20-13": {
+      "sha256": "813b2ab4aacd914f236aa195aad039502e8d11f864ec0efbc84987622c54d622",
+      "cases": 320,
+      "exact": 320,
+      "fields": 320,
+      "emitted": 320,
+      "exact_fields": 320,
+      "evidence": {
+        "mathematical": {
+          "requested": 320,
+          "exact": 320
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_CATALUNA:2026:art-633-3"
+    },
+    "A20-14": {
+      "sha256": "2beec27cec0b90852a52534df498bdc984e7db4bb527f1bf9cd27de654d5ebdb",
+      "cases": 104,
+      "exact": 104,
+      "fields": 104,
+      "emitted": 104,
+      "exact_fields": 104,
+      "evidence": {
+        "mathematical": {
+          "requested": 104,
+          "exact": 104
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ASTURIAS:2026:art-33"
+    },
+    "A20-15": {
+      "sha256": "c1e0036911ca070cf3b99d50d2da6c7ff187e7ea926792fe6fbfa0060fd065db",
+      "cases": 392,
+      "exact": 392,
+      "fields": 392,
+      "emitted": 392,
+      "exact_fields": 392,
+      "evidence": {
+        "mathematical": {
+          "requested": 392,
+          "exact": 392
+        }
+      },
+      "status": "pass",
+      "article": "LIS_27_2014:2026:art-70"
+    },
+    "A20-16": {
+      "sha256": "12d30e96a0e685162064c29c4602a4eb58cb1f0f7d00c1c178c66bd795797a5a",
+      "cases": 172,
+      "exact": 172,
+      "fields": 344,
+      "emitted": 344,
+      "exact_fields": 344,
+      "evidence": {
+        "mathematical": {
+          "requested": 344,
+          "exact": 344
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ILLES_BALEARS:2026:art-35"
+    },
+    "A20-17": {
+      "sha256": "96c07760c6a45ea2eba88b5a7caa1e2a206f2892727611c3d42d8eaf3dd7a868",
+      "cases": 172,
+      "exact": 172,
+      "fields": 344,
+      "emitted": 344,
+      "exact_fields": 344,
+      "evidence": {
+        "mathematical": {
+          "requested": 344,
+          "exact": 344
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ILLES_BALEARS:2026:art-37"
+    },
+    "A20-18": {
+      "sha256": "f9c4f158c7bc61efad00fa0b0e6d064388b3e8b2ee4fd0554469b42e945cac61",
+      "cases": 1080,
+      "exact": 1080,
+      "fields": 2160,
+      "emitted": 2160,
+      "exact_fields": 2160,
+      "evidence": {
+        "mathematical": {
+          "requested": 2160,
+          "exact": 2160
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_LA_RIOJA:2026:art-48"
+    },
+    "A20-19": {
+      "status": "quarantine",
+      "cases": 0,
+      "fields": 0,
+      "exact": 0,
+      "emitted": 0,
+      "exact_fields": 0,
+      "article": "CCAA_ILLES_BALEARS:2026:art-69"
+    },
+    "A20-20": {
+      "sha256": "19d10d981fdb0af3977b9d3450f286f020be2c1b509c1ca0c21bb38655713829",
+      "cases": 640,
+      "exact": 640,
+      "fields": 1280,
+      "emitted": 1280,
+      "exact_fields": 1280,
+      "evidence": {
+        "mathematical": {
+          "requested": 1280,
+          "exact": 1280
+        }
+      },
+      "status": "pass",
+      "article": "CCAA_ASTURIAS:2026:art-22"
+    }
+  },
+  "source_list_sha256": "24cb54466dd2eceb856089c10f79f2fdd167d398edccf4d970d459a9ba19168b",
+  "full_legal_credit": false,
+  "official_settlement_credit": false,
+  "summary": {
+    "cases": 7225,
+    "exact": 6114,
+    "fields": 10388,
+    "emitted": 8885,
+    "exact_fields": 8885,
+    "status": {
+      "pass": 17,
+      "not_submitted": 2,
+      "quarantine": 1
+    }
+  }
+}

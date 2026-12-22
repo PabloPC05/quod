@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-126",
+  "module": "Batch_creservecapitalizationfloor",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-303",
+      "summary": "Porción de referencia no capitalizable de la reserva legal calculada sobre el capital ya aumentado de la anónima.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

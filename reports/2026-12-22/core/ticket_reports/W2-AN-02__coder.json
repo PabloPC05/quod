@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-AN-02",
+  "role": "coder",
+  "module": "Andalucia_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "tres años",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "23 bis",
+      "summary": "El art. 23 bis sustituye cuantías, no supuestos: se transcriben los importes andaluces (5.790; 1.200 y 1.460 por edad; 2.510, 2.820, 4.170 y 4.700 por ordinal de descendiente; 2.920 por menor de tres años; 1.200 y 1.460 por ascendiente; 3.130 y 9.390 por discapacidad y 3.130 por gastos de asistencia) y los requisitos de derecho al mínimo se dejan en Minimo_personal (W1-11), cuyas listas ya depuradas entran como input.",
+      "adr": null
+    },
+    {
+      "article": "23 bis.Uno.b) y 23 bis.Tres.b)",
+      "summary": "«Edad superior a 65 años», «superior a 75 años» y «mayor de 75 años» se modelan con completed_age >= 65 y >= 75 calculados con Fiscal_types.CompletedAge a la fecha de devengo del art. 61.3.ª; el aumento de 75 años es «adicional» y se acumula sobre el de 65 (8.450 euros), no lo sustituye.",
+      "adr": "002"
+    },
+    {
+      "article": "23 bis.Dos.b)",
+      "summary": "«Menor de tres años» es completed_age < 3 (ADR 003 §1.1 y §1.3) y el aumento de 2.920 euros se practica también en la ventana de adopción o acogimiento del art. 58.2, párrafo segundo, porque el art. 23 bis sustituye el importe del aumento, no su supuesto (ADR 004 §5).",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "El descendiente o ascendiente fallecido computa por la cuantía propia del art. 61.4.ª (2.400 euros por el descendiente y 1.150 por el ascendiente), que sustituye también al aumento del art. 23 bis.Dos.b) y al del art. 23 bis.Tres.b), porque la Ley 5/2021 no fija cuantía andaluza propia para el fallecimiento. La sustitución se aplica por elemento con la condición explícita death_date != Absent, sin condición negativa, y no alcanza al mínimo por discapacidad del art. 60.",
+      "adr": "004"
+    },
+    {
+      "article": "61.1.ª LIRPF",
+      "summary": "El prorrateo es por persona (taxpayers_sharing_minimum de cada descendiente y ascendiente), se arrastra en decimal y se convierte a money una sola vez con $1.00 * …; un divisor 0 está fuera de contrato y se acota con Integer.max. Tests: 14.200 / 3 = 4.733,33 (redondear cada parte daría 4.733,34) y 3.860 / 3 = 1.286,67.",
+      "adr": "003"
+    },
+    {
+      "article": "23 bis.Cuatro.a) y b)",
+      "summary": "Ser persona con discapacidad es DisabilityLevel distinto de None (33 por ciento, art. 60.3) y el grado igual o superior al 65 por ciento es AtLeast65. El aumento de 3.130 euros reproduce la doble condición del párrafo segundo de los arts. 60.1 y 60.2 —el 65 por ciento lo concede por sí solo y, con un grado del 33 por ciento, exige además ayuda de terceras personas o movilidad reducida— y es único: el grado del 65 por ciento no lo duplica acreditando también la asistencia.",
+      "adr": null
+    },
+    {
+      "article": "23 bis.Dos y 23 bis.Tres",
+      "summary": "El ordinal de los descendientes (primero, segundo, tercero, cuarto y siguientes) se asigna en el orden de la lista que aporta el llamador, criterio de la nota 2 de Minimo_personal para el art. 58.1, que tampoco lo establece; se recorre con List.sequence of 1, (n + 1) porque el rango es semiabierto en Catala 1.3.2. Listas vacías dan $0 sin ninguna rama especial.",
+      "adr": null
+    },
+    {
+      "article": "56.3 LIRPF",
+      "summary": "El mínimo personal y familiar autonómico es la suma de los cuatro mínimos del art. 23 bis, cada uno ya redondeado por su scope, de modo que la suma no arrastra cadena que redondear y el importe se publica como regional_personal_and_family_allowance para Andalucia_scale (W2-AN-01) y Andalucia_tax_liability (W2-AN-12).",
+      "adr": null
+    },
+    {
+      "article": "23 bis",
+      "summary": "El texto del artículo se copia literalmente de sources/ccaa/2026/andalucia/BOE-A-2021-17915.md (párrafos 541-583) y solo se omiten las dos notas de consolidación <small> del Decreto-ley 7/2022, que no forman parte del texto articulado. check_legal_text.py revisa 2.329 párrafos sin alteraciones imputables a este módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "23 bis.Cuatro.a).2.º y b).3.º",
+      "summary": "El aumento de 3.130 euros se concede con la doble condición del párrafo segundo de los arts. 60.1 y 60.2 LIRPF, de modo que un grado del 65 por ciento lo obtiene sin acreditar la ayuda de terceras personas y un grado del 33 por ciento lo necesita. El art. 23 bis solo sustituye el importe y no repite el supuesto, así que se hereda el estatal, como en Galicia (W2-GA-02) y Madrid (W2-M-04). Queda pendiente de contraste con Renta WEB un caso de grado del 65 por ciento sin ayuda acreditada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "Se aplica la cuantía estatal del art. 61.4.ª (2.400 y 1.150 euros) al descendiente y al ascendiente fallecidos, por la decisión del ADR 004 §4 y porque la Ley 5/2021 no fija importe andaluz propio para el fallecimiento. La lectura alternativa —que el art. 23 bis, al «fijar» los mínimos de los arts. 58 y 59 en sus importes, deje sin sustrato la sustitución del art. 61.4.ª— no está resuelta por el texto y no hay ejemplo oficial que la discrimine.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "58.2, párrafo segundo, LIRPF",
+      "summary": "Un descendiente en la ventana de adopción o acogimiento que fallece dentro del período impositivo computa por los 2.400 euros del art. 61.4.ª, sin sumar los 2.920 del art. 23 bis.Dos.b): la nota 4 de Minimo_personal entiende que el art. 61.4.ª sustituye también el aumento, lectura que el ADR 004 §4 no aborda expresamente y que ningún caso oficial discrimina.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "23 bis.Dos.a)",
+      "summary": "Ni la Ley 5/2021 ni los arts. 58 y 61 LIRPF fijan el criterio de orden de los descendientes para asignar los tramos primero a cuarto; el módulo usa el orden de la lista del llamador, la misma convención que Minimo_personal (nota 2). Un llamador que ordene por edad distinta de la del módulo obtendría otro reparto de 2.510 a 4.700 euros.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 27.36
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_andalucia_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 12.08
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_andalucia_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.27
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_andalucia_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.81
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_andalucia_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.21
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 28.26
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 57.99
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.51
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}

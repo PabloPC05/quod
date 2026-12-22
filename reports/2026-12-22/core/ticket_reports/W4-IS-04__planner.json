@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W4-IS-04",
+  "role": "planner",
+  "module": "Lis_related_party_transactions",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "$250,000.00",
+    "$45,000,000.00",
+    "30 %",
+    "70 %",
+    "25 %",
+    "5 %",
+    "75 %",
+    "1,5 veces",
+    "5 veces"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "16.1",
+      "adr": "011",
+      "summary": "Duda D-4 resuelta en el ADR 011 §4: con un límite porcentual y un importe «en todo caso», el límite aplicable es el mayor de los dos; el millón es un suelo, no un techo adicional."
+    },
+    {
+      "article": "16.2 a 16.6",
+      "adr": null,
+      "summary": "La diferencia no deducida se publica como límite arrastrable de los cinco años siguientes, el millón se prorratea por la duración del período y la limitación no se aplica a entidades de crédito y aseguradoras ni en la extinción."
+    },
+    {
+      "article": "18.3",
+      "adr": null,
+      "summary": "Los umbrales de 45 y de 250.000 euros y las cinco operaciones que nunca admiten contenido simplificado se modelan como hechos del llamador."
+    },
+    {
+      "article": "18.6 y 18.11",
+      "adr": null,
+      "summary": "La presunción del socio profesional se decide con los cortes del texto («más del 75 por ciento», «no sea inferior al 75 por ciento», 1,5 veces el salario medio o 5 veces el IPREM) y la diferencia del art. 18.11 se reparte por el porcentaje de participación."
+    },
+    {
+      "article": "LIRPF 41",
+      "adr": "011",
+      "summary": "Duda D-2 resuelta en el ADR 011 §6: la remisión del art. 41 LIRPF al «artículo 16 del texto refundido» se lee como los arts. 17 y 18 de la LIS vigente y el valor de mercado entra como entrada del llamador."
+    },
+    {
+      "article": "18.3",
+      "adr": "025",
+      "summary": "Duda del Oracle con `needs_adr` resuelta en el ADR 025 §1.1: `specific_documentation_required` es la exigibilidad de la documentación del párrafo primero y vale verdadero también cuando el contenido exigido es el simplificado, de modo que no es el complementario de `simplified_documentation_required`; solo es falso en los cuatro supuestos del párrafo cuarto. El Oracle repone las dos aserciones que había retirado, con valor verdadero."
+    },
+    {
+      "article": "18.3, párrafo segundo",
+      "adr": "025",
+      "summary": "Duda del Oracle (baja) resuelta en el ADR 025 §1.2: la cifra neta de negocios de los 45 millones es la de la persona o entidad vinculada que documenta, la del declarante salvo que integre un grupo, en que el llamador aporta la consolidada; el RIS no está en `sources/` y el dato entra ya calificado."
+    },
+    {
+      "article": "18.6",
+      "adr": "025",
+      "summary": "Duda del Oracle (media) resuelta en el ADR 025 §1.3: los «medios materiales y humanos adecuados» de la letra a) y los criterios por escrito de la letra c) 1.º son precondiciones del llamador —no se añaden entradas— y el scope se invoca socio a socio, porque el último párrafo permite aplicarlo a los restantes socios-profesionales."
+    },
+    {
+      "article": "17.6, 17.7 y 17.10",
+      "adr": "025",
+      "summary": "Duda del Oracle (media) resuelta en el ADR 025 §1.4: el scope modela el párrafo primero del art. 17.6 con la exclusión del art. 17.10 (con el booleano falso la renta es $0); la distribución de beneficios del art. 17.7 y la prima de emisión del párrafo segundo quedan fuera porque ningún hecho de la interfaz las distingue."
+    },
+    {
+      "article": "18.11",
+      "adr": "025",
+      "summary": "Duda del Oracle (media) resuelta en el ADR 025 §1.5: `agreed_value` es la contraprestación que la entidad paga al socio y la diferencia es `agreed_value - market_value`, positiva «a favor del socio o partícipe» y negativa «a favor de la entidad»; el convenio es de interfaz y el precepto es simétrico."
+    },
+    {
+      "article": "17.5",
+      "adr": "003",
+      "summary": "Duda del Oracle (media) resuelta en el ADR 025 §1.6: la diferencia del art. 17.5 se integra con signo porque el texto integra «la diferencia» y el suelo de $0 de ADR 003 §4.1 solo alcanza a las deducciones; el art. 17.6 integra «el exceso» y por eso sí se acota en $0."
+    },
+    {
+      "article": "16.1",
+      "adr": "025",
+      "summary": "Duda del Oracle (baja) resuelta en el ADR 025 §1.7: `net_financial_expenses` llega ya depurado de los gastos no deducibles de las letras g) y h) del art. 15 y del art. 15 bis, que calcula `Lis_non_deductible_expenses` (W4-IS-03); volver a restarlos sería una doble minoración."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id LIS_27_2014 --boe-id BOE-A-2014-12328 --tax-year 2026 --title \"Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades\" es/8b/BOE-A-2014-12328.md sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core -I ~/actualizar-ramas/quod/_build/libcatala /tmp/p025/a/Lis_scratch.catala_en.md (> Module Lis_scratch + > Using Fiscal_types, valla ```catala-metadata``` con la catala_metadata recongelada de W4-IS-04)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core -I ~/actualizar-ramas/quod/_build/libcatala /tmp/p025/e/Lis_scratch_union.catala_en.md (> Module Lis_scratch_union + > Using Fiscal_types/Fiscal_math, valla ```catala-metadata``` con la unión de los ocho módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core -I ~/actualizar-ramas/quod/_build/libcatala /tmp/p025/c/Lis_scratch_bad.catala_en.md (control negativo de la comprobación anterior: con `content moneda_inventada` el comando falla con «Unknown built-in type», que es el éxito del control)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

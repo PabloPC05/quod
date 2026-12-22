@@ -1,0 +1,102 @@
+{
+  "ticket_id": "W4-PF-02",
+  "role": "coder",
+  "module": "Pf_urban_lease_withholding",
+  "thresholds_verified": [
+    "19 %",
+    "$900.00",
+    "60 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "100",
+      "summary": "La base no se acota en `$0`: el art. 100 es una sola frase y no contiene cláusula de no negatividad, así que `withholding_base` es la suma de los conceptos satisfechos con su signo, sin `Money.max of (…, $0)`. Una base negativa es un arrendador que ha devuelto conceptos satisfechos de más y se ve. Test `Negative_Consideration`: -1.234,56 al 19 % da base -1.234,56 e importe -234,57 (-234,5664 redondeado al céntimo más próximo). No se registra como tercera excepción interpretativa: el resultado negativo tiene encaje legal.",
+      "adr": "028"
+    },
+    {
+      "article": "100",
+      "summary": "El importe de la retención es un único producto `money * decimal` sobre la base, con un solo redondeo al céntimo: no hay ningún intermedio en `money` que redondee dos veces. Test `Single_Rounding_To_Cent`: 1.234,57 al 19 % da 234,57.",
+      "adr": "003"
+    },
+    {
+      "article": "100",
+      "summary": "El 19 por ciento y su reducción del 60 por ciento en Ceuta y Melilla no se reconstruyen en el módulo: entran por `withholding_rate`, que fija W1-18 (`Withholdings.FixedWithholdings`) con la clase `UrbanPropertyLease`, tal como congela la spec. El test de Ceuta y Melilla le pasa la fracción ya reducida (19 % × 40 % = 7,6 %, `0.076`) y comprueba 76,00 sobre 1.000,00.",
+      "adr": null
+    },
+    {
+      "article": "75.3.g)",
+      "summary": "Los tres supuestos de exclusión (vivienda arrendada por empresas para sus empleados, rentas que no superan 900 euros anuales y actividad en el grupo 861 del IAE con cuota no cero) se declaran una sola vez en el interno `retention_excluded`, unidos con `or`, y se aplican como una sola excepción encadenada (`exception`) de la regla del art. 100. Dos excepciones hermanas harían saltar `Conflict` cuando los supuestos concurren, que es lo que prueba el test `Three_Exclusions_At_Once`.",
+      "adr": "003"
+    },
+    {
+      "article": "75.3.g).2.º",
+      "summary": "«No superen los 900 euros anuales» se traduce como `<=` y la comparación es `money` con `money`, que es exacta y no desplaza el umbral. Fronteras probadas en 899,99 (excluida), 900,00 (excluida) y 900,01 (retención practicada).",
+      "adr": "003"
+    },
+    {
+      "article": "75.3.g).3.º",
+      "summary": "La comprobación de que la cuota del grupo 861 de las Tarifas del IAE aplicada al valor catastral no sea cero exige las Tarifas del IAE, que no están en `sources/`: entra como hecho positivo del pagador (`landlord_activity_under_group_861_with_non_zero_quota`), de modo que la condición que excluye es afirmativa y no hay que negarla.",
+      "adr": "003"
+    },
+    {
+      "article": "75.3.g)",
+      "summary": "En los tres supuestos no existe obligación de practicar retención, así que no hay base de retención: `withholding_base` cae a `$0` por la excepción única del art. 75.3.g) y el importe resulta cero sin una segunda regla. `retention_required` es `not (retention_excluded)`.",
+      "adr": null
+    },
+    {
+      "article": "75.2.a)",
+      "summary": "El scope no recibe ninguna clase de renta: el precepto sujeta la renta «independientemente de su calificación» y extiende las referencias al arrendamiento al subarrendamiento, así que vivienda, local y plaza de garaje se modelan con el mismo scope.",
+      "adr": null
+    },
+    {
+      "article": "101.8",
+      "summary": "La cita de `sources/` de la cabecera compone la ruta de la instantánea `pre2027` con su propio id (`LIRPF_35_2006_PRE2027_A`), su propio `boe_id` (`BOE-A-2006-20764`), su propio commit (`dd330ae0614f…`) y su SHA-256 (`f6d1505b2ae6…`), en lugar del id y el commit del fichero principal. No cambia ninguna cifra: el texto del art. 101.8 es idéntico en los dos ficheros y no está entre los preceptos reformados con efectos 2027.",
+      "adr": "028"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` del módulo es la recongelada por ADR 028 (huella `8b8093d0f1b3daaba81847eec5e0edeb55f20c4f7bb71b5c5fcde919599cfbb2`), pegada completa y sin cambios y verificada byte a byte contra el `catala_metadata` del fragmento del Planner; la interfaz pública no cambia, solo el comentario que documenta que la base conserva el signo.",
+      "adr": "028"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "100",
+      "summary": "El tipo entra por `withholding_rate` y W1-18 lo publica correctamente: `Withholdings.FixedWithholdings` declara `output withholding_rate content decimal`, da 19 % a la clase `UrbanPropertyLease` y la marca como reducible en Ceuta y Melilla (`statutory_rate * 40%`), de modo que el contrato del módulo está cerrado en código. Queda solo una nota de contabilidad: la lista `produces` de W1-18 en `docs/WAVE1_BACKLOG.json` no incluye `withholding_rate`, y el Integrador debe añadirla para que el contrato quede declarado por las dos partes.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "75.3.g).3.º",
+      "summary": "Cuando los tres supuestos del art. 75.3.g) concurren, el módulo declara una única exclusión y no jerarquiza, porque la ley tampoco lo hace. Queda la duda documental de si la AEAT exige acreditar el requisito del grupo 861 frente al arrendatario en algún orden concreto; no afecta al importe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lirpf/tests/test_pf_urban_lease_withholding.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 70.06
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lirpf/tests/test_pf_urban_lease_withholding.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 540.39
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/pf_urban_lease_withholding.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 14.15
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py verify-scope W4-PF-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 74.66
+    }
+  ]
+}

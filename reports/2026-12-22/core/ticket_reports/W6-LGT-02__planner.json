@@ -1,0 +1,88 @@
+{
+  "ticket_id": "W6-LGT-02",
+  "role": "planner",
+  "module": "Lgt_late_filing_surcharge",
+  "thresholds_verified": [
+    "1 %",
+    "1 % por mes completo",
+    "12 meses",
+    "15 %",
+    "25 %",
+    "6 meses"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "27.1 y 27.3",
+      "adr": null,
+      "summary": "El requerimiento previo es un hecho del llamador y conmuta el régimen del art. 27 por el interés del art. 26.2.b); la compatibilidad con los recargos del período ejecutivo se publica como booleano y no se suma nada en el módulo."
+    },
+    {
+      "article": "27.2",
+      "adr": "018",
+      "summary": "La escala del 1 por ciento más 1 por ciento por mes completo se compone en decimal con los meses como dato del llamador, y el umbral de los 12 meses que conmuta al 15 por ciento se calcula sobre las fechas con Date.add_round_down: el mismo día del duodécimo aniversario rige la escala (ADR 018 §7)."
+    },
+    {
+      "article": "27.2, párrafos segundo y tercero",
+      "adr": null,
+      "summary": "Cada rama excluye cosas distintas: la escala excluye sanciones e intereses hasta la presentación y el 15 por ciento solo las sanciones, con intereses desde el día siguiente al término de los 12 meses. El módulo publica las dos cosas por separado."
+    },
+    {
+      "article": "27.2, párrafo cuarto",
+      "adr": null,
+      "summary": "En las liquidaciones derivadas de declaraciones extemporáneas no se exigen intereses entre la presentación y el fin del plazo voluntario de la liquidación resultante; se publica como booleano porque el tramo es un plazo del procedimiento."
+    },
+    {
+      "article": "27.2, párrafos quinto a séptimo",
+      "adr": "018",
+      "summary": "La supresión del recargo por regularización de hechos idénticos se modela con sus cuatro circunstancias y el plazo de seis meses computado de fecha a fecha con Date.add_round_down (ADR 018 §9)."
+    },
+    {
+      "article": "27.5",
+      "adr": null,
+      "summary": "La reducción del 25 por ciento se modela con las dos vías del texto —ingreso en los plazos del art. 62.2 o aplazamiento garantizado con aval o seguro de caución— y se aplica sobre el recargo ya calculado."
+    },
+    {
+      "article": "27.4",
+      "adr": "018",
+      "summary": "La exigencia de identificar el período impositivo es un requisito formal sin magnitud: se cita y no se modela (ADR 018 §9)."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "27.2",
+      "summary": "El «mes completo de retraso» no se puede contar en Catala 1.3.2. Cerrada en ADR 018 §7: entra como integer del llamador y el módulo calcula el umbral de 12 meses, que sí depende de fechas.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "sha256sum sources/lgt_58_2003/2026/BOE-A-2003-23186.md sources/lgt_58_2003/2026/BOE-A-2005-14803.md sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lgt_late_filing_surcharge>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los siete módulos, sin prefijos entre módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

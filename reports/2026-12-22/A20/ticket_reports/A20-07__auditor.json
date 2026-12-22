@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-07",
+  "role": "auditor",
+  "module": "Aplusbalearsgift",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-51",
+      "summary": "Dieciséis filas y cambio en igualdad conformes. Revisión estática de babfdcf19d1d8e92ef715c8987dca5c82aef541f1c838a3add37cb783d7c9d18."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-51",
+      "summary": "Modalidad delimitada por contrato y base liquidable recibida.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py ~/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

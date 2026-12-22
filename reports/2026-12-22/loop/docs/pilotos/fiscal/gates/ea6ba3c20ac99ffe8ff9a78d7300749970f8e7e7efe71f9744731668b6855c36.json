@@ -1,0 +1,60 @@
+{
+  "base_sha": "49d9aeabe92b9faef73ad001d29e968d262bd01d",
+  "candidate_sha": "d15ccd1c9bd7df1b1bf48d0372e6790bd4055f25",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "9ad7ef3ed1ce256ba7ccc21b79e12ced24726d0623edbca11787ec8842b1372d",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "913e56c317a2a211436f72966f238eaea744b4a292e25aebfd94c4233dffe7e4",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "34cae9d67089745d3aa3fdadf166418543e255970827ca103d720f0fc6fb57ce",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "56161b667f872a79405272c33fa8d8e6db4bfe1ae31c3115260150cfccecaecb",
+  "env_hash": "ea4c52ff547f6130e9bb8ac78ccf786e06fa84b7a2a22a871404a92d87ce780a",
+  "obligations": {
+    "CCAA_GALICIA:2026:art-13": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/galicia_ip_minimum.catala_en.md",
+      "scope": "GaliciaIpMinimum",
+      "source_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+      "test": "src/pilot/tests/test_galicia_ip_minimum.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "23dc26a8c22fdbc1baf10be6111347c5e09d61e71f39785e2778e15c1c2e110d",
+  "spec_hash": "f0de83f124392562c415c886d3defc0cdc05425203bfae9a5dc9db220515e2f5",
+  "tools_fingerprint": "f9c9b8e145b92be78a8d7b57d5e159e34a304d42efdd3d3ec03f3e8e9516f873",
+  "tools_sha": "e9684145e2d9be74052569ab3534d366f62f3a24",
+  "unit_id": "CCAA_GALICIA:2026:art-13"
+}

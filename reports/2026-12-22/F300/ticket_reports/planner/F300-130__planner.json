@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-130",
+  "module": "Batch_cbondsyndicateexpenses",
+  "role": "planner",
+  "thresholds_verified": [
+    "2 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-420",
+      "summary": "Máximo de gastos de sostenimiento del sindicato sobre intereses anuales devengados por las obligaciones emitidas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,93 @@
+{
+  "ticket_id": "W4-IS-02",
+  "role": "planner",
+  "module": "Lis_provisions",
+  "thresholds_verified": [
+    "$0",
+    "0 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "14.1 a 14.6",
+      "adr": "003",
+      "summary": "La no deducibilidad del art. 14.1 es la regla general y las deducibilidades de los apartados 2, 4 y 6 son excepciones encadenadas con `label`/`exception`, no condiciones negativas en la regla base."
+    },
+    {
+      "article": "14.3",
+      "adr": "023",
+      "summary": "Las cinco clases no deducibles del apartado 3 son constructores de `LisProvisionClass`, junto con las clases de los apartados 1, 2, 4 y 6. La excepción de la letra c) —«excepto si se refieren a obligaciones legales o contractuales y no meramente tácitas» (`:642`)— entra con la entrada `restructuring_refers_to_legal_or_contractual_obligations`, porque sin ella el módulo declararía no deducible el supuesto que el precepto exceptúa (ADR 023 §5)."
+    },
+    {
+      "article": "14.9",
+      "adr": "023",
+      "summary": "El porcentaje del art. 14.9 es un solo cociente entre dos agregados de tres períodos (gastos de garantías y ventas con garantías), no tres cocientes, y se compone en `decimal` con un único redondeo al convertirlo a `money`. No se acota en `[0, 1]` —el precepto no pone techo y no prorratea ningún importe— y el techo se acota en `$0.00` porque es un «saldo de la provisión» (ADR 023 §1)."
+    },
+    {
+      "article": "14.9, trece casos del techo",
+      "adr": "023",
+      "summary": "Los trece valores del Oracle se sostienen con el cálculo a mano desde `:662` (1.000.000 × (12.000 ÷ 400.000) = 30.000,00; 1.000.000 × (10.000 ÷ 300.000) = 33.333,33; 10,00 × 0,0005 = 0,005 → 0,01; 9,98 × 0,0005 = 0,004990 → 0,00) y no cambia el patrón: la divergencia que el Oracle reporta es del módulo y la dirime la auditoría streaming al juntar las dos ramas (ADR 023 §1.4)."
+    },
+    {
+      "article": "14.1, 14.4 y 14.5",
+      "adr": "023",
+      "summary": "El reparto entre la parte deducible y la no deducible conserva el signo de la dotación: la deducible es la dotación entera (con su signo) o `$0.00` y la no deducible es la resta exacta. El art. 14 no contiene ninguna cláusula de no negatividad, ADR 003 §4.1 solo acota «donde la ley lo dice» y su suelo «afecta a la deducción, no a la base», y acotar el reparto convertiría la reversión de un gasto no deducible en una integración que el art. 11.5 prohíbe (`:422`). La frase «suelo `$0` en toda deducción» era de la chuleta de los prompts, no de la spec (ADR 023 §2)."
+    },
+    {
+      "article": "14.6",
+      "adr": "023",
+      "summary": "El pago basado en instrumentos de patrimonio satisfecho mediante la entrega de los mismos tiene clase propia, `EquitySettledShareBasedPaymentExpense`, y `equity_instruments_delivered_to_employees` es su devengo; `CashSettledShareBasedPaymentExpense` se queda con el pago satisfecho en efectivo del art. 14.3.e), que es no deducible siempre. Los dos apartados describen gastos distintos y no una excepción del uno sobre el otro (ADR 023 §3)."
+    },
+    {
+      "article": "14.2",
+      "adr": "023",
+      "summary": "`contributions_meet_article_14_2_requirements` significa «concurre alguno de los títulos de deducibilidad del apartado»: contribución de promotor de plan de pensiones o a plan de previsión social empresarial (que no exigen los números 1.º a 3.º) o contingencia análoga con ellos. No se añade un segundo booleano: los tres títulos producen la misma consecuencia y un `false` con una contribución de promotor es un dato fuera de dominio del llamador (ADR 023 §4)."
+    },
+    {
+      "article": "14.9 con divisor cero",
+      "adr": "023",
+      "summary": "Sin ventas con garantías en el período y en los dos anteriores la proporción vale `0 %` y el techo `$0.00`, sin pasar ninguna de las dos a `optional`: ADR 003 §3.e.4 protege el tipo que el scope publica como afirmación sobre el gravamen, y aquí la proporción es `internal` y la salida es un importe; es el mismo criterio que ADR 022 §1.2 para el reparto del art. 79.dos del IVA con valores de mercado nulos (ADR 023 §6)."
+    },
+    {
+      "article": "14.7 y 14.8",
+      "adr": "011",
+      "summary": "Los regímenes sectoriales de aseguradoras y de sociedades de garantía recíproca quedan fuera: su magnitud de referencia no está en sources/ (ADR 011 §10)."
+    },
+    {
+      "article": "Chuleta de reglas duras de los prompts",
+      "adr": "023",
+      "summary": "La línea del `CHEATSHEET` de `scripts/orchestrate_wave2.py` pasa de «suelo `$0` en toda deducción» a «suelo `$0` en toda deducción **en cuota**», con la advertencia de que un gasto, una base o un sumando de la base negativos conservan su signo: es el texto que ADR 003 §4.1 ya fijaba y su lectura anterior sobre una base imponible es el origen de la duda alta del Oracle (ADR 023 §7)."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core /tmp/lis_scratch/lis_scratch.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core /tmp/lis_scratch/lis_scratch_union.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core /tmp/lis_scratch/control.catala_en.md (control negativo: tipo inexistente; debe fallar)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

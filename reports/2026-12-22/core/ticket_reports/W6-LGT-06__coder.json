@@ -1,0 +1,72 @@
+{
+  "ticket_id": "W6-LGT-06",
+  "role": "coder",
+  "module": "Lgt_prescription_computation",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "67.1, párrafo segundo",
+      "summary": "El día inicial es el propio devengo, sin sumar: es la única de las ocho reglas que no dice «desde el día siguiente».",
+      "adr": "029"
+    },
+    {
+      "article": "67 completo",
+      "summary": "prescription_start_date pasa a optional of date: si la regla que el llamador eligió consume una fecha que no consta, no se publica día inicial. La rama Absent ya no se rellena con filing_deadline_date, que es el hecho del caso a) y no el de las otras siete reglas.",
+      "adr": "043"
+    },
+    {
+      "article": "67.1, caso c) y d)",
+      "summary": "Las ramas alternativas del precepto entran por una sola fecha ya calificada por el llamador; el módulo no elige entre ellas.",
+      "adr": "029"
+    },
+    {
+      "article": "67.2, párrafos segundo y tercero",
+      "summary": "Los hechos del presupuesto de la responsabilidad y la notificación de la última actuación recaudatoria tienen campo propio y su día inicial es el siguiente.",
+      "adr": "029"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "67.1, párrafo quinto",
+      "summary": "El día inicial de los tributos incompatibles sigue sin modelarse: es la resolución del órgano que dirime el tributo procedente y sources/ no la fecha.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "67 completo",
+      "summary": "La salida optional obliga a los consumidores a tratar Absent; el consumidor del art. 68 ya no la recibe (W6-LGT-07 dejó de consumir el día inicial) y el del art. 26 compone las fechas por su cuenta (ADR 018 §14).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

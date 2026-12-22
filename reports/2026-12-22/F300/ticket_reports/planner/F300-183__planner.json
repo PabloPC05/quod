@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-183",
+  "module": "Batch_dnearzeronominalrate",
+  "role": "planner",
+  "thresholds_verified": [
+    "1 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-47",
+      "summary": "Criterio de tipo nominal nulo o casi nulo en la jurisdicción de residencia del destinatario para la seña distintiva de pagos transfronterizos.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

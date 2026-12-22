@@ -1,0 +1,31 @@
+{
+  "ticket_id": "F50-39",
+  "role": "auditor",
+  "module": "Fifty_housingdeed",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-19-quinquies",
+      "summary": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md L1231-1242. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 50% sobre gross_tax con redondeo final único. Revisión estática de 5 aserciones del Coder y de los indicadores como hechos aportados. Precio tasado o limitado. Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-19-quinquies",
+      "summary": "Se añade por la disposición final 67.8 de la Ley 4/2026, de 11 de junio.. Falta acreditar la fecha de efectos y delimitar los devengos de 2026 antes de admitir el cálculo anual.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 fe519c40 -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

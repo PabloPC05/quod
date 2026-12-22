@@ -1,0 +1,400 @@
+{
+  "drain": {
+    "command": "drain",
+    "ok": true,
+    "target_ref": "refs/heads/pilot/fiscal",
+    "head": "851e7c08da19e1b485f5b684bd25a67f4f0aecd1",
+    "units": [
+      {
+        "unit_id": "CCAA_GALICIA:2026:art-13",
+        "state": "FORMALIZED"
+      },
+      {
+        "unit_id": "CCAA_MADRID:2026:art-19",
+        "state": "FORMALIZED"
+      },
+      {
+        "unit_id": "CCAA_MADRID:2026:art-28",
+        "state": "PARTIAL"
+      },
+      {
+        "unit_id": "CCAA_MADRID:2026:art-36",
+        "state": "PARTIAL"
+      },
+      {
+        "unit_id": "LIRPF_35_2006:2026:art-40",
+        "state": "PARTIAL"
+      }
+    ],
+    "partial": 3,
+    "formalized": 2,
+    "blocked": 0,
+    "coverage_complete": false
+  },
+  "branch": "refs/heads/pilot/fiscal",
+  "base": "49d9aeabe92b9faef73ad001d29e968d262bd01d",
+  "head": "851e7c08da19e1b485f5b684bd25a67f4f0aecd1",
+  "integrity": "ok",
+  "units": [
+    {
+      "unit_id": "CCAA_GALICIA:2026:art-13",
+      "state": "FORMALIZED",
+      "head_sha": "d15ccd1c9bd7df1b1bf48d0372e6790bd4055f25",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-19",
+      "state": "FORMALIZED",
+      "head_sha": "2492c54cdbd701114d1fd6b5105c61e94df249c5",
+      "attempts_code": 1,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28",
+      "state": "PARTIAL",
+      "head_sha": "5e080ff82b4972e792badde361067432b92c19fb",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36",
+      "state": "PARTIAL",
+      "head_sha": "851e7c08da19e1b485f5b684bd25a67f4f0aecd1",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "LIRPF_35_2006:2026:art-40",
+      "state": "PARTIAL",
+      "head_sha": "3af184034ecaffd38e68f386603e9131feb4a830",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    }
+  ],
+  "verified": [
+    {
+      "unit_id": "CCAA_GALICIA:2026:art-13",
+      "manifest": "ce3ff12296a11329c4729682ebafb5c86c7de5370972e2c290984460973a7091",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "9ad7ef3ed1ce256ba7ccc21b79e12ced24726d0623edbca11787ec8842b1372d",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "913e56c317a2a211436f72966f238eaea744b4a292e25aebfd94c4233dffe7e4",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "34cae9d67089745d3aa3fdadf166418543e255970827ca103d720f0fc6fb57ce",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 1
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-19",
+      "manifest": "92602a10daee5b81e36b7efdc928dce75bc8f355838008177bef7344656fbabd",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "e881bd4b24a833fec8d8278f77f201373a4e22e1af5f087b2b19f3474cde02bc",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "913e56c317a2a211436f72966f238eaea744b4a292e25aebfd94c4233dffe7e4",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "8951cbad84fcaaf1886f6b32ab59d4c2a1fe7f3fcf87bf92a4b6677322549742",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 1
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28",
+      "manifest": "3f588b99c3ca695f56c40d6c76b0c6d82f01c13b450de2a99ba47fb1d9572877",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "0067fa87d43191a1467e65f5959c020872bd89238fa280390bd86dc3e303031e",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "fd7b288462faa3a37bc1cfd589c87c63b1150dd8a4a93c43d2b993f639f3c9a6",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b8464c9dd4b246ccef93a974c7bfb1f0e04dfe25569043d9ca1993a6b99441ee",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 7
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36",
+      "manifest": "014a9497e7c383b228c0338c17e771371a9532399228aaffa3433cba8582ae6d",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "03b354553eb07abf05fc2be95f6b7d89a03a076c1ef835b9ef5e69e6df29d18a",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "f802830bc40eb9012378708d75f90808bb6f284fa469d3e59d9c45a681d9c14e",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "5200cadd1a6ae8cfff6a9394127ec1748b276738c7ae6c4b7d823e179f044219",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 5
+    },
+    {
+      "unit_id": "LIRPF_35_2006:2026:art-40",
+      "manifest": "74bbef64bcfcb00cd56c59f7492cd417ab6ea265bc6b1a6d4734477976b10646",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "14e57c959116a9034206447d36a3e8f08b45e842b4e1e76123604355644c8a8e",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "913e56c317a2a211436f72966f238eaea744b4a292e25aebfd94c4233dffe7e4",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "85e886e6c52187b2ba32be2df4dbebcfa8b713d358bfd1142ccebd592d6f2f8b",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 5
+    }
+  ],
+  "attempts": [
+    {
+      "unit_id": "CCAA_GALICIA:2026:art-13",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T22:46:36.821Z",
+      "duration_ms": 188830,
+      "outcome": "ok",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-19",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T22:49:48.444Z",
+      "duration_ms": 304423,
+      "outcome": "code",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-19",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T22:54:52.867Z",
+      "duration_ms": 149492,
+      "outcome": "ok",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T22:57:25.661Z",
+      "duration_ms": 418167,
+      "outcome": "code",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T23:04:23.828Z",
+      "duration_ms": 162096,
+      "outcome": "code",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T23:07:10.316Z",
+      "duration_ms": 213523,
+      "outcome": "infra",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "LIRPF_35_2006:2026:art-40",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T23:10:46.585Z",
+      "duration_ms": 112339,
+      "outcome": "ok",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T23:12:42.151Z",
+      "duration_ms": 208273,
+      "outcome": "code",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T23:16:10.424Z",
+      "duration_ms": 122472,
+      "outcome": "code",
+      "loop_sha": "4eb5fcffcbdd8f48008ee571d0720b3c0d453992"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T23:18:31.978Z",
+      "duration_ms": 162196,
+      "outcome": "ok",
+      "loop_sha": "70b17f977459e72c31960959f6f1eadec52b78d8"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-21T23:21:17.774Z",
+      "duration_ms": 136518,
+      "outcome": "ok",
+      "loop_sha": "70b17f977459e72c31960959f6f1eadec52b78d8"
+    }
+  ],
+  "escalations": [],
+  "repairs": [
+    {
+      "unit_id": "CCAA_MADRID:2026:art-19",
+      "kind": "pilot_repair"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28",
+      "kind": "pilot_repair"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36",
+      "kind": "pilot_repair"
+    }
+  ],
+  "protected_files_unchanged": true,
+  "tools_sha": "e9684145e2d9be74052569ab3534d366f62f3a24",
+  "loop_sha": "70b17f977459e72c31960959f6f1eadec52b78d8"
+}

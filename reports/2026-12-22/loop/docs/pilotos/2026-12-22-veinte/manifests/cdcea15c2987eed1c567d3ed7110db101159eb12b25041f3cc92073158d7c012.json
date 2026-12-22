@@ -1,0 +1,61 @@
+{
+  "base_sha": "f333575e9b1b38988670153c3553b25c5aa459f3",
+  "candidate_sha": "7efe9293ba20fc742857a925b5cd8a3531aadcbc",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "50b53f08a291ad5d3d2f1e2861eb43a520fa185edaa4acff0169b763af0489b2",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "fda4cd7717b7a9d6f584d8c998dac8a9cce1e4c1e9c4f2c6c52ff5b364087f84",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "f225f907e2155c6b27cbfceea37cc637a04adeafa305373b60b600832a0130b0",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "gate_ref": "830084c62dfe24e7d9d0b7c1eff587754ed2da200d8b9f2a65681020ba4d5292",
+  "obligations": {
+    "CCAA_ANDALUCIA:2026:art-24": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/andalucia_disability_minimum.catala_en.md",
+      "scope": "AndaluciaDisabilityMinimum",
+      "source_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "test": "src/pilot/tests/test_andalucia_disability_minimum.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "80849fbe162526b558c751eace77267735ab93ad54e7326c47b4d458c1dad8e2",
+  "spec_hash": "131a8094e552171b9d6d93c9fc48400216c364299d837a51502baa6263c2d130",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "CCAA_ANDALUCIA:2026:art-24"
+}

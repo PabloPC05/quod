@@ -1,0 +1,172 @@
+{
+  "ticket_id": "W4-IVR-02",
+  "role": "oracle",
+  "module": "Iva_simplified_settlement",
+  "thresholds_verified": [
+    "$0",
+    "1 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "123.uno.A) c) y la metadata recongelada por ADR 027 §4.2.2",
+      "summary": "El prorrateo de la letra c) alcanza solo a las adquisiciones comunes: la deducción por operaciones corrientes es max(0, CUR - (viajes si local determinado)) + max(0, CMN x fracción acotada en [0, 1]) + max(0, compensaciones) + el 1 por ciento de M, con el total acotado en $0. CUR es lo afecto solo a esta actividad y no se multiplica por la fracción porque no hay nada que repartir en ella. Los casos §4.1 (800/200 al 0,5 = 900,00), §4.2 (fracción 1,0 = 1.000,00), §4.3 (fracción 0,0 = 800,00) y §4.4 (CUR = 500,00 con CMN = 0,00 y fracción 0,0 da 500,00, no 0,00) fijan la lectura en los dos extremos del recorrido y en el caso que más discrimina.",
+      "adr": "027"
+    },
+    {
+      "article": "123.uno.A) c); ADR 003 §3.e.2",
+      "summary": "La fracción de utilización efectiva se acota en [0, 1] antes de multiplicar: §4.6 con 1,01 espera lo mismo que §4.2 (200,00 de parte imputable, 1.020,00 de deducción y 980,00 de cuota) y §4.7 con -0,5 espera lo mismo que §4.3 (820,00 y 1.180,00). Sin acotación, la primera daría 202,00 de producto y la segunda restaría cien euros de la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.A) a C), orden de la cascada",
+      "summary": "La cadena se deduce en el orden del precepto: A) resta de la cuota devengada por módulos las cuotas corrientes depuradas por la regla a) y prorrateadas por la c), las compensaciones de la letra d) y el 1 por ciento de la letra e); B) suma las cuotas de las adquisiciones intracomunitarias, del art. 84.uno.2.º y de las entregas de activos fijos; C) resta el IVA soportado por activos fijos. Cada magnitud intermedia que la ley nombra es importe legal y se arrastra en money sin redondeos encadenados (ADR 003 §3.c.2); el único producto sobre dinero es CMN x fracción y el 1 por ciento de M, cada uno con su único redondeo al céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.A), párrafo primero, y RIVA 38.1 y 42",
+      "summary": "La cuota devengada por índices y módulos entra como dato del llamador: la Orden ministerial del art. 42 RIVA no está en sources/ y el módulo fija el procedimiento, no las cuantías (ADR 015 §4). Ningún escenario reconstruye los módulos ni el importe mínimo de la Orden.",
+      "adr": "015"
+    },
+    {
+      "article": "123.uno.A) e)",
+      "summary": "El 1 por ciento se calcula sobre la cuota devengada del párrafo primero (IVA y recargo de equivalencia), no sobre la cuota ya minorada por las demás deducciones: con M = $1,000.00 y CUR = $1,000.00 el saldo de la cascada es -$10.00 y no $0.00 (§1.5). Es un solo producto money x decimal, con la frontera del redondeo probada a los dos lados del medio céntimo (§6.3, §6.4 y §6.5).",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.A) a); ADR 027 §4.2.3",
+      "summary": "La exclusión de desplazamiento, viajes, hostelería y restauración se activa con el hecho del local determinado y resta TRV de la bolsa no común, con suelo $0 en el sumando (§3.1 a §3.4). El precepto no distingue entre bolsas, pero el llamador no incluye esas cuotas en CMN: hay un solo campo de viajes y la §3.5 pone las dos bolsas a la vez con local determinado para fijar que el prorrateo de CMN sobrevive a la exclusión (1.000,00 de deducción corriente y 8.900,00 de cuota).",
+      "adr": "027"
+    },
+    {
+      "article": "123.uno.C); ADR 027 §4.2.5",
+      "summary": "El sumando de la letra C) lleva su propio suelo $0: con FAI = -$400.00 y todo lo demás a cero la deducción es $0.00 y la cuota $0.00 (§1.7), no una deducción negativa que aumentaría la cuota en cuatrocientos euros. La letra C) es una deducción en cuota, y el suelo alcanza a cada sumando por separado: la §5.3 fija con compensaciones de -$50.00 que el suelo es de cada sumando y no solo del total (10,00 de deducción y 990,00 de cuota, frente a 0,00 y 1.000,00 si el suelo fuera solo del total).",
+      "adr": "003"
+    },
+    {
+      "article": "RIVA 38.1, párrafo segundo, y salidas settlement_result y amount_to_be_paid",
+      "summary": "El precepto define una sola magnitud acotada: «un importe mínimo de las cuotas a ingresar». La metadata declara la interna settlement_result_before_the_minimum y dos salidas, de modo que el saldo negativo de la cascada vive en la interna y las dos salidas son ese saldo ya acotado: settlement_result = amount_to_be_paid = Money.max of MIN, (settlement_result_before_the_minimum). El suelo se fija en sus tres literales: mínimo igual al saldo, un céntimo por debajo y un céntimo por encima (§2.3), y sobre un saldo negativo de -$10.00 (§1.5) y -$0.01 (§1.6).",
+      "adr": "015"
+    },
+    {
+      "article": "123.uno.A) d); art. 130",
+      "summary": "Las compensaciones agrícolas se suman a las demás cuotas soportadas deducibles con su suelo $0 y precisión del céntimo: $0.01 de compensación mueve el resultado exactamente un céntimo (§5.2).",
+      "adr": null
+    },
+    {
+      "article": "123.uno.B) y C); RIVA 38.2",
+      "summary": "Las entregas de activos fijos se suman en la letra B) y las cuotas soportadas por activos fijos se restan en la letra C): son dos flujos de signo contrario y ningún caso los compensa (§1.2, §1.3 y §1.4). La restricción temporal del RIVA 38.2 (no adelantar la deducción a la declaración en que se liquidan las adquisiciones intracomunitarias de activos fijos) es un hecho del llamador y no se reconstruye.",
+      "adr": null
+    },
+    {
+      "article": "RIVA 39",
+      "summary": "El ingreso a cuenta es el resultado anual por la fracción del procedimiento ministerial, con un solo producto money x decimal, y la declaración final resta los ingresos a cuenta ya efectuados (contador de 0 a 3, que son los tres primeros trimestres del precepto). La fracción del 20 y del 25 por ciento son ejemplos de contrato, no tipos legales (ADR 015 §4).",
+      "adr": "015"
+    },
+    {
+      "article": "Umbral $0 del backlog",
+      "summary": "El umbral $0 se prueba sobre la cuota a ingresar en $0.00 (§§1.5, 1.6, 2.1 y 4.1) y en $0.01 (§2.2), sobre el suelo del importe mínimo en su propio umbral (§2.3) y sobre el suelo de la letra C) (§1.7). El lado inferior de la frontera es el saldo negativo de la cascada, calculado a mano en -$10.00 y -$0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "Umbral 1 % del backlog",
+      "summary": "El porcentaje del art. 123.uno.A) e) es un tipo único, no un umbral abierto: su frontera real es el redondeo al céntimo del producto, que se prueba en medio céntimo exacto ($0.50), por debajo ($0.49) y por encima ($0.99), más el 1 por ciento exacto de una cuota redonda (§6.1) y un producto con fracción de céntimo (§6.2).",
+      "adr": "003"
+    },
+    {
+      "article": "Clases de entrada del ticket",
+      "summary": "negative_money se cubre con importes negativos literales en los dos scopes: en IvaSimplifiedAnnualSettlement con FAI = -$400.00 (§1.7) y con compensaciones de -$50.00 (§5.3), y en IvaSimplifiedInstalmentPayments con un resultado anual de -$1,000.00 (§§7.9 y 7.10), del que se derivan un ingreso a cuenta de -$200.00 y una declaración final de -$400.00. El ticket no declara zero_divisor, empty_and_singleton_list ni boundary_dates: el módulo no divide por ningún campo, no maneja listas y no declara fechas, y el prorrateo entra ya como fracción del llamador.",
+      "adr": null
+    },
+    {
+      "article": "Interfaz recongelada y verificación del encaje (ADR 027 §4.4)",
+      "summary": "Los 33 escenarios del scope anual declaran la entrada nueva y este fichero no la usa para nada más, de modo que en los casos sin adquisiciones comunes la cifra esperada no depende de la fracción, tal como manda el ADR 027 §4.4.2. La comprobación de que los tests encajan con la metadata congelada se hizo en un worktree desechable: sobre esta rama, sin tocar el módulo, el typecheck da 33 errores de identificador desconocido porque el módulo de main sigue siendo el anterior al ADR 027; añadiendo a una copia de sondeo la única línea de declaración que la metadata recongelada fija, el fichero del Oracle queda con cero diagnósticos y el único error restante es el fichero de tests del Coder, que aún no define la entrada nueva.",
+      "adr": "027"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "catala-metadata congelada: settlement_result, amount_to_be_paid y la interna settlement_result_before_the_minimum",
+      "summary": "La spec declara tres nombres para lo que el texto legal define como una sola magnitud acotada («las cuotas a ingresar» del RIVA 38.1, párrafo segundo). El fichero resuelve la ambigüedad por el sufijo de la interna y por el ADR 015 §4, y verifica que las dos salidas llevan el mismo valor en los 33 casos del scope anual; conviene que la nota de la metadata lo diga expresamente y, si la duplicación no aporta nada al consumidor, que una de las dos salidas desaparezca. La huella de la metadata no cambia con una nota, pero el Planner debería confirmarlo antes de la fusión.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "123.uno.A) a) sobre la bolsa común",
+      "summary": "El ADR 027 §4.2.3 decide que la letra a) alcanza a las dos bolsas y que el llamador no incluye las cuotas de viajes, hostelería y restauración en input_vat_on_common_acquisitions. La consecuencia es que un módulo que no aplicara la exclusión a la bolsa común es indistinguible de uno que sí: no hay un segundo campo de viajes con el que probarlo, y ninguna entrada del scope puede evidenciar el incumplimiento. La §3.5 prueba todo lo que la interfaz permite (que la exclusión no destruye el prorrateo de la bolsa común).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "123.uno.A) e) y ADR 003 §3.d",
+      "summary": "El caso de empate del redondeo (§6.3, $0.50 x 0.01 = $0.005) espera $0.01 según la convención de la flota (redondeo al céntimo más próximo, mitad al alza), y la §7.8 depende del mismo empate en $0.0075. El ADR 003 §3.d advierte que el redondeo por operación no está validado contra la AEAT para este precepto; si la Fase II muestra otro criterio, cambian esos dos casos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "RIVA 39",
+      "summary": "El texto no dice qué ocurre con un resultado anual negativo: «el ingreso a cuenta de una parte de dicho resultado» puede leerse como el producto con su signo (-$200.00 sobre -$1,000.00 al 20 por ciento) o como un ingreso a cuenta nulo, porque no hay impuesto que ingresar. El fichero adopta el producto con signo en las §§7.9 y 7.10, por el ADR 003 §4.1 (donde la ley no acota, el signo se conserva). Si la AEAT publica otro criterio, esos dos casos cambian.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Clase negative_money y alcance de las salidas de IvaSimplifiedAnnualSettlement",
+      "summary": "Con el importe mínimo del RIVA 38.1, párrafo segundo, aplicado como suelo sobre el saldo, ninguna salida del scope anual puede ser negativa: las magnitudes negativas del ticket son la interna settlement_result_before_the_minimum, que un test no puede contrastar, y las entradas defensivas de las §§1.7 y 5.3. La clase queda evidenciada en IvaSimplifiedInstalmentPayments (§§7.9 y 7.10) con un resultado anual negativo que entrega el llamador, porque el art. 39 RIVA no autoriza ningún suelo sobre el ingreso a cuenta. Si el Planner quiere que la clase se pruebe además en el scope anual, necesita una salida que publique el saldo previo al mínimo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "RIVA 39 y 41",
+      "summary": "instalments_already_made es un contador entero sin máximo legal declarado en la interfaz: el art. 39 habla de los tres primeros trimestres, de modo que el recorrido legal es 0 a 3 y este fichero no prueba un cuarto plazo. Si el llamador pudiera entregar más de tres, el módulo multiplicaría por un número que el precepto no contempla; conviene que la interfaz o el ADR fijen el máximo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "123.uno.A) c), segunda frase",
+      "summary": "La imputación por partes iguales entre tres actividades da 1/3, que no tiene representación decimal exacta. Como la entrada es decimal, la precisión la decide el llamador y el módulo multiplica lo que recibe; ningún caso del fichero prueba ese reparto para no inventar un truncamiento que el texto legal no manda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "123.uno.A) b)",
+      "summary": "La regla b) (las cuotas solo se deducen en la declaración-liquidación del último período del año y no en un período posterior) es una regla de imputación temporal que el scope no puede comprobar: calcula la cuota anual y recibe el hecho ya referido al ejercicio que se juzga. Ningún escenario la reconstruye, igual que el RIVA 38.2 no se prueba en su vertiente temporal.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "123.uno.D)",
+      "summary": "La liquidación de las importaciones se rige por las normas generales y el módulo no la modela: llega dentro de input_vat_on_current_operations cuando proceda. Es una decisión del Planner (ADR 015) y queda anotada para que el auditor sepa que su ausencia es deliberada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (worktree desechable de mktemp -d sobre esta rama con la sola línea «input input_vat_on_common_acquisitions content money» añadida al bloque de declaraciones del módulo, que es el texto de la metadata congelada del ticket: 0 diagnósticos en el fichero del Oracle y 1 error en total, el del fichero de tests del Coder, que todavía no define la entrada nueva)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (en la rama tal cual no se puede usar como puerta todavía: 33 errores, todos del fichero de tests y todos «input_vat_on_common_acquisitions: unknown identifier for a variable of scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement», porque el módulo de src/iva/2026/iva_simplified_settlement.catala_en.md en main es anterior al ADR 027 y wave-2c/W4-IVR-02/coder no tiene ningún commit sobre main: la entrada recongelada la introduce el Coder en su rama)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 3.07
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado, por instrucción del ticket: el Oracle trabaja en paralelo al Coder sobre un esqueleto sin lógica y sus aserciones fallarían por construcción; el cruce contra la implementación lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

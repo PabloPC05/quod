@@ -1,0 +1,199 @@
+{
+  "ticket_id": "W4-IS-04",
+  "role": "oracle",
+  "module": "Lis_related_party_transactions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$1,000,000.00",
+    "$250,000.00",
+    "$45,000,000.00",
+    "30 %",
+    "70 %",
+    "75 %",
+    "1,5 veces",
+    "5 veces",
+    "25 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "16.1",
+      "summary": "El límite aplicable es el mayor de los dos importes legales (30 por ciento del beneficio operativo y millón prorrateado), no su suma: con beneficio operativo de $1,000,000.00 el techo esperado es $1,000,000.00 y con beneficio operativo nulo el «en todo caso» sigue deduciendo $500,000.00 de un gasto de $500,000.00 (ADR 011 §4).",
+      "adr": "011"
+    },
+    {
+      "article": "16.1",
+      "summary": "El 30 por ciento del beneficio operativo se espera con un solo redondeo al céntimo más próximo, mitad al alza: 30 % × $3,333,333.33 = 999.999,999 → $1,000,000.00 deducibles y $200,000.00 no deducibles de un gasto de $1,200,000.00 (ADR 003 §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "16.2",
+      "summary": "La diferencia entre el límite y los gastos netos del período se espera por unused_limit_to_carry_forward, no como gasto deducible: $0.01 con gastos de $5,999,999.99 frente a un límite de $6,000,000.00, y $0.00 en cuanto los gastos alcanzan o superan el techo.",
+      "adr": null
+    },
+    {
+      "article": "16.4",
+      "summary": "El millón se prorratea por días sobre 365 (ADR 011 §7): 1.000.000 × 182 ÷ 365 = 498.630,136986… → $498,630.14, que con beneficio operativo de $1,000,000.00 supera al 30 por ciento ($300,000.00) y deja $98,630.14 de diferencia del art. 16.2 con gastos de $400,000.00.",
+      "adr": "011"
+    },
+    {
+      "article": "16.5",
+      "summary": "El booleano de la deuda de adquisición no cambia el resultado esperado en ninguno de sus dos valores: con deuda de hasta el 70 por ciento del precio el límite adicional no se aplica y el techo es el del art. 16.1, y con deuda por encima ADR 011 §10 fija que el importe del límite adicional no se reconstruye porque depende del beneficio operativo de la entidad adquirente, que es un dato.",
+      "adr": "011"
+    },
+    {
+      "article": "16.6",
+      "summary": "La entidad de crédito o aseguradora y el período de extinción deducen los gastos financieros netos íntegros ($10,000,000.00 y $7,000,000.00 sobre un techo de $6,000,000.00) y unused_limit_to_carry_forward vale $0.00, porque el art. 16.2 adiciona una diferencia del límite que aquí no existe.",
+      "adr": null
+    },
+    {
+      "article": "16.1",
+      "summary": "Suelo $0 en la deducción y en el importe no deducible con gastos financieros netos negativos (−$500,000.00): los ingresos por cesión de capitales propios superan a los gastos y no hay deducción negativa (ADR 003 §4.1). La diferencia del art. 16.2 en ese supuesto no la fija el texto y no se asevera.",
+      "adr": "003"
+    },
+    {
+      "article": "17.5",
+      "summary": "La diferencia del art. 17.5 se espera con signo: $150,000.00 − $100,000.00 = $50,000.00, $0.00 con valores iguales y −$0.01 y −$20,000.00 cuando el valor de mercado es inferior al fiscal. El texto integra «la diferencia», no una deducción, así que el suelo $0 de ADR 003 §4.1 no la alcanza (ADR 025 §1.6 lo cierra expresamente, en contraste con el «exceso» del art. 17.6, que sí se acota en $0.00).",
+      "adr": "025"
+    },
+    {
+      "article": "17.6",
+      "summary": "El art. 17.6 integra «el exceso» y sí tiene suelo: con valor de mercado $100,000.00 y valor fiscal $150,000.00 la renta esperada es $0.00, no −$50,000.00. Es el contraste deliberado con el art. 17.5.",
+      "adr": null
+    },
+    {
+      "article": "17.10",
+      "summary": "Con capital_reduction_returns_contributions en falso la renta esperada es $0.00 aunque el valor de mercado supere al fiscal en $50,000.00: «no determinará para los socios rentas, positivas o negativas».",
+      "adr": null
+    },
+    {
+      "article": "18.3",
+      "summary": "Los dos umbrales se leen al revés uno del otro (ADR 003 §1.1): el contenido simplificado exige cifra de negocios «inferior a 45 millones» (estricto, $45,000,000.00 ya no lo tiene) y la exención de la letra d) exige que la contraprestación «no supere» los $250,000.00 (no estricto, el valor exacto sigue exento).",
+      "adr": "003"
+    },
+    {
+      "article": "18.3",
+      "summary": "La obligación de documentar y el contenido simplificado son dos preguntas distintas del precepto, y ADR 025 §1.1 fija qué salida recoge cada una: specific_documentation_required es la exigibilidad de la documentación del párrafo primero —la que el precepto llama «la documentación específica»— y vale verdadero también cuando el contenido exigido es el simplificado; simplified_documentation_required es el contenido del párrafo segundo con las cinco exclusiones del tercero. El art. 18.3 tiene tres estados y no dos: supuesto del párrafo cuarto → las dos falsas; exigible con el contenido del párrafo segundo → las dos verdaderas; exigible con el contenido general → específica verdadera y simplificada falsa. Los quince escenarios del apartado aseveran por tanto las dos salidas, y los trece que ya lo hacían no cambian de valor.",
+      "adr": "025"
+    },
+    {
+      "article": "18.3",
+      "summary": "Los dos escenarios en que la documentación es exigible CON contenido simplificado —$44,999,999.99 de cifra de negocios y $250,000.01 de contraprestación— aseveran specific_documentation_required = verdadero, como ordena ADR 025 §1.1: el párrafo segundo no exime de documentar («Dicha documentación tendrá un contenido simplificado»: la misma documentación con menos contenido), y el único párrafo que la declara no exigible es el cuarto; el tercero solo niega el contenido simplificado. Son las dos aserciones que la entrega anterior había retirado para no aseverar una lectura no determinada, y que este reintento repone: todas se deducen del texto, no de una ejecución.",
+      "adr": "025"
+    },
+    {
+      "article": "18.3",
+      "adr": "025",
+      "summary": "La cifra de negocios de los 45 millones es la de «las personas o entidades vinculadas» que documentan: la del declarante y, si integra un grupo, la consolidada que aporte el llamador (ADR 025 §1.2). Qué cifra se toma con grupo lo difiere el precepto al reglamento (RIS, que no está en sources/, ADR 011 §9), así que no cambia ninguna cifra del módulo: los quince escenarios leen la cifra de la entidad que documenta ($10,000,000.00, $44,999,999.99, $45,000,000.00, $45,000,000.01 y $50,000,000.00)."
+    },
+    {
+      "article": "18.6",
+      "adr": "025",
+      "summary": "Los dos requisitos cualitativos del art. 18.6 —«los medios materiales y humanos adecuados para el desarrollo de la actividad» de la letra a) y los criterios «por escrito» de la letra c) 1.º— son precondiciones del llamador (ADR 003 §4.4 y ADR 025 §1.3): quien invoca el scope afirma que concurren, y no se convierten en entradas porque no son importes ni cambian ninguna cifra. El último párrafo (el incumplimiento del número 2.º respecto de un socio no impide aplicar el apartado a los restantes) no necesita campo: el scope ya es de un socio y el llamador lo invoca una vez por socio. La salida publica los tres requisitos cuantitativos: 0,80 de ingresos profesionales > 0,75; 0,80 de retribuciones ≥ 0,75 del resultado previo; y $50,000.00 ≥ 1,5 × $30,000.00 = $45,000.00 o, sin asalariados análogos, ≥ 5 × $7,200.00 = $36,000.00."
+    },
+    {
+      "article": "17.6 y 17.10",
+      "adr": "025",
+      "summary": "El scope modela el párrafo primero del art. 17.6 con la exclusión del art. 17.10 (ADR 025 §1.4); la distribución de beneficios del art. 17.7 y la prima de emisión del párrafo segundo del 17.6 quedan fuera porque ningún hecho de la interfaz los distingue de la reducción de aportaciones. Los escenarios con el booleano en falso esperan $0.00 aunque el valor de mercado supere al fiscal en $50,000.00: es la lectura del 17.10 («no determinará para los socios rentas, positivas o negativas»), no un suelo, y por eso el caso afirma la ausencia de renta y no una diferencia negativa."
+    },
+    {
+      "article": "16.1",
+      "adr": "025",
+      "summary": "net_financial_expenses llega ya depurado de los gastos no deducibles de las letras g) y h) del art. 15 y del art. 15 bis, como exige la definición del apartado (ADR 025 §1.7): el llamador los resta en el módulo del art. 15 y volver a minorarlos aquí sería una doble reducción del mismo importe. Nada cambia en la interfaz ni en ninguna cifra de los catorce escenarios del art. 16."
+    },
+    {
+      "article": "18.3",
+      "summary": "Las cinco operaciones del párrafo tercero y las dos exenciones del cuarto entran como hechos del llamador, así que sus escenarios esperan simplified_documentation_required en falso y specific_documentation_required en verdadero (salvo las exenciones, que dejan las dos en falso). El 25 por ciento de la letra 1.º y la vinculación del art. 18.2 son hechos ya calificados (ADR 011 §10) y no se convierten en literales porcentuales; el 25 por ciento sí se ejercita como participación en el art. 18.11 (0, 0,25 y 1).",
+      "adr": "011"
+    },
+    {
+      "article": "18.6",
+      "summary": "Los cortes no son simétricos: la letra a) «más del 75 por ciento» es estricta y 0,75 exacto rompe la presunción; la letra b) «no sea inferior al 75 por ciento» no lo es y 0,75 exacto la mantiene. Se prueban los tres literales de cada corte (0,7499, 0,75 y 0,7501).",
+      "adr": "003"
+    },
+    {
+      "article": "18.6.c) 2.º",
+      "summary": "El mínimo por socio-profesional es 1,5 × salario medio ($45,000.00) y, en ausencia de asalariados análogos, 5 × IPREM ($36,000.00): se prueban los tres literales de cada mínimo y el mínimo exacto cumple, porque el texto dice «no sea inferior» y «no podrá ser inferior».",
+      "adr": null
+    },
+    {
+      "article": "18.6.c) 2.º",
+      "summary": "El mínimo se espera con un solo redondeo al céntimo más próximo, mitad al alza: 1,5 × $30,000.01 = 45.000,015 → $45,000.02, de modo que $45,000.01 no cumple y $45,000.02 sí (ADR 003 §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "18.6.c) 2.º",
+      "summary": "Mínimos a cero: con salario medio de $0.00 el mínimo es $0.00 y una retribución de $0.00 cumple; sin asalariados análogos y con IPREM de $0.00 el mínimo es $0.00 y una retribución de $0.01 lo supera. El producto no necesita un divisor blindado.",
+      "adr": null
+    },
+    {
+      "article": "18.11",
+      "summary": "Convenio de signo: el valor convenido es lo que la entidad paga al socio, así que convenido por encima de mercado es diferencia a favor del socio (letra a) y por debajo es diferencia a favor de la entidad (letra b). Con un 25 por ciento de participación, el tramo del porcentaje de una diferencia de $50,000.00 es $12,500.00 y el resto $37,500.00. ADR 025 §1.5 lo fija como convenio de interfaz de la spec —y no como lectura del precepto, que es simétrico—, porque sin él el signo de los cuatro importes de salida es indeterminado; la operación se lee desde la entidad que declara.",
+      "adr": "025"
+    },
+    {
+      "article": "18.11.a)",
+      "summary": "La letra a) califica la diferencia ENTERA como retribución de fondos propios para la entidad, en sus dos incisos: el del porcentaje («se considerará como retribución de fondos propios para la entidad y como participación en beneficios para el socio») y el del resto («tendrá para la entidad la consideración de retribución de fondos propios y para el socio o partícipe de utilidad percibida»). Por eso own_funds_remuneration_amount es la diferencia completa —$50,000.00 con una participación del 25 por ciento, no $12,500.00— y el porcentaje solo reparte el lado del socio: $12,500.00 de participación en beneficios y $37,500.00 de utilidad percibida. En la letra b) la parte proporcional es una aportación a los fondos propios, sin salida en el scope, y el resto es renta de la entidad y liberalidad del socio.",
+      "adr": null
+    },
+    {
+      "article": "18.11",
+      "summary": "Los porcentajes de participación 0 y 1 (los dos extremos de la fracción, ADR 003 §3.e.2) se prueban sin clamp y no alteran el lado de la entidad: con 0 el tramo proporcional vale $0.00, la diferencia entera ($50,000.00) es utilidad percibida por el socio y own_funds_remuneration_amount sigue siendo $50,000.00; con 1 el tramo proporcional absorbe la diferencia ($50,000.00 de retribución de fondos propios y de participación en beneficios) y no queda utilidad.",
+      "adr": "003"
+    },
+    {
+      "article": "16 y 18.3",
+      "summary": "Los internal de la spec (thirty_percent_limit, million_euro_limit, applicable_financial_expense_limit, simplified_documentation_applicable, minimum_remuneration_per_partner, difference_favouring_partner y difference_favouring_entity) no se aseveran porque un test de Catala no puede leerlos; cada uno se prueba por la salida con importes que distinguen la lectura correcta de sus vecinas.",
+      "adr": null
+    },
+    {
+      "article": "Puerta de entrega",
+      "summary": "clerk typecheck del proyecto entero en verde (salida 0, «Typechecking successful!» y ningún diagnóstico sobre este fichero), que es la puerta del rol: prueba que los 65 tests encajan con la catala-metadata congelada. No se ejecuta clerk test como criterio de entrega porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción; el cruce contra la implementación lo hace la auditoría streaming al unir las dos ramas.",
+      "adr": null
+    },
+    {
+      "article": "Reintento tras ADR 025",
+      "adr": "025",
+      "summary": "Esta entrega repone las dos aserciones de specific_documentation_required que la anterior había retirado ($44,999,999.99 de cifra de negocios y $250,000.01 de contraprestación, las dos con valor verdadero, ADR 025 §1.1) y cierra las siete dudas del cierre anterior con las lecturas del ADR: no cambia ningún otro valor esperado porque ninguno dependía de las seis dudas restantes. Los 65 escenarios se recalculan desde el BOE con las mismas entradas y las mismas cuentas."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "18.3 y metadata del ticket",
+      "summary": "ADR 025 §1.8 declara la catala-metadata de W4-IS-04 recongelada de 206f9c2e… a 637171cf… con los comentarios que fijan el contrato (el significado de las dos salidas del art. 18.3, §1.1), pero en main el texto congelado de docs/wave4_backlog/sociedades.json sigue siendo el de 206f9c2e… y planner_freeze sigue en 64dcccf7… en vez del ff91ea38… que el commit del ADR anuncia: la recongelación no está materializada en el fragmento. No afecta a ningún puerto ni a ningún valor de estos tests —por eso el fichero tipa— pero mientras no se corrija, el comentario que debía impedir que la duda del significado vuelva a nacer no está en la metadata que leen Coder y Oracle, y el SHA del fragmento contradice al ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.94
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "grep '^>' src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md: la única línea que empieza por '>' es la directiva '> Using Lis_related_party_transactions'; grep -c '^#[test]' da 65 y no hay ninguna variante mal escrita (#[Test], ##[test], # [test])",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret (no es la puerta del rol, AGENTS.md §5.2): no se ejecuta contra el esqueleto de la rama porque sin lógica las 65 aserciones fallan por construcción; el cruce con el módulo del Coder lo hace la auditoría streaming al unir las dos ramas",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

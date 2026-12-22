@@ -1,0 +1,33 @@
+{
+  "id": "A20-10",
+  "turn": 1,
+  "sha256": "e8b18b0f1c09f6252315c17756b80196f3089720216163947715b22c28d1d51e",
+  "path": "src/a20/2026/aplusmanchadisability.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.6583700180053711,
+      "sha256": "31e5fa7b3b9dfd6c844889347cabcb9dcf013ff250e64a67a681d2b41b696533"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.2911508083343506,
+      "sha256": "f8954b58cb67cfc558d089116e7be60621b18c09926dd54ad67fed832547089d"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.8044769763946533,
+      "sha256": "e926ccb141bbaace78a06774525c8488ebbf44d67218dbb727391feb5424e898"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.5679481029510498,
+      "sha256": "6886d13efbc38c75ccee02358422a80680d52798d1fae9950c3b001e8b897ef8"
+    }
+  ],
+  "accepted": true
+}

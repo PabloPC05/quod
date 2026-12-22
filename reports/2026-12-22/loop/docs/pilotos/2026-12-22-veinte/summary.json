@@ -1,0 +1,106 @@
+{
+  "n": 20,
+  "initial": 16,
+  "automatic": 19,
+  "manual": 1,
+  "complete": 20,
+  "cases": 121,
+  "median_ms": 88785.5,
+  "baseline_ms": 2204841,
+  "passed": false,
+  "head": "7efe9293ba20fc742857a925b5cd8a3531aadcbc",
+  "by_tier": {
+    "T1": {
+      "n": 9,
+      "initial": 6,
+      "automatic": 9,
+      "manual": 0,
+      "complete": 9,
+      "cases": 37,
+      "median_ms": 95022,
+      "baseline_ms": 1229411
+    },
+    "T2": {
+      "n": 11,
+      "initial": 10,
+      "automatic": 10,
+      "manual": 1,
+      "complete": 11,
+      "cases": 84,
+      "median_ms": 88771,
+      "baseline_ms": 975430
+    }
+  },
+  "by_tax": {
+    "AJD": {
+      "n": 5,
+      "initial": 5,
+      "automatic": 5,
+      "manual": 0,
+      "complete": 5,
+      "cases": 34,
+      "median_ms": 86317,
+      "baseline_ms": 441214
+    },
+    "IEDMT": {
+      "n": 1,
+      "initial": 0,
+      "automatic": 1,
+      "manual": 0,
+      "complete": 1,
+      "cases": 8,
+      "median_ms": 223891,
+      "baseline_ms": 223891
+    },
+    "IP": {
+      "n": 3,
+      "initial": 1,
+      "automatic": 2,
+      "manual": 1,
+      "complete": 3,
+      "cases": 12,
+      "median_ms": 87788,
+      "baseline_ms": 400708
+    },
+    "IS": {
+      "n": 2,
+      "initial": 2,
+      "automatic": 2,
+      "manual": 0,
+      "complete": 2,
+      "cases": 12,
+      "median_ms": 89025.5,
+      "baseline_ms": 178051
+    },
+    "ISD": {
+      "n": 4,
+      "initial": 3,
+      "automatic": 4,
+      "manual": 0,
+      "complete": 4,
+      "cases": 22,
+      "median_ms": 91911.0,
+      "baseline_ms": 515339
+    },
+    "LGT": {
+      "n": 2,
+      "initial": 2,
+      "automatic": 2,
+      "manual": 0,
+      "complete": 2,
+      "cases": 12,
+      "median_ms": 86586.0,
+      "baseline_ms": 173172
+    },
+    "TPO": {
+      "n": 3,
+      "initial": 3,
+      "automatic": 3,
+      "manual": 0,
+      "complete": 3,
+      "cases": 21,
+      "median_ms": 91572,
+      "baseline_ms": 272466
+    }
+  }
+}

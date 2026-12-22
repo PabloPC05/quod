@@ -1,0 +1,53 @@
+{
+  "ticket": "W2-IB-12",
+  "comunidad": "illes_balears",
+  "modulo": "BalearicIslands_birth_and_adoption_deductions",
+  "articulos": [
+    "Illes Balears 6 ter",
+    "Illes Balears 6 quater"
+  ],
+  "estado": "resuelto",
+  "culpable_por_asercion": [
+    {
+      "asercion": "Duda `needs_adr` del cierre del Oracle (art. 6 ter.3.b), párrafo tercero, y art. 6 ter.4): ¿se componen las dos reducciones del 50 % (900,00 × 1/2 × 1/2 = 225,00) o prevalece una sola (450,00)?",
+      "culpable": "oracle",
+      "fundamento": "El valor esperado del Oracle es correcto: el ADR 007 §13 («Arts. 6 ter y 6 quater de Illes Balears: las dos reducciones del 50 % se componen») fija la composición en el orden del texto —primero la reducción del art. 6 ter.3.b), párrafo tercero, ya aplicada sobre la «deducción correspondiente», y después el reparto del art. 6 ter.4 sobre «este importe»— con las dos fracciones en `decimal` y un único redondeo final (ADR 003 §3.d), y da como casos de control 225,00 / 450,00 / 450,00 / 900,00. El defecto es solo documental: el cierre del Oracle marcaba la duda como `needs_adr: true` y decía que «no está cerrada por ningún ADR» cuando el ADR 007 §13 ya la había resuelto. Se cierra en el cierre con `needs_adr: false`, severidad `baja` y la cita, sin tocar ninguna aserción ni ningún valor esperado."
+    }
+  ],
+  "aserciones_fallidas": [],
+  "ramas": {
+    "coder": "wave2/W2-IB-12/coder",
+    "oracle": "review/luffy-W2-IB-12-oracle"
+  },
+  "cruce_final": {
+    "base": "feat/wave2b-luffy",
+    "typecheck": "ok",
+    "avisos_de_fronteras": 0,
+    "problemas_de_contrato": 0,
+    "ficheros": [
+      {
+        "fichero": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions.catala_en.md",
+        "rol": "coder",
+        "ocaml": "49/49",
+        "python": "49/49",
+        "c": "49/49"
+      },
+      {
+        "fichero": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions_oracle.catala_en.md",
+        "rol": "oracle",
+        "ocaml": "84/84",
+        "python": "84/84",
+        "c": "84/84"
+      }
+    ]
+  },
+  "propuesta_adr": null,
+  "notas": [
+    "Diagnóstico: el cruce ciego de las ramas originales ya daba `ok: true` (Coder 49/49 y Oracle 84/84 en ocaml, python y c, typecheck en verde, cero problemas de fronteras y de contrato). Lo que escaló el ticket fue la puerta de cierre: `collect_reports.py --strict` marcaba un único error en todo el repositorio (139 informes), exactamente la duda `needs_adr` del Oracle de este ticket. Tras cerrarla, la puerta queda en verde: 0 dudas que exigen ADR, 0 errores y 0 avisos.",
+    "El Coder no se toca. Su `applicable_deduction` compone `full_deduction × (1,0 | 0,5) × (1,0 | 0,5)` en `decimal` y convierte a `money` una sola vez al final, que es literalmente el ADR 007 §13 y el redondeo único del ADR 003 §3.d; la asimetría entre nacimiento y adopción (el art. 6 quater.5 no tiene el párrafo del 50 % del art. 6 ter.3.b) está modelada tal como la letra la fija, y las excepciones de los apartados 8 se declaran con `label`/`exception` y condiciones positivas, sin ningún `not` artificial.",
+    "El Oracle no se toca en su cálculo: sus filas de composición esperan 225,00 y 450,00, y sus tablas de frontera cubren los seis umbrales con `u-0,01`, `u` y `u+0,01` y las dos `edge_classes` del ticket (`negative_money`, `zero_divisor`, con el divisor blindado por `Integer.max`).",
+    "Queda abierta, sin bloquear, la duda de severidad `media` de las dos ramas sobre el art. 6 ter.5, párrafo segundo, y el art. 6 quater.4, párrafo segundo (declaración conjunta con órdenes distintos por progenitor, que la `catala-metadata` congelada no puede expresar con un solo orden y un booleano): no la resuelve el ADR 007, no se ha tocado el código por ella y queda como deuda del contrato del llamador. El ADR 007 §13 no la cubre.",
+    "Cambio único de la auditoría: `docs/ticket_reports/W2-IB-12__oracle.json` en `review/luffy-W2-IB-12-oracle` (commit 7ce63e6), tres líneas de la primera duda (resumen, severidad `media` → `baja`, `needs_adr` `true` → `false`). `python3 -m json.tool` en verde y `verify-scope --role oracle` acotado a los dos ficheros del rol.",
+    "No se ha tocado la spec congelada, el fragmento del backlog, `WAVE2_BACKLOG.json`, ningún ADR, `main`, `feat/wave2b-luffy` ni las ramas de otros tickets; no ha habido `push` ni `merge`. Los worktrees temporales se han creado con `mktemp -d` y se han retirado al terminar."
+  ]
+}

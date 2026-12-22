@@ -1,0 +1,3 @@
+{"file": "test_raw_waste_weight.catala_en.md", "total": 3, "failed": []}
+{"file": "test_raw_waste_weight_oracle.catala_en.md", "total": 16, "failed": ["Oracle_RawWasteWeight_2", "Oracle_RawWasteWeight_3", "Oracle_RawWasteWeight_4"]}
+{"file": "test_raw_waste_weight_recheck.catala_en.md", "total": 19, "failed": ["RecheckWeight1", "RecheckWeight4"]}

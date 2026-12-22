@@ -1,0 +1,131 @@
+{
+  "ticket_id": "W2-AS-06",
+  "role": "auditor",
+  "module": "Asturias_home_acquisition_deductions",
+  "thresholds_verified": [
+    "$15,000.00",
+    "$5,000.00",
+    "$1,000.00",
+    "3 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4 y 6 (texto literal)",
+      "summary": "Los 12 párrafos legales del módulo son idénticos byte a byte a `sources/ccaa/2026/asturias/BOE-A-2015-945.md:275-289` y `:297-321`: `check_legal_text.py` reparte 18 párrafos en 12 idénticos y 0 avisos, y compruebo además el sentido inverso, que ninguna línea de cuerpo de los dos bloques falta del módulo (0 ausencias). Ni resumen, ni paráfrasis, ni redacción 2027: el cuerpo transcrito es el del art. 39.1 de la Ley 5/2025 que fija la consolidación a 2026-01-01.",
+      "adr": null
+    },
+    {
+      "article": "4 y 6 (spec congelada)",
+      "summary": "El bloque `catala-metadata` del módulo declara exactamente lo del fragmento del Planner (`docs/wave2_backlog/asturias.json`, huella `0c4b4dd40c6a8d698b2e8eec8cf83766f733f60caf5ca51af560b95864b5a184`): las tres entradas y la salida de cada scope, los `internal` en `decimal` de la base y del reparto y el `annual_cap` en `money`, sin campo añadido ni retirado y sin sub-scopes. La única diferencia de bytes es el salto de línea final del bloque, que llevan los 21 módulos de Asturias por convención de formato y no altera ninguna declaración.",
+      "adr": null
+    },
+    {
+      "article": "4.5 y 4.6",
+      "summary": "Los 15.000 euros son una cota de la BASE («La base máxima de esta deducción será de 15 000 euros») y el art. 4.6 manda prorratear «la base máxima de la deducción»: el módulo divide el tope antes de comparar (`Decimal.min` de las cantidades con 15.000 ÷ n) y aplica el 3 por ciento después, de modo que cada contribuyente acota lo que él satisfizo contra su parte del tope. Con n = 2 y 1.000,00 satisfechos da 30,00 y no 15,00 (prorratear la deducción) ni 900,00 (no prorratear nada), que es el caso que discrimina la lectura.",
+      "adr": "007"
+    },
+    {
+      "article": "6.1, 6.2 y 6.6",
+      "summary": "El tope del art. 6 es un importe de deducción («Hasta 5.000 euros» / «Hasta 1.000 euros» y «el límite máximo de la deducción se fijará en la cuantía del citado gasto efectivo», «no podrá superar en ningún caso»), así que la deducción es `Money.min` del gasto efectivo con el tope anual y se reparte después entre los contribuyentes con derecho. Con 6.000,00 de gasto y dos contribuyentes da 2.500,00 (5.000,00 ÷ 2) y no 3.000,00, y el entero de 1.000,01 en un ejercicio sucesivo da 1.000,00 mientras en el primero da 1.000,01.",
+      "adr": "007"
+    },
+    {
+      "article": "4.1 y 6 (redondeo)",
+      "summary": "Ninguna magnitud se compone dos veces sobre `money`: el art. 4 arrastra tope prorrateado, mínimo y producto del 3 por ciento en `decimal` (0,03 es la fracción exacta) y convierte con `$1.00 * (…)` una sola vez; el art. 6 acota en `money` con `Money.min` —operación que no redondea— y hace el reparto y la conversión en `decimal` y `money` una sola vez. El `annual_cap` en `money` es legítimo porque el tope del art. 6.1 es él mismo un importe legal (ADR 003 §3.c.2), no un intermedio aritmético.",
+      "adr": "003"
+    },
+    {
+      "article": "4.6 y 6.6 (divisor)",
+      "summary": "El número de contribuyentes con derecho es precondición del llamador (entero >= 1) y se blinda con `Integer.max of (…, 1)`, así que la clase `zero_divisor` no divide por cero y la fracción de reparto `1.0 / n` queda en `(0, 1]`. Compruebo los dos scopes con n = 0 y con n negativo en los tests: dan el importe íntegro, nunca `$0` ni un importe de signo invertido.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1, 4.2 y 6 (suelo y requisito)",
+      "summary": "La salida de los dos scopes se acota en `$0` (regla de las deducciones de la Oleada 2: una minoración en cuota nunca es negativa), tanto con cantidades satisfechas o gasto negativo como, en el art. 4, cuando el mínimo de la base sale negativo; se acota la deducción y no la base. El derecho del art. 4 entra como única `exception` de condición positiva sobre un `label` general, sin ninguna condición negativa: `check_repo.py` no emite para este módulo el aviso de `under condition … not (…)` que sí emite para otros ocho ficheros del repo.",
+      "adr": "003"
+    },
+    {
+      "article": "4 y 6 (devengo)",
+      "summary": "Ninguno de los dos scopes recibe fechas ni edades: el grado de discapacidad, la convivencia de más de 183 días y las rentas de hasta 35.000 euros del art. 4.1 y 4.2 son hechos acreditados del llamador y el ejercicio del art. 6.1 es un booleano, de modo que no hay circunstancia personal o familiar que medir a la fecha de devengo ni edad que calcular con `CompletedAge`. No procede la clase `boundary_dates` y el Oracle razona por qué no se declara.",
+      "adr": "001"
+    },
+    {
+      "article": "4 y 6 (tests)",
+      "summary": "Cada umbral del ticket está en sus tres literales —14.999,99 / 15.000,00 / 15.000,01, 4.999,99 / 5.000,00 / 5.000,01, 999,99 / 1.000,00 / 1.000,01, y las fronteras del tope prorrateado 7.499,99 / 7.500,00 / 7.500,01— y cada base en `$0` y `$0.01`; las dos clases del ticket se cubren en los dos scopes, incluidos los negativos en la frontera (−$0.01) y el divisor negativo. El atributo es `#[test]` exacto dentro de bloque `catala` en los 90 casos, `clerk test --backend interpret` los ejecuta con 0 fallos y `check_boundaries.py` queda en verde (176/176 y 216/216). Recalculo por mi cuenta los 90 esperados con aritmética racional exacta desde la fórmula que leo en el BOE y coinciden todos, también los del Coder.",
+      "adr": "003"
+    },
+    {
+      "article": "integración del ticket",
+      "summary": "Red de la 2B, regla 10: el ticket ya está en `main` y su integración está hecha —fila de `docs/COVERAGE.md:233` en `auditado`, `W2-AS-06` presente en `docs/WAVE2_BACKLOG.json`—, así que no queda cola de integración pendiente para este ticket.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6.6",
+      "summary": "La nota 3 del módulo (líneas 44-46) justifica el reparto con una garantía que el redondeo desmiente: «garantiza que la suma de lo deducido por todos los contribuyentes con derecho no supere nunca el límite legal: `n × (límite ÷ n) = límite`». El propio Oracle del ticket da el contraejemplo en su línea 770: con 10.000,00 de gasto y tres contribuyentes cada declaración deduce 5.000,00 ÷ 3 = 1.666,67 y 3 × 1.666,67 = 5.000,01, un céntimo por encima de «Hasta 5.000 euros en el ejercicio en el que se lleve a cabo la adquisición o rehabilitación». No es un defecto del cálculo —el importe por declaración es el correcto con un solo redondeo al céntimo más próximo (ADR 003 §3.d.1) y el tope del art. 6.2 es «el importe total de esta deducción», no la suma de las declaraciones de los copropietarios—, sino de la frase que lo documenta: debería decir que la suma puede exceder el tope en céntimos de redondeo, como el ADR 007 §5 acepta para la escala. Se corrige con una línea de prosa, sin tocar el cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.6",
+      "summary": "El comentario del Oracle (línea 466) tiene la aritmética del caso mal y el esperado bien: dice «−6.000,00 acotado por la base máxima prorrateada (5.000,00) sigue siendo negativo (−5.000,00) y el 3 por ciento da −150,00 → $0.00», cuando `Decimal.min of (−6.000,00; 15.000,00 ÷ 3)` es −6.000,00 y el 3 por ciento −180,00. La aserción `$0.00` es la correcta bajo «la base máxima de la deducción se prorrateará entre ellos por partes iguales» y el suelo en `$0`, así que no cambia ningún resultado; solo el razonamiento escrito del caso debe rehacerse.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4 y 6 (encabezado del módulo)",
+      "summary": "El encabezado (líneas 18-24) excluye las cinco notas `<small>` de consolidación «conforme a `sources/README.md`», y ese README no contiene esa regla: solo manda comprobar que las notas no traigan efectos 2027. La autoridad real es `scripts/check_legal_text.py`, que declara las citas `>` y `<small>` fuera del texto legal, y la práctica de los módulos hermanos de Asturias, que unas veces las copian y otras no. La omisión no rompe la literalidad —el cuerpo de los dos artículos está completo y byte a byte—, pero la cita apunta a un documento que no dice lo que se le atribuye; basta con citar el script o `AGENTS.md` §1.1.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.6, segundo inciso",
+      "summary": "«No obstante, cuando los contribuyentes tengan distinto grado de parentesco con el ascendiente o descendiente, la aplicación de la reducción corresponderá a los de grado más cercano» no tiene entrada en la `catala-metadata` congelada: el módulo la resuelve en el llamador, que entrega ya contados los contribuyentes con derecho (nota 11) y así lo declara el contrato de `taxpayers_sharing_deduction`. Con la interfaz congelada ningún resultado puede divergir, y el reparto por partes iguales es el único caso que los tests pueden fijar; queda anotado para que el Planner decida si la prelación por parentesco merece campo propio en una revisión futura del fragmento.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de verify-scope: 673b246297f4060fc499524cb322ba8843bd2e70)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_home_acquisition_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.38
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 5.31
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 30.41
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_home_acquisition_deductions.catala_en.md src/ccaa/tests/test_asturias_home_acquisition_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 70.7
+    },
+    {
+      "command": "recalculo propio de los 90 esperados de los dos ficheros de tests con aritmética racional exacta y redondeo mitad al alza",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-06 --role auditor --base 673b246297f4060fc499524cb322ba8843bd2e70",
+      "status": "ok",
+      "duration_seconds": 0.97
+    }
+  ]
+}

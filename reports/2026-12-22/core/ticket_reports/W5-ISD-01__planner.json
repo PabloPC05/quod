@@ -1,0 +1,105 @@
+{
+  "ticket_id": "W5-ISD-01",
+  "role": "planner",
+  "module": "Isd_transfer_and_taxable_event",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "CC 618 y CC 619",
+      "summary": "La entrega se califica con las dos definiciones literales del Código Civil y solo las ramas lucrativas llegan al hecho imponible del art. 3.1.b). La liberalidad, la aceptación y el carácter exigible de los servicios son hechos del llamador.",
+      "adr": "012"
+    },
+    {
+      "article": "CC 619",
+      "summary": "«siempre que no constituyan deudas exigibles» se modela con la entrada positiva `service_constitutes_payable_debt`; la metadata no declara ninguna condición negativa artificial (AGENTS §1.2).",
+      "adr": "012"
+    },
+    {
+      "article": "LIRPF 6.4",
+      "summary": "La renta del perceptor solo queda fuera del IRPF si está sujeta al ISD: `donee_income_subject_to_personal_income_tax` es la negación exacta de la sujeción al ISD.",
+      "adr": "012"
+    },
+    {
+      "article": "LIRPF 33 y 36",
+      "summary": "El donante tiene ganancia o pérdida patrimonial por la diferencia de valores (arts. 33.1, 34.1.a) y 36), salvo en la donación del art. 20.6 ISD (art. 33.3.c), cuyo hecho publica W5-ISD-04 y entra como `assets_covered_by_article_20_6`.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 3.1.b y 3.2",
+      "summary": "El hecho imponible y la exclusión de las personas jurídicas viven en un scope propio (`IsdDonationTaxableEvent`), separado de la calificación civil.",
+      "adr": null
+    },
+    {
+      "article": "ISD 3.1.b), cláusula residual",
+      "summary": "`IsdTransferNature` gana la variante `OtherGratuitousInterVivos` para «cualquier otro negocio jurídico a título gratuito, «intervivos»»: la entrega gratuita a la que le falta la liberalidad o la aceptación sigue sujeta al ISD, sin renta del perceptor (art. 6.4 LIRPF) y con ganancia del donante (arts. 33.1, 34.1.a y 36 LIRPF), de modo que el `scope` es total (ADR 024 §1).",
+      "adr": "024"
+    },
+    {
+      "article": "CC 619, segunda parte",
+      "summary": "La donación modal es `LucrativeInterVivos` y no `RemuneratoryInterVivos` —el texto no menciona mérito ni servicio—; sin aceptación acreditada no hay donación y la entrega cae en la cláusula residual del art. 3.1.b) (ADR 024 §2).",
+      "adr": "024"
+    },
+    {
+      "article": "CC 618, 622 y 623",
+      "summary": "`donee_acceptance_proven` es requisito de toda donación, también de las dos ramas del art. 619 CC: el precepto dice «Es también donación» y los arts. 622 y 623 someten las remuneratorias al título, que se perfecciona con la aceptación; sin ella la entrega gratuita sigue sujeta por la cláusula residual (ADR 024 §3).",
+      "adr": "024"
+    },
+    {
+      "article": "CC 619, primera parte frente a ISD 3.1.b)",
+      "summary": "Con deuda exigible y contraprestación onerosa a la vez prevalece `PayableServicePayment` por especialidad del art. 619 CC y porque es la única lectura que mantiene alcanzable esa rama; las tres consecuencias tributarias son idénticas en las dos naturalezas (ADR 024 §4).",
+      "adr": "024"
+    },
+    {
+      "article": "ISD 3.2, segundo inciso",
+      "summary": "`subject_to_corporate_income_tax` alcanza solo a los incrementos sujetos al ISD del art. 3.1: es `false` en `PayableServicePayment` y en `OnerousTransmission` aunque el perceptor sea persona jurídica, y el ISD y el IS nunca coexisten sobre el mismo incremento (ADR 024 §5).",
+      "adr": "024"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CC 619 y LIRPF 6.4",
+      "summary": "La zona intermedia entre la deuda exigible y la liberalidad (retribución pactada por debajo de mercado o gratificación no exigible) no está resuelta por el Código Civil: se deja al hecho del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CC 619 in fine e ISD 29",
+      "summary": "El gravamen del art. 619 se minora por la base (arts. 9.1.b y 16) en lugar de modelar el art. 29 del ISD, que queda fuera del alcance mínimo con su razón escrita.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id ISD_29_1987 ... && scripts/fetch_norm.sh --add --id LEY_22_2009_FINANCIACION_CCAA ... && scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <directorio de la stdlib de Catala 1.3.2> <fichero temporal> (Catala 1.3.2, `> Module Isd_scratch` y la metadata recongelada dentro de una valla ```catala-metadata```, fichero fuera del repo: typecheck en verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <directorio de la stdlib de Catala 1.3.2> <fichero temporal> (Catala 1.3.2, `> Module Isd_scratch` y la metadata recongelada dentro de una valla ```catala-metadata```, fichero fuera del repo: typecheck en verde)",
+      "status": "ok",
+      "duration_seconds": 41
+    },
+    {
+      "command": "python3 scripts/check_repo.py && python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

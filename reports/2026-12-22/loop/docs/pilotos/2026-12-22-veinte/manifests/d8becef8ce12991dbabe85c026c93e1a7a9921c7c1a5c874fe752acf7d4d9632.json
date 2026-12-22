@@ -1,0 +1,61 @@
+{
+  "base_sha": "c8808c767faec663cf9ae6954af9ec108890d685",
+  "candidate_sha": "9225e01d7109308c37beb1b84e700b4e9b85f1d6",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "47a085510f90bd3751e654b77661a903e05ac15481a8eac483a8edc829301e6f",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ca7585cb9c7dfa64c05b078fe060287dc48b0f783c939a4cd415be1492a70325",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "d4a89b6b8926b4d6e16f9ce7ae8f4538f18b0f0173ce4fa384b764a7586ee8ce",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "gate_ref": "50f7cb2e74c692d6dd8e18079fc978555aa26bac8cab3494bb55d9c9d4b97cf3",
+  "obligations": {
+    "CCAA_ANDALUCIA:2026:art-41": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/andalucia_property_transfer.catala_en.md",
+      "scope": "AndaluciaPropertyTransfer",
+      "source_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "test": "src/pilot/tests/test_andalucia_property_transfer.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "095f6f8c0644f3bc9983c015d02005b012a2f5646819398194f783fba32c4926",
+  "spec_hash": "73d5b19e863acbce8ab4e1dc5beadb95c2f828b6849fdf50b6999a3a5a8215ea",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "CCAA_ANDALUCIA:2026:art-41"
+}

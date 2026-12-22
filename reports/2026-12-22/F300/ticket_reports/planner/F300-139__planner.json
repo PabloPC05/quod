@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-139",
+  "module": "Batch_cdelegatedconversionlimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "20 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-511",
+      "summary": "Límite del número agregado de acciones computables de conversión y delegación respecto del número de acciones del capital al autorizar.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

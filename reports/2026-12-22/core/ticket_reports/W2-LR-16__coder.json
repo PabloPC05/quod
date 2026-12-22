@@ -1,0 +1,101 @@
+{
+  "ticket_id": "W2-LR-16",
+  "role": "coder",
+  "module": "LaRioja_tax_liability",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "LIRPF 73",
+      "summary": "La cuota íntegra autonómica no se recalcula: las dos cuotas que `LaRiojaGrossTax` (W2-LR-01) calcula con el art. 31 de la Ley 10/2017 y los arts. 56.2 y 73 a 76 LIRPF entran como entradas —el `consumes` congelado las enlaza con las salidas homónimas— y el cierre publica cada una por separado y su suma, que es la cuota íntegra del art. 73. Sumar dos importes legales ya redondeados al céntimo no introduce un segundo redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 56.3",
+      "summary": "El ajuste del mínimo personal y familiar es la diferencia entre el mínimo autonómico del art. 31 bis de la Ley 10/2017 y el estatal, con su signo y sin recorte: el precepto habla de mínimos «incrementados o disminuidos» y no acota la diferencia ni la condiciona a que sea positiva.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El 50 por ciento del agregado de los apartados 2, 3, 4 y 5 del art. 68 se acota en `$0` —una deducción es una minoración y un agregado negativo no puede aumentar la cuota— y se arrastra en `decimal`, porque con un agregado impar la mitad no es un importe entero de céntimos y ese medio céntimo entra en el redondeo único de la cuota líquida.",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 77.1.b)",
+      "summary": "La lista `regional_deductions` se suma con suelo en `$0` por sumando. Llega con las incompatibilidades del art. 32 de la Ley 10/2017 ya resueltas por el llamador y sin prorrateos pendientes: cada *scope* de deducción ya repartió su importe entre los contribuyentes con derecho, de modo que dividir aquí volvería a repartir lo repartido.",
+      "adr": "007"
+    },
+    {
+      "article": "La Rioja 32.16",
+      "summary": "Las deducciones de los apartados 14 y 15 del art. 32 entran en su propio campo, `patronage_and_heritage_deductions_total`, y no dentro de `regional_deductions`: `LaRiojaPatronageDeductionsLimit` (W2-LR-11) las publica ya acotadas por el 30 % de la cuota íntegra y por la cuota líquida disponible, que es lo que ordena el art. 32.16, y tenerlas aparte evita contarlas dos veces. Aun así se acotan en `$0` antes de restar.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.2",
+      "summary": "El suelo de la cuota líquida se modela con `label` y `exception` encadenadas a la regla del apartado 1, nunca con una condición negativa. La comparación se hace en `decimal` antes de convertir a `money`, así que el `$0.00` exacto queda fuera de la excepción y solo el resultado estrictamente negativo se recorta.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77",
+      "summary": "Redondeo único: la mitad del art. 68, la suma de la lista autonómica y el subtotal de los apartados 14 y 15 se arrastran en los tres internos `decimal` que declara la spec congelada, y la única conversión a `money` es la del último paso. Un interno en `money` entre dos operaciones redondearía dos veces.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77",
+      "summary": "El art. 77 no prorratea nada y la lista de deducciones llega ya repartida: no hay cociente que blindar con `Integer.max of (n, 1)`. Los ceros que colapsan las restas son el de la cuota íntegra y el de cada deducción, y se prueban todos, junto con los dos extremos del recorrido de la lista.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 56.3, 73 y 77 — `source_lines` del fragmento congelado",
+      "summary": "Los tres bloques de texto fijado del ticket no corresponden a sus artículos: el de `minimo_autonomico_56_3` (líneas 2056-2075) es el art. 54.2 LIRPF —patrimonios protegidos de personas con discapacidad—, el de `cuota_integra_73` (2470-2490) cae en los arts. 69 y 70 LIRPF, y el de `cuota_liquida_77` (2604-2640) es el art. 72 LIRPF sobre residencia habitual. El módulo transcribe los preceptos que implementa (art. 56 apartados 1 a 3 en las líneas 2100-2115, art. 73 en 2630-2633, art. 77 apartados 1 y 2 en 2704-2723 y el art. 32.16 de la Ley 10/2017 en 737-742), cada uno con la ruta y las líneas de su bloque, y `check_legal_text.py` los da por idénticos byte a byte al BOE. Conviene corregir `source_lines` del fragmento de la_rioja al recongelar, porque el Oracle recibió los mismos rangos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 77.1.b) y La Rioja 32.16",
+      "summary": "La spec congelada describe `regional_deductions` como «las deducciones autonómicas del art. 32 que el contribuyente aplica» y, aparte, `patronage_and_heritage_deductions_total` como el subtotal de los apartados 14 y 15. Se ha leído que la lista no incluye los apartados 14 y 15 —si los incluyera, se restarían dos veces—, que es además el reparto de parámetros de `LaRiojaPatronageDeductionsLimit` (W2-LR-11: `other_regional_deductions` frente a `patronage_and_heritage_deductions`). Si el Integrador prefiere la lista completa, hay que retirar el campo del subtotal o documentar el descuento.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 476.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-16 --role coder",
+      "status": "ok",
+      "duration_seconds": 1.0
+    }
+  ]
+}

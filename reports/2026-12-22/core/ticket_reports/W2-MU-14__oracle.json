@@ -1,0 +1,93 @@
+{
+  "ticket_id": "W2-MU-14",
+  "role": "oracle",
+  "module": "Murcia_single_parent_family_deduction",
+  "thresholds_verified": [
+    "$35,240.00",
+    "$8,000.00",
+    "183 días",
+    "$303.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "1.Dieciséis.1",
+      "summary": "La deducción es una cuantía única de 303,00 euros por contribuyente, no por descendiente: el apartado 1 concede «una deducción de 303 euros […] todo contribuyente que tenga a su cargo descendientes», sin multiplicar por el número de descendientes ni prorratear por días de convivencia. Todos los casos esperan 303,00 o 0,00 y ningún valor esperado depende de un producto, un porcentaje o una división.",
+      "adr": null
+    },
+    {
+      "article": "1.Dieciséis.5",
+      "summary": "«cuya suma […] excedan de 35.240 euros» es ser estrictamente mayor, así que el límite se cumple hasta 35.240,00 incluido y se pierde en 35.240,01. El caso Test_Oracle_Murcia_W2MU14_Sum_At_Limit (suma exactamente 35.240,00 → 303,00) es el que separa `<=` de `<`: un módulo que comparase con `<` devolvería 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dieciséis.5",
+      "summary": "La suma tiene tres sumandos: base imponible general, base del ahorro y anualidades por alimentos exentas percibidas por los hijos que convivan y den derecho a la deducción. Los casos están construidos para que cada sumando sea, por separado, el que lleva la suma por encima del umbral (ahorro solo en 35.240,01; anualidades solas en 35.240,01; céntimo de anualidades que convierte 35.239,99 en 35.240,00), de modo que olvidar uno de los tres rompe el cruce.",
+      "adr": null
+    },
+    {
+      "article": "1.Dieciséis.2.a) y b), 4 y 6",
+      "summary": "Las rentas del descendiente (8.000 euros), la convivencia sin persona ajena con la salvedad de los ascendientes con mínimo por ascendientes y los 183 días son hechos acreditados del llamador en la spec congelada (`dependent_descendants_income_limit_met` y `single_parent_family`). El test prueba su consecuencia jurídica en los dos valores de cada booleano: con cualquiera en `false` la deducción es 0,00 aunque la suma de renta sea cero.",
+      "adr": null
+    },
+    {
+      "article": "1.Dieciséis.4",
+      "summary": "El apartado 4 (convivir con descendientes que no dan derecho a deducción no hace perder la deducción si sus rentas no superan 8.000 euros) no es una excepción que silencie un conflicto, sino una precisión del supuesto: se pliega en `dependent_descendants_income_limit_met` y no exige `label`/`exception`. Ningún caso espera un `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "1.Dieciséis",
+      "summary": "Ningún apartado de los ADR de la oleada 2B resuelve el art. 1.Dieciséis de Murcia: el ADR 006 §7 (prorrateo por días trabajados) y §8 (tramo autonómico de la vivienda habitual) tratan otros artículos de la misma ley. El modelo se deduce por lectura literal del texto fijado, sin prorrateo ni porcentaje alguno.",
+      "adr": null
+    },
+    {
+      "article": "1.Dieciséis.1",
+      "summary": "El suelo de $0 (ADR 003 §4.1) no recorta nada en este scope: la cuantía es positiva y la rama contraria devuelve 0,00, así que no existe un camino que produzca un importe negativo. La clase `negative_money` se cubre con ocho casos en los que un sumando negativo resta de la suma del apartado 5.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Dieciséis.2.a) y b) (y 1.Dieciséis.4)",
+      "summary": "El umbral de 8.000 euros llega como hecho booleano (`dependent_descendants_income_limit_met`) y no como entrada de importe, así que sus tres puntos ($7,999.99, $8,000.00 y $8,000.01) no son observables desde este scope: solo se prueba la consecuencia del booleano en sus dos valores. La spec no contradice el BOE (el fragmento congelado declara el hecho como acreditado por el llamador), pero si se quiere una frontera real en el módulo haría falta una entrada `descendant_income` de tipo money, como el módulo asturiano del art. 12.7 recibe `cohabitation_days_with_descendants`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Dieciséis.1 y 1.Dieciséis.6",
+      "summary": "Un único booleano `single_parent_family` funde tres condiciones legales distintas: no convivir con persona ajena a los descendientes, la salvedad de los ascendientes con derecho al mínimo por ascendientes del art. 59 LIRPF y la convivencia de al menos 183 días del apartado 6. El scope no puede distinguir cuál falta ni comprobar los 182/183/184 días, y un error del llamador en cualquiera de las tres es indistinguible. Es coherente con el BOE (son hechos acreditados), pero conviene que la spec lo diga expresamente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Dieciséis.1",
+      "summary": "El apartado 1 concede la deducción «sobre la cuota autonómica del impuesto», y el scope no recibe la cuota íntegra autonómica: si la cuota fuese inferior a 303,00 euros, el recorte queda entero en el llamador. La spec no lo contradice (el artículo no cuantifica un tope de cuota), pero el límite natural de toda deducción sobre la cuota no es verificable aquí.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-14 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

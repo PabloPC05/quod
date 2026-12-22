@@ -1,0 +1,60 @@
+{
+  "base_sha": "c6634346233f50fade751d10fb0463e7b384ebc6",
+  "candidate_sha": "f6f97affc82f27c71d012203bd0847a1945b9892",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "2588d7e0c7583d81a1e9e27debaef4d26d393df560d9b364a3fbf07bf4552944",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "fbe7e2ca73aa9d9e5d701ac84ed328fd03d310db3796e78c5b95912eeb003f7a",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "8479c8be7a1b6f666869f3ce0e1dcc2b55710018963837ce8fa25c72493e78dd",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "obligations": {
+    "LIS_27_2014:2026:art-41": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/corporate_advance_settlement.catala_en.md",
+      "scope": "CorporateAdvanceSettlement",
+      "source_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "test": "src/pilot/tests/test_corporate_advance_settlement.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "4a3934a608026a9661443053361aae06c9144f2c7e16aa0631bbb8133b36a6ee",
+  "spec_hash": "3f983ab0ac4091331094bc1674fc81d2ade1ebfcf04ffc44bdf2db73490c6f5d",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "LIS_27_2014:2026:art-41"
+}

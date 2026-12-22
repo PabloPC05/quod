@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "tax": "IRPF",
+  "year": 2025,
+  "rule": "LIRPF 74",
+  "unit": "EUR-cent",
+  "official_credit": false,
+  "review_required": true,
+  "regions": {
+    "Madrid": {
+      "source": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-madrid.html",
+      "sha256": "ebd69e87e45dcc8896acc7dd910b85ba1aaa1e6574b8c007eee5b0cd8060e605",
+      "proposals": [
+        {
+          "base": 1336222,
+          "gross_before_minimum": 113579,
+          "missing_web_bases": [
+            1336221,
+            1336222,
+            1336223
+          ]
+        },
+        {
+          "base": 1900463,
+          "gross_before_minimum": 173953,
+          "missing_web_bases": []
+        },
+        {
+          "base": 3542568,
+          "gross_before_minimum": 384142,
+          "missing_web_bases": []
+        },
+        {
+          "base": 5732040,
+          "gross_before_minimum": 765110,
+          "missing_web_bases": []
+        }
+      ]
+    },
+    "Galicia": {
+      "source": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-galicia.html",
+      "sha256": "c24ce615e7af4acb25be8c3dafbfde71db07510b423bb9fb869032ce206f5447",
+      "proposals": [
+        {
+          "base": 1298535,
+          "gross_before_minimum": 116868,
+          "missing_web_bases": [
+            1298534,
+            1298535,
+            1298536
+          ]
+        },
+        {
+          "base": 2106860,
+          "gross_before_minimum": 211038,
+          "missing_web_bases": []
+        },
+        {
+          "base": 3520000,
+          "gross_before_minimum": 421596,
+          "missing_web_bases": []
+        },
+        {
+          "base": 6000000,
+          "gross_before_minimum": 877916,
+          "missing_web_bases": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "A20-06",
+  "turn": 1,
+  "sha256": "fbb5a343d486b10e6dd9866900e6a57ae67cc7dd88f99760997092aaad6f1f84",
+  "path": "src/a20/2026/aplusbalearsip.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.7322239875793457,
+      "sha256": "9c16781faafc107849086f88d80a7966eba0a8912d853d6fdee22f722902b65d"
+    },
+    {
+      "name": "typecheck-repeat",
+      "exit": 123,
+      "seconds": 0.7237181663513184,
+      "sha256": "9c16781faafc107849086f88d80a7966eba0a8912d853d6fdee22f722902b65d"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck",
+  "feedback": "Corrige el error reproducido en typecheck del candidato. Devuelve el bloque catala entero conforme al contrato, sin codificar ejemplos. Diagn\u00f3stico p\u00fablico:\n\u250c\u2500[ERROR]\u2500 1/2 \u2500\n\u2502\n\u2502  Parsing error after token \" \": what comes after could not be recognised\n\u2502\n\u2502    \u2502\n\u2502 23 \u2502 > <small>Se modifica por la disposici\u00f3n final 2.9 de la Ley 12/2015, de 29 de diciembre. [Ref. BOE-A-2016-824](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-824).</small>\n\u2502    \u2502  \u203e\n\u250c\u2500[ERROR]\u2500 2/2 \u2500\n\u2502\n\u2502  Unclosed block or missing newline at the end of file.\n\u2502  Did you forget a ``` delimiter ?\n\u2502\n\u2502    \u2502\n\u2502 23 \u2502 > <small>Se modifica por la disposici\u00f3n final 2.9 de la Ley 12/2015, de 29 de diciembre. [Ref. BOE-A-2016-824](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-824).</small>\n\u2502    \u2502 \u203e"
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-155",
+  "module": "Batch_devidencemeasureratification",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-146",
+      "summary": "Plazo para que el órgano liquidador ratifique las medidas cautelares de inspección desde su adopción.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

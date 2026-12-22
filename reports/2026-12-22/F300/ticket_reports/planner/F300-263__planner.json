@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-263",
+  "module": "Batch_freductioncantabriaart5",
+  "role": "planner",
+  "thresholds_verified": [
+    "100 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-5",
+      "summary": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducciones de la base imponible.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

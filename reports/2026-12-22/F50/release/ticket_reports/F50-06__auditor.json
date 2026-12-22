@@ -1,0 +1,27 @@
+{
+  "ticket_id": "F50-06",
+  "role": "auditor",
+  "module": "Fifty_vehicleregistration",
+  "thresholds_verified": [
+    "4",
+    "9"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-17",
+      "summary": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md L1884-1897. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 16% sobre taxable_base con redondeo final único. Revisión estática de 13 aserciones del Coder y de los indicadores como hechos aportados. Códigos 4 o 9."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

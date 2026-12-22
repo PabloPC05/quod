@@ -1,0 +1,23 @@
+{
+  "id": "A20-05",
+  "turn": 1,
+  "sha256": "5e966f4ad303fae719bafc391711238384f023b7730d0b574766890a0342b1cc",
+  "path": "src/a20/2026/aplusbalearskinship.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.6810219287872314,
+      "sha256": "ec1266d71930634331ececdbd766ed729d4789b9b0b7cc7848c5a708a5addc37"
+    },
+    {
+      "name": "typecheck-repeat",
+      "exit": 123,
+      "seconds": 0.655296802520752,
+      "sha256": "ec1266d71930634331ececdbd766ed729d4789b9b0b7cc7848c5a708a5addc37"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck",
+  "feedback": "Corrige el error reproducido en typecheck del candidato. Devuelve el bloque catala entero conforme al contrato, sin codificar ejemplos. Diagn\u00f3stico p\u00fablico:\n\u250c\u2500[ERROR]\u2500 1/2 \u2500\n\u2502\n\u2502  Please add parentheses to explicit which of these operators should be applied\n\u2502  first.\n\u2502\n\u2502    \u2502\n\u2502 35 \u2502     else if relationship = 4 and (degree = 2 or degree = 3) or relationship = 5 or relationship = 6 then 3\n\u2502    \u2502                              \u203e\u203e\u203e\n\u2502  \u2514\u2500 Contrato t\u00e9cnico\n\u2502\n\u2502    \u2502\n\u2502 35 \u2502     else if relationship = 4 and (degree = 2 or degree = 3) or relationship = 5 or relationship = 6 then 3\n\u2502    \u2502                                                             \u203e\u203e\n\u250c\u2500[ERROR]\u2500 2/2 \u2500\n\u2502\n\u2502  Please add parentheses to explicit which of these operators should be applied\n\u2502  first.\n\u2502\n\u2502    \u2502\n\u2502 43 \u2502     else if relationship = 4 and (degree = 2 or degree = 3) or relationship = 5 or relationship = 6 then $8000.00\n\u2502    \u2502                              \u203e\u203e\u203e\n\u2502  \u2514\u2500 Contrato t\u00e9cnico\n\u2502\n\u2502    \u2502\n\u2502 43 \u2502     else if relationship = 4 and (degree = 2 or degree = 3) or relationship = 5 or relationship = 6 then $8000.00\n\u2502    \u2502                                                             \u203e\u203e"
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-212",
+  "module": "Batch_edividendholding",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-21",
+      "summary": "Participación directa o indirecta mínima en capital o fondos propios para exención de dividendos.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

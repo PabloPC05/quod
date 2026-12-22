@@ -1,0 +1,502 @@
+[
+  {
+    "index": 2729,
+    "name": "ClientIncomeShare",
+    "kind": "ge",
+    "value": "75",
+    "unit": "percent_points",
+    "scope_es": "Mínimo de ingresos del cliente sobre los rendimientos totales de trabajo y actividades económicas o profesionales para la dependencia económica.",
+    "quote": "cliente, del que dependen económicamente por percibir de él, al menos, el 75 por ciento de sus ingresos por rendimientos de trabajo y de actividades económicas o",
+    "doubt": ""
+  },
+  {
+    "index": 2733,
+    "name": "ExtraActivityLimit",
+    "kind": "le",
+    "value": "30",
+    "unit": "percent_points",
+    "scope_es": "Máximo incremento del tiempo de actividad sobre el ordinario pactado individualmente sin acuerdo de interés profesional.",
+    "quote": "ausencia de acuerdo de interés profesional, el incremento no podrá exceder del 30 por ciento del tiempo ordinario de actividad individualmente acordado.",
+    "doubt": ""
+  },
+  {
+    "index": 2749,
+    "name": "CareRelativeDisability",
+    "kind": "ge",
+    "value": "33",
+    "unit": "percent_points",
+    "scope_es": "Grado mínimo reconocido al familiar a cargo con discapacidad intelectual en la bonificación de conciliación.",
+    "quote": "intelectual con un grado de discapacidad reconocido igual o superior al 33 por ciento o una discapacidad física o sensorial con un grado de discapacidad reconocido igual o",
+    "doubt": ""
+  },
+  {
+    "index": 2751,
+    "name": "CapitalizedUnemploymentAdvice",
+    "kind": "percent",
+    "value": "15",
+    "unit": "EUR",
+    "scope_es": "Importe máximo de la prestación capitalizada por desempleo destinable a asesoramiento, formación e información admisibles.",
+    "quote": "así como al pago de las tasas y tributos. Podrán, además, destinar hasta el 15 por ciento de la cuantía de la prestación capitalizada al pago de servicios específicos de",
+    "doubt": ""
+  },
+  {
+    "index": 2752,
+    "name": "CollaboratingRelativeDiscount",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Bonificación de los primeros dieciocho meses del familiar colaborador sobre la cuota común de la base mínima del tramo primero general.",
+    "quote": "veinticuatro meses siguientes a la fecha de efectos del alta, equivalente al 50 por ciento durante los primeros dieciocho meses y al 25 por ciento durante los seis meses",
+    "doubt": ""
+  },
+  {
+    "index": 2753,
+    "name": "CityContributionDiscount",
+    "kind": "percent",
+    "value": "75",
+    "unit": "EUR",
+    "scope_es": "Bonificación del autónomo de sector admisible residente y activo en Ceuta o Melilla sobre la cuota común de la base aplicable.",
+    "quote": "en las Ciudades de Ceuta y Melilla, tendrán derecho a una bonificación del 75 por ciento de la cuota por contingencias comunes correspondiente a la base de cotización",
+    "doubt": ""
+  },
+  {
+    "index": 2754,
+    "name": "FarmRelativeDiscount",
+    "kind": "percent",
+    "value": "40",
+    "unit": "EUR",
+    "scope_es": "Bonificación del familiar del titular agrario durante los cinco años siguientes al alta sobre la cuota común de la base mínima del primer tramo general.",
+    "quote": "a una bonificación, durante los cinco años siguientes a la fecha del alta, del 40 por ciento de la cuota por contingencias comunes correspondiente a la base mínima de cotización",
+    "doubt": ""
+  },
+  {
+    "index": 2756,
+    "name": "ReturnToWorkDiscount",
+    "kind": "percent",
+    "value": "80",
+    "unit": "EUR",
+    "scope_es": "Bonificación de la autónoma reincorporada en plazo durante los veinticuatro meses siguientes sobre cuota común de base media sin incapacidad temporal.",
+    "quote": "inmediatamente siguientes a la fecha de su reincorporación al trabajo, del 80 por ciento de la cuota por contingencias comunes resultante de aplicar a la base media que",
+    "doubt": ""
+  },
+  {
+    "index": 2757,
+    "name": "ChildCareDiscount",
+    "kind": "percent",
+    "value": "75",
+    "unit": "EUR",
+    "scope_es": "Bonificación del autónomo mientras cobra la prestación por cuidado de menor enfermo grave sobre cuota común de base media sin incapacidad temporal.",
+    "quote": "durante el período de percepción de dicha prestación, a una bonificación del 75 por ciento de la cuota por contingencias comunes que resulte de aplicar a la base media que",
+    "doubt": ""
+  },
+  {
+    "index": 2759,
+    "name": "CapitalizedCessationAdvice",
+    "kind": "percent",
+    "value": "15",
+    "unit": "EUR",
+    "scope_es": "Importe máximo de la prestación capitalizada por cese de actividad destinable a asesoramiento, formación e información admisibles.",
+    "quote": "así como al pago de las tasas y tributos. Podrán, además, destinar hasta el 15 por ciento de la cuantía de la prestación capitalizada al pago de servicios específicos de",
+    "doubt": ""
+  },
+  {
+    "index": 3067,
+    "name": "AdultChildDisability",
+    "kind": "ge",
+    "value": "33",
+    "unit": "percent_points",
+    "scope_es": "Grado mínimo reconocido de discapacidad intelectual del hijo mayor de treinta años para apreciar especiales dificultades de inserción al contratarlo el autónomo.",
+    "quote": "intelectual, con un grado de discapacidad reconocido igual o superior al 33 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3079,
+    "name": "DeferredDebtSurcharge",
+    "kind": "percent",
+    "value": "20",
+    "unit": "EUR",
+    "scope_es": "Recargo sobre principal aún sin apremiar al incumplir el aplazamiento habiendo cumplido en plazo las obligaciones del artículo 29.1 y 2.",
+    "quote": "deuda que no hubiera sido ya apremiada, a la que se aplicará el recargo del 20 por ciento del principal, de haberse cumplido dentro de plazo las obligaciones establecidas en",
+    "doubt": ""
+  },
+  {
+    "index": 3086,
+    "name": "LatePaymentSurcharge",
+    "kind": "percent",
+    "value": "10",
+    "unit": "EUR",
+    "scope_es": "Recargo sobre deuda de cuotas pagadas en el primer mes natural siguiente al vencimiento con obligaciones del artículo 29.1 y 2 cumplidas en plazo.",
+    "quote": "1.º Recargo del 10 por ciento de la deuda, si se abonasen las cuotas debidas dentro del primer mes natural siguiente",
+    "doubt": ""
+  },
+  {
+    "index": 3090,
+    "name": "SettlementPenalty",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Sanción resultante sobre la cuantía propuesta en acta de infracción concurrente con liquidación aceptada e ingresada en plazo, cumplidos los demás requisitos de reducción.",
+    "quote": "propuestas en dichas actas de infracción se reducirán automáticamente al 50 por ciento de su cuantía, si el infractor diese su conformidad a la liquidación practicada",
+    "doubt": ""
+  },
+  {
+    "index": 3094,
+    "name": "EnforcementCosts",
+    "kind": "percent",
+    "value": "3",
+    "unit": "EUR",
+    "scope_es": "Anticipo de costas sobre el principal de la deuda perseguida en el procedimiento de apremio.",
+    "quote": "o se consigna su importe, incluidos el recargo, los intereses devengados y un 3 por ciento del principal como cantidad a cuenta de las costas reglamentariamente establecidas, a",
+    "doubt": ""
+  },
+  {
+    "index": 3153,
+    "name": "OccupationalReserveMinimum",
+    "kind": "percent",
+    "value": "20",
+    "unit": "EUR",
+    "scope_es": "Cuantía mínima de la reserva de estabilización de contingencias profesionales sobre la media anual de cuotas computables del último trienio.",
+    "quote": "de Contingencias Profesionales tendrá una cuantía mínima equivalente al 20 por ciento de la media anual de las cuotas ingresadas en el último trienio por las contingencias",
+    "doubt": ""
+  },
+  {
+    "index": 3154,
+    "name": "OccupationalFundTransfer",
+    "kind": "percent",
+    "value": "5",
+    "unit": "EUR",
+    "scope_es": "Ingreso al Fondo de Contingencias Profesionales sobre el excedente de gestión del artículo 95.1.a una vez dotada la reserva de estabilización.",
+    "quote": "a) El 5 por ciento del excedente obtenido en el ámbito de la gestión señalado en el artículo 95.1.a), se",
+    "doubt": ""
+  },
+  {
+    "index": 3158,
+    "name": "OccupationalReserveShortfall",
+    "kind": "lt",
+    "value": "80",
+    "unit": "percent_points",
+    "scope_es": "Insuficiencia de la reserva de estabilización de contingencias profesionales para medidas cautelares, medida como porcentaje de su mínimo positivo.",
+    "quote": "la Reserva de Estabilización de Contingencias Profesionales no alcance el 80 por ciento de su cuantía mínima.",
+    "doubt": ""
+  },
+  {
+    "index": 3203,
+    "name": "SeniorSicknessReduction",
+    "kind": "percent",
+    "value": "75",
+    "unit": "EUR",
+    "scope_es": "Reducción sobre cuotas empresariales por contingencias comunes durante la incapacidad temporal de quien ya cumplió sesenta y dos años.",
+    "quote": "en el párrafo anterior, las empresas tendrán derecho a una reducción del 75 por ciento de las cuotas empresariales a la Seguridad Social por contingencias comunes durante la",
+    "doubt": ""
+  },
+  {
+    "index": 3208,
+    "name": "EmploymentSolidarity",
+    "kind": "percent",
+    "value": "9",
+    "unit": "EUR",
+    "scope_es": "Cotización especial total de solidaridad por jubilación compatible con trabajo por cuenta ajena sobre base de contingencias comunes.",
+    "quote": "Régimen, si bien quedarán sujetos a una cotización especial de solidaridad del 9 por ciento sobre la base de cotización por contingencias comunes, no computable a efectos de",
+    "doubt": ""
+  },
+  {
+    "index": 3210,
+    "name": "ArtistEmploymentSolidarity",
+    "kind": "percent",
+    "value": "9",
+    "unit": "EUR",
+    "scope_es": "Cotización especial total de solidaridad del trabajo por cuenta ajena del artículo 249 quater compatible con jubilación sobre base de contingencias comunes.",
+    "quote": "régimen, si bien quedarán sujetos a una cotización especial de solidaridad del 9 por ciento sobre la base de cotización por contingencias comunes, no computable a efectos de",
+    "doubt": ""
+  },
+  {
+    "index": 3247,
+    "name": "ChildCareHoursReduction",
+    "kind": "ge",
+    "value": "50",
+    "unit": "percent_points",
+    "scope_es": "Reducción mínima de jornada para la prestación de cuidado de menor con cáncer u otra enfermedad grave.",
+    "quote": "u otra enfermedad grave la reducción de la jornada de trabajo de, al menos, un 50 por ciento que, de acuerdo con lo previsto en el párrafo tercero del artículo 37.6 del texto",
+    "doubt": ""
+  },
+  {
+    "index": 3253,
+    "name": "AssistanceMinimumComponent",
+    "kind": "percent",
+    "value": "45",
+    "unit": "EUR",
+    "scope_es": "Componente del complemento por gran incapacidad calculado sobre la base mínima de cotización al hecho causante, antes de sumar el otro componente y aplicar el mínimo.",
+    "quote": "El importe de dicho complemento será equivalente al resultado de sumar el 45 por ciento de la base mínima de cotización vigente en el momento del hecho causante y el 30 por",
+    "doubt": ""
+  },
+  {
+    "index": 3254,
+    "name": "ShortContributionBase",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Base reguladora por incapacidad permanente derivada de enfermedad común sobre resultado previo del apartado 1.a al no alcanzar quince años computables.",
+    "quote": "de no alcanzarse quince años de cotización, el porcentaje aplicable será del 50 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3264,
+    "name": "EarlyRetirementDisability",
+    "kind": "ge",
+    "value": "65",
+    "unit": "percent_points",
+    "scope_es": "Grado mínimo de discapacidad de la primera vía de reducción de edad de jubilación del artículo 206 bis.",
+    "quote": "en el caso de personas con discapacidad en un grado igual o superior al 65 por ciento, en los términos contenidos en el correspondiente real decreto acordado a propuesta",
+    "doubt": ""
+  },
+  {
+    "index": 3268,
+    "name": "InitialRetirementShare",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Componente de pensión de jubilación por los primeros quince años cotizados sobre la base reguladora.",
+    "quote": "a) Por los primeros quince años cotizados, el 50 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3271,
+    "name": "ActiveRetirementFirstYear",
+    "kind": "percent",
+    "value": "45",
+    "unit": "EUR",
+    "scope_es": "Cuantía inicial compatible sobre pensión computable por demora de un año en la escala general de jubilación activa, sin reglas especiales ni incrementos posteriores.",
+    "quote": "de acuerdo con lo establecido en el apartado 1.a), el porcentaje será del 45 por ciento de la pensión.",
+    "doubt": ""
+  },
+  {
+    "index": 3272,
+    "name": "PartialRetirementMinimum",
+    "kind": "ge",
+    "value": "25",
+    "unit": "percent_points",
+    "scope_es": "Límite inferior de reducción de jornada para jubilación parcial sin contrato de relevo una vez cumplida la edad ordinaria, comprobado aparte el máximo.",
+    "quote": "produzca una reducción de su jornada de trabajo comprendida entre un mínimo del 25 por ciento y un máximo del 75 por ciento, podrán acceder a la jubilación parcial sin necesidad de",
+    "doubt": ""
+  },
+  {
+    "index": 3277,
+    "name": "WidowGuaranteedShare",
+    "kind": "percent",
+    "value": "40",
+    "unit": "EUR",
+    "scope_es": "Garantía mínima del cónyuge superviviente sobre pensión de viudedad en concurrencia de beneficiarios por divorcio.",
+    "quote": "vivido por cada uno de ellos con el causante, garantizándose, en todo caso, el 40 por ciento a favor del cónyuge superviviente o, en su caso, del que, sin ser cónyuge, conviviera",
+    "doubt": ""
+  },
+  {
+    "index": 3286,
+    "name": "WidowRateException",
+    "kind": "gt",
+    "value": "52",
+    "unit": "percent_points",
+    "scope_es": "Umbral estricto del porcentaje de viudedad sobre su base reguladora para la excepción al límite conjunto al concurrir con orfandad.",
+    "quote": "correspondiente base reguladora para el cálculo de esta última sea superior al 52 por ciento, si bien, en ningún caso, la suma de las pensiones de orfandad podrá superar el 48 por",
+    "doubt": ""
+  },
+  {
+    "index": 3308,
+    "name": "InactiveArtistContribution",
+    "kind": "percent",
+    "value": "11.50",
+    "unit": "EUR",
+    "scope_es": "Cotización de artista en inactividad sobre la base mensual aplicable del grupo siete del régimen general.",
+    "quote": "d) El tipo de cotización aplicable será el 11,50 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3313,
+    "name": "FarmInactivityRatio",
+    "kind": "lt",
+    "value": "76.67",
+    "unit": "percent_points",
+    "scope_es": "Detección de inactividad agraria por jornadas reales como porcentaje de los días naturales de inclusión del mes, con denominador positivo y sin excepciones.",
+    "quote": "natural cuando el número de jornadas reales en él realizadas sea inferior al 76,67 por ciento de los días naturales en que el trabajador figure incluido en el sistema especial en",
+    "doubt": ""
+  },
+  {
+    "index": 3315,
+    "name": "FarmWageGuarantee",
+    "kind": "percent",
+    "value": "0.10",
+    "unit": "EUR",
+    "scope_es": "Cotización empresarial al Fondo de Garantía Salarial sobre base agraria aplicable en actividad.",
+    "quote": "2.º Para la cotización al Fondo de Garantía Salarial, el 0,10 por ciento, a cargo exclusivo del empresario.",
+    "doubt": ""
+  },
+  {
+    "index": 3320,
+    "name": "MandatoryReinsuranceMinimum",
+    "kind": "ge",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Límite inferior del porcentaje de riesgos asumidos que debe reasegurarse en la Tesorería General, sin comprobar el máximo.",
+    "quote": "asumidos que se determine, sin que, en ningún caso, pueda ser inferior al 10 por ciento ni superior al 30 por ciento. A tales efectos, se incluirán en la protección por",
+    "doubt": ""
+  },
+  {
+    "index": 3322,
+    "name": "PartialUnemploymentMaximum",
+    "kind": "le",
+    "value": "70",
+    "unit": "percent_points",
+    "scope_es": "Límite superior de reducción temporal de jornada diaria ordinaria en desempleo parcial con reducción salarial análoga y mínimo ya comprobado.",
+    "quote": "jornada diaria ordinaria de trabajo, entre un mínimo de un 10 y un máximo de un 70 por ciento, siempre que el salario sea objeto de análoga reducción.",
+    "doubt": ""
+  },
+  {
+    "index": 3330,
+    "name": "InitialUnemploymentBenefit",
+    "kind": "percent",
+    "value": "70",
+    "unit": "EUR",
+    "scope_es": "Prestación contributiva por desempleo sobre base reguladora durante los primeros ciento ochenta días, antes de topes.",
+    "quote": "se determinará aplicando a la base reguladora los siguientes porcentajes: el 70 por ciento durante los ciento ochenta primeros días y el 60 por ciento a partir del día ciento",
+    "doubt": ""
+  },
+  {
+    "index": 3335,
+    "name": "SubsidyIncomeLimit",
+    "kind": "percent",
+    "value": "75",
+    "unit": "EUR",
+    "scope_es": "Límite de rentas propias del mes natural anterior para el subsidio, sobre salario mínimo interprofesional sin prorrata de pagas extraordinarias.",
+    "quote": "o beneficiaria durante el mes natural anterior, a dichas fechas no superen el 75 por ciento del salario mínimo interprofesional, excluida la parte proporcional de dos pagas",
+    "doubt": ""
+  },
+  {
+    "index": 3338,
+    "name": "InitialUnemploymentSubsidy",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Subsidio ordinario de desempleo durante los primeros ciento ochenta días sobre IPREM mensual vigente.",
+    "quote": "público de rentas de efectos múltiples mensual vigente en cada momento: el 95 por ciento durante los ciento ochenta primeros días, el 90 por ciento desde el día ciento ochenta",
+    "doubt": ""
+  },
+  {
+    "index": 3340,
+    "name": "SeniorUnemploymentSubsidy",
+    "kind": "percent",
+    "value": "80",
+    "unit": "EUR",
+    "scope_es": "Subsidio de desempleo para mayores de cincuenta y dos años sobre IPREM mensual vigente.",
+    "quote": "por desempleo para trabajadores mayores de cincuenta y dos años será igual al 80 por ciento del indicador público de rentas de efectos múltiples mensual vigente en cada momento.",
+    "doubt": ""
+  },
+  {
+    "index": 3349,
+    "name": "FarmUnemploymentContribution",
+    "kind": "percent",
+    "value": "73.50",
+    "unit": "EUR",
+    "scope_es": "Parte de la aportación del trabajador agrario a la Seguridad Social asumida por la entidad gestora durante la prestación de desempleo.",
+    "quote": "Durante la percepción de la prestación por desempleo, el 73,50 por ciento de la aportación del trabajador a la Seguridad Social correrá a cargo de la entidad",
+    "doubt": ""
+  },
+  {
+    "index": 3368,
+    "name": "SelfEmploymentSolidarity",
+    "kind": "percent",
+    "value": "9",
+    "unit": "EUR",
+    "scope_es": "Cotización especial de solidaridad del autónomo con jubilación compatible sobre su base de contingencias comunes del apartado primero.",
+    "quote": "capítulo, si bien quedarán sujetos a una cotización especial de solidaridad del 9 por ciento sobre su base de cotización por contingencias comunes, no computable a efectos de",
+    "doubt": ""
+  },
+  {
+    "index": 3369,
+    "name": "SelfEmployedArtistSolidarity",
+    "kind": "percent",
+    "value": "9",
+    "unit": "EUR",
+    "scope_es": "Cotización especial de solidaridad por actividad artística autónoma compatible con jubilación sobre base de contingencias comunes.",
+    "quote": "profesionales y quedarán sujetas a una cotización especial de solidaridad del 9 por ciento sobre su base de cotización por contingencias comunes, no computable a efectos de",
+    "doubt": ""
+  },
+  {
+    "index": 3371,
+    "name": "ConcurrentWorkRefund",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Reintegro por pluriactividad sobre exceso de cotizaciones comunes computables respecto del umbral anual, antes del tope.",
+    "quote": "corresponda por su actividad por cuenta ajena, tendrán derecho al reintegro del 50 por ciento del exceso en que sus cotizaciones por contingencias comunes superen la cuantía que se",
+    "doubt": ""
+  },
+  {
+    "index": 3383,
+    "name": "FarmIncomeShare",
+    "kind": "ge",
+    "value": "50",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima de actividades agrarias y complementarias en la renta total positiva del titular para inclusión en el sistema especial.",
+    "quote": "a) Ser titulares de una explotación agraria y obtener, al menos, el 50 por ciento de su renta total de la realización de actividades agrarias u otras complementarias,",
+    "doubt": ""
+  },
+  {
+    "index": 3384,
+    "name": "FarmBaseThreshold",
+    "kind": "percent",
+    "value": "120",
+    "unit": "EUR",
+    "scope_es": "Límite de base elegida para el primer tipo agrario de cobertura obligatoria sobre base mínima del primer tramo de la tabla general.",
+    "quote": "obligatoria, si el trabajador optase por una base de cotización hasta el 120 por ciento de la base mínima del tramo 1 de la tabla general a que se refiere la regla 1.ª del",
+    "doubt": ""
+  },
+  {
+    "index": 3388,
+    "name": "CessationContributionShare",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Parte de la cuota asumida por el órgano gestor durante la prestación por cese en los supuestos del artículo 331.1.a epígrafes cuarto y quinto.",
+    "quote": "y 5.º del apartado 1.a) del artículo 331, el órgano gestor se hará cargo del 50 por ciento de la cuota que corresponda durante la percepción de la prestación económica, siendo",
+    "doubt": ""
+  },
+  {
+    "index": 3390,
+    "name": "CessationLossRatio",
+    "kind": "gt",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Pérdidas de un año completo respecto de ingresos positivos del mismo periodo para cese económico, excluido el primer año de actividad.",
+    "quote": "derivadas del desarrollo de la actividad en un año completo, superiores al 10 por ciento de los ingresos obtenidos en el mismo periodo, excluido el primer año de inicio de la",
+    "doubt": ""
+  },
+  {
+    "index": 3398,
+    "name": "OrdinaryCessationBenefit",
+    "kind": "percent",
+    "value": "70",
+    "unit": "EUR",
+    "scope_es": "Prestación ordinaria por cese de actividad sobre base reguladora antes de topes y fuera de los supuestos especiales.",
+    "quote": "todo su período de disfrute, se determinará aplicando a la base reguladora el 70 por ciento, salvo en los supuestos previstos en los epígrafes 4.º y 5.º del artículo 331.1.a) y",
+    "doubt": ""
+  },
+  {
+    "index": 3405,
+    "name": "CessationReserveMinimum",
+    "kind": "percent",
+    "value": "5",
+    "unit": "EUR",
+    "scope_es": "Dotación mínima de la reserva de estabilización por cese de actividad sobre cuotas ingresadas en el ejercicio por esa contingencia.",
+    "quote": "por Cese de Actividad, cuyo nivel mínimo de dotación equivaldrá al 5 por ciento de las cuotas ingresadas durante el ejercicio por esta contingencia, que podrá",
+    "doubt": ""
+  },
+  {
+    "index": 3417,
+    "name": "BirthSinglePayment",
+    "kind": "fixed",
+    "value": "1000",
+    "unit": "EUR",
+    "scope_es": "Pago único íntegro por nacimiento o adopción en los supuestos de la sección sin reducción por ingresos.",
+    "quote": "de hijo, regulada en la presente sección, consistirá en un pago único de 1.000 euros.",
+    "doubt": ""
+  }
+]

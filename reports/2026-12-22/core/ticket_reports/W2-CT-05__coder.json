@@ -1,0 +1,150 @@
+{
+  "ticket_id": "W2-CT-05",
+  "role": "coder",
+  "module": "Catalonia_rent_deductions",
+  "thresholds_verified": [
+    "10 %",
+    "20 %",
+    "25 %",
+    "35 años",
+    "34 años",
+    "36 años",
+    "183 días",
+    "182 días",
+    "184 días",
+    "65 %",
+    "65 años",
+    "$30,000.00",
+    "$45,000.00",
+    "tres ejercicios",
+    "$0.00",
+    "$0.01",
+    "$500.00",
+    "$1,000.00",
+    "$1,200.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "612-3.1, 612-3.2, 612-3.3 y 612-3.4",
+      "summary": "Los requisitos son derecho a la deducción y no datos del cálculo: regla general de $0 y tres exception encadenadas (apartado 1, apartado 2 y apartado 3) en el orden de prelación del texto, sin condiciones negativas en la regla general. Las cuatro circunstancias de la letra a) son alternativas y se agrupan en una sola condición disyuntiva porque el apartado 4 prohíbe acumularlas.",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.5",
+      "summary": "Orden de las tres operaciones del reparto: dividendo min(10 % del gasto total de la vivienda; 1.000 euros), después la división por el número de declarantes con derecho y por último el tope individual de 500 o 1.000 euros sobre la parte de cada uno. Caso de control verificado: dos declarantes del apartado 1 con 6.000 euros de gasto total dan 300,00 euros cada uno y no 250,00.",
+      "adr": "005"
+    },
+    {
+      "article": "612-3.5",
+      "summary": "Una sola conversión a money: el dividendo (con el tope de 1.000 euros incluido), el reparto y el tope del contribuyente se componen en decimal y la conversión se hace en el último paso. El único importe legal en money es el tope del contribuyente (500, 1.000 y 1.200 euros).",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.3 y 612-3.4",
+      "summary": "El tope de 1.000 euros de la tributación conjunta es de la declaración y no se repite por declarante, y la deducción solo se aplica una vez. El apartado 5 divide entre declaraciones, así que en conjunta el llamador pasa taxpayers_with_right_for_same_dwelling = 1; el divisor sigue siendo precondición suya y el módulo lo acota a 1 con Integer.max.",
+      "adr": "005"
+    },
+    {
+      "article": "612-3.1.a)",
+      "summary": "La edad se computa con Fiscal_types.CompletedAge a la fecha de devengo, porque la letra a) la ancla «en la fecha de devengo del impuesto» y el art. 61.3.ª LIRPF la toma como referencia: 35 años cumplidos el mismo 31 de diciembre cumplen el requisito y 36 no.",
+      "adr": "001"
+    },
+    {
+      "article": "612-3.1.a) y 612-11.1, párrafo segundo",
+      "summary": "«Grado de discapacidad igual o superior al 65 %» es Fiscal_types.DisabilityLevel AtLeast65 (el grado del art. 60.3 LIRPF), no un porcentaje suelto: Between33And65 no alcanza el umbral en ninguno de los dos artículos.",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.1.b) y 612-3.3",
+      "summary": "«No sea superior a 30.000 euros» y «de 45.000 euros» se modelan con <=, de modo que el importe exacto cumple el límite. En tributación conjunta el límite es el de la unidad familiar (45.000 euros) y en individual el del contribuyente (30.000); cuando en conjunta no hay derecho por otro motivo la rama es inocua, así que no necesita condición propia.",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.1.a)",
+      "summary": "«Haber estado en paro 183 días o más» es >= 183 y el resto de circunstancias personales (viudedad con 65 años o más, familia numerosa de la Ley 40/2003 o monoparental, acreditación de la violencia machista por la Ley 5/2008, identificación del arrendador y justificación documental de los apartados 7 a 9) entran como datos ya resueltos por el llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "612-3 y 612-11.1",
+      "summary": "La deducción nunca es negativa: la cadena se acota en 0.0 antes de convertir a money, porque es una minoración en cuota y un gasto o una cantidad satisfecha negativos son un dato fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "612-11.1, párrafos primero a tercero",
+      "summary": "La elevación del 25 % y 1.200 euros se modela con label/exception sobre el porcentaje y sobre el tope —cada uno con su regla general y su excepción encadenada—, no duplicando la salida, y la cadena se convierte a money una sola vez.",
+      "adr": "003"
+    },
+    {
+      "article": "612-11.1, párrafo tercero",
+      "summary": "«Como máximo durante tres ejercicios consecutivos» se modela como years_applying_deduction <= 3, contando el ejercicio de la propia declaración: el tercero todavía deduce y el cuarto no.",
+      "adr": null
+    },
+    {
+      "article": "612-3 y 612-11",
+      "summary": "No se declara ninguna incompatibilidad entre las dos deducciones porque ni el texto ni el Manual práctico de Renta 2025 la establecen, y tampoco se modela el reparto por vivienda que el Manual añade al art. 612-11, porque los apartados 1 y 2 del texto fijado no lo contienen: queda como deuda documentada del ticket.",
+      "adr": "005"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "612-3.5 en tributación conjunta",
+      "summary": "El texto divide el dividendo «por el número de declarantes con derecho a la deducción» y el apartado 3 fija un único tope de 1.000 euros para la declaración conjunta; se ha resuelto que en conjunta el llamador pasa 1 porque solo hay una declaración (y el apartado 4 ordena aplicar la deducción una sola vez), pero el contraste con Renta WEB de una unidad familiar de dos miembros con derecho a la misma vivienda podría fijar otro criterio.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-11 (reparto por vivienda)",
+      "summary": "El Manual práctico de Renta 2025 añade al art. 612-11 un tope por vivienda con reparto entre las personas con derecho que los apartados 1 y 2 del texto fijado no contienen; no se modela por AGENTS.md §1.1 y queda pendiente de contraste con Renta WEB, como deja anotado el ADR 005 §6.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-3.1.a), cuarto guion",
+      "summary": "«Ser viudo o viuda y tener 65 años o más» entra como un único booleano del llamador, de modo que el módulo no comprueba la edad ni la fecha de la viudedad; si la auditoría exige el cómputo del 65 aniversario a la fecha de devengo con CompletedAge habría que ampliar la catala-metadata del ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 34.26
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.42
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.46
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 13.56
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}

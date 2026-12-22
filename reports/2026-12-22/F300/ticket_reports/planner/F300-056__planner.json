@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-056",
+  "module": "Batch_bcitycontributiondiscount",
+  "role": "planner",
+  "thresholds_verified": [
+    "75 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-36",
+      "summary": "Bonificación del autónomo de sector admisible residente y activo en Ceuta o Melilla sobre la cuota común de la base aplicable.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

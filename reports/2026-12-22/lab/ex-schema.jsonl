@@ -1,0 +1,7 @@
+{"model": "ex", "case": "NA62.6", "ok": false, "schema": true, "usage": {"completion_tokens": 17, "prompt_tokens": 257, "total_tokens": 274, "prompt_tokens_details": {"cached_tokens": 0}}, "seconds": 0.5647005}
+{"model": "ex", "case": "NA62.8", "ok": false, "schema": true, "usage": {"completion_tokens": 20, "prompt_tokens": 340, "total_tokens": 360, "prompt_tokens_details": {"cached_tokens": 125}}, "seconds": 0.5882459}
+{"model": "ex", "case": "NA62.9c", "ok": false, "schema": true, "usage": {"completion_tokens": 16, "prompt_tokens": 546, "total_tokens": 562, "prompt_tokens_details": {"cached_tokens": 125}}, "seconds": 0.5726026}
+{"model": "ex", "case": "NA64.1", "ok": true, "schema": true, "usage": {"completion_tokens": 16, "prompt_tokens": 318, "total_tokens": 334, "prompt_tokens_details": {"cached_tokens": 125}}, "seconds": 0.5264546}
+{"model": "ex", "case": "BI77", "ok": false, "schema": true, "usage": {"completion_tokens": 22, "prompt_tokens": 187, "total_tokens": 209, "prompt_tokens_details": {"cached_tokens": 125}}, "seconds": 0.5712505}
+{"model": "ex", "case": "BI78", "ok": true, "schema": true, "usage": {"completion_tokens": 13, "prompt_tokens": 222, "total_tokens": 235, "prompt_tokens_details": {"cached_tokens": 129}}, "seconds": 0.3656562}
+{"model": "ex", "case": "BI93", "ok": false, "schema": true, "usage": {"completion_tokens": 20, "prompt_tokens": 357, "total_tokens": 377, "prompt_tokens_details": {"cached_tokens": 128}}, "seconds": 0.5484041}

@@ -1,0 +1,23 @@
+{
+  "id": "A20-12",
+  "turn": 1,
+  "sha256": "cc72aaeef31c8249d70688e93273f75b6df3fec2d1421bd61ad49ba7da3ca570",
+  "path": "src/a20/2026/aplusbalearsdisability.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 123,
+      "seconds": 0.7451128959655762,
+      "sha256": "53f6d16ddac1b949eb635e093799662da4305a522cefd1d533cc5a48010187ee"
+    },
+    {
+      "name": "typecheck-repeat",
+      "exit": 123,
+      "seconds": 0.7246129512786865,
+      "sha256": "53f6d16ddac1b949eb635e093799662da4305a522cefd1d533cc5a48010187ee"
+    }
+  ],
+  "accepted": false,
+  "blocked": "typecheck",
+  "feedback": "Corrige el error reproducido en typecheck del candidato. Devuelve el bloque catala entero conforme al contrato, sin codificar ejemplos. Diagn\u00f3stico p\u00fablico:\n\u250c\u2500[ERROR]\u2500\n\u2502\n\u2502  Please add parentheses to explicit which of these operators should be applied\n\u2502  first.\n\u2502\n\u2502    \u2502\n\u2502 35 \u2502        and (((disability_kind = 1) or (disability_kind = 3))\n\u2502    \u2502        \u203e\u203e\u203e\n\u2502  \u2514\u2500 Contrato t\u00e9cnico\n\u2502\n\u2502    \u2502\n\u2502 37 \u2502        or (personal_obligation\n\u2502    \u2502        \u203e\u203e"
+}

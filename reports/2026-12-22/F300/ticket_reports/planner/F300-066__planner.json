@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-066",
+  "module": "Batch_boccupationalreserveminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "20 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-95",
+      "summary": "Cuantía mínima de la reserva de estabilización de contingencias profesionales sobre la media anual de cuotas computables del último trienio.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

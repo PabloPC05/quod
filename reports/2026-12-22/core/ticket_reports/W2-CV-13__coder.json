@@ -1,0 +1,107 @@
+{
+  "ticket_id": "W2-CV-13",
+  "role": "coder",
+  "module": "Valencia_ecological_and_heritage_donations",
+  "thresholds_verified": [
+    "$250.00",
+    "20%",
+    "25%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "Los dos tramos de cada donación («el 20 por ciento para los primeros 250 euros y el 25 por ciento para el resto») se componen en `decimal` y se suman antes de la única conversión a `money`, de modo que el semisuma de céntimo del segundo tramo no se pierde: 250,02 euros dan 50,01 euros y no 50,00.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos, segundo inciso",
+      "summary": "El 30 por cien acota la base de la deducción y no la deducción ya calculada: con 10.000,00 euros donados y un tope de 400,00 euros la deducción es 50,00 + 0,25 × 150,00 = 87,50 euros y no 400,00. El tope llega ya calculado por `ValenciaDonationsBaseLimit` (W2-CV-14) y el módulo solo lo compara con la base de la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos, segundo inciso",
+      "summary": "El tope no alcanza a la letra p): el inciso enumera «los números 2 y 3 de la letra q, la letra r y la letra s» y la letra p) queda fuera. El recongelado del ADR 005 §21 retira `donations_base_limit` del contrato de ese scope, que calcula 20 % × 250,00 + 25 % × 750,00 = 237,50 euros sobre 1.000,00 donados.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.q, números 1 y 2",
+      "summary": "La base del scope es `in_kind_donation_value + min(cash_donation_value, donations_base_limit)`, con cada sumando acotado en `$0`, y la escala del 20 % / 25 % se aplica una sola vez sobre la suma en `decimal` con una única conversión a `money` (ADR 005 §21 y ADR 003 §3.c.1): 1.000,00 de bienes y 1.000,00 de dinero con un tope de 500,00 dan 362,50 euros sobre una base de 1.500,00.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "Suelo en `$0` en la base de cada scope y en la salida, y suelo en `$0` en el resto del segundo tramo para que una donación menor que 250 euros no reste: una deducción en cuota es una minoración y una entrada negativa está fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "El límite de 250 euros pertenece al tramo inferior: los 250,00 euros enteros se deducen al 20 por ciento y solo el céntimo 250,01 devenga el 25 por ciento. Se fija con los tres puntos de frontera 249,99, 250,00 y 250,01 en los tres scopes.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "Ninguna de las tres deducciones lleva `label` ni `exception`: cada scope tiene una sola regla de cálculo y ninguna hipótesis alternativa que pueda concurrir sobre la misma salida, así que no hay excepciones que encadenar ni condición negativa que silencie un conflicto.",
+      "adr": null
+    },
+    {
+      "article": "4.Tres y 4.Uno.p, 4.Uno.q.1 y .3",
+      "summary": "El fin exclusivo de defensa del medio ambiente y la inscripción en los registros de la Comunitat Valenciana, la inscripción del bien en el Inventario General del Patrimonio Cultural Valenciano, la condición de beneficiaria del mecenazgo cultural del art. 3 de la Ley 20/2018, el destino de la donación y la certificación del apartado Tres con sus ocho extremos son hechos y valoraciones del expediente: el llamador entrega las cantidades ya calificadas y valoradas.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "El módulo no divide por ningún dato —no prorratea entre cotitulares, ni por meses, ni por miembros de la unidad familiar—, de modo que no necesita la guarda `Integer.max of (n, 1)` y no se declara `zero_divisor`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.q, números 1 y 2",
+      "summary": "Resuelta por ADR 005 §21 (recongelado): la `catala-metadata` separa el número 1 (`in_kind_donation_value`, sin el tope del apartado Dos) del número 2 (`cash_donation_value`, acotado por `donations_base_limit`) y el módulo aplica la escala una sola vez sobre la suma. El tope ya no alcanza al valor de los bienes donados.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Dos, segundo inciso",
+      "summary": "Resuelta por ADR 005 §21 (recongelado): el bloque `base_y_limite_art_4_dos` de los `source_lines` del ticket apunta ahora a la línea 772 del fichero fijado, que es el segundo inciso del apartado Dos y el precepto que acota la base de los números 2 y 3 de la letra q).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.p",
+      "summary": "Resuelta por ADR 005 §21 (recongelado): el segundo inciso del apartado Dos no enumera la letra p), de modo que `ValenciaEcologicalDonationsDeduction` pierde la entrada `donations_base_limit` y su base no se acota al 30 por cien de la base liquidable; el comentario de la `catala-metadata` y la nota del backlog dicen ya lo mismo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

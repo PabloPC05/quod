@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-144",
+  "role": "oracle",
+  "module": "Batch_cexecutivecoolingperiod",
+  "thresholds_verified": [
+    "5 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-529-duodecies",
+      "summary": ">=5 years en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

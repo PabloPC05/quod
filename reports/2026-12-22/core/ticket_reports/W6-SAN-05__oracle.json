@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W6-SAN-05",
+  "role": "oracle",
+  "module": "Lgt_penalty_improper_requests_and_offsets",
+  "thresholds_verified": ["$300.00", "15 %", "50 %"],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "194.1",
+      "summary": "infringement_exists es la conjunción de los dos hechos del apartado y de la ausencia del tercero: datos omitidos o falsos (`relevant_data_omitted_or_false_data_included`) y devolución no obtenida (`not refund_actually_obtained`). Los cuatro escenarios `Refund_Truthful_Not_Obtained`, `Refund_Truthful_Obtained`, `Refund_False_Obtained` y `Refund_False_Not_Obtained` recorren las cuatro combinaciones y solo la última da `true`.",
+      "adr": null
+    },
+    {
+      "article": "194.1",
+      "summary": "La base es exactamente la cantidad indebidamente solicitada —«la base de la sanción será la cantidad indebidamente solicitada»—, sin mínimo legal: los casos de `$0.00`, `$0.01`, `$299.99`, `$300.00`, `$300.01` y `$10,000.00` dan base igual al importe y porcentaje `0.15`. El art. 194.1 no fija suelo distinto de cero, así que la multa fija de 300 euros del apartado 2 no se lee como umbral de este apartado.",
+      "adr": "003"
+    },
+    {
+      "article": "194.1 y 195.2",
+      "summary": "Los porcentajes se prueban como fracciones `decimal` (`0.15` y `0.50`) y no como importes: el producto sobre la base lo hace el consumidor con un único producto. Cada caso deja el producto hecho a mano en el comentario del cuadro (10.000 × 0,15 = 1.500,00; 10.000 × 0,50 = 5.000,00; 299,99 × 0,15 = 44,9985; 300,01 × 0,50 = 150,005).",
+      "adr": "003"
+    },
+    {
+      "article": "194.2",
+      "summary": "La subsidiariedad frente a los arts. 191, 192, 195 y 194.1 llega por un único booleano del llamador, así que el contrato no distingue qué precepto concurre: `Benefit_False_Concurrent_Penalty` prueba la rama en que la conducta típica existe y la infracción del art. 194.2 no, porque «no proceda imponer» sanción por los otros artículos es requisito positivo y no eximente (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "194.2",
+      "summary": "La multa es «fija de 300 euros»: el literal `$300.00` es una constante del texto, sin base ni porcentaje ni escalado, y se afirma en la rama en que la infracción existe. Las fronteras del umbral `$300.00` del backlog se recorren en `$299.99`, `$300.00` y `$300.01` sobre los importes del art. 194.1 y sobre la base del art. 195, que son los campos donde el importe es una entrada real.",
+      "adr": null
+    },
+    {
+      "article": "195.1 y 195.2",
+      "summary": "La base es el importe de las cantidades indebidamente determinadas o acreditadas (regla general) y, en el supuesto del párrafo segundo, el incremento de la renta neta o de las cuotas repercutidas o la minoración de las cantidades o cuotas a deducir. Las dos lecturas llegan por el mismo campo, así que la base es el importe entregado en `improperly_determined_or_credited_amount` en todos los casos.",
+      "adr": null
+    },
+    {
+      "article": "195.2",
+      "summary": "El porcentaje depende solo del tipo de partida de la enumeración `LgtImproperItemKind`: 0,15 para `TaxableBaseOffsetOrDeductionItem` y 0,50 para `TaxDueDeductionItem` y `ApparentTaxCredit`. Se prueba el vecindario de `$300.00` en las dos ramas (`Items_Base_*` al 15 % e `Items_Cuota_*` al 50 %) para dejar escrito que el importe no cambia el porcentaje.",
+      "adr": "019"
+    },
+    {
+      "article": "195.3",
+      "summary": "`later_penalties_deduction_applies` vale `true` en todos los casos: «las sanciones impuestas conforme a lo previsto en este artículo serán deducibles en la parte proporcional correspondiente de las que pudieran proceder por las infracciones cometidas ulteriormente». La parte proporcional y el tope dependen de una sanción futura que aún no existe, así que no se resta aquí.",
+      "adr": null
+    },
+    {
+      "article": "194 y 195",
+      "summary": "La clase de la infracción es `Serious` en todos los casos: los arts. 194.1, 194.2 y 195.1 dicen «será grave» y ninguno admite calificación leve ni muy grave. Se afirma en los casos en que el precepto califica una infracción y no en las ramas sin infracción, donde el texto no califica nada.",
+      "adr": "019"
+    },
+    {
+      "article": "194.1 y 195.1",
+      "summary": "La clase `negative_money` se cubre con los literales `-$0.01` y `-$1,234.56`, y la base los conserva con su signo en lugar de recortarlos a cero (ADR 023 §2). El art. 195.1 admite expresamente «partidas positivas o negativas», y el texto no autoriza ningún suelo sobre la base de la sanción.",
+      "adr": "023"
+    },
+    {
+      "article": "194 y 195",
+      "summary": "El fichero del Oracle se escribió sin leer el módulo del Coder ni sus tests y sin ejecutar `clerk test` sobre ellos: la puerta es `clerk typecheck` del proyecto entero. Para probar que el fichero entra de verdad en esa comprobación se lanzó, además, un typecheck dirigido al propio fichero, que devolvió error sobre una aserción deliberadamente mal tipada y verde al retirarla.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "194.1 y 194.2",
+      "summary": "La spec congelada publica `sanction_base`, `penalty_percentage` y `fixed_penalty_amount` sin decir qué contienen cuando la infracción no existe. En las tres ramas negativas del art. 194.1 (datos veraces, o devolución obtenida) y en las tres del art. 194.2 este fichero solo afirma `infringement_exists = false`, porque ni «la base de la sanción será la cantidad indebidamente solicitada» ni «multa pecuniaria proporcional del 15 por ciento» ni «multa pecuniaria fija de 300 euros» describen un expediente sin infracción. Si el módulo devuelve `$0.00`, el importe solicitado o la multa fija en esas ramas, las dos lecturas son defendibles y el contrato debería fijar una.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "195.1",
+      "summary": "El párrafo segundo del art. 195.1 —declaración incorrecta de la renta neta, las cuotas repercutidas, las cantidades o cuotas a deducir o los incentivos fiscales sin falta de ingreso ni devolución indebida— entra por el mismo campo que la regla general, `improperly_determined_or_credited_amount`, y no hay entrada que declare que se trata de ese supuesto. Los casos `Items_Second_Paragraph_*` prueban la magnitud y el porcentaje, no la subsunción: falta un campo en el contrato o una nota en el módulo que documente que el llamador ya aplicó la lectura del párrafo segundo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "194.2",
+      "summary": "El umbral `$300.00` del backlog no es una frontera del art. 194.2 sino su multa fija: el scope no tiene ningún importe de entrada, así que `$299.99`, `$300.00` y `$300.01` no pueden ejercerse sobre él. Las tres fronteras se recorren sobre los importes del art. 194.1 y sobre la base del art. 195. Queda escrito aquí para que la auditoría no lea la cobertura como un umbral de este apartado.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck --color=never src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

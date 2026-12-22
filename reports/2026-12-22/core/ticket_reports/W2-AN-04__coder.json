@@ -1,0 +1,152 @@
+{
+  "ticket_id": "W2-AN-04",
+  "role": "coder",
+  "module": "Andalucia_birth_and_adoption_deductions",
+  "thresholds_verified": [
+    "$80,000.00",
+    "$100,000.00",
+    "3.000 habitantes",
+    "$200.00",
+    "$400.00",
+    "$600.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "8.1 y 11.2",
+      "summary": "«Menos de 3.000 habitantes» se traduce en `<` (ADR 003 §1.1), de modo que 3.000 habitantes exactos no son municipio con problemas de despoblación y la cuantía se queda en los 200 euros del art. 11.1; 2.999 sí dan los 400. La cifra de población es la del padrón del art. 8.2 y llega como `municipality_population`.",
+      "adr": "003"
+    },
+    {
+      "article": "11.1",
+      "summary": "Los 200 euros por hijo nacido o adoptado y por menor en acogimiento familiar son una cuantía legal en `money`, no un umbral de comparación: la regla base del importe unitario es `$200.00` con su `label`.",
+      "adr": null
+    },
+    {
+      "article": "11.2",
+      "summary": "El apartado empieza con «No obstante» y eleva el importe a 400 euros, así que se modela como excepción de la regla del art. 11.1 bajo la condición positiva de la despoblación, nunca como condición negativa (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "11.3",
+      "summary": "El incremento de 200 euros es por cada hijo o menor y se suma a la cuantía que corresponda —400 en despoblación, 200 en el resto—, de modo que la cuantía por hijo pasa a 600 o 400 euros; se encadena como excepción de la del art. 11.2 porque los dos supuestos pueden concurrir y hermanarlos lanzaría Conflict.",
+      "adr": "003"
+    },
+    {
+      "article": "11.4 y 12.4",
+      "summary": "El reparto «por partes iguales» se compone como `1 / taxpayers_sharing_deduction`; el número de contribuyentes con derecho es una precondición (entero >= 1) que el módulo blinda con `Integer.max of (…, 1)` para no dividir por cero, clase de entrada del ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "11.1 a 11.4 y 12.1 a 12.4",
+      "summary": "Un solo redondeo: el número de hijos, el importe unitario y la parte de cada contribuyente se componen en `decimal` y el único producto sobre `money` convierte a céntimos una vez. 400 euros entre tres contribuyentes dan 133,33 (no 133,34) y 600 entre siete dan 85,71.",
+      "adr": "003"
+    },
+    {
+      "article": "12.2",
+      "summary": "«No sea superior a 80.000 euros, en caso de tributación individual, o a 100.000 euros, en caso de tributación conjunta» es `<=` sobre la suma de las bases imponibles general y del ahorro: 80.000,00 exactos dan derecho, 80.000,01 no, y 100.000,00 siguen dentro en conjunta. El umbral depende de `filing_mode` y no se extrapola el par de otra comunidad.",
+      "adr": "003"
+    },
+    {
+      "article": "12.2",
+      "summary": "Sin derecho, importe cero: se modela con una regla base de `$0` y la concesión como excepción bajo la condición positiva `income_limit_met`, igual que Andalucia_housing_deductions, de modo que no hace falta ningún `not` en `under condition`.",
+      "adr": "003"
+    },
+    {
+      "article": "11.6",
+      "summary": "Las tres exclusiones del acogimiento —ayudas de la Administración autonómica, convivencia inferior a 90 días y acogimiento preadoptivo con adopción en el período— y la calificación de la adopción como internacional del art. 12.3 son hechos que no están en `sources/` ni en el contrato congelado: el contador de hijos con derecho llega ya depurado por el llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "11.5",
+      "summary": "La incompatibilidad con las deducciones de los arts. 12 y 14 no se modela dentro de los scopes: cada uno calcula la suya y el llamador entrega `$0` en las que no aplique. Los dos scopes del módulo no se excluyen entre sí.",
+      "adr": "004"
+    },
+    {
+      "article": "11",
+      "summary": "La numeración de los apartados es la del cuerpo consolidado, que ya aplica la supresión y la renumeración de la disposición final 9.2 de la Ley 8/2025: el reparto por partes iguales es el apartado 4 y la incompatibilidad el 5.",
+      "adr": "005"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.6",
+      "summary": "La frontera de los 90 días de convivencia no la puede probar el módulo: el contrato congelado recibe un contador de hijos ya depurado y no días de convivencia, de modo que `u - 0,01`, `u` y `u + 0,01` de ese umbral no tienen caso posible en el fichero de tests. La regla aplicable es «al menos 90 días», es decir `>= 90`, y la aplica el llamador. Si el Integrador quiere cubrirla con tests haría falta recongelar el scope con el dato de convivencia.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3",
+      "summary": "El texto no dice qué ocurre si el llamador marca parto múltiple con un solo hijo: el módulo aplica el incremento igualmente (400 euros por hijo en lugar de 200) porque el apartado 3 no condiciona el incremento al número de hijos, y comprobar la coherencia es una precondición del llamador. Ningún caso oficial lo discrimina.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12.2",
+      "summary": "En tributación conjunta el límite de 100.000 euros se mide sobre la suma de las bases que recibe el scope (`general_tax_base` y `savings_tax_base` de W1-13). El módulo no puede comprobar que esas bases sean las agregadas de la unidad familiar; se documenta como contrato del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.5",
+      "summary": "La incompatibilidad con la deducción por familia numerosa del art. 14 se declara fuera del módulo y el módulo no la puede verificar: si el llamador olvida entregar `$0` en la deducción incompatible, el cierre autonómico sumaría las dos. Queda anotado para el ticket que integre la suma.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 95.37
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.48
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.29
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.31
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.58
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 16.14
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-04 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 18.29
+    }
+  ]
+}

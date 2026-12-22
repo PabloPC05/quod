@@ -1,0 +1,100 @@
+{
+  "ticket_id": "W6-LGT-04",
+  "role": "oracle",
+  "module": "Lgt_voluntary_period_deadlines",
+  "thresholds_verified": [
+    "día uno",
+    "día 15",
+    "día 16",
+    "día 20",
+    "día cinco",
+    "último día del mes"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "62.1 y RGR 11.2",
+      "adr": "029",
+      "summary": "El art. 62.1 no fija plazo: el escenario recibe la fecha que fija la normativa de cada tributo en tax_deadline_date y solo aplica el traslado del RGR 11.2. Se corrigen los tres escenarios del domingo que el intento anterior daba por buenos (2026-04-19 en el art. 62.1, 2026-04-05 y 2026-09-20 en el art. 62.2): el domingo se deduce de la fecha y no puede ser la fecha final del período voluntario, así que el esperado pasa a ser el primer día hábil que entrega el llamador. Son 15 escenarios del scope LgtSelfAssessmentDeadline."
+    },
+    {
+      "article": "RGR 11.2",
+      "adr": "029",
+      "summary": "Frontera de la semana completa con el mismo next_business_day_date (2026-04-20): el viernes 2026-04-17 no se traslada, el sábado 2026-04-18 se traslada y el domingo 2026-04-19 se traslada. Los dos extremos del fin de semana comparten fecha final y el viernes la conserva, que es lo que distingue un traslado por día inhábil de un desplazamiento de todo el plazo."
+    },
+    {
+      "article": "RGR 11.2",
+      "adr": "029",
+      "summary": "El traslado por festivo sigue siendo del llamador: dos pares martes con deadline_is_statutory_holiday a false y a true sobre la misma fecha (2026-12-15 en el art. 62.1 y 2026-10-20 en el art. 62.2), uno que no se mueve y otro que sí. Es la evidencia de que el campo no se queda vacío de sentido al detectar ya el módulo sábado y domingo."
+    },
+    {
+      "article": "62.2",
+      "adr": null,
+      "summary": "La partición del art. 62.2 es por el día de la notificación y los tramos son excluyentes: días uno a 15 → día 20 del mes posterior; días 16 al último del mes → día cinco del segundo mes posterior. La frontera es 15/16 y se prueba con los dos literales en el mismo enero de 2026 (2026-01-15 y 2026-01-16), con first_half_of_month_notification como testigo de la rama aplicada."
+    },
+    {
+      "article": "62.2",
+      "adr": null,
+      "summary": "El «último día del mes» del tramo b) es el del mes de la notificación: se prueban los cuatro largos posibles del mes, 31 (2026-01-31), 30 (2026-06-30), 28 (2026-02-28, no bisiesto) y 29 (2024-02-29 y 2028-02-29, bisiestos)."
+    },
+    {
+      "article": "62.2 y RGR 11.2",
+      "adr": null,
+      "summary": "El traslado del segundo inciso de cada letra se aplica al vencimiento calculado y no a la fecha de notificación: hay escenarios con notificación en sábado (2026-01-31, 2026-05-16, 2026-08-15) cuyo resultado no se traslada por esa causa, y escenarios cuyo día 20 o día 5 cae en sábado o domingo y sí se traslada."
+    },
+    {
+      "article": "62.2",
+      "adr": null,
+      "summary": "Los umbrales del ticket son días del calendario, no importes: la frontera u-0.01/u/u+0.01 se traduce al día anterior y al siguiente del umbral que la ley nombra, y el contrato no tiene money, decimal, listas ni divisores, así que no hay redondeos ni suelo $0 que probar (solo se declara boundary_dates, con finales de mes y 29 de febrero bisiestos como evidencia)."
+    },
+    {
+      "article": "62.3",
+      "adr": null,
+      "summary": "El art. 62.3 (deudas de notificación colectiva y periódica) está transcrito en el fichero solo para dejar constancia de que queda fuera de la interfaz congelada: ningún scope del ticket lo consume y ningún escenario lo ejerce."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "RGR 11.2 y arts. 62.1 y 62.2",
+      "summary": "El nombre deadline_is_statutory_holiday describe un festivo y ya no cubre el fin de semana, que desde el ADR 029 §3.1 deduce el módulo con deadline_falls_on_weekend. La lectura es correcta pero el nombre admite la lectura vieja: una entrada de glosario que la fije, o un nombre como deadline_is_non_weekend_holiday, la cerraría. No cambia ningún resultado y no necesita ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "62.1 y RGR 11.2",
+      "summary": "El art. 62.2 a) y b) dicen «si éste no fuera hábil» y el art. 62.1 no dice nada del traslado: la interfaz aplica el RGR 11.2 también al 62.1 por decisión del Planner (ADR 018 §11, ADR 029 §3.1). Los escenarios del art. 62.1 prueban esa lectura; con la lectura estricta (solo el 62.2 traslada) habría que rehacerlos. Queda como duda documental, no como contradicción con el BOE.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "RGR 11.2",
+      "summary": "next_business_day_date es una fecha que aporta el llamador y el módulo no la valida: si llega igual o anterior al vencimiento, la fecha final sale sin trasladar o hacia atrás y la interfaz no tiene entrada para detectarlo. Es una precondición del contrato (ADR 003 §4.4), no un supuesto regulado, y por eso ningún escenario la ejercita.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.85
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

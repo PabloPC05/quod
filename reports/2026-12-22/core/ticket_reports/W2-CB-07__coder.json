@@ -1,0 +1,109 @@
+{
+  "ticket_id": "W2-CB-07",
+  "role": "coder",
+  "module": "Cantabria_education_deduction",
+  "thresholds_verified": [
+    "$200.00",
+    "100 %",
+    "15 %",
+    "$0",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "2.13 [Sic]",
+      "summary": "Los dos sumandos —el 100 % de los libros y el 15 % de los idiomas— se componen en `decimal` y la cadena entera se convierte a `money` una sola vez, en `education_deduction`, con `$1.00 * deduction_amount`. El 100 % no lleva producto: el importe satisfecho entra en la suma tal cual, ya en céntimos por ser `money`, de modo que no hay dos productos ni dos divisiones encadenados sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic], párrafo cuarto",
+      "summary": "«La suma de las dos deducciones anteriores no podrá ser superior a 200 euros por unidad familiar»: hay un único techo, no uno por cada deducción ni uno por hijo o descendiente. Se aplica con `Decimal.min` sobre la suma de los dos sumandos —la interna `education_deduction_before_cap`— y antes del reparto, que es el orden del párrafo; el test `Tope_Conjunto_De_Las_Dos_Deducciones` discrimina la lectura conjunta (200,00) frente a la de un tope por deducción (400,00).",
+      "adr": null
+    },
+    {
+      "article": "2.13 [Sic], párrafo cuarto",
+      "summary": "«prorrateándose por mitad para cada progenitor en caso de declaración individual» llega resuelto en `prorated_share`, acotado en `[0, 1]` con `Decimal.min of 1.00` y `Decimal.max of 0.00`: una fracción de 1,5 no eleva la deducción por encima de sus 200 euros ni una de −0,25 la vuelve negativa. El módulo no decide la modalidad de tributación ni cuántos contribuyentes tienen derecho.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic], párrafo segundo",
+      "summary": "Suelo en `$0` en cada sumando por separado, antes de sumar: un importe negativo de libros o de idiomas —la clase de entrada `negative_money` del ticket— aporta `$0` en lugar de restar del otro sumando. Con el suelo por sumando y la fracción no negativa, `deduction_amount` nunca es negativo, que es la regla de las deducciones en cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic], párrafo tercero",
+      "summary": "La base son las cantidades justificadas con factura y satisfechas por medios distintos del efectivo; la exclusión de las entregas de dinero en efectivo y el requisito de factura son hechos acreditados del llamador, que entrega los importes ya depurados. El módulo no los comprueba ni los modela.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic], párrafo segundo, guion segundo",
+      "summary": "Que la enseñanza de idiomas sea «actividad extraescolar», se reciba en las etapas de la enseñanza obligatoria por hijos o descendientes y se preste en centros docentes, en otros centros públicos o privados o por personas físicas dadas de alta en el epígrafe del IAE es una calificación del llamador: ni la etapa ni el alta en el IAE son datos del contrato congelado.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "El precepto no somete la deducción a ningún requisito de base liquidable, así que no hay regla base con `label` ni `exception` que encadenar: la deducción se define con una sola regla y no aparece ningún `not cond_B` para silenciar un `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "13.",
+      "summary": "El «13.» inmediatamente anterior del fichero fijado (líneas 338-341) es la deducción para mitigar el impacto de la inflación de 2022, que solo rige en ese período impositivo y queda fuera del ejercicio 2026; no se transcribe como texto legal del módulo ni se modela, porque la `catala-metadata` congelada solo declara `CantabriaEducationDeduction`. Se cita con su ruta y sus líneas en la prosa del módulo.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "El texto legal del art. 2.13 [Sic] (líneas 342-353) se inserta byte a byte desde `sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md` con la marca «[Sic]» que conserva la cita del ticket, y pasa `check_legal_text.py --file` con 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "`verify-scope` usa `main` como base por defecto y este worktree se cortó de `feat/wave2b-luffy`, que ya trae fusionados los tickets de Cantabria e Illes Balears: con `--base main` imputa al ticket cambios ajenos. La puerta se corrió también con `--base feat/wave2b-luffy` y solo ve los archivos del contrato del Coder.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.13 [Sic], párrafo cuarto",
+      "summary": "El tope de 200 euros es «por unidad familiar», pero el contrato congelado recibe la fracción de reparto de este declarante y no los gastos del otro progenitor: si el llamador entrega a cada progenitor el gasto completo en lugar de su parte, cada declarante aplica el tope sobre el total familiar y la suma de las dos declaraciones puede llegar a 400,00 euros. Es una precondición documentada del llamador, no algo que el `scope` pueda verificar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.13 [Sic], párrafo cuarto",
+      "summary": "El precepto dice «prorrateándose por mitad» y el contrato recibe una fracción `decimal` libre en [0, 1]. El módulo la acepta tal cual —solo la acota—, de modo que una fracción distinta de 0,5 o de 1 no la corrige el `scope`; la lectura de que en caso de declaración individual el reparto es siempre por mitad queda como hecho del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_cantabria_education_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 89
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_education_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.32
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-07 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

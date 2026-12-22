@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-141",
+  "module": "Batch_clistedagendarequest",
+  "role": "planner",
+  "thresholds_verified": [
+    "3 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-519",
+      "summary": "Capital mínimo para solicitar publicación del complemento de convocatoria de junta ordinaria en cotizada.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

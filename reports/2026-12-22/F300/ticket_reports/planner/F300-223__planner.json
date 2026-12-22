@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-223",
+  "module": "Batch_erentalcontinuity",
+  "role": "planner",
+  "thresholds_verified": [
+    "3 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-48",
+      "summary": "Plazo mínimo en años de arrendamiento u oferta en alquiler de cada vivienda.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

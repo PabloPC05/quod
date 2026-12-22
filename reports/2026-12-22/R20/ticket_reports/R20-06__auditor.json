@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-06",
+  "role": "auditor",
+  "module": "Raw_nursing",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-185",
+      "summary": "Parcial. La cuantía y extinción parten de prestación reconocida y daily_base externa. Faltan base de IT trazable y acceso de los arts. 183 y 184, incluida la reducción compartida de media hora."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-185",
+      "summary": "La cuantía y extinción parten de prestación reconocida y daily_base externa. Faltan base de IT trazable y acceso de los arts. 183 y 184, incluida la reducción compartida de media hora.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

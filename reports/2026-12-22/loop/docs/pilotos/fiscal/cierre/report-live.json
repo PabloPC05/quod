@@ -1,0 +1,329 @@
+{
+  "drain": {
+    "command": "drain",
+    "ok": true,
+    "target_ref": "refs/heads/pilot/fiscal",
+    "head": "8a04894b58bdc6896bd5d2b94e486eaea2b9abfa",
+    "units": [
+      {
+        "unit_id": "CCAA_GALICIA:2026:art-13",
+        "state": "FORMALIZED"
+      },
+      {
+        "unit_id": "CCAA_MADRID:2026:art-19",
+        "state": "FORMALIZED"
+      },
+      {
+        "unit_id": "CCAA_MADRID:2026:art-28:residual",
+        "state": "FORMALIZED"
+      },
+      {
+        "unit_id": "CCAA_MADRID:2026:art-36:residual",
+        "state": "FORMALIZED"
+      },
+      {
+        "unit_id": "LIRPF_35_2006:2026:art-40:residual",
+        "state": "FORMALIZED"
+      }
+    ],
+    "partial": 0,
+    "formalized": 5,
+    "blocked": 0,
+    "coverage_complete": true
+  },
+  "branch": "refs/heads/pilot/fiscal",
+  "base": "a3d15260e584bbe12a039ab68c02467b8536a421",
+  "head": "8a04894b58bdc6896bd5d2b94e486eaea2b9abfa",
+  "integrity": "ok",
+  "units": [
+    {
+      "unit_id": "CCAA_GALICIA:2026:art-13",
+      "state": "FORMALIZED",
+      "head_sha": "d15ccd1c9bd7df1b1bf48d0372e6790bd4055f25",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-19",
+      "state": "FORMALIZED",
+      "head_sha": "2492c54cdbd701114d1fd6b5105c61e94df249c5",
+      "attempts_code": 1,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28:residual",
+      "state": "FORMALIZED",
+      "head_sha": "e6b3126b5adb7a7870489ae04a61ddd21b96ecb4",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36:residual",
+      "state": "FORMALIZED",
+      "head_sha": "3f5799f237e69e08d6c8698bb3aa951ef9dc1f67",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    },
+    {
+      "unit_id": "LIRPF_35_2006:2026:art-40:residual",
+      "state": "FORMALIZED",
+      "head_sha": "8a04894b58bdc6896bd5d2b94e486eaea2b9abfa",
+      "attempts_code": 0,
+      "attempts_infra": 0
+    }
+  ],
+  "verified": [
+    {
+      "unit_id": "CCAA_GALICIA:2026:art-13",
+      "obligation_id": "CCAA_GALICIA:2026:art-13",
+      "scope": "src/pilot/2026/galicia_ip_minimum.catala_en.md#GaliciaIpMinimum",
+      "manifest": "ce3ff12296a11329c4729682ebafb5c86c7de5370972e2c290984460973a7091",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "9ad7ef3ed1ce256ba7ccc21b79e12ced24726d0623edbca11787ec8842b1372d",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "913e56c317a2a211436f72966f238eaea744b4a292e25aebfd94c4233dffe7e4",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "34cae9d67089745d3aa3fdadf166418543e255970827ca103d720f0fc6fb57ce",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 1
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-19",
+      "obligation_id": "CCAA_MADRID:2026:art-19",
+      "scope": "src/pilot/2026/madrid_ip_minimum.catala_en.md#MadridIpMinimum",
+      "manifest": "92602a10daee5b81e36b7efdc928dce75bc8f355838008177bef7344656fbabd",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "e881bd4b24a833fec8d8278f77f201373a4e22e1af5f087b2b19f3474cde02bc",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "b170074ceeb5d7819877b0dc0dd593efd0c9d32d6be19845da185177e3447afb",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "913e56c317a2a211436f72966f238eaea744b4a292e25aebfd94c4233dffe7e4",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "8951cbad84fcaaf1886f6b32ab59d4c2a1fe7f3fcf87bf92a4b6677322549742",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 1
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28:residual",
+      "obligation_id": "CCAA_MADRID:2026:art-28",
+      "scope": "src/pilot/2026/madrid_property_general_charge.catala_en.md#MadridPropertyGeneralCharge",
+      "manifest": "eb4bdab03a6a2c49a622d1b8fe9b35df0d7d40b50124192094e9ba7adda27d20",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "9f249bd58dc4008579f58ce7363789721feb5982f8ae715b3cf282f808dbf7ca",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "08d3e4ff3b001c5d6a80566b2dd3ca2fa87713e9e70c7a109204a37231dbb3ca",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "772e8aae8a984f7c542f0ba798c366f3ba34a7ee53193845c281b65e5bfb16b9",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "33dc759055dc6ae576fb0dec5e44f2e5071dac909922c77f1d163c20363efb51",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 21
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36:residual",
+      "obligation_id": "CCAA_MADRID:2026:art-36",
+      "scope": "src/pilot/2026/madrid_notarial_general_charge.catala_en.md#MadridNotarialGeneralCharge",
+      "manifest": "a3521428bbb04bfca2b5f47eb6cb2edd9f7064761c13a00cd7b45e9e7f7367b7",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "6e5935c8873de04364cf2d5ab4ad951f4f2fa5795e05428d9f568495cf54b24d",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "08d3e4ff3b001c5d6a80566b2dd3ca2fa87713e9e70c7a109204a37231dbb3ca",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "3cc07f28c4dd582fb64b62faedb06841b04d3ee0d5fe7f9666ffdd88f0130169",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "41f78bc6e70df211ad5b22ea22bf96eb7f55f65b5c68c695fac110f875743d06",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 20
+    },
+    {
+      "unit_id": "LIRPF_35_2006:2026:art-40:residual",
+      "obligation_id": "LIRPF_35_2006:2026:art-40",
+      "scope": "src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md#LirpfEstimatedIncomeValuation",
+      "manifest": "0d2987cd4b206bebbbedf4965898fc4720e35becec23fe21525f379a2e4a0dfd",
+      "checks": [
+        {
+          "applicable": true,
+          "log_sha256": "691c876c4d68e69be8326e6470c7f752c916441e9f9d408a06dc6d9b1ac9eb1e",
+          "name": "changes",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+          "name": "scope_contract",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+          "name": "repo_check",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "08d3e4ff3b001c5d6a80566b2dd3ca2fa87713e9e70c7a109204a37231dbb3ca",
+          "name": "contracts",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "f802830bc40eb9012378708d75f90808bb6f284fa469d3e59d9c45a681d9c14e",
+          "name": "typecheck",
+          "status": "pass"
+        },
+        {
+          "applicable": true,
+          "log_sha256": "0ef0ba9d78a5f74cc27f6f152d5d431714aeac2987fdf85493e2be8d7757143c",
+          "name": "selective_tests",
+          "status": "pass"
+        }
+      ],
+      "test_cases": 19
+    }
+  ],
+  "attempts": [
+    {
+      "unit_id": "CCAA_MADRID:2026:art-28:residual",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-22T08:53:29.142Z",
+      "duration_ms": 84494,
+      "outcome": "ok"
+    },
+    {
+      "unit_id": "CCAA_MADRID:2026:art-36:residual",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-22T08:54:56.338Z",
+      "duration_ms": 86943,
+      "outcome": "ok"
+    },
+    {
+      "unit_id": "LIRPF_35_2006:2026:art-40:residual",
+      "model": "gpt-6-luna",
+      "started_at": "2026-12-22T08:56:26.189Z",
+      "duration_ms": 90402,
+      "outcome": "ok"
+    }
+  ],
+  "escalations": [],
+  "repairs": [],
+  "protected_files_unchanged": true,
+  "tools_sha": "e9684145e2d9be74052569ab3534d366f62f3a24"
+}

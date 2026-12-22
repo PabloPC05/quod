@@ -1,0 +1,123 @@
+{
+  "revision": "7fba948a",
+  "evidence": "mathematical",
+  "stage": "final",
+  "scope": "one_clause_per_article",
+  "method": "planner-contextual-regex-catala",
+  "batches": {
+    "a": {
+      "cases": 4800,
+      "units": 50,
+      "commitment": "e58a31dc5bd6053229e1f4baf36370fdac07bfa623b590503902a513037c4ad0",
+      "exact": 4800,
+      "tree": "edcf7242108d0218d095619b39f412a408c8b9c0c10393d62eac96f295ab808a",
+      "metrics": {
+        "requested": 4800,
+        "emitted": 4800,
+        "exact": 4800,
+        "coverage": 1.0,
+        "exact_all": 1.0,
+        "accuracy": 1.0,
+        "monetary_emitted": 4800,
+        "absolute_error": 0,
+        "mae": 0.0,
+        "max_error": 0
+      }
+    },
+    "b": {
+      "cases": 4032,
+      "units": 49,
+      "commitment": "dd98c11a6a5c73ee79b0f1c270c1f6198112b76fdbdeb09eb7452f78157b447f",
+      "exact": 4032,
+      "tree": "1b62e8dc81afe854417a4d800671164dddb9e3daf7fe905c76232795290883d7",
+      "metrics": {
+        "requested": 4032,
+        "emitted": 4032,
+        "exact": 4032,
+        "coverage": 1.0,
+        "exact_all": 1.0,
+        "accuracy": 1.0,
+        "monetary_emitted": 3360,
+        "absolute_error": 0,
+        "mae": 0.0,
+        "max_error": 0
+      }
+    },
+    "c": {
+      "cases": 2568,
+      "units": 50,
+      "commitment": "2470071f1f2d22f5503b90a998dfff854ba192aee92cc9268ce8fbc5fea5a5c1",
+      "exact": 2568,
+      "tree": "63c8cda17217be287e114d7a09c5932b72f614134990fdca6333a219eb0e6cef",
+      "metrics": {
+        "requested": 2568,
+        "emitted": 2568,
+        "exact": 2568,
+        "coverage": 1.0,
+        "exact_all": 1.0,
+        "accuracy": 1.0,
+        "monetary_emitted": 480,
+        "absolute_error": 0,
+        "mae": 0.0,
+        "max_error": 0
+      }
+    },
+    "d": {
+      "cases": 1992,
+      "units": 42,
+      "commitment": "372b50b2a554e2cfaf1a6e72b863d8e4aef85e7986dbb0341990f1839d75a399",
+      "exact": 1992,
+      "tree": "133832cbc5cec1692b1b02b2677e77d95704bd60c25bb66bb37f416ab576b5b6",
+      "metrics": {
+        "requested": 1992,
+        "emitted": 1992,
+        "exact": 1992,
+        "coverage": 1.0,
+        "exact_all": 1.0,
+        "accuracy": 1.0,
+        "monetary_emitted": 768,
+        "absolute_error": 0,
+        "mae": 0.0,
+        "max_error": 0
+      }
+    },
+    "e": {
+      "cases": 3048,
+      "units": 47,
+      "commitment": "e19e107ab28e5db55544a8ad5476a7c073fbcc540e501aba59c3f3bfc1ed0269",
+      "exact": 3048,
+      "tree": "390dd0ec130ada3f380e2e8f32af264552bf7748111012e091578b37795081d4",
+      "metrics": {
+        "requested": 3048,
+        "emitted": 3048,
+        "exact": 3048,
+        "coverage": 1.0,
+        "exact_all": 1.0,
+        "accuracy": 1.0,
+        "monetary_emitted": 1824,
+        "absolute_error": 0,
+        "mae": 0.0,
+        "max_error": 0
+      }
+    },
+    "f": {
+      "cases": 4800,
+      "units": 50,
+      "commitment": "e017a42c06e51efa232a9670c0853d7aa431990509bd09b6c94f8fce1d5f39c6",
+      "exact": 4800,
+      "tree": "bcf7320c92906dd554de3a7d5d121b43adebf47a7cf259a531d724276f9ad8de",
+      "metrics": {
+        "requested": 4800,
+        "emitted": 4800,
+        "exact": 4800,
+        "coverage": 1.0,
+        "exact_all": 1.0,
+        "accuracy": 1.0,
+        "monetary_emitted": 4800,
+        "absolute_error": 0,
+        "mae": 0.0,
+        "max_error": 0
+      }
+    }
+  }
+}

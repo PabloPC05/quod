@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-197",
+  "module": "Batch_delectronicauctionminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-101",
+      "summary": "Intervalo mínimo entre la práctica de las notificaciones y la celebración de la subasta electrónica.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

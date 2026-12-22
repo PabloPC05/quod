@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W4-IVR-08",
+  "role": "auditor",
+  "module": "Iva_cash_basis_scope",
+  "thresholds_verified": [
+    "$2,000,000.00",
+    "$100,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "163 decies, 163 undecies, 163 duodecies; RIVA 61 septies, 61 octies, 61 nonies",
+      "summary": "Literalidad comprobada dos veces y por vía independiente de la herramienta: las 66 líneas de `sources/` de los seis bloques (`BOE-A-1992-28740:5813-5827, 5829-5833, 5835-5855` y `BOE-A-1992-28925:2542-2548, 2550-2556, 2558-2568`) aparecen en el módulo en el mismo orden y sin un solo carácter cambiado, con las notas `<small>` del BOE sin el `>` inicial; las 31 citas entre «» de la prosa existen también literalmente en `sources/`. No hay resumen, paráfrasis ni redacción de 2027.",
+      "adr": null
+    },
+    {
+      "article": "163 decies.uno y 163 decies.cinco; RIVA 61 nonies, párrafos primero y tercero",
+      "summary": "Los dos umbrales entran como importes legales en `money` ($2,000,000.00 y $100,000.00) y se comparan en `money`, sin porcentaje: el art. 163 decies.cinco remite a «la cuantía que se determine reglamentariamente» y la RIVA está en `sources/`, así que la cifra es constante interna y no entrada del llamador. Las tres comparaciones son estrictas —«no haya superado», «superen», «haya superado»— y los tests fijan que el importe exacto del umbral no excluye.",
+      "adr": "003 (§3.b); 015 (§8)"
+    },
+    {
+      "article": "163 decies.uno, .dos, .cinco; 163 undecies",
+      "summary": "Redondeos: el `scope` no multiplica ni divide ningún importe. Las tres internas son literales del precepto en `money` y `integer` (`$2,000,000.00`, `$100,000.00`, `3`), no hay ninguna cadena de dos operaciones ni `internal … content money` entre operaciones, no hay divisor que blindar (`zero_divisor_fields` vacío) y no hay deducción en cuota a la que aplicar el suelo `$0`. La regla de redondeo único no tiene nada que ordenar.",
+      "adr": "003 (§3.d, §3.e.2, §4.1)"
+    },
+    {
+      "article": "163 undecies",
+      "summary": "La renuncia se modela como excepción con `label`/`exception` (`renunciation_art_163_undecies_and_art_61_octies_riva`) de la regla general de la opción, no como condición negativa de la regla general: es la lectura de «La opción se entenderá prorrogada salvo renuncia» y del art. 61 octies. La renuncia publica además `NoOptionForTheRegime`, de modo que `applicable` nunca queda falso con la lista vacía.",
+      "adr": "027 (§3.2)"
+    },
+    {
+      "article": "163 decies.uno, .cinco; RIVA 61 nonies",
+      "summary": "Las causas de exclusión cuelgan como excepción de la renuncia (`exclusion_causes_art_163_decies_and_art_61_nonies_riva`), con condiciones positivas, porque las dos circunstancias pueden concurrir sobre el mismo sujeto pasivo y las dos llevan al mismo resultado; no son excepciones hermanas. Las dos condiciones negativas del módulo (`and not (activity_not_started_before_the_current_year)` y `if not (opted_for_the_regime) or renounced_the_regime`) están dentro de la definición de una lista, no en un `under condition`, y no silencian ningún `Conflict`: la primera es literal del art. 163 decies.tres y la segunda viene impuesta por el ADR.",
+      "adr": "027 (§3.3.3)"
+    },
+    {
+      "article": "163 undecies",
+      "summary": "Invariante de coherencia entre las dos salidas comprobada a mano sobre las cuatro combinaciones de opción y renuncia y sobre las tres causas: `applicable = false` implica lista no vacía (la rama base sólo es falsa si no hay opción, y eso ya añade `NoOptionForTheRegime`), y lista no vacía implica `applicable = false` (la excepción `(number of exclusion_causes) > 0`). No hay ningún caso que publique `false` con la lista vacía.",
+      "adr": "027 (§3.5.2)"
+    },
+    {
+      "article": "163 decies.tres y 163 decies.cinco",
+      "summary": "El apartado tres suspende la comparación del volumen del apartado uno y sólo esa: la condición `activity_not_started_before_the_current_year` se aplica a la rama del volumen y no a la de los cobros en efectivo, que es una exclusión propia del apartado cinco. Los tests lo fijan por separado (Coder casos 13 y 14; Oracle §5.4 y §5.3) y el alcance del tope es exactamente el del precepto que lo enumera.",
+      "adr": "027 (§3.2)"
+    },
+    {
+      "article": "163 decies.dos; 163 undecies; RIVA 61 octies",
+      "summary": "Las dos entradas sin efecto observable son las de la spec congelada y el aviso «Unused variable» de `clerk typecheck` es deliberado, como documenta el módulo: la elevación al año del volumen la hace el llamador y el plazo y la forma de la renuncia no se calculan. Verificado en la salida de `clerk test`, que emite exactamente esos dos avisos y ningún error.",
+      "adr": "015 (§3); 027 (§3.3.5)"
+    },
+    {
+      "article": "163 duodecies.uno y .dos",
+      "summary": "El territorio es la regla general y las seis letras del apartado dos su excepción, con `label`/`exception` y sin hermana duplicada: `Absent` en `operation_exclusion` significa que no concurre ninguna de las seis y deja la operación cubierta. Cada letra a) a f) tiene su variante en `IvaCashBasisOperationExclusion` y está probada una por una (Oracle §7.1).",
+      "adr": "027 (§1.2)"
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata``` del módulo es idéntico carácter a carácter a `catala_metadata` de `docs/wave4_backlog/iva_regimenes.json` para W4-IVR-08 y su sha256 es `b3c44739d9c0eec872d0538ab96733e06c57ddce0411ade88561c9056ed6be70`, la huella del ticket. Ni un `input`, `output`, sub-scope o variante cambiado respecto de lo que el Planner congeló.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Tests: 54 casos con el atributo exacto `#[test]` dentro de bloque ```catala``` (20 del Coder y 34 del Oracle, todos con el prefijo `Test_Oracle_Iva_Cash_Basis_Scope_` los del Oracle), 54/54 en verde con `clerk test --backend interpret`, ningún error de `typecheck`. Cada frontera con sus tres literales ($1,999,999.99 / $2,000,000.00 / $2,000,000.01 y $99,999.99 / $100,000.00 / $100,000.01) y `$0` en `$0` y `$0.01`; las dos clases de entrada, `negative_money` con tres importes negativos y `empty_and_singleton_list` con listas de cero, uno, dos y tres elementos.",
+      "adr": null
+    },
+    {
+      "article": "163 decies.cuatro",
+      "summary": "Devengo: el cómputo del volumen por el devengo del Impuesto como si el régimen no se hubiera aplicado entra como dato del llamador y el `scope` no lo reconstruye, igual que la agregación de los cobros por destinatario y año. La interfaz congelada no tiene ninguna entrada `date`, así que no hay `boundary_dates` ni `CompletedAge` que exigir y no se aplican los arts. 12 y 13 LIRPF.",
+      "adr": "003 (§4.2, §4.4)"
+    },
+    {
+      "article": "163 decies.uno y .cinco",
+      "summary": "Importes negativos: el `scope` los recibe sin precondición y no les pone suelo `$0` ni los corrige; un importe negativo no supera un umbral positivo y no genera causa de exclusión, y el signo se conserva. Es la lectura literal de «haya superado» y «supere» y la que fijan los tres escenarios de `negative_money`.",
+      "adr": "023 (§2)"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_cash_basis_scope.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.7
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.95
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.6
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_cash_basis_scope.catala_en.md src/iva/tests/test_iva_cash_basis_scope_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 101.69
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py --check (no aplica a este ticket: el script exige el argumento posicional `ccaa` y es para módulos autonómicos; la comprobación de fragmentos, `produces[].scope` y `zero_divisor_fields` la cubre check_repo.py, en verde)",
+      "status": "skipped",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-08 --role auditor --base 49d655ee9866acd12c005d7342647adb6b1408bf",
+      "status": "ok",
+      "duration_seconds": 0.16
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "A20-20",
+  "turn": 1,
+  "sha256": "19d10d981fdb0af3977b9d3450f286f020be2c1b509c1ca0c21bb38655713829",
+  "path": "src/a20/2026/aplusasturiasmultiplier.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.8281490802764893,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.279388904571533,
+      "sha256": "17f93f8e3ed3cd97529efd1cc8eb538ffadcbbb33c31fd2470da60265517ade7"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.8643279075622559,
+      "sha256": "8b8cbdbdb46f8d0ed69415842b3976010e5ebb355d5be72f55f2ef3af915cefc"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.5047290325164795,
+      "sha256": "e4ad835080618dbd65cf86a083ddff98f1b0bc8a0f84264999f0683777359659"
+    }
+  ],
+  "accepted": true
+}

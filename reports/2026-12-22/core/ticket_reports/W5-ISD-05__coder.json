@@ -1,0 +1,160 @@
+{
+  "ticket_id": "W5-ISD-05",
+  "role": "coder",
+  "module": "Isd_state_tariff_and_tax",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$7,993.46",
+    "$15,980.91",
+    "$23,968.36",
+    "$31,955.81",
+    "$39,943.26",
+    "$47,930.72",
+    "$55,918.17",
+    "$63,905.62",
+    "$71,893.07",
+    "$79,880.52",
+    "$119,757.67",
+    "$159,634.83",
+    "$239,389.13",
+    "$398,777.54",
+    "$797,555.08",
+    "$402,678.11",
+    "$2,007,380.43",
+    "$4,020,770.98",
+    "7,65 %",
+    "8,50 %",
+    "9,35 %",
+    "10,20 %",
+    "11,05 %",
+    "11,90 %",
+    "12,75 %",
+    "13,60 %",
+    "14,45 %",
+    "15,30 %",
+    "16,15 %",
+    "18,70 %",
+    "21,25 %",
+    "25,50 %",
+    "29,75 %",
+    "34 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "21.2",
+      "summary": "La tabla del art. 21.2 se transcribe como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`; no se guarda la columna «Cuota íntegra», que es el resultado del cálculo y se contrasta límite a límite contra el BOE en los tests.",
+      "adr": "003"
+    },
+    {
+      "article": "21.2",
+      "summary": "Las dieciséis filas de la tabla cierran al céntimo en su límite (7.993,46 × 7,65 % = 611,50; …; 80.655,08 + 398.777,54 × 29,75 % = 199.291,40), lo que fija que el límite pertenece al tramo inferior.",
+      "adr": "003"
+    },
+    {
+      "article": "21.2",
+      "summary": "El art. 21.2 abre la tarifa estatal con tres condiciones —escala no aprobada, competencias normativas no asumidas y normativa propia no aplicable— y no con dos: la segunda se declara con `regional_regulation_applicable` en falso, porque una Comunidad sin competencias no tiene normativa propia aplicable, de modo que cinco booleanos cubren las tres condiciones del art. 21.2 y los tres supuestos del art. 21.3.",
+      "adr": "031"
+    },
+    {
+      "article": "21.2",
+      "summary": "Los tres supuestos del art. 21.3 (obligación real, inmuebles en el extranjero, no residentes) se reúnen con los del art. 21.2 en una sola definición con `or`: son alternativos entre sí y concurrentes entre grupos, sin prelación que encadenar como excepciones.",
+      "adr": "012"
+    },
+    {
+      "article": "21.1",
+      "summary": "`gross_tax` publica `$0.00` cuando la tarifa estatal no rige y ese cero significa «la tarifa estatal no rige», no «cuota nula»: la cuota íntegra es entonces la de la escala autonómica del art. 21.1, que publica el módulo de la Comunidad, y el llamador toma de ahí la cuota aplicable; el contrato queda escrito en la prosa y en el comentario de la salida.",
+      "adr": "031"
+    },
+    {
+      "article": "22.2",
+      "summary": "Los cuatro tramos de patrimonio preexistente se cierran por arriba con `<=` («De 0 a 402.678,11», «De más de 402.678,11 a 2.007.380,43»): el importe exactamente igual al límite pertenece al tramo inferior. Los grupos I y II comparten columna.",
+      "adr": "003"
+    },
+    {
+      "article": "22.2",
+      "summary": "La regla del exceso del párrafo final se modela entera: dos productos legales sobre `money` (cuota con el coeficiente aplicable y cuota con el inmediato inferior), su diferencia, la diferencia de patrimonio con suelo en `$0` y el exceso acotado en `$0`. En el primer tramo no hay coeficiente inferior: `previous_coefficient` se fija igual al aplicable, con lo que la diferencia es `$0.00` y la reducción también, sin rama especial.",
+      "adr": "012"
+    },
+    {
+      "article": "22.2",
+      "summary": "La reducción del exceso solo opera con la tabla estatal viva: con coeficientes autonómicos `excess_reduction` vale `$0.00`, y `multiplier_coefficient`, `tax_with_multiplier` y `tax_liability` siguen publicando las magnitudes de la tabla estatal, porque el coeficiente aplicable lo publica el módulo autonómico y la aritmética de este módulo no cambia.",
+      "adr": "031"
+    },
+    {
+      "article": "22.1",
+      "summary": "La cuota con coeficiente es un solo producto `gross_tax * coeficiente`: el coeficiente es un `decimal` de cuatro decimales que no se redondea y el producto redondea una única vez al céntimo. La cuota tributaria es una resta de importes legales ya redondeados, con suelo en `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "20.2",
+      "summary": "`IsdRelationshipGroup` (grupos I a IV del art. 20.2.a) se declara una sola vez en este módulo y la capa autonómica la importa con `> Using`, porque son los mismos cuatro grupos a los que remiten los arts. 22, 22 bis, 24 y 25 de los textos autonómicos.",
+      "adr": "012"
+    },
+    {
+      "article": "22.3",
+      "summary": "El patrimonio preexistente entra ya valorado como `preexisting_wealth`: el art. 22.3.a) remite a las reglas del Impuesto sobre el Patrimonio y sus letras b) y c) contienen reglas de exclusión e inclusión que el llamador aplica al construir el importe.",
+      "adr": "003"
+    },
+    {
+      "article": "21.2",
+      "summary": "El bloque `catala-metadata` se pega de la spec recongelada del fragmento (huella 1af42d8c253becd8dd1edff7bc0d871bdec21eb60c4a6537dfa39a0e8ac851b9) sin cambiar una línea, y la prosa de la sección 3 se corrige para contar tres condiciones en el art. 21.2; la aritmética de `state_tariff_applies`, `state_scale`, `gross_tax` y `IsdMultiplierCoefficient` no se toca.",
+      "adr": "031"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "21.2",
+      "summary": "Los comentarios de la `catala-metadata` congelada citan «ADR 031 §5.2» y «§5.3», mientras que los apartados del ADR que resuelven este ticket son el §4.2 (tres condiciones del art. 21.2) y el §4.3 (`gross_tax` no cableado y `$0.00` con la tarifa autonómica viva). El bloque se pega intacto, como manda la congelación, y la prosa del módulo cita los apartados reales; conviene alinear la cita en la próxima recongelación del fragmento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "22.2",
+      "summary": "La clase de entrada `empty_and_singleton_list` se cubre sobre `Fiscal_math.ProgressiveScale`, que es el único consumidor de listas de este contrato: la tabla del art. 21.2 es una lista fija de dieciséis tramos, así que los dos extremos del recorrido no tienen un caso propio en este módulo. Si el Auditor exige la evidencia dentro del scope del ticket, hace falta un `input` de tipo lista, que la spec congelada no tiene.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 467.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/isd/tests/test_isd_state_tariff_and_tax.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 23.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_state_tariff_and_tax.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.14
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.02
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.86
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.73
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.18
+    }
+  ]
+}

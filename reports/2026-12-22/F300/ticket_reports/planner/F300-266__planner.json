@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-266",
+  "module": "Batch_freductioncastillalamanchaart16bis",
+  "role": "planner",
+  "thresholds_verified": [
+    "100 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-16-bis",
+      "summary": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducciones de la base imponible por la cesión de bienes inscritos en el Catálogo del Patrimonio Cultural de Castilla-La Mancha.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,502 @@
+[
+  {
+    "index": 11,
+    "name": "ReductionAndaluciaArt27",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de la vivienda habitual.",
+    "quote": "sto de adquisición *mortis causa* de la vivienda habitual del causante será del 99%. 2\\. Esta reducción será de aplicación con los siguientes requis",
+    "doubt": ""
+  },
+  {
+    "index": 14,
+    "name": "ReductionAndaluciaArt30",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de empresas individuales o negocios profesionales.",
+    "quote": " empresa o negocio afectado, se aplicará en la base imponible una reducción del 99% del mencionado valor, siempre que se cumplan los siguientes requ",
+    "doubt": ""
+  },
+  {
+    "index": 15,
+    "name": "ReductionAndaluciaArt31",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de participaciones en entidades.",
+    "quote": "ones en la entidad afectada, se aplicará en la base imponible una reducción del 99% del valor de los citados derechos, siempre que se cumplan los si",
+    "doubt": ""
+  },
+  {
+    "index": 16,
+    "name": "ReductionAndaluciaArt32",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción propia por la donación de dinero a descendientes para la adquisición de la vivienda habitual.",
+    "quote": "la adquisición de su vivienda habitual, podrán aplicar una reducción propia del 99% del importe de la base imponible del impuesto, siempre que concu",
+    "doubt": ""
+  },
+  {
+    "index": 17,
+    "name": "ReductionAndaluciaArt33",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción propia por la donación de vivienda habitual a descendientes.",
+    "quote": "o con lo establecido en el artículo 26, podrán aplicar una reducción propia del 99% del importe de la base imponible del impuesto, siempre que concu",
+    "doubt": ""
+  },
+  {
+    "index": 18,
+    "name": "ReductionAndaluciaArt34",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción propia por donación de dinero a parientes para la constitución o ampliación de una empresa individual o negocio profesional.",
+    "quote": "dividual o de un negocio profesional se podrán aplicar una reducción propia del 99% del importe de la base imponible del impuesto, siempre que concu",
+    "doubt": ""
+  },
+  {
+    "index": 19,
+    "name": "ReductionAndaluciaArt35",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «inter vivos» de empresas individuales o negocios profesionales.",
+    "quote": "ional, se establece una mejora de la reducción estatal en la base imponible del 99% del valor neto de los citados bienes y derechos, siempre que se ",
+    "doubt": ""
+  },
+  {
+    "index": 20,
+    "name": "ReductionAndaluciaArt36",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «inter vivos» de participaciones en entidades.",
+    "quote": "en una entidad se establece una mejora de la reducción en la base imponible del 99% del valor neto de los citados bienes y derechos, siempre que se ",
+    "doubt": ""
+  },
+  {
+    "index": 81,
+    "name": "ReductionAragonArt1312",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la adquisición mortis causa por personas con discapacidad.",
+    "quote": "l Impuesto sobre Sucesiones y Donaciones una reducción de la base imponible del 100 por 100 del valor de esta a las adquisiciones hereditarias que correspon",
+    "doubt": ""
+  },
+  {
+    "index": 82,
+    "name": "ReductionAragonArt1313",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *mortis causa* de empresa individual o negocio profesional.",
+    "quote": "sobre los mismos, para obtener la base liquidable se aplicará una reducción del 99 por 100 del valor neto que, incluido en la base imponible, corresponda p",
+    "doubt": ""
+  },
+  {
+    "index": 83,
+    "name": "ReductionAragonArt1314",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *mortis causa* sobre participaciones en entidades.",
+    "quote": "sobre las mismas, para obtener la base liquidable se aplicará una reducción del 99 por 100 del valor neto que, incluido en la base imponible, corresponda p",
+    "doubt": ""
+  },
+  {
+    "index": 84,
+    "name": "ReductionAragonArt1315",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la base imponible del impuesto a favor del cónyuge y de los ascendientes y descendientes.",
+    "quote": "s ascendientes y descendientes del fallecido podrán aplicarse una reducción del 100 por 100 de la base imponible correspondiente a su adquisición *mortis ca",
+    "doubt": ""
+  },
+  {
+    "index": 85,
+    "name": "ReductionAragonArt1316",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición mortis causa sobre empresa individual, negocio profesional o participaciones en entidades por causahabientes distintos del cónyuge o descendientes.",
+    "quote": "ahabientes distintos del cónyuge y descendientes, se aplicará una reducción del 99 por 100 sobre el valor neto que, incluido en la base imponible, correspo",
+    "doubt": ""
+  },
+  {
+    "index": 86,
+    "name": "ReductionAragonArt1317",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la creación de empresas y empleo.",
+    "quote": "rofesional o entidad societaria, tendrán una reducción de la base imponible del 99 por 100 cuando cumplan los siguientes requisitos: a) La empresa creada d",
+    "doubt": ""
+  },
+  {
+    "index": 87,
+    "name": "ReductionAragonArt1318",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición mortis causa de la vivienda habitual de la persona fallecida.",
+    "quote": "d Autónoma de Aragón, con las siguientes condiciones: a) El porcentaje será del 100 por 100 sobre el valor de la vivienda. b) El límite establecido en el pá",
+    "doubt": ""
+  },
+  {
+    "index": 89,
+    "name": "ReductionAragonArt1321",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *inter vivos* de empresas individuales o negocios profesionales.",
+    "quote": "a reducción en la base imponible del Impuesto sobre Sucesiones y Donaciones del 99 por 100 del valor de los bienes y derechos, adquiridos *inter vivos* e i",
+    "doubt": ""
+  },
+  {
+    "index": 90,
+    "name": "ReductionAragonArt1322",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la base imponible del impuesto a favor del cónyuge y de los hijos del donante.",
+    "quote": "os hijos otorgarán al donatario el derecho a la aplicación de una reducción del 100 por 100 de la base imponible del impuesto, conforme al siguiente régimen",
+    "doubt": ""
+  },
+  {
+    "index": 91,
+    "name": "ReductionAragonArt1323",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *inter vivos* de participaciones en entidades.",
+    "quote": "es del donante, se aplicará en la base imponible del impuesto una reducción del 99 por 100 de su valor de adquisición. 2\\. Los requisitos de la citada exen",
+    "doubt": ""
+  },
+  {
+    "index": 92,
+    "name": "ReductionAragonArt1324",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición ínter vivos sobre participaciones en entidades por donatarios distintos del cónyuge o descendientes.",
+    "quote": "onatarios, distintos del cónyuge o descendientes, se aplicará una reducción del 99 por 100 sobre el valor neto que, incluido en la base imponible, correspo",
+    "doubt": ""
+  },
+  {
+    "index": 93,
+    "name": "ReductionAragonArt1325",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la creación de empresas y empleo.",
+    "quote": "rofesional o entidad societaria, tendrán una reducción de la base imponible del 99 por 100 cuando cumplan los siguientes requisitos: a) La empresa creada d",
+    "doubt": ""
+  },
+  {
+    "index": 95,
+    "name": "ReductionAragonArt1328",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la base imponible del impuesto a favor de los hijos del donante para la adquisición de vivienda habitual.",
+    "quote": "s casos, otorgarán al donatario el derecho a la aplicación de una reducción del 100 por 100 de la base imponible del impuesto, conforme a las siguientes con",
+    "doubt": ""
+  },
+  {
+    "index": 128,
+    "name": "ReductionAsturiasArt18",
+    "kind": "percent",
+    "value": "4",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de empresas individuales, negocios profesionales y participaciones en entidades por herederos con grado de parentesco con el causante.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 4 por ciento del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 129,
+    "name": "ReductionAsturiasArt18Bis",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de explotaciones agrarias y de elementos afectos a las mismas.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 99 por ciento del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 130,
+    "name": "ReductionAsturiasArt18Ter",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de empresas individuales, negocios profesionales y participaciones en entidades por herederos sin grado de parentesco con el causante.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 95 por ciento del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 131,
+    "name": "ReductionAsturiasArt18Quater",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de bienes destinados a la constitución, ampliación o adquisición de una empresa o de un negocio profesional.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 95 por ciento del valor de los citados bienes, siempre que concurran las sigui",
+    "doubt": ""
+  },
+  {
+    "index": 132,
+    "name": "ReductionAsturiasArt19",
+    "kind": "percent",
+    "value": "4",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de empresas individuales, negocios profesionales y participaciones en entidades por donatarios con grado de parentesco con el donante.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 4 por ciento del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 133,
+    "name": "ReductionAsturiasArt19Bis",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de explotaciones agrarias y de elementos afectos a las mismas.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 99 por ciento del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 134,
+    "name": "ReductionAsturiasArt19Ter",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de empresas individuales, negocios profesionales y participaciones en entidades por donatarios sin grado de parentesco con el donante.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 95 por ciento del mencionado valor, siempre que concurran las siguientes circu",
+    "doubt": ""
+  },
+  {
+    "index": 135,
+    "name": "ReductionAsturiasArt19Quater",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de bienes destinados a la constitución, ampliación o adquisición de una empresa o de un negocio profesional.",
+    "quote": "er la base liquidable se aplicará en la base imponible una reducción propia del 95 por ciento del valor de los citados bienes, siempre que concurran las sigui",
+    "doubt": ""
+  },
+  {
+    "index": 136,
+    "name": "ReductionAsturiasArt20",
+    "kind": "percent",
+    "value": "95",
+    "unit": "EUR",
+    "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en las donaciones dinerarias de ascendientes a descendientes para la adquisición de la primera vivienda habitual que tenga la consideración de protegida.",
+    "quote": "ra la adquisición de su primera vivienda habitual se aplicará una reducción del 95 por ciento del importe de la donación, sin perjuicio de la aplicación de la",
+    "doubt": ""
+  },
+  {
+    "index": 23,
+    "name": "CreditAndaluciaArt40",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en adquisiciones inter vivos.",
+    "quote": "e equiparaciones establecidos en el artículo 26, aplicarán una bonificación del 99% en la cuota tributaria derivada de adquisiciones *inter vivos*. ",
+    "doubt": ""
+  },
+  {
+    "index": 28,
+    "name": "CreditAndaluciaArt48",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria en la constitución y en el ejercicio de opción de compra en contratos de arrendamiento vinculados a determinadas operaciones de dación en pago.",
+    "quote": "es serán: a) La constitución de la opción de compra tendrá una bonificación del 100% de la cuota tributaria por el concepto de transmisiones patrimon",
+    "doubt": ""
+  },
+  {
+    "index": 65,
+    "name": "CreditAragonArt1214",
+    "kind": "percent",
+    "value": "12.5",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de su vivienda habitual por parte de personas físicas incluidas en determinados colectivos.",
+    "quote": " valor real del bien inmueble no supere los 100.000 euros: una bonificación del 12,5 por 100 de la cuota íntegra. b) Para las personas con discapacidad igual",
+    "doubt": ""
+  },
+  {
+    "index": 66,
+    "name": "CreditAragonArt1215",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de vivienda habitual por familias numerosas.",
+    "quote": "se, en el concepto «Transmisiones patrimoniales onerosas», una bonificación del 50 por 100 sobre la cuota tributaria íntegra, siempre que se cumplan, simul",
+    "doubt": ""
+  },
+  {
+    "index": 68,
+    "name": "CreditAragonArt1217",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota tributaria en los arrendamientos de determinadas fincas urbanas y rústicas.",
+    "quote": "nual satisfecha no sea superior a 9.000 euros, se aplicará una bonificación del 100 por 100 sobre la cuota tributaria obtenida aplicando la tarifa fijada en",
+    "doubt": ""
+  },
+  {
+    "index": 69,
+    "name": "CreditAragonArt12110",
+    "kind": "percent",
+    "value": "100",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria en la dación en pago de la vivienda habitual.",
+    "quote": "serán: a) La dación en pago de la vivienda habitual tendrá una bonificación del 100 por 100 de la cuota tributaria por el concepto de «transmisiones patrimo",
+    "doubt": ""
+  },
+  {
+    "index": 71,
+    "name": "CreditAragonArt1223",
+    "kind": "percent",
+    "value": "60",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de vivienda habitual por familias numerosas.",
+    "quote": "cepto “Actos jurídicos documentados” se obtendrá aplicando una bonificación del 60 por 100 de la cuota íntegra en las primeras copias de escrituras que doc",
+    "doubt": ""
+  },
+  {
+    "index": 73,
+    "name": "CreditAragonArt1227",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota tributaria en operaciones de préstamo a microempresas.",
+    "quote": "n de microempresas, pequeñas y medianas empresas\", tendrán una bonificación del 50 por 100 de la cuota tributaria del subconcepto \"Documentos Notariales\" p",
+    "doubt": ""
+  },
+  {
+    "index": 75,
+    "name": "CreditAragonArt12210",
+    "kind": "percent",
+    "value": "30",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de su vivienda habitual por parte de personas físicas incluidas en determinados colectivos.",
+    "quote": " valor real del bien inmueble no supere los 100.000 euros: una bonificación del 30 por 100 de la cuota íntegra. b) Para las personas con discapacidad igual",
+    "doubt": ""
+  },
+  {
+    "index": 88,
+    "name": "CreditAragonArt13110",
+    "kind": "percent",
+    "value": "65",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación por la adquisición mortis causa de la vivienda habitual de la persona fallecida.",
+    "quote": "endientes y los descendientes del fallecido podrán aplicar una bonificación del 65 por 100 en la cuota tributaria derivada de la adquisición de la vivienda",
+    "doubt": ""
+  },
+  {
+    "index": 94,
+    "name": "CreditAragonArt1326",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota del impuesto a favor del cónyuge, ascendientes y descendientes mayores de 21 años del donante.",
+    "quote": "del Impuesto sobre Sucesiones y Donaciones, podrán aplicar una bonificación del 99 por 100 en la cuota tributaria derivada de adquisiciones lucrativas *“in",
+    "doubt": ""
+  },
+  {
+    "index": 108,
+    "name": "CreditAragonArt1501",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad.",
+    "quote": " Normativa Tributaria con esta finalidad, podrán aplicarse una bonificación del 99 por 100 en la parte de la cuota que proporcionalmente corresponda a los ",
+    "doubt": ""
+  },
+  {
+    "index": 24,
+    "name": "ChargeAndaluciaArt43",
+    "kind": "percent",
+    "value": "6",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para promover una política social de vivienda.",
+    "quote": "ondiciones, serán los que se indican a continuación: a) Se aplicará el tipo del 6% siempre que el inmueble se destine a vivienda habitual del adqui",
+    "doubt": ""
+  },
+  {
+    "index": 25,
+    "name": "ChargeAndaluciaArt44",
+    "kind": "percent",
+    "value": "2",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para la adquisición de viviendas para su reventa por profesionales inmobiliarios.",
+    "quote": "atrimoniales y actos jurídicos documentados se aplicará el tipo de gravamen del 2% a la adquisición de una vivienda junto a sus anejos, en su caso,",
+    "doubt": ""
+  },
+  {
+    "index": 26,
+    "name": "ChargeAndaluciaArt45",
+    "kind": "percent",
+    "value": "1",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para determinadas operaciones en las que participen las sociedades de garantía recíproca o las sociedades mercantiles del sector público estatal o andaluz cuyo objeto sea la prestación de garantías.",
+    "quote": "les y actos jurídicos documentados se aplicará el tipo de gravamen reducido del 1 % en las siguientes operaciones, cuando en las mismas participen s",
+    "doubt": ""
+  },
+  {
+    "index": 27,
+    "name": "ChargeAndaluciaArt46",
+    "kind": "percent",
+    "value": "1",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para la adquisición de determinados vehículos impulsados de manera eficiente y sostenible.",
+    "quote": "les y actos jurídicos documentados se aplicará el tipo de gravamen reducido del 1% a las adquisiciones de los siguientes bienes muebles: a) Vehícul",
+    "doubt": ""
+  },
+  {
+    "index": 29,
+    "name": "ChargeAndaluciaArt49",
+    "kind": "percent",
+    "value": "1.2",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen general para los documentos notariales.",
+    "quote": "cuota fija prevista en el artículo 31.1 de dicha norma, al tipo de gravamen del 1,2%, en cuanto a tales actos o contratos.",
+    "doubt": ""
+  },
+  {
+    "index": 30,
+    "name": "ChargeAndaluciaArt50",
+    "kind": "percent",
+    "value": "1",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para promover una política social de vivienda.",
+    "quote": "ondiciones, serán los que se indican a continuación: a) Se aplicará el tipo del 1% siempre que el inmueble se destine a vivienda habitual del adqui",
+    "doubt": ""
+  },
+  {
+    "index": 31,
+    "name": "ChargeAndaluciaArt51",
+    "kind": "percent",
+    "value": "0.1",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para determinadas operaciones en las que participen las sociedades de garantía recíproca o las sociedades mercantiles del sector público estatal o andaluz cuyo objeto sea la prestación de garantías.",
+    "quote": "les y actos jurídicos documentados se aplicará el tipo de gravamen reducido del 0,1% en las siguientes operaciones cuando en las mismas participen so",
+    "doubt": ""
+  },
+  {
+    "index": 64,
+    "name": "ChargeAragonArt1213",
+    "kind": "percent",
+    "value": "3",
+    "unit": "EUR",
+    "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo impositivo de determinadas operaciones inmobiliarias en función del cumplimiento de ciertos requisitos.",
+    "quote": " tributaria se obtendrá aplicando sobre la base liquidable el tipo reducido del 3 por 100 a las transmisiones de inmuebles que cumplan, simultáneamente, l",
+    "doubt": ""
+  }
+]

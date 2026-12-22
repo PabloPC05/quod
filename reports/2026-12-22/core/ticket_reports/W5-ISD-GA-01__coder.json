@@ -1,0 +1,106 @@
+{
+  "ticket_id": "W5-ISD-GA-01",
+  "role": "coder",
+  "module": "Galicia_isd_donation_reduction_rules",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 8.Uno",
+      "summary": "La naturaleza propia de las reducciones es un hecho del texto (art. 8.Uno en relación con el art. 48.1.a de la Ley 22/2009) y no se pregunta al llamador ni se publica como salida: lo que se modela es su consecuencia, la incompatibilidad con las reducciones estatales establecidas en consideración a la naturaleza del bien.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Uno",
+      "summary": "La incompatibilidad del art. 8.Uno solo alcanza a las reducciones establecidas en consideración a la naturaleza del bien, tanto las de la Ley 29/1987 (el caso del art. 20.6, transcrito en el módulo) como «las consideradas en leyes especiales en relación con este impuesto»: el hecho entra como `state_reduction_based_on_asset_nature` y la puerta no se toca.",
+      "adr": "031"
+    },
+    {
+      "article": "Galicia 8.Uno",
+      "summary": "La incompatibilidad «entre sí» de las reducciones del artículo no se resuelve en el módulo: el texto no fija prelación, cada reducción se publica en el *scope* de su ticket y la elección es del contribuyente, declarada en `incompatibilities` del fragmento del Planner.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Dos.1",
+      "summary": "La solicitud del sujeto pasivo entra como booleano y el art. 23 (plazo reglamentario, declaración extemporánea, rectificación y renuncia) es procedimental: se transcribe como norma a la que el apartado remite, pero no se modela.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "La base es la resta de tres importes legales que aporta el llamador ya determinados (valor del bien del art. 9 del ISD, cargas y gravámenes del art. 12 y parte proporcional de las deudas del art. 17). El prorrateo no tiene clave en el texto y la comprobación de que las deudas se tuvieron en cuenta en la base imponible individual exige una base ya liquidada que el *scope* no recibe, así que el importe entra prorrateado y comprobado.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "`reduction_base` es la resta directa, sin `Money.max`: el art. 8.Dos.2 no declara que el resultado no pueda ser negativo y el art. 9.1.b) de la Ley 29/1987, que ordena la misma resta, tampoco, así que la base se publica con su signo. El suelo `$0` de ADR 003 §4.1 alcanza a las deducciones en cuota, no a una base de cálculo.",
+      "adr": "031"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "Se elimina el `internal reduction_base_before_floor` de la `catala-metadata` congelada: la base se calcula en un solo paso sobre `money`, sin intermedio que redondee dos veces ni suelo posterior.",
+      "adr": "031"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "Las dos minoraciones de la base (cargas del art. 12 y parte proporcional de las deudas del art. 17) conservan su signo y no se acotan una a una: son sumandos de la base y un importe negativo es un dato fuera de dominio del llamador que se propaga, de modo que deducirlo suma.",
+      "adr": "031"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "Redondeo único: la base es una resta de importes legales en `money`, sin producto ni división, de modo que no hay cadena que arrastrar en `decimal` ni segunda conversión que corregir.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "`reduction_base` se publica con independencia de `regional_reductions_available`: el apartado Dos.2 define una magnitud y los apartados Uno y Dos.1 dicen cuándo puede aplicarse una reducción sobre ella. El texto no convierte la base en cero y anularla escondería un dato de la autoliquidación; el llamador decide con el booleano.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Dos.3",
+      "summary": "El apartado Dos.3 (actos de disposición u operaciones societarias que aminoren el valor de adquisición) y el art. 23.Dos (ingreso de la cantidad derivada del beneficio con intereses de demora) son obligaciones cuyo incumplimiento se regulariza fuera del cálculo: no se inventa una salida para ellas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_isd_donation_reduction_rules.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 35
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_galicia_isd_donation_reduction_rules.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 125
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.3
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}

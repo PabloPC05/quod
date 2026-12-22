@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W2-BI-17",
+  "role": "planner",
+  "module": "Bizkaia_tax_liability",
+  "thresholds_verified": [
+    "$1,615.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "74, 77 y 78",
+      "summary": "Conservar el contrato de W2-BI-16 con la cuota íntegra previa a la minoración. Aplicar una vez los 1.615 euros a la parte general con suelo cero y preservar las demás partes. Comprobar el segundo suelo cero al descontar las deducciones procedentes."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "sed -n '2157,2165p;2209,2221p' sources/ccaa/2026/bizkaia/NF-13-2013.md",
+      "status": "ok"
+    },
+    {
+      "command": "echo '0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe  sources/ccaa/2026/bizkaia/NF-13-2013.md' | shasum -a 256 -c -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 -c 'import json, hashlib; d=json.load(open(\"docs/wave2_backlog/bizkaia.json\")); t=next(t for t in d[\"tickets\"] if t[\"id\"]==\"W2-BI-17\"); assert all(hashlib.sha256(o[\"catala_metadata\"].encode()).hexdigest()==o[\"catala_metadata_sha256\"] for o in (t,d[\"planner_freeze\"]))'",
+      "status": "ok"
+    }
+  ]
+}

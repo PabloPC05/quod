@@ -1,0 +1,4 @@
+{"stage": "typecheck", "seconds": 37.352, "code": 0}
+{"stage": "ocaml", "seconds": 7.304, "code": 0, "passed": 8, "total": 8, "expected": 8}
+{"stage": "python", "seconds": 0.934, "code": 0, "passed": 8, "total": 8, "expected": 8}
+{"stage": "c", "seconds": 2.177, "code": 0, "passed": 8, "total": 8, "expected": 8}

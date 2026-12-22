@@ -1,0 +1,1010 @@
+{
+  "run": "A20-20261222-01",
+  "base": "b59d3332925bc34c2283463f094afcccfe4163bd",
+  "units": [
+    {
+      "unit": "CCAA_ANDALUCIA:2026:art-37",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        856,
+        875
+      ],
+      "id": "A20-01",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "text": "###### Artículo 37. Tarifa.\n\nLa cuota íntegra del impuesto regulada en el artículo 21.1 de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, se obtendrá aplicando sobre la base liquidable los tipos de gravamen que se indican en la siguiente escala:\n\n| Base liquidable – Hasta euros | Cuota íntegra – Euros | Resto base liquidable – Hasta euros | Tipo aplicable – Porcentaje |\n| --- | --- | --- | --- |\n| 0 | 0 | 8.000 | 7 |\n| 8.000 | 560 | 7.000 | 8 |\n| 15.000 | 1.120 | 15.000 | 10 |\n| 30.000 | 2.620 | 20.000 | 12 |\n| 50.000 | 5.020 | 20.000 | 14 |\n| 70.000 | 7.820 | 30.000 | 16 |\n| 100.000 | 12.620 | 50.000 | 18 |\n| 150.000 | 21.620 | 50.000 | 20 |\n| 200.000 | 31.620 | 200.000 | 22 |\n| 400.000 | 75.620 | 400.000 | 24 |\n| 800.000 | 171.620 | En adelante | 26 |\n\n#### Sección 4.ª Cuota tributaria",
+      "module": "Aplusandaluciaisd",
+      "scope": "AplusAndaluciaIsd",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Escala en su ámbito de aplicación. Usar los importes acumulados publicados de la fila con mayor base inicial no superior a la entrada, más el marginal del exceso. Importe inicial vacío en cero equivale a cero. No reconstruir importes acumulados."
+      ]
+    },
+    {
+      "unit": "CCAA_ASTURIAS:2026:art-15",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        847,
+        862
+      ],
+      "id": "A20-02",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "text": "###### Artículo 15. Escala aplicable a la base liquidable.\n\nLa cuota íntegra del impuesto regulada en el artículo 30 de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, se obtendrá aplicando a la base liquidable los tipos que se indican en la siguiente escala:\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Base liquidable – Hasta euros | Cuota íntegra – Euros | Resto base liquidable – Hasta euros | Tipo aplicable – Porcentaje |\n| 0,00 |  | 167.129,45 | 0,22 |\n| 167.129,45 | 367,68 | 167.123,43 | 0,33 |\n| 334.252,88 | 919,19 | 334.246,87 | 0,56 |\n| 668.499,75 | 2.790,97 | 668.499,76 | 1,02 |\n| 1.336.999,51 | 9.609,67 | 1.336.999,50 | 1,48 |\n| 2.673.999,01 | 29.397,26 | 2.673.999,02 | 1,97 |\n| 5.347.998,03 | 82.075,05 | 5.347.998,03 | 2,48 |\n| 10.695.996,06 | 214.705,40 | en adelante | 3,00 |",
+      "module": "Aplusasturiasip",
+      "scope": "AplusAsturiasIp",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Escala en su ámbito de aplicación. Usar los importes acumulados publicados de la fila con mayor base inicial no superior a la entrada, más el marginal del exceso. Importe inicial vacío en cero equivale a cero. No reconstruir importes acumulados."
+      ]
+    },
+    {
+      "unit": "CCAA_CATALUNA:2026:art-633-1",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        1385,
+        1396
+      ],
+      "id": "A20-03",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "text": "###### Artículo 633-1. Tarifa general.\n\nLa cuota íntegra del impuesto sobre sucesiones y donaciones se obtiene como resultado de aplicar a la base liquidable la siguiente escala:\n\n| Base liquidable Hasta (euros) | Cuota íntegra (euros) | Resto base liquidable Hasta (euros) | Tipo aplicable (%) |\n| --- | --- | --- | --- |\n| 0,00 | 0,00 | 50.000,00 | 7 |\n| 50.000,00 | 3.500,00 | 150.000,00 | 11 |\n| 150.000,00 | 14.500,00 | 400.000,00 | 17 |\n| 400.000,00 | 57.000,00 | 800.000,00 | 24 |\n| 800.000,00 | 153.000,00 | En adelante | 32 |",
+      "module": "Apluscatalunyaisd",
+      "scope": "AplusCatalunyaIsd",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Escala en su ámbito de aplicación. Usar los importes acumulados publicados de la fila con mayor base inicial no superior a la entrada, más el marginal del exceso. Importe inicial vacío en cero equivale a cero. No reconstruir importes acumulados."
+      ]
+    },
+    {
+      "unit": "CCAA_COMUNITAT_VALENCIANA:2026:art-11",
+      "source": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
+      "source_sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607",
+      "version": "fe91e63d31181f172770bac1a8323c7060837d8b",
+      "lines": [
+        1275,
+        1303
+      ],
+      "id": "A20-04",
+      "tax_year": 2026,
+      "territory": "comunitat_valenciana",
+      "text": "###### Artículo 11. Tarifa.\n\nLa cuota íntegra se obtendrá aplicando a la base liquidable la siguiente escala:\n\n| Base liquidable hasta – Euros | Cuota integra – Euros | Resto base liquidable – Euros | Tipo aplicable – Porcentaje |\n| --- | --- | --- | --- |\n| - | - | 7.993,46 | 7,65 |\n| 7.993,46 | 611,50 | 7.668,91 | 8,50 |\n| 15.662,38 | 1.263,36 | 7.831,19 | 9,35 |\n| 23.493,56 | 1.995,58 | 7.831,19 | 10,20 |\n| 31.324,75 | 2.794,36 | 7.831,19 | 11,05 |\n| 39.155,94 | 3.659,70 | 7.831,19 | 11,90 |\n| 46.987,13 | 4.591,61 | 7.831,19 | 12,75 |\n| 54.818,31 | 5.590,09 | 7.831,19 | 13,60 |\n| 62.649,50 | 6.655,13 | 7.831,19 | 14,45 |\n| 70.480,69 | 7.786,74 | 7.831,19 | 15,30 |\n| 78.311,88 | 8.984,91 | 39.095,84 | 16,15 |\n| 117.407,71 | 15.298,89 | 39.095,84 | 18,70 |\n| 156.503,55 | 22.609,81 | 78.191,67 | 21,25 |\n| 234.695,23 | 39.225,54 | 156.263,15 | 25,50 |\n| 390.958,37 | 79.072,64 | 390.958,37 | 29,75 |\n| 781.916,75 | 195.382,76 | En adelante | 34,00 |\n\n> <small>Se modifica por el art. 17 de la Ley 7/2023, de 26 de diciembre. [Ref. BOE-A-2024-2666](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-2666)</small>\n\n> <small>Se modifica por el art. 35 de la Ley 16/2003, de 17 de diciembre. [Ref. BOE-A-2004-2433](https://www.boe.es/buscar/doc.php?id=BOE-A-2004-2433).</small>\n\n> <small>Se modifica por el art. 39 de la Ley 9/1999, de 30 de diciembre. [Ref. BOE-A-2000-1974](https://www.boe.es/buscar/doc.php?id=BOE-A-2000-1974).</small>",
+      "module": "Aplusvalenciaisd",
+      "scope": "AplusValenciaIsd",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Escala en su ámbito de aplicación. Usar los importes acumulados publicados de la fila con mayor base inicial no superior a la entrada, más el marginal del exceso. Importe inicial vacío en cero equivale a cero. No reconstruir importes acumulados."
+      ]
+    },
+    {
+      "unit": "CCAA_ILLES_BALEARS:2026:art-21",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        1253,
+        1264
+      ],
+      "id": "A20-05",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "text": "###### Artículo 21. Reducción por parentesco.\n\nPor razón del parentesco con el causante, se aplicará la reducción que corresponda de las siguientes:\n\na) Grupo I. Adquisiciones por descendientes menores de 21 años: 25.000 euros, más 6.250 euros por cada año menor de 21 que tenga el causahabiente. La reducción, sin embargo, no puede exceder de 50.000 euros.\n\nb) Grupo II. Adquisiciones por descendientes de 21 o más años, cónyuges y ascendientes: 25.000 euros.\n\nc) Grupo III. Adquisiciones por colaterales de segundo y tercer grado, ascendientes y descendientes por afinidad: 8.000 euros.\n\nd) Grupo IV. Adquisiciones por colaterales de cuarto grado, grados más distantes y extraños: 1.000 euros.",
+      "module": "Aplusbalearskinship",
+      "scope": "AplusBalearsKinship",
+      "inputs": [
+        {
+          "name": "relationship",
+          "type": "integer",
+          "meaning": "1 descendiente, 2 cónyuge, 3 ascendiente, 4 colateral, 5 ascendiente por afinidad, 6 descendiente por afinidad, 7 extraño",
+          "unit": "código"
+        },
+        {
+          "name": "degree",
+          "type": "integer",
+          "meaning": "Grado del colateral desde 2, cero en los demás casos",
+          "unit": "código"
+        },
+        {
+          "name": "age",
+          "type": "integer",
+          "meaning": "Años cumplidos del causahabiente",
+          "unit": "código"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "kinship_group",
+          "type": "integer",
+          "meaning": "Grupo de parentesco legal del artículo remitido, I=1 II=2 III=3 IV=4",
+          "unit": "código"
+        },
+        {
+          "name": "reduction",
+          "type": "money",
+          "meaning": "Reducción por parentesco mortis causa",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas."
+      ]
+    },
+    {
+      "unit": "CCAA_ILLES_BALEARS:2026:art-9",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        898,
+        915
+      ],
+      "id": "A20-06",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "text": "###### Artículo 9. Tipo de gravamen.\n\nLa base liquidable del impuesto se grava de acuerdo con la escala siguiente:\n\n|  |  |  |  |\n| --- | --- | --- | --- |\n| Base liquidable desde (euros) | Cuota íntegra (euros) | Resto de base liquidable hasta (euros) | Tipo aplicable (%) |\n| 0 | 0 | 170.472,04 | 0,28 |\n| 170.472,04 | 477,32 | 170.465 | 0,41 |\n| 340.937,04 | 1.176,23 | 340.932,71 | 0,69 |\n| 681.869,75 | 3.528,67 | 654.869,76 | 1,24 |\n| 1.336.739,51 | 11.649,06 | 1.390.739,49 | 1,79 |\n| 2.727.479 | 36.543,30 | 2.727.479 | 2,35 |\n| 5.454.958 | 100.639,06 | 5.454.957,99 | 2,90 |\n| 10.909.915,99 | 258.832,84 | En adelante | 3,45 |\n\n> <small>Se modifica por la disposición final 2.9 de la Ley 12/2015, de 29 de diciembre. [Ref. BOE-A-2016-824](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-824).</small>",
+      "module": "Aplusbalearsip",
+      "scope": "AplusBalearsIp",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Escala en su ámbito de aplicación. Usar los importes acumulados publicados de la fila con mayor base inicial no superior a la entrada, más el marginal del exceso. Importe inicial vacío en cero equivale a cero. No reconstruir importes acumulados."
+      ]
+    },
+    {
+      "unit": "CCAA_ILLES_BALEARS:2026:art-51",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        1853,
+        1875
+      ],
+      "id": "A20-07",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "text": "###### Artículo 51. Tarifa.\n\nLa cuota íntegra en las adquisiciones lucrativas entre vivos del impuesto sobre sucesiones y donaciones se obtendrá aplicando a la base liquidable, la siguiente escala:\n\n| Base liquidable desde (euros) | Cuota íntegra (euros) | Resto de base liquidable hasta (euros) | Tipo aplicable (%) |\n| --- | --- | --- | --- |\n| 0 | 0 | 8.000 | 7,65 |\n| 8.000 | 612 | 8.000 | 8,50 |\n| 16.000 | 1.292 | 8.000 | 9,35 |\n| 24.000 | 2.040 | 8.000 | 10,20 |\n| 32.000 | 2.856 | 8.000 | 11,05 |\n| 40.000 | 3.740 | 8.000 | 11,90 |\n| 48.000 | 4.692 | 8.000 | 12,75 |\n| 56.000 | 5.712 | 8.000 | 13,60 |\n| 64.000 | 6.800 | 8.000 | 14,45 |\n| 72.000 | 7.956 | 8.000 | 15,30 |\n| 80.000 | 9.180 | 40.000 | 16,15 |\n| 120.000 | 15.640 | 40.000 | 18,70 |\n| 160.000 | 23.120 | 80.000 | 21,25 |\n| 240.000 | 40.120 | 160.000 | 25,50 |\n| 400.000 | 80.920 | 400.000 | 29,75 |\n| 800.000 | 199.920 | En adelante | 34,00 |",
+      "module": "Aplusbalearsgift",
+      "scope": "AplusBalearsGift",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Escala en su ámbito de aplicación. Usar los importes acumulados publicados de la fila con mayor base inicial no superior a la entrada, más el marginal del exceso. Importe inicial vacío en cero equivale a cero. No reconstruir importes acumulados."
+      ]
+    },
+    {
+      "unit": "CCAA_MURCIA:2026:art-13",
+      "source": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
+      "source_sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0",
+      "version": "902fb303105ff498f4a69fb57d09f814e1c0e1d5",
+      "lines": [
+        1548,
+        1570
+      ],
+      "id": "A20-08",
+      "tax_year": 2026,
+      "territory": "murcia",
+      "text": "###### Artículo 13. Tipo de gravamen.\n\nCon efectos desde el 1 de enero de 2025, la cuota íntegra del impuesto regulada en el artículo 30 de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, se obtendrá aplicando a la base liquidable los tipos que se indican en la siguiente escala:\n\n| Base liquidable – Hasta euros | Cuota – Euros | Resto base liquidable – Hasta euros | Tipo aplicable – Porcentaje |\n| --- | --- | --- | --- |\n| 0,00 | 0,00 | 167.129,45 | 0,2 |\n| 167.129,45 | 334,26 | 167.123,43 | 0,3 |\n| 334.252,88 | 835,63 | 334.246,87 | 0,5 |\n| 668.499,75 | 2.506,86 | 668.499,76 | 0,9 |\n| 1.336.999,51 | 8.523,36 | 1.336.999,50 | 1,3 |\n| 2.673.999,01 | 25.904,35 | 2.673.999,02 | 1,7 |\n| 5.347.998,03 | 71.362,33 | 5.347.998,03 | 2,1 |\n| 10.695.996,06 | 183.670,29 | En adelante | 3,5 |\n\n> <small>Se modifica, con efectos de 1 de enero de 2025, por el art. 55.17 de la Ley 3/2025, de 23 de julio. [Ref. BOE-A-2025-16147](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-16147)</small>\n\n> <small>Se modifica por el art. 1.6 de la Ley 6/2013, de 8 de julio. [Ref. BOE-A-2013-8990](https://www.boe.es/buscar/doc.php?id=BOE-A-2013-8990).</small>\n\n> <small>Se añade por el art. 1.2 y 1.7 de la Ley 14/2012, de 27 de diciembre. [Ref. BOE-A-2013-1927](https://www.boe.es/buscar/doc.php?id=BOE-A-2013-1927).</small>\n\n> <small>Su anterior numeración era art. 9.bis.</small>",
+      "module": "Aplusmurciaip",
+      "scope": "AplusMurciaIp",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Escala en su ámbito de aplicación. Usar los importes acumulados publicados de la fila con mayor base inicial no superior a la entrada, más el marginal del exceso. Importe inicial vacío en cero equivale a cero. No reconstruir importes acumulados."
+      ]
+    },
+    {
+      "unit": "CCAA_CANARIAS:2026:art-20-bis",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        949,
+        958
+      ],
+      "id": "A20-09",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "text": "###### Artículo 20 bis. Reducción por discapacidad.\n\n1\\. En las adquisiciones mortis causa por parte de personas con discapacidad física, psíquica o sensorial, con un grado de discapacidad igual o superior al 33 por ciento e inferior al 65 por ciento, se aplica una reducción de 72.000 euros. Caso de que el grado de discapacidad sea igual o superior al 65 por ciento, se aplicará una reducción de 400.000 euros.\n\nA los efectos de la presente reducción, los grados de discapacidad son los que establezca la normativa general de la Seguridad Social.\n\n2\\. La reducción establecida por el presente artículo es compatible con la que en su caso corresponda por razón de parentesco.\n\n> <small>Se añade por el art. 46 de la Ley 4/2012, de 25 de junio. [Ref. BOE-A-2012-9282](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9282).</small>",
+      "module": "Apluscanariasdisability",
+      "scope": "AplusCanariasDisability",
+      "inputs": [
+        {
+          "name": "acquisition",
+          "type": "integer",
+          "meaning": "1 adquisición mortis causa, 2 adquisición lucrativa entre vivos",
+          "unit": "código"
+        },
+        {
+          "name": "disability_kind",
+          "type": "integer",
+          "meaning": "0 sin discapacidad, 1 física, 2 psíquica, 3 sensorial",
+          "unit": "código"
+        },
+        {
+          "name": "degree",
+          "type": "decimal",
+          "meaning": "Grado oficial acreditado según el baremo remitido, de 0 a 1, cero sin discapacidad",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "kinship_reduction",
+          "type": "money",
+          "meaning": "Reducción de parentesco reconocida por separado",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction",
+          "type": "money",
+          "meaning": "Importe nominal adicional por discapacidad, cero fuera de ámbito",
+          "unit": "EUR"
+        },
+        {
+          "name": "combined",
+          "type": "money",
+          "meaning": "Suma compatible con parentesco, se conserva este último si no procede importe adicional",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Sin volver a acumular la reducción estatal sustituida. Sin limitar por base."
+      ]
+    },
+    {
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-15",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        740,
+        747
+      ],
+      "id": "A20-10",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "text": "###### Artículo 15. Reducciones por discapacidad.\n\n1\\. En las adquisiciones «mortis causa» por personas con un grado de discapacidad acreditado igual o superior al 33 por ciento e inferior al 65 por ciento se aplicará una reducción de 125.000 euros. La reducción será de 225.000 euros para aquellas personas que acrediten un grado de discapacidad igual o superior 65 por ciento.\n\n2\\. Estas reducciones se aplicarán además de las que pudieran corresponder en función del grado de parentesco con el causante.\n\n3\\. Las reducciones de la base imponible reguladas en este artículo constituyen mejoras de las reducciones estatales, en los términos previstos en el artículo 48.1.a) de la Ley 22/2009, de 18 de diciembre.",
+      "module": "Aplusmanchadisability",
+      "scope": "AplusManchaDisability",
+      "inputs": [
+        {
+          "name": "acquisition",
+          "type": "integer",
+          "meaning": "1 adquisición mortis causa, 2 adquisición lucrativa entre vivos",
+          "unit": "código"
+        },
+        {
+          "name": "disability_kind",
+          "type": "integer",
+          "meaning": "0 sin discapacidad, 1 física, 2 psíquica, 3 sensorial",
+          "unit": "código"
+        },
+        {
+          "name": "degree",
+          "type": "decimal",
+          "meaning": "Grado oficial acreditado según el baremo remitido, de 0 a 1, cero sin discapacidad",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "kinship_reduction",
+          "type": "money",
+          "meaning": "Reducción de parentesco reconocida por separado",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction",
+          "type": "money",
+          "meaning": "Importe nominal adicional por discapacidad, cero fuera de ámbito",
+          "unit": "EUR"
+        },
+        {
+          "name": "combined",
+          "type": "money",
+          "meaning": "Suma compatible con parentesco, se conserva este último si no procede importe adicional",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Sin volver a acumular la reducción estatal sustituida. Sin limitar por base."
+      ]
+    },
+    {
+      "unit": "CCAA_CATALUNA:2026:art-631-3",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        581,
+        584
+      ],
+      "id": "A20-11",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "text": "###### Artículo 631-3. Reducción por discapacidad.\n\nJunto con las reducciones que puedan corresponder en función del grado de parentesco entre el adquirente y el causante, en las adquisiciones por causa de muerte por parte de personas con discapacidad física, psíquica o sensorial con un grado de discapacidad igual o superior al 33 % se aplica una reducción de 275.000 euros. Si el grado de discapacidad es igual o superior al 65 %, la reducción es de 650.000 euros. A tales efectos, los grados de discapacidad son los que se establezcan de acuerdo con el baremo a que se refiere la normativa estatal que establece el procedimiento para el reconocimiento, declaración y calificación del grado de discapacidad.",
+      "module": "Apluscatalunyadisability",
+      "scope": "AplusCatalunyaDisability",
+      "inputs": [
+        {
+          "name": "acquisition",
+          "type": "integer",
+          "meaning": "1 adquisición mortis causa, 2 adquisición lucrativa entre vivos",
+          "unit": "código"
+        },
+        {
+          "name": "disability_kind",
+          "type": "integer",
+          "meaning": "0 sin discapacidad, 1 física, 2 psíquica, 3 sensorial",
+          "unit": "código"
+        },
+        {
+          "name": "degree",
+          "type": "decimal",
+          "meaning": "Grado oficial acreditado según el baremo remitido, de 0 a 1, cero sin discapacidad",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "kinship_reduction",
+          "type": "money",
+          "meaning": "Reducción de parentesco reconocida por separado",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction",
+          "type": "money",
+          "meaning": "Importe nominal adicional por discapacidad, cero fuera de ámbito",
+          "unit": "EUR"
+        },
+        {
+          "name": "combined",
+          "type": "money",
+          "meaning": "Suma compatible con parentesco, se conserva este último si no procede importe adicional",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Sin volver a acumular la reducción estatal sustituida. Sin limitar por base."
+      ]
+    },
+    {
+      "unit": "CCAA_ILLES_BALEARS:2026:art-22",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        1265,
+        1274
+      ],
+      "id": "A20-12",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "text": "###### Artículo 22. Reducción por discapacidad.\n\nJunto con las reducciones que puedan corresponder en función del grado de parentesco con el causante, relacionadas en el artículo 21 del presente texto refundido, los sujetos pasivos por obligación personal de contribuir que tengan la consideración legal de persona con discapacidad física, psíquica o sensorial se aplicarán también las siguientes reducciones, según la naturaleza y el grado de la minusvalía:\n\na) Minusvalía física o sensorial de grado igual o superior al 33 % e inferior al 65 %: 48.000 euros.\n\nb) Minusvalía física o sensorial de grado igual o superior al 65 %: 300.000 euros.\n\nc) Minusvalía psíquica de grado igual o superior al 33 %: 300.000 euros.",
+      "module": "Aplusbalearsdisability",
+      "scope": "AplusBalearsDisability",
+      "inputs": [
+        {
+          "name": "acquisition",
+          "type": "integer",
+          "meaning": "1 adquisición mortis causa, 2 adquisición lucrativa entre vivos",
+          "unit": "código"
+        },
+        {
+          "name": "disability_kind",
+          "type": "integer",
+          "meaning": "0 sin discapacidad, 1 física, 2 psíquica, 3 sensorial",
+          "unit": "código"
+        },
+        {
+          "name": "degree",
+          "type": "decimal",
+          "meaning": "Grado oficial acreditado según el baremo remitido, de 0 a 1, cero sin discapacidad",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "kinship_reduction",
+          "type": "money",
+          "meaning": "Reducción de parentesco reconocida por separado",
+          "unit": "EUR"
+        },
+        {
+          "name": "personal_obligation",
+          "type": "boolean",
+          "meaning": "Sujeción por obligación personal",
+          "unit": "boolean"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reduction",
+          "type": "money",
+          "meaning": "Importe nominal adicional por discapacidad, cero fuera de ámbito",
+          "unit": "EUR"
+        },
+        {
+          "name": "combined",
+          "type": "money",
+          "meaning": "Suma compatible con parentesco, se conserva este último si no procede importe adicional",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Sin volver a acumular la reducción estatal sustituida. Sin limitar por base."
+      ]
+    },
+    {
+      "unit": "CCAA_CATALUNA:2026:art-633-3",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        1415,
+        1426
+      ],
+      "id": "A20-13",
+      "tax_year": 2026,
+      "territory": "cataluna",
+      "text": "###### Artículo 633-3. Cuota tributaria.\n\nLa cuota tributaria por el impuesto sobre sucesiones y donaciones se obtiene aplicando a la cuota íntegra el coeficiente multiplicador que corresponda de los que se indican a continuación, establecidos en función del patrimonio preexistente del contribuyente y del grupo, según el grado de parentesco señalado en el artículo 631-2:\n\n| Patrimonio preexistente (euros) | I y II | III | IV |\n| --- | --- | --- | --- |\n| Patrimonio preexistente (euros) | Grupos de parentesco | Grupos de parentesco | Grupos de parentesco |\n| De 0 a 500.000. | 1,0000 | 1,5882 | 2,0000 |\n| De 500.000,01 a 2.000.000,00. | 1,1000 | 1,5882 | 2,0000 |\n| De 2.000.000,01 a 4.000.000,00. | 1,1500 | 1,5882 | 2,0000 |\n| Más de 4.000.000,00. | 1,2000 | 1,5882 | 2,0000 |",
+      "module": "Apluscatalunyamultiplier",
+      "scope": "AplusCatalunyaMultiplier",
+      "inputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        },
+        {
+          "name": "prior_wealth",
+          "type": "money",
+          "meaning": "Patrimonio preexistente",
+          "unit": "EUR"
+        },
+        {
+          "name": "kinship_group",
+          "type": "integer",
+          "meaning": "Grupo de parentesco legal del artículo remitido, I=1 II=2 III=3 IV=4",
+          "unit": "código"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_charge",
+          "type": "money",
+          "meaning": "Cuota tributaria",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas."
+      ]
+    },
+    {
+      "unit": "CCAA_ASTURIAS:2026:art-33",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1407,
+        1410
+      ],
+      "id": "A20-14",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "text": "###### Artículo 33. Tipos de gravamen.\n\nDe acuerdo con lo dispuesto en el apartado 2 del artículo 31 del Texto Refundido de la Ley del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, la cuota tributaria en la modalidad de «actos jurídicos documentados» se obtendrá aplicando sobre la base liquidable los tipos de gravamen establecidos en los artículos siguientes.",
+      "module": "Aplusasturiasdocuments",
+      "scope": "AplusAsturiasDocuments",
+      "inputs": [
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        },
+        {
+          "name": "tax_rate",
+          "type": "decimal",
+          "meaning": "Tipo de gravamen aplicable fijado por los artículos remitidos",
+          "unit": "tanto por uno"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tax_charge",
+          "type": "money",
+          "meaning": "Cuota tributaria",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Dentro de AJD art. 31.2. El tipo es la salida de los artículos siguientes."
+      ]
+    },
+    {
+      "unit": "LIS_27_2014:2026:art-70",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2662,
+        2667
+      ],
+      "id": "A20-15",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "text": "###### Artículo 70. Cuota íntegra del grupo fiscal.\n\nSe entenderá por cuota íntegra del grupo fiscal la cuantía resultante de aplicar el tipo de gravamen que corresponda, de acuerdo con el artículo anterior, a la base imponible del grupo fiscal.\n\nEn el supuesto de un grupo fiscal que aplique lo dispuesto en el artículo 105 de esta Ley, la cuota íntegra vendrá determinada por el resultado de aplicar el tipo de gravamen a la base imponible minorada o incrementada, según corresponda, por las cantidades derivadas del citado artículo 105.",
+      "module": "Aplusgroupincome",
+      "scope": "AplusGroupIncome",
+      "inputs": [
+        {
+          "name": "group_base",
+          "type": "money",
+          "meaning": "Base imponible del grupo antes del art. 105",
+          "unit": "EUR"
+        },
+        {
+          "name": "tax_rate",
+          "type": "decimal",
+          "meaning": "Tipo de gravamen aplicable fijado por los artículos remitidos",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "increase",
+          "type": "money",
+          "meaning": "Incremento art. 105",
+          "unit": "EUR"
+        },
+        {
+          "name": "decrease",
+          "type": "money",
+          "meaning": "Minoración art. 105",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Importes derivados del artículo 105, ambos cero en ausencia de ajuste. Base ajustada no negativa."
+      ]
+    },
+    {
+      "unit": "CCAA_ILLES_BALEARS:2026:art-35",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        1563,
+        1566
+      ],
+      "id": "A20-16",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "text": "###### Artículo 35. Cuota bonificada.\n\nEn las adquisiciones por causa de muerte, la cuota bonificada será el resultado de aplicar sobre la cuota íntegra corregida las bonificaciones estatales que procedan y, posteriormente, las establecidas en esta subsección.",
+      "module": "Aplusbalearsrebates",
+      "scope": "AplusBalearsRebates",
+      "inputs": [
+        {
+          "name": "corrected_charge",
+          "type": "money",
+          "meaning": "Cuota inicial descrita en el artículo",
+          "unit": "EUR"
+        },
+        {
+          "name": "state_amount",
+          "type": "money",
+          "meaning": "Importe de bonificaciones estatales practicables",
+          "unit": "EUR"
+        },
+        {
+          "name": "regional_amount",
+          "type": "money",
+          "meaning": "Importe de bonificaciones de la subsección practicables sobre el saldo tras la fase estatal",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "after_state",
+          "type": "money",
+          "meaning": "Saldo después de la fase estatal",
+          "unit": "EUR"
+        },
+        {
+          "name": "rebated_charge",
+          "type": "money",
+          "meaning": "Cuota final del artículo",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Adquisiciones mortis causa. Importes efectivos ya determinados por normas externas. No superan el saldo de su fase."
+      ]
+    },
+    {
+      "unit": "CCAA_ILLES_BALEARS:2026:art-37",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        1601,
+        1604
+      ],
+      "id": "A20-17",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "text": "###### Artículo 37. Cuota líquida.\n\nEn las adquisiciones por causa de muerte, la cuota líquida será el resultado de aplicar sobre la cuota bonificada las deducciones estatales que procedan y, posteriormente, las establecidas en esta subsección.",
+      "module": "Aplusbalearsdeductions",
+      "scope": "AplusBalearsDeductions",
+      "inputs": [
+        {
+          "name": "rebated_charge",
+          "type": "money",
+          "meaning": "Cuota inicial descrita en el artículo",
+          "unit": "EUR"
+        },
+        {
+          "name": "state_amount",
+          "type": "money",
+          "meaning": "Importe de deducciones estatales practicables",
+          "unit": "EUR"
+        },
+        {
+          "name": "regional_amount",
+          "type": "money",
+          "meaning": "Importe de deducciones de la subsección practicables sobre el saldo tras la fase estatal",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "after_state",
+          "type": "money",
+          "meaning": "Saldo después de la fase estatal",
+          "unit": "EUR"
+        },
+        {
+          "name": "net_charge",
+          "type": "money",
+          "meaning": "Cuota final del artículo",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "Adquisiciones mortis causa. Importes efectivos ya determinados por normas externas. No superan el saldo de su fase."
+      ]
+    },
+    {
+      "unit": "CCAA_LA_RIOJA:2026:art-48",
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "version": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+      "lines": [
+        1235,
+        1238
+      ],
+      "id": "A20-18",
+      "tax_year": 2026,
+      "territory": "la_rioja",
+      "text": "###### Artículo 48. Tipo de gravamen general para documentos notariales.\n\nLas primeras copias de escrituras y actas notariales, cuando tengan por objeto cantidad o cosa valuable, contengan actos o contratos inscribibles en los Registros de la Propiedad, Mercantil, de la Propiedad Industrial y de Bienes Muebles, y no sujetos al impuesto sobre sucesiones y donaciones o a los conceptos comprendidos en los números 1 y 2 del artículo 1 del Texto refundido de la Ley del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, aprobado por Real Decreto Legislativo 1/1993, de 24 de septiembre, tributarán, además de por la cuota fija prevista en el artículo 31.1 de dicha norma, al tipo de gravamen del 1% en cuanto a tales actos o contratos.",
+      "module": "Aplusriojadocuments",
+      "scope": "AplusRiojaDocuments",
+      "inputs": [
+        {
+          "name": "first_copy",
+          "type": "boolean",
+          "meaning": "Primera copia",
+          "unit": "boolean"
+        },
+        {
+          "name": "document",
+          "type": "integer",
+          "meaning": "1 escritura, 2 acta notarial, 3 otro",
+          "unit": "código"
+        },
+        {
+          "name": "object_kind",
+          "type": "integer",
+          "meaning": "1 cantidad, 2 cosa valuable, 3 otro",
+          "unit": "código"
+        },
+        {
+          "name": "registry",
+          "type": "integer",
+          "meaning": "Registro en que se puede inscribir el acto o contrato. 0 ninguno, 1 Propiedad, 2 Mercantil, 3 Propiedad Industrial, 4 Bienes Muebles, 5 otro",
+          "unit": "código"
+        },
+        {
+          "name": "other_tax",
+          "type": "integer",
+          "meaning": "Sujeción 0 ninguna, 1 ISD, 2 TPO, 3 OS, 4 otra distinta",
+          "unit": "código"
+        },
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "meaning": "Base liquidable del impuesto y modalidad descritos en el artículo",
+          "unit": "EUR"
+        },
+        {
+          "name": "fixed_charge",
+          "type": "money",
+          "meaning": "Cuota fija del art. 31.1 aplicable",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "variable_rate",
+          "type": "decimal",
+          "meaning": "Tipo adicional, cero si no procede",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "total",
+          "type": "money",
+          "meaning": "Cuota fija más la variable del artículo. Se mantiene la fija facilitada fuera de ámbito.",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas."
+      ]
+    },
+    {
+      "unit": "CCAA_ILLES_BALEARS:2026:art-69",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        2193,
+        2196
+      ],
+      "id": "A20-19",
+      "tax_year": 2026,
+      "territory": "illes_balears",
+      "text": "###### Artículo 69. Tipo de gravamen aplicable a determinados juegos practicados mediante terminales.\n\nEn el caso de terminales conectados a un mismo servidor, estén interconectados o no, en los que se desarrollen juegos que no constituyan apuestas, como puedan ser, entre otros, los denominados juegos de promoción del trote a que se refiere el artículo 4.2 del Decreto 108/2001, se aplicará, para cada terminal, la cuota prevista en los apartados 1 y 3 del artículo 67 del presente texto refundido, según estén interconectados o no.",
+      "module": "Aplusbalearsterminals",
+      "scope": "AplusBalearsTerminals",
+      "inputs": [
+        {
+          "name": "same_server",
+          "type": "boolean",
+          "meaning": "Conexión al mismo servidor",
+          "unit": "boolean"
+        },
+        {
+          "name": "interconnected",
+          "type": "boolean",
+          "meaning": "Terminales interconectados",
+          "unit": "boolean"
+        },
+        {
+          "name": "betting",
+          "type": "boolean",
+          "meaning": "Juego de apuestas",
+          "unit": "boolean"
+        },
+        {
+          "name": "players",
+          "type": "integer",
+          "meaning": "Jugadores autorizados por terminal desde uno",
+          "unit": "código"
+        },
+        {
+          "name": "independent",
+          "type": "boolean",
+          "meaning": "Juego simultáneo independiente",
+          "unit": "boolean"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "terminal_charge",
+          "type": "money",
+          "meaning": "Cuota por terminal",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas.",
+        "El art. 67.3 carece de contenido en la fuente fijada. No suponer una cuota ni una correspondencia no documentada. Escalar la duda."
+      ]
+    },
+    {
+      "unit": "CCAA_ASTURIAS:2026:art-22",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1197,
+        1212
+      ],
+      "id": "A20-20",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "text": "###### Artículo 22. Coeficientes del patrimonio preexistente.\n\n1\\. En el caso de adquisiciones «mortis causa», los coeficientes multiplicadores aplicables a la cuota íntegra en función de la cuantía del patrimonio preexistente serán los siguientes para el Grupo I:\n\n|  |  |\n| --- | --- |\n| Patrimonio preexistente – Euros | Grupo I |\n| De 0 a 402.678,11 | 0,0000 |\n| De más de 402.678,11 a 2.007.380,43 | 0,0200 |\n| De más de 2.007.380,43 a 4.020.770,98 | 0,0300 |\n| Más de 4.020.770,98 | 0,0400 |\n\n2\\. En lo demás resultará de aplicación lo establecido en el artículo 22 de la Ley del Impuesto sobre Sucesiones y Donaciones.\n\n#### Sección 4.ª Bonificaciones de la cuota",
+      "module": "Aplusasturiasmultiplier",
+      "scope": "AplusAsturiasMultiplier",
+      "inputs": [
+        {
+          "name": "acquisition",
+          "type": "integer",
+          "meaning": "1 adquisición mortis causa, 2 adquisición lucrativa entre vivos",
+          "unit": "código"
+        },
+        {
+          "name": "kinship_group",
+          "type": "integer",
+          "meaning": "Grupo de parentesco legal del artículo remitido, I=1 II=2 III=3 IV=4",
+          "unit": "código"
+        },
+        {
+          "name": "prior_wealth",
+          "type": "money",
+          "meaning": "Patrimonio preexistente",
+          "unit": "EUR"
+        },
+        {
+          "name": "national_multiplier",
+          "type": "decimal",
+          "meaning": "Coeficiente estatal remitido del art. 22 para los demás casos",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "gross_charge",
+          "type": "money",
+          "meaning": "Cuota íntegra",
+          "unit": "EUR"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "multiplier",
+          "type": "decimal",
+          "meaning": "Coeficiente aplicable",
+          "unit": "tanto por uno"
+        },
+        {
+          "name": "tax_charge",
+          "type": "money",
+          "meaning": "Cuota tributaria",
+          "unit": "EUR"
+        }
+      ],
+      "conventions": [
+        "Importes de entrada no negativos, céntimos. Multiplicación money por decimal con redondeo Catala al céntimo más cercano, empate positivo hacia arriba. Tipos en tanto por uno. Solo el artículo indicado y su ámbito material, sin extrapolar a liquidaciones completas."
+      ]
+    }
+  ]
+}

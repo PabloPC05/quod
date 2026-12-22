@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W6-SAN-05",
+  "role": "auditor",
+  "module": "Lgt_penalty_improper_requests_and_offsets",
+  "thresholds_verified": [
+    "$300.00",
+    "15 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "194.1",
+      "summary": "La base es «la cantidad indebidamente solicitada» y se publica tal cual entra, sin producto, división ni acotación: `sanction_base equals improperly_requested_refund_amount` (src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md:189). El precepto no fija mínimo para esta base, así que el suelo `$0` de ADR 003 §4.1 no tiene aquí punto de aplicación: no hay deducción en cuota ni sumando de una base.",
+      "adr": "003"
+    },
+    {
+      "article": "194.1",
+      "summary": "«La sanción consistirá en multa pecuniaria proporcional del 15 por ciento» se publica como fracción `decimal` (`penalty_percentage equals 15%`, línea 194) y nunca se multiplica por la base dentro del módulo: el importe lo obtiene el consumidor con un único producto, de modo que no hay dos redondeos encadenados ni ningún `internal … content money` (ADR 003 §3.d y §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "194.1",
+      "summary": "`infringement_exists` es la conjunción de la conducta y de la ausencia que el propio apartado escribe: «sin que las devoluciones se hayan obtenido» (línea 180, `relevant_data_omitted_or_false_data_included and not (refund_actually_obtained)`). El `not` es la negación literal del precepto sobre un hecho positivo del llamador (`refund_actually_obtained`), no una condición inventada para silenciar un `Conflict`: el scope no declara `label` ni `exception`, no hay conflicto que resolver y `check_repo.py` no emite ningún aviso de condición negativa para este módulo (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "194.2",
+      "summary": "La subsidiariedad «siempre que, como consecuencia de dicha conducta, no proceda imponer al mismo sujeto sanción por alguna de las infracciones previstas en los artículos 191, 192 ó 195 de esta ley, o en el primer apartado de este artículo» entra como hecho positivo del llamador (`other_penalty_under_articles_191_192_195_or_194_one`) y su negación literal en la definición (línea 215); la concurrencia la resuelve el integrador, que es el único que ve las salidas de los arts. 191, 192 y 195. La multa es el literal «multa pecuniaria fija de 300 euros» (`$300.00`, línea 223), sin base ni porcentaje.",
+      "adr": null
+    },
+    {
+      "article": "195.1",
+      "summary": "La base es «el importe de las cantidades indebidamente determinadas o acreditadas» (línea 248) y el supuesto del párrafo segundo —el incremento de la renta neta o de las cuotas repercutidas, o la minoración de las cantidades o cuotas a deducir o de los incentivos fiscales— llega por el mismo campo ya cuantificado por el llamador, que es lo que publica la spec congelada: el contrato no tiene campo que separe las dos lecturas y el porcentaje del apartado 2 no depende de esa distinción.",
+      "adr": null
+    },
+    {
+      "article": "195.2",
+      "summary": "El porcentaje depende solo de la naturaleza de la partida y la enumeración `LgtImproperItemKind` reproduce las tres ramas del precepto: 15 por ciento para «partidas a compensar o deducir en la base imponible» (`TaxableBaseOffsetOrDeductionItem`) y 50 por ciento para «partidas a deducir en la cuota o … créditos tributarios aparentes» (`TaxDueDeductionItem` y `ApparentTaxCredit`, líneas 254-259). Ambas fracciones son `decimal`, sin producto sobre `money` (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "195.3",
+      "summary": "«serán deducibles en la parte proporcional correspondiente» se publica como el booleano `later_penalties_deduction_applies` (línea 267) y no se resta ningún importe: el tope del propio precepto —«sin que el importe a deducir pueda exceder de la sanción correspondiente a dichas infracciones»— opera sobre una sanción ulterior que aún no se ha impuesto, así que no hay sumando que acotar en `$0` (ADR 003 §4.1) ni importe que el texto entregue.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Literalidad: los dos preceptos transcritos existen byte a byte en los bloques congelados. Art. 194 en sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3934-3946 y art. 195 en :3948-3960, comprobados línea a línea: los 12 párrafos legales del módulo (6 y 6, sin contar los encabezados) coinciden exactamente con `sources/`. `check_legal_text.py --file` devuelve 0 avisos, y las 24 citas entre «…» del módulo y de los dos ficheros de test son subcadenas literales del texto fijado (la única que cita otro precepto, «leves, graves y muy graves», está en :3638, art. 183.2). No hay redacción 2027 ni paráfrasis.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo es idéntico carácter a carácter al `catala_metadata` del fragmento del Planner (docs/wave6_backlog/lgt_sanciones.json), con la misma huella `f3d2be2a3061c0588d945c084f85bfdbeff10af0fffca01e6ec2845c04b79897`, y su `module_header` casa con el `> Module`/`> Using` del fichero. Ningún `input`, `output`, enumeración o sub-scope cambiado: los tres scopes y sus once `produces` son los congelados, y no hay sub-scopes ni `zero_divisor_fields`.",
+      "adr": "019"
+    },
+    {
+      "article": null,
+      "summary": "Contrato con las otras ramas: `refund_actually_obtained` y `improperly_determined_or_credited_amount` entran como `input` del llamador, y el `consumes` de `refund_actually_obtained` está marcado `mismatch` en el fragmento con la resolución del Integrador (el productor de W6-SAN-04 no publica el campo), que es exactamente la forma en que el módulo lo cablea; no hay `consumes` con `via: subscope` en este ticket (HANDOFF_2C.md §4.8).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Devengo: los arts. 194 y 195 no miden ninguna circunstancia personal o familiar ni ninguna edad, y la interfaz congelada no tiene fechas, así que ni el precepto de devengo de la norma fijada, ni los arts. 12 y 13 LIRPF, ni `CompletedAge` con `reference_date = TaxPeriod.accrual_date` (ADR 001) tienen punto de aplicación. El ticket no declara `boundary_dates`.",
+      "adr": "001"
+    },
+    {
+      "article": null,
+      "summary": "Tests que corren: 48 casos ejecutados y 0 fallos con `#[test]` real dentro de bloques ```catala``` (18 del Coder y 30 del Oracle), no `##[test]` ni `#[Test]`. Umbrales del ticket cubiertos en los dos ficheros: `$300.00` con los tres literales `$299.99`, `$300.00` y `$300.01` tanto en la base del art. 194.1 como en las dos ramas del art. 195 (15 % y 50 %), más el tren de `$0.00`/`$0.01` y el literal fijo `$300.00` del art. 194.2; 15 % y 50 % afirmados en cada rama que los activa; `negative_money` con `-$1,000.00`, `-$2,500.00`, `-$0.01` y `-$1,234.56`. Los esperados del Oracle son deducibles del BOE sin ejecutar el módulo: base = importe del llamador, fracciones 0,15 y 0,50, multa fija 300 euros, y los productos anotados a mano en sus cuadros son correctos (299,99 × 0,15 = 44,9985; 299,99 × 0,50 = 149,995; 12.345,67 × 0,15 = 1.851,8505; −1.234,56 × 0,50 = −617,28).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Red de seguridad de la 2B, las diez reglas: (1) redondeo único, conforme —no hay ninguna operación sobre `money`, solo asignaciones y dos fracciones `decimal`; (2) no hay prorrateo ni reparto entre contribuyentes; (3) los topes no aplican: el 15 % y el 50 % son tipos, no límites, y el único importe cerrado (300 euros) lo es del art. 194.2, no un suelo de la base del 194.1; (4) no hay requisito de discapacidad intelectual o mental; (5) `produces` completo y sin `zero_divisor_fields`, `check_repo.py` en verde; (6) `#[test]` ejecutados, 48/48; (7) `boundary_thresholds` con sus tres literales, `check_boundaries.py` en verde y W6-SAN-05 no aparece en ningún aviso; (8) sin `consumes` con `via: subscope`; (9) `verify-scope` corrido con `--base eed5291f13c976ceb5783ddbc1ccb1a0c5718388`; (10) la integración del ticket en `docs/WAVE2_BACKLOG.json`, `docs/COVERAGE.md` y `docs/SYMBOLS_INDEX.md` es el paso del Integrador y no es carga de esta auditoría.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "194.1 y 194.2",
+      "summary": "Los tres scopes publican `infringement_class`, `sanction_base` y `fixed_penalty_amount` aunque `infringement_exists` sea `false`, porque la spec congelada los declara como `output` no opcionales y el módulo no puede dejarlos indeterminados. En las dos ramas negativas del art. 194.1 el Coder afirma además la clase y la base con valor concreto (src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md:57-64, `Test_Art194_1_Devolucion_Si_Obtenida`, con `refund_actually_obtained = true`, supuesto que el BOE remite al art. 193: «sin que las devoluciones se hayan obtenido»), y lo mismo en `Test_Art194_2_Sancion_Por_Otro_Articulo` (:203-213) con la multa fija. El BOE solo dice con qué se sanciona la infracción tipificada («La base de la sanción será la cantidad indebidamente solicitada», «se sancionará con multa pecuniaria fija de 300 euros»), de modo que esos importes describen una sanción que no procede; no cambia ningún resultado porque el consumidor tiene que condicionar por `infringement_exists`, y la corrección no es del Coder —la opcionalidad de una salida no está en el catálogo de la spec y la tendría que congelar el Planner—, sino de la lectura del contrato. No pide criterio jurídico nuevo: basta con dejar escrito en el ADR de la tanda que las salidas no opcionales de un scope con `infringement_exists` son constantes del tipo y que el consumidor no debe leerlas si la infracción no concurre.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base para verify-scope)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.66
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.58
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.08
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.78
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-05 --role auditor --base eed5291f13c976ceb5783ddbc1ccb1a0c5718388",
+      "status": "ok",
+      "duration_seconds": 0.16
+    }
+  ]
+}

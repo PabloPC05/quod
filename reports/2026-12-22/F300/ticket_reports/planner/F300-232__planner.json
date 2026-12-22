@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-232",
+  "module": "Batch_eminingreinvestment",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-93",
+      "summary": "Plazo máximo en años desde el cierre del período de reducción hasta la inversión del factor de agotamiento minero.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

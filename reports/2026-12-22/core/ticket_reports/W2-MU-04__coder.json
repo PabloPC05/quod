@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-MU-04",
+  "role": "coder",
+  "module": "Murcia_rent_deduction",
+  "thresholds_verified": [
+    "$40,000.00",
+    "$1,800.00",
+    "$300.00",
+    "10 %",
+    "65 %",
+    "40 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "1.Trece.3",
+      "summary": "Los seis números del apartado 3 son derecho a la deducción, no datos del cálculo: se modelan con una regla general de importe $0 con label y una única excepción con la conjunción de los requisitos, sin condiciones negativas en la regla general ni excepciones hermanas. Una sola excepción basta porque el texto no establece prelación entre los números.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Trece.3.1)",
+      "summary": "«Que concurra en el contribuyente alguna de las siguientes circunstancias» es una disyunción: edad de cuarenta años o menos, título de familia numerosa o discapacidad igual o superior al 65 %. Se modela como un `or` de las tres condiciones, no como excepciones encadenadas.",
+      "adr": null
+    },
+    {
+      "article": "1.Trece.3.1).a)",
+      "summary": "«Cuarenta años o menos a la fecha de devengo» se computa en años cumplidos con Fiscal_types.CompletedAge a la fecha de devengo (art. 61.3.ª LIRPF) y con `<= 40`, de modo que el día del cuadragésimo aniversario conserva el derecho. En tributación conjunta el llamador entrega la fecha de nacimiento del cónyuge que cumple el requisito.",
+      "adr": "002"
+    },
+    {
+      "article": "1.Trece.3.4)",
+      "summary": "Los dos umbrales usan el operador de su texto: «sea inferior a 40.000 euros» es `< $40,000` (el valor exacto queda fuera) y «no supere los 1.800 euros» es `<= $1,800` (el valor exacto queda dentro). Se comparan en `money` contra `money` por ser importes legales y no porcentajes.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Trece.3.1).c)",
+      "summary": "«Grado reconocido igual o superior al 65 %» es exactamente Fiscal_types.DisabilityLevel.AtLeast65; el grado entre el 33 % y el 65 % no abre este requisito, aunque sí el mínimo por discapacidad del art. 60.3 LIRPF. Se fija con un test en cada uno de los tres constructores del tipo.",
+      "adr": null
+    },
+    {
+      "article": "1.Trece.1 y 1.Trece.4",
+      "summary": "El tope de 300 euros por contrato se aplica al importe total antes de prorratearlo (el apartado 4 reparte «el importe total, sin exceder del límite establecido por contrato de arrendamiento»), de modo que no se duplica el límite por cotitular. Tope y parte del prorrateo se combinan en `decimal` con `Decimal.min` y la conversión a `money` es única.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Trece.1",
+      "summary": "El 10 % se arrastra como `coefficient` en `decimal` (10%) y solo el tope de 300 euros se expresa en `money`; la cadena se acota por abajo en `0.0` porque el importe de una deducción en cuota nunca es negativo y una base negativa del llamador no puede vencer al tope positivo del artículo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Trece.4",
+      "summary": "El divisor del prorrateo se acota con `Integer.max of (taxpayers_sharing_deduction, 1)`: el número de contribuyentes con derecho lo aporta el llamador —el Manual 2025 precisa que no se prorratea si el otro arrendatario no puede aplicar la deducción (duda D-8)— y es su precondición, no un supuesto regulado.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Trece.2, 1.Trece.3.2) y 1.Trece.3.3)",
+      "summary": "La justificación del gasto con factura o recibo pagado por medios distintos del efectivo, la vivienda habitual ocupada efectivamente en la Región de Murcia y la presentación del modelo del ITPAJD del contrato de arrendamiento no tienen campo en la catala-metadata congelada: son precondiciones del llamador, documentadas en la nota 8 del módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Trece.3.5) y 1.Trece.3.6)",
+      "summary": "La titularidad de más del 50 % de otra vivienda y el derecho a alguna deducción por inversión en vivienda habitual (arts. 68.1 LIRPF y 1.Uno murciano) entran como hechos acreditados del llamador, en positivo; la condición los niega con `not (…)` porque el texto los formula en negativo («ni … sean titulares», «no tenga derecho»).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Trece.4",
+      "summary": "El prorrateo por partes iguales se calcula por contribuyente y se redondea a céntimos en cada declaración: con un divisor que no divide exactamente 300 euros a céntimos (por ejemplo 7 contribuyentes, 42,86 cada uno) la suma de las partes puede superar el tope legal por unos céntimos. La letra del apartado 4 lo manda así («en la declaración de cada uno de ellos») y el tope del apartado 1 es por contrato; queda para el ticket de cierre W2-MU-15 decidir si la suma agregada se acota de nuevo al límite por contrato. Ninguna entrada del contrato congelado permite hoy resolverlo desde este scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Trece.3.1).a) y 1.Trece.3.3)",
+      "summary": "El apartado 3.3) atribuye la deducción por partes iguales a los cónyuges en gananciales «aunque el contrato conste sólo a nombre de uno de ellos», mientras que el apartado 4 prorratea entre los dos contribuyentes con derecho. El contrato congelado resuelve las dos cosas con taxpayers_sharing_deduction = 2, que es lo que hace el módulo; se deja anotado por si el Manual aclara que en gananciales el prorrateo del 3.3) es una regla distinta de la del 4.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Trece",
+      "summary": "No hay en sources/ ningún caso del Manual práctico de Renta ni de Renta WEB con la deducción murciana por arrendamiento calculada al céntimo, así que el módulo no puede pasar a validado_aeat por la vía de la Definition of Done de AGENTS.md §3 (dos casos oficiales con casillas intermedias y final). Los 27 casos de frontera se han calculado a mano desde el art. 1.Trece. Falta el contraste con Renta WEB del Integrador o del auditor.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_murcia_rent_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 57.8
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_rent_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.43
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.43
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.31
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-04 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_rent_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 153.0
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "ticket": "W2-IB-14",
+  "estado": "resuelto",
+  "culpable_por_asercion": [
+    {
+      "asercion": "Cierre del Oracle: duda `needs_adr` (severidad `alta`) sobre el art. 7 ter.5, párrafo primero — «el ajuste del 30 % solo alcanza a los contribuyentes del apartado 2 y la spec congelada no los distingue».",
+      "culpable": "oracle",
+      "fundamento": "Art. 7 ter.5, párrafo primero y art. 7 ter.2 del Decreto Legislativo 1/2014 (BOE-A-2014-6925, líneas 866-885) y ADR 007 §14: la duda está resuelta y no exige recongelar la spec. `destination_island` significa «isla a efectos del ajuste del apartado 5»; el llamador entrega `Mallorca` o `Formentera` solo para la Policía Nacional y la Guardia Civil destinadas en esas islas y `OtherIsland` para los perceptores del complemento del apartado 1 —estén donde estén— y para los destinos en Menorca, Ibiza o Cabrera, con los límites de 2.000 y 1.000 euros sin ajuste. El cierre pasa a `needs_adr: false` y severidad `baja`, con la resolución citada; el fichero de tests pasa a explicar `OtherIsland` como «sin ajuste» (§1.6, §2.2, §11, §13 y §15.6) en lugar de «otra isla». Ningún importe esperado cambia."
+    },
+    {
+      "asercion": "Fronteras de los umbrales en el fichero de tests del Coder: faltaban `$2,000.01`, `$999.99`, `$1,399.99`, `$1,400.01`, `$700.01`, `$2,599.99`, `$2,600.01`, `$1,300.01`, `$52,799.99` y `$84,479.99`.",
+      "culpable": "coder",
+      "fundamento": "AGENTS.md §3 (Definition of Done: fronteras `0`, `u-0.01`, `u`, `u+0.01` de cada umbral) y `scripts/check_boundaries.py`, que las exige sobre los nueve umbrales monetarios del ticket. Se añaden once casos sin tocar ningún valor esperado: el importe del tope del apartado 3 y sus cuatro ajustes del apartado 5 son magnitudes de la deducción, así que `u - 0,01` se alcanza con el 40 % del gasto elegido (2.499,97 → 999,99; 3.499,97 → 1.399,99; 6.499,97 → 2.599,99) y `u + 0,01` no es alcanzable desde arriba porque el tope la corta: se fija con el **gasto** en el tope más un céntimo (2.000,01; 1.400,01; 700,01; 2.600,01; 1.300,01 → el 40 %, no el tope). Se cierra también `u - 0,01` de los umbrales de renta de 52.800 y 84.480 con la base imponible total exacta (52.799,99 y 84.479,99)."
+    },
+    {
+      "asercion": "Fronteras de los umbrales en el fichero de tests del Oracle: faltaban `$2,000.01`, `$1,000.01`, `$1,400.01`, `$700.01`, `$2,600.01`, `$1,300.01`, `$32,999.99`, `$52,799.99`, `$52,800.01`, `$84,479.99` y `$84,480.01`.",
+      "culpable": "oracle",
+      "fundamento": "AGENTS.md §3 y §2 (rol Test & Oracle: cuatro puntos por umbral) y `scripts/check_boundaries.py`. El Oracle expresaba las fronteras de los topes solo por el gasto (§2.3 y casos `u - 0,01`/`u + 0,01` en gasto de §9 a §14) y escribía los umbrales de renta como suma de dos bases (20.000,00 + 12.999,99), de modo que ni el importe del tope ni el del umbral aparecían nunca. Se añade §19 con once casos calculados a mano desde el BOE: el gasto en `u + 0,01` del tope (40 %, sin recorte) y los tres umbrales de renta en su valor exacto. Ningún valor esperado de los casos existentes se modifica."
+    }
+  ],
+  "ramas": {
+    "coder": "review/luffy-W2-IB-14-coder",
+    "oracle": "review/luffy-W2-IB-14-oracle",
+    "origen_coder": "wave2/W2-IB-14/coder",
+    "origen_oracle": "wave2/W2-IB-14/oracle",
+    "base": "feat/wave2b-luffy"
+  },
+  "cruce_final": {
+    "comando": "QUOD_CLERK_SLOTS=4 python3 scripts/cross_check_wave2.py W2-IB-14 --coder-branch review/luffy-W2-IB-14-coder --oracle-branch review/luffy-W2-IB-14-oracle --base feat/wave2b-luffy --json",
+    "ok": true,
+    "typecheck": "ok",
+    "contrato_del_oracle": "ok (sin problemas)",
+    "avisos_de_fronteras": [],
+    "por_backend_y_fichero": [
+      {
+        "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md",
+        "backend": "ocaml",
+        "pasados": 57,
+        "total": 57
+      },
+      {
+        "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md",
+        "backend": "python",
+        "pasados": 57,
+        "total": 57
+      },
+      {
+        "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md",
+        "backend": "c",
+        "pasados": 57,
+        "total": 57
+      },
+      {
+        "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions_oracle.catala_en.md",
+        "backend": "ocaml",
+        "pasados": 86,
+        "total": 86
+      },
+      {
+        "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions_oracle.catala_en.md",
+        "backend": "python",
+        "pasados": 86,
+        "total": 86
+      },
+      {
+        "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions_oracle.catala_en.md",
+        "backend": "c",
+        "pasados": 86,
+        "total": 86
+      }
+    ],
+    "cruce_inicial": {
+      "ok": false,
+      "motivo": "solo fronteras (7 importes ausentes en el conjunto de los dos ficheros): $2,000.01, $1,400.01, $700.01, $2,600.01, $1,300.01, $52,799.99 y $84,479.99",
+      "por_backend_y_fichero": [
+        {
+          "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md",
+          "backend": "ocaml|python|c",
+          "pasados": 46,
+          "total": 46
+        },
+        {
+          "fichero": "test_balearicislands_selfemployment_and_hard_to_fill_deductions_oracle.catala_en.md",
+          "backend": "ocaml|python|c",
+          "pasados": 75,
+          "total": 75
+        }
+      ]
+    }
+  },
+  "propuesta_adr": null,
+  "notas": [
+    "Ninguna aserción de ningún test fallaba antes de la auditoría: el cruce inicial era rojo únicamente por las fronteras incompletas (7 importes ausentes del conjunto de los dos ficheros) y el cierre del Oracle bloqueaba la tanda con una duda `needs_adr` de severidad `alta`.",
+    "Ningún importe esperado se ha cambiado en ninguna de las dos ramas, en ninguna dirección: ni el Oracle se ha ajustado al Coder ni el Coder al Oracle. Los 57 + 86 casos y sus valores se sostienen contra el texto fijado y el ADR 007 §14.",
+    "El código del Coder no necesitaba corrección: `island_adjustment_coefficient` (70 % / 130 % / 100 %), la escalera de topes del apartado 3 con `<=` y el escalón exterior como puerta de `$0`, la cadena única en `decimal` con un solo redondeo (`sound`, ADR 003 §3.d.1) y el prorrateo sobre el tope con el divisor protegido por `Integer.max of (period_days, 1)` son la lectura del BOE. Solo se añadió a su nota 8 la cita del ADR 007 §14 y `adr: \"007\"` a esa decisión del cierre.",
+    "El aislamiento del Oracle se ha mantenido: sus correcciones salen del art. 7 ter.5 y 7 ter.2 del BOE fijado y del ADR 007 §14, sin leer el módulo del Coder ni sus tests.",
+    "Nota sobre las fronteras de un tope: el importe `tope + 0,01` no es alcanzable por la salida —el `min` contra el tope lo corta—, así que la frontera superior se fija por el gasto (gasto = tope + 0,01, deducción = 40 % del gasto) y por la frontera inferior del propio tope, que sí es un importe de salida (40 % del gasto = tope − 0,01). Ambas cosas quedan escritas en los comentarios de los casos nuevos y explicadas en las cabeceras añadidas.",
+    "Comprobaciones adicionales: `python3 -m json.tool` sobre los dos cierres editados, `scripts/check_legal_text.py` sobre el módulo (0 avisos), `scripts/collect_reports.py --strict` (0 checks en `fail` y ninguna duda que exija ADR para este ticket) y `orchestrate_wave2.py verify-scope` en las dos ramas (los cambios quedan dentro del contrato de cada rol).",
+    "No se ha hecho `push` ni `merge` a ninguna base, no se ha tocado la spec congelada, el fragmento del backlog, `WAVE2_BACKLOG.json` ni ningún ADR, ni las ramas de otros tickets. Los dos worktrees de auditoría se han eliminado.",
+    "La escalera del apartado 3 y los ajustes del apartado 5 siguen pendientes de contraste con Renta WEB; es la misma deuda que recoge el ADR 007 §14 para el apartado 5 y no bloquea el cierre."
+  ]
+}

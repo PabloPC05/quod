@@ -1,0 +1,25 @@
+{
+  "stage": "final",
+  "evidence": "mathematical",
+  "tree": "0bd118aa8c9e3a27d2a5d86acbe189be8ec42977b84e2c598c93ed138443a180",
+  "batches": {
+    "blind-01-17": {
+      "cases": 1329,
+      "exact": 1329,
+      "commitment": "abb8dbce7f4f7e881aafa1b4fa522f6ea0691fc6574b63b2d6849ca720186950",
+      "cohort": "f621f49aaecbdca09a598bb786731bd21cb5d0fe11a4b1568e66752433646307"
+    },
+    "blind-18-40": {
+      "cases": 1348,
+      "exact": 1348,
+      "commitment": "1c8c6fc32692b73e4eb7d5a08723882e0f339fdeaa94e19a488e8f26ae73a320",
+      "cohort": "f621f49aaecbdca09a598bb786731bd21cb5d0fe11a4b1568e66752433646307"
+    },
+    "blind-41-50": {
+      "cases": 744,
+      "exact": 744,
+      "commitment": "f0257b59f32da33072075404096afc517fdf951d23f98a0f1ad6b12b2d1528f1",
+      "cohort": "f621f49aaecbdca09a598bb786731bd21cb5d0fe11a4b1568e66752433646307"
+    }
+  }
+}

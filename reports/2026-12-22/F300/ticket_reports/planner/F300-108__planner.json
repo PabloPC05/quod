@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-108",
+  "module": "Batch_cminoritymeetingrequest",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-168",
+      "summary": "Participación mínima conjunta en capital para exigir convocatoria de junta general en sociedad no cotizada.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

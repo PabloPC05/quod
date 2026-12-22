@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W2-BI-17",
+  "role": "auditor",
+  "module": "Bizkaia_tax_liability",
+  "thresholds_verified": [
+    "$1,615.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "74, 77 y 78",
+      "summary": "Revisión estática de 3bc70882 frente a 7efe929. Coinciden los pasajes de source_lines, las huellas del MANIFEST y la metadata congelada. El test del Coder incluye cero, el umbral y sus dos céntimos adyacentes, y una entrada negativa. Sin negaciones para ocultar conflictos ni reglas de fecha en los pasajes revisados."
+    },
+    {
+      "article": "74 y 77",
+      "summary": "La minoración se aplica una vez por declaración con suelo cero en la parte general. El contrato de W2-BI-16 exige recibir la cuota previa a la minoración y su componente general coherente."
+    },
+    {
+      "article": "78",
+      "summary": "La cuota líquida conserva el suelo cero. Las sumas y restas de importes legales son exactas al céntimo. Conviene añadir un caso del Coder con deducciones superiores a la cuota para ejercitar el suelo estrictamente.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 7efe929 lab/bi17",
+      "status": "ok"
+    },
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/{bizkaia/NF-13-2013*,navarra/BON-n-2008-90013.md}",
+      "status": "ok"
+    },
+    {
+      "command": "git diff --check 7efe929 lab/bi17",
+      "status": "ok"
+    }
+  ]
+}

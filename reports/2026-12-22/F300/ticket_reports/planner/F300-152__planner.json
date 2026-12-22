@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-152",
+  "module": "Batch_dallegationsminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-99",
+      "summary": "Duración mínima del trámite de alegaciones en aplicación de tributos, sin evaluar el máximo.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

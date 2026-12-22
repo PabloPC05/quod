@@ -1,0 +1,33 @@
+{
+  "id": "A20-07",
+  "turn": 1,
+  "sha256": "babfdcf19d1d8e92ef715c8987dca5c82aef541f1c838a3add37cb783d7c9d18",
+  "path": "src/a20/2026/aplusbalearsgift.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.9181718826293945,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.561506986618042,
+      "sha256": "6f2176d30d8dacf6b859e19107b89f156f0db2a8771e2b7ddbdb05a980b3414c"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.9076790809631348,
+      "sha256": "c827dacda3313bd4d1ed0fabf18506c7916983edcdb99d493ffd1b7ae138125b"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 1.9517748355865479,
+      "sha256": "2565e47dfbe0af8aaec5191479d7f3146d487ddf37d2ab10625b275b6340afbb"
+    }
+  ],
+  "accepted": true
+}

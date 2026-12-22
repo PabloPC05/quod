@@ -1,0 +1,25 @@
+{
+  "ticket_id": "F50-06",
+  "role": "planner",
+  "module": "Fifty_vehicleregistration",
+  "thresholds_verified": [
+    "4",
+    "9",
+    "16 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "17",
+      "summary": "CCAA_COMUNITAT_VALENCIANA · 16 % sobre taxable_base para tax_amount. Códigos 4 o 9.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
+      "status": "ok"
+    }
+  ]
+}

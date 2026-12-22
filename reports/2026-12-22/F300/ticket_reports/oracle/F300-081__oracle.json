@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-081",
+  "role": "oracle",
+  "module": "Batch_binactiveartistcontribution",
+  "thresholds_verified": [
+    "11.5%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-249-ter",
+      "summary": "11.5% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

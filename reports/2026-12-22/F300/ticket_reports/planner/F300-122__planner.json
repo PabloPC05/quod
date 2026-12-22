@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-122",
+  "module": "Batch_cdocumentinspection",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-272",
+      "summary": "Mínimo de capital de socios de limitada para examinar documentos soporte de cuentas sin disposición estatutaria contraria.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

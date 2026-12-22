@@ -1,0 +1,33 @@
+{
+  "id": "A20-18",
+  "turn": 1,
+  "sha256": "f9c4f158c7bc61efad00fa0b0e6d064388b3e8b2ee4fd0554469b42e945cac61",
+  "path": "src/a20/2026/aplusriojadocuments.catala_en.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "seconds": 0.6636149883270264,
+      "sha256": "f97a0d14751e182edd0e09e1055c8c521af3ea1c82778b73781dcfb83c54a5bf"
+    },
+    {
+      "name": "ocaml",
+      "exit": 0,
+      "seconds": 2.460282802581787,
+      "sha256": "2e3146bacff859bde42bbd8353bda827630bafa3b39211fef0882723e8225a04"
+    },
+    {
+      "name": "python",
+      "exit": 0,
+      "seconds": 0.8882207870483398,
+      "sha256": "760b1724bf8967d5a1d26bfe015b986a66e153a352a005843ef0ee8c8b1a9eb5"
+    },
+    {
+      "name": "c",
+      "exit": 0,
+      "seconds": 2.0570616722106934,
+      "sha256": "067249ff83dea0f97ef9717dde3dad61f87ac7b4aaeef7eb33b690e96c9915e2"
+    }
+  ],
+  "accepted": true
+}

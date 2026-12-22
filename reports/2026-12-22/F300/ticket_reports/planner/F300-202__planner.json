@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-202",
+  "module": "Batch_evaluationfine",
+  "role": "planner",
+  "thresholds_verified": [
+    "500 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-40",
+      "summary": "Multa base por incumplir el artículo 18.2 antes de graduación y reducciones.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

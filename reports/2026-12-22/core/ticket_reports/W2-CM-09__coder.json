@@ -1,0 +1,173 @@
+{
+  "ticket_id": "W2-CM-09",
+  "role": "coder",
+  "module": "CastileLaMancha_housing_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$12,500.00",
+    "$25,000.00",
+    "$27,000.00",
+    "$36,000.00",
+    "$100.00",
+    "$150.00",
+    "$750.00",
+    "$12,000.00",
+    "$180,000.00",
+    "40 años",
+    "36 años",
+    "5.000 habitantes",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "12",
+      "summary": "Los dos limites de las letras a) y b) (150 y 100 euros) son cotas del importe deducible y no de la base: la deduccion es el 100 por 100 de los intereses satisfechos (Manual de Renta 2025) acotado con `Money.min` por el limite del tramo. No hay producto que encadenar, asi que el articulo no tiene redondeo compuesto.",
+      "adr": null
+    },
+    {
+      "article": "12",
+      "summary": "Los tramos se resuelven en cascada por el texto: la letra a) es `<= 12.500` individual o `<= 25.000` conjunta, la letra b) `<= 27.000` o `<= 36.000`, y por encima de la letra b) no hay deduccion. «No sea superior a» es `<=` en los cuatro umbrales y los tramos no pueden concurrir porque se miden sobre la misma suma de bases, de modo que no hace falta ninguna condicion negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "12 y 12 octies.5",
+      "summary": "Las dos bases imponibles entran como dos `money` separados y se suman en el scope; una base general negativa (arts. 48.a y 50.3 LIRPF) se conserva con su signo y cumple el limite igual, sin recortarse a `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "12",
+      "summary": "«Menores de 40 anos» es `completed_age < 40` sobre la edad cumplida a la fecha de devengo que calcula el llamador con `Fiscal_types.CompletedAge` (art. 61.3.a LIRPF): 40 anos exactos no dan derecho. Se prueba en 39, 40 y 41.",
+      "adr": "003"
+    },
+    {
+      "article": "12 octies.1 y 12 octies.3.a",
+      "summary": "El requisito de edad del art. 12 octies se cumple con `completed_age <= 36`, no con `< 36`: la letra a) del apartado 3 anade que «podran incluirse en la deduccion las aportaciones que el obligado realice en la cuenta dentro del ejercicio en el que cumpla los 36 anos», y quien cumple los 36 dentro del periodo impositivo tiene 36 anos cumplidos a la fecha de devengo. Se prueba en 35, 36 y 37.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "La base se compone en `decimal` con una sola conversion final: `min(12.000; min(base maxima total; cantidades satisfechas))`, donde la base maxima total es `max(0; min(180.000 x cuota de titularidad; cantidades) - subvenciones - cantidades ya deducidas)`, y el 15 por 100 se aplica en `decimal` sobre esa cadena antes de la unica conversion a `money`. El tope de 180.000 euros repartido por titularidad es un importe calculado y no un importe que la ley nombre, asi que no se redondea a `money` a mitad de cadena.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "El tope de 180.000 euros del art. 12 ter.2, repartido por titularidad, no se redondea a `money`: se arrastra en `decimal` hasta la unica conversion final, que es la que produce la deduccion (ADR 007 §16, con ADR 003 §3.d.1 y ADR 004 §7). La `catala-metadata` congelada declara `money` los dos intermedios —`maximum_total_base` y `deduction_base`, que el tope prorrateado es un importe calculado—, asi que cada uno conserva su propia conversion en su definicion y la composicion del 15 por 100 escribe la cadena exacta en el `consequence` de la deduccion, sin encadenarse a ellos. `clerk` rechaza un interno que la metadata no declare, de modo que el gemelo `decimal` del campo no se puede anadir sin recongelar la spec, que este ticket no hace. El caso 8 del test lo discrimina: 4,629609 % de titularidad deja el tope en 8.333,2962 euros, y 15 % x 8.333,2962 = 1.249,99443 -> 1.249,99 euros frente a los 1.250,00 que daria el redondeo intermedio.",
+      "adr": "007"
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "El tope de 180.000 euros esta «referido a la vivienda» y se reparte entre los adquirentes por cuota de titularidad, mientras que el tope anual de 12.000 euros es unico por declaracion: se prueba que con el 5 por 100 de titularidad el tope de la vivienda (9.000,00) muerde por debajo del anual (1.350,00 de deduccion) y que con el 100 por 100 muerde el anual (1.800,00).",
+      "adr": null
+    },
+    {
+      "article": "12 ter.2 y 12 ter.3",
+      "summary": "La cuota de titularidad que prorratea el tope de la vivienda se acota en `[0, 1]`: 0 deja la base en `$0`, 1,5 se acota en 1 (el tope de 180.000 euros no se amplia) y -0,5 se acota en 0. Es un dato fuera de dominio del llamador y el scope no lo convierte en una deduccion mayor.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.1.a",
+      "summary": "«Poblacion ... inferior a 5.000 habitantes» es `< 5.000` y se prueba en 4.999, 5.000 y 5.001. La pertenencia del municipio a las zonas del art. 12 de la Ley 2/2021 entra como booleano del llamador porque esa ley no esta fijada en `sources/MANIFEST.json`, y la poblacion es la del padron a 1 de enero que fija la disposicion adicional segunda de la Ley 8/2013 (lineas 1186-1188 del fichero fijado).",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.5 y 12 octies.3.c",
+      "summary": "El incremento del patrimonio comprobado (12 ter.5) y el incremento de saldo de la cuenta (12 octies.3.c) son hechos que el contribuyente acredita: entran como booleanos del llamador y el scope no los recompone. Los conceptos de vivienda habitual del art. 12 ter.6 y del art. 12 octies.4 no se reimplementan porque remiten al concepto estatal.",
+      "adr": "003"
+    },
+    {
+      "article": "12 octies.2 y 3.b",
+      "summary": "El scope calcula la deduccion del ejercicio y acota con `Money.min` al maximo anual de 750 euros; el tope total de 3.000 euros solo se agota a lo largo de varios ejercicios y lo lleva el llamador. En tributacion conjunta el scope recibe la aportacion propia ya separada, porque el prorrateo por aportacion de la letra b) es del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "12, 12 ter y 12 octies",
+      "summary": "Los tres scopes tienen una regla general sin derecho en `$0` con su `label` y una unica `exception` con la condicion positiva completa y encadenada: no hay dos supuestos que puedan concurrir sobre la misma salida y no hace falta ningun `not`. Toda deduccion se acota ademas en `$0` porque una cantidad satisfecha o depositada negativa es un dato fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "12, 12 ter y 12 octies",
+      "summary": "Texto literal copiado byte a byte de los tres bloques que fija el ticket (BOE-A-2014-1368:447-453, 485-517 y 611-640), con las notas de consolidacion `<small>` de las lineas 455, 519, 641 y 643 excluidas como notas segun `sources/README.md` y citadas en la prosa. `check_legal_text.py --file` revisa 40 parrafos con 33 identicos byte a byte al BOE y 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": "plan de pruebas",
+      "summary": "65 tests, todos en verde con los backends ocaml, python y c. Cada umbral en dinero se prueba en `u - 0,01`, `u` y `u + 0,01` (12.500, 25.000, 27.000, 36.000, 180.000, 12.000 y 750 euros) con la suma de las bases como un unico literal, de modo que la comprobacion mecanica de fronteras ve el importe exacto; las edades en `u - 1`, `u` y `u + 1` (40 y 36 anos) y la poblacion en 4.999, 5.000 y 5.001. Las bases se prueban en `$0` y en `$0.01` en los tres scopes, mas casos de cuota de titularidad 0, 1,5 y negativa, de subvencion que agota la base y del redondeo unico del tope prorrateado. Los importes salen calculados a mano desde el BOE, sin replicar el codigo.",
+      "adr": null
+    },
+    {
+      "article": "fronteras del backlog",
+      "summary": "Los umbrales $22,946.00 y $31,485.00 son los limites de base liquidable del art. 12 quater.1.a) (BOE-A-2014-1368:525, ticket W2-CM-11) y no un umbral de los arts. 12, 12 ter ni 12 octies: ningun scope de este ticket recibe esa magnitud. Salen de los `boundary_thresholds` del ticket y de este fichero de tests (ADR 007 §16), de modo que el ticket se queda con los ocho umbrales que su `catala-metadata` congelada puede alcanzar; la seccion 8 del test pasa a fijar el redondeo unico del tope prorrateado.",
+      "adr": "007"
+    },
+    {
+      "article": "estado del repositorio",
+      "summary": "La cadena en `decimal` no toca el texto legal ni el contrato: `check_legal_text.py --file` sobre el modulo sigue en 0 avisos (40 parrafos revisados, 33 identicos byte a byte al BOE) y `check_contracts.py` en verde. `cross_check_wave2.py` con base `main` devuelve `ok: true` —typecheck global en verde, fronteras y clases de borde sin huecos y 65/65 casos del Coder y 78/78 del Oracle en ocaml, python y c— sin tocar el fichero del Oracle. `verify-scope --role coder --base HEAD~1` acota la entrega al modulo, su test y este cierre.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 ter.1.b",
+      "summary": "El requisito de que «la adquisicion o rehabilitacion de la vivienda se haya producido a partir del 1 de enero de 2021» no tiene campo en la `catala-metadata` congelada, asi que el scope no puede comprobarlo y el contrato queda en que el llamador solo pasa cantidades que lo cumplan. Si se quiere comprobar dentro del modulo hace falta una entrada de fecha y una recongelacion del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "El tope de 180.000 euros se minora con «el importe de adquisicion o rehabilitacion de la vivienda ... si este fuera menor» y, al mismo tiempo, esta «referido a la vivienda» y se reparte por titularidad. El scope compara el tope prorrateado con las cantidades satisfechas por el propio contribuyente, que es lo unico que recibe; si la auditoria prefiere comparar antes con el precio integro de la vivienda, hace falta un segundo importe (precio total de la vivienda) en la spec congelada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 octies.3.a y 12 octies.5",
+      "summary": "La lectura de la edad como `completed_age <= 36` (para no perder el ejercicio en que se cumplen los 36 anos) depende de que la fecha de devengo sea el 31 de diciembre, que es la regla general del art. 12 LIRPF pero no el unico supuesto del art. 13 (fallecimiento). Con un periodo impositivo inferior al ano, la correspondencia entre «ejercicio en que cumple los 36» y la edad cumplida a la fecha de devengo puede separarse y el texto no lo resuelve; no hay caso oficial que lo discrimine.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 193.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md (ejecutado por cross_check_wave2.py en el worktree del cruce)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md (ejecutado por cross_check_wave2.py en el worktree del cruce)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CM-09 --coder-branch review/W2-CM-09-coder --oracle-branch refs/remotes/luffy/wave2/W2-CM-09/oracle-r2 --base main --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-09 --role coder --base HEAD~1",
+      "status": "ok",
+      "duration_seconds": 0.15
+    }
+  ]
+}

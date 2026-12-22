@@ -1,0 +1,61 @@
+{
+  "base_sha": "9af5cb9bd4abe40c38d785c2b5849ba0b1e2c0bd",
+  "candidate_sha": "4aa9107a527dfa364006178c936666c249f77008",
+  "checks": [
+    {
+      "applicable": true,
+      "log_sha256": "be321ae91ee677c1985cc67513e03d874bd5dc5928841fc4dab636001181694e",
+      "name": "changes",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "561200af9edd29b88fcf266c1a89c046f41b58a4c13ab6dfe602bead212cacd9",
+      "name": "scope_contract",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "308f5bcb43ea98cbeee2c1af57ea1bc2b400794f3b5e324e346151a685195f60",
+      "name": "repo_check",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "ff6cc14b17c89582cf2a8a928750e233d0195be48d4fde7a4218135f2cea3e49",
+      "name": "contracts",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "852c297167dc8a7290e0a7b66f57a6084f05d68d270f1a5e0a4c65d23b1d6ab3",
+      "name": "typecheck",
+      "status": "pass"
+    },
+    {
+      "applicable": true,
+      "log_sha256": "26e68d3cf4481d276e351c35192fea97e148df5f4e0cbd043a932efc925d9671",
+      "name": "selective_tests",
+      "status": "pass"
+    }
+  ],
+  "code_sha256": "3c72cd72a9841a5df522df8dc7ba15debd86e127f3e53405d8ef1d5cf50b660a",
+  "env_hash": "de8a3747555a6828afb3413440e34d7c465a3ca2e3025f19f646bae6eebac269",
+  "gate_ref": "b212ec12746ebf7aa0e1dfb41150fea107fd102ed0cf7e1407f5b57ccb84b2a3",
+  "obligations": {
+    "CCAA_LA_RIOJA:2026:art-51": {
+      "completeness": "complete",
+      "module": "src/pilot/2026/rioja_guarantee_rate.catala_en.md",
+      "scope": "RiojaGuaranteeRate",
+      "source_path": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "test": "src/pilot/tests/test_rioja_guarantee_rate.catala_en.md"
+    }
+  },
+  "schema_version": "1.1.0",
+  "source_snapshot_hash": "6605459569722aa4917a5abf59ce34c71acdf2782569618754b0295185180790",
+  "spec_hash": "885719a19ba7a5b130bf17014aadfd6d8a192682cae3b4078c0ee4421e906d88",
+  "tools_fingerprint": "5180fd3ed0cec7dfb725326600f8ba5a993770e32e5ebab6e90a4bccb4ab6519",
+  "tools_sha": "aa46aca9ceda92cae36e8efff270c2dbc2e050bd",
+  "unit_id": "CCAA_LA_RIOJA:2026:art-51"
+}

@@ -1,0 +1,188 @@
+{
+  "year": 2026,
+  "initial_pass_required": 19,
+  "automatic_pass_required": 20,
+  "manual_retry_counts": false,
+  "units": [
+    {
+      "unit": "CCAA_ANDALUCIA:2026:art-24",
+      "tier": "T2",
+      "tax": "IP",
+      "cases": 9,
+      "line": 591,
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "test_sha256": "8c93587c20262fbd37a4c5f99bde13b586b6a288b5e3f727bd035a898e9269fc"
+    },
+    {
+      "unit": "CCAA_ANDALUCIA:2026:art-39",
+      "tier": "T2",
+      "tax": "ISD",
+      "cases": 7,
+      "line": 890,
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "test_sha256": "7f6ad5c4c9966ee75f42aa45a13dfa7309df8b7a1c43611acd3c4c8e1a3d1850"
+    },
+    {
+      "unit": "CCAA_ANDALUCIA:2026:art-41",
+      "tier": "T2",
+      "tax": "TPO",
+      "cases": 8,
+      "line": 918,
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "test_sha256": "b4a8bb69ab696eeac3fdf0a51f15a426457131d665c4206f14c1be4aeb97b127"
+    },
+    {
+      "unit": "CCAA_ANDALUCIA:2026:art-57",
+      "tier": "T1",
+      "tax": "IEDMT",
+      "cases": 8,
+      "line": 1199,
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "test_sha256": "ad2fa56afc16e71f94523f8082ec5d535a9fc75d5073bfb1f7c41f325758e898"
+    },
+    {
+      "unit": "CCAA_ARAGON:2026:art-122-1",
+      "tier": "T2",
+      "tax": "AJD",
+      "cases": 8,
+      "line": 835,
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "test_sha256": "62e0c6b4218ed22a0da6ec8fae88996b3c0f250df595c20f3d10a9119fcaf741"
+    },
+    {
+      "unit": "CCAA_ARAGON:2026:art-122-2",
+      "tier": "T2",
+      "tax": "AJD",
+      "cases": 7,
+      "line": 845,
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "test_sha256": "66f291defbcf108f58f1e520e49817353a1d0cb7a0dae64489839b0722be0820"
+    },
+    {
+      "unit": "CCAA_ARAGON:2026:art-122-4",
+      "tier": "T2",
+      "tax": "AJD",
+      "cases": 8,
+      "line": 889,
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "test_sha256": "979218337040dbf37ecca7971416b67c50dc16fe7ba705c4e37d77519932705a"
+    },
+    {
+      "unit": "CCAA_ARAGON:2026:art-131-1",
+      "tier": "T2",
+      "tax": "ISD",
+      "cases": 8,
+      "line": 1043,
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "test_sha256": "df8714e1cb0c19131e9c6b86a10fc2be84a263f9ed62bd6d1c0d03e599a260e9"
+    },
+    {
+      "unit": "CCAA_ARAGON:2026:art-131-9",
+      "tier": "T1",
+      "tax": "ISD",
+      "cases": 4,
+      "line": 1243,
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "test_sha256": "b7b35547b8ac31a2d40de58a57dd86ba4ec28d24562433815c758d99f49ad40b"
+    },
+    {
+      "unit": "CCAA_ARAGON:2026:art-150-2",
+      "tier": "T1",
+      "tax": "IP",
+      "cases": 2,
+      "line": 1789,
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "test_sha256": "290dc21d5109f78725391dcee803fe1f52dcb2a255ee0921dfd616bcb3af5ebd"
+    },
+    {
+      "unit": "CCAA_ASTURIAS:2026:art-17",
+      "tier": "T1",
+      "tax": "ISD",
+      "cases": 3,
+      "line": 871,
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "test_sha256": "8c9de84ec99516d9752e7fcd565826f46f10f91559662a4259a75fedf5af8ebc"
+    },
+    {
+      "unit": "CCAA_ASTURIAS:2026:art-25",
+      "tier": "T1",
+      "tax": "TPO",
+      "cases": 5,
+      "line": 1239,
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "test_sha256": "e859dc0f4842bce58c2bad518c4841a13e086c2c7bd2dcd3bff5e289d7d8e73e"
+    },
+    {
+      "unit": "CCAA_ASTURIAS:2026:art-30",
+      "tier": "T2",
+      "tax": "TPO",
+      "cases": 8,
+      "line": 1288,
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "test_sha256": "95916e374107c55745207737eedb8ded3965e1e7d035f4c8f545030162964d83"
+    },
+    {
+      "unit": "CCAA_ASTURIAS:2026:art-36",
+      "tier": "T1",
+      "tax": "AJD",
+      "cases": 5,
+      "line": 1429,
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "test_sha256": "62de8d5e8a7e73ac730b0fee15abd922473fd44de0765651dc3f148b653bec7d"
+    },
+    {
+      "unit": "CCAA_LA_RIOJA:2026:art-33",
+      "tier": "T1",
+      "tax": "IP",
+      "cases": 1,
+      "line": 831,
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "test_sha256": "b0d631a447a9e5c408f0228c1aa01f8c739c2a62fce51230f4158894d366b118"
+    },
+    {
+      "unit": "CCAA_LA_RIOJA:2026:art-51",
+      "tier": "T2",
+      "tax": "AJD",
+      "cases": 6,
+      "line": 1273,
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "test_sha256": "e587323cac8674644cc87779f654b4520f6e54dee46a944a738d385c438e52b3"
+    },
+    {
+      "unit": "LIS_27_2014:2026:art-41",
+      "tier": "T2",
+      "tax": "IS",
+      "cases": 8,
+      "line": 2238,
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "test_sha256": "c6b0e86ce095c6d33e28d3b5b67f1bfd27d94977f1f23f7e75d723444e5b0fdc"
+    },
+    {
+      "unit": "LIS_27_2014:2026:art-69",
+      "tier": "T1",
+      "tax": "IS",
+      "cases": 4,
+      "line": 2656,
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "test_sha256": "a1fc6676e691a4aa316a6fa5fd7927acad2baaac3a2f760418e61d303f02a235"
+    },
+    {
+      "unit": "LGT_58_2003:2026:art-54",
+      "tier": "T1",
+      "tax": "LGT",
+      "cases": 5,
+      "line": 1096,
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "test_sha256": "e5661cb8dd69667c54cbf77b7992bdc21dab1ec23640e38bc231ba168082786b"
+    },
+    {
+      "unit": "LGT_58_2003:2026:art-206",
+      "tier": "T2",
+      "tax": "LGT",
+      "cases": 7,
+      "line": 4310,
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "test_sha256": "61f91dc51e27a7755269af728d751698cb5962e8370e9163dfe179fe28bc5167"
+    }
+  ]
+}

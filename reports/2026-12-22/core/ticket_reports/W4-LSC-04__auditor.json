@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W4-LSC-04",
+  "role": "auditor",
+  "module": "Lsc_interim_dividend",
+  "thresholds_verified": [
+    "$0",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "277",
+      "summary": "Los tres párrafos legales del §1 del módulo (introductorio, a) y b)) son byte a byte las líneas 3171-3178 de sources/lsc_1_2010/2026/BOE-A-2010-10544.md: comprobados con `cmp` contra el bloque de `source_lines` y con check_legal_text.py, que no emite ningún aviso. Nada está resumido, parafraseado ni tomado de la redacción de 2027.",
+      "adr": null
+    },
+    {
+      "article": "277",
+      "summary": "La `catala-metadata` del módulo es idéntica byte a byte a la del `planner_freeze` de docs/wave4_backlog/lsc.json y su SHA-256 es 6f312802e09db4023c08972c7d66a26cc072842bc554832644fa00d4a49ad458, el mismo valor congelado en el backlog y citado en ADR 030 §8.4. Mismos dos `scope`, mismos cuatro `input` por scope, mismo `internal` y mismos tres `output`; ningún sub-scope.",
+      "adr": null
+    },
+    {
+      "article": "277.b)",
+      "summary": "La cuantía máxima es la resta de las tres deducciones del precepto («deducidas las pérdidas procedentes de ejercicios anteriores y las cantidades con las que deban dotarse las reservas obligatorias por ley o por disposición estatutaria, así como la estimación del impuesto a pagar sobre dichos resultados») sobre los resultados desde el cierre, y se publica con su signo: no lleva suelo `$0`. Probado con `-$100.00` (1.000,00 − 600,00 − 300,00 − 200,00) y con `-$35,000.00` (resultados a cero).",
+      "adr": "030"
+    },
+    {
+      "article": "277.b)",
+      "summary": "El suelo `$0` envuelve `interim_dividend_excess` y no el máximo: `Money.max of $0, (interim_dividend_amount - interim_dividend_maximum)`. Con máximo `-$100.00` una cantidad a cuenta de `$0.00` excede en `$100.00` y la distribución no es admisible; con `-$100.00` de cantidad el exceso es `$0.00` y sí lo es.",
+      "adr": "030"
+    },
+    {
+      "article": "277.b)",
+      "summary": "No hay doble redondeo en la cadena: sobre `money` solo se suman las tres deducciones y se restan del resultado, operaciones exactas en céntimos, y nada se multiplica ni se divide. `amounts_deductible_from_results` es la suma que la propia letra b) nombra, que ADR 003 §3.c.2 admite como intermedio en `money`, y su importe no se convierte desde `decimal` en ningún punto (ADR 003 §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "277.b)",
+      "summary": "«No podrá exceder» se modela como `<=`: la cantidad igual al máximo se admite y el exceso empieza en el céntimo siguiente. Probado en $64,999.99 / $65,000.00 / $65,000.01 / $65,000.02 y en $99.99 / $100.00 / $100.01 / $100.02.",
+      "adr": "003"
+    },
+    {
+      "article": "277.b)",
+      "summary": "Ninguna deducción se acota en `$0` antes de operar: una pérdida de ejercicios anteriores negativa es una reversión que minora la deducción (`prior_years_losses = -$0.01` da máximo `$100,000.01`). Es la regla transversal de ADR 030 §0.3.1 y ADR 023 §2, y la chuleta del prompt, leída sobre una base, no autoriza lo contrario.",
+      "adr": "030"
+    },
+    {
+      "article": "277.b)",
+      "summary": "`mandatory_reserve_endowment` agrupa la reserva legal del art. 274.1 y las estatutarias, porque el texto dice «por ley o por disposición estatutaria». Probado en los mismos $1.000,00 de resultados y $175,00 de impuesto: máximo `$625.00` con solo la legal y `$475.00` con la legal y la estatutaria, de modo que la misma cantidad a cuenta de `$500.00` pasa de admisible a inadmisible.",
+      "adr": "030"
+    },
+    {
+      "article": "277",
+      "summary": "Las condiciones del párrafo introductorio y de la letra a) entran como hechos del llamador (`agreed_by_general_meeting_or_directors`, `sufficient_liquidity_statement`) y se acumulan con el techo de la letra b) mediante `and`: el precepto las encadena con «bajo las siguientes condiciones», sin excepción ni alternativa entre ellas. No hay nada que modelar con `label`/`exception` y el módulo no contiene ninguna condición negativa; check_repo.py no emite ningún aviso de `not` para él.",
+      "adr": null
+    },
+    {
+      "article": "277.a)",
+      "summary": "La inclusión del estado contable en la memoria («Dicho estado se incluirá posteriormente en la memoria») no se modela: es trámite documental que no cambia ningún importe y la interfaz congelada no admite campo nuevo. Se documenta como precondición del llamador.",
+      "adr": "030"
+    },
+    {
+      "article": "277",
+      "summary": "El módulo no depende del devengo ni de fechas: no recibe `date` ni publica ninguna magnitud que se mida a una fecha, así que no procede `TaxPeriod.accrual_date` ni la clase `boundary_dates` (que el ticket no declara). Los dos umbrales del ticket (`$0` y `$0.01`) son de importe y están probados en sus tres literales.",
+      "adr": null
+    },
+    {
+      "article": "277.b)",
+      "summary": "Los dos ficheros de tests declaran `#[test]` exacto dentro de bloques ```catala (25 el del Coder y 38 el del Oracle) y corren de verdad: `clerk test --backend interpret` da 63 de 63 en verde. Los esperados del Oracle cuadran con el cálculo a mano del precepto en los 38 casos, sin ningún número tomado de la salida del módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "277.b)",
+      "summary": "src/lsc/2026/lsc_interim_dividend.catala_en.md:159 afirma «Los tests de `-$15,000.00` y `-$100.00` lo fijan», pero `-$15,000.00` no aparece en ningún test de los dos ficheros (el escenario de resultados consumidos es `-$35,000.00`), y la lista de la clase `negative_money` de src/lsc/tests/test_lsc_interim_dividend.catala_en.md:23 repite el literal fantasma. No falta cobertura —el suelo del máximo está probado con `-$100.00`, `-$500.00` y `-$250.00`, y check_boundaries.py está en verde— : sobra una referencia a un test que no existe, y la frase del BOE que se dice cubierta es «La cantidad a distribuir no podrá exceder de la cuantía de los resultados obtenidos desde el fin del último ejercicio». Borrar el literal o añadir el caso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "277.b)",
+      "summary": "Recuentos de prosa que no cuadran en src/lsc/tests/test_lsc_interim_dividend_oracle.catala_en.md: la línea 33 dice «un techo con **cuatro** restas encadenadas» y la línea 95 titula «la cuenta con las cuatro deducciones», cuando el precepto resta tres deducciones de un minuendo (la tabla de §1 del mismo fichero lista una suma y tres restas), y la línea 815 describe «los cuatro `input` de cada *scope*» como «tres importes y dos booleanos en el segundo», cuando el segundo scope tiene dos importes y dos booleanos. Ninguna aserción depende de esos recuentos y las 38 aserciones del fichero son correctas; la frase del BOE afectada es «deducidas las pérdidas procedentes de ejercicios anteriores y las cantidades con las que deban dotarse las reservas obligatorias por ley o por disposición estatutaria, así como la estimación del impuesto a pagar sobre dichos resultados».",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_interim_dividend.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.69
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.87
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 3.92
+    },
+    {
+      "command": "python3 -c \"<sha256 de la catala-metadata del módulo frente a docs/wave4_backlog/lsc.json>\"",
+      "status": "ok",
+      "duration_seconds": 0.04
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_interim_dividend.catala_en.md src/lsc/tests/test_lsc_interim_dividend_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.93
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-04 --role auditor --base e844eed94637ed096110339f1eed746df71dcccb",
+      "status": "ok",
+      "duration_seconds": 0.15
+    }
+  ]
+}

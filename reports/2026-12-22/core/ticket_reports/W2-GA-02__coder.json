@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W2-GA-02",
+  "role": "coder",
+  "module": "Galicia_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "tres años",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "4 bis",
+      "summary": "El artículo sustituye las cuantías de los arts. 57, 58, 59 y 60 LIRPF, no sus supuestos: el módulo recibe de Minimo_personal (W1-11) las listas allowance_generating_descendants y allowance_generating_ascendants ya depuradas, no reclasifica a nadie y solo cambia los importes.",
+      "adr": null
+    },
+    {
+      "article": "4 bis.Uno.b) y 4 bis.Tres.b)",
+      "summary": "La edad del contribuyente y del ascendiente se calcula con Fiscal_types.CompletedAge a la fecha de devengo (art. 61.3.ª) y «edad superior a 65 años» y «mayor de 75 años» se aplican con los años cumplidos, es decir 65 y 75 o más; el aumento de los 75 años es adicional y se acumula sobre el de los 65.",
+      "adr": "003"
+    },
+    {
+      "article": "4 bis.Dos.a)",
+      "summary": "El ordinal de los descendientes (primero, segundo, tercero, cuarto y siguientes) sigue el orden de la lista que aporta el llamador, criterio ya fijado en la nota 2 de Minimo_personal para el art. 58.1 LIRPF, que tampoco establece un orden; las posiciones se recorren con List.sequence sobre el número de elementos, sin inventar un campo de ordinal que la spec congelada no declara.",
+      "adr": null
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "Por el descendiente fallecido se aplican los 2.400 euros del art. 61.4.ª LIRPF y por el ascendiente fallecido los 1.150 euros, en lugar de las cuantías del art. 4 bis, porque la ley gallega no fija cuantía propia para el fallecimiento; la cuantía del fallecido sustituye también el aumento del art. 4 bis.Dos.b) y el del art. 4 bis.Tres.b).",
+      "adr": "004"
+    },
+    {
+      "article": "61.1.ª LIRPF",
+      "summary": "El prorrateo del mínimo por descendientes, ascendientes y discapacidad de unos y otros se hace por persona con su taxpayers_sharing_minimum, se arrastra en decimal y se convierte a money una sola vez con $1.00 * …, con el divisor acotado a 1 con Integer.max; el mínimo del contribuyente y el de su propia discapacidad no se prorratean.",
+      "adr": "003"
+    },
+    {
+      "article": "4 bis.Cuatro.a).2.º y b).3.º",
+      "summary": "El aumento de 3.129 euros por gastos de asistencia remite al párrafo segundo de los apartados 1 y 2 del art. 60 LIRPF, que lo concede tanto por necesitar ayuda de terceras personas o movilidad reducida como por acreditar un grado igual o superior al 65 por ciento: con el 65 por ciento se aplica sin necesidad del booleano de asistencia, y acreditarlo además no lo duplica.",
+      "adr": null
+    },
+    {
+      "article": "4 bis.Cuatro y 60.3 LIRPF",
+      "summary": "Ser persona con discapacidad es acreditar un grado igual o superior al 33 por ciento, que es Fiscal_types.DisabilityLevel distinto de None; con None no hay mínimo por discapacidad ni aumento por gastos de asistencia, porque el aumento presupone la condición de persona con discapacidad.",
+      "adr": null
+    },
+    {
+      "article": "56.3 LIRPF",
+      "summary": "regional_personal_and_family_allowance es la suma de los cuatro mínimos autonómicos, todos importes legales ya redondeados; su diferencia con state_personal_and_family_allowance es el incremento o disminución del art. 56.3 y lo publica el ticket de cierre W2-GA-15.",
+      "adr": null
+    },
+    {
+      "article": "4 bis.Tres.b) y 4 bis.Dos.b)",
+      "summary": "Las cuantías por persona de los mínimos por ascendientes y por descendientes son importes legales en money (múltiplos de 1 euro): la única magnitud con redondeo es el prorrateo, que se hace en decimal. Los tests fijan el caso que separa la cadena de un solo redondeo de la de un redondeo por parte (14.185 / 3 = 4.728,33 frente a 4.728,34, y 1.199 / 3 + 1.199 / 7 = 570,95 frente a 570,96).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4 bis.Cuatro.a).2.º y b).3.º",
+      "summary": "El aumento de 3.129 euros se aplica automáticamente con el grado del 65 por ciento sin el booleano de ayuda de terceras personas, porque el art. 60.1 y 60.2 LIRPF, párrafo segundo, lo conceden también por el grado. Es lectura literal del texto, pero no se ha contrastado con un caso de Renta WEB: si la AEAT exigiera además la ayuda o la movilidad reducida, el importe del 65 por ciento bajaría en 3.129 euros por persona.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4 bis.Dos.a)",
+      "summary": "Ni el art. 4 bis ni el art. 58.1 LIRPF fijan el criterio para decidir quién es el primer descendiente, el segundo, etc. Se hereda el orden de la lista del llamador que ya documenta la nota 2 de Minimo_personal; un contraste con Renta WEB podría mostrar un orden distinto (por edad, por ejemplo) y movería los importes entre posiciones.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "ADR 004 §4 está pendiente de contraste con Renta WEB: si el mínimo autonómico de un descendiente o ascendiente fallecido debiera computar por la cuantía autonómica íntegra en lugar de por los 2.400 y 1.150 euros del art. 61.4.ª, cambiarían los dos importes del módulo y el ADR pasaría a «Reemplazado».",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 14.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_galicia_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 6.3
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
