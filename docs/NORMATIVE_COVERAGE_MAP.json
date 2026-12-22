@@ -354,6 +354,38 @@
           "art-206"
         ]
       }
+    },
+    "src/fifty/2026/fifty_farmdivision.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-642-9"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_forestdivision.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-642-10"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_limitedhousing.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-14-septies"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_housingdeed.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-19-quinquies"
+        ]
+      }
     }
   },
   "module_overrides": {},

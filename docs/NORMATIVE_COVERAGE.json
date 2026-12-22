@@ -382,8 +382,8 @@
         "non_computational_of_total": 3.0,
         "verified_of_computational": 11.1,
         "verified_of_total": 10.8,
-        "with_module_of_computational": 11.1,
-        "with_module_of_total": 10.8
+        "with_module_of_computational": 12.3,
+        "with_module_of_total": 12.0
       },
       "norm_precepts": {
         "auditado": 18,
@@ -395,16 +395,16 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 144,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 144,
+        "pendiente_with_code": 2,
+        "pendiente_with_module": 2,
+        "pendiente_without_module": 142,
         "planned_only": 0,
         "total": 167,
         "validado_aeat": 0,
-        "with_effective_catala": 18,
-        "with_module": 18
+        "with_effective_catala": 20,
+        "with_module": 20
       },
-      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -574,8 +574,8 @@
         "non_computational_of_total": 3.2,
         "verified_of_computational": 4.0,
         "verified_of_total": 3.9,
-        "with_module_of_computational": 18.8,
-        "with_module_of_total": 18.2
+        "with_module_of_computational": 20.1,
+        "with_module_of_total": 19.5
       },
       "norm_precepts": {
         "auditado": 6,
@@ -587,14 +587,14 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 143,
-        "pendiente_with_code": 22,
-        "pendiente_with_module": 22,
-        "pendiente_without_module": 121,
+        "pendiente_with_code": 24,
+        "pendiente_with_module": 24,
+        "pendiente_without_module": 119,
         "planned_only": 0,
         "total": 154,
         "validado_aeat": 0,
-        "with_effective_catala": 28,
-        "with_module": 28
+        "with_effective_catala": 30,
+        "with_module": 30
       },
       "norm_progress_bar_computational": "█▓▓▓░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
@@ -1139,30 +1139,30 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 144,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 144,
+        "pendiente_with_code": 2,
+        "pendiente_with_module": 2,
+        "pendiente_without_module": 142,
         "planned_only": 0,
         "total": 167,
         "validado_aeat": 0,
-        "with_effective_catala": 18,
-        "with_module": 18
+        "with_effective_catala": 20,
+        "with_module": 20
       },
       "indexed": true,
       "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
       "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
-      "modules_count": 12,
+      "modules_count": 14,
       "norm_id": "CCAA_CATALUNA",
       "percentages": {
         "non_computational_of_total": 3.0,
         "verified_of_computational": 11.1,
         "verified_of_total": 10.8,
-        "with_module_of_computational": 11.1,
-        "with_module_of_total": 10.8
+        "with_module_of_computational": 12.3,
+        "with_module_of_total": 12.0
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
       "snapshots": [
         {
@@ -1326,26 +1326,26 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 143,
-        "pendiente_with_code": 22,
-        "pendiente_with_module": 22,
-        "pendiente_without_module": 121,
+        "pendiente_with_code": 24,
+        "pendiente_with_module": 24,
+        "pendiente_without_module": 119,
         "planned_only": 0,
         "total": 154,
         "validado_aeat": 0,
-        "with_effective_catala": 28,
-        "with_module": 28
+        "with_effective_catala": 30,
+        "with_module": 30
       },
       "indexed": true,
       "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
       "local_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
-      "modules_count": 14,
+      "modules_count": 16,
       "norm_id": "CCAA_ILLES_BALEARS",
       "percentages": {
         "non_computational_of_total": 3.2,
         "verified_of_computational": 4.0,
         "verified_of_total": 3.9,
-        "with_module_of_computational": 18.8,
-        "with_module_of_total": 18.2
+        "with_module_of_computational": 20.1,
+        "with_module_of_total": 19.5
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "█▓▓▓░░░░░░░░░░░░░░░░",
@@ -2750,6 +2750,34 @@
       "precepts_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
       "precepts_verified_pct": 55.0,
       "wave": "6"
+    },
+    "F50": {
+      "label": "Oleada F50",
+      "modules_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 0,
+        "pendiente": 4,
+        "validado_aeat": 0
+      },
+      "modules_in_src": 4,
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "modules_total_scope": 4,
+      "modules_verified_pct": 0.0,
+      "modules_with_effective_catala": 4,
+      "planned_without_src_file": 0,
+      "precepts_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "pendiente": 4,
+        "validado_aeat": 0
+      },
+      "precepts_in_wave_scope": 4,
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "precepts_verified_pct": 0.0,
+      "wave": "F50"
     },
     "fiscal": {
       "label": "Piloto fiscal aislado (`src/pilot/`)",
@@ -6917,6 +6945,46 @@
           "precept_sha256": "f43f1d2bc8ede66d65c484df74a8ad9f322988941c4e1dd9c5980a1bc86f8099",
           "status": "auditado",
           "title": "Deducción por inversión en la vivienda habitual."
+        },
+        "art-642-10": {
+          "effective_snapshot": null,
+          "end_line": 1943,
+          "kind": "art",
+          "label": "art. 642-10",
+          "line": 1932,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Fifty_forestdivision",
+              "module_path": "src/fifty/2026/fifty_forestdivision.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "658ea8427686632bf67b48ab2d9e1271572ca51b454451f6871508916ac92645",
+          "status": "pendiente",
+          "title": "Bonificación de las escrituras públicas de división, segregación, agregación y agrupación de fincas de dedicación forestal."
+        },
+        "art-642-9": {
+          "effective_snapshot": null,
+          "end_line": 1931,
+          "kind": "art",
+          "label": "art. 642-9",
+          "line": 1922,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Fifty_farmdivision",
+              "module_path": "src/fifty/2026/fifty_farmdivision.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "cfb325623aba578e7f3492e010f5d4cfb5361cb4c0993cb15cda2face9aeed00",
+          "status": "pendiente",
+          "title": "Bonificación de las escrituras públicas de división, segregación, agregación y agrupación de fincas integradas en explotaciones agrarias."
         }
       },
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
@@ -7817,6 +7885,46 @@
           "precept_sha256": "1e614e5d2ea36933c4ba172774bf553af2cc9cc016a9734d2c6b3ee3f1c6c2ed",
           "status": "auditado",
           "title": "Escala autonómica del impuesto aplicable a la base liquidable general."
+        },
+        "art-14-septies": {
+          "effective_snapshot": null,
+          "end_line": 1114,
+          "kind": "art",
+          "label": "art. 14-septies",
+          "line": 1107,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Fifty_limitedhousing",
+              "module_path": "src/fifty/2026/fifty_limitedhousing.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "f60c7d40703b8f9d0985c9a0b9df586389b11d37d1bdc28f9e80942b53c3162d",
+          "status": "pendiente",
+          "title": "Bonificación autonómica en la adquisición de viviendas de precio limitado (VPL)."
+        },
+        "art-19-quinquies": {
+          "effective_snapshot": null,
+          "end_line": 1242,
+          "kind": "art",
+          "label": "art. 19-quinquies",
+          "line": 1231,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Fifty_housingdeed",
+              "module_path": "src/fifty/2026/fifty_housingdeed.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "12c6d9d847c336bf82bacab7969da1247c6a25f871e22cb48c25954791e76813",
+          "status": "pendiente",
+          "title": "Bonificación autonómica en escrituras notariales que documenten la adquisición de viviendas de precio tasado y de precio limitado (VPL)."
         },
         "art-2": {
           "effective_snapshot": null,
@@ -28380,6 +28488,106 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Fifty_farmdivision",
+      "module_path": "src/fifty/2026/fifty_farmdivision.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-642-9"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "F50"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Fifty_forestdivision",
+      "module_path": "src/fifty/2026/fifty_forestdivision.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-642-10"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "F50"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Fifty_housingdeed",
+      "module_path": "src/fifty/2026/fifty_housingdeed.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-6925",
+          "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+          "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
+          "norm_id": "CCAA_ILLES_BALEARS",
+          "precepts": [
+            "art-19-quinquies"
+          ],
+          "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "F50"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Fifty_limitedhousing",
+      "module_path": "src/fifty/2026/fifty_limitedhousing.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-6925",
+          "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+          "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
+          "norm_id": "CCAA_ILLES_BALEARS",
+          "precepts": [
+            "art-14-septies"
+          ],
+          "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "F50"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
       "has_effective_catala": false,
       "mapping_source": "backlog",
       "module_name": "Ip_filing_obligation",
@@ -32622,7 +32830,7 @@
     "indexed_primary_norms": 39,
     "inverse_index_stats": {
       "legalize_files_indexed": 31,
-      "precepts_linked": 716
+      "precepts_linked": 720
     },
     "manifest_norms_total": 44,
     "modules": {
@@ -32633,19 +32841,19 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 113,
+        "pendiente": 117,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
       "skeletons_only": 29,
-      "total_in_src": 394,
-      "with_effective_catala": 365
+      "total_in_src": 398,
+      "with_effective_catala": 369
     },
     "percentages": {
       "non_computational_of_total": 6.1,
       "verified_of_computational": 6.7,
       "verified_of_total": 6.3,
-      "with_module_of_computational": 8.8,
+      "with_module_of_computational": 8.9,
       "with_module_of_total": 8.3
     },
     "precepts": {
@@ -32658,14 +32866,14 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 97,
-      "pendiente_with_module": 136,
-      "pendiente_without_module": 6289,
+      "pendiente_with_code": 101,
+      "pendiente_with_module": 140,
+      "pendiente_without_module": 6285,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 570,
-      "with_module": 609
+      "with_effective_catala": 574,
+      "with_module": 613
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
