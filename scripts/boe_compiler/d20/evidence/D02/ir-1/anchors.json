@@ -1,0 +1,43 @@
+[
+  {
+    "start": 37,
+    "stop": 322,
+    "line": 3,
+    "kind": "requirement"
+  },
+  {
+    "start": 324,
+    "stop": 443,
+    "line": 5,
+    "kind": "requirement"
+  },
+  {
+    "start": 488,
+    "stop": 564,
+    "line": 7,
+    "kind": "requirement"
+  },
+  {
+    "start": 568,
+    "stop": 634,
+    "line": 7,
+    "kind": "requirement"
+  },
+  {
+    "start": 645,
+    "stop": 707,
+    "line": 9,
+    "kind": "temporal"
+  },
+  {
+    "start": 805,
+    "stop": 875,
+    "line": 11,
+    "kind": "temporal"
+  },
+  {
+    "start": 37,
+    "stop": 322,
+    "line": 3
+  }
+]

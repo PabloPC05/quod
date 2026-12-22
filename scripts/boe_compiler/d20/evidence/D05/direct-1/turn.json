@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  definition benefit_amount equals $1.00 * (0.99 * decimal of base_amount)\n\n  # Artículo 41.1: «se aplicará una deducción del 99 % de la cuota tributaria derivada» de las adquisiciones inter vivos de sujetos pasivos de los grupos I y II.\n  # Proyección de la primera categoría: grupo I. La cuota tributaria es la base_amount indicada por el contrato; el artículo calcula una deducción, no el saldo.\n  # Omitido: la pertenencia al grupo I y que la adquisición sea inter vivos no son entradas.\n  # Omitidas las condiciones documentales del apartado 1: «se formalice en documento notarial» y sus excepciones, incluida la donación en metálico por transferencia y presentación en plazo de treinta días hábiles.\n  # Omitidas las condiciones del apartado 2 para metálico y bienes o derechos del artículo 12 de la Ley 19/1991: origen de fondos justificado y manifestado en el documento.\n  # Omitidas las condiciones de convivencia del apartado 3: quince años; o, en las circunstancias allí descritas, al menos diez de los quince años. No son entradas.\n  # Remisión: artículo 20.2.a) de la Ley 29/1987; artículo 12 de la Ley 19/1991.\n  # Vigencia: el texto aportado indica que la modificación de 2021 entra en vigor el 1 de enero de 2021; no aporta una fecha de vigencia específica para el ejercicio 2026.\n  # completed_age y net_wealth no intervienen en la regla porcentual del artículo.\n```",
+  "usage": {
+    "tokens_in": 1337,
+    "tokens_out": 550
+  },
+  "schemaRequested": false,
+  "seconds": 12.502341042039916,
+  "prompt_sha256": "6916553c39bfc92780da674ae1459b4a073e6585c465984e041961a256b2a12b"
+}

@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"partial\",\"rate\":\"50\",\"base_cap\":\"\",\"benefit_cap\":\"\",\"guards\":[],\"evidence\":[{\"kind\":\"requirement\",\"quote\":\"las escrituras públicas otorgadas para formalizar actos o contratos relacionados con la transformación de los inmuebles a que se refiere el artículo 641-13\",\"detail\":\"Primera categoría proyectada; requiere los actos y contratos descritos y los inmuebles del artículo 641-13.\"},{\"kind\":\"dependency\",\"quote\":\"El incumplimiento de los requisitos previstos en el artículo 641-13\",\"detail\":\"Los requisitos remitidos no constan en el artículo proporcionado; su cumplimiento no puede evaluarse con las entradas.\"},{\"kind\":\"exception\",\"quote\":\"una autoliquidación complementaria sin la aplicación de esta bonificación y con deducción de la cuota ingresada, con aplicación de los intereses de demora correspondientes\",\"detail\":\"Si se incumplen los requisitos del artículo 641-13, procede la regularización indicada.\"},{\"kind\":\"temporal\",\"quote\":\"dentro del plazo reglamentario de presentación desde la fecha del incumplimiento\",\"detail\":\"Plazo para presentar la autoliquidación complementaria en caso de incumplimiento.\"},{\"kind\":\"requirement\",\"quote\":\"También puede disfrutar de la bonificación mencionada la escritura pública de formalización del préstamo hipotecario concedido para la adquisición de los inmuebles mencionados.\",\"detail\":\"Rama adicional omitida: préstamo hipotecario para adquirir los inmuebles mencionados.\"},{\"kind\":\"temporal\",\"quote\":\"Esta modificación entra en vigor el 27 de junio de 2025, según establece su disposición final 2.2.\",\"detail\":\"Vigencia de la modificación.\"}],\"rate_quote\":\"50 %\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"\"}",
+  "usage": {
+    "tokens_in": 910,
+    "tokens_out": 510
+  },
+  "schemaRequested": true,
+  "seconds": 11.231020750012249,
+  "prompt_sha256": "a1cd31338db7208a3ba5f64b7dc2926a1e21a942bed420af374f2ca77719e4a6"
+}

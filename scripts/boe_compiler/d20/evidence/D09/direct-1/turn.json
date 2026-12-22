@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n\n  # Article 53 bis.1: deducció del 100 % sobre la quota gradual d'actes jurídics documentats, documents notarials, que recaigui sobre sòl rústic.\n  # Projecció de la primera categoria: agregacions i agrupacions de finques rústiques.\n  # base_amount es pren com la magnitud monetària sobre la qual s'aplica el benefici, abans dels límits propis.\n\n  definition benefit_amount equals $1.00 * (decimal of base_amount * 1.00)\n\n  # Omissió: si hi ha una construcció no afecta a una explotació agrària en funcionament, la deducció no inclou la part de quota corresponent al valor en la base liquidable de la construcció i del sòl on s'assenta; aquestes dades no són entrades.\n  # Omissió: les finques rústiques són les definides com a tals segons la normativa reguladora del cadastre immobiliari; aquesta qualificació no és una entrada.\n  # Omissió: l'article també estén la deducció a segregacions amb finalitat d'agregació o agrupació posterior; cal que l'acte consti en la mateixa escriptura pública o en una de la mateixa data i inclogui alguna finca segregada. No es pot determinar amb les entrades.\n  # Omissió: l'incompliment dels requisits comporta reintegrament del benefici i interessos de demora mitjançant autoliquidació complementària en el termini d'un mes; no es pot determinar amb les entrades.\n  # Vigència: afegit per l'article únic.9 de la Llei 5/2025, de 21 de juliol (BOE-A-2025-16834). L'article no especifica aquí una data d'entrada en vigor.\n  # Remissió: «normativa regulatoria del catastro inmobiliario».\n```",
+  "usage": {
+    "tokens_in": 869,
+    "tokens_out": 648
+  },
+  "schemaRequested": false,
+  "seconds": 13.709024667041376,
+  "prompt_sha256": "226ad45110f4d9004ec6853c74a006509eaf637423f6b1b21c7a33c1dc620efb"
+}

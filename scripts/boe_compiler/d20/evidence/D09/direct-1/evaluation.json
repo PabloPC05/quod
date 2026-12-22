@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7706827499787323,
+      "detail": "te to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:18.9-19:\n│    │\n│ 18 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 53 bis. Deducción aplicable a las agregaciones, agrupaciones y segregaciones para posterior agregación o agrupación de fincas rústicas.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.11114308302057907,
+      "detail": "te to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:18.9-19:\n│    │\n│ 18 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 53 bis. Deducción aplicable a las agregaciones, agrupaciones y segregaciones para posterior agregación o agrupación de fincas rústicas.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.6566935420269147,
+      "detail": "te to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:18.9-19:\n│    │\n│ 18 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 53 bis. Deducción aplicable a las agregaciones, agrupaciones y segregaciones para posterior agregación o agrupación de fincas rústicas.\n"
+    }
+  },
+  "feedback": ""
+}

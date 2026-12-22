@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  definition benefit_amount equals $1.00 * (Decimal.min of (decimal of base_amount, decimal of base_amount))\n\n  # Regla general: «deducción del 100 % de la parte de la cuota íntegra del impuesto que, de forma proporcional, corresponda» a los valores indicados.\n  # Se proyecta la primera categoría en orden de lectura: acciones o participaciones en Empresas Emergentes de la Comunitat Valenciana.\n  # base_amount representa la parte proporcional de la cuota íntegra a la que se aplica el beneficio; el artículo no permite calcular esa parte con las entradas disponibles.\n  # Rama omitida: préstamos concedidos a favor de esas empresas. Faltan plazo de vencimiento y datos sobre amortización del principal; el texto exige vencimiento «igual o superior a tres años» y que «no podrá amortizarse más del 40 % anual».\n  # Hecho adicional para acciones: que permanezcan en el patrimonio «durante un período mínimo de tres años».\n  # Vigencia: el texto indica modificación por el art. 82.2 de la Ley 3/2026, de 29 de junio, y adición por el art. 65.2 del Decreto-ley 14/2025, de 26 de diciembre; no especifica aquí la fecha de efectos.\n  # Remisiones: BOE-A-2026-15683 y DOGV-r-2025-90320.\n  # completed_age y net_wealth no tienen efecto en la regla transcrita.\n```",
+  "usage": {
+    "tokens_in": 693,
+    "tokens_out": 670
+  },
+  "schemaRequested": false,
+  "seconds": 14.425061457965057,
+  "prompt_sha256": "dec0593dc3fbde3ca7fd968a659af617e37409f9e5cbd0816fb4267d07dc524d"
+}

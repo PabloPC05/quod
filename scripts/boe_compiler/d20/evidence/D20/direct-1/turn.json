@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  definition benefit_amount equals\n    if completed_age <= 35 then\n      $1.00 * (decimal of base_amount)\n    else\n      $1.00 * (0.00)\n\n  # Artículo 642-6: “bonificación del 100 % de la cuota gradual”.\n  # base_amount representa esa cuota; el texto no establece un límite monetario propio.\n  # La edad se aplica en la fecha de devengo: “treinta y cinco años o menos”.\n  # Omisión: falta la suma de las bases imponibles general y del ahorro menos el mínimo personal y familiar de la última declaración del IRPF.\n  # El umbral es 36.000 euros; net_wealth no permite determinar ese requisito.\n  # También faltan los hechos de que exista escritura pública de transmisión, que el inmueble deba constituir la vivienda habitual y que se cumplan los apartados 2 y 3 del artículo 641-5.\n  # Remisión: “apartados 2 y 3 del artículo 641-5”; su contenido no consta en el artículo proporcionado.\n  # Vigencia: añadida por el art. 5.9 del Decreto-ley 5/2025, de 25 de marzo; entra en vigor el 27 de junio de 2025, según la disposición final 2.2.\n```",
+  "usage": {
+    "tokens_in": 679,
+    "tokens_out": 726
+  },
+  "schemaRequested": false,
+  "seconds": 15.03548962494824,
+  "prompt_sha256": "d51d8927fc73f68167a212ab6a8d5d6b789a30ed2b2e611e312165b0c8156603"
+}

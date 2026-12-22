@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n\n  # Projecció de la primera categoria: escriptures públiques que formalitzen actes o contractes de transformació.\n  # «bonificació del 50 % de la quota gradual» (art. 642-7.1).\n  # La categoria requereix que els immobles siguin els de l'article 641-13; no es pot verificar aquesta remissió amb les entrades disponibles.\n  # També hi ha la categoria de l'article 642-7.2: escriptura de formalització d'un préstec hipotecari per adquirir els immobles esmentats; omesa en aquesta projecció.\n  # L'incompliment dels requisits de l'article 641-13 exigeix autoliquidació complementària dins del termini reglamentari, sense bonificació, amb deducció de la quota ingressada i interessos de demora. No es pot determinar amb les entrades disponibles.\n  # Modificació afegida pel Decret llei 5/2025, art. 5.10; vigent des del 27 de juny de 2025, segons la disposició final 2.2.\n  # L'edat i el patrimoni no apareixen com a factors de la bonificació en aquest article.\n\n  definition benefit_amount equals $1.00 * (decimal of base_amount * 0.50)\n```",
+  "usage": {
+    "tokens_in": 734,
+    "tokens_out": 346
+  },
+  "schemaRequested": false,
+  "seconds": 8.7221744999988,
+  "prompt_sha256": "23c2e82a11482ae8b7df7c2f1ef6b43ad7222b63f60aa243f1b9c422a5b49162"
+}

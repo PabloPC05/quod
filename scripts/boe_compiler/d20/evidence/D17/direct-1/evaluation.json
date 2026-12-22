@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7855514169787057,
+      "detail": "ial.catala_en.md:17.9-19:\n│    │\n│ 17 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-7. Bonificación para las escrituras públicas relacionadas con la transmisión de edificios de oficinas o de edificios de estructura no finalizada para su transformación en viviendas en régimen de protección oficial.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.1076798330177553,
+      "detail": "ial.catala_en.md:17.9-19:\n│    │\n│ 17 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-7. Bonificación para las escrituras públicas relacionadas con la transmisión de edificios de oficinas o de edificios de estructura no finalizada para su transformación en viviendas en régimen de protección oficial.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5676029580063187,
+      "detail": "ial.catala_en.md:17.9-19:\n│    │\n│ 17 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-7. Bonificación para las escrituras públicas relacionadas con la transmisión de edificios de oficinas o de edificios de estructura no finalizada para su transformación en viviendas en régimen de protección oficial.\n"
+    }
+  },
+  "feedback": ""
+}

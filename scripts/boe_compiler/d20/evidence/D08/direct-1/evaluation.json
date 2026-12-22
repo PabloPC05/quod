@@ -1,0 +1,25 @@
+{
+  "outcome": "unscored",
+  "cases": 0,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.619675041991286,
+      "detail": "ing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:23.9-19:\n│    │\n│ 23 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 49. Tipo impositivo reducido y deducción en la cuota para los documentos notariales de adquisición de vivienda para destinarla a vivienda habitual.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.09488074999535456,
+      "detail": "ing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:23.9-19:\n│    │\n│ 23 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 49. Tipo impositivo reducido y deducción en la cuota para los documentos notariales de adquisición de vivienda para destinarla a vivienda habitual.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.38004766596714035,
+      "detail": "ing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:23.9-19:\n│    │\n│ 23 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 49. Tipo impositivo reducido y deducción en la cuota para los documentos notariales de adquisición de vivienda para destinarla a vivienda habitual.\n"
+    }
+  },
+  "feedback": ""
+}

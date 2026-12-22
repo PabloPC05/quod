@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"abstain\",\"rate\":\"\",\"base_cap\":\"\",\"benefit_cap\":\"\",\"guards\":[],\"evidence\":[{\"kind\":\"requirement\",\"quote\":\"Cuando a la base imponible de una transmisión onerosa le sea de aplicación alguna de las reducciones previstas en la Ley 19/1995, de 4 de julio, de modernización de las explotaciones agrarias\",\"detail\":\"La regla exige una transmisión onerosa y que le sea aplicable alguna de esas reducciones; esos hechos no se pueden determinar con las entradas.\"},{\"kind\":\"basis\",\"quote\":\"por el importe necesario para que dicho beneficio fiscal alcance el 100 por ciento del valor del bien objeto de reducción\",\"detail\":\"Es una deducción en cuota calculada para alcanzar el 100 por ciento del valor del bien objeto de reducción, no una regla porcentual general sobre base_amount. Faltan el beneficio fiscal previo y el valor del bien para calcular el importe.\"},{\"kind\":\"dependency\",\"quote\":\"las reducciones previstas en la Ley 19/1995, de 4 de julio, de modernización de las explotaciones agrarias\",\"detail\":\"La aplicación depende de reducciones previstas en otra ley.\"},{\"kind\":\"temporal\",\"quote\":\"Se añade por el art. 39.15 de la Ley 4/2023, de 29 de diciembre.\",\"detail\":\"El artículo indica que se añadió por esa ley; el texto proporcionado no especifica su vigencia para el ejercicio 2026.\"},{\"kind\":\"pending\",\"quote\":\"se le aplicará una deducción en la cuota\",\"detail\":\"Las entradas no incluyen la cuota ni los datos necesarios para determinar la deducción. No se puede calcular benefit_amount.\"}],\"rate_quote\":\"\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"\"}",
+  "usage": {
+    "tokens_in": 1140,
+    "tokens_out": 492
+  },
+  "schemaRequested": true,
+  "seconds": 11.014989749994129,
+  "prompt_sha256": "05538a2a0cc326606656c403c637a7a7b70c8c3eeb13bd3b8818afc1833d8c6c"
+}

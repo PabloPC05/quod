@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"abstain\",\"rate\":\"\",\"base_cap\":\"\",\"benefit_cap\":\"\",\"guards\":[],\"evidence\":[{\"kind\":\"dependency\",\"quote\":\"Las deducciones establecidas en los artículos anteriores\",\"detail\":\"El artículo regula normas comunes, pero no establece la cuantía ni el porcentaje de la deducción; depende del artículo específico.\"},{\"kind\":\"requirement\",\"quote\":\"cuya base imponible, entendiendo como tal la suma de la base imponible general y la del ahorro, no sea superior a 27.000 euros en tributación individual o a 36.000 euros en tributación conjunta\",\"detail\":\"Límite de base imponible para las deducciones de los artículos enumerados; el contrato no proporciona base imponible ni modalidad de tributación.\"},{\"kind\":\"exception\",\"quote\":\"el importe de la deducción para los demás contribuyentes quedará reducido a la proporción que resulte de la aplicación de las normas para el prorrateo del mínimo por descendientes, ascendientes y discapacidad\",\"detail\":\"Prorrateo cuando varios contribuyentes tienen derecho respecto de las mismas personas y alguno no cumple el requisito del apartado 2; requiere hechos y normas externos.\"},{\"kind\":\"dependency\",\"quote\":\"se tendrán en cuenta las normas para la aplicación del mínimo del contribuyente, por descendientes, ascendientes y discapacidad contenidas en la Ley 35/2006, de 28 de noviembre\",\"detail\":\"Remisión a normas de la Ley 35/2006.\"},{\"kind\":\"temporal\",\"quote\":\"se aplicarán a hechos imponibles producidos a partir del periodo impositivo iniciado el 1 de enero de 2025\",\"detail\":\"Vigencia temporal indicada para las deducciones.\"},{\"kind\":\"exception\",\"quote\":\"Las siguientes deducciones son incompatibles entre sí:\",\"detail\":\"El artículo enumera incompatibilidades entre deducciones, cuya aplicación depende de la deducción concreta.\"}],\"rate_quote\":\"\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"\"}",
+  "usage": {
+    "tokens_in": 1455,
+    "tokens_out": 422
+  },
+  "schemaRequested": true,
+  "seconds": 9.979796375031583,
+  "prompt_sha256": "17243f66aef4fe7c1bf91079665dbeb9a6327ae52865610ad230a08214f39e74"
+}

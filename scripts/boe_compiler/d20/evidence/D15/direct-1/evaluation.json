@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7661097090458497,
+      "detail": "contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:67.9-19:\n│    │\n│ 67 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 38 quater. Bonificación de la cuota tributaria para contribuyentes titulares de un comercio o negocio de hostelería con solera.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.08895716699771583,
+      "detail": "contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:67.9-19:\n│    │\n│ 67 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 38 quater. Bonificación de la cuota tributaria para contribuyentes titulares de un comercio o negocio de hostelería con solera.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5638500840286724,
+      "detail": "contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:67.9-19:\n│    │\n│ 67 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 38 quater. Bonificación de la cuota tributaria para contribuyentes titulares de un comercio o negocio de hostelería con solera.\n"
+    }
+  },
+  "feedback": ""
+}

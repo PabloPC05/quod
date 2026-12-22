@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  # Article 37.2: deducció del 99 % de la quota resultant després d'aplicar les deduccions estatals i autonòmiques.\n  # Es projecta aquesta regla general per a un beneficiari dels grups I o II; el text remet a l'article 20.2.a) de la Llei 29/1987.\n  # completed_age i net_wealth no determinen la quantia en aquesta regla.\n  # Branca omesa: article 37.1 preveu una deducció del 25 % de l'aportació a determinades fundacions, amb requisits de domicili, inscripció, finalitat i termini.\n  # També preveu crèdit fiscal si hi ha insuficiència de quota i pèrdua del dret, declaració complementària i interessos si s'incompleixen requisits.\n  # La quantia d'aquesta branca no es pot calcular amb les entrades disponibles; cal conèixer l'aportació i els fets addicionals indicats.\n  # Vigència: l'apartat 2 es modifica per la Llei 2/2024, de 7 de febrer; altres modificacions citades: Llei 3/2021 i Llei 2/2020.\n  # La base s'interpreta com la quota després de deduccions estatals i autonòmiques; no es calcula aquesta quota prèvia.\n  definition benefit_amount equals\n    $1.00 * (decimal of base_amount * 0.99)\n```",
+  "usage": {
+    "tokens_in": 958,
+    "tokens_out": 514
+  },
+  "schemaRequested": false,
+  "seconds": 11.736628249986097,
+  "prompt_sha256": "70cccbbc25f4572dedb0aa83c4a4c81866446da3ee2108b35c25feed6ff5f72c"
+}

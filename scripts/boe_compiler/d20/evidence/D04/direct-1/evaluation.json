@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7445210000150837,
+      "detail": "│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:18.9-19:\n│    │\n│ 18 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 13 Bis. Deducción por aportaciones a proyectos de excepcional interés público regional.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.09450041700620204,
+      "detail": "│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:18.9-19:\n│    │\n│ 18 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 13 Bis. Deducción por aportaciones a proyectos de excepcional interés público regional.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5795257500139996,
+      "detail": "│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:18.9-19:\n│    │\n│ 18 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 13 Bis. Deducción por aportaciones a proyectos de excepcional interés público regional.\n"
+    }
+  },
+  "feedback": ""
+}

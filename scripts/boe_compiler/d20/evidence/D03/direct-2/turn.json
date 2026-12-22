@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  # Projecció de l'apartat 2 per a una adquisició mortis causa d'un subjecte dels grups I o II.\n  # Cita: «se aplicará una deducción del 99 % de la cuota que resulte después de aplicar las deducciones estatales y autonómicas».\n  # base_amount representa aquesta quota resultant; el benefici és el 99 % de la quota, no el saldo després de la deducció.\n  # completed_age i net_wealth no intervenen en l'apartat 2.\n  # Branca omesa: apartat 1, deducció del 25 % de l'aportació a una fundació que compleixi els requisits de domicili, inscripció, finalitat i termini. No es pot calcular amb les entrades disponibles; calen l'aportació, les dades de la fundació i la data de destinació.\n  # L'apartat 1 també preveu crèdit fiscal per insuficiència de quota i pèrdua del dret, declaració complementària i interessos per incompliment.\n  # Fets addicionals per a l'apartat 2: adquisició mortis causa i pertinença als grups I o II de l'article 20.2.a) de la Llei 29/1987.\n  # Remissió: «artículo 20.2.a) de la Ley 29/1987». Els fets de categoria no són entrades; la projecció pressuposa un beneficiari d'aquests grups.\n  # Vigència: el text indica que l'apartat 2 es modifica per l'art. únic.1 de la Llei 2/2024, de 7 de febrer. També cita la disposició final 1.4 de la Llei 3/2021 i l'art. 1.5 de la Llei 2/2020.\n  definition benefit_amount equals\n    $1.00 * (decimal of base_amount * 0.99)\n```",
+  "usage": {
+    "tokens_in": 1364,
+    "tokens_out": 701
+  },
+  "schemaRequested": false,
+  "seconds": 14.592567833024077,
+  "prompt_sha256": "f54f9e0fd355f812874a71416a6eb00ca4f3539240e647923fdda2426ebf083f"
+}

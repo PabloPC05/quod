@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"partial\",\"rate\":\"\",\"base_cap\":\"\",\"benefit_cap\":\"\",\"guards\":[],\"evidence\":[{\"kind\":\"requirement\",\"quote\":\"Cuando a la base imponible de una transmisión onerosa le sea de aplicación alguna de las reducciones previstas en la Ley 19/1995, de 4 de julio, de modernización de las explotaciones agrarias\",\"detail\":\"Requiere transmisión onerosa y aplicación de alguna reducción prevista en la Ley 19/1995; no puede comprobarse con las entradas.\"},{\"kind\":\"requirement\",\"quote\":\"se le aplicará una deducción en la cuota\",\"detail\":\"El beneficio regulado es una deducción en la cuota, no un porcentaje general aplicable a base_amount.\"},{\"kind\":\"basis\",\"quote\":\"por el importe necesario para que dicho beneficio fiscal alcance el 100 por ciento del valor del bien objeto de reducción\",\"detail\":\"La cuantía depende del beneficio fiscal previo y del valor del bien objeto de reducción, datos no incluidos en las entradas; no se puede proyectar benefit_amount.\"},{\"kind\":\"dependency\",\"quote\":\"las reducciones previstas en la Ley 19/1995, de 4 de julio, de modernización de las explotaciones agrarias\",\"detail\":\"Depende de reducciones establecidas en otra ley, cuyo contenido no consta en el artículo proporcionado.\"},{\"kind\":\"temporal\",\"quote\":\"Se añade por el art. 39.15 de la Ley 4/2023, de 29 de diciembre.\",\"detail\":\"El texto indica su adición por esa ley, pero no especifica aquí la vigencia para el ejercicio 2026.\"}],\"rate_quote\":\"\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"\"}",
+  "usage": {
+    "tokens_in": 772,
+    "tokens_out": 359
+  },
+  "schemaRequested": true,
+  "seconds": 9.040722792036831,
+  "prompt_sha256": "7932a9f681a14d4bc0a55c39ad0dcd91693b792c2744bf60aec04828347060b7"
+}

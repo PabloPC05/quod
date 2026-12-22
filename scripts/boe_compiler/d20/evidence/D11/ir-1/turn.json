@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"abstain\",\"rate\":\"100\",\"base_cap\":\"\",\"benefit_cap\":\"\",\"guards\":[],\"evidence\":[{\"kind\":\"dependency\",\"quote\":\"sobre la cuota resultante\",\"detail\":\"El beneficio se aplica a la cuota resultante tras las deducciones y bonificaciones estatales; esa cuota no es una entrada del contrato.\"},{\"kind\":\"requirement\",\"quote\":\"si esta es positiva\",\"detail\":\"La cuota resultante debe ser positiva. No puede comprobarse con las entradas disponibles.\"},{\"kind\":\"temporal\",\"quote\":\"este artículo surte efectos desde el 1 de enero de 2023\",\"detail\":\"Vigencia indicada en la disposición final 3.1 del Decreto-ley citado.\"},{\"kind\":\"pending\",\"quote\":\"Con posterioridad a las deducciones y bonificaciones reguladas por la normativa del Estado\",\"detail\":\"Depende de deducciones y bonificaciones estatales no especificadas en el artículo.\"}],\"rate_quote\":\"una bonificación autonómica del 100 por 100 de dicha cuota\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"\"}",
+  "usage": {
+    "tokens_in": 767,
+    "tokens_out": 354
+  },
+  "schemaRequested": true,
+  "seconds": 8.634609583008569,
+  "prompt_sha256": "0520708617c0e9b6b577d7ac795b661b822dd7438154720fd33fa1705f49b3d4"
+}

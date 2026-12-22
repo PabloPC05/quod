@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7756162080331706,
+      "detail": " variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:37.9-19:\n│    │\n│ 37 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 54. Deducciones autonómicas en las adquisiciones de sujetos incluidos en los grupos I, II y III.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.0996064170030877,
+      "detail": " variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:37.9-19:\n│    │\n│ 37 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 54. Deducciones autonómicas en las adquisiciones de sujetos incluidos en los grupos I, II y III.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5669570000027306,
+      "detail": " variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:37.9-19:\n│    │\n│ 37 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 54. Deducciones autonómicas en las adquisiciones de sujetos incluidos en los grupos I, II y III.\n"
+    }
+  },
+  "feedback": ""
+}

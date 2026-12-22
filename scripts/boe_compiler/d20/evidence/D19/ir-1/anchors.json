@@ -1,0 +1,48 @@
+[
+  {
+    "start": 442,
+    "stop": 687,
+    "line": 3,
+    "kind": "requirement"
+  },
+  {
+    "start": 724,
+    "stop": 890,
+    "line": 5,
+    "kind": "requirement"
+  },
+  {
+    "start": 895,
+    "stop": 1035,
+    "line": 7,
+    "kind": "requirement"
+  },
+  {
+    "start": 1041,
+    "stop": 1121,
+    "line": 9,
+    "kind": "basis"
+  },
+  {
+    "start": 1163,
+    "stop": 1326,
+    "line": 11,
+    "kind": "dependency"
+  },
+  {
+    "start": 230,
+    "stop": 440,
+    "line": 3,
+    "kind": "dependency"
+  },
+  {
+    "start": 129,
+    "stop": 180,
+    "line": 3
+  },
+  {
+    "start": 1072,
+    "stop": 1120,
+    "line": 9
+  }
+]

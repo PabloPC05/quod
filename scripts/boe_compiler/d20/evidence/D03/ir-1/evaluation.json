@@ -1,0 +1,25 @@
+{
+  "outcome": "failed",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 1,
+      "verified": false,
+      "seconds": 0.7676669590291567,
+      "detail": "At trial.catala_en.md:45.3-45.41: an assertion doesn't hold\n\n┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  TESTS FAILED  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃                                                                              ┃\n┃                     FAILED     PASSED      TOTAL      RATIO                  ┃\n┃   OCaml                  8          1          9       11 %                  ┃\n┃"
+    },
+    "python": {
+      "exit": 1,
+      "verified": false,
+      "seconds": 0.08628320798743516,
+      "detail": "At trial.catala_en.md:45.3-45.41: this assertion doesn't hold\ntrial = Benefit {\n    -- benefit_amount: $0.01\n  }\n\n┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  TESTS FAILED  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃                                                                              ┃\n┃                     FAILED     PASSED      TOTAL      RATIO                  ┃\n┃   Python                 8          1          9       11 %"
+    },
+    "c": {
+      "exit": 1,
+      "verified": false,
+      "seconds": 0.5725572920055129,
+      "detail": "At trial.catala_en.md:45.3-45.41: Assertion failure\n\n┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  TESTS FAILED  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃                                                                              ┃\n┃                     FAILED     PASSED      TOTAL      RATIO                  ┃\n┃   C                      8          1          9       11 %                  ┃\n┃"
+    }
+  },
+  "feedback": "Fallo de prueba, comprueba los requisitos y el cálculo."
+}

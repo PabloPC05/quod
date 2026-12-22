@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7743411250412464,
+      "detail": "any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:31.9-19:\n│    │\n│ 31 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 17. Regulación de los tipos de gravamen de las tasas fiscales sobre Apuestas y Combinaciones Aleatorias y bonificación de la cuota en Rifas y Tómbolas.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.1091262919944711,
+      "detail": "any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:31.9-19:\n│    │\n│ 31 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 17. Regulación de los tipos de gravamen de las tasas fiscales sobre Apuestas y Combinaciones Aleatorias y bonificación de la cuota en Rifas y Tómbolas.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5641675830120221,
+      "detail": "any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:31.9-19:\n│    │\n│ 31 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 17. Regulación de los tipos de gravamen de las tasas fiscales sobre Apuestas y Combinaciones Aleatorias y bonificación de la cuota en Rifas y Tómbolas.\n"
+    }
+  },
+  "feedback": ""
+}

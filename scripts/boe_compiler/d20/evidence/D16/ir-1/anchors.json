@@ -1,0 +1,91 @@
+[
+  {
+    "start": 373,
+    "stop": 434,
+    "line": 3,
+    "kind": "requirement"
+  },
+  {
+    "start": 271,
+    "stop": 371,
+    "line": 3,
+    "kind": "requirement"
+  },
+  {
+    "start": 518,
+    "stop": 644,
+    "line": 5,
+    "kind": "requirement"
+  },
+  {
+    "start": 650,
+    "stop": 782,
+    "line": 7,
+    "kind": "requirement"
+  },
+  {
+    "start": 801,
+    "stop": 971,
+    "line": 9,
+    "kind": "requirement"
+  },
+  {
+    "start": 1203,
+    "stop": 1307,
+    "line": 13,
+    "kind": "requirement"
+  },
+  {
+    "start": 1312,
+    "stop": 1623,
+    "line": 15,
+    "kind": "requirement"
+  },
+  {
+    "start": 1692,
+    "stop": 1805,
+    "line": 17,
+    "kind": "requirement"
+  },
+  {
+    "start": 1043,
+    "stop": 1197,
+    "line": 11,
+    "kind": "dependency"
+  },
+  {
+    "start": 1812,
+    "stop": 1949,
+    "line": 19,
+    "kind": "exception"
+  },
+  {
+    "start": 2022,
+    "stop": 2106,
+    "line": 19,
+    "kind": "temporal"
+  },
+  {
+    "start": 2161,
+    "stop": 2227,
+    "line": 19,
+    "kind": "dependency"
+  },
+  {
+    "start": 2276,
+    "stop": 2381,
+    "line": 21,
+    "kind": "requirement"
+  },
+  {
+    "start": 2392,
+    "stop": 2514,
+    "line": 23,
+    "kind": "temporal"
+  },
+  {
+    "start": 373,
+    "stop": 434,
+    "line": 3
+  }
+]

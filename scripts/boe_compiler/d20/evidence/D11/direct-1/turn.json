@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n\n  # Proyección para una cuota resultante positiva, que se toma como base_amount.\n  # Artículo 15 bis: «sobre la cuota resultante, una bonificación autonómica del 100 por 100 de dicha cuota si esta es positiva».\n  # El artículo no establece una regla general porcentual distinta ni reglas por categorías.\n  # Omitido: la rama de cuota no positiva; no se puede determinar la cuota resultante ni su signo a partir de las entradas.\n  # Hecho adicional necesario: conocer que la cuota resultante es positiva y su importe.\n  # Vigencia: surte efectos desde el 1 de enero de 2023 (disposición final 3.1 del Decreto-ley 4/2023).\n  # Remisión: deducciones y bonificaciones reguladas por la normativa del Estado, aplicadas con anterioridad.\n  definition benefit_amount equals $1.00 * (decimal of base_amount)\n```",
+  "usage": {
+    "tokens_in": 591,
+    "tokens_out": 251
+  },
+  "schemaRequested": false,
+  "seconds": 7.11493108299328,
+  "prompt_sha256": "d05c46eeca27de6ec32ef2b629af2841aaa75aa5c049005fe6654b887fcb75b7"
+}

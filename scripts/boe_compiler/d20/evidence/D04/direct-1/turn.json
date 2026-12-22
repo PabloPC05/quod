@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  definition benefit_amount equals $1.00 * (decimal of base_amount)\n\n  # Article 13 Bis: deducció del 100% de l'import en diners destinat durant l'any posterior a la data de meritació a projectes d'excepcional interès públic regional.\n  # Aquesta projecció pressuposa un beneficiari d'aquesta categoria. L'article no estableix una regla general per a altres categories.\n  # Condicions no resolubles amb les entrades: aportació durant el període indicat, destinació a projecte designat pel Consell de Govern, durada del projecte i línies bàsiques de les actuacions, i acreditació mitjançant certificació de l'entitat beneficiària.\n  # El benefici s'aplica després de les deduccions i bonificacions regulades per la normativa estatal; no es pot determinar l'ordre ni l'efecte d'aquestes amb les entrades disponibles.\n  # Vigència temporal: el text no indica la data de vigència.\n  # Remissió: «artículo 47.1.c) de la Ley 22/2009, de 18 de diciembre»; el contingut remès no està inclòs.\n  # Afegit per l'article 57.3 de la Llei 1/2022, de 24 de gener (BOE-A-2022-4518).\n```",
+  "usage": {
+    "tokens_in": 729,
+    "tokens_out": 346
+  },
+  "schemaRequested": false,
+  "seconds": 8.22840995900333,
+  "prompt_sha256": "bed2e22f4b018f2d0f018c8fe30ab1e2d30453b89696488c8b11a0a81894cab2"
+}

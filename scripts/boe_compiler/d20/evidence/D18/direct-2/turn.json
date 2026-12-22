@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n\n  # Projecció de la primera categoria en ordre de lectura: transmissió d'un edifici d'oficines.\n  # Art. 641-13.1: «bonificació del 50 % de la quota de l'impost». base_amount es pren com la magnitud monetària sobre la qual s'aplica aquesta proporció; el text no defineix aquesta correspondència amb la quota.\n  # El 50 % és una quantia del benefici, no un requisit percentual.\n  # Branca omesa: transmissió d'una estructura no finalitzada, que «també pot gaudir d'aquesta mateixa bonificació».\n  # Fets addicionals no representats: finalitat de transformació en habitatges de protecció oficial, consignació d'aquesta finalitat al document i compliment dels requisits que exigeixin les disposicions vigents.\n  # Condició temporal no resoluble amb les entrades: la bonificació «queda sense efecte si transcorren tres anys sense obtenir la qualificació o declaració provisional»; és provisional i condicionada.\n  # Conseqüència omesa: autoliquidació complementària dins del termini reglamentari, sense bonificació, amb deducció de la quota ingressada i interessos de demora.\n  # Art. 641-13.3: el termini de prescripció comença «una vez transcurrido el plazo de tres años de bonificación provisional».\n  # Afegit per l'art. 5.6 del Decret llei 5/2025, de 25 de març; vigent des del 27 de juny de 2025, segons la disposició final 2.2.\n  # completed_age i net_wealth no afecten la regla descrita.\n\n  definition benefit_amount equals $1.00 * (decimal of base_amount * 0.50)\n```",
+  "usage": {
+    "tokens_in": 1267,
+    "tokens_out": 450
+  },
+  "schemaRequested": false,
+  "seconds": 10.524056833004579,
+  "prompt_sha256": "617b32b275f7bac7e2ea3ca4ee630a7368dbde44917d892d72f0ff73be717437"
+}

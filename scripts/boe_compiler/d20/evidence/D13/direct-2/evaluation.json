@@ -1,0 +1,25 @@
+{
+  "outcome": "failed",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 123,
+      "verified": false,
+      "seconds": 0.04103483399376273,
+      "detail": "─ 1/3 ─\n│\n│  I don't know how to apply operator * on types decimal and integer\n│\n├─"
+    },
+    "python": {
+      "exit": 123,
+      "verified": false,
+      "seconds": 0.03592024999670684,
+      "detail": "─ 1/3 ─\n│\n│  I don't know how to apply operator * on types decimal and integer\n│\n├─"
+    },
+    "c": {
+      "exit": 123,
+      "verified": false,
+      "seconds": 0.037134625017642975,
+      "detail": "─ 1/3 ─\n│\n│  I don't know how to apply operator * on types decimal and integer\n│\n├─"
+    }
+  },
+  "feedback": "─ 1/3 ─\n│\n│  I don't know how to apply operator * on types decimal and integer\n│\n├─"
+}

@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7825912499683909,
+      "detail": "it outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:15.9-19:\n│    │\n│ 15 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 641-16. Bonificación por expedientes de dominio, actas de notoriedad y actas complementarias de documentos públicos referidos a fincas integradas en explotaciones agrarias.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.12447154201800004,
+      "detail": "it outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:15.9-19:\n│    │\n│ 15 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 641-16. Bonificación por expedientes de dominio, actas de notoriedad y actas complementarias de documentos públicos referidos a fincas integradas en explotaciones agrarias.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5979578329715878,
+      "detail": "it outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:15.9-19:\n│    │\n│ 15 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 641-16. Bonificación por expedientes de dominio, actas de notoriedad y actas complementarias de documentos públicos referidos a fincas integradas en explotaciones agrarias.\n"
+    }
+  },
+  "feedback": ""
+}

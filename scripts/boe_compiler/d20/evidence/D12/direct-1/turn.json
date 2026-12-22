@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n\n  # Projecció de la bonificació de rifes i tómboles, l’única quantia expressada com a benefici: «bonificación del 90% de la cuota tributaria».\n  # Es projecta per a una rifa o tómbola d’una entitat sense ànim de lucre. El text no permet comprovar aquestes condicions amb les entrades disponibles.\n  definition benefit_amount equals $1.00 * (0.90 * decimal of base_amount)\n\n  # Omissió: el tipus general de les apostes és el 12% «sobre la diferencia entre el importe total de los billetes o boletos vendidos menos las cantidades satisfechas a los jugadores como ganancias».\n  # Omissió: en les combinacions aleatòries, el tipus és del 12% «del valor de los premios ofrecidos». No són bonificacions.\n  # Omissió: no es pot verificar que el beneficiari sigui una entitat sense ànim de lucre ni que l’activitat sigui una rifa o tómbola; tampoc no es pot determinar la quota tributària si base_amount no n’és l’import.\n  # completed_age i net_wealth no intervenen en les regles transcrites.\n  # Vigència per a l’exercici 2026: no es pot confirmar només amb el text aportat. Remissions citades: Llei 22/2009 i Reial decret llei 16/1977; la nota de modificació remet també a l’art. 11.2 de la Llei 10/2013.\n```",
+  "usage": {
+    "tokens_in": 1211,
+    "tokens_out": 654
+  },
+  "schemaRequested": false,
+  "seconds": 13.856158041977324,
+  "prompt_sha256": "86fdb656ee9fde6fb325867c02f987bc858adf1669e7f89ecb7ccdea39d4cef1"
+}

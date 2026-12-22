@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  definition benefit_amount equals $1.00 * (decimal of base_amount * 0.001)\n\n  # Article 49.1: “tipo de gravamen reducido del 0,1 %”. La proyección calcula el importe del tipo reducido sobre base_amount; no el saldo.\n  # La regla depende de que se trate de una adquisición de vivienda para destinarla a vivienda habitual y de que el sujeto pasivo cumpla al menos uno de los requisitos indicados. Esos hechos no constan en las entradas.\n  # Ramas omitidas: familia numerosa (artículo 49.1.a); discapacidad legal con grado igual o superior al 33 % (artículo 49.1.b); solidaridad tributaria, limitada a “la parte proporcional de la base liquidable”; sociedad de gananciales con un solo cónyuge con discapacidad, al “50 % de la base liquidable”.\n  # Hechos adicionales necesarios: destino a vivienda habitual, categoría y condición legal del sujeto pasivo, grado de discapacidad cuando proceda, proporción de adquisición o régimen matrimonial y condición del otro cónyuge.\n  # Vigencia: el apartado 2 está derogado “con efectos de 1 de enero de 2025”; artículo 49.1 modificado por Ley 6/2024, de 27 de diciembre.\n  # Remisión: “En los supuestos previstos en el artículo anterior”; el contenido del artículo anterior no se proporciona.\n  # completed_age y net_wealth no tienen incidencia expresa en el apartado 1.\n```",
+  "usage": {
+    "tokens_in": 1045,
+    "tokens_out": 375
+  },
+  "schemaRequested": false,
+  "seconds": 9.126844874990638,
+  "prompt_sha256": "3911705877fde080a5de0fd9bdeb189de9fce16bef4e9c0a3a808d4cc611c7cd"
+}

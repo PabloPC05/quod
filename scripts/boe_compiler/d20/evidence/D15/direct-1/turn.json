@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n\n  # Projecció de la primera branca de l’article 38 quater.1: titular d’un comerç o negoci d’hostaleria amb solera que adquireix un immoble per afectar-lo a l’activitat. «podrán aplicar una bonificación del 95 por ciento».\n  # Requereix fets no continguts en les entrades: titularitat, activitat inclosa als epígrafs de l’apartat 4, solera (activitat efectiva a la Comunitat de Madrid durant almenys 50 anys), adquisició d’immoble i afectació a l’activitat.\n  # L’apartat 6 limita la bonificació a la part proporcional de quota corresponent a béns i drets declarats de forma completa en declaració/autoliquidació presentada dins termini voluntari o fora de termini sense requeriment previ. Aquesta proporció no es pot obtenir de les entrades.\n  # Omissió: apartat 2, adquisició del negoci i manteniment durant almenys 5 anys; apartat 3, arrendaments i manteniment durant almenys 5 anys. Apartat 7: si s’incompleixen afectació o manteniment, autoliquidació complementària en un mes, tipus general i interessos.\n  # Els apartats 4–5 defineixen activitats i solera; les entrades no permeten verificar-les. completed_age i net_wealth no intervenen en la regla reproduïda.\n  # Vigència: afegit per la disposició final 1.7 de la Llei 6/2025, de 23 de desembre (BOE-A-2026-3218); el text aportat no especifica data d’entrada en vigor. Les remissions a la normativa de l’IRPF i al tipus general autonòmic no es poden resoldre amb les entrades.\n  definition benefit_amount equals $1.00 * (decimal of base_amount * 0.95)\n```",
+  "usage": {
+    "tokens_in": 1491,
+    "tokens_out": 611
+  },
+  "schemaRequested": false,
+  "seconds": 13.108428042032756,
+  "prompt_sha256": "c27832005b319241ab4edb8d3e523e31f531487681542758a4e4131be61c2fb6"
+}

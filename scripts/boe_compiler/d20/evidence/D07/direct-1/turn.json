@@ -1,0 +1,10 @@
+{
+  "answer": "abstain",
+  "usage": {
+    "tokens_in": 1279,
+    "tokens_out": 73
+  },
+  "schemaRequested": false,
+  "seconds": 3.267661291989498,
+  "prompt_sha256": "4ed96f5f7bdf9b844e220f1ae7abe4760b6db1732cccfc11152bb7826a056f30"
+}

@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"partial\",\"rate\":\"\",\"base_cap\":\"\",\"benefit_cap\":\"\",\"guards\":[],\"evidence\":[{\"kind\":\"temporal\",\"quote\":\"Durante el ejercicio fiscal de 2022\",\"detail\":\"La deducción se establece para 2022; el texto no establece su aplicación al ejercicio 2026.\"},{\"kind\":\"requirement\",\"quote\":\"donaciones efectuadas a entidades de las previstas en la Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin finalidades lucrativas y de los incentivos fiscales al mecenazgo\",\"detail\":\"Requisito de entidad receptora; la clasificación depende de la ley remitida.\"},{\"kind\":\"requirement\",\"quote\":\"que se destinen a actividades y programas para paliar los efectos sobre las personas generados por la invasión de Ucrania por parte del ejército ruso\",\"detail\":\"Requisito sobre el destino de la donación.\"},{\"kind\":\"requirement\",\"quote\":\"La efectividad de la donación se acreditará mediante la expedición, por parte de la entidad receptora de la donación, del certificado correspondiente.\",\"detail\":\"Se exige acreditar la efectividad mediante certificado.\"},{\"kind\":\"dependency\",\"quote\":\"Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin finalidades lucrativas y de los incentivos fiscales al mecenazgo\",\"detail\":\"Remisión para determinar las entidades previstas.\"},{\"kind\":\"temporal\",\"quote\":\"Se añade por la disposición final 2.12 del Decreto-ley 4/2022, de 30 de marzo de 2022.\",\"detail\":\"El texto indica que el artículo se añade mediante esa disposición.\"}],\"rate_quote\":\"\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"\"}",
+  "usage": {
+    "tokens_in": 1284,
+    "tokens_out": 367
+  },
+  "schemaRequested": true,
+  "seconds": 8.917475750029553,
+  "prompt_sha256": "66b23bd1fe30d9ee9d2a02654ed5a7ab448b64effde3de9801d939853ad9ca34"
+}

@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"partial\",\"rate\":\"100\",\"base_cap\":\"\",\"benefit_cap\":\"\",\"guards\":[{\"fact\":\"completed_age\",\"operator\":\"<=\",\"value\":\"35\",\"quote\":\"este tiene treinta y cinco años o menos\"}],\"evidence\":[{\"kind\":\"requirement\",\"quote\":\"la escritura pública que documente la transmisión de un inmueble que deba constituir la vivienda habitual del sujeto pasivo\",\"detail\":\"Requisito de inmueble y vivienda habitual, no expresable con las entradas.\"},{\"kind\":\"requirement\",\"quote\":\"si en la fecha de devengo del impuesto este tiene treinta y cinco años o menos\",\"detail\":\"Edad máxima a la fecha de devengo.\"},{\"kind\":\"requirement\",\"quote\":\"la suma de las bases imponibles general y del ahorro, menos el mínimo personal y familiar, en su última declaración del impuesto sobre la renta de las personas físicas no exceda los 36.000 euros\",\"detail\":\"Requisito de renta no expresable con net_wealth.\"},{\"kind\":\"dependency\",\"quote\":\"Para la aplicación de esta bonificación se debe estar a lo que establecen los apartados 2 y 3 del artículo 641-5.\",\"detail\":\"Depende de apartados cuyo contenido no se aporta.\"},{\"kind\":\"temporal\",\"quote\":\"Esta modificación entra en vigor el 27 de junio de 2025, según establece su disposición final 2.2.\",\"detail\":\"La modificación entra en vigor el 27 de junio de 2025.\"}],\"rate_quote\":\"Bonificación del 100 %\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"\"}",
+  "usage": {
+    "tokens_in": 1257,
+    "tokens_out": 333
+  },
+  "schemaRequested": true,
+  "seconds": 8.803530791949015,
+  "prompt_sha256": "2785b6f7ef995953721e6b552013c74e90bcf59d518e1f22c750e66dfa9b7579"
+}

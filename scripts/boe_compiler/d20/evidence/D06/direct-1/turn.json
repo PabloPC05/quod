@@ -1,0 +1,10 @@
+{
+  "answer": "abstain\n\nEl artículo limita la deducción al ejercicio fiscal de 2022; no establece una cuantía aplicable al ejercicio 2026.",
+  "usage": {
+    "tokens_in": 676,
+    "tokens_out": 166
+  },
+  "schemaRequested": false,
+  "seconds": 5.12230216700118,
+  "prompt_sha256": "53154419d9f4d76e78a7aa30c1f24a7483553e2e54a65060f1088425f4347fe7"
+}

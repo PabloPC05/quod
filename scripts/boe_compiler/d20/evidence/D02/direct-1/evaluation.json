@@ -1,0 +1,25 @@
+{
+  "outcome": "failed",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 123,
+      "verified": false,
+      "seconds": 0.05385895899962634,
+      "detail": "─\n│\n│  Invalid use of built-in: needs one operand\n│\n├─"
+    },
+    "python": {
+      "exit": 123,
+      "verified": false,
+      "seconds": 0.03611429198645055,
+      "detail": "─\n│\n│  Invalid use of built-in: needs one operand\n│\n├─"
+    },
+    "c": {
+      "exit": 123,
+      "verified": false,
+      "seconds": 0.035337582987267524,
+      "detail": "─\n│\n│  Invalid use of built-in: needs one operand\n│\n├─"
+    }
+  },
+  "feedback": "─\n│\n│  Invalid use of built-in: needs one operand\n│\n├─"
+}

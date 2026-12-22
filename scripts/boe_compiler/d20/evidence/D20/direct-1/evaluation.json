@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 13,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7653378329705447,
+      "detail": "─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:16.9-19:\n│    │\n│ 16 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-6. Bonificación por adquisición de la vivienda habitual para jóvenes.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.09220245899632573,
+      "detail": "─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:16.9-19:\n│    │\n│ 16 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-6. Bonificación por adquisición de la vivienda habitual para jóvenes.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5865119590307586,
+      "detail": "─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:16.9-19:\n│    │\n│ 16 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-6. Bonificación por adquisición de la vivienda habitual para jóvenes.\n"
+    }
+  },
+  "feedback": ""
+}

@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 13,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7641895409906283,
+      "detail": "any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:33.9-19:\n│    │\n│ 33 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 14 quater. Bonificación autonómica para la adquisición de la primera vivienda habitual por jóvenes menores de treinta años y personas con discapacidad.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.089317417005077,
+      "detail": "any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:33.9-19:\n│    │\n│ 33 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 14 quater. Bonificación autonómica para la adquisición de la primera vivienda habitual por jóvenes menores de treinta años y personas con discapacidad.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5927561669959687,
+      "detail": "any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:33.9-19:\n│    │\n│ 33 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 14 quater. Bonificación autonómica para la adquisición de la primera vivienda habitual por jóvenes menores de treinta años y personas con discapacidad.\n"
+    }
+  },
+  "feedback": ""
+}

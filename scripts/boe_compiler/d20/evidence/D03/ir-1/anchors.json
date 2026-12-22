@@ -1,0 +1,43 @@
+[
+  {
+    "start": 1229,
+    "stop": 1378,
+    "line": 9,
+    "kind": "requirement"
+  },
+  {
+    "start": 1415,
+    "stop": 1497,
+    "line": 9,
+    "kind": "dependency"
+  },
+  {
+    "start": 125,
+    "stop": 451,
+    "line": 3,
+    "kind": "exception"
+  },
+  {
+    "start": 707,
+    "stop": 914,
+    "line": 5,
+    "kind": "pending"
+  },
+  {
+    "start": 916,
+    "stop": 1185,
+    "line": 7,
+    "kind": "exception"
+  },
+  {
+    "start": 1509,
+    "stop": 1589,
+    "line": 11,
+    "kind": "temporal"
+  },
+  {
+    "start": 1380,
+    "stop": 1497,
+    "line": 9
+  }
+]

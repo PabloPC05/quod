@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n  # Artículo 54.1: deducción del 100% sobre la cuota líquida para grupos I o II.\n  # Proyección de la primera categoría en orden de lectura: beneficiario del grupo I o II.\n  # base_amount representa la magnitud monetaria sobre la que se aplica el beneficio;\n  # se proyecta como cuota líquida antes de límites propios.\n  # No se puede verificar con las entradas que se trate de una adquisición lucrativa inter vivos,\n  # ni la pertenencia a los grupos I o II (remisión al artículo 21).\n  # Se omiten la rama de colaterales de segundo o tercer grado del grupo III (60%)\n  # y el resto del grupo III (35%): Artículo 54.2.\n  # Artículo 54.3: en adquisiciones de inmuebles se exige consignar el valor en escritura\n  # y respetar el valor de referencia incrementado en un 20%, o el valor de mercado\n  # si no existe o no puede certificarse. Si no se verifica, para grupos I o II\n  # se prevé CL - (BL × 0,07), con deducción cero si BL × 0,07 supera CL.\n  # No se dispone de datos para verificar esas condiciones ni calcular esa alternativa.\n  # Artículo 54.4: para metálico y fondos, cuentas o depósitos del artículo 12\n  # de la Ley 19/1991, se exige justificar el origen de los fondos y escritura pública\n  # que lo haga constar; esos hechos no son entradas.\n  # Artículo 54.5: la deducción no exime de presentar autoliquidación.\n  # Vigencia: modificación por disposición final 2.11 de la Ley 6/2025, de 23 de julio.\n  # completed_age y net_wealth no tienen efecto en la regla expresada en este artículo.\n  definition benefit_amount equals $1.00 * (decimal of base_amount)\n```",
+  "usage": {
+    "tokens_in": 1066,
+    "tokens_out": 729
+  },
+  "schemaRequested": false,
+  "seconds": 15.115014375012834,
+  "prompt_sha256": "ccb86fae33b9bebf64c6b12bcf967bbb6a2b93e23f4726c81558193d9a6dbda1"
+}

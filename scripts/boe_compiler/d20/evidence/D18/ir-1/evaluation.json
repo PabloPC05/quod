@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.8024347079917789,
+      "detail": "puts. Did you forget something?\n│\n├─➤ trial.catala_en.md:19.9-19:\n│    │\n│ 19 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 641-13. Bonificación para la transmisión de edificios de oficinas o de edificios de estructura no finalizada para su transformación en viviendas en régimen de protección oficial.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.10891608300153166,
+      "detail": "puts. Did you forget something?\n│\n├─➤ trial.catala_en.md:19.9-19:\n│    │\n│ 19 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 641-13. Bonificación para la transmisión de edificios de oficinas o de edificios de estructura no finalizada para su transformación en viviendas en régimen de protección oficial.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.569312917010393,
+      "detail": "puts. Did you forget something?\n│\n├─➤ trial.catala_en.md:19.9-19:\n│    │\n│ 19 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 641-13. Bonificación para la transmisión de edificios de oficinas o de edificios de estructura no finalizada para su transformación en viviendas en régimen de protección oficial.\n"
+    }
+  },
+  "feedback": ""
+}

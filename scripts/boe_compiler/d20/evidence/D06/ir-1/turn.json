@@ -1,0 +1,10 @@
+{
+  "answer": "{\"status\":\"partial\",\"rate\":\"50\",\"base_cap\":\"\",\"benefit_cap\":\"150\",\"guards\":[],\"evidence\":[{\"kind\":\"temporal\",\"quote\":\"Durante el ejercicio fiscal de 2022\",\"detail\":\"La regla solo rige para el ejercicio fiscal de 2022; no consta vigencia para 2026.\"},{\"kind\":\"requirement\",\"quote\":\"donaciones efectuadas a entidades de las previstas en la Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin finalidades lucrativas y de los incentivos fiscales al mecenazgo\",\"detail\":\"La entidad receptora debe pertenecer a las previstas en la ley citada.\"},{\"kind\":\"requirement\",\"quote\":\"que se destinen a actividades y programas para paliar los efectos sobre las personas generados por la invasión de Ucrania por parte del ejército ruso\",\"detail\":\"La donación debe destinarse a esos fines.\"},{\"kind\":\"exception\",\"quote\":\"con el límite de 150 euros\",\"detail\":\"Límite máximo de la deducción.\"},{\"kind\":\"requirement\",\"quote\":\"La efectividad de la donación se acreditará mediante la expedición, por parte de la entidad receptora de la donación, del certificado correspondiente.\",\"detail\":\"Se requiere certificado de la entidad receptora.\"},{\"kind\":\"dependency\",\"quote\":\"Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin finalidades lucrativas y de los incentivos fiscales al mecenazgo\",\"detail\":\"La determinación de entidades elegibles depende de la ley remitida.\"},{\"kind\":\"temporal\",\"quote\":\"Se añade por la disposición final 2.12 del Decreto-ley 4/2022, de 30 de marzo de 2022.\",\"detail\":\"El artículo indica su incorporación mediante esa disposición.\"}],\"rate_quote\":\"deducción del 50%\",\"base_cap_quote\":\"\",\"benefit_cap_quote\":\"con el límite de 150 euros\"}",
+  "usage": {
+    "tokens_in": 852,
+    "tokens_out": 414
+  },
+  "schemaRequested": true,
+  "seconds": 9.490969875012524,
+  "prompt_sha256": "46a68007ecbf1ba27b7a8060be9a41d4d8b2357512c08b73af57b63c7e513f51"
+}

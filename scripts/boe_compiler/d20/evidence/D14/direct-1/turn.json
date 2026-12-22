@@ -1,0 +1,10 @@
+{
+  "answer": "partial\n```catala-metadata\ndeclaration scope Benefit:\n  input base_amount content money\n  input completed_age content integer\n  input net_wealth content money\n  output benefit_amount content money\n```\n\n```catala\nscope Benefit:\n\n  # Projecció per a un beneficiari de la categoria descrita: expedient de domini,\n  # acta de notorietat o acta complementària d'un document públic referit a finca\n  # integrada en una explotació agrària. El text fixa una bonificació del 95%\n  # de la quota tributària; no és un percentatge de requisit.\n  # La finca ha d'estar integrada en una explotació agrària; la definició remet\n  # a l'article 631-22, no inclòs aquí. També es remet a l'article 7.2.c del\n  # text refós aprovat pel Reial decret legislatiu 1/1993.\n  # S'ometen les altres branques documentals, ja agrupades en la categoria.\n  # Edat i patrimoni no tenen efecte expressat en aquest article.\n  # Vigència: afegit pel Decret llei 21/2025, de 14 d'octubre; modificat per\n  # la Llei 5/2026, de 20 de maig (art. 16.5). No consten aquí dates d'entrada\n  # en vigor ni el contingut de la modificació.\n  definition benefit_amount equals\n    $1.00 * (decimal of base_amount * 0.95)\n```",
+  "usage": {
+    "tokens_in": 748,
+    "tokens_out": 342
+  },
+  "schemaRequested": false,
+  "seconds": 8.256584708986338,
+  "prompt_sha256": "dac72e936f874a1b241da101274ad06bba8da4009dbfd10ccdd800cc01c99e79"
+}

@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7443682500161231,
+      "detail": "│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:19.9-19:\n│    │\n│ 19 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-2. Bonificación de la cuota tributaria en la novación de los créditos hipotecarios.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.08649999997578561,
+      "detail": "│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:19.9-19:\n│    │\n│ 19 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-2. Bonificación de la cuota tributaria en la novación de los créditos hipotecarios.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5425396669888869,
+      "detail": "│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:19.9-19:\n│    │\n│ 19 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 642-2. Bonificación de la cuota tributaria en la novación de los créditos hipotecarios.\n"
+    }
+  },
+  "feedback": ""
+}

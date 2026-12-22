@@ -1,0 +1,55 @@
+[
+  {
+    "start": 1083,
+    "stop": 1207,
+    "line": 13,
+    "kind": "requirement"
+  },
+  {
+    "start": 1163,
+    "stop": 1206,
+    "line": 13,
+    "kind": "exception"
+  },
+  {
+    "start": 1108,
+    "stop": 1138,
+    "line": 13,
+    "kind": "basis"
+  },
+  {
+    "start": 716,
+    "stop": 775,
+    "line": 7,
+    "kind": "requirement"
+  },
+  {
+    "start": 793,
+    "stop": 934,
+    "line": 7,
+    "kind": "basis"
+  },
+  {
+    "start": 941,
+    "stop": 1030,
+    "line": 9,
+    "kind": "requirement"
+  },
+  {
+    "start": 1218,
+    "stop": 1300,
+    "line": 15,
+    "kind": "temporal"
+  },
+  {
+    "start": 1826,
+    "stop": 1893,
+    "line": 23,
+    "kind": "dependency"
+  },
+  {
+    "start": 1083,
+    "stop": 1207,
+    "line": 13
+  }
+]

@@ -1,0 +1,63 @@
+###### Artículo 54. Deducciones autonómicas en las adquisiciones de sujetos incluidos en los grupos I, II y III.
+
+1\. En las adquisiciones lucrativas *inter vivos* en que los sujetos pasivos forman parte de los grupos I o II del artículo 21 de este texto refundido, se podrá aplicar una deducción del 100% sobre la cuota líquida.
+
+2\. En las adquisiciones lucrativas *inter vivos* en que los sujetos pasivos sean colaterales de segundo o tercer grado por consanguinidad del causante incluidos en el grupo III del artículo 21 de este texto refundido, se podrá aplicar una deducción del 60% sobre la cuota líquida.
+
+Para el resto de sujetos pasivos del citado grupo III se podrá aplicar una deducción del 35% sobre la cuota líquida.
+
+3\. Para poder aplicar cualquiera de las deducciones de los apartados anteriores de este artículo, en caso de que se adquieran bienes inmuebles, se consignará en la escritura pública correspondiente el valor de los bienes inmuebles adquiridos, que no podrá superar en cada caso el valor de referencia incrementado en un 20% o, cuando no exista este valor de referencia o no se pueda certificar por la Dirección General del Catastro, el valor de mercado.
+
+En caso de que no se verifique lo que establece el párrafo anterior de este apartado, y únicamente en lo que se refiere a las adquisiciones lucrativas *inter vivos* en las que los sujetos pasivos forman parte de los grupos I o II de este texto refundido, se podrá aplicar una deducción cuyo importe sea el resultado de restar a la cuota líquida la cuantía derivada de multiplicar la base liquidable por un tipo porcentual T del 7%. Es decir:
+
+Da = CL - (BL × T), donde:
+
+Da: deducción autonómica.
+
+CL: cuota líquida.
+
+BL: base liquidable.
+
+T: 0,07.
+
+Cuando el resultado de multiplicar la base liquidable por T sea superior al importe de la cuota líquida, la cuantía de la deducción será igual a cero.
+
+4\. Cuando la adquisición sea en metálico o en cualquiera de los fondos, cuentas o depósitos previstos en el artículo 12 de la Ley 19/1991, de 6 de junio, del impuesto sobre el patrimonio, las deducciones autonómicas reguladas en este artículo solo serán aplicables cuando el origen de los fondos esté debidamente justificado, siempre que, además, la adquisición se documente en escritura pública donde conste el origen de los fondos.
+
+5\. El derecho a aplicar cualquier de las deducciones reguladas en este artículo no exime en ningún caso de la obligación de presentar la autoliquidación del impuesto correspondiente.
+
+
+
+
+
+```catala-metadata
+declaration scope Benefit:
+  input base_amount content money
+  input completed_age content integer
+  input net_wealth content money
+  output benefit_amount content money
+```
+
+```catala
+scope Benefit:
+  # Artículo 54.1: deducción del 100% sobre la cuota líquida para grupos I o II.
+  # Proyección de la primera categoría en orden de lectura: beneficiario del grupo I o II.
+  # base_amount representa la magnitud monetaria sobre la que se aplica el beneficio;
+  # se proyecta como cuota líquida antes de límites propios.
+  # No se puede verificar con las entradas que se trate de una adquisición lucrativa inter vivos,
+  # ni la pertenencia a los grupos I o II (remisión al artículo 21).
+  # Se omiten la rama de colaterales de segundo o tercer grado del grupo III (60%)
+  # y el resto del grupo III (35%): Artículo 54.2.
+  # Artículo 54.3: en adquisiciones de inmuebles se exige consignar el valor en escritura
+  # y respetar el valor de referencia incrementado en un 20%, o el valor de mercado
+  # si no existe o no puede certificarse. Si no se verifica, para grupos I o II
+  # se prevé CL - (BL × 0,07), con deducción cero si BL × 0,07 supera CL.
+  # No se dispone de datos para verificar esas condiciones ni calcular esa alternativa.
+  # Artículo 54.4: para metálico y fondos, cuentas o depósitos del artículo 12
+  # de la Ley 19/1991, se exige justificar el origen de los fondos y escritura pública
+  # que lo haga constar; esos hechos no son entradas.
+  # Artículo 54.5: la deducción no exime de presentar autoliquidación.
+  # Vigencia: modificación por disposición final 2.11 de la Ley 6/2025, de 23 de julio.
+  # completed_age y net_wealth no tienen efecto en la regla expresada en este artículo.
+  definition benefit_amount equals $1.00 * (decimal of base_amount)
+```

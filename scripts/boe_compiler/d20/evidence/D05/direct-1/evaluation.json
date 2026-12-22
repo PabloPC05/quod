@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.7887046670075506,
+      "detail": "n adquisiciones inter vivos.\n┌─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:28.9-19:\n│    │\n│ 28 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 41. Deducción en adquisiciones inter vivos.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.11267316597513855,
+      "detail": "n adquisiciones inter vivos.\n┌─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:28.9-19:\n│    │\n│ 28 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 41. Deducción en adquisiciones inter vivos.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.5611543749691918,
+      "detail": "n adquisiciones inter vivos.\n┌─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:28.9-19:\n│    │\n│ 28 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 41. Deducción en adquisiciones inter vivos.\n"
+    }
+  },
+  "feedback": ""
+}

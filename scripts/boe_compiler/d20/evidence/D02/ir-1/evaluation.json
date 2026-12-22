@@ -1,0 +1,25 @@
+{
+  "outcome": "pass",
+  "cases": 9,
+  "engines": {
+    "ocaml": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 6.336655790975783,
+      "detail": "       ‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 9 bis. Deducciones.\n┌─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:17.9-19:\n│    │\n│ 17 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 9 bis. Deducciones.\n"
+    },
+    "python": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 0.134614166978281,
+      "detail": "       ‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 9 bis. Deducciones.\n┌─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:17.9-19:\n│    │\n│ 17 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 9 bis. Deducciones.\n"
+    },
+    "c": {
+      "exit": 0,
+      "verified": true,
+      "seconds": 1.0311123749706894,
+      "detail": "       ‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 9 bis. Deducciones.\n┌─[WARNING]─\n│\n│  Unused variable: net_wealth does not contribute to computing any of scope\n│  Benefit outputs. Did you forget something?\n│\n├─➤ trial.catala_en.md:17.9-19:\n│    │\n│ 17 │   input net_wealth content money\n│    │         ‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 9 bis. Deducciones.\n"
+    }
+  },
+  "feedback": ""
+}
