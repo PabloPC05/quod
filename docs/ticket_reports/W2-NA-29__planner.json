@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W2-NA-29",
+  "role": "planner",
+  "module": "Navarre_unions_and_parties_deduction",
+  "thresholds_verified": [
+    "$600.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "62.6 y 62.8",
+      "summary": "Se verifican dos bases independientes con límite de 600 euros cada una y tipo del 15 %. La revisión deja pendientes las condiciones de acceso y la tributación conjunta."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "62.6 y 62.8",
+      "summary": "N-D-14 sigue abierta en docs/ADR/ADR_2C_navarra_bizkaia.md. Falta resolver si el límite en conjunta es por sujeto pasivo o por declaración.",
+      "severity": "baja",
+      "needs_adr": true
+    },
+    {
+      "article": "62.6",
+      "summary": "Falta decidir cómo se exige la obtención de rendimientos del trabajo. El contrato solo recibe cuotas y su declaración por el sindicato.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "62.8",
+      "summary": "Falta decidir cómo se acredita el cumplimiento del art. 8.1 de la Ley Orgánica 8/2007. La declaración de la entidad es un requisito distinto.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "sed -n '2310,2322p' sources/ccaa/2026/navarra/BON-n-2008-90013.md",
+      "status": "ok"
+    },
+    {
+      "command": "echo '685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222  sources/ccaa/2026/navarra/BON-n-2008-90013.md' | shasum -a 256 -c -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 -c 'import json, hashlib; d=json.load(open(\"docs/wave2_backlog/navarra.json\")); t=next(t for t in d[\"tickets\"] if t[\"id\"]==\"W2-NA-29\"); assert all(hashlib.sha256(o[\"catala_metadata\"].encode()).hexdigest()==o[\"catala_metadata_sha256\"] for o in (t,d[\"planner_freeze\"]))'",
+      "status": "ok"
+    }
+  ]
+}
