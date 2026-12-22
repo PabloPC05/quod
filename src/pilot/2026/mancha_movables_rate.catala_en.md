@@ -23,3 +23,14 @@ declaration scope ManchaMovablesRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope ManchaMovablesRate:
+  definition applicable equals
+    (movable or livestock) and
+    (onerous_transfer or
+      ((right_creation or right_assignment) and not security_right))
+
+  definition applicable_rate equals
+    if applicable then 0.06 else 0.0
+```
