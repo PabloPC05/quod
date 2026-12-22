@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 399 |
+| Scopes | 835 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7826 |
 
 ## 1. Resumen por módulo
 
@@ -281,6 +281,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Fifty_farmdivision` | `src/fifty/2026/fifty_farmdivision.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_forestdivision` | `src/fifty/2026/fifty_forestdivision.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_housingcooperative` | `src/fifty/2026/fifty_housingcooperative.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_housingdeed` | `src/fifty/2026/fifty_housingdeed.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_limitedhousing` | `src/fifty/2026/fifty_limitedhousing.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
@@ -5966,6 +5971,71 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Fifty_farmdivision` — `src/fifty/2026/fifty_farmdivision.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyFarmDivision`**
+
+- entradas: `farm_property` (boolean), `gross_tax` (money), `qualifying_reorganisation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_forestdivision` — `src/fifty/2026/fifty_forestdivision.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyForestDivision`**
+
+- entradas: `approved_management_plan` (boolean), `forest_land` (boolean), `gross_tax` (money), `qualifying_reorganisation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_housingcooperative` — `src/fifty/2026/fifty_housingcooperative.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyHousingCooperative`**
+
+- entradas: `gross_tax` (money), `qualifying_cooperative` (boolean), `qualifying_housing_operation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_housingdeed` — `src/fifty/2026/fifty_housingdeed.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyHousingDeed`**
+
+- entradas: `assessed_price_housing` (boolean), `first_copy` (boolean), `gross_tax` (money), `limited_price_housing` (boolean), `property_transfer` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_limitedhousing` — `src/fifty/2026/fifty_limitedhousing.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyLimitedHousing`**
+
+- entradas: `gross_tax` (money), `limited_price_housing` (boolean), `property_transfer` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
 Dependencias: —
@@ -9959,6 +10029,11 @@ Dependencias: —
 | `FamilyUnitChild` | structure | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
 | `FamilyUnitEligibility` | scope | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
 | `FamilyUnitModality` | enumeration | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
+| `FiftyFarmDivision` | scope | `Fifty_farmdivision` | `src/fifty/2026/fifty_farmdivision.catala_en.md` |
+| `FiftyForestDivision` | scope | `Fifty_forestdivision` | `src/fifty/2026/fifty_forestdivision.catala_en.md` |
+| `FiftyHousingCooperative` | scope | `Fifty_housingcooperative` | `src/fifty/2026/fifty_housingcooperative.catala_en.md` |
+| `FiftyHousingDeed` | scope | `Fifty_housingdeed` | `src/fifty/2026/fifty_housingdeed.catala_en.md` |
+| `FiftyLimitedHousing` | scope | `Fifty_limitedhousing` | `src/fifty/2026/fifty_limitedhousing.catala_en.md` |
 | `FilingMode` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `FilingObligation` | scope | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` |
 | `FixedWithholdings` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |

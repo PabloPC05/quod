@@ -1,0 +1,39 @@
+{
+  "ticket_id": "F50-30",
+  "role": "planner",
+  "module": "Fifty_housingcooperative",
+  "thresholds_verified": [
+    "100 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "641-17",
+      "summary": "CCAA_CATALUNA · 100 % sobre gross_tax para relief_amount.",
+      "adr": null
+    },
+    {
+      "article": "641-17",
+      "summary": "Corrección posterior a la congelación de b486cb25. El plan original omitió la nota de la línea 1838 de BOE-A-2024-6951.md. Se mantiene la huella original por trazabilidad y se bloquea F50-30 por vigencia.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "641-17",
+      "summary": "El art. 37.8 de la Ley 11/2026, de 9 de julio (BOE-A-2026-24007), añadió esta bonificación. Verificar la fecha de efectos y definir cómo contrastarla con el devengo antes de extender el cálculo a 2026. La interfaz anual carece de fecha de devengo.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "status": "ok"
+    },
+    {
+      "command": "sed -n '1838p' sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "status": "ok"
+    }
+  ]
+}

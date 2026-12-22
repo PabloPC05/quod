@@ -1,0 +1,30 @@
+{
+  "ticket_id": "F50-38",
+  "role": "coder",
+  "module": "Fifty_limitedhousing",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "14-septies",
+      "summary": "Importe del artículo sobre gross_tax con hechos precalificados. Pruebas de importe cero, positivo, aplicación y exclusión. Comprobado en d311df3a.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14-septies",
+      "summary": "La fuente contiene una modificación de 2026. La interfaz anual no verifica si el devengo cae en el intervalo aplicable.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 scripts/lab_fiscal/run50.py /tmp/q50/isol-first",
+      "status": "ok"
+    }
+  ]
+}

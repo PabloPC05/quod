@@ -1,0 +1,31 @@
+{
+  "ticket_id": "F50-34",
+  "role": "oracle",
+  "module": "Fifty_forestdivision",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-642-10",
+      "summary": "14 casos independientes según CCAA_CATALUNA, con importe cero y positivo, aplicación y exclusión, y redondeo final al céntimo. Tipado aislado contra la interfaz congelada. Solo para la redacción posterior al cambio."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-642-10",
+      "summary": "Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/q50oracle-verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "catala typecheck --no-stdlib -I /tmp/q50_oracle src/fifty/tests/test_fifty_forestdivision_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}
