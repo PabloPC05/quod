@@ -19,3 +19,9 @@ declaration scope AragonSiblingReduction:
   output applicable content boolean
   output reduction_amount content money
 ```
+
+```catala
+scope AragonSiblingReduction:
+  definition applicable equals sibling and inheritance
+  definition reduction_amount equals if applicable then $15000.00 else $0.00
+```
