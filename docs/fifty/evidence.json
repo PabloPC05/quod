@@ -1,0 +1,543 @@
+{
+  "bench_revision": "c9d71cb",
+  "tree": "0bd118aa8c9e3a27d2a5d86acbe189be8ec42977b84e2c598c93ed138443a180",
+  "development": 4245,
+  "blind_batches": {
+    "blind-01-17": {
+      "cases": 1329,
+      "exact": 1329,
+      "commitment": "abb8dbce7f4f7e881aafa1b4fa522f6ea0691fc6574b63b2d6849ca720186950",
+      "cohort": "f621f49aaecbdca09a598bb786731bd21cb5d0fe11a4b1568e66752433646307"
+    },
+    "blind-18-40": {
+      "cases": 1348,
+      "exact": 1348,
+      "commitment": "1c8c6fc32692b73e4eb7d5a08723882e0f339fdeaa94e19a488e8f26ae73a320",
+      "cohort": "f621f49aaecbdca09a598bb786731bd21cb5d0fe11a4b1568e66752433646307"
+    },
+    "blind-41-50": {
+      "cases": 744,
+      "exact": 744,
+      "commitment": "f0257b59f32da33072075404096afc517fdf951d23f98a0f1ad6b12b2d1528f1",
+      "cohort": "f621f49aaecbdca09a598bb786731bd21cb5d0fe11a4b1568e66752433646307"
+    }
+  },
+  "negative_controls": {
+    "cent": {
+      "comparable": 4245,
+      "changed": 4245,
+      "lost": 0,
+      "status": "detected",
+      "modules_detected": 50
+    },
+    "gates": {
+      "comparable": 4245,
+      "changed": 2545,
+      "lost": 0,
+      "status": "detected",
+      "modules_detected": 49
+    }
+  },
+  "articles": [
+    {
+      "id": "F50-01",
+      "unit": "CCAA_ANDALUCIA:2026:art-42",
+      "module": "Fifty_leasetransfer",
+      "sha256": "2a494438dba6ad7cc09ebe0e01b37b8fc84c0ee2c087256adf2b3f80f2e0eb2e",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 20,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-02",
+      "unit": "CCAA_ANDALUCIA:2026:art-47",
+      "module": "Fifty_vehicletransfer",
+      "sha256": "c12343c293e398b74ac0558bea133296cc8b1f89ddb152affd4667afe2949f45",
+      "method": "luna_reviewed",
+      "coder_cases": 13,
+      "development_exact": 504,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-03",
+      "unit": "CCAA_CANTABRIA:2026:art-12",
+      "module": "Fifty_priorityfarm",
+      "sha256": "e7b5c4a251fdef6f46456db66260dfd24cf4670b8c72f719a16ec389bc0d28a2",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 14,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-04",
+      "unit": "CCAA_CATALUNA:2026:art-641-6",
+      "module": "Fifty_rentaltransfer",
+      "sha256": "8d62f9ba47ea1b3eb7db35d0eac4ddcd96903cf874ab8d08f28ace53159fc798",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 14,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-05",
+      "unit": "CCAA_CATALUNA:2026:art-652-4",
+      "module": "Fifty_prizedraw",
+      "sha256": "494632cd8df38cfaa71db386efcb99d57d7a46741888c2d126c14c36826367b6",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 20,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-06",
+      "unit": "CCAA_COMUNITAT_VALENCIANA:2026:art-17",
+      "module": "Fifty_vehicleregistration",
+      "sha256": "cb452e2438dff137af0f1cb22f7a6f393bd1e935ac56472f46bc1ae7e0a1e09e",
+      "method": "template",
+      "coder_cases": 13,
+      "development_exact": 49,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-07",
+      "unit": "CCAA_EXTREMADURA:2026:art-37",
+      "module": "Fifty_concession",
+      "sha256": "f3a629b94cd8ad25a7af46068bb74f53445c746cd42e959e7dd96249a640c716",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 28,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-08",
+      "unit": "CCAA_EXTREMADURA:2026:art-45",
+      "module": "Fifty_lightvehicle",
+      "sha256": "5d66fd34c23b0f1e5e8a46e02514645a7a562f17946f57e447858635f8924ab9",
+      "method": "template",
+      "coder_cases": 9,
+      "development_exact": 168,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-09",
+      "unit": "CCAA_EXTREMADURA:2026:art-51",
+      "module": "Fifty_vatwaiver",
+      "sha256": "aea969063036528cb9438d1b4c126ec058a3039dc2793a2c014aa7f7034ae5fd",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 72,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-10",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-bis",
+      "module": "Fifty_culturalgoods",
+      "sha256": "1bc0577f2c43269e29a2e0eaac098c78582268ead2c6830080f01d73cd53d8b6",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 36,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-11",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-ter",
+      "module": "Fifty_sportsgoods",
+      "sha256": "749112bc45a7137560c968d7cf3f5849a8ea6867367e9cdf28e12b599c425dbe",
+      "method": "template",
+      "coder_cases": 9,
+      "development_exact": 108,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-12",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-15",
+      "module": "Fifty_notarialcharge",
+      "sha256": "28340fc6b0a4fbd5d45da8a3ba7bc95721b6620c34497fa9e6c895c63ae35319",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 112,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-13",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-17-bis",
+      "module": "Fifty_highvalueproperty",
+      "sha256": "e9179e489eabfa78827e848095e608179e6a71f9317407398418b33b884fbccf",
+      "method": "template",
+      "coder_cases": 13,
+      "development_exact": 360,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-14",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-64",
+      "module": "Fifty_gaming",
+      "sha256": "41e808e421f0bbc5ee74f9ae771f96e20be7a1275678d3c7a53144720d8d2983",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 18,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-15",
+      "unit": "CCAA_LA_RIOJA:2026:art-52",
+      "module": "Fifty_propertywaiver",
+      "sha256": "4fce082103e680a0a0e50fc5b802ba51c24a4098580e263175b5e1fd4f65aae7",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 56,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-16",
+      "unit": "CCAA_MADRID:2026:art-34",
+      "module": "Fifty_guaranteedeed",
+      "sha256": "2c3655c7fb272be374acc0bc5514a2447a502f306a403db061e414007688c717",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 40,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-17",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-10",
+      "module": "Fifty_nonprofitincome",
+      "sha256": "a35213ea14fd6ca2dd13bd8d367ac8e55e31ce5bd32a8fb06a309309ff1dfbd9",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 20,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-18",
+      "unit": "CCAA_ARAGON:2026:art-122-6",
+      "module": "Fifty_mortgagenovation",
+      "sha256": "fe3672133fdf719d4daf08af598b95947325d174a422f07042f527fb4163a8f2",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 28,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-19",
+      "unit": "CCAA_ARAGON:2026:art-122-11",
+      "module": "Fifty_successionagreement",
+      "sha256": "a697d697ec86821038aa8801f1032b94662d65c88b3ff0bfc2474cd8b59513ad",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 36,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-20",
+      "unit": "CCAA_ARAGON:2026:art-131-12",
+      "module": "Fifty_grouponeinheritance",
+      "sha256": "1813de6ddb599ca0be944dfa462abfc55300c9bf915df288503aec8ef51e8030",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 36,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-21",
+      "unit": "CCAA_ARAGON:2026:art-132-9",
+      "module": "Fifty_grouponegift",
+      "sha256": "256632a375d743bc2541d32d97da3e9c905d7e43d4087a984a8bdae277ed70e9",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 72,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-22",
+      "unit": "CCAA_ASTURIAS:2026:art-16",
+      "module": "Fifty_protectedwealth",
+      "sha256": "f13562add3c7d784cef6285b2f4ec9261bda6e2759924b2084c5df298055397a",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 18,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-23",
+      "unit": "CCAA_ASTURIAS:2026:art-32-ter",
+      "module": "Fifty_ruralland",
+      "sha256": "ba81105ea723fbae373384642d68c62ba93ed91e73af59e745b5f09eaaa662cb",
+      "method": "luna_reviewed",
+      "coder_cases": 6,
+      "development_exact": 28,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-24",
+      "unit": "CCAA_ASTURIAS:2026:art-32-quinquies",
+      "module": "Fifty_farmequipment",
+      "sha256": "670b4c6a7e502a7cf96fc32b8349eb436b637271f649779296bd9c1bfa186868",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 224,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-25",
+      "unit": "CCAA_ASTURIAS:2026:art-39-ter",
+      "module": "Fifty_publicpolicy",
+      "sha256": "71d08e1eb698576b599dbcd240dd664546e331d8678dd9615bbdbab6d3a33574",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 112,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-26",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-27-bis",
+      "module": "Fifty_rurallease",
+      "sha256": "eddd37332880e7adbe07f5b3940153cd9441dcc10f10657b462c49ce184a6f2c",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 112,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-27",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-27-ter",
+      "module": "Fifty_industrialland",
+      "sha256": "bb8d97435d8e9ea125290cd986966dcbe3ea88b75508b01e1e1750a06e3fe8e2",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 128,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-28",
+      "unit": "CCAA_CATALUNA:2026:art-622-2",
+      "module": "Fifty_forestwealth",
+      "sha256": "846076e8c80b001638bf3eeb45f27b4cf3f9da7d5f4a0e3ae14a53486757685a",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 40,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-29",
+      "unit": "CCAA_CATALUNA:2026:art-641-9",
+      "module": "Fifty_socialrental",
+      "sha256": "90159800b2b1b12db4e44ddaa262a29b202a5b3566f13adb188a7cf2c32e60c4",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 36,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-30",
+      "unit": "CCAA_CATALUNA:2026:art-641-17",
+      "module": "Fifty_housingcooperative",
+      "sha256": "8d51d75e6fcd3c581b170c942596c643267cd75e9f7dc46e0fb04e7f88d5d159",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 28,
+      "temporal_review": true
+    },
+    {
+      "id": "F50-31",
+      "unit": "CCAA_CATALUNA:2026:art-642-3",
+      "module": "Fifty_separation",
+      "sha256": "71e5c17a8da733114ff2e4b17fecb707832015502d674cc35f423e69a3a25c4f",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 28,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-32",
+      "unit": "CCAA_CATALUNA:2026:art-642-5",
+      "module": "Fifty_depositdeed",
+      "sha256": "936b255495b20e7df3b622978631f94dd9b5d625e57ced5b233870d388e86beb",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 28,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-33",
+      "unit": "CCAA_CATALUNA:2026:art-642-9",
+      "module": "Fifty_farmdivision",
+      "sha256": "3417576997ba090607ed24bfc275e37e55247056db5362665a5d9509483e0b43",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 40,
+      "temporal_review": true
+    },
+    {
+      "id": "F50-34",
+      "unit": "CCAA_CATALUNA:2026:art-642-10",
+      "module": "Fifty_forestdivision",
+      "sha256": "377592b6c09c14b9f54e6d6863c553561e1c1feeac77616f1db5550a63e817e4",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 80,
+      "temporal_review": true
+    },
+    {
+      "id": "F50-35",
+      "unit": "CCAA_EXTREMADURA:2026:art-20",
+      "module": "Fifty_familyinheritance",
+      "sha256": "0b6d3a9f9174c3c2ae08ea5ce0ef6ffda512506e98d2f8efbe4b42d8606855ba",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 72,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-36",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-9-bis",
+      "module": "Fifty_culturalwealth",
+      "sha256": "68671a714e66a28efbb99d0c2db5592b4052579a05f04b07dc8d1b0868666995",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 40,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-37",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-quinquies",
+      "module": "Fifty_compensatedexcess",
+      "sha256": "23ec4a5ee8ae5285e412694598af4bd866599a30b37e9bace784f20d2d7a3a3a",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 224,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-38",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-14-septies",
+      "module": "Fifty_limitedhousing",
+      "sha256": "63a9a67b5eb87781c2a45e63b0352d2cb18a159e34980853cf828a26a57b9c23",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 32,
+      "temporal_review": true
+    },
+    {
+      "id": "F50-39",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-19-quinquies",
+      "module": "Fifty_housingdeed",
+      "sha256": "34959a8856370a06739dc4c2e97d16c66c04e7d7e71f3636607126eb50bdbd42",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 128,
+      "temporal_review": true
+    },
+    {
+      "id": "F50-40",
+      "unit": "CCAA_LA_RIOJA:2026:art-47-bis",
+      "module": "Fifty_professionallease",
+      "sha256": "3a42f3156e33f8be55cee71b5758a5e2e8a58b3a9eb011ec4cf72c5e142f8ed3",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 112,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-41",
+      "unit": "CCAA_ARAGON:2026:art-131-11",
+      "module": "Fifty_victiminheritance",
+      "sha256": "848c2693cff872ab6ce2487439e78fe2bac91998bc8ed92b1c3afc597b43e9d6",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 56,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-42",
+      "unit": "CCAA_CATALUNA:2026:art-631-27",
+      "module": "Fifty_natureinheritance",
+      "sha256": "967b38ad470c863899a3db863418f9411fef6700f2d7b1d93caaf972bb2f5940",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 160,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-43",
+      "unit": "CCAA_EXTREMADURA:2026:art-28",
+      "module": "Fifty_farmgift",
+      "sha256": "76feecb32551243beced6043336d9ecf42872eb6e4382212bd48bc8a6fdf09d7",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 72,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-44",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-29",
+      "module": "Fifty_localheritageinheritance",
+      "sha256": "3eebd6e81c1972ca14d96c5f0eb0b1a2368f155d94fdd188148322dc56cf60f6",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 72,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-45",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-30",
+      "module": "Fifty_nationalheritageinheritance",
+      "sha256": "a7478297b6ed8f87233654953cdb718cb11526ac3c61e089fe4ab31f38589a31",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 80,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-46",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-41",
+      "module": "Fifty_businessgift",
+      "sha256": "7a9043ae6a289b97d6ef18e7dac1acbeccc1f1df05f599fd3978f43c6078a557",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 40,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-47",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-42",
+      "module": "Fifty_sharesgift",
+      "sha256": "7490e760f1cdd9f490b2f00b7d10a70589e0b1abe9c651dabe5637a8f76a0678",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 40,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-48",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-45-quater",
+      "module": "Fifty_uncompensatedexcess",
+      "sha256": "35f7b282c5a239e2b09c1bf2409ac020be01b83cb9591f8bbcead26a09c5670a",
+      "method": "template",
+      "coder_cases": 5,
+      "development_exact": 224,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-49",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-46",
+      "module": "Fifty_localheritagegift",
+      "sha256": "18cbe3dae545b8cbdbbae756febbb259910170237c233b75baeba75baaa2ff94",
+      "method": "luna_reviewed",
+      "coder_cases": 6,
+      "development_exact": 144,
+      "temporal_review": false
+    },
+    {
+      "id": "F50-50",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-49",
+      "module": "Fifty_protectedgift",
+      "sha256": "e2a4874ccdf777d9325190557df28e5354f9fc9247fb59d12616a84d3e8f5ead",
+      "method": "luna_reviewed",
+      "coder_cases": 6,
+      "development_exact": 36,
+      "temporal_review": false
+    }
+  ]
+}
