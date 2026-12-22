@@ -1,0 +1,71 @@
+# Revisiones de los ensayos
+
+Las revisiones intermedias se conservan en el historial de las ramas publicadas. El nombre de origen permite localizar cada experimento en los informes.
+
+| Rama de origen | Commit | Disponible en GitHub |
+|---|---|---|
+| `lab/audit` | [3e9a5983da](https://github.com/PabloPC05/quod/commit/3e9a5983da21e23c9b12b2670553d64e22b68674) | [lab/results](https://github.com/PabloPC05/quod/tree/lab/results) |
+| `lab/audit-ip` | [6cfc173de4](https://github.com/PabloPC05/quod/commit/6cfc173de4ce9896fb5365c679129921bd1cd129) | [lab/candidates](https://github.com/PabloPC05/quod/tree/lab/candidates) |
+| `lab/base-veinte` | [7efe9293ba](https://github.com/PabloPC05/quod/commit/7efe9293ba20fc742857a925b5cd8a3531aadcbc) | [lab/candidates](https://github.com/PabloPC05/quod/tree/lab/candidates) |
+| `lab/bench` | [5668d22086](https://github.com/PabloPC05/quod/commit/5668d220866777ab0202637848889e2ead6cc9fd) | [lab/results](https://github.com/PabloPC05/quod/tree/lab/results) |
+| `lab/bi17` | [61a79ad66b](https://github.com/PabloPC05/quod/commit/61a79ad66b722c33d91fc7e52e622ee5f9d65ed7) | [lab/candidates](https://github.com/PabloPC05/quod/tree/lab/candidates) |
+| `lab/candidates` | [0569d862a6](https://github.com/PabloPC05/quod/commit/0569d862a60b4e45a8de0df5cc6861bcdc41fd86) | [lab/candidates](https://github.com/PabloPC05/quod/tree/lab/candidates) |
+| `lab/determinista-2` | [b59d333292](https://github.com/PabloPC05/quod/commit/b59d3332925bc34c2283463f094afcccfe4163bd) | [lab/determinista-2](https://github.com/PabloPC05/quod/tree/lab/determinista-2) |
+| `lab/fifty` | [7c6f157ea4](https://github.com/PabloPC05/quod/commit/7c6f157ea48e00a80aba19bb5fef26f37d7c9bfd) | [lab/fifty](https://github.com/PabloPC05/quod/tree/lab/fifty) |
+| `lab/formalizacion` | [85481dc12b](https://github.com/PabloPC05/quod/commit/85481dc12b3646959d683ea0055cfc023f079833) | [lab/formalizacion](https://github.com/PabloPC05/quod/tree/lab/formalizacion) |
+| `lab/integration` | [d4a087763c](https://github.com/PabloPC05/quod/commit/d4a087763c0f8065b89d58ce7a3c049b096d875a) | [lab/results](https://github.com/PabloPC05/quod/tree/lab/results) |
+| `lab/ip05` | [bfbff0b00f](https://github.com/PabloPC05/quod/commit/bfbff0b00f6d20ba8801cfcf74c01d6ef861570b) | [lab/candidates](https://github.com/PabloPC05/quod/tree/lab/candidates) |
+| `lab/luna-draft` | [4dba8d55f4](https://github.com/PabloPC05/quod/commit/4dba8d55f47795e0c432d5912965e00f9b01e54a) | [lab/luna-draft](https://github.com/PabloPC05/quod/tree/lab/luna-draft) |
+| `lab/na29` | [03400aa56b](https://github.com/PabloPC05/quod/commit/03400aa56bd15d20a9207c7361f93e6b845bdaff) | [lab/results](https://github.com/PabloPC05/quod/tree/lab/results) |
+| `lab/oracle` | [5dabec10fb](https://github.com/PabloPC05/quod/commit/5dabec10fb909d0b93d32419ae9b58b95337ec53) | [lab/luna-draft](https://github.com/PabloPC05/quod/tree/lab/luna-draft) |
+| `lab/oracle-ip` | [2234ce5aad](https://github.com/PabloPC05/quod/commit/2234ce5aadf475e2d41ff53e2d3172c66501c35c) | [lab/candidates](https://github.com/PabloPC05/quod/tree/lab/candidates) |
+| `lab/oracle-navarra` | [5dabec10fb](https://github.com/PabloPC05/quod/commit/5dabec10fb909d0b93d32419ae9b58b95337ec53) | [lab/luna-draft](https://github.com/PabloPC05/quod/tree/lab/luna-draft) |
+| `lab/plan` | [b5871cbcf5](https://github.com/PabloPC05/quod/commit/b5871cbcf536efe9d546fa85a6a17cf8e4361a8c) | [lab/results](https://github.com/PabloPC05/quod/tree/lab/results) |
+| `lab/results` | [134e473656](https://github.com/PabloPC05/quod/commit/134e47365624c0831dd0c2108cdee434e8f80a63) | [lab/results](https://github.com/PabloPC05/quod/tree/lab/results) |
+| `lab2/au` | [73ec601ae2](https://github.com/PabloPC05/quod/commit/73ec601ae2399b6b410ef126442ea7bf0b6c55a3) | [lab2/au](https://github.com/PabloPC05/quod/tree/lab2/au) |
+| `lab2/baseline` | [3706404ec6](https://github.com/PabloPC05/quod/commit/3706404ec691603d97e1014d4d7bd535a76f9e6d) | [lab2/baseline](https://github.com/PabloPC05/quod/tree/lab2/baseline) |
+| `lab2/bi` | [494b5118fb](https://github.com/PabloPC05/quod/commit/494b5118fbe3cad09dee732e8c8191bc5359bb5b) | [lab2/blocked](https://github.com/PabloPC05/quod/tree/lab2/blocked) |
+| `lab2/blocked` | [edf132878a](https://github.com/PabloPC05/quod/commit/edf132878a959e0ce489346b7f5f334566a9bcd3) | [lab2/blocked](https://github.com/PabloPC05/quod/tree/lab2/blocked) |
+| `lab2/candidate` | [18f06d67de](https://github.com/PabloPC05/quod/commit/18f06d67de2be0ec7384e216d30d8f005ed9888e) | [lab2/candidate](https://github.com/PabloPC05/quod/tree/lab2/candidate) |
+| `lab2/contrast` | [c3ea21da16](https://github.com/PabloPC05/quod/commit/c3ea21da16be201dd012b0e8dd526d202ed8e0d5) | [lab2/contrast](https://github.com/PabloPC05/quod/tree/lab2/contrast) |
+| `lab2/cv` | [3d1df86b18](https://github.com/PabloPC05/quod/commit/3d1df86b180912bdc7092d123a35f1b2ce6cd69f) | [lab2/contrast](https://github.com/PabloPC05/quod/tree/lab2/contrast) |
+| `lab2/history` | [8dec510404](https://github.com/PabloPC05/quod/commit/8dec5104046f0b889470e6109d8cba1693153de3) | [lab2/contrast](https://github.com/PabloPC05/quod/tree/lab2/contrast) |
+| `lab2/ip` | [2da87a4d58](https://github.com/PabloPC05/quod/commit/2da87a4d5864462a1a07fadde5835cb2b5948f01) | [lab2/candidate](https://github.com/PabloPC05/quod/tree/lab2/candidate) |
+| `lab2/iva` | [fd82417cc8](https://github.com/PabloPC05/quod/commit/fd82417cc8a78e36e63c99baff29a2267b14d3ee) | [lab2/contrast](https://github.com/PabloPC05/quod/tree/lab2/contrast) |
+| `lab2/or-bi` | [95752c39e7](https://github.com/PabloPC05/quod/commit/95752c39e7b6f794323d98fbf5224f45d1dd3ea7) | [lab2/blocked](https://github.com/PabloPC05/quod/tree/lab2/blocked) |
+| `lab2/or-ip` | [3f5bd83dfb](https://github.com/PabloPC05/quod/commit/3f5bd83dfb64a71bfe4aa748087e0030c7ee21cc) | [lab2/candidate](https://github.com/PabloPC05/quod/tree/lab2/candidate) |
+| `lab2/pl` | [00f3931d10](https://github.com/PabloPC05/quod/commit/00f3931d10fce139f2974d8330e565c7427f79f4) | [lab2/pl](https://github.com/PabloPC05/quod/tree/lab2/pl) |
+| `lab2/repaired` | [a04377d5e8](https://github.com/PabloPC05/quod/commit/a04377d5e8c6792ab5bc37d2bd1b7da679f2563b) | [lab2/contrast](https://github.com/PabloPC05/quod/tree/lab2/contrast) |
+| `lab2/wired` | [7d742e85e7](https://github.com/PabloPC05/quod/commit/7d742e85e72522d38d6e0c4c39f23234f0370b74) | [lab2/blocked](https://github.com/PabloPC05/quod/tree/lab2/blocked) |
+| `lab20/a20-audit` | [6e9f98e626](https://github.com/PabloPC05/quod/commit/6e9f98e626f92fc38be0215f84964c98c586ded7) | [lab20/a20-audit](https://github.com/PabloPC05/quod/tree/lab20/a20-audit) |
+| `lab20/a20-candidates` | [6b51830750](https://github.com/PabloPC05/quod/commit/6b518307506c56ecd2bdd64030abeaa46dbe3191) | [lab20/a20-candidates](https://github.com/PabloPC05/quod/tree/lab20/a20-candidates) |
+| `lab20/a20-oracle` | [1a9b999913](https://github.com/PabloPC05/quod/commit/1a9b999913e8e6cdcc19e267b99237fbd45ff54d) | [lab20/a20-oracle](https://github.com/PabloPC05/quod/tree/lab20/a20-oracle) |
+| `lab20/audit` | [e869d735bb](https://github.com/PabloPC05/quod/commit/e869d735bbe2aabc529bc95754d7064384ea910d) | [lab20/final](https://github.com/PabloPC05/quod/tree/lab20/final) |
+| `lab20/complete` | [fae9dd1c6b](https://github.com/PabloPC05/quod/commit/fae9dd1c6b80f5f8c15d08e2bfbbf1967b05be7e) | [lab20/complete](https://github.com/PabloPC05/quod/tree/lab20/complete) |
+| `lab20/final` | [a69c849328](https://github.com/PabloPC05/quod/commit/a69c849328f9137eb9a5ff01706fee6ed7485dd2) | [lab20/final](https://github.com/PabloPC05/quod/tree/lab20/final) |
+| `lab20/handoff` | [059c6cd8cb](https://github.com/PabloPC05/quod/commit/059c6cd8cbd9582f2c1ecf14c6292b31e1e1bb0c) | [lab20/handoff](https://github.com/PabloPC05/quod/tree/lab20/handoff) |
+| `lab20/oracle` | [0779a14491](https://github.com/PabloPC05/quod/commit/0779a14491b2e3515edba6841e6eac15b542c2b4) | [lab20/final](https://github.com/PabloPC05/quod/tree/lab20/final) |
+| `lab20/plan` | [47c1a0b426](https://github.com/PabloPC05/quod/commit/47c1a0b42654de5eed56d9c949489cc57346bb3e) | [lab20/plan](https://github.com/PabloPC05/quod/tree/lab20/plan) |
+| `lab20/raw` | [823149a8ec](https://github.com/PabloPC05/quod/commit/823149a8ecc7869085fb8ae2c635986a297d53eb) | [lab20/raw](https://github.com/PabloPC05/quod/tree/lab20/raw) |
+| `lab20/recheck` | [94cfd4fd81](https://github.com/PabloPC05/quod/commit/94cfd4fd818d26d1096899680bf135fcb5d03f32) | [lab20/final](https://github.com/PabloPC05/quod/tree/lab20/final) |
+| `lab20/regex` | [531d2500fa](https://github.com/PabloPC05/quod/commit/531d2500fa5237fafa288492e37d575248e99466) | [lab20/regex](https://github.com/PabloPC05/quod/tree/lab20/regex) |
+| `lab20/spec` | [ae06979b89](https://github.com/PabloPC05/quod/commit/ae06979b897a807efc6227f5224a50e3c69c1d21) | [lab20/spec](https://github.com/PabloPC05/quod/tree/lab20/spec) |
+| `lab300/audit` | [e7eec1768a](https://github.com/PabloPC05/quod/commit/e7eec1768a820d161df7c1a540ac555311826f5f) | [lab300/cross](https://github.com/PabloPC05/quod/tree/lab300/cross) |
+| `lab300/b` | [5d25e3f843](https://github.com/PabloPC05/quod/commit/5d25e3f843f6921e94c7018e958760d55aebeabd) | [lab300/cross](https://github.com/PabloPC05/quod/tree/lab300/cross) |
+| `lab300/c` | [9a203dd506](https://github.com/PabloPC05/quod/commit/9a203dd506c4c3bae5a0089c6048436c6a7d9c6f) | [lab300/c](https://github.com/PabloPC05/quod/tree/lab300/c) |
+| `lab300/coder` | [891e99f15d](https://github.com/PabloPC05/quod/commit/891e99f15da82c0324e7233bcf679f0b15f3814a) | [lab300/cross](https://github.com/PabloPC05/quod/tree/lab300/cross) |
+| `lab300/cross` | [325dbab4c5](https://github.com/PabloPC05/quod/commit/325dbab4c549e3f104fde1b11e5def3c4b035af2) | [lab300/cross](https://github.com/PabloPC05/quod/tree/lab300/cross) |
+| `lab300/d` | [d20f9c5a8b](https://github.com/PabloPC05/quod/commit/d20f9c5a8b7359ff2fd75dd2aac719806b10cff3) | [lab300/d](https://github.com/PabloPC05/quod/tree/lab300/d) |
+| `lab300/e` | [4c4a6f1ac0](https://github.com/PabloPC05/quod/commit/4c4a6f1ac0a184614403c20d4a090966d0412357) | [lab300/e](https://github.com/PabloPC05/quod/tree/lab300/e) |
+| `lab300/oracle` | [d531e74921](https://github.com/PabloPC05/quod/commit/d531e74921ab8dbadedda98e1ea427bdd6767128) | [lab300/cross](https://github.com/PabloPC05/quod/tree/lab300/cross) |
+| `lab300/plan` | [41b77a5c95](https://github.com/PabloPC05/quod/commit/41b77a5c954f30cd1bf89f113207141729f67289) | [lab300/plan](https://github.com/PabloPC05/quod/tree/lab300/plan) |
+| `lab50/audit` | [332fa793a7](https://github.com/PabloPC05/quod/commit/332fa793a78a42c7ae6495c3d43906129ff424d2) | [lab50/audit](https://github.com/PabloPC05/quod/tree/lab50/audit) |
+| `lab50/blocked` | [d311df3aae](https://github.com/PabloPC05/quod/commit/d311df3aaee4ee0229c53753512bd320e6a140c7) | [lab50/blocked](https://github.com/PabloPC05/quod/tree/lab50/blocked) |
+| `lab50/conditional` | [fe519c4050](https://github.com/PabloPC05/quod/commit/fe519c40503abb7d3335ee7490e0ef303f6c9f52) | [lab50/blocked](https://github.com/PabloPC05/quod/tree/lab50/blocked) |
+| `lab50/oracle` | [a264c4f445](https://github.com/PabloPC05/quod/commit/a264c4f4458f2385481cb25487da898b7ede6091) | [lab50/oracle](https://github.com/PabloPC05/quod/tree/lab50/oracle) |
+| `lab50/planner` | [0950e2bfe7](https://github.com/PabloPC05/quod/commit/0950e2bfe7bd5268751249954c0aa2283647df8e) | [lab50/planner](https://github.com/PabloPC05/quod/tree/lab50/planner) |
+| `lab50/quarantine` | [b6e99c9ae2](https://github.com/PabloPC05/quod/commit/b6e99c9ae26b75fa239de08a03b95eb2d1a4d104) | [lab50/quarantine](https://github.com/PabloPC05/quod/tree/lab50/quarantine) |
+| `lab50/rates` | [a3c8b5d360](https://github.com/PabloPC05/quod/commit/a3c8b5d360cfbdf420f59dc65242660bdd4f52cc) | [lab/fifty](https://github.com/PabloPC05/quod/tree/lab/fifty) |
+| `lab50/reductions` | [3aa335fa8d](https://github.com/PabloPC05/quod/commit/3aa335fa8da1654d4e5df0c1aae7f380e9d6277b) | [lab/fifty](https://github.com/PabloPC05/quod/tree/lab/fifty) |
+| `lab50/release` | [6ed64b2a17](https://github.com/PabloPC05/quod/commit/6ed64b2a174d76988ffd222d5a8d8ffc427b8723) | [lab50/release](https://github.com/PabloPC05/quod/tree/lab50/release) |
+| `lab50/relief` | [3838f66296](https://github.com/PabloPC05/quod/commit/3838f6629677f4e6a4b90aed796cba7bc693561f) | [lab/fifty](https://github.com/PabloPC05/quod/tree/lab/fifty) |

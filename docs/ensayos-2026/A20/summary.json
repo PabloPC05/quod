@@ -1,0 +1,20 @@
+{
+  "first": 13,
+  "auto": 14,
+  "turns": 25,
+  "seconds": 266.039,
+  "tokens_in": 34409,
+  "tokens_out": 6729,
+  "rendered": 3,
+  "cases": 6114,
+  "exact": 6114,
+  "fields": 8885,
+  "exact_fields": 8885,
+  "n": 20,
+  "session_count": 19,
+  "bench_pass": 17,
+  "eur": null,
+  "selection_sha": "27c36a116c87f2769f22665d09802d489df524773da08191f0c986f90fc6ac21",
+  "candidates_sha": "24cb54466dd2eceb856089c10f79f2fdd167d398edccf4d970d459a9ba19168b",
+  "elapsed": 732
+}
