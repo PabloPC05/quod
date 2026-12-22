@@ -539,6 +539,20 @@ class TechnicalTest(unittest.TestCase):
         self.spec = result["data"]["spec_hash"]
         self.assertEqual(result["data"]["allowed_write_paths"], [self.module])
 
+    def test_decision_pendiente_bloquea_incluso_sin_descripcion(self):
+        plan = api.technical_plan(self.root, self.base, self.unit)
+        for marker, questions, blocked in ((True, [], True), (False, ["Interpretación pendiente"], True),
+                                           (False, [], False)):
+            with self.subTest(marker=marker, questions=questions), mock.patch.object(
+                api, "technical_plan", return_value={**plan, "needs_adr": marker, "ambiguities": questions}
+            ):
+                code, result = call(self, self.root, "prepare-unit", *self.common,
+                                    "--source-hashes-json", json.dumps({self.unit: self.obligation["source_sha256"]}),
+                                    "--idempotency-key", "fixture")
+                self.assertEqual(code, 0, result)
+                self.assertIs(result["data"]["needs_adr"], blocked)
+                self.assertEqual(result["data"]["ambiguities"], questions)
+
     def candidate(self, extra: str | None = None) -> str:
         write(self.root, self.module, self.scaffold + "\n```catala\nscope Technical:\n  definition x equals $0\n```\n")
         if extra:

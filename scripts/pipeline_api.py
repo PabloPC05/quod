@@ -693,6 +693,9 @@ def technical_spec(args: argparse.Namespace, root: Path) -> tuple[dict, dict, st
     bindings = plan["obligations"]
     dependencies = plan.get("hard_exec_deps", [])
     invariants = plan.get("invariants", [])
+    needs_adr = plan.get("needs_adr", False)
+    if not isinstance(needs_adr, bool):
+        raise UsageError("technical.plan", "needs_adr debe ser un booleano")
     ambiguities = plan.get("ambiguities", [])
     for values in (dependencies, invariants, ambiguities):
         if not isinstance(values, list) or not all(isinstance(item, str) and item.strip() for item in values):
@@ -765,7 +768,7 @@ def technical_spec(args: argparse.Namespace, root: Path) -> tuple[dict, dict, st
         "invariants": invariants,
         "required_gates": list(TECHNICAL_GATES),
         "tools_fingerprint": fingerprint,
-        "needs_adr": bool(ambiguities),
+        "needs_adr": needs_adr or bool(ambiguities),
         "ambiguities": ambiguities,
     }
     return spec, bindings, base_sha
