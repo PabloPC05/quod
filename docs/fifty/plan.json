@@ -1,0 +1,814 @@
+[
+  {
+    "id": "F50-01",
+    "catala_metadata": "declaration scope FiftyLeaseTransfer:\n  input taxable_base content money\n  input lease content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "4c55d2e096001178d30467298cb08c9c81a189e75246dc571ad2fd2f0c6d3df0",
+    "rate_percent": "0.3",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-02",
+    "catala_metadata": "declaration scope FiftyVehicleTransfer:\n  input taxable_base content money\n  input passenger_vehicle content boolean\n  input fiscal_horsepower content decimal\n  input recreational_boat content boolean\n  input length_metres content decimal\n  input art_or_antique content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "3e0e90384a78e323b515fdf2b5f59b3bad9ce26260d156def6d0cdb40409be3b",
+    "rate_percent": "8",
+    "boundary_thresholds": [
+      "15.00",
+      "8.00"
+    ],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "passenger_vehicle incluye todoterrenos. Más de 15 CVF o más de 8 m en sus ramas respectivas. Arte independiente."
+  },
+  {
+    "id": "F50-03",
+    "catala_metadata": "declaration scope FiftyPriorityFarm:\n  input taxable_base content money\n  input whole_priority_farm_transfer content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "6ed8e53e359ef4f6c01b7ed10696016b43ff0b703b7468429698e20ba74db820",
+    "rate_percent": "4",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Base limitada a la parte sin reducción."
+  },
+  {
+    "id": "F50-04",
+    "catala_metadata": "declaration scope FiftyRentalTransfer:\n  input taxable_base content money\n  input lease content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "17a101f844cd866a2de52611398b6028a5f7b45b68862f29a3b1030715c7dd42",
+    "rate_percent": "0.5",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-05",
+    "catala_metadata": "declaration scope FiftyPrizeDraw:\n  input prize_value content money\n  input promotional_draw content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "1cda29de76e2240883a8e45408e21c960f33373556a3e79294d708f4b57cf222",
+    "rate_percent": "10",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-06",
+    "catala_metadata": "declaration scope FiftyVehicleRegistration:\n  input taxable_base content money\n  input epigraph content integer\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "9d1de177cafd3fc29771fe369b925503a8ab876a4e6bc6b2c882f9c446b00f29",
+    "rate_percent": "16",
+    "boundary_thresholds": [
+      "4",
+      "9"
+    ],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Códigos 4 o 9."
+  },
+  {
+    "id": "F50-07",
+    "catala_metadata": "declaration scope FiftyConcession:\n  input taxable_base content money\n  input qualifying_concession content boolean\n  input subsequent_transfer content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "771e2d0218159b18e99fdb9e8e4f66d39f7c1416249c74da565b1cccaa951e73",
+    "rate_percent": "8",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "qualifying_concession identifica el objeto apto en ambos apartados. subsequent_transfer distingue transmisión ulterior de constitución. En ambos se exige el objeto apto."
+  },
+  {
+    "id": "F50-08",
+    "catala_metadata": "declaration scope FiftyLightVehicle:\n  input taxable_base content money\n  input used_commercial_vehicle content boolean\n  input maximum_mass_kg content integer\n  input qualifying_business content boolean\n  input business_use content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "cdb95b211be186f2ff0a4de126d4fa6661176f567178545b17d1dc8fba0bb96d",
+    "rate_percent": "4",
+    "boundary_thresholds": [
+      "3500"
+    ],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Masa máxima hasta 3500 kg inclusive."
+  },
+  {
+    "id": "F50-09",
+    "catala_metadata": "declaration scope FiftyVatWaiver:\n  input taxable_base content money\n  input first_copy content boolean\n  input property_transfer content boolean\n  input vat_exemption_waived content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "62782bb90f93075574137e047afb02f9200b8ca0629f10079d242e66a5f5d624",
+    "rate_percent": "3",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-10",
+    "catala_metadata": "declaration scope FiftyCulturalGoods:\n  input taxable_base content money\n  input registered_goods content boolean\n  input cultural_project content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "d314c34b9aec9dfa15604643197a3ae7c1afc25e1892466c817bd861fa401a88",
+    "rate_percent": "1",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-11",
+    "catala_metadata": "declaration scope FiftySportsGoods:\n  input taxable_base content money\n  input essential_sports_goods content boolean\n  input sports_project content boolean\n  input holding_years content integer\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "a5ba164c7639bbd06440775fe3733b7f386b1e7879f8e4829b3dc0e6587603de",
+    "rate_percent": "1",
+    "boundary_thresholds": [
+      "5"
+    ],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Al menos cinco años."
+  },
+  {
+    "id": "F50-12",
+    "catala_metadata": "declaration scope FiftyNotarialCharge:\n  input taxable_base content money\n  input first_copy content boolean\n  input valuable_object content boolean\n  input registrable content boolean\n  input outside_other_taxes content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "31c2e5bd65934c108ed2ca10e30940070f18c59ce52020304899a7d7b24d4502",
+    "rate_percent": "1.5",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-13",
+    "catala_metadata": "declaration scope FiftyHighValueProperty:\n  input taxable_base content money\n  input first_copy content boolean\n  input qualifying_property_right content boolean\n  input real_value content money\n  input declared_value content money\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "99e44f5b1a2cdf067ccb138755a09465d9d3a36f387c5ce76761a9c2fad7702d",
+    "rate_percent": "2",
+    "boundary_thresholds": [
+      "$1,000,000.00"
+    ],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Mayor de ambos valores desde un millón inclusive."
+  },
+  {
+    "id": "F50-14",
+    "catala_metadata": "declaration scope FiftyGaming:\n  input taxable_base content money\n  input general_gaming content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "9d1be3c812a0777055b91c399274ec3d9fdf0054deab115ce11256c44384a34d",
+    "rate_percent": "21",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-15",
+    "catala_metadata": "declaration scope FiftyPropertyWaiver:\n  input taxable_base content money\n  input first_copy content boolean\n  input property_transfer content boolean\n  input vat_exemption_waived content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "4b7e89ba2fa3aa822df237274ffae0a53a0e1a3c9d53f687d5df197e95fc0dd6",
+    "rate_percent": "1.5",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "taxable_base representa aquí la base liquidable."
+  },
+  {
+    "id": "F50-16",
+    "catala_metadata": "declaration scope FiftyGuaranteeDeed:\n  input taxable_base content money\n  input qualifying_guarantee content boolean\n  input qualifying_priority_change content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "62d776ad8e14e5f3af58c3f3242ffc904e27b954169168e4cb7b30746cc0bd36",
+    "rate_percent": "0.1",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Cualquiera de las dos operaciones cualificadas."
+  },
+  {
+    "id": "F50-17",
+    "catala_metadata": "declaration scope FiftyNonprofitIncome:\n  input taxable_base content money\n  input non_exempt_business content boolean\n  output tax_amount content money\n",
+    "catala_metadata_sha256": "c8a343dbce864da5b3edcf427a22297693d78fb70bf11256e7cec00875b24711",
+    "rate_percent": "10",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-18",
+    "catala_metadata": "declaration scope FiftyMortgageNovation:\n  input gross_tax content money\n  input first_copy content boolean\n  input qualifying_nonexempt_novation content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "7eac9ada0ea2d6e86240f95a25a0622223e4589c650fac995d96dc8d6c1d215e",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-19",
+    "catala_metadata": "declaration scope FiftySuccessionAgreement:\n  input gross_tax content money\n  input first_copy content boolean\n  input post_death_succession_agreement content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "ea855d6853129af1fb404d2f9bf1a2f02e57956924c821da3d97d3485de9be61",
+    "rate_percent": "75",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-20",
+    "catala_metadata": "declaration scope FiftyGroupOneInheritance:\n  input gross_tax content money\n  input inheritance_or_life_insurance content boolean\n  input group_one content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "f135d8f17620d6327d7ed9d299bd13780ecb058f81e312a1c887b5f518e507a4",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-21",
+    "catala_metadata": "declaration scope FiftyGroupOneGift:\n  input gross_tax content money\n  input gift content boolean\n  input group_one content boolean\n  input timely_filing content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "296b3bba6039df771a16909d35b70653e6cde22694794fee18d5d5a7b37d96c6",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-22",
+    "catala_metadata": "declaration scope FiftyProtectedWealth:\n  input gross_tax content money\n  input protected_assets content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "737710aa548b9c64236c3ba24987eec9bf4c4df351b6359c9206fb5bfd397c5a",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-23",
+    "catala_metadata": "declaration scope FiftyRuralLand:\n  input gross_tax content money\n  input rural_transfer content boolean\n  input unrelated_building content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "846e5e545f43cbf141fcfe193a2306536a3c53963141b810b812b24187685892",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "La construcción ajena excluye mediante excepción."
+  },
+  {
+    "id": "F50-24",
+    "catala_metadata": "declaration scope FiftyFarmEquipment:\n  input gross_tax content money\n  input qualifying_equipment content boolean\n  input operating_farm content boolean\n  input farm_use content boolean\n  input census_registration content boolean\n  input main_income_source content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "8d1740af3eda3ae549283823c3bb519d9368a8a7c03fa2268c8fc10be67d5aed",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-25",
+    "catala_metadata": "declaration scope FiftyPublicPolicy:\n  input gross_tax content money\n  input notarial_deed content boolean\n  input public_company content boolean\n  input public_policy content boolean\n  input certificate content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "b45fb6d02b9c7f8487d58d483d2d79b2041b983f04571ef6514022049e2f1781",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-26",
+    "catala_metadata": "declaration scope FiftyRuralLease:\n  input gross_tax content money\n  input rural_lease content boolean\n  input farmer content boolean\n  input agricultural_registration content boolean\n  input farm_assignment content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "0496d6d5df7b5a6fd27d69010dea040eecdaa9fd9e2e8b05aa3649227c50bd94",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "farm_assignment incluye titularidad."
+  },
+  {
+    "id": "F50-27",
+    "catala_metadata": "declaration scope FiftyIndustrialLand:\n  input gross_tax content money\n  input first_copy content boolean\n  input qualifying_reorganisation content boolean\n  input industrial_or_tertiary_use content boolean\n  input expressly_recorded content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "2f220854b14ce97429f3f7608430db5b97c12879b8e653ac9b2f9d7f7a17e397",
+    "rate_percent": "50",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-28",
+    "catala_metadata": "declaration scope FiftyForestWealth:\n  input gross_tax content money\n  input forest_property content boolean\n  input approved_management_plan content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "9fa63a43e322a0d94d525c574d25cbfdf8f66201cd278a6d78ec6356593b6c42",
+    "rate_percent": "95",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Cuota proporcional incluye construcciones de uso exclusivo."
+  },
+  {
+    "id": "F50-29",
+    "catala_metadata": "declaration scope FiftySocialRental:\n  input gross_tax content money\n  input lease content boolean\n  input public_social_housing content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "cb620e1cb0c5b8b67c01ab6338ef20493bbce9264347d6dd4c666d08ab485d5f",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-30",
+    "catala_metadata": "declaration scope FiftyHousingCooperative:\n  input gross_tax content money\n  input qualifying_cooperative content boolean\n  input qualifying_housing_operation content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "72c3210a85ca73f70f94f99da2452e64c4b63e340f4756f99fd3b4da25c9a5e9",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-31",
+    "catala_metadata": "declaration scope FiftySeparation:\n  input gross_tax content money\n  input mutual_separation_or_divorce content boolean\n  input mutual_partnership_termination content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "e9d8bb6b7d956c84ef6947ec719fc2024db7c0e0a1c2b70c87dfb9fd21ae80cf",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Basta cualquiera de las dos escrituras."
+  },
+  {
+    "id": "F50-32",
+    "catala_metadata": "declaration scope FiftyDepositDeed:\n  input gross_tax content money\n  input qualifying_deposit content boolean\n  input registry_cancellation content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "efa4e56eaadb8f55278867ee4c13e8029f0ea4c94e0e51671da52f1066bd0d8d",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "registry_cancellation identifica la cancelación registral de las propias arras cualificadas, alternativa al depósito."
+  },
+  {
+    "id": "F50-33",
+    "catala_metadata": "declaration scope FiftyFarmDivision:\n  input gross_tax content money\n  input qualifying_reorganisation content boolean\n  input farm_property content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "2b9bae43e567dfb55417f5a0879390ab79748dcb4a69ac063bfa09a09cb9be9d",
+    "rate_percent": "90",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": true,
+    "notes": "Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual."
+  },
+  {
+    "id": "F50-34",
+    "catala_metadata": "declaration scope FiftyForestDivision:\n  input gross_tax content money\n  input qualifying_reorganisation content boolean\n  input forest_land content boolean\n  input approved_management_plan content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "ae66d194733606f6f310cda86b176dde6f6a8e7f18aa4fbf117f522f76c26483",
+    "rate_percent": "90",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": true,
+    "notes": "Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual."
+  },
+  {
+    "id": "F50-35",
+    "catala_metadata": "declaration scope FiftyFamilyInheritance:\n  input gross_tax content money\n  input inheritance_or_life_insurance content boolean\n  input group_one_or_two content boolean\n  input timely_filing content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "4165d9f7acac9eb18fbeff9c016a51cb56139de5454372dbbbe40f04d7ab457d",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-36",
+    "catala_metadata": "declaration scope FiftyCulturalWealth:\n  input gross_tax content money\n  input full_ownership content boolean\n  input qualifying_cultural_goods content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "311e5cc76ad3ee610725d497934e92025185c778499fb9b77766d424ffee83a5",
+    "rate_percent": "90",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-37",
+    "catala_metadata": "declaration scope FiftyCompensatedExcess:\n  input gross_tax content money\n  input inheritance_partition content boolean\n  input qualifying_group content boolean\n  input indivisible_asset content boolean\n  input partition_agreement content boolean\n  input compensated_with_estate_assets content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "6dc6f9f90bd56faf981d9c25446e666293e9126befc529e529ae2673ab44b88a",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-38",
+    "catala_metadata": "declaration scope FiftyLimitedHousing:\n  input gross_tax content money\n  input property_transfer content boolean\n  input limited_price_housing content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "3a40e18081756e1453e8ae6c23e3df487c493680ae9f61eba8dec68fc04fcf83",
+    "rate_percent": "50",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": true,
+    "notes": "Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual."
+  },
+  {
+    "id": "F50-39",
+    "catala_metadata": "declaration scope FiftyHousingDeed:\n  input gross_tax content money\n  input first_copy content boolean\n  input property_transfer content boolean\n  input assessed_price_housing content boolean\n  input limited_price_housing content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "9fc32d701a48e468f29eeba6ac696d08879e78ad01f488748fb0c8aab9366418",
+    "rate_percent": "50",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": true,
+    "notes": "Precio tasado o limitado. Cambio en 2026. Falta precisar fecha de efectos y devengo en el contrato anual."
+  },
+  {
+    "id": "F50-40",
+    "catala_metadata": "declaration scope FiftyProfessionalLease:\n  input gross_tax content money\n  input qualifying_rural_lease content boolean\n  input professional_farmer content boolean\n  input local_tax_residence content boolean\n  input farm_assignment content boolean\n  output relief_amount content money\n",
+    "catala_metadata_sha256": "540fd5e3bd45b7f9aae02b17305a86457f693aa54e70d89d5912d43d02d01fc7",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "farm_assignment incluye titularidad."
+  },
+  {
+    "id": "F50-41",
+    "catala_metadata": "declaration scope FiftyVictimInheritance:\n  input qualifying_value content money\n  input qualifying_relative content boolean\n  input recognised_terrorism_victim content boolean\n  input recognised_gender_violence_victim content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "d9634fada5c37e2999733b225cf6dfdfea0a7a7bcf9fe179149980ad8e563bf7",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Cada indicador de víctima incluye nexo causal y reconocimiento en el momento del hecho."
+  },
+  {
+    "id": "F50-42",
+    "catala_metadata": "declaration scope FiftyNatureInheritance:\n  input qualifying_value content money\n  input qualifying_relative content boolean\n  input forest_land content boolean\n  input protected_natural_area content boolean\n  input natura_network content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "d608d72099db8031a23799d95b36061f81836cddcfad01fed9c2f494f7ec7c17",
+    "rate_percent": "95",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Espacio protegido del plan o red Natura."
+  },
+  {
+    "id": "F50-43",
+    "catala_metadata": "declaration scope FiftyFarmGift:\n  input qualifying_value content money\n  input qualifying_relative content boolean\n  input local_farm_or_usufruct content boolean\n  input national_requirements content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "cba3294e547dd226efc1773bdd992e8aeeb37c9c17a690693ebce3fa8549a6f9",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Porcentaje total mejorado."
+  },
+  {
+    "id": "F50-44",
+    "catala_metadata": "declaration scope FiftyLocalHeritageInheritance:\n  input qualifying_value content money\n  input spouse_or_descendant content boolean\n  input local_heritage content boolean\n  input retention_met content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "84811daac618eed554ffba1d57eb2c728e1bb9bf5d455960c5dbd5c7f8258eb9",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-45",
+    "catala_metadata": "declaration scope FiftyNationalHeritageInheritance:\n  input qualifying_value content money\n  input spouse_or_descendant content boolean\n  input qualifying_heritage content boolean\n  input retention_met content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "4fb818b9a610a1411511c37a39b0ea08abf3e3cf946853f1538736763eab404f",
+    "rate_percent": "95",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-46",
+    "catala_metadata": "declaration scope FiftyBusinessGift:\n  input qualifying_value content money\n  input spouse_or_descendant content boolean\n  input exempt_business content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "159e50acb418a20a2e450b1f4af7f9d6b89c5046234b930e750b301c0cf51f13",
+    "rate_percent": "95",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-47",
+    "catala_metadata": "declaration scope FiftySharesGift:\n  input qualifying_value content money\n  input spouse_or_descendant content boolean\n  input exempt_shares content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "5a34aa85f974830d2beea840217be7c0a8641fb85cdc5fa23ee3461d9664cc87",
+    "rate_percent": "95",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-48",
+    "catala_metadata": "declaration scope FiftyUncompensatedExcess:\n  input qualifying_value content money\n  input inheritance_partition content boolean\n  input qualifying_group content boolean\n  input indivisible_asset content boolean\n  input partition_agreement content boolean\n  input compensation_impossible content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "46579ac2befd0ea2b63aecb268186cf5af8924563903fc73ff5f3d29f14dfd8c",
+    "rate_percent": "100",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": ""
+  },
+  {
+    "id": "F50-49",
+    "catala_metadata": "declaration scope FiftyLocalHeritageGift:\n  input qualifying_value content money\n  input spouse_or_descendant content boolean\n  input local_heritage content boolean\n  input retention_met content boolean\n  input qualifying_public_donation content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "0078e5146c937f245cee8fcba49262afafa1c5d53a4770bf8c108cdab5d4ad65",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Donación pública cualificada exceptúa la permanencia."
+  },
+  {
+    "id": "F50-50",
+    "catala_metadata": "declaration scope FiftyProtectedGift:\n  input qualifying_value content money\n  input protected_estate content boolean\n  input article_48_applied content boolean\n  output reduction_amount content money\n",
+    "catala_metadata_sha256": "e464cec94dca1d0c03536653ebb28d3f70b58711278f8c57a5fc1e931142125b",
+    "rate_percent": "99",
+    "boundary_thresholds": [],
+    "edge_classes": [
+      "zero_amount",
+      "positive_amount",
+      "applicable",
+      "inapplicable"
+    ],
+    "edge_classes_strict": true,
+    "blocked": false,
+    "notes": "Incompatibilidad con artículo 48 mediante excepción."
+  }
+]
