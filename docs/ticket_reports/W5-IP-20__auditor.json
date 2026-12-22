@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W5-IP-20",
+  "role": "auditor",
+  "module": "Ip_filing_obligation",
+  "thresholds_verified": [
+    "$0",
+    "$2,000,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "36 y 37",
+      "summary": "La revisión estática confirma las dos condiciones alternativas, la cuota mínima de cero y las fronteras de un céntimo sobre la diferencia y el patrimonio. La resta en dinero es exacta."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 85481dc1 lab2/ip",
+      "status": "ok"
+    },
+    {
+      "command": "git diff --check 85481dc1 lab2/ip",
+      "status": "ok"
+    },
+    {
+      "command": "shasum -a 256 sources/ip_19_1991/2026/BOE-A-1991-14392.md sources/ccaa/2026/bizkaia/NF-13-2013.md",
+      "status": "ok"
+    }
+  ]
+}
