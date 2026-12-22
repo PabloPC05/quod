@@ -19,3 +19,9 @@ declaration scope ValenciaWealthAllowance:
   output applicable content boolean
   output exemption content money
 ```
+
+```catala
+scope ValenciaWealthAllowance:
+  definition applicable equals personal_obligation and habitual_residence_valencia
+  definition exemption equals if applicable then $2000000.00 else $0.00
+```
