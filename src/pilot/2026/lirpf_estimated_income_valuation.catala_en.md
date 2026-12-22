@@ -15,7 +15,6 @@
 
 ## Contrato del módulo anterior (solo lectura)
 
-    declaration scope LirpfEstimatedIncomeCriterion:
       input within_article_6_5 content boolean
       input loan content boolean
       input capital_raising content boolean

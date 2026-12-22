@@ -51,7 +51,6 @@ Se aplicará el tipo del 0,75 por 100 en las primeras copias de escrituras y act
 
 ## Contrato del módulo anterior (solo lectura)
 
-    declaration scope MadridNotarialResidualRate:
       input first_copy content boolean
       input deed content boolean
       input notarial_record content boolean

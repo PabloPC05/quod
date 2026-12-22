@@ -49,7 +49,6 @@ b) Las transmisiones de valores que incurran en los supuestos a que se refiere e
 
 ## Contrato del módulo anterior (solo lectura)
 
-    declaration scope MadridPropertyGeneralRate:
       input property_transfer content boolean
       input right_creation content boolean
       input right_assignment content boolean
