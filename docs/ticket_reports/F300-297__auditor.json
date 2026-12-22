@@ -1,0 +1,34 @@
+{
+  "ticket_id": "F300-297",
+  "role": "auditor",
+  "module": "Batch_fchargecanariasart31",
+  "thresholds_verified": [
+    "6.5%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-31",
+      "summary": "Revisión estática de sources/ccaa/2026/canarias/BOC-j-2009-90008.md:1411-1470 frente al manifiesto y al contrato público, línea de referencia 1415. Se conserva el texto con sangría Markdown ante >."
+    },
+    {
+      "article": "art-31",
+      "summary": "Producto decimal con una conversión monetaria final."
+    },
+    {
+      "article": "art-31",
+      "summary": "Una única definición sin conflicto interno. El llamador acredita el devengo y los demás requisitos mediante conditions_met. Alcance parcial sin comprobación dinámica ni validación fiscal."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff b59d3332 7fba948a -- src/f300/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/audit300.py",
+      "status": "ok"
+    }
+  ]
+}

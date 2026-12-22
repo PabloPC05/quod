@@ -1,0 +1,34 @@
+{
+  "ticket_id": "F300-071",
+  "role": "auditor",
+  "module": "Batch_bartistemploymentsolidarity",
+  "thresholds_verified": [
+    "9%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-153-ter",
+      "summary": "Revisión estática de sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2641-2648 frente al manifiesto y al contrato público, línea de referencia 2643. Se conserva el texto con sangría Markdown ante >."
+    },
+    {
+      "article": "art-153-ter",
+      "summary": "Producto decimal con una conversión monetaria final."
+    },
+    {
+      "article": "art-153-ter",
+      "summary": "Una única definición sin conflicto interno. El llamador acredita el devengo y los demás requisitos mediante conditions_met. Alcance parcial sin comprobación dinámica ni validación fiscal."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff b59d3332 7fba948a -- src/f300/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/audit300.py",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "ticket_id": "F300-149",
+  "role": "auditor",
+  "module": "Batch_cassociationexclusion",
+  "thresholds_verified": [
+    "0.5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-539",
+      "summary": "Revisión estática de sources/lsc_1_2010/2026/BOE-A-2010-10544.md:6245-6282 frente al manifiesto y al contrato público, línea de referencia 6259. Se conserva el texto con sangría Markdown ante >."
+    },
+    {
+      "article": "art-539",
+      "summary": "Comparación > en la unidad del contrato."
+    },
+    {
+      "article": "art-539",
+      "summary": "Una única definición sin conflicto interno. El llamador acredita el devengo y los demás requisitos mediante conditions_met. Alcance parcial sin comprobación dinámica ni validación fiscal."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff b59d3332 7fba948a -- src/f300/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/audit300.py",
+      "status": "ok"
+    }
+  ]
+}

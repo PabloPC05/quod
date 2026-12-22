@@ -1,0 +1,34 @@
+{
+  "ticket_id": "F300-274",
+  "role": "auditor",
+  "module": "Batch_fcreditasturiasart32sexies",
+  "thresholds_verified": [
+    "100%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-32-sexies",
+      "summary": "Revisión estática de sources/ccaa/2026/asturias/BOE-A-2015-945.md:1385-1394 frente al manifiesto y al contrato público, línea de referencia 1387. Se conserva el texto con sangría Markdown ante >."
+    },
+    {
+      "article": "art-32-sexies",
+      "summary": "Producto decimal con una conversión monetaria final."
+    },
+    {
+      "article": "art-32-sexies",
+      "summary": "Una única definición sin conflicto interno. El llamador acredita el devengo y los demás requisitos mediante conditions_met. Alcance parcial sin comprobación dinámica ni validación fiscal."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff b59d3332 7fba948a -- src/f300/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/audit300.py",
+      "status": "ok"
+    }
+  ]
+}
