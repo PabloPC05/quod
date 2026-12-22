@@ -259,8 +259,8 @@ def load_registry(golden_dir: Path | str = GOLDEN_DIR, src_dir: Path | str | Non
     golden = Path(golden_dir)
     if src_dir is None:
         src_dir = SRC_DIR if golden.resolve() == GOLDEN_DIR.resolve() else golden.parent.parent / "src"
-    root = Path(src_dir).resolve().parent
-    index = SourceIndex.from_directory(Path(src_dir), root) if Path(src_dir).is_dir() else SourceIndex()
+    src = Path(src_dir).resolve()
+    index = SourceIndex.from_directory(src, src.parent) if src.is_dir() else SourceIndex()
     cases: list[GoldenCase] = []
     errors: dict[str, str] = {}
     if golden.is_dir():
