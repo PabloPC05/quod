@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-21",
+  "role": "auditor",
+  "module": "Fifty_grouponegift",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-132-9",
+      "summary": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md L1491-1500. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 99% sobre gross_tax con redondeo final único. Revisión estática de 5 aserciones del Coder y de los indicadores como hechos aportados."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

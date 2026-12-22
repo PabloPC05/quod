@@ -1,0 +1,27 @@
+{
+  "ticket_id": "F50-02",
+  "role": "auditor",
+  "module": "Fifty_vehicletransfer",
+  "thresholds_verified": [
+    "15.00",
+    "8.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-47",
+      "summary": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md L1024-1027. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 8% sobre taxable_base con redondeo final único. Revisión estática de 13 aserciones del Coder y de los indicadores como hechos aportados. passenger_vehicle incluye todoterrenos. Más de 15 CVF o más de 8 m en sus ramas respectivas. Arte independiente."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

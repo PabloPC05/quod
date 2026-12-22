@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-01",
+  "role": "auditor",
+  "module": "Fifty_leasetransfer",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-42",
+      "summary": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md L922-927. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 0.3% sobre taxable_base con redondeo final único. Revisión estática de 5 aserciones del Coder y de los indicadores como hechos aportados."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

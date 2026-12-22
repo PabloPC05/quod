@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-07",
+  "role": "auditor",
+  "module": "Fifty_concession",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-37",
+      "summary": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md L1264-1269. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 8% sobre taxable_base con redondeo final único. Revisión estática de 5 aserciones del Coder y de los indicadores como hechos aportados. qualifying_concession identifica el objeto apto en ambos apartados. subsequent_transfer distingue transmisión ulterior de constitución. En ambos se exige el objeto apto. El tipo es idéntico en ambos supuestos, por lo que subsequent_transfer no altera el cálculo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

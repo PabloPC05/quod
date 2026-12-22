@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-50",
+  "role": "auditor",
+  "module": "Fifty_protectedgift",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-49",
+      "summary": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md L1821-1824. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 99% sobre qualifying_value con redondeo final único. Revisión estática de 6 aserciones del Coder y de los indicadores como hechos aportados. Incompatibilidad con artículo 48 mediante excepción. La aplicación del artículo 48 excluye la reducción mediante excepción."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

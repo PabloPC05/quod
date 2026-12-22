@@ -1,0 +1,31 @@
+{
+  "ticket_id": "F50-30",
+  "role": "auditor",
+  "module": "Fifty_housingcooperative",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-641-17",
+      "summary": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md L1834-1841. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 100% sobre gross_tax con redondeo final único. Revisión estática de 5 aserciones del Coder y de los indicadores como hechos aportados."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-641-17",
+      "summary": "Se añade por el art. 37.8 de la Ley 11/2026, de 9 de julio.. Falta acreditar la fecha de efectos y delimitar los devengos de 2026 antes de admitir el cálculo anual.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

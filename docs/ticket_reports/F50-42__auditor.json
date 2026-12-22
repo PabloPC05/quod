@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-42",
+  "role": "auditor",
+  "module": "Fifty_natureinheritance",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-631-27",
+      "summary": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md L843-846. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 95% sobre qualifying_value con redondeo final único. Revisión estática de 5 aserciones del Coder y de los indicadores como hechos aportados. Espacio protegido del plan o red Natura."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

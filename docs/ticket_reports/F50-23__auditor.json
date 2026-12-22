@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-23",
+  "role": "auditor",
+  "module": "Fifty_ruralland",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-32-ter",
+      "summary": "sources/ccaa/2026/asturias/BOE-A-2015-945.md L1365-1370. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 100% sobre gross_tax con redondeo final único. Revisión estática de 6 aserciones del Coder y de los indicadores como hechos aportados. La construcción ajena excluye mediante excepción. La construcción no afecta se modela como excepción."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}
