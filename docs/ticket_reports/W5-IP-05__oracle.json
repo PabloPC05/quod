@@ -1,0 +1,39 @@
+{
+  "ticket_id": "W5-IP-05",
+  "role": "oracle",
+  "module": "Ip_primary_residence_exemption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "IP 4.9",
+      "summary": "Se detiene el Oracle antes de escribir pruebas hasta que el Planner corrija y recongele la referencia. La huella del archivo coincide con el MANIFEST y la línea 212 respalda el límite de la especificación."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "IP 4.9",
+      "summary": "El campo source_lines.vivienda_habitual_art_4_9 apunta a notas históricas en las líneas 224–226. El texto íntegro del apartado Nueve se encuentra en sources/ip_19_1991/2026/BOE-A-1991-14392.md:212. El prompt omite el precepto aplicable.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W5-IP-05",
+      "status": "ok"
+    },
+    {
+      "command": "shasum -a 256 sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "status": "ok"
+    },
+    {
+      "command": "sed -n '224,226p' sources/ip_19_1991/2026/BOE-A-1991-14392.md | grep -F 'Nueve. La vivienda habitual del contribuyente'",
+      "status": "fail"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-IP-05 --role oracle --base 7efe929",
+      "status": "ok"
+    }
+  ]
+}
