@@ -1,0 +1,32 @@
+{
+  "compiler": "a091f21e35959ca588cb102b657d64631795ae4daa57b837e3366b9b67258ad9",
+  "articles": [
+    {
+      "path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+      "heading": "###### Artículo 1. Escala autonómica.",
+      "sha256": "063b45657b477e3e5974862f9e85f2770736641ea26a0b0950ba2bad7f668c86",
+      "status": "complete",
+      "pending": [],
+      "emitted": true,
+      "cases": 24,
+      "errors": [],
+      "preparation_s": 0.0006929579540155828,
+      "compiler_s": 0.04456808400573209,
+      "verification_s": 0.5369708749931306
+    },
+    {
+      "path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "heading": "###### Artículo 23. Escala autonómica.",
+      "sha256": "69efc60c92275ac7ce135fc64aa110598bcad283032cac82e3b6003feb1e0ac9",
+      "status": "complete",
+      "pending": [],
+      "emitted": true,
+      "cases": 24,
+      "errors": [],
+      "preparation_s": 0.000693791953381151,
+      "compiler_s": 0.035087875032331795,
+      "verification_s": 0.5406920000095852
+    }
+  ],
+  "elapsed_s": 1.1591342079918832
+}

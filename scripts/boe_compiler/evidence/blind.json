@@ -1,0 +1,106 @@
+{
+  "compiler": "a091f21e35959ca588cb102b657d64631795ae4daa57b837e3366b9b67258ad9",
+  "articles": [
+    {
+      "path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "heading": "###### Artículo 4. Escala autonómica o complementaria del impuesto sobre la renta de las personas físicas.",
+      "sha256": "195814244bf8ca9d36567eeeb3eba928c7b5413032ed8cd653a33f1efb06e3a7",
+      "status": "partial",
+      "pending": [
+        3
+      ],
+      "emitted": true,
+      "cases": 24,
+      "errors": [],
+      "preparation_s": 0.0009987909579649568,
+      "compiler_s": 0.03547620901372284,
+      "verification_s": 0.5494664160069078
+    },
+    {
+      "path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "heading": "###### Artículo 611-1. Escala autonómica.",
+      "sha256": "54a27aab153b5efd706ce38d57469815ee639ae20a07d14c55206ed18beda035",
+      "status": "partial",
+      "pending": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "emitted": false,
+      "cases": 0,
+      "errors": [],
+      "preparation_s": 0.0008712499984540045,
+      "compiler_s": 0.0349403340369463,
+      "verification_s": 0.00016799999866634607
+    },
+    {
+      "path": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
+      "heading": "###### Artículo 2. Tarifa autonómica. Escala autonómica del Impuesto sobre la Renta de las Personas Físicas.",
+      "sha256": "0d757841eac95dad979d543a28e2b681a775079b4aaf1946e977a6c056954a85",
+      "status": "partial",
+      "pending": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "emitted": false,
+      "cases": 0,
+      "errors": [],
+      "preparation_s": 0.0007912499713711441,
+      "compiler_s": 0.03501975000835955,
+      "verification_s": 0.00017950002802535892
+    },
+    {
+      "path": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "heading": "###### Artículo 1. Escala autonómica del Impuesto sobre la Renta de las Personas Físicas.",
+      "sha256": "6f67ff2de5a8dd4576ea2f9d9798dfa488f3f9b3a79c060c1ae6db305611c9d6",
+      "status": "partial",
+      "pending": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "emitted": false,
+      "cases": 0,
+      "errors": [],
+      "preparation_s": 0.0006050409865565598,
+      "compiler_s": 0.034888625028543174,
+      "verification_s": 0.00018787500448524952
+    },
+    {
+      "path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "heading": "###### Artículo 13. Mínimo exento.",
+      "sha256": "0d3714817976b5e95a46e3ff2e31e8f89508d19c7122b4ed29593b3fa4ed73fb",
+      "status": "partial",
+      "pending": [
+        3
+      ],
+      "emitted": false,
+      "cases": 0,
+      "errors": [],
+      "preparation_s": 0.000998249975964427,
+      "compiler_s": 0.034765209013130516,
+      "verification_s": 0.0001486249966546893
+    }
+  ],
+  "elapsed_s": 0.730136416037567
+}
