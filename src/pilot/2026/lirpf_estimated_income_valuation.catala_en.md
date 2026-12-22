@@ -49,3 +49,32 @@ declaration scope LirpfEstimatedIncomeValuation:
   output applicable_rate content optional of decimal
   output missing_rate content boolean
 ```
+
+```catala
+scope LirpfEstimatedIncomeValuation:
+  definition presumed_remuneration equals
+    (goods or rights or services)
+    and (employment_yield or capital_yield)
+    and not remuneration_rebutted
+
+  definition use_period_end_legal_rate equals
+    (output of Lirpf_estimated_income_criterion.LirpfEstimatedIncomeCriterion with {
+      -- within_article_6_5: (presumed_remuneration)
+      -- loan: loan
+      -- capital_raising: capital_raising
+      -- use_of_borrowed_capital: use_of_borrowed_capital
+    }).use_period_end_legal_rate
+
+  definition market_value equals
+    if presumed_remuneration and not use_period_end_legal_rate then
+      Present content (if contrary_market_proof then proven_value else independent_consideration)
+    else Absent
+
+  definition applicable_rate equals
+    if use_period_end_legal_rate and period_end >= rate_start and period_end <= rate_end then
+      Present content legal_rate
+    else Absent
+
+  definition missing_rate equals
+    use_period_end_legal_rate and not (period_end >= rate_start and period_end <= rate_end)
+```
