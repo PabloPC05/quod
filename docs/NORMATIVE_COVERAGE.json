@@ -395,16 +395,16 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 144,
-        "pendiente_with_code": 0,
+        "pendiente_with_code": 1,
         "pendiente_with_module": 2,
         "pendiente_without_module": 142,
         "planned_only": 0,
         "total": 167,
         "validado_aeat": 0,
-        "with_effective_catala": 18,
+        "with_effective_catala": 19,
         "with_module": 20
       },
-      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -1139,13 +1139,13 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 144,
-        "pendiente_with_code": 0,
+        "pendiente_with_code": 1,
         "pendiente_with_module": 2,
         "pendiente_without_module": 142,
         "planned_only": 0,
         "total": 167,
         "validado_aeat": 0,
-        "with_effective_catala": 18,
+        "with_effective_catala": 19,
         "with_module": 20
       },
       "indexed": true,
@@ -1161,8 +1161,8 @@
         "with_module_of_total": 12.0
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
       "snapshots": [
         {
@@ -2762,10 +2762,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 52,
-      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░",
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░",
       "modules_total_scope": 52,
       "modules_verified_pct": 0.0,
-      "modules_with_effective_catala": 40,
+      "modules_with_effective_catala": 41,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 0,
@@ -2775,7 +2775,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 49,
-      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░",
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░",
       "precepts_verified_pct": 0.0,
       "wave": "fiscal"
     }
@@ -32865,7 +32865,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Catalunya_wealth_minimum",
       "module_path": "src/pilot/2026/catalunya_wealth_minimum.catala_en.md",
@@ -33537,9 +33537,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 41,
+      "skeletons_only": 40,
       "total_in_src": 414,
-      "with_effective_catala": 373
+      "with_effective_catala": 374
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -33558,13 +33558,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 105,
+      "pendiente_with_code": 106,
       "pendiente_with_module": 156,
       "pendiente_without_module": 6269,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 578,
+      "with_effective_catala": 579,
       "with_module": 629
     },
     "primary_norms_total": 40,

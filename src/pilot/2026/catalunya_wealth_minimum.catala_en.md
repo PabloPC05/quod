@@ -16,3 +16,8 @@ Importe nominal del mínimo, sin liquidación del impuesto. Los hechos de entrad
 declaration scope CatalunyaWealthMinimum:
   output minimum_amount content money
 ```
+
+```catala
+scope CatalunyaWealthMinimum:
+  definition minimum_amount equals $500000.00
+```
