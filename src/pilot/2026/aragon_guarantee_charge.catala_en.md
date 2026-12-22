@@ -24,3 +24,16 @@ declaration scope AragonGuaranteeCharge:
   output applicable content boolean
   output tax_charge content money
 ```
+
+```catala
+scope AragonGuaranteeCharge:
+  definition applicable equals
+    first_copy
+    and deed
+    and (security_creation or security_change)
+    and beneficiary_sgr
+    and registered_in_aragon
+
+  definition tax_charge equals
+    if applicable then liquidable_base * 0.001 else $0.00
+```
