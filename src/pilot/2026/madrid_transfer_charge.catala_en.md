@@ -18,3 +18,10 @@ declaration scope MadridTransferCharge:
   input applicable_rate content decimal
   output tax_charge content money
 ```
+
+```catala
+scope MadridTransferCharge:
+  assertion taxable_base >= $0.00
+  assertion applicable_rate >= 0.0
+  definition tax_charge equals taxable_base * applicable_rate
+```
