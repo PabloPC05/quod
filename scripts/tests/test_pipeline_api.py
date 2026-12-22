@@ -551,6 +551,19 @@ class TechnicalTest(unittest.TestCase):
         return call(self, self.root, "gate", "technical", *self.common, "--spec-hash", self.spec,
                     "--candidate-sha", candidate, "--changed-files-json", json.dumps(changes))
 
+    def test_prepare_requires_frozen_files(self) -> None:
+        for missing in (self.module, self.tests):
+            with self.subTest(path=missing):
+                git(self.root, "checkout", "--detach", self.base)
+                git(self.root, "rm", missing)
+                git(self.root, "commit", "-qm", "base incompleta")
+                args = self.common.copy()
+                args[args.index(self.base)] = git(self.root, "rev-parse", "HEAD").stdout.strip()
+                code, result = call(self, self.root, "prepare-unit", *args,
+                                    "--source-hashes-json", json.dumps({self.unit: self.obligation["source_sha256"]}),
+                                    "--idempotency-key", "fixture")
+                self.assertEqual((code, result["problems"][0]["code"]), (4, "technical.file_type"))
+
     def test_receipt_partial_manifest_and_verification(self) -> None:
         candidate = self.candidate()
         with (

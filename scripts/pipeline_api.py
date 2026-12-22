@@ -675,19 +675,24 @@ def technical_spec(args: argparse.Namespace, root: Path) -> tuple[dict, dict, st
     if len(supplied) != len(obligations) or supplied.keys() != bindings.keys():
         raise ApiError("not_ready", "technical.obligations", "Las obligaciones no coinciden con el plan congelado")
 
-    inventory: dict[str, Any] = {}
-    _, errors = build_coverage.compute_coverage(root, inventory=inventory)
-    if errors:
-        raise ApiError("not_ready", "technical.coverage", "Inventario normativo no verificable", data={"errors": errors})
-    hashes = {}
     for obligation_id, binding in bindings.items():
         if not isinstance(binding, dict):
             raise UsageError("technical.plan", "Vínculo de obligación inválido")
         scope = binding.get("scope")
         if not isinstance(scope, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", scope):
             raise UsageError("technical.scope", "Nombre de scope inválido en el plan")
-        technical_path(binding.get("module"), test=False)
-        technical_path(binding.get("test"), test=True)
+        for key in ("module", "test"):
+            path = technical_path(binding.get(key), test=key == "test")
+            entry = technical_git(root, "ls-tree", base_sha, "--", path)
+            if not entry.startswith("100644 blob "):
+                raise ApiError("not_ready", "technical.file_type", f"Falta un archivo regular en la base: {path}")
+
+    inventory: dict[str, Any] = {}
+    _, errors = build_coverage.compute_coverage(root, inventory=inventory)
+    if errors:
+        raise ApiError("not_ready", "technical.coverage", "Inventario normativo no verificable", data={"errors": errors})
+    hashes = {}
+    for obligation_id, binding in bindings.items():
         if binding.get("completeness") not in ("complete", "partial"):
             raise UsageError("technical.completeness", "Falta la completitud aprobada de una obligación")
         item = supplied[obligation_id]
