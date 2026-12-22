@@ -23,3 +23,19 @@ declaration scope AndaluciaPropertyTransfer:
   output applicable content boolean
   output tax_charge content money
 ```
+
+```catala
+scope AndaluciaPropertyTransfer:
+  definition applicable equals
+    not special_regime
+    and (
+      property_transfer
+      or (
+        (right_creation or right_assignment)
+        and not security_right
+      )
+    )
+
+  definition tax_charge equals
+    if applicable then liquidable_base * 0.07 else $0.00
+```
