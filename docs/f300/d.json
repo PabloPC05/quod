@@ -1,0 +1,502 @@
+[
+  {
+    "index": 3513,
+    "name": "DebtorPublicationThreshold",
+    "kind": "gt",
+    "value": "600000",
+    "unit": "EUR",
+    "scope_es": "Umbral del importe total computable pendiente de ingreso por deudas y sanciones para el listado público de deudores.",
+    "quote": "en su caso las que se hubieran exigido tras la declaración de responsabilidad solidaria, supere el importe de 600.000 euros. b) Que dichas deudas o sanciones tributarias no hubiesen sido pagadas transcurrido el plazo",
+    "doubt": ""
+  },
+  {
+    "index": 3517,
+    "name": "AllegationsMinimum",
+    "kind": "ge",
+    "value": "10",
+    "unit": "days",
+    "scope_es": "Duración mínima del trámite de alegaciones en aplicación de tributos, sin evaluar el máximo.",
+    "quote": "pondrá de manifiesto en el trámite de alegaciones. El trámite de alegaciones no podrá tener una duración inferior a 10 días ni superior a 15. 9\\. Las actuaciones de la Administración y de los obligados tributarios en los",
+    "doubt": ""
+  },
+  {
+    "index": 3530,
+    "name": "NoticeAppearanceWindow",
+    "kind": "le",
+    "value": "15",
+    "unit": "days",
+    "scope_es": "Plazo de comparecencia para notificación en días naturales desde el siguiente a la publicación del anuncio en el BOE.",
+    "quote": "mismas deberá comparecer para ser notificado. En todo caso, la comparecencia deberá producirse en el plazo de 15 días naturales, contados desde el siguiente al de la publicación del anuncio en el \"Boletín Oficial",
+    "doubt": ""
+  },
+  {
+    "index": 3553,
+    "name": "AppraisalAbsoluteLimit",
+    "kind": "le",
+    "value": "120000",
+    "unit": "EUR",
+    "scope_es": "Límite monetario de la diferencia absoluta entre valor del perito administrativo y tasación del perito del obligado, supuesto satisfecho el límite relativo.",
+    "quote": "practicada por el perito designado por el obligado tributario, considerada en valores absolutos, es igual o inferior a 120.000 euros y al 10 por ciento de dicha tasación, esta última servirá de base para la liquidación. Si la",
+    "doubt": ""
+  },
+  {
+    "index": 3564,
+    "name": "EvidenceMeasureRatification",
+    "kind": "le",
+    "value": "15",
+    "unit": "days",
+    "scope_es": "Plazo para que el órgano liquidador ratifique las medidas cautelares de inspección desde su adopción.",
+    "quote": "reparación. 3\\. Las medidas adoptadas deberán ser ratificadas por el órgano competente para liquidar en el plazo de 15 días desde su adopción y se levantarán si desaparecen las circunstancias que las motivaron.",
+    "doubt": ""
+  },
+  {
+    "index": 3568,
+    "name": "OrdinaryInspectionTerm",
+    "kind": "le",
+    "value": "18",
+    "unit": "months",
+    "scope_es": "Plazo general de conclusión de la inspección sobre duración computable, sin ampliaciones ni supuestos especiales.",
+    "quote": "1\\. Las actuaciones del procedimiento de inspección deberán concluir en el plazo de: a) 18 meses, con carácter general. b) 27 meses, cuando concurra alguna de las siguientes circunstancias en",
+    "doubt": ""
+  },
+  {
+    "index": 3590,
+    "name": "TreasuryAwardCeiling",
+    "kind": "percent",
+    "value": "75",
+    "unit": "EUR",
+    "scope_es": "Techo de adjudicación a la Hacienda Pública sobre el tipo inicial del procedimiento de enajenación, antes de comparar con el débito.",
+    "quote": "enajenación. La adjudicación se acordará por el importe del débito perseguido, sin que, en ningún caso, pueda rebasar el 75 por ciento del tipo inicial fijado en el procedimiento de enajenación. 3\\. La Administración tributaria no",
+    "doubt": ""
+  },
+  {
+    "index": 3599,
+    "name": "JointInspectionNotice",
+    "kind": "le",
+    "value": "60",
+    "unit": "days",
+    "scope_es": "Plazo en días naturales desde la emisión del informe final de inspección conjunta para notificarlo a los obligados.",
+    "quote": "se documentarán, en su caso, en un informe final que se notificará a los obligados tributarios en el plazo de 60 días naturales desde su emisión. Dicho informe recogerá, en su caso, los hechos y circunstancias",
+    "doubt": ""
+  },
+  {
+    "index": 3616,
+    "name": "RepeatedOffenceFineThreshold",
+    "kind": "ge",
+    "value": "30000",
+    "unit": "EUR",
+    "scope_es": "Mínimo de multa grave o muy grave para considerar sanciones accesorias del apartado inicial cuando se aplicó la graduación por repetición.",
+    "quote": "1\\. Cuando la multa pecuniaria impuesta por infracción grave o muy grave sea de importe igual o superior a 30.000 euros y se hubiera utilizado el criterio de graduación de comisión repetida de infracciones",
+    "doubt": ""
+  },
+  {
+    "index": 3619,
+    "name": "IncomeAllocationFine",
+    "kind": "percent",
+    "value": "40",
+    "unit": "EUR",
+    "scope_es": "Multa sobre la base sancionable depurada por falta de imputación o imputación incorrecta de bases imponibles o resultados a socios o miembros.",
+    "quote": "miembro y las que se imputaron a cada uno de ellos. 2\\. La sanción consistirá en multa pecuniaria proporcional del 40 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3620,
+    "name": "CreditAllocationFine",
+    "kind": "percent",
+    "value": "75",
+    "unit": "EUR",
+    "scope_es": "Multa sobre la base sancionable depurada por imputación incorrecta a socios o miembros de deducciones, bonificaciones o pagos a cuenta.",
+    "quote": "miembro y las que se imputaron a cada uno de ellos. 2\\. La sanción consistirá en multa pecuniaria proporcional del 75 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3621,
+    "name": "LateReturnFine",
+    "kind": "fixed",
+    "value": "200",
+    "unit": "EUR",
+    "scope_es": "Multa ordinaria por una autoliquidación fuera de plazo sin perjuicio económico, con requerimiento previo y sin modalidades especiales.",
+    "quote": "Pública. La infracción prevista en este apartado será leve. La sanción consistirá en multa pecuniaria fija de 200 euros o, si se trata de declaraciones censales o la relativa a la comunicación de la designación del",
+    "doubt": ""
+  },
+  {
+    "index": 3622,
+    "name": "InaccurateReturnFine",
+    "kind": "fixed",
+    "value": "150",
+    "unit": "EUR",
+    "scope_es": "Multa por una autoliquidación incompleta sin perjuicio económico presentada por el medio correcto, fuera de supuestos especiales.",
+    "quote": "inexacta o con datos falsos autoliquidaciones o declaraciones, la sanción consistirá en multa pecuniaria fija de 150 euros. Si se presentan autoliquidaciones, declaraciones u otros documentos con trascendencia",
+    "doubt": ""
+  },
+  {
+    "index": 3623,
+    "name": "AccountingDefaultFine",
+    "kind": "fixed",
+    "value": "150",
+    "unit": "EUR",
+    "scope_es": "Multa residual por una infracción contable o registral grave sin supuesto específico de cuantificación.",
+    "quote": "2\\. La infracción prevista en este artículo será grave. 3\\. La sanción consistirá en multa pecuniaria fija de 150 euros, salvo que sea de aplicación lo dispuesto en los párrafos siguientes. La inexactitud u omisión",
+    "doubt": ""
+  },
+  {
+    "index": 3624,
+    "name": "MissingInvoiceFine",
+    "kind": "fixed",
+    "value": "300",
+    "unit": "EUR",
+    "scope_es": "Multa base por una operación de importe desconocido sin emisión o conservación de la factura exigida, antes de graduación.",
+    "quote": "Cuando no sea posible conocer el importe de las operaciones a que se refiere la infracción, la sanción será de 300 euros por cada operación respecto de la que no se haya emitido o conservado la correspondiente factura",
+    "doubt": ""
+  },
+  {
+    "index": 3625,
+    "name": "SoftwareSaleFine",
+    "kind": "fixed",
+    "value": "150000",
+    "unit": "EUR",
+    "scope_es": "Multa por un ejercicio con ventas y un tipo de programa infractor del apartado primero, excluida la falta de certificado de la letra f).",
+    "quote": "serán graves. 4\\. La infracción señalada en el apartado 1 anterior se sancionará con multa pecuniaria fija de 150.000 euros, por cada ejercicio económico en el que se hayan producido ventas y por cada tipo distinto de",
+    "doubt": ""
+  },
+  {
+    "index": 3626,
+    "name": "IdentificationDefaultFine",
+    "kind": "fixed",
+    "value": "150",
+    "unit": "EUR",
+    "scope_es": "Multa por una infracción leve de las obligaciones relativas al número de identificación fiscal.",
+    "quote": "grave de acuerdo con lo dispuesto en el apartado siguiente. La sanción consistirá en multa pecuniaria fija de 150 euros. 2\\. La infracción prevista en el apartado 1 será grave cuando se trate del incumplimiento de",
+    "doubt": ""
+  },
+  {
+    "index": 3627,
+    "name": "ObstructionDefaultFine",
+    "kind": "fixed",
+    "value": "150",
+    "unit": "EUR",
+    "scope_es": "Multa residual por una infracción de resistencia u obstrucción a la Administración tributaria fuera de supuestos especiales.",
+    "quote": "2\\. La infracción prevista en este artículo será grave. 3\\. La sanción consistirá en multa pecuniaria fija de 150 euros salvo que sea de aplicación lo dispuesto en los apartados siguientes de este artículo. 4\\.",
+    "doubt": ""
+  },
+  {
+    "index": 3628,
+    "name": "WithholderSecrecyFine",
+    "kind": "fixed",
+    "value": "300",
+    "unit": "EUR",
+    "scope_es": "Multa base por un dato o conjunto de datos de una misma persona comunicado indebidamente por el retenedor, antes de graduación.",
+    "quote": "cuenta. La infracción prevista en este artículo será grave. 2\\. La sanción consistirá en multa pecuniaria fija de 300 euros por cada dato o conjunto de datos referidos a una misma persona o entidad que hubiera sido",
+    "doubt": ""
+  },
+  {
+    "index": 3629,
+    "name": "WithholdingDataFine",
+    "kind": "percent",
+    "value": "35",
+    "unit": "EUR",
+    "scope_es": "Multa leve sobre la diferencia de retención procedente y practicada por datos incorrectos al pagador, con obligación de autoliquidar las rentas.",
+    "quote": "aplicación de los datos falsos, incompletos o inexactos. La sanción consistirá en multa pecuniaria proporcional del 35 por ciento. 3\\. La infracción será muy grave cuando el obligado tributario no tenga obligación de presentar",
+    "doubt": ""
+  },
+  {
+    "index": 4656,
+    "name": "LargeBusinessRegister",
+    "kind": "gt",
+    "value": "6010121.04",
+    "unit": "EUR",
+    "scope_es": "Umbral de volumen de operaciones del año natural inmediato anterior conforme al IVA para el Registro de grandes empresas.",
+    "quote": "grandes empresas estará formado por aquellos obligados tributarios cuyo volumen de operaciones supere la cifra de 6.010.121,04 euros durante el año natural inmediato anterior, calculado conforme a lo dispuesto en el artículo 121",
+    "doubt": ""
+  },
+  {
+    "index": 4678,
+    "name": "MinorIdentificationAge",
+    "kind": "lt",
+    "value": "14",
+    "unit": "years",
+    "scope_es": "Condición de edad en años cumplidos para la vía de obtención de identificación fiscal propia por españoles sin obligación de DNI por minoría de edad.",
+    "quote": "estén obligados a obtener el documento nacional de identidad por residir en el extranjero o por ser menores de 14 años, deberán obtener un número de identificación fiscal propio. Para ello, podrán solicitar el",
+    "doubt": ""
+  },
+  {
+    "index": 4687,
+    "name": "NonresidentExchangeLimit",
+    "kind": "lt",
+    "value": "3000",
+    "unit": "EUR",
+    "scope_es": "Umbral de importe de cambio de moneda para omitir la comunicación del número de identificación fiscal a la entidad de crédito acreditando no residencia.",
+    "quote": "entidades de crédito en las operaciones de cambio de moneda y compra de cheques de viaje por importe inferior a 3.000 euros, por quien acredite su condición de no residente en el momento de la realización de la",
+    "doubt": ""
+  },
+  {
+    "index": 4691,
+    "name": "ExternalReportingExclusion",
+    "kind": "le",
+    "value": "3005.06",
+    "unit": "EUR",
+    "scope_es": "Límite del mayor total anual computable por contraparte para la exclusión de declarar operaciones con terceros, sin cobros por cuenta ajena.",
+    "quote": "hayan realizado operaciones que en su conjunto, respecto de otra persona o entidad, hayan superado la cifra de 3.005,06 euros durante el año natural correspondiente o de 300,51 euros durante el mismo periodo, cuando, en",
+    "doubt": ""
+  },
+  {
+    "index": 4692,
+    "name": "CounterpartyReportingThreshold",
+    "kind": "gt",
+    "value": "3005.06",
+    "unit": "EUR",
+    "scope_es": "Umbral ordinario del total anual computable por contraparte para incluirla en la declaración de operaciones con terceros.",
+    "quote": "efectuado operaciones que en su conjunto para cada una de dichas personas o entidades hayan superado la cifra de 3.005,06 euros durante el año natural correspondiente. La información sobre las operaciones a las que se",
+    "doubt": ""
+  },
+  {
+    "index": 4693,
+    "name": "CashReportingThreshold",
+    "kind": "gt",
+    "value": "6000",
+    "unit": "EUR",
+    "scope_es": "Umbral de cobros en metálico por cada persona o entidad relacionada para consignarlos en la declaración.",
+    "quote": "cobro según lo dispuesto en el artículo 31.3 de este Reglamento. h) Se harán constar los importes superiores a 6.000 euros que se hubieran percibido en metálico de cada una de las personas o entidades relacionadas en la",
+    "doubt": ""
+  },
+  {
+    "index": 4697,
+    "name": "LoanBalanceReporting",
+    "kind": "gt",
+    "value": "6000",
+    "unit": "EUR",
+    "scope_es": "Umbral del saldo de un préstamo concedido por entidad de crédito al cierre de diciembre para la declaración informativa anual.",
+    "quote": "presentar las siguientes declaraciones informativas anuales: a) Declaración de los saldos por importe superior a 6.000 euros, existentes a 31 de diciembre, de los créditos y préstamos por ellas concedidos en la que se",
+    "doubt": ""
+  },
+  {
+    "index": 4699,
+    "name": "CardReportingExclusion",
+    "kind": "lt",
+    "value": "25000",
+    "unit": "EUR",
+    "scope_es": "Exclusión informativa de una tarjeta sobre el mayor entre el total anual de cargos y el total anual de abonos.",
+    "quote": "cuyo importe total de cargos y cuyo importe total de abonos registrados en el ejercicio hayan sido inferiores a 25.000 euros. 3\\. La información a suministrar a la Administración tributaria comprenderá los siguientes",
+    "doubt": ""
+  },
+  {
+    "index": 4705,
+    "name": "CashChequeReporting",
+    "kind": "gt",
+    "value": "3000",
+    "unit": "EUR",
+    "scope_es": "Umbral de valor facial del cheque librado por persona distinta de entidad de crédito y abonado en efectivo fuera de cuenta.",
+    "quote": "entidad de crédito, o que, habiendo sido librados por personas distintas, tuvieran un valor facial superior a 3.000 euros. 2\\. A estos efectos, las entidades de crédito deberán presentar una declaración que contendrá,",
+    "doubt": ""
+  },
+  {
+    "index": 4707,
+    "name": "ForeignAccountExclusion",
+    "kind": "le",
+    "value": "50000",
+    "unit": "EUR",
+    "scope_es": "Límite agregado de saldos de cuentas extranjeras al cierre de diciembre para la exención informativa, cumplido el requisito de saldos medios.",
+    "quote": "cuenta cuando los saldos a 31 de diciembre a los que se refiere el apartado 2.d) no superen, conjuntamente, los 50.000 euros, y la misma circunstancia concurra en relación con los saldos medios a que se refiere el mismo",
+    "doubt": ""
+  },
+  {
+    "index": 4708,
+    "name": "ForeignSecuritiesExclusion",
+    "kind": "le",
+    "value": "50000",
+    "unit": "EUR",
+    "scope_es": "Límite conjunto para la exención informativa sobre la suma de valores computables de títulos, activos, derechos, seguros y rentas en el extranjero.",
+    "quote": "apartado 3.a) y el valor de capitalización señalado en el apartado 3.b), no superen, conjuntamente, el importe de 50.000 euros. En caso de superarse dicho límite conjunto deberá informarse sobre todos los títulos, activos,",
+    "doubt": ""
+  },
+  {
+    "index": 4709,
+    "name": "ForeignVirtualCurrencyExclusion",
+    "kind": "le",
+    "value": "50000",
+    "unit": "EUR",
+    "scope_es": "Límite conjunto de saldos en euros de monedas virtuales en el extranjero al cierre de diciembre para la exención informativa.",
+    "quote": "saldos a 31 de diciembre a los que se refiere el apartado 3.c) valorados en euros no superen, conjuntamente, los 50.000 euros. En caso de superarse dicho límite conjunto deberá informarse sobre todas las monedas virtuales.",
+    "doubt": ""
+  },
+  {
+    "index": 4714,
+    "name": "NearZeroNominalRate",
+    "kind": "lt",
+    "value": "1",
+    "unit": "percent_points",
+    "scope_es": "Criterio de tipo nominal nulo o casi nulo en la jurisdicción de residencia del destinatario para la seña distintiva de pagos transfronterizos.",
+    "quote": "0 cuando el país o territorio de residencia del destinatario determina un tipo impositivo nominal inferior al 1 por ciento. c) En relación con la seña distintiva del apartado 1, letra d), de la categoría C del anexo IV",
+    "doubt": ""
+  },
+  {
+    "index": 4724,
+    "name": "ForeignPropertyExclusion",
+    "kind": "le",
+    "value": "50000",
+    "unit": "EUR",
+    "scope_es": "Límite conjunto de valores computables de inmuebles y derechos inmobiliarios en el extranjero para la exención informativa.",
+    "quote": "bien inmueble cuando los valores a que se refieren los apartados 2.d), 3 y 4 no superasen, conjuntamente, los 50.000 euros. En caso de superarse dicho límite conjunto deberá informarse sobre todos los inmuebles y",
+    "doubt": ""
+  },
+  {
+    "index": 4726,
+    "name": "InformationRequestMinimum",
+    "kind": "ge",
+    "value": "10",
+    "unit": "days",
+    "scope_es": "Plazo mínimo ordinario concedido para aportar información desde el día siguiente a la notificación del requerimiento, sin actuación inmediata.",
+    "quote": "los que se requiere la información. 2\\. En los requerimientos de información se concederá un plazo no inferior a 10 días, contados a partir del día siguiente al de la notificación del requerimiento, para aportar la",
+    "doubt": ""
+  },
+  {
+    "index": 4728,
+    "name": "BankingRequestMinimum",
+    "kind": "ge",
+    "value": "15",
+    "unit": "days",
+    "scope_es": "Plazo mínimo concedido a la entidad requerida para aportar datos de movimientos bancarios desde el día siguiente a la notificación.",
+    "quote": "entidad requerida deberá aportar los datos solicitados en el plazo otorgado para ello que no podrá ser inferior a 15 días, contados a partir del día siguiente al de la notificación del requerimiento. Ese mismo plazo",
+    "doubt": ""
+  },
+  {
+    "index": 4744,
+    "name": "CertificateIssueWindow",
+    "kind": "le",
+    "value": "20",
+    "unit": "days",
+    "scope_es": "Plazo ordinario de expedición del certificado tributario sin norma especial.",
+    "quote": "1\\. El órgano competente de la Administración tributaria deberá expedir el certificado en el plazo de 20 días, salvo que en la normativa reguladora del certificado se haya fijado un plazo distinto. El",
+    "doubt": ""
+  },
+  {
+    "index": 4757,
+    "name": "InitiationNoticeMinimum",
+    "kind": "ge",
+    "value": "10",
+    "unit": "days",
+    "scope_es": "Plazo mínimo concedido al obligado para comparecer desde el día siguiente a la notificación de inicio sin personación.",
+    "quote": "en los supuestos de iniciación mediante personación, se concederá al obligado tributario un plazo no inferior a 10 días, contados a partir del día siguiente al de la notificación de la comunicación de inicio, para",
+    "doubt": ""
+  },
+  {
+    "index": 4809,
+    "name": "TaxAccountCreditRatio",
+    "kind": "ge",
+    "value": "40",
+    "unit": "percent_points",
+    "scope_es": "Proporción mínima de créditos reconocidos sobre deudas devengadas computables positivas del ejercicio anterior para la solicitud de cuenta corriente tributaria.",
+    "quote": "durante el ejercicio inmediatamente anterior al de la solicitud de la cuenta corriente sea equivalente, al menos, al 40 por ciento de las deudas tributarias devengadas durante el mismo periodo de tiempo. A efectos de este",
+    "doubt": ""
+  },
+  {
+    "index": 4851,
+    "name": "InspectionAppearanceMinimum",
+    "kind": "ge",
+    "value": "10",
+    "unit": "days",
+    "scope_es": "Plazo mínimo para comparecer en oficinas desde el día siguiente a la notificación del requerimiento inspector realizado sin presencia del obligado.",
+    "quote": "Administración tributaria no realizados en presencia del obligado tributario deberán habilitar para ello un plazo mínimo de 10 días, contados a partir del día siguiente al de la notificación del requerimiento. 4\\. Sin perjuicio",
+    "doubt": ""
+  },
+  {
+    "index": 4855,
+    "name": "InspectionPauseMinimum",
+    "kind": "ge",
+    "value": "7",
+    "unit": "days",
+    "scope_es": "Duración mínima en días naturales de cada periodo solicitado por el obligado antes del trámite de audiencia en inspección.",
+    "quote": "refiere el apartado 4 del artículo 150 de la Ley 58/2003, de 17 de diciembre, General Tributaria, de un mínimo de 7 días naturales cada uno. Los periodos solicitados no podrán exceder en su conjunto de 60 días",
+    "doubt": ""
+  },
+  {
+    "index": 4857,
+    "name": "SettlementGuaranteeSupplement",
+    "kind": "percent",
+    "value": "20",
+    "unit": "EUR",
+    "scope_es": "Cobertura adicional de la garantía del acta con acuerdo sobre la suma de deuda tributaria y sanción.",
+    "quote": "la entidad aseguradora. La garantía deberá cubrir el importe total de la deuda tributaria, de la sanción y el 20 por ciento de ambas cantidades. Será de duración indefinida y permanecerá vigente hasta que se produzca la",
+    "doubt": ""
+  },
+  {
+    "index": 4866,
+    "name": "GroupInspectionPauseLimit",
+    "kind": "le",
+    "value": "60",
+    "unit": "days",
+    "scope_es": "Máximo de días naturales solicitables por sociedad integrada en el grupo fiscal para cada procedimiento propio, sin calcular la extensión del grupo.",
+    "quote": "sociedades integradas en el grupo fiscal. Las sociedades integradas en el grupo fiscal podrán solicitar hasta 60 días naturales para cada uno de sus procedimientos, pero el periodo por el que se extenderá el plazo",
+    "doubt": ""
+  },
+  {
+    "index": 4871,
+    "name": "CriminalAssessmentHearing",
+    "kind": "le",
+    "value": "15",
+    "unit": "days",
+    "scope_es": "Plazo de alegaciones en días naturales desde el día siguiente a la notificación de la propuesta de liquidación vinculada a delito.",
+    "quote": "efectuar las alegaciones que considere oportunas en el correspondiente trámite de audiencia, dentro del plazo de los 15 días naturales, contados a partir del día siguiente al de la fecha en que se haya notificado dicha",
+    "doubt": ""
+  },
+  {
+    "index": 4880,
+    "name": "MutualAssistanceResponse",
+    "kind": "le",
+    "value": "3",
+    "unit": "months",
+    "scope_es": "Plazo máximo ordinario de remisión interna de información para asistencia mutua fuera del supuesto de plazo abreviado.",
+    "quote": "correspondiente al que se refiere el apartado anterior deberá remitir dicha información en el plazo máximo de 3 meses, salvo que la normativa sobre asistencia mutua establezca un plazo inferior a 6 meses para la",
+    "doubt": ""
+  },
+  {
+    "index": 4933,
+    "name": "DeferralGuaranteeSupplement",
+    "kind": "percent",
+    "value": "25",
+    "unit": "EUR",
+    "scope_es": "Cobertura adicional de la garantía de aplazamiento en periodo voluntario sobre la suma de deuda e intereses de demora.",
+    "quote": "cubrirá el importe de la deuda en periodo voluntario, de los intereses de demora que genere el aplazamiento y un 25 por ciento de la suma de ambas partidas. Cuando la deuda se encuentre en periodo ejecutivo, la garantía",
+    "doubt": ""
+  },
+  {
+    "index": 4988,
+    "name": "ElectronicAuctionMinimum",
+    "kind": "ge",
+    "value": "15",
+    "unit": "days",
+    "scope_es": "Intervalo mínimo entre la práctica de las notificaciones y la celebración de la subasta electrónica.",
+    "quote": "notificaciones a las que se refiere este apartado, para la celebración de la subasta electrónica transcurrirán 15 días como mínimo. 3\\. La subasta se anunciará mediante su publicación en el Boletín Oficial del",
+    "doubt": ""
+  },
+  {
+    "index": 4991,
+    "name": "MovableAuctionDeposit",
+    "kind": "percent",
+    "value": "10",
+    "unit": "EUR",
+    "scope_es": "Depósito para licitar sobre el tipo de subasta de bienes o lotes exclusivamente muebles.",
+    "quote": "1\\. Todo licitador, para ser admitido como tal, deberá constituir el siguiente depósito: a) Un depósito del 10 por ciento del tipo de subasta cuando los bienes o lotes por los que desee pujar sean exclusivamente bienes",
+    "doubt": ""
+  },
+  {
+    "index": 4993,
+    "name": "AuctionOpeningBid",
+    "kind": "percent",
+    "value": "10",
+    "unit": "EUR",
+    "scope_es": "Puja mínima sobre el tipo de subasta en el supuesto ordinario sin la excepción por cargas.",
+    "quote": "de esta circunstancia por el sistema. 3\\. El importe de salida o puja mínima del bien o lote subastado será el 10 por ciento del tipo de subasta, salvo que estos bienes o lotes tengan una carga superior o igual al 25 por",
+    "doubt": ""
+  },
+  {
+    "index": 4994,
+    "name": "AuctionBoardWindow",
+    "kind": "le",
+    "value": "15",
+    "unit": "days",
+    "scope_es": "Plazo máximo en días naturales para la reunión de la Mesa una vez finalizada la presentación de ofertas.",
+    "quote": "1\\. Finalizada la fase de presentación de ofertas la Mesa se reunirá en el plazo máximo de 15 días naturales y procederá a adjudicar los bienes o lotes subastados o declarar desierta la subasta",
+    "doubt": ""
+  }
+]
