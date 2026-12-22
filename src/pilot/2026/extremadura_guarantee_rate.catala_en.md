@@ -23,3 +23,16 @@ declaration scope ExtremaduraGuaranteeRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope ExtremaduraGuaranteeRate:
+  definition applicable equals
+    notarial_document
+    and (creation or cancellation)
+    and real_security_right
+    and taxpayer_guarantee_society
+    and activity_in_extremadura
+
+  definition applicable_rate equals
+    if applicable then 0.001 else 0.0
+```
