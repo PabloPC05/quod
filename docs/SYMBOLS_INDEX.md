@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7679 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7677 |
 
 ## 1. Resumen por módulo
 
@@ -9153,8 +9153,8 @@ Dependencias: `Lirpf_estimated_income_criterion`
 **`LirpfEstimatedIncomeValuation`**
 
 - entradas: `capital_raising` (boolean), `capital_yield` (boolean), `contrary_market_proof` (boolean), `employment_yield` (boolean), `goods` (boolean), `independent_consideration` (money), `legal_rate` (decimal), `loan` (boolean), `period_end` (date), `proven_value` (money), `rate_end` (date), `rate_start` (date), `remuneration_rebutted` (boolean), `rights` (boolean), `services` (boolean), `use_of_borrowed_capital` (boolean)
-- internos: `presumed_remuneration` (boolean)
-- sub-scopes: `prior` (scope `Lirpf_estimated_income_criterion.LirpfEstimatedIncomeCriterion`)
+- internos: `presumed_remuneration` (boolean), `use_period_end_legal_rate` (boolean)
+- sub-scopes: —
 - salidas: `applicable_rate` (optional of decimal), `market_value` (optional of money), `missing_rate` (boolean)
 
 ### `Madrid_ip_minimum` — `src/pilot/2026/madrid_ip_minimum.catala_en.md`
@@ -9180,7 +9180,7 @@ Dependencias: `Madrid_notarial_residual_rate`
 
 - entradas: `deed` (boolean), `first_copy` (boolean), `home_loan_mortgage` (boolean), `housing_transfer` (boolean), `individual_borrower` (boolean), `individual_buyer` (boolean), `notarial_record` (boolean), `property_transfer` (boolean), `qualifying_sgr` (boolean), `rank_change` (boolean), `security_creation_or_change` (boolean), `taxable_base` (money), `vat_exemption_waived` (boolean)
 - internos: `covered_32` (boolean), `covered_33` (boolean), `covered_34` (boolean), `covered_35` (boolean)
-- sub-scopes: `prior` (scope `Madrid_notarial_residual_rate.MadridNotarialResidualRate`)
+- sub-scopes: —
 - salidas: `residual_charge` (optional of money), `residual_rate` (optional of decimal)
 
 ### `Madrid_notarial_residual_rate` — `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md`
@@ -9206,7 +9206,7 @@ Dependencias: `Madrid_property_general_rate`
 
 - entradas: `adjoining_union` (boolean), `all_resold_within_three_years` (boolean), `documented_large_family` (boolean), `eligible_company` (boolean), `excluded_securities` (boolean), `habitual_home` (boolean), `housing_and_annexes` (boolean), `judicial_auction` (boolean), `previous_home_owned` (boolean), `principal_real_estate_activity` (boolean), `property_transfer` (boolean), `public_resale_document` (boolean), `resale_inventory` (boolean), `resale_taxable` (boolean), `right_assignment` (boolean), `right_creation` (boolean), `security_right` (boolean), `sold_within_two_years` (boolean), `taxable_base` (money)
 - internos: `business_exception` (boolean), `family_exception` (boolean)
-- sub-scopes: `prior` (scope `Madrid_property_general_rate.MadridPropertyGeneralRate`)
+- sub-scopes: —
 - salidas: `general_charge` (optional of money), `general_rate` (optional of decimal)
 
 ### `Madrid_property_general_rate` — `src/pilot/2026/madrid_property_general_rate.catala_en.md`

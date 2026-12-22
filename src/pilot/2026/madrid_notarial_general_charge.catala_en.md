@@ -60,7 +60,7 @@ Se aplicará el tipo del 0,75 por 100 en las primeras copias de escrituras y act
 
 ## Alcance e interfaz
 
-Arts. 36 y 31, para operaciones sujetas y no exentas. Identificar los supuestos de los arts. 32 a 35 que desplazan el tipo residual, sin calcular sus tipos. home_loan_mortgage significa constitución de hipoteca por préstamo para adquisición de vivienda. qualifying_sgr significa sociedad de garantía recíproca con domicilio fiscal en Madrid beneficiaria de la garantía o participante en la alteración de rango. rank_change indica una de las alteraciones del art. 34.2. vat_exemption_waived se refiere al art. 20.Dos. Pasar la disyunción de las cuatro exclusiones a prior.covered_by_previous_article y las otras tres entradas homónimas. prior.rate es el tipo opcional del art. 36. Devolverlo y calcular cuota solo cuando esté presente; usar match prior.rate with pattern seguido de ramas -- Absent: Absent y -- Present content r: Present content (taxable_base * r). El subámbito prior está declarado. Asigna cada entrada con definition prior.campo equals expresión, lee sus salidas como prior.campo y no redeclares el subámbito. Usa una definición por cada internal y output. Agrupa and/or con paréntesis. Para optional usa Absent o Present content expresión.
+Arts. 36 y 31, para operaciones sujetas y no exentas. Identificar los supuestos de los arts. 32 a 35 que desplazan el tipo residual, sin calcular sus tipos. home_loan_mortgage significa constitución de hipoteca por préstamo para adquisición de vivienda. qualifying_sgr significa sociedad de garantía recíproca con domicilio fiscal en Madrid beneficiaria de la garantía o participante en la alteración de rango. rank_change indica una de las alteraciones del art. 34.2. vat_exemption_waived se refiere al art. 20.Dos. Pasar la disyunción de las cuatro exclusiones a el módulo anterior, campo covered_by_previous_article y las otras tres entradas homónimas. residual_rate es el tipo opcional del art. 36. Devolverlo y calcular cuota solo cuando esté presente; usar match residual_rate with pattern seguido de ramas -- Absent: Absent y -- Present content r: Present content (taxable_base * r). Para definir residual_rate invoca el módulo anterior mediante la expresión Catala (output of Madrid_notarial_residual_rate.MadridNotarialResidualRate with { -- first_copy: first_copy -- deed: deed -- notarial_record: notarial_record -- covered_by_previous_article: EXPRESION }).rate. Sustituye EXPRESION por la condición pertinente entre paréntesis. Cada campo empieza por -- y no lleva coma. No declares subámbitos. Usa una definición por cada internal y output, agrupando and/or con paréntesis. Para optional usa Absent o Present content expresión.
 
 ```catala-metadata
 declaration scope MadridNotarialGeneralCharge:
@@ -77,7 +77,6 @@ declaration scope MadridNotarialGeneralCharge:
   input property_transfer content boolean
   input vat_exemption_waived content boolean
   input taxable_base content money
-  prior scope Madrid_notarial_residual_rate.MadridNotarialResidualRate
   internal covered_32 content boolean
   internal covered_33 content boolean
   internal covered_34 content boolean

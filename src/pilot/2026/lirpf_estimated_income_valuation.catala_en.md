@@ -23,7 +23,7 @@
 
 ## Alcance e interfaz
 
-Aplicar los dos apartados del art. 40. Determinar el supuesto del art. 6.5: una prestación de bienes, derechos o servicios susceptible de generar rendimiento de trabajo o capital, sin prueba que desvirtúe la retribución. Pasar ese resultado a prior.within_article_6_5 y las tres entradas homónimas de operaciones financieras a prior. Usar prior.use_period_end_legal_rate para la rama especial. Fuera de la presunción ambas salidas opcionales ausentes. En la rama ordinaria devolver solo market_value con la contraprestación independiente o, si contrary_market_proof, el valor de mercado ya acreditado; la valoración probatoria es externa. En la especial devolver solo el tipo legal aportado si period_end está dentro de su intervalo de vigencia cerrado, sin inventar una tasa ni un prorrateo. missing_rate solo si corresponde el tipo y el intervalo no cubre el último día. El dato de tipo y las fechas proceden de una fuente externa acreditada. El subámbito prior está declarado. Asigna cada entrada con definition prior.campo equals expresión, lee sus salidas como prior.campo y no redeclares el subámbito. Usa una definición por cada internal y output. Agrupa and/or con paréntesis. Para optional usa Absent o Present content expresión.
+Aplicar los dos apartados del art. 40. Determinar el supuesto del art. 6.5: una prestación de bienes, derechos o servicios susceptible de generar rendimiento de trabajo o capital, sin prueba que desvirtúe la retribución. Pasar ese resultado a el módulo anterior, campo within_article_6_5 y las tres entradas homónimas de operaciones financieras al módulo anterior. Usar use_period_end_legal_rate para la rama especial. Fuera de la presunción ambas salidas opcionales ausentes. En la rama ordinaria devolver solo market_value con la contraprestación independiente o, si contrary_market_proof, el valor de mercado ya acreditado; la valoración probatoria es externa. En la especial devolver solo el tipo legal aportado si period_end está dentro de su intervalo de vigencia cerrado, sin inventar una tasa ni un prorrateo. missing_rate solo si corresponde el tipo y el intervalo no cubre el último día. El dato de tipo y las fechas proceden de una fuente externa acreditada. Para definir use_period_end_legal_rate invoca el módulo anterior mediante la expresión Catala (output of Lirpf_estimated_income_criterion.LirpfEstimatedIncomeCriterion with { -- within_article_6_5: EXPRESION -- loan: loan -- capital_raising: capital_raising -- use_of_borrowed_capital: use_of_borrowed_capital }).use_period_end_legal_rate. Sustituye EXPRESION por la condición pertinente entre paréntesis. Cada campo empieza por -- y no lleva coma. No declares subámbitos. Usa una definición por cada internal y output, agrupando and/or con paréntesis. Para optional usa Absent o Present content expresión.
 
 ```catala-metadata
 declaration scope LirpfEstimatedIncomeValuation:
@@ -43,7 +43,7 @@ declaration scope LirpfEstimatedIncomeValuation:
   input rate_start content date
   input rate_end content date
   input legal_rate content decimal
-  prior scope Lirpf_estimated_income_criterion.LirpfEstimatedIncomeCriterion
+  internal use_period_end_legal_rate content boolean
   internal presumed_remuneration content boolean
   output market_value content optional of money
   output applicable_rate content optional of decimal
