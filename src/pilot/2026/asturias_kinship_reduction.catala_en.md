@@ -19,3 +19,9 @@ declaration scope AsturiasKinshipReduction:
   output applicable content boolean
   output reduction_amount content money
 ```
+
+```catala
+scope AsturiasKinshipReduction:
+  definition applicable equals group_one or group_two
+  definition reduction_amount equals if applicable then $300000.00 else $0.00
+```
