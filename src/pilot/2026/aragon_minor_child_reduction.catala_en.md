@@ -21,3 +21,9 @@ declaration scope AragonMinorChildReduction:
   output applicable content boolean
   output reduction content money
 ```
+
+```catala
+scope AragonMinorChildReduction:
+  definition applicable equals inheritance and child_of_deceased and minor
+  definition reduction equals if applicable then (if taxable_base > $0.00 then (if taxable_base < $3000000.00 then taxable_base else $3000000.00) else $0.00) else $0.00
+```
