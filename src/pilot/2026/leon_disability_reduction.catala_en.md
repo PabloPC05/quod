@@ -21,3 +21,17 @@ declaration scope LeonDisabilityReduction:
   output disability_reduction content money
   output total_reduction content money
 ```
+
+```catala
+scope LeonDisabilityReduction:
+  definition disability_reduction equals
+    if (disability_percent >= 33.0) and (disability_percent < 65.0) then
+      $125000.00
+    else if disability_percent >= 65.0 then
+      $225000.00
+    else
+      $0.00
+
+  definition total_reduction equals
+    kinship_reduction + disability_reduction
+```
