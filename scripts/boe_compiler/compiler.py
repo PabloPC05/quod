@@ -7,13 +7,14 @@ from decimal import Decimal
 from pathlib import Path
 
 NUMBER = r"(?:[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)(?:,[0-9]{1,2})?"
+BASE = r" aplicable a la base liquidable general"
+TAX = r" (?:del|en el) impuesto sobre la renta de las personas físicas"
 INTRO = (r"(?:la )?(?:escala|tarifa)(?: autonómica| regional)?"
-         r"(?: aplicable a la base liquidable general)?"
-         r"(?: (?:del|en el) impuesto sobre la renta de las personas físicas)?"
-         r" (?:es|será) la siguiente:")
+         rf"(?:(?:{BASE}| aplicable)?{TAX}|{TAX}{BASE}|{BASE})?"
+         r" (?:es|será) la siguiente(?: \(en euros\))?:")
 RATE = rf"el tipo (?:aplicable|de gravamen) (?:es|será) (?:del? )?({NUMBER}) *(?:%|por ciento)\."
 AGE = r"(?:no obstante,? |por excepción,? )?para (?:los )?contribuyentes (menores|mayores) de (\d+) años,? "
-REFERENCE = r"\b(?:artículos?|arts?\.|apartado|disposición)\s+(?:\d+(?:[.-]\d+)*(?:\.[a-z]\))?|únic[oa]|adicional|final)(?!\w)"
+REFERENCE = r"\b(?:ley(?= \d+/)|artículos?|arts?\.|apartado|disposición)\s+(?:\d+(?:[./-]\d+)*(?:\.[a-z]\))?|únic[oa]|adicional|final)(?!\w)"
 
 
 def number(value):
@@ -22,7 +23,7 @@ def number(value):
     return Decimal(value.replace(".", "").replace(",", "."))
 
 
-def parse_table(parts):
+def parse_table(parts, euro_context):
     def cells(part):
         return [s.strip() for s in part["normalized"].strip("|").split("|")]
 
@@ -33,11 +34,14 @@ def parse_table(parts):
         name = re.sub(r"\((euros?|%)\)", r"\1", name)
         name = re.sub(r" +[–—-] +", " ", name)
         name = re.sub(r"\bb\. (?=liquidable)", "base ", name)
+        name = re.sub(r"^tipo (porcentaje|%) (.+)$", r"tipo \2 \1", name)
         names.append(name.replace("porcentaje %", "porcentaje"))
-    if len(names) != 4 or any(not re.fullmatch(h + r"(?: [–—-])? " + unit, n)
-                              for h, n, unit in zip(headers, names, (
-                                  r"hasta (?:euros?|€)", r"(?:euros?|€)",
-                                  r"(?:hasta )?(?:euros?|€)", r"(?:porcentaje|%)"))):
+    currency = r" (?:euros?|€)"
+    if euro_context:
+        currency = rf"(?:{currency})?"
+    units = [r" (?:hasta|desde)" + currency, currency, r"(?: hasta)?" + currency, r" (?:porcentaje|%)"]
+    if len(names) != 4 or any(not re.fullmatch(h + unit, n)
+                              for h, n, unit in zip(headers, names, units)):
         raise ValueError("cabecera no reconocida")
     if len(parts) < 3 or len(cells(parts[1])) != 4 or not all(re.fullmatch(r":?-{3,}:?", c) for c in cells(parts[1])):
         raise ValueError("tabla incompleta")
@@ -140,7 +144,9 @@ def compile_article(text, source, tax_year):
                  kind=None, rules=[], facts={}, coverage=parts)
     if table:
         try:
-            rows = parse_table(table)
+            prior = parts[0:table[0]["line"] - 1]
+            context = next((p["normalized"] for p in reversed(prior) if p["normalized"]), "")
+            rows = parse_table(table, context.endswith("(en euros):"))
             model.update(kind="scale", rules=rows, facts={"base_amount": "money"},
                          calculation="fixed_tax + (base_amount - bracket_floor) * applicable_rate",
                          domain="base_amount >= 0", selection="greatest bracket_floor <= base_amount")

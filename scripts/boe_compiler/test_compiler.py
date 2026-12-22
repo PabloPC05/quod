@@ -79,4 +79,10 @@ class CompilerTest(unittest.TestCase):
         body = TABLE + "De acuerdo con el artículo 5.2.c) de la Ley 1/2000.\n"
         model, _ = compile_text(body)
         self.assertEqual(model["status"], "partial")
-        self.assertEqual(model["coverage"][-1]["references"], ["artículo 5.2.c)"])
+        self.assertEqual(model["coverage"][-1]["references"], ["artículo 5.2.c)", "Ley 1/2000"])
+
+    def test_currency_context(self):
+        body = TABLE.replace(" euros", "").replace("Tipo aplicable %", "Tipo % aplicable")
+        self.assertIsNone(compile_text(body)[1])
+        explicit = body.replace("siguiente:", "siguiente (en euros):")
+        self.assertEqual(compile_text(explicit)[0]["status"], "complete")
