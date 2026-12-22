@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-19",
+  "role": "planner",
+  "module": "Fifty_successionagreement",
+  "thresholds_verified": [
+    "75 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "122-11",
+      "summary": "CCAA_ARAGON · 75 % sobre gross_tax para relief_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-37",
+  "role": "planner",
+  "module": "Fifty_compensatedexcess",
+  "thresholds_verified": [
+    "100 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "14 quinquies",
+      "summary": "CCAA_ILLES_BALEARS · 100 % sobre gross_tax para relief_amount. indivisible_asset comprende inmuebles u otros bienes indivisibles.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "status": "ok"
+    }
+  ]
+}

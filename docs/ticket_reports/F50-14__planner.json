@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-14",
+  "role": "planner",
+  "module": "Fifty_gaming",
+  "thresholds_verified": [
+    "21 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "64",
+      "summary": "CCAA_ILLES_BALEARS · 21 % sobre taxable_base para tax_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "status": "ok"
+    }
+  ]
+}

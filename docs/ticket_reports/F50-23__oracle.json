@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-23",
+  "role": "oracle",
+  "module": "Fifty_ruralland",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-32-ter",
+      "summary": "7 casos independientes según CCAA_ASTURIAS, con importe cero y positivo, aplicación y exclusión, y redondeo final al céntimo. Tipado aislado contra la interfaz congelada."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/q50oracle-verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "catala typecheck --no-stdlib -I /tmp/q50_oracle src/fifty/tests/test_fifty_ruralland_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

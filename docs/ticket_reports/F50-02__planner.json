@@ -1,0 +1,25 @@
+{
+  "ticket_id": "F50-02",
+  "role": "planner",
+  "module": "Fifty_vehicletransfer",
+  "thresholds_verified": [
+    "15.00",
+    "8.00",
+    "8 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "47",
+      "summary": "CCAA_ANDALUCIA · 8 % sobre taxable_base para tax_amount. passenger_vehicle incluye todoterrenos. Más de 15 CVF o más de 8 m en sus ramas respectivas. Arte independiente.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "status": "ok"
+    }
+  ]
+}

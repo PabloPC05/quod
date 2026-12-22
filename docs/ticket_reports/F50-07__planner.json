@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-07",
+  "role": "planner",
+  "module": "Fifty_concession",
+  "thresholds_verified": [
+    "8 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "37",
+      "summary": "CCAA_EXTREMADURA · 8 % sobre taxable_base para tax_amount. qualifying_concession identifica el objeto apto en ambos apartados. subsequent_transfer distingue transmisión ulterior de constitución. En ambos se exige el objeto apto.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "status": "ok"
+    }
+  ]
+}

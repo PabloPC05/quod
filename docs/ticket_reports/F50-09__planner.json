@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-09",
+  "role": "planner",
+  "module": "Fifty_vatwaiver",
+  "thresholds_verified": [
+    "3 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "51",
+      "summary": "CCAA_EXTREMADURA · 3 % sobre taxable_base para tax_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "status": "ok"
+    }
+  ]
+}

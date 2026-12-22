@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-08",
+  "role": "planner",
+  "module": "Fifty_lightvehicle",
+  "thresholds_verified": [
+    "3500",
+    "4 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "45",
+      "summary": "CCAA_EXTREMADURA · 4 % sobre taxable_base para tax_amount. Masa máxima hasta 3500 kg inclusive.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-11",
+  "role": "planner",
+  "module": "Fifty_sportsgoods",
+  "thresholds_verified": [
+    "5",
+    "1 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "14 ter",
+      "summary": "CCAA_ILLES_BALEARS · 1 % sobre taxable_base para tax_amount. Al menos cinco años.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "status": "ok"
+    }
+  ]
+}
