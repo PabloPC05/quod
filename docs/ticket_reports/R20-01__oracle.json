@@ -1,0 +1,24 @@
+{
+  "ticket_id": "R20-01",
+  "role": "oracle",
+  "module": "Raw_casino",
+  "thresholds_verified": [
+    "$2,000,000.00",
+    "$3,000,000.00",
+    "$5,000,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-140-6",
+      "summary": "12 casos independientes según el texto fijado, las remisiones y las convenciones del contrato público R20. Ejecución pendiente de cruce."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}
