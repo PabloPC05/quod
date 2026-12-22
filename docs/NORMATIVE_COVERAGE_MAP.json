@@ -354,6 +354,166 @@
           "art-206"
         ]
       }
+    },
+    "src/pilot/2026/canarias_age_reduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-20-ter"
+        ]
+      }
+    },
+    "src/pilot/2026/canarias_kinship_relief.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-24-ter"
+        ]
+      }
+    },
+    "src/pilot/2026/canarias_protected_home_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-34"
+        ]
+      }
+    },
+    "src/pilot/2026/canarias_notarial_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-36"
+        ]
+      }
+    },
+    "src/pilot/2026/cantabria_wealth_minimum.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CANTABRIA": [
+          "art-3"
+        ]
+      }
+    },
+    "src/pilot/2026/cantabria_concession_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CANTABRIA": [
+          "art-10"
+        ]
+      }
+    },
+    "src/pilot/2026/mancha_movables_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-20"
+        ]
+      }
+    },
+    "src/pilot/2026/leon_disability_reduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-12"
+        ]
+      }
+    },
+    "src/pilot/2026/leon_inheritance_relief.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-17-bis"
+        ]
+      }
+    },
+    "src/pilot/2026/leon_transfer_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-23"
+        ]
+      }
+    },
+    "src/pilot/2026/leon_irrigation_relief.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-27"
+        ]
+      }
+    },
+    "src/pilot/2026/leon_gaming_exemption.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-36"
+        ]
+      }
+    },
+    "src/pilot/2026/cataluna_age_reduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-631-4"
+        ]
+      }
+    },
+    "src/pilot/2026/cataluna_housing_cooperative_relief.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-641-12"
+        ]
+      }
+    },
+    "src/pilot/2026/galicia_group_one_deduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-11"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_innovation_park_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-12"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_guarantee_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-16"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_vat_waiver_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-19"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_inheritance_payment.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-39"
+        ]
+      }
+    },
+    "src/pilot/2026/murcia_transport_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MURCIA": [
+          "art-14"
+        ]
+      }
     }
   },
   "module_overrides": {},

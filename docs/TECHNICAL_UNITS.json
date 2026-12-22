@@ -1,364 +1,364 @@
 {
   "schema": "quod.technical_units/1",
   "units": {
-    "CCAA_ANDALUCIA:2026:art-24": {
+    "CCAA_CANARIAS:2026:art-20-ter": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "andalucia",
+      "jurisdiction": "canarias",
       "obligations": {
-        "CCAA_ANDALUCIA:2026:art-24": {
-          "module": "src/pilot/2026/andalucia_disability_minimum.catala_en.md",
-          "scope": "AndaluciaDisabilityMinimum",
-          "test": "src/pilot/tests/test_andalucia_disability_minimum.catala_en.md",
-          "source_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
-          "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+        "CCAA_CANARIAS:2026:art-20-ter": {
+          "module": "src/pilot/2026/canarias_age_reduction.catala_en.md",
+          "scope": "CanariasAgeReduction",
+          "test": "src/pilot/tests/test_canarias_age_reduction.catala_en.md",
+          "source_path": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+          "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "disability_status indica la consideración de persona con discapacidad. disability_percent es el grado en puntos porcentuales entre 0 y 100. Determinar el mínimo autonómico especial. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "inheritance indica adquisición mortis causa. Edad en años cumplidos. El interesado opta por la reducción de edad salvo si ya aplica la de discapacidad; no decidir qué opción le conviene. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "CCAA_ANDALUCIA:2026:art-39": {
+    "CCAA_CANARIAS:2026:art-24-ter": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "andalucia",
+      "jurisdiction": "canarias",
       "obligations": {
-        "CCAA_ANDALUCIA:2026:art-39": {
-          "module": "src/pilot/2026/andalucia_inheritance_relief.catala_en.md",
-          "scope": "AndaluciaInheritanceRelief",
-          "test": "src/pilot/tests/test_andalucia_inheritance_relief.catala_en.md",
-          "source_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
-          "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+        "CCAA_CANARIAS:2026:art-24-ter": {
+          "module": "src/pilot/2026/canarias_kinship_relief.catala_en.md",
+          "scope": "CanariasKinshipRelief",
+          "test": "src/pilot/tests/test_canarias_kinship_relief.catala_en.md",
+          "source_path": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+          "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "Acumulación excluida. inheritance identifica adquisición mortis causa y life_insurance_death la adquisición por beneficiario de seguro de vida en ese supuesto. Grupos y equiparación ya acreditados. Calcular el importe de la bonificación sobre la cuota imputable. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "kinship_group es el grupo legal expresado en números enteros del 1 al 4. inheritance identifica adquisición mortis causa; accumulated_life_insurance identifica importes de seguro de vida acumulados a la porción hereditaria, como vía alternativa. Calcular el importe bonificado sobre la cuota imputable tax_charge. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "CCAA_ANDALUCIA:2026:art-41": {
-      "automation_tier": "T2",
-      "tax_year": 2026,
-      "jurisdiction": "andalucia",
-      "obligations": {
-        "CCAA_ANDALUCIA:2026:art-41": {
-          "module": "src/pilot/2026/andalucia_property_transfer.catala_en.md",
-          "scope": "AndaluciaPropertyTransfer",
-          "test": "src/pilot/tests/test_andalucia_property_transfer.catala_en.md",
-          "source_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
-          "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Operaciones inmobiliarias TPO. Transmisión, constitución y cesión son alternativas excluyentes. security_right identifica derechos de garantía. special_regime indica prioridad de otro régimen. Calcular cuota general sobre base liquidable. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
-      ]
-    },
-    "CCAA_ANDALUCIA:2026:art-57": {
+    "CCAA_CANARIAS:2026:art-34": {
       "automation_tier": "T1",
       "tax_year": 2026,
-      "jurisdiction": "andalucia",
+      "jurisdiction": "canarias",
       "obligations": {
-        "CCAA_ANDALUCIA:2026:art-57": {
-          "module": "src/pilot/2026/andalucia_transport_rate.catala_en.md",
-          "scope": "AndaluciaTransportRate",
-          "test": "src/pilot/tests/test_andalucia_transport_rate.catala_en.md",
-          "source_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
-          "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+        "CCAA_CANARIAS:2026:art-34": {
+          "module": "src/pilot/2026/canarias_protected_home_rate.catala_en.md",
+          "scope": "CanariasProtectedHomeRate",
+          "test": "src/pilot/tests/test_canarias_protected_home_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+          "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "heading es el número del epígrafe del artículo citado. Seleccionar solo el tipo autonómico. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "Transmisión de vivienda. protected_public y protected_private identifican vivienda protegida de las dos modalidades de promoción. first_habitual_home acredita el destino exigido. Distinguir la aplicabilidad aunque el tipo sea nulo. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "CCAA_ARAGON:2026:art-122-1": {
+    "CCAA_CANARIAS:2026:art-36": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "aragon",
+      "jurisdiction": "canarias",
       "obligations": {
-        "CCAA_ARAGON:2026:art-122-1": {
-          "module": "src/pilot/2026/aragon_general_notarial_charge.catala_en.md",
-          "scope": "AragonGeneralNotarialCharge",
-          "test": "src/pilot/tests/test_aragon_general_notarial_charge.catala_en.md",
-          "source_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
-          "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+        "CCAA_CANARIAS:2026:art-36": {
+          "module": "src/pilot/2026/canarias_notarial_rate.catala_en.md",
+          "scope": "CanariasNotarialRate",
+          "test": "src/pilot/tests/test_canarias_notarial_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+          "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "deed escritura, notarial_record acta, subject_to_ajd sujeción como documento notarial y special_rate prioridad de otro tipo aplicable. Calcular la cuota del artículo sobre la base indicada. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "notarial_under_31_2 delimita los documentos notariales del art. 31.2. Las sujeciones de la operación a IGIC o IVA se reciben acreditadas. Seleccionar el tipo dentro de este artículo. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "CCAA_ARAGON:2026:art-122-2": {
+    "CCAA_CANTABRIA:2026:art-3": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "cantabria",
+      "obligations": {
+        "CCAA_CANTABRIA:2026:art-3": {
+          "module": "src/pilot/2026/cantabria_wealth_minimum.catala_en.md",
+          "scope": "CantabriaWealthMinimum",
+          "test": "src/pilot/tests/test_cantabria_wealth_minimum.catala_en.md",
+          "source_path": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+          "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Mínimo general del impuesto. Importe nominal, sin calcular la base resultante. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
+      ]
+    },
+    "CCAA_CANTABRIA:2026:art-10": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "aragon",
+      "jurisdiction": "cantabria",
       "obligations": {
-        "CCAA_ARAGON:2026:art-122-2": {
-          "module": "src/pilot/2026/aragon_waiver_charge.catala_en.md",
-          "scope": "AragonWaiverCharge",
-          "test": "src/pilot/tests/test_aragon_waiver_charge.catala_en.md",
-          "source_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
-          "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+        "CCAA_CANTABRIA:2026:art-10": {
+          "module": "src/pilot/2026/cantabria_concession_rate.catala_en.md",
+          "scope": "CantabriaConcessionRate",
+          "test": "src/pilot/tests/test_cantabria_concession_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+          "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "deed es escritura y vat_article_20_two_waived la renuncia específica del artículo 20.Dos. Calcular la cuota del artículo sobre la base indicada. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "Otorgamiento de concesión, constitución y cesión de un derecho real sobre ella y acto administrativo equiparado son alternativas excluyentes. security_right indica garantía en las operaciones sobre derechos. Distinguir el alcance literal de la excepción para constitución y cesión. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "CCAA_ARAGON:2026:art-122-4": {
+    "CCAA_CASTILLA_LA_MANCHA:2026:art-20": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "aragon",
+      "jurisdiction": "castilla_la_mancha",
       "obligations": {
-        "CCAA_ARAGON:2026:art-122-4": {
-          "module": "src/pilot/2026/aragon_guarantee_charge.catala_en.md",
-          "scope": "AragonGuaranteeCharge",
-          "test": "src/pilot/tests/test_aragon_guarantee_charge.catala_en.md",
-          "source_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
-          "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+        "CCAA_CASTILLA_LA_MANCHA:2026:art-20": {
+          "module": "src/pilot/2026/mancha_movables_rate.catala_en.md",
+          "scope": "ManchaMovablesRate",
+          "test": "src/pilot/tests/test_mancha_movables_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+          "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "Escrituras de documentos notariales. security_creation y security_change identifican constitución y modificación de derechos reales de garantía. beneficiary_sgr indica beneficiaria SGR y registered_in_aragon domicilio social en Aragón. Calcular la cuota del artículo sobre la base indicada. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "movable bienes muebles y livestock semovientes. Operaciones alternativas de transmisión onerosa o constitución o cesión de derechos reales sobre esos bienes. security_right solo para derechos. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "CCAA_ARAGON:2026:art-131-1": {
+    "CCAA_CASTILLA_Y_LEON:2026:art-12": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "aragon",
+      "jurisdiction": "castilla_y_leon",
       "obligations": {
-        "CCAA_ARAGON:2026:art-131-1": {
-          "module": "src/pilot/2026/aragon_minor_child_reduction.catala_en.md",
-          "scope": "AragonMinorChildReduction",
-          "test": "src/pilot/tests/test_aragon_minor_child_reduction.catala_en.md",
-          "source_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
-          "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+        "CCAA_CASTILLA_Y_LEON:2026:art-12": {
+          "module": "src/pilot/2026/leon_disability_reduction.catala_en.md",
+          "scope": "LeonDisabilityReduction",
+          "test": "src/pilot/tests/test_leon_disability_reduction.catala_en.md",
+          "source_path": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+          "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "La minoría de edad y filiación se acreditan externamente. Calcular la reducción propia aplicando el límite del artículo a la base imponible no negativa. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "Adquisición mortis causa. Grado de discapacidad acreditado en puntos porcentuales en el intervalo cerrado de 0 a 100. kinship_reduction recoge la reducción de parentesco ya determinada. Devolver el importe adicional por discapacidad (cero si no corresponde) y el agregado de ambas reducciones antes de aplicar a la base. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
       ]
     },
-    "CCAA_ARAGON:2026:art-131-9": {
-      "automation_tier": "T1",
-      "tax_year": 2026,
-      "jurisdiction": "aragon",
-      "obligations": {
-        "CCAA_ARAGON:2026:art-131-9": {
-          "module": "src/pilot/2026/aragon_sibling_reduction.catala_en.md",
-          "scope": "AragonSiblingReduction",
-          "test": "src/pilot/tests/test_aragon_sibling_reduction.catala_en.md",
-          "source_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
-          "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Importe nominal de la mejora. sibling acredita hermandad con el causante, inheritance adquisición mortis causa. No aplicar a la base. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
-      ]
-    },
-    "CCAA_ARAGON:2026:art-150-2": {
-      "automation_tier": "T1",
-      "tax_year": 2026,
-      "jurisdiction": "aragon",
-      "obligations": {
-        "CCAA_ARAGON:2026:art-150-2": {
-          "module": "src/pilot/2026/aragon_personal_minimum.catala_en.md",
-          "scope": "AragonPersonalMinimum",
-          "test": "src/pilot/tests/test_aragon_personal_minimum.catala_en.md",
-          "source_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
-          "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Importe nominal del mínimo exento en obligación personal (personal_liability). No liquidar el impuesto. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
-      ]
-    },
-    "CCAA_ASTURIAS:2026:art-17": {
-      "automation_tier": "T1",
-      "tax_year": 2026,
-      "jurisdiction": "asturias",
-      "obligations": {
-        "CCAA_ASTURIAS:2026:art-17": {
-          "module": "src/pilot/2026/asturias_kinship_reduction.catala_en.md",
-          "scope": "AsturiasKinshipReduction",
-          "test": "src/pilot/tests/test_asturias_kinship_reduction.catala_en.md",
-          "source_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
-          "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Importe nominal de la reducción por parentesco del artículo 20.2.a para adquisiciones mortis causa. Grupos ya determinados. No aplicar el importe a una base. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
-      ]
-    },
-    "CCAA_ASTURIAS:2026:art-25": {
-      "automation_tier": "T1",
-      "tax_year": 2026,
-      "jurisdiction": "asturias",
-      "obligations": {
-        "CCAA_ASTURIAS:2026:art-25": {
-          "module": "src/pilot/2026/asturias_transfer_charge.catala_en.md",
-          "scope": "AsturiasTransferCharge",
-          "test": "src/pilot/tests/test_asturias_transfer_charge.catala_en.md",
-          "source_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
-          "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Operación TPO sujeta. Base liquidable y tipo no negativos; el tipo ya ha sido seleccionado por el llamador conforme a los artículos siguientes. Calcular cuota sin volver a dividir por cien. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
-      ]
-    },
-    "CCAA_ASTURIAS:2026:art-30": {
+    "CCAA_CASTILLA_Y_LEON:2026:art-17-bis": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "asturias",
+      "jurisdiction": "castilla_y_leon",
       "obligations": {
-        "CCAA_ASTURIAS:2026:art-30": {
-          "module": "src/pilot/2026/asturias_priority_farm_rate.catala_en.md",
-          "scope": "AsturiasPriorityFarmRate",
-          "test": "src/pilot/tests/test_asturias_priority_farm_rate.catala_en.md",
-          "source_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
-          "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+        "CCAA_CASTILLA_Y_LEON:2026:art-17-bis": {
+          "module": "src/pilot/2026/leon_inheritance_relief.catala_en.md",
+          "scope": "LeonInheritanceRelief",
+          "test": "src/pilot/tests/test_leon_inheritance_relief.catala_en.md",
+          "source_path": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+          "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "Clasificar el tipo para la parte de la base imponible no sujeta a reducción según la Ley 19/1995. prioridad, carácter familiar o asociativo, ubicación y requisitos formales acreditados. No calcular reducción ni cuota. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "Adquisición mortis causa o seguro de vida acumulado a la porción hereditaria. Los restantes campos indican relaciones acreditadas con el causante. Devolver el importe de la bonificación o deducción sobre la cuota imputable tax_charge. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "CCAA_ASTURIAS:2026:art-36": {
-      "automation_tier": "T1",
-      "tax_year": 2026,
-      "jurisdiction": "asturias",
-      "obligations": {
-        "CCAA_ASTURIAS:2026:art-36": {
-          "module": "src/pilot/2026/asturias_waiver_rate.catala_en.md",
-          "scope": "AsturiasWaiverRate",
-          "test": "src/pilot/tests/test_asturias_waiver_rate.catala_en.md",
-          "source_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
-          "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "deed indica escritura, transfer transmisión documentada y explicit_vat_waiver la renuncia expresa a la exención específica del art. 20.Dos IVA. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
-      ]
-    },
-    "CCAA_LA_RIOJA:2026:art-33": {
-      "automation_tier": "T1",
-      "tax_year": 2026,
-      "jurisdiction": "la_rioja",
-      "obligations": {
-        "CCAA_LA_RIOJA:2026:art-33": {
-          "module": "src/pilot/2026/rioja_wealth_minimum.catala_en.md",
-          "scope": "RiojaWealthMinimum",
-          "test": "src/pilot/tests/test_rioja_wealth_minimum.catala_en.md",
-          "source_path": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
-          "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Importe autonómico fijo del mínimo exento sin entradas. No liquidar el impuesto. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
-      ]
-    },
-    "CCAA_LA_RIOJA:2026:art-51": {
+    "CCAA_CASTILLA_Y_LEON:2026:art-23": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "la_rioja",
+      "jurisdiction": "castilla_y_leon",
       "obligations": {
-        "CCAA_LA_RIOJA:2026:art-51": {
-          "module": "src/pilot/2026/rioja_guarantee_rate.catala_en.md",
-          "scope": "RiojaGuaranteeRate",
-          "test": "src/pilot/tests/test_rioja_guarantee_rate.catala_en.md",
-          "source_path": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
-          "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+        "CCAA_CASTILLA_Y_LEON:2026:art-23": {
+          "module": "src/pilot/2026/leon_transfer_charge.catala_en.md",
+          "scope": "LeonTransferCharge",
+          "test": "src/pilot/tests/test_leon_transfer_charge.catala_en.md",
+          "source_path": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+          "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "real_security_creation identifica constitución de un derecho real de garantía, taxpayer_sgr que el sujeto pasivo es una sociedad de garantía recíproca. tax_domicile_rioja acredita domicilio fiscal en La Rioja. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+        "regional_revenue acredita que el rendimiento corresponde a Castilla y León. onerous_transfer y documented_act identifican las modalidades TPO y AJD, excluyentes. commercial_document identifica documentos mercantiles dentro de AJD. Tipo ya determinado en este capítulo. Calcular cuota. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "LIS_27_2014:2026:art-41": {
-      "automation_tier": "T2",
-      "tax_year": 2026,
-      "jurisdiction": "estatal",
-      "obligations": {
-        "LIS_27_2014:2026:art-41": {
-          "module": "src/pilot/2026/corporate_advance_settlement.catala_en.md",
-          "scope": "CorporateAdvanceSettlement",
-          "test": "src/pilot/tests/test_corporate_advance_settlement.catala_en.md",
-          "source_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
-          "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Importes no negativos. net_charge es la cuota líquida ordinaria y minimum_charge la mínima, que la sustituye si minimum_charge_applies. Deducir retenciones, ingresos a cuenta y pagos fraccionados. Devolver saldo a ingresar y exceso a devolver de oficio en dos salidas no negativas, ambas cero si coinciden. No gestionar el pago material. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
-      ]
-    },
-    "LIS_27_2014:2026:art-69": {
+    "CCAA_CASTILLA_Y_LEON:2026:art-27": {
       "automation_tier": "T1",
       "tax_year": 2026,
-      "jurisdiction": "estatal",
+      "jurisdiction": "castilla_y_leon",
       "obligations": {
-        "LIS_27_2014:2026:art-69": {
-          "module": "src/pilot/2026/corporate_group_rate.catala_en.md",
-          "scope": "CorporateGroupRate",
-          "test": "src/pilot/tests/test_corporate_group_rate.catala_en.md",
-          "source_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
-          "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+        "CCAA_CASTILLA_Y_LEON:2026:art-27": {
+          "module": "src/pilot/2026/leon_irrigation_relief.catala_en.md",
+          "scope": "LeonIrrigationRelief",
+          "test": "src/pilot/tests/test_leon_irrigation_relief.catala_en.md",
+          "source_path": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+          "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "representative_rate es el tipo de la entidad representante. includes_credit_entity indica que el grupo incorpora al menos una entidad de crédito en los términos del art. 58.5. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
+        "Acto o negocio jurídico. regional_irrigators acredita una comunidad de regantes de Castilla y León. related_to_works indica relación del acto con las obras y general_interest_declared su declaración de interés general. Devolver el importe de la bonificación o deducción sobre la cuota imputable tax_charge. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     },
-    "LGT_58_2003:2026:art-54": {
-      "automation_tier": "T1",
-      "tax_year": 2026,
-      "jurisdiction": "estatal",
-      "obligations": {
-        "LGT_58_2003:2026:art-54": {
-          "module": "src/pilot/2026/general_liquidable_base.catala_en.md",
-          "scope": "GeneralLiquidableBase",
-          "test": "src/pilot/tests/test_general_liquidable_base.catala_en.md",
-          "source_path": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
-          "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
-          "completeness": "complete"
-        }
-      },
-      "invariants": [
-        "Para magnitudes monetarias. reductions es el total de reducciones legalmente practicables ya limitado según el tributo, cero si no hay. No aplicar topes adicionales. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
-      ]
-    },
-    "LGT_58_2003:2026:art-206": {
+    "CCAA_CASTILLA_Y_LEON:2026:art-36": {
       "automation_tier": "T2",
       "tax_year": 2026,
-      "jurisdiction": "estatal",
+      "jurisdiction": "castilla_y_leon",
       "obligations": {
-        "LGT_58_2003:2026:art-206": {
-          "module": "src/pilot/2026/withholding_certificate_penalty.catala_en.md",
-          "scope": "WithholdingCertificatePenalty",
-          "test": "src/pilot/tests/test_withholding_certificate_penalty.catala_en.md",
-          "source_path": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
-          "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+        "CCAA_CASTILLA_Y_LEON:2026:art-36": {
+          "module": "src/pilot/2026/leon_gaming_exemption.catala_en.md",
+          "scope": "LeonGamingExemption",
+          "test": "src/pilot/tests/test_leon_gaming_exemption.catala_en.md",
+          "source_path": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+          "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
           "completeness": "complete"
         }
       },
       "invariants": [
-        "Perceptor de rentas. subject_income acredita renta sujeta a retención o ingreso a cuenta. Indicadores de retención o ingreso a cuenta practicados. certificate_not_delivered indica falta de entrega del certificado. Determinar infracción, calificación leve e importe nominal de multa, sin reducciones. Si no procede, devolver falso en ambos indicadores y multa cero. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
+        "state_exemption acredita el supuesto estatal independiente. raffle y tombola identifican los juegos. nonprofit califica a la entidad organizadora y prizes es el valor total no negativo de los premios ofrecidos. Determinar la exención. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
+      ]
+    },
+    "CCAA_CATALUNA:2026:art-631-4": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "cataluna",
+      "obligations": {
+        "CCAA_CATALUNA:2026:art-631-4": {
+          "module": "src/pilot/2026/cataluna_age_reduction.catala_en.md",
+          "scope": "CatalunaAgeReduction",
+          "test": "src/pilot/tests/test_cataluna_age_reduction.catala_en.md",
+          "source_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+          "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "inheritance indica adquisición por causa de muerte. group_two acredita grupo II y completed_years la edad cumplida. Se solicita la reducción por edad salvo si se aplica la del artículo 631-3, indicada por disability_reduction_applied. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+      ]
+    },
+    "CCAA_CATALUNA:2026:art-641-12": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "cataluna",
+      "obligations": {
+        "CCAA_CATALUNA:2026:art-641-12": {
+          "module": "src/pilot/2026/cataluna_housing_cooperative_relief.catala_en.md",
+          "scope": "CatalunaHousingCooperativeRelief",
+          "test": "src/pilot/tests/test_cataluna_housing_cooperative_relief.catala_en.md",
+          "source_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+          "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "onerous_transfer acredita modalidad TPO, housing_cooperative identifica cooperativa de vivienda y nonprofit_under_144 que cumple los requisitos legales de entidad sin ánimo de lucro. Devolver el importe de la bonificación o deducción sobre la cuota imputable tax_charge. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+      ]
+    },
+    "CCAA_GALICIA:2026:art-11": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "galicia",
+      "obligations": {
+        "CCAA_GALICIA:2026:art-11": {
+          "module": "src/pilot/2026/galicia_group_one_deduction.catala_en.md",
+          "scope": "GaliciaGroupOneDeduction",
+          "test": "src/pilot/tests/test_galicia_group_one_deduction.catala_en.md",
+          "source_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+          "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "group_one acredita el grupo I definido por el artículo 6.Dos. Se distinguen las adquisiciones mortis causa y, como alternativa incluida en el artículo, el seguro de vida por fallecimiento. Devolver el importe de la bonificación o deducción sobre la cuota imputable tax_charge. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+      ]
+    },
+    "CCAA_ILLES_BALEARS:2026:art-12": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "illes_balears",
+      "obligations": {
+        "CCAA_ILLES_BALEARS:2026:art-12": {
+          "module": "src/pilot/2026/balears_innovation_park_rate.catala_en.md",
+          "scope": "BalearsInnovationParkRate",
+          "test": "src/pilot/tests/test_balears_innovation_park_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+          "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "park_property identifica inmueble situado en el parque especificado. Operaciones excluyentes de transmisión onerosa, constitución y cesión de derechos reales sobre el inmueble. security_right solo para derechos. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+      ]
+    },
+    "CCAA_ILLES_BALEARS:2026:art-16": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "illes_balears",
+      "obligations": {
+        "CCAA_ILLES_BALEARS:2026:art-16": {
+          "module": "src/pilot/2026/balears_guarantee_rate.catala_en.md",
+          "scope": "BalearsGuaranteeRate",
+          "test": "src/pilot/tests/test_balears_guarantee_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+          "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Documento notarial. security_creation y security_cancellation identifican constitución y cancelación de derechos reales de garantía. beneficiary_sgr indica beneficiaria SGR; registered_in_balears, domicilio social en las islas. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+      ]
+    },
+    "CCAA_ILLES_BALEARS:2026:art-19": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "illes_balears",
+      "obligations": {
+        "CCAA_ILLES_BALEARS:2026:art-19": {
+          "module": "src/pilot/2026/balears_vat_waiver_rate.catala_en.md",
+          "scope": "BalearsVatWaiverRate",
+          "test": "src/pilot/tests/test_balears_vat_waiver_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+          "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "notarial_document acredita documento notarial y vat_waiver_under_20_two la renuncia a la exención del artículo 20.Dos IVA. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
+      ]
+    },
+    "CCAA_ILLES_BALEARS:2026:art-39": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "illes_balears",
+      "obligations": {
+        "CCAA_ILLES_BALEARS:2026:art-39": {
+          "module": "src/pilot/2026/balears_inheritance_payment.catala_en.md",
+          "scope": "BalearsInheritancePayment",
+          "test": "src/pilot/tests/test_balears_inheritance_payment.catala_en.md",
+          "source_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+          "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Adquisición por causa de muerte. net_charge es la cuota líquida, partial_settlements las liquidaciones parciales del artículo 35 y other_payments los otros ingresos a cuenta aplicables. Importes no negativos y sin exceso de anticipos. Devolver cuota a ingresar. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno."
+      ]
+    },
+    "CCAA_MURCIA:2026:art-14": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "murcia",
+      "obligations": {
+        "CCAA_MURCIA:2026:art-14": {
+          "module": "src/pilot/2026/murcia_transport_rate.catala_en.md",
+          "scope": "MurciaTransportRate",
+          "test": "src/pilot/tests/test_murcia_transport_rate.catala_en.md",
+          "source_path": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
+          "source_sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "heading es el número del epígrafe del artículo 70.1 indicado. Determinar el tipo autonómico de este artículo. Los hechos de entrada están clasificados externamente. Importes en euros y tipos en tanto por uno. Devolver applicable y el importe o tipo previsto por este artículo. Si no aplica, devolver falso y cero, sin determinar otros regímenes."
       ]
     }
   }

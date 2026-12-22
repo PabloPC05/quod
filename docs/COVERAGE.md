@@ -17,11 +17,11 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 609/6898 (8.8%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (136 en `src/`, 107 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 609/7343 (8.3%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 281/487 (57.7%) | 394/487 (80.9%) | 487 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 113 (84 con código, 29 esqueletos) · planif. sin `src/`: 93 |
+| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 629/6898 (9.1%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (156 en `src/`, 107 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 629/7343 (8.6%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `███████████▓▓▓░░░░░░` | 281/507 (55.4%) | 414/507 (81.7%) | 507 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 133 (84 con código, 49 esqueletos) · planif. sin `src/`: 93 |
 
-Índice inverso determinista: **716 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
+Índice inverso determinista: **736 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
 ### Progreso por oleada
 
@@ -33,7 +33,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓░░░░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓░░░░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
-| Piloto fiscal aislado (`src/pilot/`) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/32 (0.0%) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/29 (0.0%) | `val`: 0 · `aud`: 0 · `con`: 0 · `cur`: 0 · `pen`: 29 |
+| Piloto fiscal aislado (`src/pilot/`) | `▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░` | 0/52 (0.0%) | `▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░` | 0/49 (0.0%) | `val`: 0 · `aud`: 0 · `con`: 0 · `cur`: 0 · `pen`: 49 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
 
@@ -892,6 +892,26 @@ AGENTS.md («integrar no es validar») y no rebaja ni sube ninguna fila: la matr
 | — | `Madrid_charge_adjustment` | `src/pilot/2026/madrid_charge_adjustment.catala_en.md` | `pendiente` |
 | — | `Madrid_transfer_charge` | `src/pilot/2026/madrid_transfer_charge.catala_en.md` | `pendiente` |
 | — | `Andalucia_disability_minimum` | `src/pilot/2026/andalucia_disability_minimum.catala_en.md` | `pendiente` |
+| — | `Canarias_age_reduction` | `src/pilot/2026/canarias_age_reduction.catala_en.md` | `pendiente` |
+| — | `Canarias_kinship_relief` | `src/pilot/2026/canarias_kinship_relief.catala_en.md` | `pendiente` |
+| — | `Canarias_protected_home_rate` | `src/pilot/2026/canarias_protected_home_rate.catala_en.md` | `pendiente` |
+| — | `Canarias_notarial_rate` | `src/pilot/2026/canarias_notarial_rate.catala_en.md` | `pendiente` |
+| — | `Cantabria_wealth_minimum` | `src/pilot/2026/cantabria_wealth_minimum.catala_en.md` | `pendiente` |
+| — | `Cantabria_concession_rate` | `src/pilot/2026/cantabria_concession_rate.catala_en.md` | `pendiente` |
+| — | `Mancha_movables_rate` | `src/pilot/2026/mancha_movables_rate.catala_en.md` | `pendiente` |
+| — | `Leon_disability_reduction` | `src/pilot/2026/leon_disability_reduction.catala_en.md` | `pendiente` |
+| — | `Leon_inheritance_relief` | `src/pilot/2026/leon_inheritance_relief.catala_en.md` | `pendiente` |
+| — | `Leon_transfer_charge` | `src/pilot/2026/leon_transfer_charge.catala_en.md` | `pendiente` |
+| — | `Leon_irrigation_relief` | `src/pilot/2026/leon_irrigation_relief.catala_en.md` | `pendiente` |
+| — | `Leon_gaming_exemption` | `src/pilot/2026/leon_gaming_exemption.catala_en.md` | `pendiente` |
+| — | `Cataluna_age_reduction` | `src/pilot/2026/cataluna_age_reduction.catala_en.md` | `pendiente` |
+| — | `Cataluna_housing_cooperative_relief` | `src/pilot/2026/cataluna_housing_cooperative_relief.catala_en.md` | `pendiente` |
+| — | `Galicia_group_one_deduction` | `src/pilot/2026/galicia_group_one_deduction.catala_en.md` | `pendiente` |
+| — | `Balears_innovation_park_rate` | `src/pilot/2026/balears_innovation_park_rate.catala_en.md` | `pendiente` |
+| — | `Balears_guarantee_rate` | `src/pilot/2026/balears_guarantee_rate.catala_en.md` | `pendiente` |
+| — | `Balears_vat_waiver_rate` | `src/pilot/2026/balears_vat_waiver_rate.catala_en.md` | `pendiente` |
+| — | `Balears_inheritance_payment` | `src/pilot/2026/balears_inheritance_payment.catala_en.md` | `pendiente` |
+| — | `Murcia_transport_rate` | `src/pilot/2026/murcia_transport_rate.catala_en.md` | `pendiente` |
 | — | `Andalucia_inheritance_relief` | `src/pilot/2026/andalucia_inheritance_relief.catala_en.md` | `pendiente` |
 | — | `Andalucia_property_transfer` | `src/pilot/2026/andalucia_property_transfer.catala_en.md` | `pendiente` |
 | — | `Andalucia_transport_rate` | `src/pilot/2026/andalucia_transport_rate.catala_en.md` | `pendiente` |
