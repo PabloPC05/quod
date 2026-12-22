@@ -23,3 +23,13 @@ declaration scope AndaluciaInheritanceRelief:
   output applicable content boolean
   output relief content money
 ```
+
+```catala
+scope AndaluciaInheritanceRelief:
+  definition applicable equals
+    (group_one or group_two or equivalent_under_26)
+    and (inheritance or life_insurance_death)
+
+  definition relief equals
+    if applicable then tax_charge * 0.99 else $0.00
+```
