@@ -83,13 +83,13 @@
         "no_computacional_auto": 10,
         "no_computacional_explicit": 0,
         "pendiente": 86,
-        "pendiente_with_code": 1,
+        "pendiente_with_code": 2,
         "pendiente_with_module": 6,
         "pendiente_without_module": 80,
         "planned_only": 0,
         "total": 118,
         "validado_aeat": 0,
-        "with_effective_catala": 23,
+        "with_effective_catala": 24,
         "with_module": 28
       },
       "norm_progress_bar_computational": "████▓░░░░░░░░░░░░░░░",
@@ -852,13 +852,13 @@
         "no_computacional_auto": 10,
         "no_computacional_explicit": 0,
         "pendiente": 86,
-        "pendiente_with_code": 1,
+        "pendiente_with_code": 2,
         "pendiente_with_module": 6,
         "pendiente_without_module": 80,
         "planned_only": 0,
         "total": 118,
         "validado_aeat": 0,
-        "with_effective_catala": 23,
+        "with_effective_catala": 24,
         "with_module": 28
       },
       "indexed": true,
@@ -2762,10 +2762,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 32,
-      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░",
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░",
       "modules_total_scope": 32,
       "modules_verified_pct": 0.0,
-      "modules_with_effective_catala": 16,
+      "modules_with_effective_catala": 17,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 0,
@@ -2775,7 +2775,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 29,
-      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓░░░░░░░░░░░",
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░",
       "precepts_verified_pct": 0.0,
       "wave": "fiscal"
     }
@@ -32040,7 +32040,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Aragon_waiver_charge",
       "module_path": "src/pilot/2026/aragon_waiver_charge.catala_en.md",
@@ -32637,9 +32637,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 45,
+      "skeletons_only": 44,
       "total_in_src": 394,
-      "with_effective_catala": 349
+      "with_effective_catala": 350
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -32658,13 +32658,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 81,
+      "pendiente_with_code": 82,
       "pendiente_with_module": 136,
       "pendiente_without_module": 6289,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 554,
+      "with_effective_catala": 555,
       "with_module": 609
     },
     "primary_norms_total": 40,

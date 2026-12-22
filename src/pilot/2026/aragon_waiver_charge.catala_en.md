@@ -22,3 +22,12 @@ declaration scope AragonWaiverCharge:
   output applicable content boolean
   output tax_charge content money
 ```
+
+```catala
+scope AragonWaiverCharge:
+  definition applicable equals
+    first_copy and deed and real_estate_transfer and vat_article_20_two_waived
+
+  definition tax_charge equals
+    if applicable then taxable_base * 0.02 else $0.00
+```
