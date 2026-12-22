@@ -592,6 +592,10 @@ class TechnicalTest(unittest.TestCase):
         self.assertEqual((code, valid["data"]["valid"], valid["data"]["completeness"]), (0, True, "partial"))
         code, stale = call(self, self.root, *verify, "--expected-hashes-json", json.dumps({"candidate_sha": self.base}))
         self.assertEqual((code, stale["data"]["mismatch_fields"]), (1, ["candidate_sha"]))
+        for function, field in (("technical_environment", "env_hash"), ("technical_tools_fingerprint", "tools_fingerprint")):
+            with mock.patch.object(api, function, return_value="0" * 64):
+                code, stale = call(self, self.root, *verify, "--expected-hashes-json", "{}")
+                self.assertEqual((code, stale["data"]["mismatch_fields"]), (1, [field]))
         self.assertEqual(git(self.root, "rev-parse", "HEAD").stdout.strip(), candidate)
 
     def test_corpus_solo_acepta_evidencia_completa_del_checkout_exacto(self) -> None:

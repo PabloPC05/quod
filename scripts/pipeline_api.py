@@ -52,6 +52,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -217,6 +218,20 @@ def env_hash(root: Path = TOOLS_ROOT) -> str:
         path = root / name
         digest.update(path.read_bytes() if path.is_file() else b"")
     return digest.hexdigest()
+
+
+def technical_environment() -> str:
+    """Identidad de la receta y de los ejecutables visibles en el devShell técnico."""
+    files = {path.relative_to(TOOLS_ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+             for path in sorted((TOOLS_ROOT / "nix").rglob("*")) if path.is_file()}
+    for name in ("clerk", "catala"):
+        binary = shutil.which(name)
+        if binary:
+            path = Path(binary).resolve()
+            files[name] = [str(path), hashlib.sha256(path.read_bytes()).hexdigest()]
+        else:
+            files[name] = None
+    return technical_digest({"flake": env_hash(), "files": files})
 
 
 def contract_problem(requested: str | None) -> str | None:
@@ -475,6 +490,7 @@ def cmd_version(args: argparse.Namespace, root: Path, subject: Subject) -> Outco
         data["capabilities"].extend(("corpus_list", "prepare_unit_estatal", "gate_technical",
                                      "integrate_technical", "evidence_verify"))
         data["schema_version"] = CORPUS_SCHEMA_VERSION
+        data["env_hash"] = technical_environment()
     return Outcome(data=data)
 
 
@@ -487,10 +503,11 @@ def corpus_evidence(root: Path, head: str | None) -> dict[tuple[str, str, str], 
         return {}
     result = {}
     tools = technical_tools_fingerprint()
+    environment, revision = technical_environment(), git_head(TOOLS_ROOT)
     for path in sorted(directory.glob("*.json")):
         manifest = technical_read(root, "manifests", path.stem)
         if (manifest.get("candidate_sha") != head or manifest.get("tools_fingerprint") != tools
-                or manifest.get("env_hash") != env_hash() or manifest.get("tools_sha") != git_head(TOOLS_ROOT)):
+                or manifest.get("env_hash") != environment or manifest.get("tools_sha") != revision):
             continue
         gate = technical_read(root, "gates", manifest["gate_ref"])
         if gate != {key: value for key, value in manifest.items() if key != "gate_ref"}:
@@ -724,7 +741,7 @@ def technical_spec(args: argparse.Namespace, root: Path) -> tuple[dict, dict, st
         "unit_id": args.unit_id,
         "spec_hash": technical_digest({"base": base_sha, "unit": args.unit_id, "plan": plan,
                                        "snapshot": source_snapshot, "tools": tools_sha,
-                                       "environment": env_hash(), "tools_fingerprint": fingerprint,
+                                       "environment": technical_environment(), "tools_fingerprint": fingerprint,
                                        "schema": CORPUS_SCHEMA_VERSION}),
         "allowed_write_paths": sorted({item["module"] for item in bindings.values()}),
         "scope_refs": sorted({f'{item["module"]}#{item["scope"]}' for item in bindings.values()}),
@@ -780,7 +797,16 @@ def technical_write(root: Path, kind: str, value: dict) -> str:
     digest = technical_digest(value)
     directory = technical_state(root) / kind
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    write_envelope(directory / f"{digest}.json", value)
+    path = directory / f"{digest}.json"
+    write_envelope(path, value)
+    with path.open("rb") as stream:
+        os.fsync(stream.fileno())
+    for parent in (directory, directory.parent, directory.parent.parent):
+        fd = os.open(parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
     return digest
 
 
@@ -892,7 +918,7 @@ def cmd_gate_technical(args: argparse.Namespace, root: Path, subject: Subject) -
         "candidate_sha": candidate,
         "tools_sha": git_head(TOOLS_ROOT),
         "tools_fingerprint": spec["tools_fingerprint"],
-        "env_hash": env_hash(),
+        "env_hash": technical_environment(),
         "source_snapshot_hash": args.source_snapshot_hash,
         "spec_hash": spec["spec_hash"],
         "code_sha256": code_sha,
@@ -915,7 +941,7 @@ def cmd_integrate_technical(args: argparse.Namespace, root: Path, subject: Subje
     evidence = technical_read(root, "gates", refs[0])
     completeness = technical_json(args.obligations_completeness_json, dict, "--obligations-completeness-json")
     if (evidence["unit_id"] != args.unit_id or evidence["candidate_sha"] != candidate
-            or evidence["tools_sha"] != git_head(TOOLS_ROOT) or evidence["env_hash"] != env_hash()
+            or evidence["tools_sha"] != git_head(TOOLS_ROOT) or evidence["env_hash"] != technical_environment()
             or evidence["tools_fingerprint"] != technical_tools_fingerprint()
             or completeness != {key: value["completeness"] for key, value in evidence["obligations"].items()}):
         raise ApiError("not_ready", "technical.evidence_mismatch", "La evidencia no cubre este candidato y sus obligaciones")
@@ -944,6 +970,10 @@ def cmd_evidence_verify(args: argparse.Namespace, root: Path, subject: Subject) 
     if obligation:
         actual["source_sha256"] = obligation["source_sha256"]
     mismatches = sorted(key for key, value in expected.items() if not isinstance(value, str) or actual.get(key) != value)
+    for key, value in (("tools_sha", git_head(TOOLS_ROOT)), ("tools_fingerprint", technical_tools_fingerprint()),
+                       ("env_hash", technical_environment())):
+        if actual[key] != value and key not in mismatches:
+            mismatches.append(key)
     if obligation is None:
         mismatches.append("obligation_id")
     return Outcome("fail" if mismatches else "pass", {
