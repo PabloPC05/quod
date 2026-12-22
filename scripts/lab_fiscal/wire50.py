@@ -18,7 +18,7 @@ for u,p,_ in contracts():
     names.append(u["module"])
     data["module_mappings"][path] = dict(wave="F50", norms={u["norm"]:[u["article"]]})
     rows.append(f"| {u['id']} | `{u['module']}` | `{path}` | `pendiente` |")
-if len(names) not in (4,46,50):
+if len(names) not in (4,5,45,46,50):
     raise ValueError(len(names))
 mapping.write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n")
 coverage.write_text(coverage.read_text().split(heading)[0].rstrip()+"\n"+"\n".join(rows)+"\n")

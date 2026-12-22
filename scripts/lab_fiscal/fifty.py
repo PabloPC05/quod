@@ -147,7 +147,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     args.out.mkdir(exist_ok=False)
     for i,(u,p,text) in enumerate(contracts(),1):
-        if not args.start <= i <= args.end or p["blocked"] != args.blocked:
+        if not args.start <= i <= args.end or (p["blocked"] or u["id"] == "F50-30") != args.blocked:
             continue
         name = u["module"].lower()
         for rel, content in [(f"2026/{name}",code(u,p,text)),(f"tests/test_{name}","\n".join(tests(u,p))+"\n")]:
