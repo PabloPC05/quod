@@ -64,3 +64,29 @@ scope Test_W2NA29_Lab_4:
   assertion result.union_dues_deduction = $0.00
   assertion result.political_party_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2NA29_Lab_5:
+  output result scope Navarre_unions_and_parties_deduction.NavarreUnionAndPartyDeduction
+scope Test_W2NA29_Lab_5:
+  definition result.union_dues equals $0.01
+  definition result.political_party_contributions equals $0.01
+  definition result.dues_declared_by_the_organization equals true
+  definition result.contributions_declared_by_the_party equals true
+  assertion result.union_dues_deduction = $0.00
+  assertion result.political_party_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA29_Lab_6:
+  output result scope Navarre_unions_and_parties_deduction.NavarreUnionAndPartyDeduction
+scope Test_W2NA29_Lab_6:
+  definition result.union_dues equals $601.00
+  definition result.political_party_contributions equals $601.00
+  definition result.dues_declared_by_the_organization equals true
+  definition result.contributions_declared_by_the_party equals false
+  assertion result.union_dues_deduction = $90.00
+  assertion result.political_party_deduction = $0.00
+```
