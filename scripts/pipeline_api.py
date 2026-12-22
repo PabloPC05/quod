@@ -49,9 +49,11 @@ import argparse
 import contextlib
 import fnmatch
 import hashlib
+from functools import lru_cache
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -217,6 +219,29 @@ def env_hash(root: Path = TOOLS_ROOT) -> str:
         path = root / name
         digest.update(path.read_bytes() if path.is_file() else b"")
     return digest.hexdigest()
+
+
+@lru_cache(maxsize=4)
+def _binary_digest(path: Path, identity: tuple[int, ...]) -> str:
+    # La identidad incluye ctime para detectar también reemplazos de igual tamaño.
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def technical_environment() -> str:
+    """Identidad de la receta y de los ejecutables visibles en el devShell técnico."""
+    files = {path.relative_to(TOOLS_ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+             for path in sorted((TOOLS_ROOT / "nix").rglob("*")) if path.is_file()}
+    for name in ("clerk", "catala"):
+        binary = shutil.which(name)
+        if binary:
+            path = Path(binary).resolve()
+            stat = path.stat()
+            identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+            files[name] = [str(path), _binary_digest(path, identity)]
+        else:
+            files[name] = None
+    return technical_digest({"flake": env_hash(), "files": files})
 
 
 def contract_problem(requested: str | None) -> str | None:
@@ -475,7 +500,17 @@ def cmd_version(args: argparse.Namespace, root: Path, subject: Subject) -> Outco
         data["capabilities"].extend(("corpus_list", "prepare_unit_estatal", "gate_technical",
                                      "integrate_technical", "evidence_verify"))
         data["schema_version"] = CORPUS_SCHEMA_VERSION
+        data["env_hash"] = technical_environment()
     return Outcome(data=data)
+
+
+def technical_checks_passed(gate: dict) -> bool:
+    checks = gate.get("checks")
+    names = ["changes", "scope_contract", "repo_check", "contracts", "typecheck", "selective_tests"]
+    return (isinstance(checks, list) and len(checks) == len(names)
+            and all(isinstance(check, dict) and check.get("name") == name
+                    and check.get("applicable") is True and check.get("status") == "pass"
+                    for check, name in zip(checks, names)))
 
 
 def corpus_evidence(root: Path, head: str | None) -> dict[tuple[str, str, str], str]:
@@ -487,18 +522,16 @@ def corpus_evidence(root: Path, head: str | None) -> dict[tuple[str, str, str], 
         return {}
     result = {}
     tools = technical_tools_fingerprint()
+    environment, revision = technical_environment(), git_head(TOOLS_ROOT)
     for path in sorted(directory.glob("*.json")):
         manifest = technical_read(root, "manifests", path.stem)
         if (manifest.get("candidate_sha") != head or manifest.get("tools_fingerprint") != tools
-                or manifest.get("env_hash") != env_hash() or manifest.get("tools_sha") != git_head(TOOLS_ROOT)):
+                or manifest.get("env_hash") != environment or manifest.get("tools_sha") != revision):
             continue
         gate = technical_read(root, "gates", manifest["gate_ref"])
         if gate != {key: value for key, value in manifest.items() if key != "gate_ref"}:
             raise ApiError("infra", "technical.evidence_corrupt", "La puerta no coincide con su manifiesto")
-        checks = gate["checks"]
-        if ([check["name"] for check in checks] != [
-                "changes", "scope_contract", "repo_check", "contracts", "typecheck", "selective_tests"]
-                or not all(check["applicable"] and check["status"] == "pass" for check in checks)):
+        if not technical_checks_passed(gate):
             continue
         if gate["obligations"] != technical_plan(root, head, gate["unit_id"])["obligations"]:
             continue
@@ -675,19 +708,24 @@ def technical_spec(args: argparse.Namespace, root: Path) -> tuple[dict, dict, st
     if len(supplied) != len(obligations) or supplied.keys() != bindings.keys():
         raise ApiError("not_ready", "technical.obligations", "Las obligaciones no coinciden con el plan congelado")
 
-    inventory: dict[str, Any] = {}
-    _, errors = build_coverage.compute_coverage(root, inventory=inventory)
-    if errors:
-        raise ApiError("not_ready", "technical.coverage", "Inventario normativo no verificable", data={"errors": errors})
-    hashes = {}
     for obligation_id, binding in bindings.items():
         if not isinstance(binding, dict):
             raise UsageError("technical.plan", "Vínculo de obligación inválido")
         scope = binding.get("scope")
         if not isinstance(scope, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", scope):
             raise UsageError("technical.scope", "Nombre de scope inválido en el plan")
-        technical_path(binding.get("module"), test=False)
-        technical_path(binding.get("test"), test=True)
+        for key in ("module", "test"):
+            path = technical_path(binding.get(key), test=key == "test")
+            entry = technical_git(root, "ls-tree", base_sha, "--", path)
+            if not entry.startswith("100644 blob "):
+                raise ApiError("not_ready", "technical.file_type", f"Falta un archivo regular en la base: {path}")
+
+    inventory: dict[str, Any] = {}
+    _, errors = build_coverage.compute_coverage(root, inventory=inventory)
+    if errors:
+        raise ApiError("not_ready", "technical.coverage", "Inventario normativo no verificable", data={"errors": errors})
+    hashes = {}
+    for obligation_id, binding in bindings.items():
         if binding.get("completeness") not in ("complete", "partial"):
             raise UsageError("technical.completeness", "Falta la completitud aprobada de una obligación")
         item = supplied[obligation_id]
@@ -719,7 +757,7 @@ def technical_spec(args: argparse.Namespace, root: Path) -> tuple[dict, dict, st
         "unit_id": args.unit_id,
         "spec_hash": technical_digest({"base": base_sha, "unit": args.unit_id, "plan": plan,
                                        "snapshot": source_snapshot, "tools": tools_sha,
-                                       "environment": env_hash(), "tools_fingerprint": fingerprint,
+                                       "environment": technical_environment(), "tools_fingerprint": fingerprint,
                                        "schema": CORPUS_SCHEMA_VERSION}),
         "allowed_write_paths": sorted({item["module"] for item in bindings.values()}),
         "scope_refs": sorted({f'{item["module"]}#{item["scope"]}' for item in bindings.values()}),
@@ -775,7 +813,16 @@ def technical_write(root: Path, kind: str, value: dict) -> str:
     digest = technical_digest(value)
     directory = technical_state(root) / kind
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    write_envelope(directory / f"{digest}.json", value)
+    path = directory / f"{digest}.json"
+    write_envelope(path, value)
+    with path.open("rb") as stream:
+        os.fsync(stream.fileno())
+    for parent in (directory, directory.parent, directory.parent.parent):
+        fd = os.open(parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
     return digest
 
 
@@ -854,11 +901,16 @@ def cmd_gate_technical(args: argparse.Namespace, root: Path, subject: Subject) -
         return Outcome("fail", {**data, "failure_class": "code"}, problems)
 
     errors, warnings = check_repo.run(root)
-    if not record("repo_check", _global_gate(root, "technical.repo_check", errors, warnings)):
+    repo = _global_gate(root, "technical.repo_check", errors, warnings)
+    if not record("repo_check", repo):
+        # Solo los diagnósticos atribuibles al módulo editable son fallos de código.
+        if repo.problems and all(p.get("path") in changes and p.get("path") in spec["allowed_write_paths"]
+                                 for p in repo.problems):
+            return Outcome("fail", {**data, "failure_class": "code"}, problems)
         return Outcome("infra", {**data, "failure_class": "infra"}, problems)
     for name, result in (
         ("contracts", lambda: cmd_gate_contracts(args, root, subject)),
-        ("typecheck", lambda: cmd_gate_typecheck(args, root, subject)),
+        ("typecheck", lambda: cmd_gate_typecheck(args, root, subject, tuple(spec["allowed_write_paths"]))),
         ("selective_tests", lambda: technical_selective_tests(root, bindings)),
     ):
         outcome = result()
@@ -882,7 +934,7 @@ def cmd_gate_technical(args: argparse.Namespace, root: Path, subject: Subject) -
         "candidate_sha": candidate,
         "tools_sha": git_head(TOOLS_ROOT),
         "tools_fingerprint": spec["tools_fingerprint"],
-        "env_hash": env_hash(),
+        "env_hash": technical_environment(),
         "source_snapshot_hash": args.source_snapshot_hash,
         "spec_hash": spec["spec_hash"],
         "code_sha256": code_sha,
@@ -905,7 +957,7 @@ def cmd_integrate_technical(args: argparse.Namespace, root: Path, subject: Subje
     evidence = technical_read(root, "gates", refs[0])
     completeness = technical_json(args.obligations_completeness_json, dict, "--obligations-completeness-json")
     if (evidence["unit_id"] != args.unit_id or evidence["candidate_sha"] != candidate
-            or evidence["tools_sha"] != git_head(TOOLS_ROOT) or evidence["env_hash"] != env_hash()
+            or evidence["tools_sha"] != git_head(TOOLS_ROOT) or evidence["env_hash"] != technical_environment()
             or evidence["tools_fingerprint"] != technical_tools_fingerprint()
             or completeness != {key: value["completeness"] for key, value in evidence["obligations"].items()}):
         raise ApiError("not_ready", "technical.evidence_mismatch", "La evidencia no cubre este candidato y sus obligaciones")
@@ -927,21 +979,40 @@ def cmd_evidence_list(args: argparse.Namespace, root: Path, subject: Subject) ->
 def cmd_evidence_verify(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
     technical_contract(args)
     manifest = technical_read(root, "manifests", args.manifest_hash)
-    obligation = manifest["obligations"].get(args.obligation_id)
+    bindings = manifest.get("obligations")
+    obligation = bindings.get(args.obligation_id) if isinstance(bindings, dict) else None
     expected = technical_json(args.expected_hashes_json, dict, "--expected-hashes-json")
-    actual = {field: manifest[field] for field in ("tools_sha", "tools_fingerprint", "env_hash", "base_sha", "candidate_sha",
-                                                   "spec_hash", "source_snapshot_hash", "code_sha256")}
+    actual = {field: manifest.get(field) for field in ("tools_sha", "tools_fingerprint", "env_hash", "base_sha",
+                                                      "candidate_sha", "spec_hash", "source_snapshot_hash", "code_sha256")}
+    if not isinstance(obligation, dict) or not all(isinstance(obligation.get(k), str) and obligation[k]
+                                                  for k in ("module", "scope", "source_sha256", "completeness")):
+        obligation = None
     if obligation:
         actual["source_sha256"] = obligation["source_sha256"]
-    mismatches = sorted(key for key, value in expected.items() if not isinstance(value, str) or actual.get(key) != value)
+    mismatches = {key for key, value in actual.items() if not isinstance(value, str) or not value}
+    mismatches.update(key for key, value in expected.items() if not isinstance(value, str) or actual.get(key) != value)
+    for key, value in (("tools_sha", git_head(TOOLS_ROOT)), ("tools_fingerprint", technical_tools_fingerprint()),
+                       ("env_hash", technical_environment())):
+        if actual.get(key) != value:
+            mismatches.add(key)
     if obligation is None:
-        mismatches.append("obligation_id")
+        mismatches.add("obligation_id")
+    if not mismatches:
+        gate_ref = manifest.get("gate_ref")
+        if not isinstance(gate_ref, str) or not re.fullmatch(r"[a-f0-9]{64}", gate_ref):
+            mismatches.add("gate_ref")
+        else:
+            gate = technical_read(root, "gates", gate_ref)
+            if gate != {k: v for k, v in manifest.items() if k != "gate_ref"}:
+                mismatches.add("gate_ref")
+            if not technical_checks_passed(gate):
+                mismatches.add("checks")
     return Outcome("fail" if mismatches else "pass", {
         "valid": not mismatches,
         "matched_evidence_id": args.manifest_hash if obligation else None,
         "scope_ref": f'{obligation["module"]}#{obligation["scope"]}' if obligation else None,
         "completeness": obligation["completeness"] if obligation else None,
-        "mismatch_fields": mismatches,
+        "mismatch_fields": sorted(mismatches),
     })
 
 
@@ -1445,8 +1516,11 @@ def clerk_command(*args: str) -> list[str]:
     return [*prefix, str(CLERK_SLOT), "clerk", *args]
 
 
-def cmd_gate_typecheck(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+def cmd_gate_typecheck(args: argparse.Namespace, root: Path, subject: Subject, modules: tuple[str, ...] = ()) -> Outcome:
     result = run_command(clerk_command("typecheck"), root)
+    # Los pilotos quedan fuera de default_targets. Conservar también la comprobación global.
+    if result.returncode == 0 and modules:
+        result = run_command(clerk_command("typecheck", *modules), root)
     # Clasificar todas las rutas reales, sin el pie de truncado del informe humano.
     status = cross_check_wave2.typecheck_status(result, error_limit=None)
     if result.returncode == 0:

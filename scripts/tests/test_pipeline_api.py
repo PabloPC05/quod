@@ -551,6 +551,19 @@ class TechnicalTest(unittest.TestCase):
         return call(self, self.root, "gate", "technical", *self.common, "--spec-hash", self.spec,
                     "--candidate-sha", candidate, "--changed-files-json", json.dumps(changes))
 
+    def test_prepare_requires_frozen_files(self) -> None:
+        for missing in (self.module, self.tests):
+            with self.subTest(path=missing):
+                git(self.root, "checkout", "--detach", self.base)
+                git(self.root, "rm", missing)
+                git(self.root, "commit", "-qm", "base incompleta")
+                args = self.common.copy()
+                args[args.index(self.base)] = git(self.root, "rev-parse", "HEAD").stdout.strip()
+                code, result = call(self, self.root, "prepare-unit", *args,
+                                    "--source-hashes-json", json.dumps({self.unit: self.obligation["source_sha256"]}),
+                                    "--idempotency-key", "fixture")
+                self.assertEqual((code, result["problems"][0]["code"]), (4, "technical.file_type"))
+
     def test_receipt_partial_manifest_and_verification(self) -> None:
         candidate = self.candidate()
         with (
@@ -572,6 +585,26 @@ class TechnicalTest(unittest.TestCase):
         digest = result["data"]["manifest_hash"]
         self.assertEqual(call(self, self.root, *args)[1]["data"]["manifest_hash"], digest)
         self.assertEqual(api.corpus_evidence(self.root, candidate), {})
+        manifest = api.technical_read(self.root, "manifests", digest)
+        for missing in ("tools_sha", "tools_fingerprint", "env_hash", "candidate_sha", "obligations", "gate_ref"):
+            incomplete = {key: value for key, value in manifest.items() if key != missing}
+            ref = api.technical_write(self.root, "manifests", incomplete)
+            code, failed = call(self, self.root, "evidence", "verify", "--manifest-hash", ref,
+                                "--obligation-id", self.unit, "--expected-hashes-json", "{}")
+            field = "obligation_id" if missing == "obligations" else missing
+            self.assertEqual((code, failed["data"]["mismatch_fields"]), (1, [field]))
+        for key in ("checks", "gate_ref"):
+            altered = dict(manifest)
+            if key == "checks":
+                altered["checks"] = manifest["checks"][:-1]
+                altered["gate_ref"] = api.technical_write(self.root, "gates",
+                                                         {k: v for k, v in altered.items() if k != "gate_ref"})
+            else:
+                altered["unit_id"] = "otra"
+            ref = api.technical_write(self.root, "manifests", altered)
+            code, failed = call(self, self.root, "evidence", "verify", "--manifest-hash", ref,
+                                "--obligation-id", self.unit, "--expected-hashes-json", "{}")
+            self.assertEqual((code, failed["data"]["mismatch_fields"]), (1, [key]))
         _, listing = call(self, self.root, "evidence", "list", "--manifest-hash", digest)
         self.assertEqual(listing["data"]["items"][0]["obligation_id"], self.unit)
         verify = ("evidence", "verify", "--manifest-hash", digest, "--obligation-id", self.unit)
@@ -579,6 +612,10 @@ class TechnicalTest(unittest.TestCase):
         self.assertEqual((code, valid["data"]["valid"], valid["data"]["completeness"]), (0, True, "partial"))
         code, stale = call(self, self.root, *verify, "--expected-hashes-json", json.dumps({"candidate_sha": self.base}))
         self.assertEqual((code, stale["data"]["mismatch_fields"]), (1, ["candidate_sha"]))
+        for function, field in (("technical_environment", "env_hash"), ("technical_tools_fingerprint", "tools_fingerprint")):
+            with mock.patch.object(api, function, return_value="0" * 64):
+                code, stale = call(self, self.root, *verify, "--expected-hashes-json", "{}")
+                self.assertEqual((code, stale["data"]["mismatch_fields"]), (1, [field]))
         self.assertEqual(git(self.root, "rev-parse", "HEAD").stdout.strip(), candidate)
 
     def test_corpus_solo_acepta_evidencia_completa_del_checkout_exacto(self) -> None:
@@ -626,6 +663,16 @@ class TechnicalTest(unittest.TestCase):
             outcome = api.technical_selective_tests(self.root, {self.unit: {"test": self.tests}})
         self.assertEqual(outcome.verdict, "infra")
         self.assertEqual(len(outcome.problems), len(api.cross_check_wave2.BACKENDS))
+
+    def test_repo_check_clasifica_solo_errores_del_modulo(self) -> None:
+        candidate = self.candidate()
+        error = f"Declaración duplicada `scope X` en {self.module} (ya definida en {self.module})"
+        for errors, expected in (([error], (1, "code")), ([error, "error global"], (3, "infra")),
+                                 (["error src/shared.catala_en.md"], (3, "infra"))):
+            with self.subTest(errors=errors), mock.patch.object(api.check_repo, "run", return_value=(errors, [])):
+                code, result = self.gate(candidate, self.module)
+                self.assertEqual((code, result["data"]["failure_class"]), expected)
+                self.assertFalse(result["ok"])
 
     def test_typecheck_clasifica_tambien_los_errores_tras_el_octavo(self) -> None:
         candidate = self.candidate()

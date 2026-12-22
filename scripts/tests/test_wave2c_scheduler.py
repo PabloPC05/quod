@@ -483,7 +483,9 @@ class MergeTest(SchedulerTestCase):
         for index in range(1, 5):
             self.verifying_pair(f"W2-NA-{index:02d}")
         merger = FakeMerger(delay=0.05)
-        scheduler = self.make(merger=merger, max_workers=1)
+        # El doble de merge duerme en tiempo real. El reloj virtual del resto de
+        # pruebas agotaría los ciclos antes de que los dos hilos puedan competir.
+        scheduler = self.make(merger=merger, max_workers=1, tick=0.01, sleep=time.sleep)
         rival = threading.Thread(target=lambda: [scheduler.merge_step() for _ in range(4)])
         rival.start()
         snapshot = scheduler.run_loop(watch=False, max_cycles=200)
@@ -1480,7 +1482,7 @@ def git(cwd: Path, *argv: str) -> str:
 class RealGitTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
-        self.base = Path(self._tmp.name)
+        self.base = Path(self._tmp.name).resolve()
         self.root = self.base / "quod"
         self.root.mkdir()
         git(self.root, "init", "-q", "-b", "main")
