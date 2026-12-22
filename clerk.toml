@@ -55,7 +55,7 @@ backends = ["ocaml", "python", "c"]
 
 [[target]]
 name = "ip_2026"
-modules = ["Ip_liquidable_base", "Ip_gross_tax", "Ip_foreign_tax_and_ceuta_bonus", "Ip_irpf_joint_limit", "Ip_filing_obligation", "Itsgf_taxable_base", "Itsgf_gross_tax", "Itsgf_joint_limit", "Itsgf_tax_due"]
+modules = ["Ip_liquidable_base", "Ip_gross_tax", "Ip_foreign_tax_and_ceuta_bonus", "Ip_irpf_joint_limit", "Ip_filing_obligation", "Itsgf_taxable_base", "Itsgf_gross_tax", "Itsgf_joint_limit", "Itsgf_tax_due", "Ip_primary_residence_exemption"]
 tests = ["src/ip/tests/"]
 backends = ["ocaml", "python", "c"]
 

@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 396 |
-| Scopes | 832 |
+| Módulos | 397 |
+| Scopes | 833 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7817 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7821 |
 
 ## 1. Resumen por módulo
 
@@ -288,6 +288,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | 1 | 0 | 0 | — |
 | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | 4 | 0 | 0 | `Fiscal_math` |
 | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` | 3 | 0 | 0 | — |
 | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` | 2 | 0 | 0 | — |
@@ -6087,6 +6088,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `liquidable_base` (money)
 
+### `Ip_primary_residence_exemption` — `src/ip/2026/ip_primary_residence_exemption.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpPrimaryResidenceExemption`**
+
+- entradas: `primary_residence_value` (money), `qualifies_as_primary_residence` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `exempt_value` (money), `taxable_value` (money)
+
 ### `Itsgf_gross_tax` — `src/ip/2026/itsgf_gross_tax.catala_en.md`
 
 Dependencias: `Fiscal_math`
@@ -10059,6 +10073,7 @@ Dependencias: —
 | `IpGrossTax` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IpIrpfJointLimit` | scope | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` |
 | `IpLiquidableBase` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
+| `IpPrimaryResidenceExemption` | scope | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` |
 | `IpStateScale` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `IsdDonationAssetValue` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
