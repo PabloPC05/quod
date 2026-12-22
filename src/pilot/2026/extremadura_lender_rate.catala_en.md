@@ -22,3 +22,9 @@ declaration scope ExtremaduraLenderRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope ExtremaduraLenderRate:
+  definition applicable equals public_deed and (loan or credit) and mortgage and lender_is_taxpayer
+  definition applicable_rate equals if applicable then 0.02 else 0.0
+```
