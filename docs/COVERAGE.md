@@ -17,11 +17,11 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 609/6898 (8.8%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (136 en `src/`, 107 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 609/7343 (8.3%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 281/487 (57.7%) | 394/487 (80.9%) | 487 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 113 (84 con código, 29 esqueletos) · planif. sin `src/`: 93 |
+| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 610/6898 (8.8%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (137 en `src/`, 107 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 610/7343 (8.3%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 281/488 (57.6%) | 395/488 (80.9%) | 488 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 114 (85 con código, 29 esqueletos) · planif. sin `src/`: 93 |
 
-Índice inverso determinista: **716 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
+Índice inverso determinista: **717 preceptos** vinculados a módulos/tickets en **32 ficheros `legalize-es`**.
 
 ### Progreso por oleada
 
@@ -33,6 +33,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓░░░░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓░░░░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
+| Oleada R20 | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/1 (0.0%) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/1 (0.0%) | `val`: 0 · `aud`: 0 · `con`: 0 · `cur`: 0 · `pen`: 1 |
 | Piloto fiscal aislado (`src/pilot/`) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/32 (0.0%) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/29 (0.0%) | `val`: 0 · `aud`: 0 · `con`: 0 · `cur`: 0 · `pen`: 29 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
@@ -61,7 +62,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `███▓░░░░░░░░░░░░░░░░` | 7/47 (14.9%) | 7/53 (13.2%) | 0/7/0/0/40 |
 | `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `░░░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/21 (0.0%) | 0/0/0/0/12 |
 | `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `░░░░░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
-| `LEY_16_1985_PATRIMONIO_HISTORICO` | `es/ad/BOE-A-1985-12534.md` | 101 | 4 | 97 | `░░░░░░░░░░░░░░░░░░░░` | 0/97 (0.0%) | 0/101 (0.0%) | 0/0/0/0/97 |
+| `LEY_16_1985_PATRIMONIO_HISTORICO` | `es/ad/BOE-A-1985-12534.md` | 101 | 4 | 97 | `▓░░░░░░░░░░░░░░░░░░░` | 0/97 (0.0%) | 0/101 (0.0%) | 0/0/0/0/97 |
 | `LEY_22_2009_FINANCIACION_CCAA` | `es/e8/BOE-A-2009-20375.md` | 91 | 6 | 85 | `█░░░░░░░░░░░░░░░░░░░` | 1/85 (1.2%) | 1/91 (1.1%) | 0/1/0/0/84 |
 | `LEY_31_2022_IPREM` | `es/55/BOE-A-2022-22128.md` | 298 | 40 | 258 | `░░░░░░░░░░░░░░░░░░░░` | 0/258 (0.0%) | 0/298 (0.0%) | 0/0/0/0/258 |
 | `LEY_49_2002_MECENAZGO` | `es/e7/BOE-A-2002-25039.md` | 54 | 4 | 50 | `░░░░░░░░░░░░░░░░░░░░` | 0/50 (0.0%) | 0/54 (0.0%) | 0/0/0/0/50 |
@@ -916,3 +917,9 @@ AGENTS.md («integrar no es validar») y no rebaja ni sube ninguna fila: la matr
 | — | `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` | `pendiente` |
 | — | `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` | `pendiente` |
 | — | `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` | `pendiente` |
+
+## Lote R20 de 2026
+
+| Ticket | Módulo | Archivo | Estado |
+| --- | --- | --- | --- |
+| R20-16 | `Raw_fine` | `src/full20/2026/raw_fine.catala_en.md` | `pendiente` |

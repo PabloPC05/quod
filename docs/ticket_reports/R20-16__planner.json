@@ -1,0 +1,23 @@
+{
+  "ticket_id": "R20-16",
+  "module": "Raw_fine",
+  "role": "planner",
+  "thresholds_verified": [
+    "150.253,03 euros"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-78",
+      "summary": "Contrato de hechos originales, fuentes y remisiones congelado antes de generación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/freeze20.py",
+      "status": "ok"
+    }
+  ]
+}

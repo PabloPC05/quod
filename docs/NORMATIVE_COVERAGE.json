@@ -1766,30 +1766,30 @@
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
         "pendiente": 97,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 97,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
+        "pendiente_without_module": 96,
         "planned_only": 0,
         "total": 101,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
-        "with_module": 0
+        "with_effective_catala": 1,
+        "with_module": 1
       },
       "indexed": true,
       "legalize_path": "es/ad/BOE-A-1985-12534.md",
       "local_path": "sources/ip_19_1991/2026/BOE-A-1985-12534.md",
-      "modules_count": 0,
+      "modules_count": 1,
       "norm_id": "LEY_16_1985_PATRIMONIO_HISTORICO",
       "percentages": {
         "non_computational_of_total": 4.0,
         "verified_of_computational": 0.0,
         "verified_of_total": 0.0,
-        "with_module_of_computational": 0.0,
-        "with_module_of_total": 0.0
+        "with_module_of_computational": 1.0,
+        "with_module_of_total": 1.0
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "▓░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "▓░░░░░░░░░░░░░░░░░░░",
       "sha256": "8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2750,6 +2750,34 @@
       "precepts_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
       "precepts_verified_pct": 55.0,
       "wave": "6"
+    },
+    "R20": {
+      "label": "Oleada R20",
+      "modules_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 0,
+        "pendiente": 1,
+        "validado_aeat": 0
+      },
+      "modules_in_src": 1,
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "modules_total_scope": 1,
+      "modules_verified_pct": 0.0,
+      "modules_with_effective_catala": 1,
+      "planned_without_src_file": 0,
+      "precepts_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "pendiente": 1,
+        "validado_aeat": 0
+      },
+      "precepts_in_wave_scope": 1,
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "precepts_verified_pct": 0.0,
+      "wave": "R20"
     },
     "fiscal": {
       "label": "Piloto fiscal aislado (`src/pilot/`)",
@@ -18224,6 +18252,35 @@
       },
       "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
     },
+    "es/ad/BOE-A-1985-12534.md": {
+      "boe_id": "BOE-A-1985-12534",
+      "commit": "7edb24699e599860979ffcf80ee55cc45c8553c6",
+      "local_path": "sources/ip_19_1991/2026/BOE-A-1985-12534.md",
+      "norm_id": "LEY_16_1985_PATRIMONIO_HISTORICO",
+      "precepts": {
+        "art-78": {
+          "effective_snapshot": null,
+          "end_line": 756,
+          "kind": "art",
+          "label": "art. 78",
+          "line": 749,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Raw_fine",
+              "module_path": "src/full20/2026/raw_fine.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "eee8e10c1108121688ebec38c23485bcd5664834c4b59d372ca24f9fb1386847",
+          "status": "pendiente",
+          "title": ""
+        }
+      },
+      "sha256": "8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082"
+    },
     "es/cc/BOE-A-1987-28141.md": {
       "boe_id": "BOE-A-1987-28141",
       "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
@@ -28380,6 +28437,31 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Raw_fine",
+      "module_path": "src/full20/2026/raw_fine.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1985-12534",
+          "commit": "7edb24699e599860979ffcf80ee55cc45c8553c6",
+          "legalize_path": "es/ad/BOE-A-1985-12534.md",
+          "norm_id": "LEY_16_1985_PATRIMONIO_HISTORICO",
+          "precepts": [
+            "art-78"
+          ],
+          "sha256": "8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "R20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
       "has_effective_catala": false,
       "mapping_source": "backlog",
       "module_name": "Ip_filing_obligation",
@@ -32621,8 +32703,8 @@
   "summary": {
     "indexed_primary_norms": 39,
     "inverse_index_stats": {
-      "legalize_files_indexed": 31,
-      "precepts_linked": 716
+      "legalize_files_indexed": 32,
+      "precepts_linked": 717
     },
     "manifest_norms_total": 44,
     "modules": {
@@ -32633,13 +32715,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 113,
+        "pendiente": 114,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
       "skeletons_only": 29,
-      "total_in_src": 394,
-      "with_effective_catala": 365
+      "total_in_src": 395,
+      "with_effective_catala": 366
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -32658,14 +32740,14 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 97,
-      "pendiente_with_module": 136,
-      "pendiente_without_module": 6289,
+      "pendiente_with_code": 98,
+      "pendiente_with_module": 137,
+      "pendiente_without_module": 6288,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 570,
-      "with_module": 609
+      "with_effective_catala": 571,
+      "with_module": 610
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",

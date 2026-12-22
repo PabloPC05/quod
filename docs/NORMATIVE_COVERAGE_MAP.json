@@ -354,6 +354,14 @@
           "art-206"
         ]
       }
+    },
+    "src/full20/2026/raw_fine.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "LEY_16_1985_PATRIMONIO_HISTORICO": [
+          "art-78"
+        ]
+      }
     }
   },
   "module_overrides": {},

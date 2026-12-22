@@ -1,0 +1,51 @@
+{
+  "units": [
+    {
+      "id": "R20-16",
+      "unit": "LEY_16_1985_PATRIMONIO_HISTORICO:2026:art-78",
+      "norm": "LEY_16_1985_PATRIMONIO_HISTORICO",
+      "article": "art-78",
+      "source": "sources/ip_19_1991/2026/BOE-A-1985-12534.md",
+      "source_sha256": "8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082",
+      "version": "7edb24699e599860979ffcf80ee55cc45c8553c6",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        749,
+        756
+      ],
+      "title": "",
+      "module": "Raw_fine",
+      "scope": "RawFine",
+      "inputs": [
+        {
+          "name": "fine_amount",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Fine under historical heritage act"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "executive_body",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Implementing body has authority"
+        },
+        {
+          "name": "council",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Council of Ministers or regional governing council has authority"
+        }
+      ],
+      "dependencies": [
+        "Ley 16/1985 art. 78"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Authority class only. No allocation between councils."
+      ]
+    }
+  ]
+}

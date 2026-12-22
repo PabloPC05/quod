@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 395 |
+| Scopes | 831 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7806 |
 
 ## 1. Resumen por módulo
 
@@ -281,6 +281,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Raw_fine` | `src/full20/2026/raw_fine.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
@@ -5966,6 +5967,19 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Raw_fine` — `src/full20/2026/raw_fine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawFine`**
+
+- entradas: `fine_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `council` (boolean), `executive_body` (boolean)
+
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
 Dependencias: —
@@ -10465,6 +10479,7 @@ Dependencias: —
 | `PrimaryResidenceTransitionalDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `ProgressiveScale` | scope | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
 | `QuarterlyInstallmentsMod130` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
+| `RawFine` | scope | `Raw_fine` | `src/full20/2026/raw_fine.catala_en.md` |
 | `RealEstateDeductibleExpenses` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
 | `RealEstateIncomeAsset` | enumeration | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
 | `RelatedEntityCapitalIncomeSplit` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
