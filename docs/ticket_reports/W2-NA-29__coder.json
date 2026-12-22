@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W2-NA-29",
+  "role": "coder",
+  "module": "Navarre_unions_and_parties_deduction",
+  "thresholds_verified": [
+    "$600.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "summary": "Cálculo individual condicionado a entradas ya elegibles. Los topes y las declaraciones se aplican por separado. El llamador tendría que verificar los requisitos omitidos."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "62.6",
+      "summary": "No se comprueba la percepción de rendimientos del trabajo.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "62.8",
+      "summary": "No se comprueba la acreditación de las aportaciones conforme al art. 8.1 LO 8/2007.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "62.6 y 62.8",
+      "summary": "N-D-14 sigue abierta para el límite en conjunta.",
+      "severity": "media",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-29 --role coder --base 7efe929",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 ../quod-lab/scripts/lab_fiscal/bench.py",
+      "status": "ok"
+    }
+  ]
+}
