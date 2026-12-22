@@ -22,3 +22,12 @@ declaration scope AragonHousingAssignment:
   output applicable content boolean
   output relief content money
 ```
+
+```catala
+scope AragonHousingAssignment:
+  definition applicable equals
+    third_party_assignment and protected_housing and under_construction and before_final_classification
+
+  definition relief equals
+    if applicable then tax_charge else $0.00
+```
