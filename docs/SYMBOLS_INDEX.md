@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 370 |
-| Scopes | 806 |
+| Módulos | 372 |
+| Scopes | 808 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7677 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7689 |
 
 ## 1. Resumen por módulo
 
@@ -386,9 +386,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_ip_minimum` | `src/pilot/2026/galicia_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
 | `Lirpf_estimated_income_criterion` | `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md` | 1 | 0 | 0 | — |
 | `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` | 1 | 0 | 0 | `Lirpf_estimated_income_criterion` |
+| `Madrid_charge_adjustment` | `src/pilot/2026/madrid_charge_adjustment.catala_en.md` | 1 | 0 | 0 | — |
 | `Madrid_ip_minimum` | `src/pilot/2026/madrid_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
 | `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_notarial_residual_rate` |
 | `Madrid_notarial_residual_rate` | `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Madrid_notarial_vat_waiver` | `src/pilot/2026/madrid_notarial_vat_waiver.catala_en.md` | 1 | 0 | 0 | — |
 | `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_property_general_rate` |
 | `Madrid_property_general_rate` | `src/pilot/2026/madrid_property_general_rate.catala_en.md` | 1 | 0 | 0 | — |
 
@@ -9157,6 +9159,19 @@ Dependencias: `Lirpf_estimated_income_criterion`
 - sub-scopes: —
 - salidas: `applicable_rate` (optional of decimal), `market_value` (optional of money), `missing_rate` (boolean)
 
+### `Madrid_charge_adjustment` — `src/pilot/2026/madrid_charge_adjustment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`MadridChargeAdjustment`**
+
+- entradas: `article_32_or_33` (boolean), `base_increase` (money), `charge_increase` (money), `resulting_charge` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `adjusted_charge` (money)
+
 ### `Madrid_ip_minimum` — `src/pilot/2026/madrid_ip_minimum.catala_en.md`
 
 Dependencias: —
@@ -9192,6 +9207,19 @@ Dependencias: —
 **`MadridNotarialResidualRate`**
 
 - entradas: `covered_by_previous_article` (boolean), `deed` (boolean), `first_copy` (boolean), `notarial_record` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `rate` (optional of decimal)
+
+### `Madrid_notarial_vat_waiver` — `src/pilot/2026/madrid_notarial_vat_waiver.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`MadridNotarialVatWaiver`**
+
+- entradas: `deed` (boolean), `first_copy` (boolean), `notarial_record` (boolean), `real_estate_transfer` (boolean), `vat_article_20_two_waived` (boolean)
 - internos: —
 - sub-scopes: —
 - salidas: `applicable` (boolean), `rate` (optional of decimal)
@@ -9998,6 +10026,7 @@ Dependencias: —
 | `MadridAscendantsCareDeduction` | scope | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` |
 | `MadridBirthOrAdoptionDeduction` | scope | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` |
 | `MadridBirthOrAdoptionHousingDeduction` | scope | `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` |
+| `MadridChargeAdjustment` | scope | `Madrid_charge_adjustment` | `src/pilot/2026/madrid_charge_adjustment.catala_en.md` |
 | `MadridDeductionsIncomeLimits` | scope | `Madrid_deduction_limits` | `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md` |
 | `MadridDepopulationHousingAcquisitionDeduction` | scope | `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` |
 | `MadridDepopulationResidenceChangeDeduction` | scope | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` |
@@ -10024,6 +10053,7 @@ Dependencias: —
 | `MadridNewResidentInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
 | `MadridNotarialGeneralCharge` | scope | `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` |
 | `MadridNotarialResidualRate` | scope | `Madrid_notarial_residual_rate` | `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md` |
+| `MadridNotarialVatWaiver` | scope | `Madrid_notarial_vat_waiver` | `src/pilot/2026/madrid_notarial_vat_waiver.catala_en.md` |
 | `MadridPrimaryResidenceLeaseDeduction` | scope | `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` |
 | `MadridPropertyGeneralCharge` | scope | `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` |
 | `MadridPropertyGeneralRate` | scope | `Madrid_property_general_rate` | `src/pilot/2026/madrid_property_general_rate.catala_en.md` |

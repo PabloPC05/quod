@@ -162,6 +162,22 @@
           "art-40"
         ]
       }
+    },
+    "src/pilot/2026/madrid_notarial_vat_waiver.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-35"
+        ]
+      }
+    },
+    "src/pilot/2026/madrid_charge_adjustment.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-37"
+        ]
+      }
     }
   },
   "module_overrides": {},
