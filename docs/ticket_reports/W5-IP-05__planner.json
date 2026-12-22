@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W5-IP-05",
+  "role": "planner",
+  "module": "Ip_primary_residence_exemption",
+  "thresholds_verified": [
+    "$0",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "4.Nueve",
+      "summary": "La línea 212 contiene el apartado Nueve. Las líneas 224–226 son notas. Se mantienen la calificación externa y el límite de 300.000 euros de la ficha congelada. El cero es una frontera técnica."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "sed -n '212p;224,226p' sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "status": "ok"
+    },
+    {
+      "command": "echo 'b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15  sources/ip_19_1991/2026/BOE-A-1991-14392.md' | shasum -a 256 -c -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 -c 'import json, hashlib; d=json.load(open(\"docs/wave5_backlog/ip_itsgf.json\")); t=next(t for t in d[\"tickets\"] if t[\"id\"]==\"W5-IP-05\"); assert all(hashlib.sha256(o[\"catala_metadata\"].encode()).hexdigest()==o[\"catala_metadata_sha256\"] for o in (t,d[\"planner_freeze\"]))'",
+      "status": "ok"
+    }
+  ]
+}
