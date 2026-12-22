@@ -56,7 +56,7 @@ declaration scope IvaRetailSurchargeAmount:
 ```catala
 scope IvaRetailSurchargeRate:
   definition surcharge_rate equals
-    match rate_class with
+    match rate_class with pattern
     -- General: 0.0520
     -- GoodsUnderTheArticle91OneRate: 0.0140
     -- GoodsUnderTheArticle91TwoRate: 0.0050
@@ -64,7 +64,7 @@ scope IvaRetailSurchargeRate:
 
 scope IvaRetailSurchargeAmount:
   definition applicable_surcharge_rate equals
-    match rate_class with
+    match rate_class with pattern
     -- General: 0.0520
     -- GoodsUnderTheArticle91OneRate: 0.0140
     -- GoodsUnderTheArticle91TwoRate: 0.0050
