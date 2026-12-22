@@ -19,3 +19,9 @@ declaration scope BalearsVatWaiverRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope BalearsVatWaiverRate:
+  definition applicable equals notarial_document and vat_waiver_under_20_two
+  definition applicable_rate equals if applicable then 0.025 else 0.0
+```
