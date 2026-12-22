@@ -21,3 +21,14 @@ declaration scope BalearsGuaranteeRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope BalearsGuaranteeRate:
+  definition applicable equals
+    (security_creation or security_cancellation)
+    and beneficiary_sgr
+    and registered_in_balears
+
+  definition applicable_rate equals
+    if applicable then 0.001 else 0.0
+```
