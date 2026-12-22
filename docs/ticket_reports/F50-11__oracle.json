@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F50-11",
+  "role": "oracle",
+  "module": "Fifty_sportsgoods",
+  "thresholds_verified": [
+    "5"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-14-ter",
+      "summary": "12 casos independientes según CCAA_ILLES_BALEARS, con importe cero y positivo, aplicación y exclusión, y redondeo final al céntimo. Tipado aislado contra la interfaz congelada."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/q50oracle-verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "catala typecheck --no-stdlib -I /tmp/q50_oracle src/fifty/tests/test_fifty_sportsgoods_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

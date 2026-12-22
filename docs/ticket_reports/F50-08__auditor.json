@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F50-08",
+  "role": "auditor",
+  "module": "Fifty_lightvehicle",
+  "thresholds_verified": [
+    "3500"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-45",
+      "summary": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md L1444-1449. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 4% sobre taxable_base con redondeo final único. Revisión estática de 9 aserciones del Coder y de los indicadores como hechos aportados. Masa máxima hasta 3500 kg inclusive."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

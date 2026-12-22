@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-27",
+  "role": "coder",
+  "module": "Fifty_industrialland",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "27-ter",
+      "summary": "Importe del artículo sobre gross_tax con hechos precalificados. Pruebas de importe cero, positivo, aplicación y exclusión. Comprobado en 7c6f157e.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 scripts/lab_fiscal/run50.py /tmp/q50/main-first",
+      "status": "ok"
+    }
+  ]
+}

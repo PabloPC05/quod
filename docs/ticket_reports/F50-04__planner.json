@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-04",
+  "role": "planner",
+  "module": "Fifty_rentaltransfer",
+  "thresholds_verified": [
+    "0,5 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "641-6",
+      "summary": "CCAA_CATALUNA · 0,5 % sobre taxable_base para tax_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "status": "ok"
+    }
+  ]
+}

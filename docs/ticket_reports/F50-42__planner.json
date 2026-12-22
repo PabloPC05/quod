@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-42",
+  "role": "planner",
+  "module": "Fifty_natureinheritance",
+  "thresholds_verified": [
+    "95 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "631-27",
+      "summary": "CCAA_CATALUNA · 95 % sobre qualifying_value para reduction_amount. Espacio protegido del plan o red Natura.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "status": "ok"
+    }
+  ]
+}

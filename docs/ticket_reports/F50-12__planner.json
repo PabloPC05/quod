@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-12",
+  "role": "planner",
+  "module": "Fifty_notarialcharge",
+  "thresholds_verified": [
+    "1,5 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "15",
+      "summary": "CCAA_ILLES_BALEARS · 1,5 % sobre taxable_base para tax_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "status": "ok"
+    }
+  ]
+}

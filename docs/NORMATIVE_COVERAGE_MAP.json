@@ -354,6 +354,366 @@
           "art-206"
         ]
       }
+    },
+    "src/fifty/2026/fifty_leasetransfer.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-42"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_vehicletransfer.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-47"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_priorityfarm.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CANTABRIA": [
+          "art-12"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_rentaltransfer.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-641-6"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_prizedraw.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-652-4"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_vehicleregistration.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-17"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_concession.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-37"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_lightvehicle.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-45"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_vatwaiver.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-51"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_culturalgoods.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-14-bis"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_sportsgoods.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-14-ter"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_notarialcharge.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-15"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_highvalueproperty.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-17-bis"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_gaming.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-64"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_propertywaiver.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_LA_RIOJA": [
+          "art-52"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_guaranteedeed.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-34"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_nonprofitincome.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-10"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_mortgagenovation.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-6"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_successionagreement.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-11"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_grouponeinheritance.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-12"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_grouponegift.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-9"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_protectedwealth.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-16"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_ruralland.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-32-ter"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_farmequipment.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-32-quinquies"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_publicpolicy.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-39-ter"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_rurallease.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-27-bis"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_industrialland.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-27-ter"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_forestwealth.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-622-2"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_socialrental.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-641-9"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_separation.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-642-3"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_depositdeed.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-642-5"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_familyinheritance.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-20"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_culturalwealth.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-9-bis"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_compensatedexcess.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-14-quinquies"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_professionallease.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_LA_RIOJA": [
+          "art-47-bis"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_victiminheritance.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-11"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_natureinheritance.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-631-27"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_farmgift.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-28"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_localheritageinheritance.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-29"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_nationalheritageinheritance.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-30"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_businessgift.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-41"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_sharesgift.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-42"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_uncompensatedexcess.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-45-quater"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_localheritagegift.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-46"
+        ]
+      }
+    },
+    "src/fifty/2026/fifty_protectedgift.catala_en.md": {
+      "wave": "F50",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-49"
+        ]
+      }
     }
   },
   "module_overrides": {},

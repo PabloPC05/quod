@@ -1,0 +1,24 @@
+{
+  "ticket_id": "F50-49",
+  "role": "auditor",
+  "module": "Fifty_localheritagegift",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-46",
+      "summary": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md L1763-1766. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 99% sobre qualifying_value con redondeo final único. Revisión estática de 6 aserciones del Coder y de los indicadores como hechos aportados. Donación pública cualificada exceptúa la permanencia. La donación pública cualificada exceptúa la permanencia y mantiene los demás requisitos."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}

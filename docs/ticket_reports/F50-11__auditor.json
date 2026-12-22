@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F50-11",
+  "role": "auditor",
+  "module": "Fifty_sportsgoods",
+  "thresholds_verified": [
+    "5"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-14-ter",
+      "summary": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md L1045-1050. Coinciden huella, texto tras descontar la sangría Markdown de notas y metadatos. Tipo 1% sobre taxable_base con redondeo final único. Revisión estática de 9 aserciones del Coder y de los indicadores como hechos aportados. Al menos cinco años."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff 71abca82 2f3ed85b -- src/fifty/2026 src/fifty/tests",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q50aud.py",
+      "status": "ok"
+    }
+  ]
+}
