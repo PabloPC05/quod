@@ -21,3 +21,9 @@ declaration scope CatalunaHousingCooperativeRelief:
   output applicable content boolean
   output relief content money
 ```
+
+```catala
+scope CatalunaHousingCooperativeRelief:
+  definition applicable equals onerous_transfer and housing_cooperative and nonprofit_under_144
+  definition relief equals if applicable then tax_charge else $0.00
+```
