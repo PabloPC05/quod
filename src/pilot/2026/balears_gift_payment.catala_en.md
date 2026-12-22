@@ -18,3 +18,8 @@ declaration scope BalearsGiftPayment:
   input payments_on_account content money
   output payment content money
 ```
+
+```catala
+scope BalearsGiftPayment:
+  definition payment equals net_charge - payments_on_account
+```
