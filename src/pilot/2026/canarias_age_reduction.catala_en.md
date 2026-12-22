@@ -22,3 +22,12 @@ declaration scope CanariasAgeReduction:
   output applicable content boolean
   output reduction_amount content money
 ```
+
+```catala
+scope CanariasAgeReduction:
+  definition applicable equals
+    inheritance and (completed_years >= 75) and (not disability_reduction_applied)
+
+  definition reduction_amount equals
+    if applicable then $125000.00 else $0.00
+```
