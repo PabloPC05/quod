@@ -18,3 +18,9 @@ declaration scope AsturiasVehicleRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope AsturiasVehicleRate:
+  definition applicable equals (heading = 4) or (heading = 9)
+  definition applicable_rate equals if applicable then 0.16 else 0.0
+```
