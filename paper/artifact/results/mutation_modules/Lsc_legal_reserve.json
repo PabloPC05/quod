@@ -1,0 +1,732 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:11:02+00:00",
+  "module": "Lsc_legal_reserve",
+  "module_file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+  "test_files": [
+    "src/lsc/tests/test_lsc_legal_reserve.catala_en.md",
+    "src/lsc/tests/test_lsc_legal_reserve_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 30,
+    "killed": 28,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 2,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 28,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "comparador": 1.0,
+      "tasa": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "tasa": {
+        "killed": 12,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 2
+      },
+      "techo_suelo": {
+        "killed": 6,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 4,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 3,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 3,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 44.32
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "92 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.353,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.95,
+      "min_score_by_operator": {
+        "tasa": 0.9
+      },
+      "max_invalid_ratio": 0.25,
+      "exceptions": 2,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "tasa-048b09bd",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 114,
+      "column": 52,
+      "original": "20%",
+      "replacement": "21%",
+      "context": "definition reserve_ceiling equals share_capital * 20%",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $21,000.00 ≠ $20,000.00; Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $1,000.01 ≠ $0.01; Test_Saldo_En_El_Techo: Assertion failed: $1,000.00 ≠ $0.00; Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $999.99 ≠ $0.00; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $1,010.00 ≠ $10.00",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $21,000.00 ≠ $20,000.00",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $1,000.01 ≠ $0.01",
+        "Test_Saldo_En_El_Techo: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $999.99 ≠ $0.00",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $1,010.00 ≠ $10.00"
+      ],
+      "seconds": 2.791,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-ca08e95d",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 114,
+      "column": 52,
+      "original": "20%",
+      "replacement": "19%",
+      "context": "definition reserve_ceiling equals share_capital * 20%",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $19,000.00 ≠ $20,000.00; Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $0.00 ≠ $0.01; Test_Saldo_En_El_Techo: Assertion failed: $19,000.00 ≠ $20,000.00; Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $19,000.00 ≠ $20,000.00; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $0.00 ≠ $10.00",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $19,000.00 ≠ $20,000.00",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Saldo_En_El_Techo: Assertion failed: $19,000.00 ≠ $20,000.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $19,000.00 ≠ $20,000.00",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $0.00 ≠ $10.00"
+      ],
+      "seconds": 3.655,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-aac77cac",
+      "operator": "techo_suelo",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 120,
+      "column": 10,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.max of $0, (reserve_ceiling - legal_reserve_balance)",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $0.00 ≠ $20,000.00; Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $0.00 ≠ $0.01; Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: -$0.01 ≠ $0.00; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $0.00 ≠ $10.00; Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $0.00 ≠ $1,000.00",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $0.00 ≠ $20,000.00",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: -$0.01 ≠ $0.00",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $0.00 ≠ $10.00",
+        "Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $0.00 ≠ $1,000.00"
+      ],
+      "seconds": 2.655,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-ce7b1616",
+      "operator": "umbral",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 120,
+      "column": 17,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.max of $0, (reserve_ceiling - legal_reserve_balance)",
+      "status": "killed",
+      "detail": "Test_Saldo_En_El_Techo: Assertion failed: $0.01 ≠ $0.00; Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $0.01 ≠ $0.00; Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $0.01 ≠ $0.00; Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado: Assertion failed: $0.01 ≠ $0.00; Test_Techo_Microscopico_Redondeo_A_La_Baja: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Saldo_En_El_Techo: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Techo_Microscopico_Redondeo_A_La_Baja: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.556,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-ba40ed9e",
+      "operator": "aritmetica",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 120,
+      "column": 38,
+      "original": "-",
+      "replacement": "+",
+      "context": "Money.max of $0, (reserve_ceiling - legal_reserve_balance)",
+      "status": "killed",
+      "detail": "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $20,000.00 ≠ $0.01; Test_Saldo_En_El_Techo: Assertion failed: $20,000.00 ≠ $0.00; Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $20,000.00 ≠ $0.00; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $20,000.00 ≠ $10.00; Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $4,938.26 ≠ $0.00",
+      "failed_tests": [
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $20,000.00 ≠ $0.01",
+        "Test_Saldo_En_El_Techo: Assertion failed: $20,000.00 ≠ $0.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $20,000.00 ≠ $0.00",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $20,000.00 ≠ $10.00",
+        "Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $4,938.26 ≠ $0.00"
+      ],
+      "seconds": 2.616,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-862a9dc7",
+      "operator": "techo_suelo",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 127,
+      "column": 10,
+      "original": "min",
+      "replacement": "max",
+      "context": "Money.min of",
+      "status": "killed",
+      "detail": "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $20,000.00 ≠ $0.01; Test_Saldo_En_El_Techo: Assertion failed: $20,000.00 ≠ $0.00; Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $20,000.00 ≠ $0.00; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $20,000.00 ≠ $10.00; Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $20,000.00 ≠ $1,000.00",
+      "failed_tests": [
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $20,000.00 ≠ $0.01",
+        "Test_Saldo_En_El_Techo: Assertion failed: $20,000.00 ≠ $0.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: $20,000.00 ≠ $0.00",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $20,000.00 ≠ $10.00",
+        "Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $20,000.00 ≠ $1,000.00"
+      ],
+      "seconds": 2.644,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-fc28cd6b",
+      "operator": "techo_suelo",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 128,
+      "column": 13,
+      "original": "max",
+      "replacement": "min",
+      "context": "(Money.max of $0, (profit_of_the_year * 10%)),",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $0.00 ≠ $20,000.00; Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $0.00 ≠ $0.01; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $0.00 ≠ $10.00; Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $0.00 ≠ $1,000.00; Test_Beneficio_Negativo: Assertion failed: -$1,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $0.00 ≠ $20,000.00",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: $0.00 ≠ $10.00",
+        "Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $0.00 ≠ $1,000.00",
+        "Test_Beneficio_Negativo: Assertion failed: -$1,000.00 ≠ $0.00"
+      ],
+      "seconds": 2.609,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-1d2d4998",
+      "operator": "umbral",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 128,
+      "column": 20,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "(Money.max of $0, (profit_of_the_year * 10%)),",
+      "status": "killed",
+      "detail": "Test_Beneficio_Cero: Assertion failed: $0.01 ≠ $0.00; Test_Beneficio_Un_Centimo: Assertion failed: $0.01 ≠ $0.00; Test_Beneficio_Negativo: Assertion failed: $0.01 ≠ $0.00; Test_LscLegalReserveEndowment_Oracle_Ceiling_Rounds_Down: Assertion failed: $0.01 ≠ $0.00; Test_LscLegalReserveEndowment_Oracle_Ceiling_Rounds_Up: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Beneficio_Cero: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Beneficio_Un_Centimo: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Beneficio_Negativo: Assertion failed: $0.01 ≠ $0.00",
+        "Test_LscLegalReserveEndowment_Oracle_Ceiling_Rounds_Down: Assertion failed: $0.01 ≠ $0.00",
+        "Test_LscLegalReserveEndowment_Oracle_Ceiling_Rounds_Up: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.666,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-8af85845",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 128,
+      "column": 46,
+      "original": "10%",
+      "replacement": "11%",
+      "context": "(Money.max of $0, (profit_of_the_year * 10%)),",
+      "status": "killed",
+      "detail": "Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $1,100.00 ≠ $1,000.00; Test_Diez_Por_Ciento_Redondeo_A_La_Baja: Assertion failed: $16,500.00 ≠ $15,000.00; Test_Diez_Por_Ciento_Redondeo_A_La_Alza: Assertion failed: $16,500.01 ≠ $15,000.01; Test_LscLegalReserveEndowment_Oracle_Profit_One_Euro: Assertion failed: $0.11 ≠ $0.10; Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Below_Missing: Assertion failed: $6,000.00 ≠ $5,999.99",
+      "failed_tests": [
+        "Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $1,100.00 ≠ $1,000.00",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Baja: Assertion failed: $16,500.00 ≠ $15,000.00",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Alza: Assertion failed: $16,500.01 ≠ $15,000.01",
+        "Test_LscLegalReserveEndowment_Oracle_Profit_One_Euro: Assertion failed: $0.11 ≠ $0.10",
+        "Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Below_Missing: Assertion failed: $6,000.00 ≠ $5,999.99"
+      ],
+      "seconds": 2.731,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-56181cb3",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 128,
+      "column": 46,
+      "original": "10%",
+      "replacement": "9%",
+      "context": "(Money.max of $0, (profit_of_the_year * 10%)),",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $18,000.00 ≠ $20,000.00; Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $900.00 ≠ $1,000.00; Test_Diez_Por_Ciento_Redondeo_A_La_Baja: Assertion failed: $13,500.00 ≠ $15,000.00; Test_Diez_Por_Ciento_Redondeo_A_La_Alza: Assertion failed: $13,500.00 ≠ $15,000.01; Test_LscLegalReserveEndowment_Oracle_Profit_Five_Cents: Assertion failed: $0.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: $18,000.00 ≠ $20,000.00",
+        "Test_Dotacion_No_Llega_Al_Techo: Assertion failed: $900.00 ≠ $1,000.00",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Baja: Assertion failed: $13,500.00 ≠ $15,000.00",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Alza: Assertion failed: $13,500.00 ≠ $15,000.01",
+        "Test_LscLegalReserveEndowment_Oracle_Profit_Five_Cents: Assertion failed: $0.00 ≠ $0.01"
+      ],
+      "seconds": 2.598,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-419188ae",
+      "operator": "aritmetica",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 146,
+      "column": 39,
+      "original": "+",
+      "replacement": "-",
+      "context": "(decimal of (legal_reserve_balance + legal_reserve_endowment))",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: false ≠ true; Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: false ≠ true; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: false ≠ true; Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Equals_Missing: Assertion failed: false ≠ true; Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Above_Missing: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: false ≠ true",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: false ≠ true",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Equals_Missing: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Above_Missing: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.534,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-d0eca19f",
+      "operator": "comparador",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 147,
+      "column": 4,
+      "original": ">=",
+      "replacement": ">",
+      "context": ">= 20% * (decimal of share_capital)",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: false ≠ true; Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: false ≠ true; Test_Saldo_En_El_Techo: Assertion failed: false ≠ true; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: false ≠ true; Test_LscLegalReserveEndowment_Oracle_Capital_Zero: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: false ≠ true",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: false ≠ true",
+        "Test_Saldo_En_El_Techo: Assertion failed: false ≠ true",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveEndowment_Oracle_Capital_Zero: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.616,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-0ee09342",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 147,
+      "column": 7,
+      "original": "20%",
+      "replacement": "21%",
+      "context": ">= 20% * (decimal of share_capital)",
+      "status": "killed",
+      "detail": "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: false ≠ true; Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: false ≠ true; Test_Saldo_En_El_Techo: Assertion failed: false ≠ true; Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: false ≠ true; Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Dotacion_Completa_Hasta_El_Techo: Assertion failed: false ≠ true",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo: Assertion failed: false ≠ true",
+        "Test_Saldo_En_El_Techo: Assertion failed: false ≠ true",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo: Assertion failed: false ≠ true",
+        "Test_Dotacion_Acotada_Por_El_Hueco: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.623,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-b0341285",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 147,
+      "column": 7,
+      "original": "20%",
+      "replacement": "19%",
+      "context": ">= 20% * (decimal of share_capital)",
+      "status": "killed",
+      "detail": "Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: true ≠ false; Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Below_Missing: Assertion failed: true ≠ false; Test_LscLegalReserveEndowment_Oracle_Ceiling_Minus_One_Cent_No_Profit: Assertion failed: true ≠ false; Test_LscLegalReserveEndowment_Oracle_Negative_Reserve_Balance: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: true ≠ false",
+        "Test_LscLegalReserveEndowment_Oracle_Ten_Percent_Below_Missing: Assertion failed: true ≠ false",
+        "Test_LscLegalReserveEndowment_Oracle_Ceiling_Minus_One_Cent_No_Profit: Assertion failed: true ≠ false",
+        "Test_LscLegalReserveEndowment_Oracle_Negative_Reserve_Balance: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.592,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-18f8cc48",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 153,
+      "column": 52,
+      "original": "20%",
+      "replacement": "21%",
+      "context": "definition reserve_ceiling equals share_capital * 20%",
+      "status": "excepted",
+      "detail": "excepción aceptada: `LscLegalReserveAvailability.reserve_ceiling` es un `internal` que ninguna salida consume: el aviso «Unused variable» de `clerk typecheck` y la nota 8 del módulo lo documentan (ADR 030 §3.3). Un `#[test]` solo lee las salidas del scope, así que el mutante es inobservable por construcción y no un hueco de cobertura: mover el veinte por ciento al veintiuno no cambia ningún caso que la ley permita escribir.",
+      "failed_tests": [],
+      "seconds": 2.585,
+      "exit_code": 0,
+      "exception": {
+        "reason": "`LscLegalReserveAvailability.reserve_ceiling` es un `internal` que ninguna salida consume: el aviso «Unused variable» de `clerk typecheck` y la nota 8 del módulo lo documentan (ADR 030 §3.3). Un `#[test]` solo lee las salidas del scope, así que el mutante es inobservable por construcción y no un hueco de cobertura: mover el veinte por ciento al veintiuno no cambia ningún caso que la ley permita escribir.",
+        "reference": "ADR 030 §3.3 · nota 8 de src/lsc/2026/lsc_legal_reserve.catala_en.md",
+        "until": "2027-06-30"
+      }
+    },
+    {
+      "id": "tasa-fdd85c73",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 153,
+      "column": 52,
+      "original": "20%",
+      "replacement": "19%",
+      "context": "definition reserve_ceiling equals share_capital * 20%",
+      "status": "excepted",
+      "detail": "excepción aceptada: Misma celda que `tasa-18f8cc48`, por la otra orilla: el veinte por ciento al diecinueve en el `internal reserve_ceiling` de `LscLegalReserveAvailability` sigue sin ser observable. Si el Planner recongela la `catala-metadata` para retirar el campo, la excepción queda huérfana y el arnés lo avisa.",
+      "failed_tests": [],
+      "seconds": 2.597,
+      "exit_code": 0,
+      "exception": {
+        "reason": "Misma celda que `tasa-18f8cc48`, por la otra orilla: el veinte por ciento al diecinueve en el `internal reserve_ceiling` de `LscLegalReserveAvailability` sigue sin ser observable. Si el Planner recongela la `catala-metadata` para retirar el campo, la excepción queda huérfana y el arnés lo avisa.",
+        "reference": "ADR 030 §3.3 · nota 8 de src/lsc/2026/lsc_legal_reserve.catala_en.md",
+        "until": "2027-06-30"
+      }
+    },
+    {
+      "id": "comparador-5e41267b",
+      "operator": "comparador",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 164,
+      "column": 39,
+      "original": "<=",
+      "replacement": "<",
+      "context": "(decimal of legal_reserve_balance) <= 20% * (decimal of share_capital)",
+      "status": "killed",
+      "detail": "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: false ≠ true; Test_LscLegalReserveAvailability_Oracle_Ceiling_Reached_Exactly: Assertion failed: false ≠ true; Test_LscLegalReserveAvailability_Oracle_Zero_Capital_Zero_Reserve: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAvailability_Oracle_Ceiling_Reached_Exactly: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAvailability_Oracle_Zero_Capital_Zero_Reserve: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.633,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-5dec074d",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 164,
+      "column": 42,
+      "original": "20%",
+      "replacement": "21%",
+      "context": "(decimal of legal_reserve_balance) <= 20% * (decimal of share_capital)",
+      "status": "killed",
+      "detail": "Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: true ≠ false; Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado_Disponible: Assertion failed: true ≠ false; Test_LscLegalReserveAvailability_Oracle_Ceiling_Plus_One_Cent: Assertion failed: true ≠ false; Test_LscLegalReserveAvailability_Oracle_Ceiling_Rounded_Exceeded: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: true ≠ false",
+        "Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado_Disponible: Assertion failed: true ≠ false",
+        "Test_LscLegalReserveAvailability_Oracle_Ceiling_Plus_One_Cent: Assertion failed: true ≠ false",
+        "Test_LscLegalReserveAvailability_Oracle_Ceiling_Rounded_Exceeded: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.645,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-2a349de1",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 164,
+      "column": 42,
+      "original": "20%",
+      "replacement": "19%",
+      "context": "(decimal of legal_reserve_balance) <= 20% * (decimal of share_capital)",
+      "status": "killed",
+      "detail": "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: false ≠ true; Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: false ≠ true; Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado_Disponible: Assertion failed: false ≠ true; Test_LscLegalReserveAvailability_Oracle_Ceiling_Minus_One_Cent: Assertion failed: false ≠ true; Test_LscLegalReserveAvailability_Oracle_Ceiling_Reached_Exactly: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: false ≠ true",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: false ≠ true",
+        "Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado_Disponible: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAvailability_Oracle_Ceiling_Minus_One_Cent: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAvailability_Oracle_Ceiling_Reached_Exactly: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.699,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-af6d2ddd",
+      "operator": "techo_suelo",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 178,
+      "column": 10,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.max of $0, (available_reserves_required - available_reserves)",
+      "status": "killed",
+      "detail": "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: $0.00 ≠ $5,000.00; Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00; Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00; Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $0.00 ≠ $0.01; Test_Otras_Reservas_Suficientes_Por_Un_Centimo: Assertion failed: -$0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: $0.00 ≠ $5,000.00",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00",
+        "Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Otras_Reservas_Suficientes_Por_Un_Centimo: Assertion failed: -$0.01 ≠ $0.00"
+      ],
+      "seconds": 2.562,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-7b0d494c",
+      "operator": "umbral",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 178,
+      "column": 17,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.max of $0, (available_reserves_required - available_reserves)",
+      "status": "killed",
+      "detail": "Test_Otras_Reservas_Exactas: Assertion failed: $0.01 ≠ $0.00; Test_Otras_Reservas_Suficientes_Por_Un_Centimo: Assertion failed: $0.01 ≠ $0.00; Test_Perdidas_Cero: Assertion failed: $0.01 ≠ $0.00; Test_Perdidas_Negativas: Assertion failed: $0.01 ≠ $0.00; Test_LscLegalReserveAvailability_Oracle_Other_Reserves_Sufficient: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Otras_Reservas_Exactas: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Otras_Reservas_Suficientes_Por_Un_Centimo: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Perdidas_Cero: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Perdidas_Negativas: Assertion failed: $0.01 ≠ $0.00",
+        "Test_LscLegalReserveAvailability_Oracle_Other_Reserves_Sufficient: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.634,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-554639d8",
+      "operator": "aritmetica",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 178,
+      "column": 50,
+      "original": "-",
+      "replacement": "+",
+      "context": "Money.max of $0, (available_reserves_required - available_reserves)",
+      "status": "killed",
+      "detail": "Test_Otras_Reservas_Exactas: Assertion failed: $10,000.00 ≠ $0.00; Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $9,999.99 ≠ $0.01; Test_Otras_Reservas_Suficientes_Por_Un_Centimo: Assertion failed: $10,000.01 ≠ $0.00; Test_LscLegalReserveAvailability_Oracle_Other_Reserves_Sufficient: Assertion failed: $5,000.00 ≠ $0.00; Test_LscLegalReserveAvailability_Oracle_Shortfall_One_Cent: Assertion failed: $5,000.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_Otras_Reservas_Exactas: Assertion failed: $10,000.00 ≠ $0.00",
+        "Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $9,999.99 ≠ $0.01",
+        "Test_Otras_Reservas_Suficientes_Por_Un_Centimo: Assertion failed: $10,000.01 ≠ $0.00",
+        "Test_LscLegalReserveAvailability_Oracle_Other_Reserves_Sufficient: Assertion failed: $5,000.00 ≠ $0.00",
+        "Test_LscLegalReserveAvailability_Oracle_Shortfall_One_Cent: Assertion failed: $5,000.00 ≠ $0.01"
+      ],
+      "seconds": 2.672,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-ce045d24",
+      "operator": "techo_suelo",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 188,
+      "column": 10,
+      "original": "min",
+      "replacement": "max",
+      "context": "Money.min of",
+      "status": "killed",
+      "detail": "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: $20,000.00 ≠ $5,000.00; Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: $19,999.99 ≠ $5,000.00; Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: $20,000.01 ≠ $5,000.00; Test_Otras_Reservas_Exactas: Assertion failed: $20,000.00 ≠ $0.00; Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $20,000.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: $20,000.00 ≠ $5,000.00",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: $19,999.99 ≠ $5,000.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: $20,000.01 ≠ $5,000.00",
+        "Test_Otras_Reservas_Exactas: Assertion failed: $20,000.00 ≠ $0.00",
+        "Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $20,000.00 ≠ $0.01"
+      ],
+      "seconds": 2.56,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-f48ce5ee",
+      "operator": "techo_suelo",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 189,
+      "column": 13,
+      "original": "max",
+      "replacement": "min",
+      "context": "(Money.max of $0, legal_reserve_balance),",
+      "status": "killed",
+      "detail": "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: $0.00 ≠ $5,000.00; Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00; Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00; Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $0.00 ≠ $0.01; Test_Reserva_Legal_Menor_Que_Lo_Que_Falta: Assertion failed: $0.00 ≠ $100.00",
+      "failed_tests": [
+        "Test_Saldo_En_El_Techo_Y_Sin_Otras_Reservas: Assertion failed: $0.00 ≠ $5,000.00",
+        "Test_Saldo_Un_Centimo_Bajo_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00",
+        "Test_Saldo_Un_Centimo_Sobre_El_Techo_Disponible: Assertion failed: $0.00 ≠ $5,000.00",
+        "Test_Otras_Reservas_Un_Centimo_Cortas: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Reserva_Legal_Menor_Que_Lo_Que_Falta: Assertion failed: $0.00 ≠ $100.00"
+      ],
+      "seconds": 2.684,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-9818390d",
+      "operator": "umbral",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 189,
+      "column": 20,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "(Money.max of $0, legal_reserve_balance),",
+      "status": "killed",
+      "detail": "Test_LscLegalReserveAvailability_Oracle_Losses_One_Cent: Assertion failed: $0.01 ≠ $0.00; Test_LscLegalReserveAvailability_Oracle_Negative_Reserve_Balance: Assertion failed: $0.01 ≠ $0.00; Test_LscLegalReserveAvailability_Oracle_Reserve_Zero_With_Losses: Assertion failed: $0.01 ≠ $0.00; Test_LscLegalReserveAvailability_Oracle_Zero_Capital_Zero_Reserve: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_LscLegalReserveAvailability_Oracle_Losses_One_Cent: Assertion failed: $0.01 ≠ $0.00",
+        "Test_LscLegalReserveAvailability_Oracle_Negative_Reserve_Balance: Assertion failed: $0.01 ≠ $0.00",
+        "Test_LscLegalReserveAvailability_Oracle_Reserve_Zero_With_Losses: Assertion failed: $0.01 ≠ $0.00",
+        "Test_LscLegalReserveAvailability_Oracle_Zero_Capital_Zero_Reserve: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.664,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-820493e3",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 197,
+      "column": 63,
+      "original": "10%",
+      "replacement": "11%",
+      "context": "definition required_legal_reserve equals new_share_capital * 10%",
+      "status": "killed",
+      "detail": "Test_Nuevo_Capital_Reserva_Un_Centimo_Corta: Assertion failed: $27,500.00 ≠ $25,000.00; Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: $27,500.00 ≠ $25,000.00; Test_Diez_Por_Ciento_Del_Nuevo_Capital_Redondeo: Assertion failed: $275,000.01 ≠ $250,000.01; Test_Nuevo_Capital_Reserva_Insuficiente: Assertion failed: $110,000.00 ≠ $100,000.00; Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $1,358.02 ≠ $1,234.56",
+      "failed_tests": [
+        "Test_Nuevo_Capital_Reserva_Un_Centimo_Corta: Assertion failed: $27,500.00 ≠ $25,000.00",
+        "Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: $27,500.00 ≠ $25,000.00",
+        "Test_Diez_Por_Ciento_Del_Nuevo_Capital_Redondeo: Assertion failed: $275,000.01 ≠ $250,000.01",
+        "Test_Nuevo_Capital_Reserva_Insuficiente: Assertion failed: $110,000.00 ≠ $100,000.00",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $1,358.02 ≠ $1,234.56"
+      ],
+      "seconds": 2.582,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-af274f79",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 197,
+      "column": 63,
+      "original": "10%",
+      "replacement": "9%",
+      "context": "definition required_legal_reserve equals new_share_capital * 10%",
+      "status": "killed",
+      "detail": "Test_Nuevo_Capital_Reserva_Un_Centimo_Corta: Assertion failed: $22,500.00 ≠ $25,000.00; Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: $22,500.00 ≠ $25,000.00; Test_Diez_Por_Ciento_Del_Nuevo_Capital_Redondeo: Assertion failed: $225,000.00 ≠ $250,000.01; Test_Nuevo_Capital_Reserva_Insuficiente: Assertion failed: $90,000.00 ≠ $100,000.00; Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $1,111.11 ≠ $1,234.56",
+      "failed_tests": [
+        "Test_Nuevo_Capital_Reserva_Un_Centimo_Corta: Assertion failed: $22,500.00 ≠ $25,000.00",
+        "Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: $22,500.00 ≠ $25,000.00",
+        "Test_Diez_Por_Ciento_Del_Nuevo_Capital_Redondeo: Assertion failed: $225,000.00 ≠ $250,000.01",
+        "Test_Nuevo_Capital_Reserva_Insuficiente: Assertion failed: $90,000.00 ≠ $100,000.00",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: $1,111.11 ≠ $1,234.56"
+      ],
+      "seconds": 2.945,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-650ba2e8",
+      "operator": "comparador",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 209,
+      "column": 39,
+      "original": ">=",
+      "replacement": ">",
+      "context": "(decimal of legal_reserve_balance) >= 10% * (decimal of new_share_capital)",
+      "status": "killed",
+      "detail": "Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: false ≠ true; Test_Nuevo_Capital_Cero: Assertion failed: false ≠ true; Test_LscLegalReserveAfterCapitalReduction_Oracle_At_Ten_Percent: Assertion failed: false ≠ true; Test_LscLegalReserveAfterCapitalReduction_Oracle_Two_Hundred_Fifty_Thousand_At: Assertion failed: false ≠ true; Test_LscLegalReserveAfterCapitalReduction_Oracle_Zero_Capital: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: false ≠ true",
+        "Test_Nuevo_Capital_Cero: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAfterCapitalReduction_Oracle_At_Ten_Percent: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAfterCapitalReduction_Oracle_Two_Hundred_Fifty_Thousand_At: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAfterCapitalReduction_Oracle_Zero_Capital: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.99,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-1e2c520c",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 209,
+      "column": 42,
+      "original": "10%",
+      "replacement": "11%",
+      "context": "(decimal of legal_reserve_balance) >= 10% * (decimal of new_share_capital)",
+      "status": "killed",
+      "detail": "Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: false ≠ true; Test_Nuevo_Capital_Reserva_Un_Centimo_Sobra: Assertion failed: false ≠ true; Test_Diez_Por_Ciento_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado: Assertion failed: false ≠ true; Test_LscLegalReserveAfterCapitalReduction_Oracle_At_Ten_Percent: Assertion failed: false ≠ true; Test_LscLegalReserveAfterCapitalReduction_Oracle_Above_Ten_Percent: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Nuevo_Capital_Reserva_Exacta: Assertion failed: false ≠ true",
+        "Test_Nuevo_Capital_Reserva_Un_Centimo_Sobra: Assertion failed: false ≠ true",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAfterCapitalReduction_Oracle_At_Ten_Percent: Assertion failed: false ≠ true",
+        "Test_LscLegalReserveAfterCapitalReduction_Oracle_Above_Ten_Percent: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.587,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-927d58b9",
+      "operator": "tasa",
+      "file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "line": 209,
+      "column": 42,
+      "original": "10%",
+      "replacement": "9%",
+      "context": "(decimal of legal_reserve_balance) >= 10% * (decimal of new_share_capital)",
+      "status": "killed",
+      "detail": "Test_Nuevo_Capital_Reserva_Un_Centimo_Corta: Assertion failed: true ≠ false; Test_Diez_Por_Ciento_Del_Nuevo_Capital_Redondeo: Assertion failed: true ≠ false; Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: true ≠ false; Test_LscLegalReserveAfterCapitalReduction_Oracle_Below_Ten_Percent: Assertion failed: true ≠ false; Test_LscLegalReserveAfterCapitalReduction_Oracle_Required_Rounds_Up_Below: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Nuevo_Capital_Reserva_Un_Centimo_Corta: Assertion failed: true ≠ false",
+        "Test_Diez_Por_Ciento_Del_Nuevo_Capital_Redondeo: Assertion failed: true ≠ false",
+        "Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado: Assertion failed: true ≠ false",
+        "Test_LscLegalReserveAfterCapitalReduction_Oracle_Below_Ten_Percent: Assertion failed: true ≠ false",
+        "Test_LscLegalReserveAfterCapitalReduction_Oracle_Required_Rounds_Up_Below: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.606,
+      "exit_code": 1
+    }
+  ]
+}

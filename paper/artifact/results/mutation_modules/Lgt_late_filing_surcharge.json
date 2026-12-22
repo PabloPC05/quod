@@ -1,0 +1,502 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:12:46+00:00",
+  "module": "Lgt_late_filing_surcharge",
+  "module_file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+  "test_files": [
+    "src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md",
+    "src/lgt/tests/test_lgt_late_filing_surcharge_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 19,
+    "killed": 19,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 19,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "comparador": 1.0,
+      "tasa": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "comparador": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "tasa": {
+        "killed": 8,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "techo_suelo": {
+        "killed": 3,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 4,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 30.07
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "99 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.293,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "comparador-780e9ff8",
+      "operator": "comparador",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 181,
+      "column": 22,
+      "original": ">",
+      "replacement": ">=",
+      "context": "presentation_date > (Date.add_round_down of filing_deadline_date, 12 month)",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_12_month_u: Assertion failed: 0.15 ≠ 0.13; Test_Late_filing_surcharge_12_month_leap_u: Assertion failed: 0.15 ≠ 0.13; Test_Late_filing_surcharge_12_month_february_u: Assertion failed: 0.15 ≠ 0.13; Test_W6LGT02_Twelve_Months_Exactly_1000: Assertion failed: 0.15 ≠ 0.13; Test_W6LGT02_Leap_Deadline_Exactly_1000: Assertion failed: 0.15 ≠ 0.13",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_12_month_u: Assertion failed: 0.15 ≠ 0.13",
+        "Test_Late_filing_surcharge_12_month_leap_u: Assertion failed: 0.15 ≠ 0.13",
+        "Test_Late_filing_surcharge_12_month_february_u: Assertion failed: 0.15 ≠ 0.13",
+        "Test_W6LGT02_Twelve_Months_Exactly_1000: Assertion failed: 0.15 ≠ 0.13",
+        "Test_W6LGT02_Leap_Deadline_Exactly_1000: Assertion failed: 0.15 ≠ 0.13"
+      ],
+      "seconds": 2.816,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-8ebf0167",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 186,
+      "column": 4,
+      "original": "1%",
+      "replacement": "2%",
+      "context": "1% + (1% * (decimal of (Integer.max of (complete_months_of_delay, 0))))",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_month_0: Assertion failed: 0.02 ≠ 0.01; Test_Late_filing_surcharge_month_1: Assertion failed: 0.03 ≠ 0.02; Test_Late_filing_surcharge_month_2: Assertion failed: $40.00 ≠ $30.00; Test_Late_filing_surcharge_cent_1_percent: Assertion failed: $0.02 ≠ $0.01; Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.13 ≠ 0.12",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_month_0: Assertion failed: 0.02 ≠ 0.01",
+        "Test_Late_filing_surcharge_month_1: Assertion failed: 0.03 ≠ 0.02",
+        "Test_Late_filing_surcharge_month_2: Assertion failed: $40.00 ≠ $30.00",
+        "Test_Late_filing_surcharge_cent_1_percent: Assertion failed: $0.02 ≠ $0.01",
+        "Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.13 ≠ 0.12"
+      ],
+      "seconds": 3.409,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-ea999eb5",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 186,
+      "column": 4,
+      "original": "1%",
+      "replacement": "0%",
+      "context": "1% + (1% * (decimal of (Integer.max of (complete_months_of_delay, 0))))",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_month_0: Assertion failed: 0.0 ≠ 0.01; Test_Late_filing_surcharge_month_1: Assertion failed: 0.01 ≠ 0.02; Test_Late_filing_surcharge_month_2: Assertion failed: $20.00 ≠ $30.00; Test_Late_filing_surcharge_cent_1_percent: Assertion failed: $0.00 ≠ $0.01; Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.11 ≠ 0.12",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_month_0: Assertion failed: 0.0 ≠ 0.01",
+        "Test_Late_filing_surcharge_month_1: Assertion failed: 0.01 ≠ 0.02",
+        "Test_Late_filing_surcharge_month_2: Assertion failed: $20.00 ≠ $30.00",
+        "Test_Late_filing_surcharge_cent_1_percent: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.11 ≠ 0.12"
+      ],
+      "seconds": 2.772,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-1a94df0a",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 186,
+      "column": 10,
+      "original": "1%",
+      "replacement": "2%",
+      "context": "1% + (1% * (decimal of (Integer.max of (complete_months_of_delay, 0))))",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_month_1: Assertion failed: 0.03 ≠ 0.02; Test_Late_filing_surcharge_month_2: Assertion failed: $50.00 ≠ $30.00; Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.23 ≠ 0.12; Test_Late_filing_surcharge_12_month_u: Assertion failed: 0.25 ≠ 0.13; Test_Late_filing_surcharge_12_month_leap_u: Assertion failed: 0.25 ≠ 0.13",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_month_1: Assertion failed: 0.03 ≠ 0.02",
+        "Test_Late_filing_surcharge_month_2: Assertion failed: $50.00 ≠ $30.00",
+        "Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.23 ≠ 0.12",
+        "Test_Late_filing_surcharge_12_month_u: Assertion failed: 0.25 ≠ 0.13",
+        "Test_Late_filing_surcharge_12_month_leap_u: Assertion failed: 0.25 ≠ 0.13"
+      ],
+      "seconds": 2.596,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-b4525b60",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 186,
+      "column": 10,
+      "original": "1%",
+      "replacement": "0%",
+      "context": "1% + (1% * (decimal of (Integer.max of (complete_months_of_delay, 0))))",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_month_1: Assertion failed: 0.01 ≠ 0.02; Test_Late_filing_surcharge_month_2: Assertion failed: $10.00 ≠ $30.00; Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.01 ≠ 0.12; Test_Late_filing_surcharge_12_month_u: Assertion failed: 0.01 ≠ 0.13; Test_Late_filing_surcharge_12_month_leap_u: Assertion failed: 0.01 ≠ 0.13",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_month_1: Assertion failed: 0.01 ≠ 0.02",
+        "Test_Late_filing_surcharge_month_2: Assertion failed: $10.00 ≠ $30.00",
+        "Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: 0.01 ≠ 0.12",
+        "Test_Late_filing_surcharge_12_month_u: Assertion failed: 0.01 ≠ 0.13",
+        "Test_Late_filing_surcharge_12_month_leap_u: Assertion failed: 0.01 ≠ 0.13"
+      ],
+      "seconds": 2.57,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-27c4b740",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 195,
+      "column": 21,
+      "original": "15%",
+      "replacement": "16%",
+      "context": "consequence equals 15%",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_base_0_01: Assertion failed: 0.16 ≠ 0.15; Test_Late_filing_surcharge_12_month_u_plus_1: Assertion failed: 0.16 ≠ 0.15; Test_Late_filing_surcharge_12_month_leap_u_plus_1: Assertion failed: 0.16 ≠ 0.15; Test_Late_filing_surcharge_15_percent_with_cents: Assertion failed: 0.16 ≠ 0.15; Test_W6LGT02_Twelve_Months_Plus_One_Day_1000: Assertion failed: 0.16 ≠ 0.15",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_base_0_01: Assertion failed: 0.16 ≠ 0.15",
+        "Test_Late_filing_surcharge_12_month_u_plus_1: Assertion failed: 0.16 ≠ 0.15",
+        "Test_Late_filing_surcharge_12_month_leap_u_plus_1: Assertion failed: 0.16 ≠ 0.15",
+        "Test_Late_filing_surcharge_15_percent_with_cents: Assertion failed: 0.16 ≠ 0.15",
+        "Test_W6LGT02_Twelve_Months_Plus_One_Day_1000: Assertion failed: 0.16 ≠ 0.15"
+      ],
+      "seconds": 2.668,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-8ed6556e",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 195,
+      "column": 21,
+      "original": "15%",
+      "replacement": "14%",
+      "context": "consequence equals 15%",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_base_0_01: Assertion failed: 0.14 ≠ 0.15; Test_Late_filing_surcharge_12_month_u_plus_1: Assertion failed: 0.14 ≠ 0.15; Test_Late_filing_surcharge_12_month_leap_u_plus_1: Assertion failed: 0.14 ≠ 0.15; Test_Late_filing_surcharge_15_percent_with_cents: Assertion failed: 0.14 ≠ 0.15; Test_W6LGT02_Twelve_Months_Plus_One_Day_1000: Assertion failed: 0.14 ≠ 0.15",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_base_0_01: Assertion failed: 0.14 ≠ 0.15",
+        "Test_Late_filing_surcharge_12_month_u_plus_1: Assertion failed: 0.14 ≠ 0.15",
+        "Test_Late_filing_surcharge_12_month_leap_u_plus_1: Assertion failed: 0.14 ≠ 0.15",
+        "Test_Late_filing_surcharge_15_percent_with_cents: Assertion failed: 0.14 ≠ 0.15",
+        "Test_W6LGT02_Twelve_Months_Plus_One_Day_1000: Assertion failed: 0.14 ≠ 0.15"
+      ],
+      "seconds": 2.67,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-d083ff10",
+      "operator": "techo_suelo",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 200,
+      "column": 10,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.max of $0, (amount_to_be_paid * surcharge_percentage)",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_month_0: Assertion failed: $0.00 ≠ $10.00; Test_Late_filing_surcharge_month_1: Assertion failed: $0.00 ≠ $20.00; Test_Late_filing_surcharge_month_2: Assertion failed: $0.00 ≠ $30.00; Test_Late_filing_surcharge_cent_1_percent: Assertion failed: $0.00 ≠ $0.01; Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: $0.00 ≠ $120.00",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_month_0: Assertion failed: $0.00 ≠ $10.00",
+        "Test_Late_filing_surcharge_month_1: Assertion failed: $0.00 ≠ $20.00",
+        "Test_Late_filing_surcharge_month_2: Assertion failed: $0.00 ≠ $30.00",
+        "Test_Late_filing_surcharge_cent_1_percent: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Late_filing_surcharge_12_month_u_minus_1: Assertion failed: $0.00 ≠ $120.00"
+      ],
+      "seconds": 2.64,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-039ac0c4",
+      "operator": "umbral",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 200,
+      "column": 17,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.max of $0, (amount_to_be_paid * surcharge_percentage)",
+      "status": "killed",
+      "detail": "Test_Late_filing_surcharge_base_0: Assertion failed: $0.01 ≠ $0.00; Test_Late_filing_surcharge_base_0_01: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Amount_Zero_Scale: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Amount_One_Cent_Scale: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Amount_Zero_Fifteen: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Late_filing_surcharge_base_0: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Late_filing_surcharge_base_0_01: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Amount_Zero_Scale: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Amount_One_Cent_Scale: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Amount_Zero_Fifteen: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.673,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-a7efd523",
+      "operator": "aritmetica",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 225,
+      "column": 60,
+      "original": "+",
+      "replacement": "-",
+      "context": "(Date.add_round_down of filing_deadline_date, 12 month) + 1 day",
+      "status": "killed",
+      "detail": "Test_Late_filing_interest_start_end_of_month: Assertion failed: |2027-01-30| ≠ |2027-02-01|; Test_Late_filing_interest_start_leap_day: Assertion failed: |2025-02-27| ≠ |2025-03-01|; Test_Late_filing_interest_not_derived_from_late_declaration: Assertion failed: |2027-12-30| ≠ |2028-01-01|; Test_W6LGT02_Interest_January_Deadline_Derived: Assertion failed: |2026-01-30| ≠ |2026-02-01|; Test_W6LGT02_Interest_January_Deadline_Not_Derived: Assertion failed: |2026-01-30| ≠ |2026-02-01|",
+      "failed_tests": [
+        "Test_Late_filing_interest_start_end_of_month: Assertion failed: |2027-01-30| ≠ |2027-02-01|",
+        "Test_Late_filing_interest_start_leap_day: Assertion failed: |2025-02-27| ≠ |2025-03-01|",
+        "Test_Late_filing_interest_not_derived_from_late_declaration: Assertion failed: |2027-12-30| ≠ |2028-01-01|",
+        "Test_W6LGT02_Interest_January_Deadline_Derived: Assertion failed: |2026-01-30| ≠ |2026-02-01|",
+        "Test_W6LGT02_Interest_January_Deadline_Not_Derived: Assertion failed: |2026-01-30| ≠ |2026-02-01|"
+      ],
+      "seconds": 2.505,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-5e28af1c",
+      "operator": "comparador",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 269,
+      "column": 22,
+      "original": ">",
+      "replacement": ">=",
+      "context": "presentation_date > (Date.add_round_down of administration_notice_date, 6 month)",
+      "status": "killed",
+      "detail": "Test_Late_filing_waiver_6_month_u: Assertion failed: false ≠ true; Test_Late_filing_waiver_6_month_end_of_month: Assertion failed: false ≠ true; Test_W6LGT02_Waiver_Six_Months_Exactly: Assertion failed: false ≠ true; Test_W6LGT02_Waiver_Leap_Notice_Exactly: Assertion failed: false ≠ true; Test_W6LGT02_Waiver_Month_End_Notice_Exactly: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Late_filing_waiver_6_month_u: Assertion failed: false ≠ true",
+        "Test_Late_filing_waiver_6_month_end_of_month: Assertion failed: false ≠ true",
+        "Test_W6LGT02_Waiver_Six_Months_Exactly: Assertion failed: false ≠ true",
+        "Test_W6LGT02_Waiver_Leap_Notice_Exactly: Assertion failed: false ≠ true",
+        "Test_W6LGT02_Waiver_Month_End_Notice_Exactly: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.652,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-f1fe9ec2",
+      "operator": "umbral",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 324,
+      "column": 47,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "definition surcharge_reduction_amount equals $0",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_surcharge_not_paid: Assertion failed: $0.01 ≠ $0.00; Test_Late_filing_reduction_tax_debt_unpaid: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Reduction_No_Requirement_No_Payment: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Reduction_Surcharge_Unpaid: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Late_filing_reduction_surcharge_not_paid: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Late_filing_reduction_tax_debt_unpaid: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Reduction_No_Requirement_No_Payment: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Reduction_Surcharge_Unpaid: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.653,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-d0b7d859",
+      "operator": "techo_suelo",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 330,
+      "column": 27,
+      "original": "max",
+      "replacement": "min",
+      "context": "consequence equals Money.max of $0, (surcharge_amount * 25%)",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_25_percent: Assertion failed: $0.00 ≠ $25.00; Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $0.00 ≠ $100.00; Test_Late_filing_reduction_rounding_up: Assertion failed: $0.00 ≠ $0.01; Test_Late_filing_reduction_exact_cents: Assertion failed: $0.00 ≠ $1.00; Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $0.00 ≠ $250.00",
+      "failed_tests": [
+        "Test_Late_filing_reduction_25_percent: Assertion failed: $0.00 ≠ $25.00",
+        "Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $0.00 ≠ $100.00",
+        "Test_Late_filing_reduction_rounding_up: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Late_filing_reduction_exact_cents: Assertion failed: $0.00 ≠ $1.00",
+        "Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $0.00 ≠ $250.00"
+      ],
+      "seconds": 2.665,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-b4f645b5",
+      "operator": "umbral",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 330,
+      "column": 34,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals Money.max of $0, (surcharge_amount * 25%)",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_surcharge_0: Assertion failed: $0.01 ≠ $0.00; Test_Late_filing_reduction_surcharge_0_01: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Reduction_One_Cent: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Reduction_Zero_Surcharge: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Late_filing_reduction_surcharge_0: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Late_filing_reduction_surcharge_0_01: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Reduction_One_Cent: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Reduction_Zero_Surcharge: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.574,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-61ca3ba9",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 330,
+      "column": 58,
+      "original": "25%",
+      "replacement": "26%",
+      "context": "consequence equals Money.max of $0, (surcharge_amount * 25%)",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_25_percent: Assertion failed: $26.00 ≠ $25.00; Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $104.00 ≠ $100.00; Test_Late_filing_reduction_exact_cents: Assertion failed: $1.04 ≠ $1.00; Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $260.00 ≠ $250.00; Test_W6LGT02_Reduction_Instalment_With_Guarantee: Assertion failed: $260.00 ≠ $250.00",
+      "failed_tests": [
+        "Test_Late_filing_reduction_25_percent: Assertion failed: $26.00 ≠ $25.00",
+        "Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $104.00 ≠ $100.00",
+        "Test_Late_filing_reduction_exact_cents: Assertion failed: $1.04 ≠ $1.00",
+        "Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $260.00 ≠ $250.00",
+        "Test_W6LGT02_Reduction_Instalment_With_Guarantee: Assertion failed: $260.00 ≠ $250.00"
+      ],
+      "seconds": 2.634,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-877798e6",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 330,
+      "column": 58,
+      "original": "25%",
+      "replacement": "24%",
+      "context": "consequence equals Money.max of $0, (surcharge_amount * 25%)",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_25_percent: Assertion failed: $24.00 ≠ $25.00; Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $96.00 ≠ $100.00; Test_Late_filing_reduction_exact_cents: Assertion failed: $0.96 ≠ $1.00; Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $240.00 ≠ $250.00; Test_W6LGT02_Reduction_Instalment_With_Guarantee: Assertion failed: $240.00 ≠ $250.00",
+      "failed_tests": [
+        "Test_Late_filing_reduction_25_percent: Assertion failed: $24.00 ≠ $25.00",
+        "Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $96.00 ≠ $100.00",
+        "Test_Late_filing_reduction_exact_cents: Assertion failed: $0.96 ≠ $1.00",
+        "Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $240.00 ≠ $250.00",
+        "Test_W6LGT02_Reduction_Instalment_With_Guarantee: Assertion failed: $240.00 ≠ $250.00"
+      ],
+      "seconds": 2.611,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-63a8acfd",
+      "operator": "techo_suelo",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 335,
+      "column": 10,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.max of $0, (surcharge_amount - surcharge_reduction_amount)",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_25_percent: Assertion failed: $0.00 ≠ $75.00; Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $0.00 ≠ $300.00; Test_Late_filing_reduction_surcharge_not_paid: Assertion failed: $0.00 ≠ $100.00; Test_Late_filing_reduction_tax_debt_unpaid: Assertion failed: $0.00 ≠ $100.00; Test_Late_filing_reduction_surcharge_0_01: Assertion failed: $0.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_Late_filing_reduction_25_percent: Assertion failed: $0.00 ≠ $75.00",
+        "Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $0.00 ≠ $300.00",
+        "Test_Late_filing_reduction_surcharge_not_paid: Assertion failed: $0.00 ≠ $100.00",
+        "Test_Late_filing_reduction_tax_debt_unpaid: Assertion failed: $0.00 ≠ $100.00",
+        "Test_Late_filing_reduction_surcharge_0_01: Assertion failed: $0.00 ≠ $0.01"
+      ],
+      "seconds": 2.64,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-3114c5c4",
+      "operator": "umbral",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 335,
+      "column": 17,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.max of $0, (surcharge_amount - surcharge_reduction_amount)",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_surcharge_0: Assertion failed: $0.01 ≠ $0.00; Test_W6LGT02_Reduction_Zero_Surcharge: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Late_filing_reduction_surcharge_0: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W6LGT02_Reduction_Zero_Surcharge: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.535,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-fa513236",
+      "operator": "aritmetica",
+      "file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "line": 335,
+      "column": 39,
+      "original": "-",
+      "replacement": "+",
+      "context": "Money.max of $0, (surcharge_amount - surcharge_reduction_amount)",
+      "status": "killed",
+      "detail": "Test_Late_filing_reduction_25_percent: Assertion failed: $125.00 ≠ $75.00; Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $500.00 ≠ $300.00; Test_Late_filing_reduction_rounding_up: Assertion failed: $0.04 ≠ $0.02; Test_Late_filing_reduction_exact_cents: Assertion failed: $5.00 ≠ $3.00; Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $1,250.00 ≠ $750.00",
+      "failed_tests": [
+        "Test_Late_filing_reduction_25_percent: Assertion failed: $125.00 ≠ $75.00",
+        "Test_Late_filing_reduction_guaranteed_instalment: Assertion failed: $500.00 ≠ $300.00",
+        "Test_Late_filing_reduction_rounding_up: Assertion failed: $0.04 ≠ $0.02",
+        "Test_Late_filing_reduction_exact_cents: Assertion failed: $5.00 ≠ $3.00",
+        "Test_W6LGT02_Reduction_Both_Payments: Assertion failed: $1,250.00 ≠ $750.00"
+      ],
+      "seconds": 2.413,
+      "exit_code": 1
+    }
+  ]
+}

@@ -1,0 +1,445 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:08:41+00:00",
+  "module": "Madrid_descendants_minimum",
+  "module_file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+  "test_files": [
+    "src/ccaa/tests/test_madrid_descendants_minimum.catala_en.md",
+    "src/ccaa/tests/test_madrid_descendants_minimum_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 17,
+    "killed": 17,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 17,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "comparador": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "aritmetica": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 15,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 28.85
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "55 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.744,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "aritmetica-47177b6c",
+      "operator": "aritmetica",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 119,
+      "column": 61,
+      "original": "+",
+      "replacement": "-",
+      "context": "(List.sequence of 1, ((number of entitled_descendants) + 1)) to",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $0.00 ≠ $2,575.85; Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $0.00 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $2,575.85 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $5,473.68 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $9,873.68 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $0.00 ≠ $2,575.85",
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $0.00 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $2,575.85 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $5,473.68 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $9,873.68 ≠ $19,773.68"
+      ],
+      "seconds": 3.002,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-791d7e7b",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 127,
+      "column": 44,
+      "original": "$2,400",
+      "replacement": "$2,400.01",
+      "context": "(if d.death_date != Absent then $2,400",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art61_4_Deceased_Descendant: Assertion failed: $2,400.01 ≠ $2,400.00; Test_W2M03_Coder_Art61_4_Deceased_Under_Three: Assertion failed: $2,400.01 ≠ $2,400.00; Test_W2M03_Coder_Art61_4_Deceased_And_Living: Assertion failed: $5,297.84 ≠ $5,297.83; Test_W2M03_Coder_Art61_4_Deceased_Shared_By_Two: Assertion failed: $1,200.01 ≠ $1,200.00; Test_Oracle_Madrid_Deceased_Sole: Assertion failed: $2,400.01 ≠ $2,400.00",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art61_4_Deceased_Descendant: Assertion failed: $2,400.01 ≠ $2,400.00",
+        "Test_W2M03_Coder_Art61_4_Deceased_Under_Three: Assertion failed: $2,400.01 ≠ $2,400.00",
+        "Test_W2M03_Coder_Art61_4_Deceased_And_Living: Assertion failed: $5,297.84 ≠ $5,297.83",
+        "Test_W2M03_Coder_Art61_4_Deceased_Shared_By_Two: Assertion failed: $1,200.01 ≠ $1,200.00",
+        "Test_Oracle_Madrid_Deceased_Sole: Assertion failed: $2,400.01 ≠ $2,400.00"
+      ],
+      "seconds": 4.258,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-9d1bf3ce",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 127,
+      "column": 44,
+      "original": "$2,400",
+      "replacement": "$2,399.99",
+      "context": "(if d.death_date != Absent then $2,400",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art61_4_Deceased_Descendant: Assertion failed: $2,399.99 ≠ $2,400.00; Test_W2M03_Coder_Art61_4_Deceased_Under_Three: Assertion failed: $2,399.99 ≠ $2,400.00; Test_W2M03_Coder_Art61_4_Deceased_And_Living: Assertion failed: $5,297.82 ≠ $5,297.83; Test_Oracle_Madrid_Deceased_Sole: Assertion failed: $2,399.99 ≠ $2,400.00; Test_Oracle_Madrid_Deceased_Under_Three: Assertion failed: $2,399.99 ≠ $2,400.00",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art61_4_Deceased_Descendant: Assertion failed: $2,399.99 ≠ $2,400.00",
+        "Test_W2M03_Coder_Art61_4_Deceased_Under_Three: Assertion failed: $2,399.99 ≠ $2,400.00",
+        "Test_W2M03_Coder_Art61_4_Deceased_And_Living: Assertion failed: $5,297.82 ≠ $5,297.83",
+        "Test_Oracle_Madrid_Deceased_Sole: Assertion failed: $2,399.99 ≠ $2,400.00",
+        "Test_Oracle_Madrid_Deceased_Under_Three: Assertion failed: $2,399.99 ≠ $2,400.00"
+      ],
+      "seconds": 2.834,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-ea9f8419",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 129,
+      "column": 38,
+      "original": "$2,575.85",
+      "replacement": "$2,575.86",
+      "context": "((if position = 1 then $2,575.85",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,575.86 ≠ $2,575.85; Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.69 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.69 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.69 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,575.86 ≠ $2,575.85",
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.69 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.69 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.69 ≠ $19,773.68"
+      ],
+      "seconds": 2.661,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-7f55d04d",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 129,
+      "column": 38,
+      "original": "$2,575.85",
+      "replacement": "$2,575.84",
+      "context": "((if position = 1 then $2,575.85",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,575.84 ≠ $2,575.85; Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.67 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.67 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.67 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,575.84 ≠ $2,575.85",
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.67 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.67 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.67 ≠ $19,773.68"
+      ],
+      "seconds": 2.639,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-ef283149",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 130,
+      "column": 43,
+      "original": "$2,897.83",
+      "replacement": "$2,897.84",
+      "context": "else if position = 2 then $2,897.83",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.69 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.69 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.69 ≠ $19,773.68; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.69 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.69 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.69 ≠ $19,773.68",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84"
+      ],
+      "seconds": 2.591,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-72a3f62f",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 130,
+      "column": 43,
+      "original": "$2,897.83",
+      "replacement": "$2,897.82",
+      "context": "else if position = 2 then $2,897.83",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.67 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.67 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.67 ≠ $19,773.68; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.67 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.67 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.67 ≠ $19,773.68",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84"
+      ],
+      "seconds": 3.039,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-0ea12144",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 131,
+      "column": 43,
+      "original": "$4,400",
+      "replacement": "$4,400.01",
+      "context": "else if position = 3 then $4,400",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.69 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.69 ≠ $19,773.68; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84; Test_Oracle_Madrid_Three_Descendants: Assertion failed: $9,873.69 ≠ $9,873.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.69 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.69 ≠ $19,773.68",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84",
+        "Test_Oracle_Madrid_Three_Descendants: Assertion failed: $9,873.69 ≠ $9,873.68"
+      ],
+      "seconds": 2.778,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-fd50503d",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 131,
+      "column": 43,
+      "original": "$4,400",
+      "replacement": "$4,399.99",
+      "context": "else if position = 3 then $4,400",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.67 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.67 ≠ $19,773.68; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84; Test_Oracle_Madrid_Three_Descendants: Assertion failed: $9,873.67 ≠ $9,873.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.67 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.67 ≠ $19,773.68",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84",
+        "Test_Oracle_Madrid_Three_Descendants: Assertion failed: $9,873.67 ≠ $9,873.68"
+      ],
+      "seconds": 2.772,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-edbfd78e",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 132,
+      "column": 22,
+      "original": "$4,950",
+      "replacement": "$4,950.01",
+      "context": "else $4,950)",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.70 ≠ $19,773.68; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84; Test_Oracle_Madrid_Four_Descendants: Assertion failed: $14,823.69 ≠ $14,823.68; Test_Oracle_Madrid_Five_Descendants: Assertion failed: $19,773.70 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.69 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.70 ≠ $19,773.68",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84",
+        "Test_Oracle_Madrid_Four_Descendants: Assertion failed: $14,823.69 ≠ $14,823.68",
+        "Test_Oracle_Madrid_Five_Descendants: Assertion failed: $19,773.70 ≠ $19,773.68"
+      ],
+      "seconds": 2.717,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-af3a327b",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 132,
+      "column": 22,
+      "original": "$4,950",
+      "replacement": "$4,949.99",
+      "context": "else $4,950)",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.66 ≠ $19,773.68; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84; Test_Oracle_Madrid_Four_Descendants: Assertion failed: $14,823.67 ≠ $14,823.68; Test_Oracle_Madrid_Five_Descendants: Assertion failed: $19,773.66 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.67 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.66 ≠ $19,773.68",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84",
+        "Test_Oracle_Madrid_Four_Descendants: Assertion failed: $14,823.67 ≠ $14,823.68",
+        "Test_Oracle_Madrid_Five_Descendants: Assertion failed: $19,773.66 ≠ $19,773.68"
+      ],
+      "seconds": 2.647,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-b41351a5",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 143,
+      "column": 37,
+      "original": "<",
+      "replacement": "<=",
+      "context": "}).completed_age < 3",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Age_3_Exactly_Three: Assertion failed: $5,581.01 ≠ $2,575.85; Test_W2M03_Coder_Art2bis_Month_End_Birth_Three_Years: Assertion failed: $5,581.01 ≠ $2,575.85; Test_Oracle_Madrid_Age_3: Assertion failed: $5,581.01 ≠ $2,575.85; Test_Oracle_Madrid_On_Third_Birthday: Assertion failed: $5,581.01 ≠ $2,575.85",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Age_3_Exactly_Three: Assertion failed: $5,581.01 ≠ $2,575.85",
+        "Test_W2M03_Coder_Art2bis_Month_End_Birth_Three_Years: Assertion failed: $5,581.01 ≠ $2,575.85",
+        "Test_Oracle_Madrid_Age_3: Assertion failed: $5,581.01 ≠ $2,575.85",
+        "Test_Oracle_Madrid_On_Third_Birthday: Assertion failed: $5,581.01 ≠ $2,575.85"
+      ],
+      "seconds": 2.548,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-01aac257",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 144,
+      "column": 24,
+      "original": "$3,005.16",
+      "replacement": "$3,005.17",
+      "context": "then $3,005.16 else $0))))",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Age_0: Assertion failed: $5,581.02 ≠ $5,581.01; Test_W2M03_Coder_Art2bis_Age_2_Under_Three: Assertion failed: $5,581.02 ≠ $5,581.01; Test_W2M03_Coder_Art2bis_Leap_Day_Birth: Assertion failed: $5,581.02 ≠ $5,581.01; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84; Test_W2M03_Coder_Adopcion_Cinco_Anos: Assertion failed: $5,581.02 ≠ $5,581.01",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Age_0: Assertion failed: $5,581.02 ≠ $5,581.01",
+        "Test_W2M03_Coder_Art2bis_Age_2_Under_Three: Assertion failed: $5,581.02 ≠ $5,581.01",
+        "Test_W2M03_Coder_Art2bis_Leap_Day_Birth: Assertion failed: $5,581.02 ≠ $5,581.01",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.85 ≠ $17,828.84",
+        "Test_W2M03_Coder_Adopcion_Cinco_Anos: Assertion failed: $5,581.02 ≠ $5,581.01"
+      ],
+      "seconds": 2.65,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-a40818bb",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 144,
+      "column": 24,
+      "original": "$3,005.16",
+      "replacement": "$3,005.15",
+      "context": "then $3,005.16 else $0))))",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_Age_0: Assertion failed: $5,581.00 ≠ $5,581.01; Test_W2M03_Coder_Art2bis_Age_2_Under_Three: Assertion failed: $5,581.00 ≠ $5,581.01; Test_W2M03_Coder_Art2bis_Leap_Day_Birth: Assertion failed: $5,581.00 ≠ $5,581.01; Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84; Test_W2M03_Coder_Adopcion_Cinco_Anos: Assertion failed: $5,581.00 ≠ $5,581.01",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_Age_0: Assertion failed: $5,581.00 ≠ $5,581.01",
+        "Test_W2M03_Coder_Art2bis_Age_2_Under_Three: Assertion failed: $5,581.00 ≠ $5,581.01",
+        "Test_W2M03_Coder_Art2bis_Leap_Day_Birth: Assertion failed: $5,581.00 ≠ $5,581.01",
+        "Test_W2M03_Coder_Art2bis_Increase_In_Fourth_Slot: Assertion failed: $17,828.83 ≠ $17,828.84",
+        "Test_W2M03_Coder_Adopcion_Cinco_Anos: Assertion failed: $5,581.00 ≠ $5,581.01"
+      ],
+      "seconds": 2.64,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-130921f1",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 144,
+      "column": 39,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "then $3,005.16 else $0))))",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,575.86 ≠ $2,575.85; Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.70 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.71 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.72 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.73 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,575.86 ≠ $2,575.85",
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,473.70 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,873.71 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,823.72 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,773.73 ≠ $19,773.68"
+      ],
+      "seconds": 2.759,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-1b74aa74",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 148,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 * (Decimal.sum of amount_per_descendant)",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,601.61 ≠ $2,575.85; Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,528.42 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,972.42 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,971.92 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,971.42 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,601.61 ≠ $2,575.85",
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,528.42 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,972.42 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,971.92 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,971.42 ≠ $19,773.68"
+      ],
+      "seconds": 2.684,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-30268acd",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "line": 148,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 * (Decimal.sum of amount_per_descendant)",
+      "status": "killed",
+      "detail": "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,550.09 ≠ $2,575.85; Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,418.94 ≠ $5,473.68; Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,774.94 ≠ $9,873.68; Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,675.44 ≠ $14,823.68; Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,575.94 ≠ $19,773.68",
+      "failed_tests": [
+        "Test_W2M03_Coder_Art2bis_First_Descendant_Singleton: Assertion failed: $2,550.09 ≠ $2,575.85",
+        "Test_W2M03_Coder_Art2bis_Second_Descendant: Assertion failed: $5,418.94 ≠ $5,473.68",
+        "Test_W2M03_Coder_Art2bis_Third_Descendant: Assertion failed: $9,774.94 ≠ $9,873.68",
+        "Test_W2M03_Coder_Art2bis_Fourth_Descendant: Assertion failed: $14,675.44 ≠ $14,823.68",
+        "Test_W2M03_Coder_Art2bis_Fifth_Descendant_Fourth_And_Following: Assertion failed: $19,575.94 ≠ $19,773.68"
+      ],
+      "seconds": 2.459,
+      "exit_code": 1
+    }
+  ]
+}

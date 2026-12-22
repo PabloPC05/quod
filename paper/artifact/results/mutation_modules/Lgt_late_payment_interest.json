@@ -1,0 +1,268 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:11:57+00:00",
+  "module": "Lgt_late_payment_interest",
+  "module_file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+  "test_files": [
+    "src/lgt/tests/test_lgt_late_payment_interest.catala_en.md",
+    "src/lgt/tests/test_lgt_late_payment_interest_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 9,
+    "killed": 7,
+    "survived": 2,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 9,
+    "score": 0.7777777777777778,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "booleano": 0.6667,
+      "comparador": 0.0,
+      "tasa": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "booleano": {
+        "killed": 2,
+        "survived": 1,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "tasa": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 0,
+        "survived": 1,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 16.02
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "52 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.175,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": false,
+    "reasons": [
+      "puntuación 78% por debajo del umbral 80% (7/9 mutantes válidos detectados)"
+    ],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "booleano-6bdca5aa",
+      "operator": "booleano",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 363,
+      "column": 45,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- VoluntaryPeriodExpiredWithoutPayment: false",
+      "status": "survived",
+      "detail": "52 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.615,
+      "exit_code": 0
+    },
+    {
+      "id": "booleano-f91093b4",
+      "operator": "booleano",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 366,
+      "column": 42,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- MutualAssistanceCollectionRequest: false",
+      "status": "killed",
+      "detail": "Test_Interes_AsistenciaMutua_Devenga: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Interes_AsistenciaMutua_Devenga: Assertion failed: false ≠ true"
+      ],
+      "seconds": 3.296,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-dbdaeae6",
+      "operator": "booleano",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 368,
+      "column": 27,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- NoStatutoryTrigger: true",
+      "status": "killed",
+      "detail": "Test_Interes_SinSupuestoDelTexto_NoDevenga: Assertion failed: true ≠ false; Test_W6LGT01_Sin_Supuesto: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Interes_SinSupuestoDelTexto_NoDevenga: Assertion failed: true ≠ false",
+        "Test_W6LGT01_Sin_Supuesto: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.515,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-a35772b4",
+      "operator": "umbral",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 387,
+      "column": 52,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "if default_interest_due then selected_base else $0",
+      "status": "killed",
+      "detail": "Test_Interes_Autoliquidacion_Extemporanea_ConRecargoDel27_2: Assertion failed: $0.01 ≠ $0.00; Test_Interes_PeriodoEjecutivo_ConRecargoReducido_NoDevenga: Assertion failed: $0.01 ≠ $0.00; Test_Interes_DevolucionImprocedente_Regularizada_NoDevenga: Assertion failed: $0.01 ≠ $0.00; Test_Interes_Sancion_Recurrida_NoDevengaHastaElPlazo: Assertion failed: $0.01 ≠ $0.00; Test_Interes_SinSupuestoDelTexto_NoDevenga: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Interes_Autoliquidacion_Extemporanea_ConRecargoDel27_2: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Interes_PeriodoEjecutivo_ConRecargoReducido_NoDevenga: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Interes_DevolucionImprocedente_Regularizada_NoDevenga: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Interes_Sancion_Recurrida_NoDevengaHastaElPlazo: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Interes_SinSupuestoDelTexto_NoDevenga: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.465,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-e459461c",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 392,
+      "column": 39,
+      "original": "25%",
+      "replacement": "26%",
+      "context": "definition statutory_increase equals 25%",
+      "status": "killed",
+      "detail": "Test_Tipo_InteresLegal_IncrementadoEnEl25: Assertion failed: 0.050,4 ≠ 0.05; Test_W6LGT01_Legal_Incrementado: Assertion failed: 0.037,8 ≠ 0.037,5",
+      "failed_tests": [
+        "Test_Tipo_InteresLegal_IncrementadoEnEl25: Assertion failed: 0.050,4 ≠ 0.05",
+        "Test_W6LGT01_Legal_Incrementado: Assertion failed: 0.037,8 ≠ 0.037,5"
+      ],
+      "seconds": 2.512,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-b16a491a",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 392,
+      "column": 39,
+      "original": "25%",
+      "replacement": "24%",
+      "context": "definition statutory_increase equals 25%",
+      "status": "killed",
+      "detail": "Test_Tipo_InteresLegal_IncrementadoEnEl25: Assertion failed: 0.049,6 ≠ 0.05; Test_W6LGT01_Legal_Incrementado: Assertion failed: 0.037,2 ≠ 0.037,5",
+      "failed_tests": [
+        "Test_Tipo_InteresLegal_IncrementadoEnEl25: Assertion failed: 0.049,6 ≠ 0.05",
+        "Test_W6LGT01_Legal_Incrementado: Assertion failed: 0.037,2 ≠ 0.037,5"
+      ],
+      "seconds": 2.443,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-3a215509",
+      "operator": "aritmetica",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 394,
+      "column": 31,
+      "original": "+",
+      "replacement": "-",
+      "context": "legal_interest_rate * (1.0 + statutory_increase)",
+      "status": "killed",
+      "detail": "Test_Tipo_InteresLegal_IncrementadoEnEl25: Assertion failed: 0.03 ≠ 0.05; Test_W6LGT01_Legal_Incrementado: Assertion failed: 0.022,5 ≠ 0.037,5",
+      "failed_tests": [
+        "Test_Tipo_InteresLegal_IncrementadoEnEl25: Assertion failed: 0.03 ≠ 0.05",
+        "Test_W6LGT01_Legal_Incrementado: Assertion failed: 0.022,5 ≠ 0.037,5"
+      ],
+      "seconds": 2.487,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-712d38c5",
+      "operator": "aritmetica",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 432,
+      "column": 31,
+      "original": "-",
+      "replacement": "+",
+      "context": "Integer.max of (delay_days - interest_excluded_days, 0)",
+      "status": "killed",
+      "detail": "Test_Periodo_ConDosDilaciones_Descuenta: Assertion failed: 120 ≠ 60; Test_Periodo_ExcluidosMayoresQueElRetraso_SueloCero: Assertion failed: 5 ≠ 0; Test_W6LGT01_Periodo_Dos_Dilaciones: Assertion failed: 165 ≠ 75",
+      "failed_tests": [
+        "Test_Periodo_ConDosDilaciones_Descuenta: Assertion failed: 120 ≠ 60",
+        "Test_Periodo_ExcluidosMayoresQueElRetraso_SueloCero: Assertion failed: 5 ≠ 0",
+        "Test_W6LGT01_Periodo_Dos_Dilaciones: Assertion failed: 165 ≠ 75"
+      ],
+      "seconds": 2.545,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-fb6af71a",
+      "operator": "comparador",
+      "file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "line": 440,
+      "column": 28,
+      "original": "<=",
+      "replacement": "<",
+      "context": "if new_liquidation_date <= resolution_execution_deadline then new_liquidation_date",
+      "status": "survived",
+      "detail": "52 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.45,
+      "exit_code": 0
+    }
+  ]
+}

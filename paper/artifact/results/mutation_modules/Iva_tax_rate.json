@@ -1,0 +1,439 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:09:33+00:00",
+  "module": "Iva_tax_rate",
+  "module_file": "src/iva/2026/iva_tax_rate.catala_en.md",
+  "test_files": [
+    "src/iva/tests/test_iva_tax_rate.catala_en.md",
+    "src/iva/tests/test_iva_tax_rate_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 18,
+    "killed": 18,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 18,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "tasa": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "tasa": {
+        "killed": 16,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 28.61
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "63 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.595,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "tasa-9e8341f0",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 398,
+      "column": 23,
+      "original": "21%",
+      "replacement": "22%",
+      "context": "-- GeneralRate: 21%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Tipo_General_21: Assertion failed: 0.22 ≠ 0.21; Test_IvaTaxRate_General_Rate_Taxable_Operation: Assertion failed: 0.22 ≠ 0.21; Test_IvaTaxRate_Accrual_Before_The_December_2026_Note: Assertion failed: 0.22 ≠ 0.21; Test_IvaTaxRate_Accrual_Last_Day_Of_Year: Assertion failed: 0.22 ≠ 0.21",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Tipo_General_21: Assertion failed: 0.22 ≠ 0.21",
+        "Test_IvaTaxRate_General_Rate_Taxable_Operation: Assertion failed: 0.22 ≠ 0.21",
+        "Test_IvaTaxRate_Accrual_Before_The_December_2026_Note: Assertion failed: 0.22 ≠ 0.21",
+        "Test_IvaTaxRate_Accrual_Last_Day_Of_Year: Assertion failed: 0.22 ≠ 0.21"
+      ],
+      "seconds": 2.94,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-9716fe0f",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 398,
+      "column": 23,
+      "original": "21%",
+      "replacement": "20%",
+      "context": "-- GeneralRate: 21%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Tipo_General_21: Assertion failed: 0.2 ≠ 0.21; Test_IvaTaxRate_General_Rate_Taxable_Operation: Assertion failed: 0.2 ≠ 0.21; Test_IvaTaxRate_Accrual_Before_The_December_2026_Note: Assertion failed: 0.2 ≠ 0.21; Test_IvaTaxRate_Accrual_Last_Day_Of_Year: Assertion failed: 0.2 ≠ 0.21",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Tipo_General_21: Assertion failed: 0.2 ≠ 0.21",
+        "Test_IvaTaxRate_General_Rate_Taxable_Operation: Assertion failed: 0.2 ≠ 0.21",
+        "Test_IvaTaxRate_Accrual_Before_The_December_2026_Note: Assertion failed: 0.2 ≠ 0.21",
+        "Test_IvaTaxRate_Accrual_Last_Day_Of_Year: Assertion failed: 0.2 ≠ 0.21"
+      ],
+      "seconds": 3.686,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-bf2154f4",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 399,
+      "column": 23,
+      "original": "10%",
+      "replacement": "11%",
+      "context": "-- ReducedRate: 10%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Tipo_Reducido_10: Assertion failed: 0.11 ≠ 0.1; Test_IvaTaxRate_Reduced_Rate_Taxable_Operation: Assertion failed: 0.11 ≠ 0.1; Test_IvaTaxRate_Accrual_On_The_December_2026_Note: Assertion failed: 0.11 ≠ 0.1",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Tipo_Reducido_10: Assertion failed: 0.11 ≠ 0.1",
+        "Test_IvaTaxRate_Reduced_Rate_Taxable_Operation: Assertion failed: 0.11 ≠ 0.1",
+        "Test_IvaTaxRate_Accrual_On_The_December_2026_Note: Assertion failed: 0.11 ≠ 0.1"
+      ],
+      "seconds": 2.828,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-d014eb35",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 399,
+      "column": 23,
+      "original": "10%",
+      "replacement": "9%",
+      "context": "-- ReducedRate: 10%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Tipo_Reducido_10: Assertion failed: 0.09 ≠ 0.1; Test_IvaTaxRate_Reduced_Rate_Taxable_Operation: Assertion failed: 0.09 ≠ 0.1; Test_IvaTaxRate_Accrual_On_The_December_2026_Note: Assertion failed: 0.09 ≠ 0.1",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Tipo_Reducido_10: Assertion failed: 0.09 ≠ 0.1",
+        "Test_IvaTaxRate_Reduced_Rate_Taxable_Operation: Assertion failed: 0.09 ≠ 0.1",
+        "Test_IvaTaxRate_Accrual_On_The_December_2026_Note: Assertion failed: 0.09 ≠ 0.1"
+      ],
+      "seconds": 2.638,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-a59d79a6",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 400,
+      "column": 28,
+      "original": "4%",
+      "replacement": "5%",
+      "context": "-- SuperReducedRate: 4%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Tipo_Superreducido_4: Assertion failed: 0.05 ≠ 0.04; Test_IvaTaxRate_Super_Reduced_Rate_Taxable_Operation: Assertion failed: 0.05 ≠ 0.04; Test_IvaTaxRate_Accrual_Leap_Day: Assertion failed: 0.05 ≠ 0.04",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Tipo_Superreducido_4: Assertion failed: 0.05 ≠ 0.04",
+        "Test_IvaTaxRate_Super_Reduced_Rate_Taxable_Operation: Assertion failed: 0.05 ≠ 0.04",
+        "Test_IvaTaxRate_Accrual_Leap_Day: Assertion failed: 0.05 ≠ 0.04"
+      ],
+      "seconds": 2.519,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-9cc20d14",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 400,
+      "column": 28,
+      "original": "4%",
+      "replacement": "3%",
+      "context": "-- SuperReducedRate: 4%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Tipo_Superreducido_4: Assertion failed: 0.03 ≠ 0.04; Test_IvaTaxRate_Super_Reduced_Rate_Taxable_Operation: Assertion failed: 0.03 ≠ 0.04; Test_IvaTaxRate_Accrual_Leap_Day: Assertion failed: 0.03 ≠ 0.04",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Tipo_Superreducido_4: Assertion failed: 0.03 ≠ 0.04",
+        "Test_IvaTaxRate_Super_Reduced_Rate_Taxable_Operation: Assertion failed: 0.03 ≠ 0.04",
+        "Test_IvaTaxRate_Accrual_Leap_Day: Assertion failed: 0.03 ≠ 0.04"
+      ],
+      "seconds": 2.548,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-fcf395a4",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 401,
+      "column": 20,
+      "original": "0%",
+      "replacement": "1%",
+      "context": "-- ZeroRate: 0%)",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Tipo_Cero_0: Assertion failed: 0.01 ≠ 0.0; Test_IvaTaxRate_Zero_Rate_Taxable_Operation: Assertion failed: 0.01 ≠ 0.0",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Tipo_Cero_0: Assertion failed: 0.01 ≠ 0.0",
+        "Test_IvaTaxRate_Zero_Rate_Taxable_Operation: Assertion failed: 0.01 ≠ 0.0"
+      ],
+      "seconds": 2.595,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-d8cf58e5",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 402,
+      "column": 9,
+      "original": "0%",
+      "replacement": "1%",
+      "context": "else 0%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Exenta_Sin_Tipo: Assertion failed: 0.01 ≠ 0.0; Test_W4IVA04_Coder_No_Sujeta_Sin_Tipo: Assertion failed: 0.01 ≠ 0.0",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Exenta_Sin_Tipo: Assertion failed: 0.01 ≠ 0.0",
+        "Test_W4IVA04_Coder_No_Sujeta_Sin_Tipo: Assertion failed: 0.01 ≠ 0.0"
+      ],
+      "seconds": 2.506,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-eb74eb03",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 411,
+      "column": 23,
+      "original": "21%",
+      "replacement": "22%",
+      "context": "-- GeneralRate: 21%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $21.99 ≠ $20.99; Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $22.00 ≠ $21.00; Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $22.01 ≠ $21.01; Test_W4IVA04_Coder_Base_Negativa: Assertion failed: -$220.00 ≠ -$210.00; Test_W4IVA04_Coder_Redondeo_Unico: Assertion failed: $27.16 ≠ $25.92",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $21.99 ≠ $20.99",
+        "Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $22.00 ≠ $21.00",
+        "Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $22.01 ≠ $21.01",
+        "Test_W4IVA04_Coder_Base_Negativa: Assertion failed: -$220.00 ≠ -$210.00",
+        "Test_W4IVA04_Coder_Redondeo_Unico: Assertion failed: $27.16 ≠ $25.92"
+      ],
+      "seconds": 2.652,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-180d011f",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 411,
+      "column": 23,
+      "original": "21%",
+      "replacement": "20%",
+      "context": "-- GeneralRate: 21%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $19.99 ≠ $20.99; Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $20.00 ≠ $21.00; Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $20.01 ≠ $21.01; Test_W4IVA04_Coder_Base_Negativa: Assertion failed: -$200.00 ≠ -$210.00; Test_W4IVA04_Coder_Redondeo_Unico: Assertion failed: $24.69 ≠ $25.92",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $19.99 ≠ $20.99",
+        "Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $20.00 ≠ $21.00",
+        "Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $20.01 ≠ $21.01",
+        "Test_W4IVA04_Coder_Base_Negativa: Assertion failed: -$200.00 ≠ -$210.00",
+        "Test_W4IVA04_Coder_Redondeo_Unico: Assertion failed: $24.69 ≠ $25.92"
+      ],
+      "seconds": 2.637,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-0eb8483c",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 412,
+      "column": 23,
+      "original": "10%",
+      "replacement": "11%",
+      "context": "-- ReducedRate: 10%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $109.95 ≠ $99.95; Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $110.00 ≠ $100.00; Test_W4IVA04_Coder_Cuota_10_u_mas_0_01: Assertion failed: $110.06 ≠ $100.05; Test_IvaTaxRate_Amount_Reduced_Rate: Assertion failed: $110.00 ≠ $100.00; Test_IvaTaxRate_Amount_Base_With_Cents_Reduced_Rate: Assertion failed: $11.00 ≠ $10.00",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $109.95 ≠ $99.95",
+        "Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $110.00 ≠ $100.00",
+        "Test_W4IVA04_Coder_Cuota_10_u_mas_0_01: Assertion failed: $110.06 ≠ $100.05",
+        "Test_IvaTaxRate_Amount_Reduced_Rate: Assertion failed: $110.00 ≠ $100.00",
+        "Test_IvaTaxRate_Amount_Base_With_Cents_Reduced_Rate: Assertion failed: $11.00 ≠ $10.00"
+      ],
+      "seconds": 2.772,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-c6cef83e",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 412,
+      "column": 23,
+      "original": "10%",
+      "replacement": "9%",
+      "context": "-- ReducedRate: 10%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $89.96 ≠ $99.95; Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $90.00 ≠ $100.00; Test_W4IVA04_Coder_Cuota_10_u_mas_0_01: Assertion failed: $90.05 ≠ $100.05; Test_IvaTaxRate_Amount_Reduced_Rate: Assertion failed: $90.00 ≠ $100.00; Test_IvaTaxRate_Amount_Base_With_Cents_Reduced_Rate: Assertion failed: $9.00 ≠ $10.00",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $89.96 ≠ $99.95",
+        "Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $90.00 ≠ $100.00",
+        "Test_W4IVA04_Coder_Cuota_10_u_mas_0_01: Assertion failed: $90.05 ≠ $100.05",
+        "Test_IvaTaxRate_Amount_Reduced_Rate: Assertion failed: $90.00 ≠ $100.00",
+        "Test_IvaTaxRate_Amount_Base_With_Cents_Reduced_Rate: Assertion failed: $9.00 ≠ $10.00"
+      ],
+      "seconds": 2.873,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-190b3eae",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 413,
+      "column": 28,
+      "original": "4%",
+      "replacement": "5%",
+      "context": "-- SuperReducedRate: 4%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_4_u_menos_0_01: Assertion failed: $49.99 ≠ $39.99; Test_W4IVA04_Coder_Cuota_4_u: Assertion failed: $50.00 ≠ $40.00; Test_W4IVA04_Coder_Cuota_4_u_mas_0_01: Assertion failed: $50.01 ≠ $40.01; Test_IvaTaxRate_Amount_Super_Reduced_Rate: Assertion failed: $50.00 ≠ $40.00; Test_IvaTaxRate_Amount_Rounding_Frontier_Super_Reduced_Rate_Below: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_4_u_menos_0_01: Assertion failed: $49.99 ≠ $39.99",
+        "Test_W4IVA04_Coder_Cuota_4_u: Assertion failed: $50.00 ≠ $40.00",
+        "Test_W4IVA04_Coder_Cuota_4_u_mas_0_01: Assertion failed: $50.01 ≠ $40.01",
+        "Test_IvaTaxRate_Amount_Super_Reduced_Rate: Assertion failed: $50.00 ≠ $40.00",
+        "Test_IvaTaxRate_Amount_Rounding_Frontier_Super_Reduced_Rate_Below: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.77,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-e64b3620",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 413,
+      "column": 28,
+      "original": "4%",
+      "replacement": "3%",
+      "context": "-- SuperReducedRate: 4%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_4_u_menos_0_01: Assertion failed: $29.99 ≠ $39.99; Test_W4IVA04_Coder_Cuota_4_u: Assertion failed: $30.00 ≠ $40.00; Test_W4IVA04_Coder_Cuota_4_u_mas_0_01: Assertion failed: $30.01 ≠ $40.01; Test_IvaTaxRate_Amount_Super_Reduced_Rate: Assertion failed: $30.00 ≠ $40.00; Test_IvaTaxRate_Amount_Rounding_Frontier_Super_Reduced_Rate_Above: Assertion failed: $0.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_4_u_menos_0_01: Assertion failed: $29.99 ≠ $39.99",
+        "Test_W4IVA04_Coder_Cuota_4_u: Assertion failed: $30.00 ≠ $40.00",
+        "Test_W4IVA04_Coder_Cuota_4_u_mas_0_01: Assertion failed: $30.01 ≠ $40.01",
+        "Test_IvaTaxRate_Amount_Super_Reduced_Rate: Assertion failed: $30.00 ≠ $40.00",
+        "Test_IvaTaxRate_Amount_Rounding_Frontier_Super_Reduced_Rate_Above: Assertion failed: $0.00 ≠ $0.01"
+      ],
+      "seconds": 2.793,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-b1609b7f",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 414,
+      "column": 20,
+      "original": "0%",
+      "replacement": "1%",
+      "context": "-- ZeroRate: 0%)",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_0_donativo_mil_euros: Assertion failed: $10.00 ≠ $0.00; Test_IvaTaxRate_Amount_Zero_Rate: Assertion failed: $10.00 ≠ $0.00; Test_IvaTaxRate_Amount_Negative_Base_Zero_Rate: Assertion failed: -$0.50 ≠ $0.00",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_0_donativo_mil_euros: Assertion failed: $10.00 ≠ $0.00",
+        "Test_IvaTaxRate_Amount_Zero_Rate: Assertion failed: $10.00 ≠ $0.00",
+        "Test_IvaTaxRate_Amount_Negative_Base_Zero_Rate: Assertion failed: -$0.50 ≠ $0.00"
+      ],
+      "seconds": 2.645,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-97a9aa34",
+      "operator": "tasa",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 415,
+      "column": 9,
+      "original": "0%",
+      "replacement": "1%",
+      "context": "else 0%",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_Exenta: Assertion failed: $10.00 ≠ $0.00; Test_W4IVA04_Coder_Cuota_No_Sujeta: Assertion failed: $10.00 ≠ $0.00; Test_IvaTaxRate_Amount_Exempt_Operation: Assertion failed: $10.00 ≠ $0.00; Test_IvaTaxRate_Amount_Not_Subject_Operation: Assertion failed: $10.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_Exenta: Assertion failed: $10.00 ≠ $0.00",
+        "Test_W4IVA04_Coder_Cuota_No_Sujeta: Assertion failed: $10.00 ≠ $0.00",
+        "Test_IvaTaxRate_Amount_Exempt_Operation: Assertion failed: $10.00 ≠ $0.00",
+        "Test_IvaTaxRate_Amount_Not_Subject_Operation: Assertion failed: $10.00 ≠ $0.00"
+      ],
+      "seconds": 2.657,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-0a4d7cd8",
+      "operator": "umbral",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 423,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 * (vat_rate * (decimal of taxable_base))",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $21.20 ≠ $20.99; Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $21.21 ≠ $21.00; Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $21.22 ≠ $21.01; Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $100.95 ≠ $99.95; Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $101.00 ≠ $100.00",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $21.20 ≠ $20.99",
+        "Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $21.21 ≠ $21.00",
+        "Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $21.22 ≠ $21.01",
+        "Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $100.95 ≠ $99.95",
+        "Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $101.00 ≠ $100.00"
+      ],
+      "seconds": 2.508,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-18f9f69c",
+      "operator": "umbral",
+      "file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "line": 423,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 * (vat_rate * (decimal of taxable_base))",
+      "status": "killed",
+      "detail": "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $20.78 ≠ $20.99; Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $20.79 ≠ $21.00; Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $20.80 ≠ $21.01; Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $98.95 ≠ $99.95; Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $99.00 ≠ $100.00",
+      "failed_tests": [
+        "Test_W4IVA04_Coder_Cuota_21_u_menos_0_01: Assertion failed: $20.78 ≠ $20.99",
+        "Test_W4IVA04_Coder_Cuota_21_u: Assertion failed: $20.79 ≠ $21.00",
+        "Test_W4IVA04_Coder_Cuota_21_u_mas_0_01: Assertion failed: $20.80 ≠ $21.01",
+        "Test_W4IVA04_Coder_Cuota_10_u_menos_0_01: Assertion failed: $98.95 ≠ $99.95",
+        "Test_W4IVA04_Coder_Cuota_10_u: Assertion failed: $99.00 ≠ $100.00"
+      ],
+      "seconds": 2.385,
+      "exit_code": 1
+    }
+  ]
+}

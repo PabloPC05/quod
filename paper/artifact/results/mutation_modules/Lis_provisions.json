@@ -1,0 +1,367 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:09:56+00:00",
+  "module": "Lis_provisions",
+  "module_file": "src/lis/2026/lis_provisions.catala_en.md",
+  "test_files": [
+    "src/lis/tests/test_lis_provisions.catala_en.md",
+    "src/lis/tests/test_lis_provisions_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 13,
+    "killed": 13,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 13,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "booleano": 1.0,
+      "comparador": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "booleano": {
+        "killed": 5,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 5,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "techo_suelo": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 23.07
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "79 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.794,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "booleano-7e277680",
+      "operator": "booleano",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 209,
+      "column": 40,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- PensionPlanContingencyProvision: false",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_1_Provision_De_Planes_De_Pensiones: Assertion failed: $1,000.00 ≠ $0.00; Test_Lis_Provisiones_14_1_Provision_Con_Requisitos_Del_14_2: Assertion failed: $1,000.00 ≠ $0.00; Test_W4IS02_Ded_Pension_Plan_Contingency_12000_Contributions: Assertion failed: $12,000.00 ≠ $0.00; Test_W4IS02_Ded_Pension_Plan_Contingency_12000_No_Contributions: Assertion failed: $12,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_1_Provision_De_Planes_De_Pensiones: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_Lis_Provisiones_14_1_Provision_Con_Requisitos_Del_14_2: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_W4IS02_Ded_Pension_Plan_Contingency_12000_Contributions: Assertion failed: $12,000.00 ≠ $0.00",
+        "Test_W4IS02_Ded_Pension_Plan_Contingency_12000_No_Contributions: Assertion failed: $12,000.00 ≠ $0.00"
+      ],
+      "seconds": 2.891,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-5d77114e",
+      "operator": "booleano",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 211,
+      "column": 43,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- ImplicitOrTacitObligationProvision: false",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_3_A_Obligacion_Implicita: Assertion failed: $1,000.00 ≠ $0.00; Test_Lis_Provisiones_Frontera_Centimo_Clase_No_Deducible: Assertion failed: $0.01 ≠ $0.00; Test_W4IS02_Ded_Implicit_Or_Tacit_12000: Assertion failed: $12,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_3_A_Obligacion_Implicita: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_Lis_Provisiones_Frontera_Centimo_Clase_No_Deducible: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W4IS02_Ded_Implicit_Or_Tacit_12000: Assertion failed: $12,000.00 ≠ $0.00"
+      ],
+      "seconds": 3.666,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-3ffbbe16",
+      "operator": "booleano",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 212,
+      "column": 33,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- OnerousContractProvision: false",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_3_B_Contrato_Oneroso: Assertion failed: $1,000.00 ≠ $0.00; Test_W4IS02_Ded_Onerous_Contract_12000: Assertion failed: $12,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_3_B_Contrato_Oneroso: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_W4IS02_Ded_Onerous_Contract_12000: Assertion failed: $12,000.00 ≠ $0.00"
+      ],
+      "seconds": 3.032,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-3976ed65",
+      "operator": "booleano",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 214,
+      "column": 33,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- SalesReturnRiskProvision: false",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_3_D_Devoluciones_De_Ventas: Assertion failed: $1,000.00 ≠ $0.00; Test_Lis_Provisiones_Reversion_Clase_No_Deducible: Assertion failed: -$1,234.56 ≠ $0.00; Test_Lis_Provisiones_Reversion_De_Un_Centimo_Clase_No_Deducible: Assertion failed: -$0.01 ≠ $0.00; Test_W4IS02_Ded_One_Cent_Sales_Return_Risk: Assertion failed: $0.01 ≠ $0.00; Test_W4IS02_Ded_Sales_Return_Risk_12000: Assertion failed: $12,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_3_D_Devoluciones_De_Ventas: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_Lis_Provisiones_Reversion_Clase_No_Deducible: Assertion failed: -$1,234.56 ≠ $0.00",
+        "Test_Lis_Provisiones_Reversion_De_Un_Centimo_Clase_No_Deducible: Assertion failed: -$0.01 ≠ $0.00",
+        "Test_W4IS02_Ded_One_Cent_Sales_Return_Risk: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W4IS02_Ded_Sales_Return_Risk_12000: Assertion failed: $12,000.00 ≠ $0.00"
+      ],
+      "seconds": 3.107,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-5a6920cb",
+      "operator": "booleano",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 215,
+      "column": 44,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- CashSettledShareBasedPaymentExpense: false",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_3_E_Pago_En_Efectivo: Assertion failed: $1,000.00 ≠ $0.00; Test_W4IS02_Ded_Cash_Settled_12000_Even_If_Delivered: Assertion failed: $12,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_3_E_Pago_En_Efectivo: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_W4IS02_Ded_Cash_Settled_12000_Even_If_Delivered: Assertion failed: $12,000.00 ≠ $0.00"
+      ],
+      "seconds": 2.859,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-c86e39b4",
+      "operator": "umbral",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 224,
+      "column": 66,
+      "original": "$0.00",
+      "replacement": "$0.01",
+      "context": "if provision_is_deductible then provision_expense_amount else $0.00",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_1_Provision_De_Planes_De_Pensiones: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_1_Provision_Con_Requisitos_Del_14_2: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_2_Retribucion_Sin_Requisitos: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_3_A_Obligacion_Implicita: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_3_B_Contrato_Oneroso: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_1_Provision_De_Planes_De_Pensiones: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_1_Provision_Con_Requisitos_Del_14_2: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_2_Retribucion_Sin_Requisitos: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_3_A_Obligacion_Implicita: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_3_B_Contrato_Oneroso: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.613,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-ae252259",
+      "operator": "aritmetica",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 231,
+      "column": 29,
+      "original": "-",
+      "replacement": "+",
+      "context": "provision_expense_amount - deductible_provision_expense",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_2_Retribucion_Con_Requisitos: Assertion failed: $2,000.00 ≠ $0.00; Test_Lis_Provisiones_14_3_C_Reestructuracion_Legal_O_Contractual: Assertion failed: $2,000.00 ≠ $0.00; Test_Lis_Provisiones_14_6_Con_Entrega_De_Instrumentos: Assertion failed: $2,000.00 ≠ $0.00; Test_Lis_Provisiones_14_4_Con_Plan_Aceptado: Assertion failed: $2,000.00 ≠ $0.00; Test_Lis_Provisiones_Frontera_Centimo_Clase_Deducible: Assertion failed: $0.02 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_2_Retribucion_Con_Requisitos: Assertion failed: $2,000.00 ≠ $0.00",
+        "Test_Lis_Provisiones_14_3_C_Reestructuracion_Legal_O_Contractual: Assertion failed: $2,000.00 ≠ $0.00",
+        "Test_Lis_Provisiones_14_6_Con_Entrega_De_Instrumentos: Assertion failed: $2,000.00 ≠ $0.00",
+        "Test_Lis_Provisiones_14_4_Con_Plan_Aceptado: Assertion failed: $2,000.00 ≠ $0.00",
+        "Test_Lis_Provisiones_Frontera_Centimo_Clase_Deducible: Assertion failed: $0.02 ≠ $0.00"
+      ],
+      "seconds": 2.412,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-a880934e",
+      "operator": "comparador",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 260,
+      "column": 54,
+      "original": "<=",
+      "replacement": "<",
+      "context": "if sales_with_warranty_in_period_and_previous_two <= $0 then 0.0",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_9_Divisor_Cero: During evaluation: a value is being used as denominator in a division and it computed to zero.; Test_Lis_Provisiones_14_9_Todo_Nulo: During evaluation: a value is being used as denominator in a division and it computed to zero.; Test_W4IS02_Warranty_Live_1000000_Exp_12000_Sales_Zero: During evaluation: a value is being used as denominator in a division and it computed to zero.; Test_W4IS02_Warranty_Live_One_Cent_Exp_Zero_Sales_Zero: During evaluation: a value is being used as denominator in a division and it computed to zero.",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_9_Divisor_Cero: During evaluation: a value is being used as denominator in a division and it computed to zero.",
+        "Test_Lis_Provisiones_14_9_Todo_Nulo: During evaluation: a value is being used as denominator in a division and it computed to zero.",
+        "Test_W4IS02_Warranty_Live_1000000_Exp_12000_Sales_Zero: During evaluation: a value is being used as denominator in a division and it computed to zero.",
+        "Test_W4IS02_Warranty_Live_One_Cent_Exp_Zero_Sales_Zero: During evaluation: a value is being used as denominator in a division and it computed to zero."
+      ],
+      "seconds": 2.52,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-0709f83d",
+      "operator": "umbral",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 260,
+      "column": 57,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "if sales_with_warranty_in_period_and_previous_two <= $0 then 0.0",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_9_Divisor_De_Un_Centimo: Assertion failed: $0.00 ≠ $1,200,000.00; Test_Lis_Provisiones_14_9_Gastos_Iguales_A_Ventas_De_Un_Centimo: Assertion failed: $0.00 ≠ $1,000,000.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_9_Divisor_De_Un_Centimo: Assertion failed: $0.00 ≠ $1,200,000.00",
+        "Test_Lis_Provisiones_14_9_Gastos_Iguales_A_Ventas_De_Un_Centimo: Assertion failed: $0.00 ≠ $1,000,000.00"
+      ],
+      "seconds": 2.53,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-36a64eb0",
+      "operator": "techo_suelo",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 270,
+      "column": 10,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.max of $0,",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_9_Proporcion_3_Por_Ciento: Assertion failed: $0.00 ≠ $30,000.00; Test_Lis_Provisiones_14_9_Proporcion_Un_Trigésimo: Assertion failed: $0.00 ≠ $33,333.33; Test_Lis_Provisiones_14_9_Ventas_Vivas_Con_Centimos: Assertion failed: $0.00 ≠ $37.04; Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza: Assertion failed: $0.00 ≠ $0.01; Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza_Con_Diez_Centimos: Assertion failed: $0.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_9_Proporcion_3_Por_Ciento: Assertion failed: $0.00 ≠ $30,000.00",
+        "Test_Lis_Provisiones_14_9_Proporcion_Un_Trigésimo: Assertion failed: $0.00 ≠ $33,333.33",
+        "Test_Lis_Provisiones_14_9_Ventas_Vivas_Con_Centimos: Assertion failed: $0.00 ≠ $37.04",
+        "Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza_Con_Diez_Centimos: Assertion failed: $0.00 ≠ $0.01"
+      ],
+      "seconds": 2.468,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-64ea91b9",
+      "operator": "umbral",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 270,
+      "column": 17,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.max of $0,",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Baja: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_9_Sin_Ventas_Vivas: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_9_Un_Centimo_De_Ventas_Vivas_Con_Proporcion_Baja: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_9_Proporcion_Nula_Por_Gastos: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_9_Divisor_Cero: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Baja: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_9_Sin_Ventas_Vivas: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_9_Un_Centimo_De_Ventas_Vivas_Con_Proporcion_Baja: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_9_Proporcion_Nula_Por_Gastos: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_9_Divisor_Cero: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.612,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-fb79e637",
+      "operator": "umbral",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 271,
+      "column": 7,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "($1.00",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_9_Proporcion_3_Por_Ciento: Assertion failed: $30,300.00 ≠ $30,000.00; Test_Lis_Provisiones_14_9_Proporcion_Un_Trigésimo: Assertion failed: $33,666.67 ≠ $33,333.33; Test_Lis_Provisiones_14_9_Ventas_Vivas_Con_Centimos: Assertion failed: $37.41 ≠ $37.04; Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Baja: Assertion failed: $0.01 ≠ $0.00; Test_Lis_Provisiones_14_9_Divisor_De_Un_Centimo: Assertion failed: $1,212,000.00 ≠ $1,200,000.00",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_9_Proporcion_3_Por_Ciento: Assertion failed: $30,300.00 ≠ $30,000.00",
+        "Test_Lis_Provisiones_14_9_Proporcion_Un_Trigésimo: Assertion failed: $33,666.67 ≠ $33,333.33",
+        "Test_Lis_Provisiones_14_9_Ventas_Vivas_Con_Centimos: Assertion failed: $37.41 ≠ $37.04",
+        "Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Baja: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Lis_Provisiones_14_9_Divisor_De_Un_Centimo: Assertion failed: $1,212,000.00 ≠ $1,200,000.00"
+      ],
+      "seconds": 2.612,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-4dcfd944",
+      "operator": "umbral",
+      "file": "src/lis/2026/lis_provisions.catala_en.md",
+      "line": 271,
+      "column": 7,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "($1.00",
+      "status": "killed",
+      "detail": "Test_Lis_Provisiones_14_9_Proporcion_3_Por_Ciento: Assertion failed: $29,700.00 ≠ $30,000.00; Test_Lis_Provisiones_14_9_Proporcion_Un_Trigésimo: Assertion failed: $33,000.00 ≠ $33,333.33; Test_Lis_Provisiones_14_9_Ventas_Vivas_Con_Centimos: Assertion failed: $36.67 ≠ $37.04; Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza: Assertion failed: $0.00 ≠ $0.01; Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza_Con_Diez_Centimos: Assertion failed: $0.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_Lis_Provisiones_14_9_Proporcion_3_Por_Ciento: Assertion failed: $29,700.00 ≠ $30,000.00",
+        "Test_Lis_Provisiones_14_9_Proporcion_Un_Trigésimo: Assertion failed: $33,000.00 ≠ $33,333.33",
+        "Test_Lis_Provisiones_14_9_Ventas_Vivas_Con_Centimos: Assertion failed: $36.67 ≠ $37.04",
+        "Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Lis_Provisiones_14_9_Frontera_Centimo_Al_Alza_Con_Diez_Centimos: Assertion failed: $0.00 ≠ $0.01"
+      ],
+      "seconds": 2.648,
+      "exit_code": 1
+    }
+  ]
+}

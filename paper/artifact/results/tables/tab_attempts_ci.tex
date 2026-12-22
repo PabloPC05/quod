@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{Progression across blind first attempt, automated repair, manual reopen, and strict legal credit with two-sided 95\% Wilson and exact Clopper--Pearson confidence intervals.}
+\label{tab:attempts}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrlll}
+\toprule
+Evaluation Stage & Provenance & $k/n$ & Rate & Wilson 95\% CI & Clopper--Pearson 95\% & Key Boundary / Confounder \\
+\midrule
+Loop-20: 1st blind attempt & Git (\texttt{5d09c37c}) & 16/20 & 80.0\% & [58.4, 91.9]\% & [56.3, 94.3]\% & Pre-classified facts as inputs \\
+Loop-20: after auto repair & Git (\texttt{5d09c37c}) & 19/20 & 95.0\% & [76.4, 99.1]\% & [75.1, 99.9]\% & Andaluc\'ia 24 domain exclusion \\
+Loop-20: after manual reopen & Git (\texttt{5d09c37c}) & 20/20 & 100.0\% & [83.9, 100.0]\% & [83.2, 100.0]\% & Does not count as autonomous \\
+\midrule
+A20: turn 1 public tests & Git (\texttt{87783334}) & 13/20 & 65.0\% & [43.3, 81.9]\% & [40.8, 84.6]\% & Editorial notes broke 4 skeletons \\
+A20: turn 2 auto repair & Git (\texttt{87783334}) & 14/20 & 70.0\% & [48.1, 85.5]\% & [45.7, 88.1]\% & 1 unit recovered (A20-05) \\
+A20: post editorial fix & Git (\texttt{87783334}) & 17/20 & 85.0\% & [64.0, 94.8]\% & [62.1, 96.8]\% & 2 failed oracle; 1 quarantined \\
+\textbf{A20: strict legal credit} & Git (\texttt{87783334}) & 0/20 & 0.0\% & [0.0, 16.1]\% & [0.0, 16.8]\% & Auditor rejected 17/17 (unverified facts) \\
+\midrule
+R20: Luna direct compile & Git (\texttt{a69c8493}) & 0/20 & 0.0\% & [0.0, 16.1]\% & [0.0, 16.8]\% & 0/20 compiled \\
+R20: hybrid 1st compile & Git (\texttt{a69c8493}) & 13/20 & 65.0\% & [43.3, 81.9]\% & [40.8, 84.6]\% & Complexity-routed (confounded) \\
+R20: static complete & Git (\texttt{a69c8493}) & 1/20 & 5.0\% & [0.9, 23.6]\% & [0.1, 24.9]\% & 16 partial, 3 suspended \\
+\midrule
+No-LLM compiler: blind 1+2 & Git (\texttt{1f67a517}) & 0/7 & 0.0\% & [0.0, 35.4]\% & [0.0, 41.0]\% & 0/7 unseen scales (2 versions) \\
+No-LLM compiler: known & Git (\texttt{1f67a517}) & 4/8 & 50.0\% & [21.5, 78.5]\% & [15.7, 84.3]\% & Post grammar adaptation \\
+\textbf{No-LLM compiler: P40 blind} & \textbf{New (\texttt{6d00fddd})} & 0/40 & 0.0\% & [0.0, 8.8]\% & [0.0, 8.8]\% & 1/40 partial emitted; 0/40 complete \\
+\texttt{luna-ir}: IR clean pkg & Preserved (\texttt{36fcaa26}) & 1/3 & 33.3\% & [6.1, 79.2]\% & [0.8, 90.6]\% & 29/117 tests ran; 0/3 legal \\
+\texttt{luna-ir}: Direct clean pkg & Preserved (\texttt{36fcaa26}) & 0/3 & 0.0\% & [0.0, 56.1]\% & [0.0, 70.8]\% & 0/6 direct outputs compiled \\
+\bottomrule
+\end{tabular}}
+\end{table}

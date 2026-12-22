@@ -1,0 +1,359 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:10:17+00:00",
+  "module": "Ss_reta_computable_income",
+  "module_file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+  "test_files": [
+    "src/lgss/tests/test_ss_reta_computable_income.catala_en.md",
+    "src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 12,
+    "killed": 12,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 12,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "comparador": 1.0,
+      "tasa": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "aritmetica": {
+        "killed": 3,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "tasa": {
+        "killed": 4,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "techo_suelo": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 3,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 20.81
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "86 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.17,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "aritmetica-526ae149",
+      "operator": "aritmetica",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 139,
+      "column": 44,
+      "original": "-",
+      "replacement": "+",
+      "context": "objective_estimation_prior_net_income - agricultural_forestry_or_livestock_minimisation",
+      "status": "killed",
+      "detail": "Test_ComputableIncome_Objective_Estimation_Ignores_The_Entity_Attribution: Assertion failed: $5,500.00 ≠ $4,500.00; Test_ComputableIncome_Objective_Estimation_Agricultural_Minimised: Assertion failed: $20,000.00 ≠ $16,000.00; Test_ComputableIncome_Objective_Estimation_Agricultural_Minimisation_Leaves_A_Loss: Assertion failed: $2,234.56 ≠ -$234.56; Test_Ss_W4SS03_Regla1_Objetiva_Agraria: Assertion failed: $13,580.23 ≠ $11,111.11; Test_Ss_W4SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo: Assertion failed: $2,500.00 ≠ -$500.00",
+      "failed_tests": [
+        "Test_ComputableIncome_Objective_Estimation_Ignores_The_Entity_Attribution: Assertion failed: $5,500.00 ≠ $4,500.00",
+        "Test_ComputableIncome_Objective_Estimation_Agricultural_Minimised: Assertion failed: $20,000.00 ≠ $16,000.00",
+        "Test_ComputableIncome_Objective_Estimation_Agricultural_Minimisation_Leaves_A_Loss: Assertion failed: $2,234.56 ≠ -$234.56",
+        "Test_Ss_W4SS03_Regla1_Objetiva_Agraria: Assertion failed: $13,580.23 ≠ $11,111.11",
+        "Test_Ss_W4SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo: Assertion failed: $2,500.00 ≠ -$500.00"
+      ],
+      "seconds": 2.95,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-00710f2b",
+      "operator": "aritmetica",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 157,
+      "column": 20,
+      "original": "+",
+      "replacement": "-",
+      "context": "else net_income + social_security_and_mutual_fund_contributions",
+      "status": "killed",
+      "detail": "Test_ComputableIncome_Direct_Estimation_Ordinary: Assertion failed: $25,800.00 ≠ $34,200.00; Test_ComputableIncome_Direct_Estimation_Loss: Assertion failed: -$1,734.56 ≠ -$734.56; Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $25,800.00 ≠ $34,200.00; Test_Chain_Ordinary_Autonomous_Worker: Assertion failed: $25,800.00 ≠ $34,200.00; Test_Ss_W4SS03_Regla1_Directa_Suma: Assertion failed: $26,400.00 ≠ $33,600.00",
+      "failed_tests": [
+        "Test_ComputableIncome_Direct_Estimation_Ordinary: Assertion failed: $25,800.00 ≠ $34,200.00",
+        "Test_ComputableIncome_Direct_Estimation_Loss: Assertion failed: -$1,734.56 ≠ -$734.56",
+        "Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $25,800.00 ≠ $34,200.00",
+        "Test_Chain_Ordinary_Autonomous_Worker: Assertion failed: $25,800.00 ≠ $34,200.00",
+        "Test_Ss_W4SS03_Regla1_Directa_Suma: Assertion failed: $26,400.00 ≠ $33,600.00"
+      ],
+      "seconds": 3.714,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-9fd23384",
+      "operator": "tasa",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 200,
+      "column": 51,
+      "original": "7%",
+      "replacement": "8%",
+      "context": "definition generic_expense_deduction_rate equals 7%",
+      "status": "killed",
+      "detail": "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $2,400.00 ≠ $2,100.00; Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $9.88 ≠ $8.64; Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $2,400.00 ≠ $2,100.00; Test_GenericExpense_Reduced_Rate_Not_For_Other_Article_305_2_Letters: Assertion failed: $2,400.00 ≠ $2,100.00; Test_Chain_Ordinary_Autonomous_Worker: Assertion failed: $2,736.00 ≠ $2,394.00",
+      "failed_tests": [
+        "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $2,400.00 ≠ $2,100.00",
+        "Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $9.88 ≠ $8.64",
+        "Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $2,400.00 ≠ $2,100.00",
+        "Test_GenericExpense_Reduced_Rate_Not_For_Other_Article_305_2_Letters: Assertion failed: $2,400.00 ≠ $2,100.00",
+        "Test_Chain_Ordinary_Autonomous_Worker: Assertion failed: $2,736.00 ≠ $2,394.00"
+      ],
+      "seconds": 2.978,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-bb7edde6",
+      "operator": "tasa",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 200,
+      "column": 51,
+      "original": "7%",
+      "replacement": "6%",
+      "context": "definition generic_expense_deduction_rate equals 7%",
+      "status": "killed",
+      "detail": "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $1,800.00 ≠ $2,100.00; Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $7.41 ≠ $8.64; Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $1,800.00 ≠ $2,100.00; Test_GenericExpense_Reduced_Rate_Not_For_Other_Article_305_2_Letters: Assertion failed: $1,800.00 ≠ $2,100.00; Test_Chain_Ordinary_Autonomous_Worker: Assertion failed: $2,052.00 ≠ $2,394.00",
+      "failed_tests": [
+        "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $1,800.00 ≠ $2,100.00",
+        "Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $7.41 ≠ $8.64",
+        "Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $1,800.00 ≠ $2,100.00",
+        "Test_GenericExpense_Reduced_Rate_Not_For_Other_Article_305_2_Letters: Assertion failed: $1,800.00 ≠ $2,100.00",
+        "Test_Chain_Ordinary_Autonomous_Worker: Assertion failed: $2,052.00 ≠ $2,394.00"
+      ],
+      "seconds": 2.989,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-7d6e3e76",
+      "operator": "comparador",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 210,
+      "column": 101,
+      "original": ">=",
+      "replacement": ">",
+      "context": "under condition autonomous_worker_under_article_305_2_b_or_e and days_registered_in_special_regime >= 90",
+      "status": "killed",
+      "detail": "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $2,100.00 ≠ $900.00; Test_GenericExpense_Reduced_Rate_Rounding_To_The_Cent: Assertion failed: $8.64 ≠ $3.70; Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $2,394.00 ≠ $1,026.00; Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias: Assertion failed: $2,352.00 ≠ $1,008.00; Test_Ss_W4SS03_Regla2_Medio_Centimo_Tres_Por_Ciento: Assertion failed: $0.04 ≠ $0.02",
+      "failed_tests": [
+        "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $2,100.00 ≠ $900.00",
+        "Test_GenericExpense_Reduced_Rate_Rounding_To_The_Cent: Assertion failed: $8.64 ≠ $3.70",
+        "Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $2,394.00 ≠ $1,026.00",
+        "Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias: Assertion failed: $2,352.00 ≠ $1,008.00",
+        "Test_Ss_W4SS03_Regla2_Medio_Centimo_Tres_Por_Ciento: Assertion failed: $0.04 ≠ $0.02"
+      ],
+      "seconds": 2.734,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-9c03f717",
+      "operator": "tasa",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 211,
+      "column": 21,
+      "original": "3%",
+      "replacement": "4%",
+      "context": "consequence equals 3%",
+      "status": "killed",
+      "detail": "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $1,200.00 ≠ $900.00; Test_GenericExpense_Reduced_Rate_Above_Ninety_Days: Assertion failed: $1,200.00 ≠ $900.00; Test_GenericExpense_Reduced_Rate_Rounding_To_The_Cent: Assertion failed: $4.94 ≠ $3.70; Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $1,368.00 ≠ $1,026.00; Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias: Assertion failed: $1,344.00 ≠ $1,008.00",
+      "failed_tests": [
+        "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $1,200.00 ≠ $900.00",
+        "Test_GenericExpense_Reduced_Rate_Above_Ninety_Days: Assertion failed: $1,200.00 ≠ $900.00",
+        "Test_GenericExpense_Reduced_Rate_Rounding_To_The_Cent: Assertion failed: $4.94 ≠ $3.70",
+        "Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $1,368.00 ≠ $1,026.00",
+        "Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias: Assertion failed: $1,344.00 ≠ $1,008.00"
+      ],
+      "seconds": 2.702,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-c86ccf13",
+      "operator": "tasa",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 211,
+      "column": 21,
+      "original": "3%",
+      "replacement": "2%",
+      "context": "consequence equals 3%",
+      "status": "killed",
+      "detail": "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $600.00 ≠ $900.00; Test_GenericExpense_Reduced_Rate_Above_Ninety_Days: Assertion failed: $600.00 ≠ $900.00; Test_GenericExpense_Reduced_Rate_Rounding_To_The_Cent: Assertion failed: $2.47 ≠ $3.70; Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $684.00 ≠ $1,026.00; Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias: Assertion failed: $672.00 ≠ $1,008.00",
+      "failed_tests": [
+        "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $600.00 ≠ $900.00",
+        "Test_GenericExpense_Reduced_Rate_Above_Ninety_Days: Assertion failed: $600.00 ≠ $900.00",
+        "Test_GenericExpense_Reduced_Rate_Rounding_To_The_Cent: Assertion failed: $2.47 ≠ $3.70",
+        "Test_Chain_Autonomous_Worker_Under_Article_305_2_B: Assertion failed: $684.00 ≠ $1,026.00",
+        "Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias: Assertion failed: $672.00 ≠ $1,008.00"
+      ],
+      "seconds": 2.471,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-6d429415",
+      "operator": "techo_suelo",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 218,
+      "column": 10,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.max of $0, (computable_income * generic_expense_deduction_rate)",
+      "status": "killed",
+      "detail": "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $0.00 ≠ $2,100.00; Test_GenericExpense_General_Rate_With_A_Negative_Income: Assertion failed: -$86.42 ≠ $0.00; Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $0.00 ≠ $8.64; Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $0.00 ≠ $2,100.00; Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $0.00 ≠ $900.00",
+      "failed_tests": [
+        "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $0.00 ≠ $2,100.00",
+        "Test_GenericExpense_General_Rate_With_A_Negative_Income: Assertion failed: -$86.42 ≠ $0.00",
+        "Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $0.00 ≠ $8.64",
+        "Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $0.00 ≠ $2,100.00",
+        "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $0.00 ≠ $900.00"
+      ],
+      "seconds": 2.586,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-4704a46b",
+      "operator": "umbral",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 218,
+      "column": 17,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.max of $0, (computable_income * generic_expense_deduction_rate)",
+      "status": "killed",
+      "detail": "Test_GenericExpense_General_Rate_At_Zero_Income: Assertion failed: $0.01 ≠ $0.00; Test_GenericExpense_General_Rate_At_One_Cent: Assertion failed: $0.01 ≠ $0.00; Test_GenericExpense_General_Rate_With_A_Negative_Income: Assertion failed: $0.01 ≠ $0.00; Test_GenericExpense_Reduced_Rate_At_Zero_Income: Assertion failed: $0.01 ≠ $0.00; Test_Ss_W4SS03_Regla2_Base_Cero: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_GenericExpense_General_Rate_At_Zero_Income: Assertion failed: $0.01 ≠ $0.00",
+        "Test_GenericExpense_General_Rate_At_One_Cent: Assertion failed: $0.01 ≠ $0.00",
+        "Test_GenericExpense_General_Rate_With_A_Negative_Income: Assertion failed: $0.01 ≠ $0.00",
+        "Test_GenericExpense_Reduced_Rate_At_Zero_Income: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Ss_W4SS03_Regla2_Base_Cero: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.606,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-f5da72ec",
+      "operator": "aritmetica",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 223,
+      "column": 22,
+      "original": "-",
+      "replacement": "+",
+      "context": "computable_income - deductible_generic_expenses",
+      "status": "killed",
+      "detail": "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $32,100.00 ≠ $27,900.00; Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $132.09 ≠ $114.81; Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $32,100.00 ≠ $27,900.00; Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $30,900.00 ≠ $29,100.00; Test_GenericExpense_Reduced_Rate_Above_Ninety_Days: Assertion failed: $30,900.00 ≠ $29,100.00",
+      "failed_tests": [
+        "Test_GenericExpense_General_Rate_Ordinary: Assertion failed: $32,100.00 ≠ $27,900.00",
+        "Test_GenericExpense_General_Rate_Rounding_To_The_Cent: Assertion failed: $132.09 ≠ $114.81",
+        "Test_GenericExpense_General_Rate_Below_Ninety_Days: Assertion failed: $32,100.00 ≠ $27,900.00",
+        "Test_GenericExpense_Reduced_Rate_At_Exactly_Ninety_Days: Assertion failed: $30,900.00 ≠ $29,100.00",
+        "Test_GenericExpense_Reduced_Rate_Above_Ninety_Days: Assertion failed: $30,900.00 ≠ $29,100.00"
+      ],
+      "seconds": 2.548,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-9b8ddf27",
+      "operator": "umbral",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 257,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 * ((decimal of annual_net_computable_income)",
+      "status": "killed",
+      "detail": "Test_MonthlyAverage_Full_Year: Assertion failed: $3,030.00 ≠ $3,000.00; Test_MonthlyAverage_Single_Month: Assertion failed: $36,360.00 ≠ $36,000.00; Test_MonthlyAverage_Two_Months: Assertion failed: $18,180.00 ≠ $18,000.00; Test_MonthlyAverage_Partial_Period: Assertion failed: $3,366.67 ≠ $3,333.33; Test_MonthlyAverage_Zero_Months: Assertion failed: $10,100.00 ≠ $10,000.00",
+      "failed_tests": [
+        "Test_MonthlyAverage_Full_Year: Assertion failed: $3,030.00 ≠ $3,000.00",
+        "Test_MonthlyAverage_Single_Month: Assertion failed: $36,360.00 ≠ $36,000.00",
+        "Test_MonthlyAverage_Two_Months: Assertion failed: $18,180.00 ≠ $18,000.00",
+        "Test_MonthlyAverage_Partial_Period: Assertion failed: $3,366.67 ≠ $3,333.33",
+        "Test_MonthlyAverage_Zero_Months: Assertion failed: $10,100.00 ≠ $10,000.00"
+      ],
+      "seconds": 2.6,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-a28770e1",
+      "operator": "umbral",
+      "file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "line": 257,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 * ((decimal of annual_net_computable_income)",
+      "status": "killed",
+      "detail": "Test_MonthlyAverage_Full_Year: Assertion failed: $2,970.00 ≠ $3,000.00; Test_MonthlyAverage_Single_Month: Assertion failed: $35,640.00 ≠ $36,000.00; Test_MonthlyAverage_Two_Months: Assertion failed: $17,820.00 ≠ $18,000.00; Test_MonthlyAverage_Partial_Period: Assertion failed: $3,300.00 ≠ $3,333.33; Test_MonthlyAverage_Zero_Months: Assertion failed: $9,900.00 ≠ $10,000.00",
+      "failed_tests": [
+        "Test_MonthlyAverage_Full_Year: Assertion failed: $2,970.00 ≠ $3,000.00",
+        "Test_MonthlyAverage_Single_Month: Assertion failed: $35,640.00 ≠ $36,000.00",
+        "Test_MonthlyAverage_Two_Months: Assertion failed: $17,820.00 ≠ $18,000.00",
+        "Test_MonthlyAverage_Partial_Period: Assertion failed: $3,300.00 ≠ $3,333.33",
+        "Test_MonthlyAverage_Zero_Months: Assertion failed: $9,900.00 ≠ $10,000.00"
+      ],
+      "seconds": 2.823,
+      "exit_code": 1
+    }
+  ]
+}

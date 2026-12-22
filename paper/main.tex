@@ -1,0 +1,253 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{caption}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\emergencystretch=2.5em
+\urlstyle{tt}
+
+\title{\textbf{From Statutory Text to Executable Tax Law: An Empirical and Reproducible Evaluation of Quod in Catala 1.3.2}}
+
+\author{
+  Quod Research Project\\
+  \small Unified Artifact Commit: \texttt{6d00fddd} (Branch \texttt{paper/quod-2026-artifact})\\
+  \small Working Preprint --- December 22, 2026
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Formalizing real-world tax legislation into executable, auditable software requires bridging two distinct gaps: arithmetic execution of published formulas and legally sufficient determination of \emph{when} a statutory rule applies. We present a reproducible empirical study of \textbf{Quod}, an executable formalization of Spanish tax law for tax year 2026 built in Catala~1.3.2 over consolidated statutory Markdown from \texttt{legalize-es}. Rather than reporting headline test pass rates that conflate pre-resolved legal conditions, manual interventions, and cross-year benchmarks, we consolidate all December~2026 trials into a single versioned artifact (\texttt{paper/artifact/}), separate Git-reproducible runs from preserved records, and execute four new unified local evaluations at base commit \texttt{6d00fddd}: (1)~a complete symbolic scan across all \textbf{798 registered Catala scopes} (362 modules, 0~errors, \textbf{0 reproduced priority conflicts}, 692~clean, 78~\texttt{undefined\_variable}, 27~\texttt{unsupported}, and 1~conflict \texttt{hypothesis}); (2)~stratified multi-module mutation testing across \textbf{15 modules} spanning Waves~W1--W6 (\textbf{215/228 scored mutants killed}, 94.3\%, 95\% Wilson CI [90.5, 96.6]\%, 0~invalid, 2~documented internal exceptions, and \textbf{13~real surviving mutants} exposing a systemic weakness in boundary comparator mutants at 17/23 = 73.9\%); (3)~multi-backend parity verification across OCaml, Python, and C on those 15~modules (\textbf{1,032 test cases} across 27~Coder+Oracle files passing with exit~0 on all three backends); and (4)~a preregistered blind evaluation (\texttt{QUOD-PROTO-2026-P40}, SHA-256 \texttt{195cb857}, $N=40$ strictly unseen stratified articles) of a frozen deterministic no-LLM compiler (\texttt{57223a2b}), yielding \textbf{0/40 complete articles} (95\% Clopper--Pearson CI [0.0, 8.8]\%) and 1/40 partial emission, while isolating and fixing a systemic editorial-note packaging defect affecting 43.1\% of the unseen corpus. Across historical and new trials, we provide exact Wilson and Clopper--Pearson 95\% confidence intervals, exact McNemar and Fisher tests, power analyses, normalized telemetry (\texttt{costs.csv} with unverified monetary tariffs and retrospective human time explicitly marked \texttt{null}/\texttt{N/A}), five audit case studies, and a tax-year-locked external validation harness documenting why official 2026 external validation (\texttt{validado\_aeat}) remains at \textbf{0}. Our empirical findings support a precise thesis: \emph{we made the engine match thousands of calculations to the cent, but neither deterministic grammars nor LLM pipelines achieved autonomous, verifiable legal sufficiency on unseen statutes.}
+
+\medskip
+\noindent\textbf{Resumen (ES).} Presentamos una evaluaci\'on emp\'irica y reproducible de \textbf{Quod}, un motor fiscal ejecutable sobre derecho tributario espa\~nol (ejercicio~2026) en Catala~1.3.2. Separamos con rigor informes conservados de cuatro nuevas mediciones locales unificadas en el commit \texttt{6d00fddd}: barrido simb\'olico completo de 798 \emph{scopes} (0 conflictos reproducidos, 106 no \texttt{clean}), mutaci\'on estratificada en 15 m\'odulos (W1--W6), paridad OCaml/Python/C y evaluaci\'on ciega preregistrada ($N=40$ art\'iculos in\'editos, compilador sin LLM congelado: 0/40 completos, IC~95\% [0,0, 8,8]\%). Documentamos costes normalizados sin tarifas inventadas, cinco estudios de auditor\'ia y la frontera de validaci\'on externa~2026 (\texttt{validado\_aeat = 0}).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Public-sector tax engines, policy microsimulation models, and accounting compliance software share a recurring engineering bottleneck: statutory law is authored in natural language filled with cross-references, effective-date notes, implicit eligibility predicates, and exception hierarchies, yet production software must produce deterministic euro-cent figures. The \emph{Rules as Code} (RaC) movement addresses this gap through domain-specific languages (DSLs) such as Catala~\citep{merigoux2021catala}, whose default-logic semantics directly encode statutory priority rules and compile to multiple host languages (OCaml, Python, C).
+
+During December~2026, we built \textbf{Quod}, an executable formalization of Spanish tax statutes for tax year~2026 using Catala~1.3.2, Clerk, Nix, and consolidated official texts from the \emph{Bolet\'in Oficial del Estado} (BOE) tracked via \texttt{legalize-es}. Over the course of the project we tested multiple production pipelines: a four-role isolated workflow (Planner, Coder, Blind Oracle, Blind Auditor), template-assisted extraction, autonomous agent queues (\texttt{quod-loop}), a deterministic no-LLM compiler (\texttt{boe-compiler}), and constrained structured-output LLM transpilation (\texttt{luna-ir}).
+
+A candid technical retrospective must resist two common reporting distortions in legal-AI benchmarks: (i)~mixing denominators (e.g., conflating planned modules with total computational statutory provisions) and (ii)~conflating arithmetic accuracy under pre-resolved preconditions (\texttt{conditions\_met}) or post-repair pass rates with autonomous end-to-end formalization. When we separate first blind attempt, automated repair, manual intervention, unexecuted tests, and strict legal credit, a sharper empirical picture emerges:
+
+\begin{quote}
+\textbf{Defensible Thesis.} \emph{We succeeded in making the software match thousands of tax calculations to the exact euro cent across three compiled backends. We did not succeed in making any tested pipeline autonomously and verifiably decide when those calculations legally apply on unseen statutes.}
+\end{quote}
+
+This paper upgrades our prior informal retrospective into a rigorous, reproducible academic preprint and artifact (\texttt{paper/artifact/}) by closing five methodological gaps:
+\begin{enumerate}
+  \item \textbf{Unified execution and provenance manifest (\S\ref{sec:artifact}):} Auditing all sibling repositories and branches into \texttt{MANIFEST.json}, explicitly distinguishing Git-reproducible artifacts from preserved records, and providing a single deterministic pipeline (\texttt{reproduce.py} + \texttt{Makefile}) plus a privacy-audited exportable bundle (\texttt{public\_bundle/}).
+  \item \textbf{Preregistered protocol, larger local experiments, and statistical rigor (\S\ref{sec:protocol}--\S\ref{sec:results}):} Freezing an unseen stratified 40-article protocol (\texttt{QUOD-PROTO-2026-P40}) strictly disjoint from all prior cohorts and consumed reserves (\texttt{F50}, \texttt{F300}, \texttt{R20}, \texttt{A20}); fixing the BOE editorial-note packaging defect; executing unified local measurements at commit \texttt{6d00fddd} (15-module mutation testing, 798-scope symbolic scan, P40 blind no-LLM compiler, 3-backend parity); and computing 95\% Wilson/Clopper--Pearson CIs, exact McNemar/Fisher tests, and statistical power.
+  \item \textbf{Same-year external validation boundary (\S\ref{sec:external}):} Building a tax-year-locked validation harness (\texttt{--year 2026 --ref}) that blocks cross-year contamination (never attributing 2025 Renta WEB Open pilot results to Quod~2026), packaging 5~same-year AEAT IVA~2026 manual examples, and documenting why IRPF~2026 \texttt{validado\_aeat} remains~0.
+  \item \textbf{Homogeneous cost and human effort accounting (\S\ref{sec:costs}):} Normalizing all real December~2026 token, turn, wall-clock, and compute logs into \texttt{costs.csv} while refusing to fabricate unverified EUR tariffs (\texttt{null}) or retrospective human hours (\texttt{N/A}), and specifying a prospective JSONL telemetry schema.
+  \item \textbf{Verified related work and audit case studies (\S\ref{sec:related}, \S\ref{sec:cases}):} Situating Quod in verified literature and documenting five concrete failure modes (\texttt{W2-BI-28}, \texttt{W2-IB-11}, PR~\#113, PR~\#114, and the December~19 triage) that demonstrate structural limits beyond prompt quality.
+\end{enumerate}
+
+\section{Background and Related Work}
+\label{sec:related}
+
+\paragraph{Rules as Code and Executable Legal DSLs.}
+Representing statutes as executable logic dates back to the formalization of the British Nationality Act in Prolog~\citep{sergot1986bna}, grounded in non-monotonic default reasoning~\citep{reiter1980default} and logic programs with exceptions~\citep{kowalski1991exceptions}. Modern \emph{Rules as Code} systems specialize this paradigm to different legal artifacts. \textbf{Catala}~\citep{merigoux2021catala} uses literate programming and a prioritized default calculus inspired by statutory drafting, building on prior compiler engineering for the French tax code's legacy \texttt{M} language~\citep{merigoux2021frenchtax}. Other legal DSLs include \textbf{L4}, which targets defeasible deontic reasoning via Answer Set Programming (ASP) and formal defeasible semantics~\citep{lim2022l4asp,governatori2023l4defeasible}; \textbf{Blawx}~\citep{morris2022blawx}, a visual block-based interface over goal-directed s(CASP); and \textbf{Stipula}~\citep{crafa2023stipula}, a state-machine DSL for legal contracts. At the document and rule-interchange layer, \textbf{Akoma Ntoso}~\citep{palmirani2011akomanotso} standardizes legislative XML structure, while \textbf{LegalRuleML}~\citep{palmirani2011legalruleml} encodes defeasible and temporal rule metadata.
+
+\paragraph{Tax-Benefit Microsimulation Engines.}
+Large-scale empirical fiscal analysis relies on dedicated microsimulation platforms such as \textbf{EUROMOD} for European Union tax-benefit systems~\citep{sutherland2013euromod}, \textbf{OpenFisca}~\citep{openfisca2024}, and \textbf{PolicyEngine}~\citep{ahmadi2026policyengine}. These frameworks excel at population-level distributional policy modeling using vectorized Python or parameterized policy tables, whereas Quod explores article-level literate traceability to verbatim BOE text, formal priority-conflict checking, and multi-backend compilation in Catala. Notably, our external benchmark repository (\texttt{quod-bench}) cross-checked Madrid and Galicia regional parameters against EUROMOD~2026 spreadsheets (\texttt{J2.54+}), which verifies parameter consistency without substituting for official Spanish tax administration (AEAT) validation.
+
+\paragraph{Statutory Reasoning Benchmarks and LLM Law-to-Code.}
+Statutory tax reasoning in NLP was catalyzed by \textbf{SARA}~\citep{holzenberger2020sara}, which formalized U.S.\ Internal Revenue Code sections into Prolog for entailment and numerical tax calculation. Constrained decoding via finite-state machines and grammar masks~\citep{willard2023outlines} guarantees syntactic conformance of LLM outputs to JSON schemas or context-free grammars, motivating our \texttt{luna-ir} prototype. Very recent work directly targets LLM translation of tax statutes into Catala: \citet{lorenzo2025taxlaw2code} introduce a benchmark and evaluation framework for translating tax law to Catala, and \citet{ahmad2026lawtocode} present an end-to-end graph-based multi-agent pipeline generating Catala from the German Corporate Income Tax Act (KStG). Our empirical study complements this literature by measuring failure modes at the boundary between syntactic validity and \emph{legal sufficiency}---showing how schema-valid and test-passing code still fails blind legal audits due to pre-resolved preconditions, unresolved cross-references, and under-specified contracts.
+
+\paragraph{Software Verification, Mutation Testing, and Differential Testing.}
+To audit formalizations without relying solely on LLM self-consistency, Quod combines three classical software engineering techniques: mutation testing to evaluate test-suite fault-detection sensitivity~\citep{jia2011mutation}, multi-backend differential testing~\citep{mckeeman1998differential} across Catala's OCaml, Python, and C backends, and bounded symbolic analysis of default-logic priority trees. For small-sample and paired empirical comparisons, we rely on Wilson score intervals~\citep{wilson1927probable}, exact Clopper--Pearson binomial intervals~\citep{clopper1934binomial}, and exact two-sided McNemar tests~\citep{mcnemar1947note}.
+
+\section{System Design and Four-Role Architecture}
+\label{sec:design}
+
+Quod organizes Spanish fiscal statutes for tax year~2026 into modular literate Catala files (\texttt{.catala\_en.md}) grouped by wave in \texttt{clerk.toml}: Wave~0 shared fiscal types (\texttt{src/core/}), Wave~1 state personal income tax (LIRPF/RIRPF, 28~modules), Wave~2 regional and foral IRPF layers across autonomous communities (258~modules), Wave~4 state non-IRPF laws (IVA~23, LIS~10, LGSS~7, LSC~8), Wave~5 wealth and inheritance/gift taxes (ISD~5, IP/ITSGF~9 skeletons), and Wave~6 calculable General Tax Law provisions (LGT~14).
+
+\paragraph{Core Invariants.}
+Every module obeys four architectural invariants enforced by \path{scripts/check_repo.py}:
+\begin{enumerate}
+  \item \textbf{Verbatim statutory provenance:} Spanish legal text embedded in \texttt{.catala\_en.md} is copied byte-for-byte from \texttt{sources/}, whose files are SHA-256 pinned in \texttt{sources/MANIFEST.json}. Four pre-2027 snapshots isolate rules amended with effect from 1~January~2027.
+  \item \textbf{Explicit default-logic priorities:} Exceptions are encoded using Catala \texttt{label} and \texttt{exception} rather than artificial negative guards (\texttt{not cond\_B}) that silently hide priority conflicts.
+  \item \textbf{Single final rounding (ADR~003 \S3.d):} Composite calculations remain in exact rational \texttt{decimal} arithmetic and convert to \texttt{money} once at the final step, matching AEAT rounding conventions.
+  \item \textbf{Deterministic coverage index:} \path{scripts/build_coverage.py} generates \path{docs/NORMATIVE_COVERAGE.json} and \path{docs/COVERAGE.md} directly from \path{sources/MANIFEST.json} and backlogs, preventing manual denominator drift.
+\end{enumerate}
+
+\paragraph{Four-Role Isolated Workflow and the 5-Layer Legal Pipeline.}
+To prevent a single agent from tailoring code and tests to each other, Quod partitions each 1--3 article ticket across four isolated roles in separate Git worktrees:
+(1)~a \textbf{Planner} freezes the \texttt{catala-metadata} interface, source line range, boundary thresholds, and SHA-256 digest;
+(2)~a \textbf{Coder} implements the Catala rules without seeing oracle tests;
+(3)~a \textbf{Blind Oracle} derives expected boundary cases ($0$, $u-0.01$, $u$, $u+0.01$) directly from the BOE text and frozen metadata without reading Coder code; and
+(4)~a \textbf{Blind Auditor} reviews cross-check results, verbatim fidelity, rounding, and structured JSON role reports (\texttt{collect\_reports.py --strict}).
+
+Crucially, evaluating any formalization pipeline requires decomposing legal computation into \textbf{five sequential layers}: (L1)~verbatim text pinning (SHA-256), (L2)~temporal validity and external cross-references, (L3)~legal facts and eligibility predicates, (L4)~arithmetic formula or progressive scale, and (L5)~rounding and accrual date. As our results show, high accuracy on L4--L5 is routinely achieved when L1--L3 are pre-resolved via boolean inputs such as \texttt{conditions\_met}, yet autonomous legal sufficiency fails predominantly in L2--L3.
+
+\section{Experimental Protocol and Unified Reproducible Artifact}
+\label{sec:artifact}
+\label{sec:protocol}
+
+\paragraph{Unified Audit and Provenance Manifest.}
+A major limitation of our December~2026 blog retrospective was that metrics came from disparate local checkouts and branches (\texttt{quod}, \texttt{quod-50}, \texttt{quod-loop}, \texttt{quod-bench}, \texttt{quod-lab}, \texttt{quod-lab2}, \texttt{prototype/boe-compiler}, \texttt{prototype/luna-ir}). We audited all local directories and GitHub repositories read-only and recorded exact commits, toolchain digests (Catala~1.3.2 binary SHA-256 \texttt{50a0844b...}, Clerk~1.3.2, Nix~2.34.8, Python~3.14.10), and reproducibility status in \texttt{paper/artifact/MANIFEST.json}. Every cited claim is explicitly classified as either \texttt{reproducible\_from\_git} (code, inputs, and deterministic outputs pinned in Git) or \texttt{preserved\_record\_only} (non-deterministic external LLM logs whose code/prompts are pinned in Git, such as \texttt{luna-ir} at \texttt{36fcaa26}, or early \texttt{quod-loop} session reports). Consumed reserved benchmark panels (\texttt{F50}, \texttt{F300}, \texttt{R20}, \texttt{A20}) were strictly untouched and never reopened.
+
+\paragraph{Editorial-Note Packaging Defect and Fix.}
+In both \texttt{A20} (4/20 skeletons) and \texttt{luna-ir} (\texttt{36fcaa26}), raw concatenation of consolidated BOE Markdown with generated Catala code triggered syntax failures because \texttt{legalize-es} encodes editorial notes as Markdown blockquotes beginning with `\texttt{>}' (e.g., \texttt{> <small>Se modifica...</small>}), which Catala's literate parser interprets as directives (\texttt{> Module}, \texttt{> Using}). Our census of the unseen 2026 corpus shows this defect is systemic rather than anecdotal: \textbf{2,089 of 4,844 unseen articles (43.1\%)}---and \textbf{76.7\% (168/219)} of conditional/exception articles---contain leading `\texttt{>}' editorial blockquotes. We implement and unit-test a clean sanitizer (\path{paper/artifact/boe_compiler_clean/packaging.py}) that keeps the verbatim source text untouched for SHA-256 provenance while converting editorial `\texttt{>}' lines and stray code fences into indented prose with a strict 1:1 line-number map.
+
+\paragraph{Preregistered Stratified Protocol (\texttt{QUOD-PROTO-2026-P40}).}
+To eliminate complexity-based routing confounders and small-sample variance ($n=3$ in \texttt{luna-ir}, $n=7$ in \texttt{boe-compiler}), we freeze \path{paper/PROTOCOL.md} and sample \textbf{40 strictly unseen 2026 articles} (\path{sample_preregistered.json}, \texttt{seed=20261222}, SHA-256 prefix \texttt{195cb857c85c8e36...96a1bb98}; full 64-hex digest pinned in \path{MANIFEST.json}) after excluding: 453 prior cohort units (\path{docs/a20/excluded.json}), 20 \texttt{A20} units, 687 precepts linked in \path{docs/NORMATIVE_COVERAGE.json}, and 13 \texttt{boe-compiler}/\texttt{luna-ir} articles. From the remaining 4,844 eligible articles, we sample 10 articles per stratum:
+\textbf{S1} numeric scale/tariff tables (10 of 29),
+\textbf{S2} rates/amounts without explicit exception markers (10 of 178),
+\textbf{S3} rates/amounts with exception/condition markers (10 of 219), and
+\textbf{S4} cross-reference/general provisions (10 of 4,418).
+All routes (\texttt{deterministic\_compiler}, \texttt{llm\_structured\_ir}, \texttt{llm\_direct\_catala}) are evaluated on the \emph{exact same 40 articles}, reporting five metrics separately: (a)~1st blind attempt, (b)~automated repair, (c)~manual reopen, (d)~tests executed vs.\ planned, and (e)~strict legal credit. Our unified runner (\texttt{luna\_runner.py}) executes the deterministic route locally and enforces an explicit \texttt{--allow-llm-api} budget gate before any paid LLM call.
+
+\section{Empirical Results and Statistical Analysis}
+\label{sec:results}
+
+\subsection{Normative Coverage Funnel (Separate Denominators)}
+Table~\ref{tab:coverage} and Figure~\ref{fig:coverage} contrast the preserved \texttt{quod-50} cut (\texttt{7c6f157e}) against the unified base commit \texttt{main@6d00fddd} across 39 indexed norms in \texttt{legalize-es} (Bizkaia's foral PDF is tracked separately without a Markdown precept index). At \texttt{6d00fddd}, 580 of 6,898 computational precepts (8.4\%, 95\% Wilson CI [7.8, 9.1]\%) have a module in \texttt{src/}, 459 (6.7\%, [6.1, 7.3]\%) hold status \texttt{auditado}, and \textbf{0} (0.0\%, [0.0, 0.06]\%) hold \texttt{validado\_aeat}. Reporting the separate planned-module denominator (281/455 = 61.8\%, including 216 legacy audits without JSON auditor reports) as overall statutory coverage would overstate coverage by nearly an order of magnitude.
+
+\input{artifact/results/tables/tab_coverage.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig1_coverage_funnel.pdf}
+  \caption{Normative coverage funnel across 39 indexed Spanish tax statutes (\texttt{quod-50} vs.\ unified commit \texttt{6d00fddd}). The planned-module denominator (281/455 at \texttt{6d00fddd}) is intentionally excluded from the precept funnel.}
+  \label{fig:coverage}
+\end{figure}
+
+\subsection{Historical Attempt Progression, Paired Tests, and Statistical Power}
+Table~\ref{tab:attempts} and Figure~\ref{fig:attempts} summarize all major December~2026 evaluation tracks alongside our new P40 evaluation, with two-sided 95\% Wilson and exact Clopper--Pearson intervals computed by \texttt{stats.py}:
+\begin{itemize}
+  \item \textbf{Public test pass vs.\ strict legal credit (\texttt{A20}):} Passing public tests on turn~1 (13/20, 65.0\%, Wilson [43.3, 81.9]\%) or after post-hoc editorial indentation (17/20, 85.0\%, [64.0, 94.8]\%) collapses to \textbf{0/20 strict legal credit} (Clopper--Pearson [0.0, 16.8]\%) once blind auditing checks whether input facts and cross-references are legally grounded. Exact paired McNemar testing confirms this divergence is highly significant ($b=13, c=0, p=2.4\times 10^{-4}$ for turn~1; $b=17, c=0, p=1.5\times 10^{-5}$ post-editorial fix).
+  \item \textbf{Autonomous vs.\ manual repair (\texttt{Loop-20}):} First-attempt autonomy reached 16/20 (80.0\%, [58.4, 91.9]\%) and automated repair 19/20 (95.0\%, [76.4, 99.1]\%; paired McNemar $b=0, c=3, p=0.250$, underpowered at $n=20$). Reaching 20/20 required manual reopening after inspecting a total domain exclusion bug in Andaluc\'ia~art.~24.
+  \item \textbf{Confounded routing (\texttt{R20}):} Direct LLM compilation scored 0/20 (Clopper--Pearson [0.0, 16.8]\%) versus 13/20 (65.0\%) for the hybrid template+LLM pipeline (McNemar $b=0, c=13, p=2.4\times 10^{-4}$), but templates were designed after inspecting texts and routed by complexity; static audit yielded only 1/20 complete article (5.0\%, [0.9, 23.6]\%).
+  \item \textbf{Sample size and power analysis:} Exact power calculations (\texttt{stats.py}) show that prior small samples ($n=3$ in \texttt{luna-ir}, $n=7$ in \texttt{boe-compiler}) cannot distinguish moderate or even large effects: at $n=3$, 0/3 carries a 95\% Clopper--Pearson upper bound of 70.8\% and exact McNemar power is 0.0\% (since $2\cdot 0.5^3 = 0.25 > 0.05$). Achieving $\ge 80\%$ exact McNemar power ($\alpha=0.05$) requires $N \ge 39$ for a large paired advantage ($p_{10}=0.30, p_{01}=0.05$; motivating our $N=40$ P40 sample) and $N \ge 55$ for a moderate advantage ($p_{10}=0.25, p_{01}=0.05$). Achieving a $\pm 10$~pp worst-case Wilson 95\% half-width requires $N \ge 93$.
+\end{itemize}
+
+\input{artifact/results/tables/tab_attempts_ci.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig2_attempt_progression_ci.pdf}
+  \caption{Success rates with 95\% Wilson confidence intervals separating blind first attempt, automated repair, post-hoc/manual steps (*), and strict legal credit across historical cohorts and the new P40 evaluation.}
+  \label{fig:attempts}
+\end{figure}
+
+\subsection{New Unified Local Measurements at Commit \texttt{6d00fddd}}
+
+\paragraph{1. Stratified Multi-Module Mutation Testing (15 Modules, W1--W6).}
+Our prior retrospective measured mutation strength on a single pilot module (\texttt{Lsc\_legal\_reserve}, 28/30 raw, 2 unobservable internal mutants). To eliminate single-module selection bias, we executed \texttt{scripts/mutation\_test.py} at commit \texttt{6d00fddd} across a stratified sample of \textbf{15 modules} spanning Waves~W1 (3~LIRPF/core), W2 (3~CCAA: Galicia, Madrid, Comunitat Valenciana), W4 (4~state laws: IVA, LIS, LGSS, LSC), W5 (2~ISD; all 9~IP/ITSGF modules at \texttt{6d00fddd} are skeletons with 0~mutants), and W6 (3~LGT). Table~\ref{tab:mutation} and Figure~\ref{fig:mutation} report the full breakdown: across \textbf{230 generated mutants} (0~invalid, 0~harness errors, 2~documented unobservable internal exceptions in \texttt{Lsc\_legal\_reserve}), Quod's tests killed \textbf{215/228 scored mutants (94.3\%, 95\% Wilson CI [90.5, 96.6]\%; 215/230 = 93.5\% raw)}, while \textbf{13~real mutants survived}. Scores vary markedly by wave---W4 (71/71 scored, 100.0\%) and W5 (22/22, 100.0\%) outperform W6 (37/39, 94.9\%), W2 (42/45, 93.3\%), and W1 (43/51, 84.3\%)---and even more sharply by operator: \texttt{techo\_suelo} (21/21, 100.0\%) and \texttt{tasa} (53/53 scored, 100.0\%) are fully covered, whereas \textbf{\texttt{comparador} drops to 17/23 (73.9\%, 6~survivors)}, below the 80\% global gate. Critically, this broader measurement reveals concrete test-suite blind spots invisible in the single-module pilot---most notably in \texttt{Movable\_capital\_income} (21/28 killed, 7~survived) and \texttt{Lgt\_late\_payment\_interest} (7/9 killed, 2~survived, including a boundary comparator flip \texttt{<=} to \texttt{<} at line~440 that left all 52~tests green).
+
+\input{artifact/results/tables/tab_mutation.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_mutation_multi_module.pdf}
+  \caption{Stratified multi-module mutation testing across 15 modules (Waves~W1--W6) at commit \texttt{6d00fddd}: (left) per-module mutation score with 95\% Wilson CIs against the 80\% global gate; (right) aggregate kill rate by mutation operator.}
+  \label{fig:mutation}
+\end{figure}
+
+\paragraph{2. Unified Symbolic Scan (798 Registered Scopes).}
+Running \texttt{scripts/scan\_symbolic.py} across all 362 registered modules at \texttt{6d00fddd} (wall time 285.9\,s, 571.1\,s cumulative scope time, 0~errors, 0~mismatches, 0~index drift) analyzed \textbf{798/798 scopes} (Table~\ref{tab:symbolic}, Figure~\ref{fig:symbolic}). Exactly \textbf{0 priority conflicts were reproduced} against the Catala runtime, while \textbf{692/798 scopes (86.7\%, Wilson [84.2, 88.9]\%)} finished \texttt{clean}. The remaining \textbf{106 non-clean scopes (13.3\%)} break down cleanly into three distinct categories:
+(i)~78~scopes with \texttt{undefined\_variable} diagnostics (253~findings total, mostly unimplemented skeleton outputs in W5A IP/ITSGF and pending IVA/LGT hooks);
+(ii)~27~scopes containing 280~\texttt{unsupported}/\texttt{unknown} expressions outside the verifier's decidable fragment (e.g., nonlinear arithmetic or multi-variable sums); and
+(iii)~1~scope with an unreproduced conflict \texttt{hypothesis} (\texttt{Joint\_filing:FamilyUnitEligibility.family\_unit\_modality}).
+
+\input{artifact/results/tables/tab_symbolic.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig4_symbolic_scan_unified.pdf}
+  \caption{Unified symbolic scan across all 798 registered Catala scopes at commit \texttt{6d00fddd} grouped by wave/law. Zero priority conflicts are reproduced; non-clean scopes are explicitly partitioned into \texttt{undefined\_variable}, \texttt{unsupported}, and \texttt{hypothesis}.}
+  \label{fig:symbolic}
+\end{figure}
+
+\paragraph{3. Frozen No-LLM Compiler on Unseen Preregistered Sample P40.}
+Running the frozen deterministic compiler (\texttt{compiler.py}, SHA-256 \texttt{57223a2b}, zero grammar modifications after sampling) on all 40 unseen articles in \texttt{P40} took 0.19\,s total (including real \texttt{catala typecheck}) and produced \textbf{0/40 complete articles} (95\% Clopper--Pearson CI [0.0, 8.8]\%) and \textbf{1/40 partial Catala emission} (in stratum S1; Table~\ref{tab:p40_compiler}). That sole partial emission (\texttt{P40-01}, \texttt{CCAA\_ANDALUCIA:2026:art-52}, which contains BOE `\texttt{>}' editorial notes, 23~pending prose lines, and 14~detected statutory cross-references) \textbf{passed \texttt{catala typecheck} cleanly} once assembled through our sanitized \texttt{packaging.py}, directly validating the editorial-note fix against Catala~1.3.2. Comparing P40 blind performance (0/40) against the historical post-adaptation known set (4/8) yields a highly significant Fisher exact drop ($p = 3.5\times 10^{-4}$), empirically confirming severe overfitting of hand-tuned deterministic grammars to editorial phrasing. Failure modes across P40 were: 27~\texttt{no\_matching\_grammar\_rule}, 10~\texttt{cabecera no reconocida} (unrecognized table headers even within S1), 2~\texttt{directiva Catala en la entrada} (non-\texttt{<small>} editorial notes rejected by the compiler's own raw guard), and 1~\texttt{n\'umero fuera de gram\'atica}.
+
+\input{artifact/results/tables/tab_compiler_p40.tex}
+
+\paragraph{4. Multi-Backend Differential Parity (OCaml / Python / C).}
+On the exact same 15 stratified modules at commit \texttt{6d00fddd}, we executed \texttt{clerk test --backend ocaml|python|c} across all 27 Coder and Blind Oracle test files (\textbf{1,032 \texttt{\#[test]} cases per backend}, 3,096 backend test executions total): all three backends exited~0 (OCaml 15.28\,s, Python 6.72\,s, C 22.51\,s; \texttt{backend\_parity.json}). While this confirms deterministic cross-backend equivalence on the unified commit, differential parity verifies compiler/runtime consistency---never that the formalized rule matches official AEAT interpretation.
+
+\section{Cost and Human Effort Accounting}
+\label{sec:costs}
+
+Table~\ref{tab:costs} summarizes normalized telemetry extracted from all real December~2026 logs in \path{paper/artifact/costs.csv} (29 recorded runs/phases across \texttt{quod-loop}, \texttt{quod}, and our new P40 evaluation). Across the two largest LLM trials verified directly from raw JSONL logs:
+\begin{itemize}
+  \item \textbf{Loop-20 (\texttt{5d09c37c}):} The autonomous round consumed 23~turns, 2,278.0\,s wall time (2,204.84\,s turn sum), 16,879 input tokens, and 3,202 output tokens; manual reopening of Andaluc\'ia~24 added 2~turns, 287.0\,s wall time, 1,889 input tokens, and 547 output tokens.
+  \item \textbf{A20 (\texttt{87783334}):} Verified directly from all 19 \texttt{usage.jsonl} files: 25~turns across 19 sessions, 732.0\,s total wall time (266.04\,s session/verification sum), 34,409 input tokens, and 6,729 output tokens---yielding 0/20 strict legal credit.
+  \item \textbf{R20 (\texttt{a69c8493}):} 20~Luna calls consumed 184.31\,s compute time (659.0\,s wall time to repair commit), 42,939 input tokens, and 7,603 output tokens, producing 0/20 direct compilations and 1/20 statically complete article.
+\end{itemize}
+
+\paragraph{No Fabricated Monetary Tariffs or Retrospective Hours.}
+Because LLM runs executed under subscription-bundled accounts without independently verifiable per-token invoice schedules, \texttt{cost\_eur} is explicitly left as \texttt{null} for every LLM run; purely local CPU runs record \texttt{0.00*} (direct API cost zero, electricity unmeasured). Retrospective human effort (specification reading, contract debugging, legal auditing) was not instrumented with timers during December~2026 and is recorded as \texttt{N/A}. To prevent this gap in future evaluations, \texttt{paper/PROTOCOL.md} mandates a 26-field JSONL telemetry schema capturing \texttt{prep\_s}, \texttt{run\_s}, \texttt{repair\_s}, \texttt{audit\_s}, \texttt{human\_review\_s}, token counts, verified \texttt{cost\_eur}, and all five separated outcome flags.
+
+\input{artifact/results/tables/tab_costs.tex}
+
+\section{Audit Case Studies}
+\label{sec:cases}
+
+Five concrete audit findings from December~2026 illustrate failure modes that aggregate test scores conceal:
+
+\begin{enumerate}
+  \item \textbf{\texttt{W2-BI-28} (Contract-Level Impossibility):} Bizkaia arts.~93~bis and 93~ter allow carrying forward unused deductions for five years. Because the frozen interface supplied only aggregated carry-forward amounts and taxpayer age---omitting origination tax year---two legally distinct scenarios (a 5th-year eligible balance vs.\ an expired 6th-year balance) mapped to identical input tuples ($x_A = x_B$). No model or prompt can separate two distinct legal outputs from an injective-violating interface; all four role reports blocked promotion.
+  \item \textbf{\texttt{W2-IB-11} (Shared Contract Blind Spot: EUR~860 vs.\ EUR~990):} Blind separation between Coder and Oracle prevents copying implementation bugs, but fails when the frozen contract itself is ambiguous about \emph{which} base magnitude is prorated. In \texttt{W2-IB-11}, both Coder and Oracle independently agreed on EUR~860 (passing the blind cross-check), whereas an alternative statutory reading produced EUR~990. Internal consistency is not binding legal interpretation.
+  \item \textbf{PR~\#113 (Marginal Rate Engine: Slope vs.\ Discontinuous Jump):} Independent probing of \texttt{engine/marginal.py} across 300 synthetic evaluators caught a reporting defect in \texttt{kind="slope"}: a continuous 120\% marginal slope over a EUR~100 interval was serialized as \texttt{jump\_cents = 12000} (EUR~120 instantaneous cliff) at the first cent past the threshold, misleading downstream consumers into reading a non-existent cliff.
+  \item \textbf{PR~\#114 (Optimizer Certification vs.\ Global Optimality):} Auditing \texttt{engine/levers.py} and \texttt{engine/solver.py} established that certifying the exact Catala tax calculation of a proposed taxpayer configuration verifies only \emph{feasibility and arithmetic correctness of that point}, never \emph{global optimality} across unmodeled fiscal levers or multi-year interactions.
+  \item \textbf{December~19 Triage ($4+2+8+1$) and Systemic Fuzzing Harness Defect:} A single failure batch mixed four incompatible root causes: 4~fuzzing harness bugs, 2~configuration errors, 8~genuine calculation/specification disagreements, and 1~branch evaluated against a stale spec. Further investigation (\path{triage_w2ib_w2lr_contract_20261219.md}) proved that apparent negative regional tax liabilities in \texttt{W2-IB-01/02} and \texttt{W2-LR-01/02} stemmed from the Hypothesis generator sampling negative allowances and minimums exceeding the base---a systemic harness defect affecting 43 tests across all 15~CCAA. Blind automated retry loops would have conflated harness bugs with statutory defects.
+\end{enumerate}
+
+\section{External Validation Boundary (\texttt{validado\_aeat = 0})}
+\label{sec:external}
+
+No module in Quod~2026 holds \texttt{validado\_aeat} status. We build a strict tax-year-parameterized harness (\path{paper/artifact/external_validation/harness.py} with \texttt{--year 2026 --ref <file>}) that compares candidate outputs box-by-box in integer EUR cents and aborts with exit code~2 on any cross-year row mismatch. As of December~22, 2026, external validation divides into four cleanly separated tiers:
+
+\begin{itemize}
+  \item \textbf{IRPF~2026 (\texttt{Renta WEB 2026}, Modelo~100) --- Externally Blocked:} AEAT releases the official \emph{Renta WEB Open~2026} simulator and \emph{Manual Pr\'actico de Renta~2026} during the spring~2027 filing campaign. Until then, \texttt{validado\_aeat} for IRPF~2026 remains~0.
+  \item \textbf{IVA~2026 (\emph{Manual Pr\'actico IVA~2026}, ed.\ 30/09/2026) --- Same-Year Reference Available, End-to-End Wiring Pending:} Five official 2026 examples (4~general-regime quarterly Modelo~303 returns plus 1~simplified-regime caf\'e; 45~boxes total) are verified and packaged in \texttt{ref\_aeat\_iva\_2026.jsonl} (SHA-256 \texttt{da20fcb7...}). Although individual LIVA Catala modules exist in \texttt{src/iva/2026/}, Quod lacks a single end-to-end Modelo~303 orchestrator scope mapping all 45~boxes, so official IVA credit remains~0.
+  \item \textbf{EUROMOD~2026 (\texttt{J2.54+}) --- Parameter Check Only:} \texttt{quod-bench} verified 2,500 Madrid and 2,500 Galicia profiles against EUROMOD~2026 policy parameter sheets with 0~errors (\texttt{official\_credit = false}). This checks parameter table alignment, not official AEAT liquidation.
+  \item \textbf{Renta WEB Open~2025 --- Harness Control Study in a Different Tax Year:} In \texttt{quod-bench} (\texttt{reports/rank-web.json}, 50~synthetic 2025 profiles, 350~boxes), Quod's three backends (\texttt{quod-ocaml/python/c}) are explicitly marked \texttt{not\_applicable} (0/350 invoked) because Quod~2026 does not model tax year~2025. Standalone 2025 reference implementations achieved 350/350 exact matches (\texttt{tabla-2025}, \texttt{tramos-2025}) and 348/350 (\texttt{redondeo-final-2025}, max 1-cent discrepancy on box~\texttt{0546} in \texttt{Madrid-2150000} and \texttt{Madrid-2200000}). These 2025 results validate the comparison harness and rounding sensitivity, and \textbf{must never be attributed to Quod~2026}.
+\end{itemize}
+
+\section{Threats to Validity and Limitations}
+\label{sec:threats}
+
+\paragraph{Internal Validity.}
+Historical December~2026 cohorts (\texttt{F50}, \texttt{F300}, \texttt{R20}, \texttt{A20}, \texttt{Loop-20}) differed in contract richness, routing rules, and prompt versions; consequently, cross-cohort comparisons must not be interpreted as controlled causal ablations. Only our new \texttt{P40} protocol removes complexity-based routing and packaging confounders, and its LLM arms (\texttt{llm\_structured\_ir}, \texttt{llm\_direct\_catala}) remain pending explicit budget authorization.
+
+\paragraph{Construct Validity.}
+Passing unit tests, mutation suites, symbolic scans, and 3-backend parity checks establishes \emph{internal specification fidelity}, not \emph{binding legal correctness}. As \texttt{W2-IB-11} and \texttt{A20} demonstrate, an engine can pass 100\% of automated checks while misinterpreting an ambiguous statute or silently assuming unverified eligibility predicates.
+
+\paragraph{External Validity and Non-Impossibility.}
+Our failures on small or bounded samples (0/40 for the frozen deterministic compiler on P40, 0/20 strict legal credit on A20, 0/3 on \texttt{luna-ir}) do \textbf{not} constitute a universal impossibility proof for automated legal formalization, nor do they estimate the total cost of formalizing Spanish law. They provide statistically grounded empirical evidence against investing in brittle rule-based compilers or unsupervised end-to-end LLM formalization without human-audited intermediate representations.
+
+\paragraph{Measurement Gaps.}
+Retrospective human audit hours are unmeasured (\texttt{N/A}), subscription LLM monetary costs are unverified (\texttt{null}), and official 2026 IRPF external validation awaits AEAT's spring~2027 release.
+
+\section{Reproducibility and Artifact Availability}
+\label{sec:reproducibility}
+
+All deterministic tables, statistics, vector figures, unit tests, and privacy checks in this preprint are regenerated by \texttt{make -C paper/artifact all} (invoking \texttt{paper/artifact/reproduce.py}) from commit \texttt{6d00fddd} under Nix (\texttt{flake.nix}, Catala~1.3.2, Clerk~1.3.2). The anonymized, privacy-audited staging bundle in \texttt{paper/artifact/public\_bundle/} (verified with 0 privacy findings in \texttt{PRIVACY\_AUDIT.json}) excludes local filesystem paths, credentials, internal conversation transcripts, and all consumed reserved benchmark datasets (\texttt{F50}, \texttt{F300}, \texttt{R20}, \texttt{A20}), and is ready for public archival upon author approval.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

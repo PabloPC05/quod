@@ -1,0 +1,836 @@
+{
+  "schema": "quod.paper.preregistered_sample.v1",
+  "protocol_version": "1.0",
+  "seed": 20261222,
+  "per_stratum": 10,
+  "total_selected": 40,
+  "exclusions": {
+    "a20_excluded_sha256": "45bbd188c556359457bad2e3b94758e267909d9e4312d13ba79a2b499a9e141f",
+    "a20_excluded_count": 453,
+    "a20_public_sha256": "27c36a116c87f2769f22665d09802d489df524773da08191f0c986f90fc6ac21",
+    "a20_public_count": 20,
+    "normative_coverage_linked_count": 687,
+    "extra_prototype_exclusions_count": 13
+  },
+  "universe_eligible_counts": {
+    "S1_scale_table": {
+      "eligible": 29,
+      "with_editorial_blockquote": 17
+    },
+    "S2_rate_or_amount": {
+      "eligible": 178,
+      "with_editorial_blockquote": 87
+    },
+    "S3_conditional_exception": {
+      "eligible": 219,
+      "with_editorial_blockquote": 168
+    },
+    "S4_crossref_or_general": {
+      "eligible": 4418,
+      "with_editorial_blockquote": 1817
+    }
+  },
+  "universe_eligible_total": 4844,
+  "units": [
+    {
+      "sample_id": "P40-01",
+      "unit": "CCAA_ANDALUCIA:2026:art-52",
+      "stratum": "S1_scale_table",
+      "norm_id": "CCAA_ANDALUCIA",
+      "boe_id": "BOE-A-2021-17915",
+      "article": "art-52",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "source_commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        1086,
+        1148
+      ],
+      "heading": "###### Artículo 52. Tipos de gravamen y cuotas fijas.",
+      "article_sha256": "52e94edbe7875b9f3a4ff7fe41bab18049b2190f3695fa9666d9ee44bec71874",
+      "char_count": 6673,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-02",
+      "unit": "CCAA_ASTURIAS:2026:art-21",
+      "stratum": "S1_scale_table",
+      "norm_id": "CCAA_ASTURIAS",
+      "boe_id": "BOE-A-2015-945",
+      "article": "art-21",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "source_commit": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1137,
+        1196
+      ],
+      "heading": "###### Artículo 21. Tarifa del impuesto.",
+      "article_sha256": "7028e1a621c1472ce37bae29417c338293145837bf833cc54beaed0d3aa6045d",
+      "char_count": 3568,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-03",
+      "unit": "CCAA_CANTABRIA:2026:art-4",
+      "stratum": "S1_scale_table",
+      "norm_id": "CCAA_CANTABRIA",
+      "boe_id": "BOCT-c-2008-90028",
+      "article": "art-4",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+      "source_commit": "b0a707d5bcda0b0fbd8c44276ecee5cce047b603",
+      "lines": [
+        562,
+        592
+      ],
+      "heading": "###### Artículo 4. Tipo de gravamen del Impuesto sobre el Patrimonio.",
+      "article_sha256": "f70761e3ad10fe394d5e828bea92678d01b71c60a93f08fe1f189d5a4e370532",
+      "char_count": 1906,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-04",
+      "unit": "CCAA_CATALUNA:2026:art-641-1",
+      "stratum": "S1_scale_table",
+      "norm_id": "CCAA_CATALUNA",
+      "boe_id": "BOE-A-2024-6951",
+      "article": "art-641-1",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "source_commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        1519,
+        1583
+      ],
+      "heading": "###### Artículo 641-1. Tipo de gravamen en negocios sobre bienes y derechos.",
+      "article_sha256": "93314f7259e09e6b56f6004c34f5dd76560e51a66d6ce8893b380726c56a081a",
+      "char_count": 5716,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-05",
+      "unit": "CCAA_GALICIA:2026:art-13-bis",
+      "stratum": "S1_scale_table",
+      "norm_id": "CCAA_GALICIA",
+      "boe_id": "BOE-A-2011-18161",
+      "article": "art-13-bis",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+      "source_commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
+      "lines": [
+        1228,
+        1246
+      ],
+      "heading": "###### Artículo 13 bis. Cuota íntegra.",
+      "article_sha256": "f3c9bade36d65d8dce7d351449d471ee658fd8802ef8961b1d6e8bb656f3144f",
+      "char_count": 951,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-06",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-10",
+      "stratum": "S1_scale_table",
+      "norm_id": "CCAA_ILLES_BALEARS",
+      "boe_id": "BOE-A-2014-6925",
+      "article": "art-10",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "source_commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        926,
+        978
+      ],
+      "heading": "###### Artículo 10. Tipos de gravamen generales en operaciones inmobiliarias.",
+      "article_sha256": "dfc8b11f0e26141c48ad6a28deac0165af832f649a9ca153672e7c4fb6a5b584",
+      "char_count": 7094,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-07",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-33",
+      "stratum": "S1_scale_table",
+      "norm_id": "CCAA_ILLES_BALEARS",
+      "boe_id": "BOE-A-2014-6925",
+      "article": "art-33",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "source_commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        1497,
+        1532
+      ],
+      "heading": "###### Artículo 33. Tarifa.",
+      "article_sha256": "36936fbfa0fa7e2d26fe274f17c04ec1199fd8dfa307ece8558d2820a46be661",
+      "char_count": 1664,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-08",
+      "unit": "LEY_31_2022_IPREM:2026:art-85",
+      "stratum": "S1_scale_table",
+      "norm_id": "LEY_31_2022_IPREM",
+      "boe_id": "BOE-A-2022-22128",
+      "article": "art-85",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-2022-22128.md",
+      "source_sha256": "d91d271b3b8057f9bcf7644a4812f689e1b068d0df0874fbbd47f5dfc9eeb0b3",
+      "source_commit": "abc3bcf5d9f648997885fd10541652a17dbcf951",
+      "lines": [
+        3477,
+        4467
+      ],
+      "heading": "###### Artículo 85. Tasa por reserva del dominio público radioeléctrico.",
+      "article_sha256": "48624426e803c8e4d685f14f6572a9822b5a1349c86675c24d2b006cc210a9e1",
+      "char_count": 68974,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-09",
+      "unit": "LEY_31_2022_IPREM:2026:art-99",
+      "stratum": "S1_scale_table",
+      "norm_id": "LEY_31_2022_IPREM",
+      "boe_id": "BOE-A-2022-22128",
+      "article": "art-99",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-2022-22128.md",
+      "source_sha256": "d91d271b3b8057f9bcf7644a4812f689e1b068d0df0874fbbd47f5dfc9eeb0b3",
+      "source_commit": "abc3bcf5d9f648997885fd10541652a17dbcf951",
+      "lines": [
+        4991,
+        5049
+      ],
+      "heading": "###### Artículo 99. Participación de los municipios en los tributos del Estado para el ejercicio 2023.",
+      "article_sha256": "e3aea38f526894bd6274449e05afc5b1b09680df4619c6545d65467d8e5790cc",
+      "char_count": 9947,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-10",
+      "unit": "LGSS_8_2015:2026:art-282",
+      "stratum": "S1_scale_table",
+      "norm_id": "LGSS_8_2015",
+      "boe_id": "BOE-A-2015-11724",
+      "article": "art-282",
+      "tax_year": 2026,
+      "local_path": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "source_commit": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        5211,
+        5258
+      ],
+      "heading": "###### Artículo 282. Incompatibilidades.",
+      "article_sha256": "da293ea24b3af5bf7dbc89c639e571ba8538e0d0c4638c66f3088b506c8b3e95",
+      "char_count": 5417,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-11",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-52",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "CCAA_CASTILLA_Y_LEON",
+      "boe_id": "BOCL-h-2013-90254",
+      "article": "art-52",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "source_commit": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        1299,
+        1308
+      ],
+      "heading": "###### Artículo 52. Sujeto pasivo y responsables solidarios y subsidiarios.",
+      "article_sha256": "17bc23cf1b0d76fc5f245c34290cd4a3d38a739dca9523f149b65af8c3ede08a",
+      "char_count": 943,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-12",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-55",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "CCAA_CASTILLA_Y_LEON",
+      "boe_id": "BOCL-h-2013-90254",
+      "article": "art-55",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "source_commit": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        1339,
+        1379
+      ],
+      "heading": "###### Artículo 55. Cuota tributaria.",
+      "article_sha256": "c5078b867f2700c868d8a60109b0fc1db3732ea2b21784e60a43d3a45bd49555",
+      "char_count": 2319,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-13",
+      "unit": "CCAA_CATALUNA:2026:art-632-2",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "CCAA_CATALUNA",
+      "boe_id": "BOE-A-2024-6951",
+      "article": "art-632-2",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "source_commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        937,
+        946
+      ],
+      "heading": "###### Artículo 632-2. Supuestos de aplicación.",
+      "article_sha256": "cd8504d395336e74ae786b3d75f8fb14afb8afb77b10e4725ff1acb511ba39b0",
+      "char_count": 1447,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-14",
+      "unit": "CCAA_CATALUNA:2026:art-632-20",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "CCAA_CATALUNA",
+      "boe_id": "BOE-A-2024-6951",
+      "article": "art-632-20",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "source_commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        1129,
+        1138
+      ],
+      "heading": "###### Artículo 632-20. Supuesto de aplicación.",
+      "article_sha256": "f828de9ca2a1ea779873e39bc59c8ce94da2fdc6f61b3175050da9c7f97dd8ee",
+      "char_count": 1604,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-15",
+      "unit": "CCAA_CATALUNA:2026:art-642-4",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "CCAA_CATALUNA",
+      "boe_id": "BOE-A-2024-6951",
+      "article": "art-642-4",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "source_commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        1878,
+        1885
+      ],
+      "heading": "###### Artículo 642-4. Bonificación de las escrituras de subrogación de préstamo o crédito hipotecarios otorgado por la sección de crédito de una cooperativa.",
+      "article_sha256": "281abebf45646ec29eea7a912df2c977afcc3813f03aa9668a5896ec1d7bf2eb",
+      "char_count": 1117,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-16",
+      "unit": "CCAA_LA_RIOJA:2026:art-53-bis",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "CCAA_LA_RIOJA",
+      "boe_id": "BOE-A-2017-13750",
+      "article": "art-53-bis",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "source_commit": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+      "lines": [
+        1285,
+        1298
+      ],
+      "heading": "###### Artículo 53 bis. Deducción aplicable a las agregaciones, agrupaciones y segregaciones para posterior agregación o agrupación de fincas rústicas.",
+      "article_sha256": "7cb65976095314b5cb11ffcde6910634f89b2aed757e95777feebbea36d50b98",
+      "char_count": 1958,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-17",
+      "unit": "LEY_22_2009_FINANCIACION_CCAA:2026:art-6",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "LEY_22_2009_FINANCIACION_CCAA",
+      "boe_id": "BOE-A-2009-20375",
+      "article": "art-6",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-2009-20375.md",
+      "source_sha256": "b9eebc93e7446148ad837859e21d08c3ff0ae638905a14d4d1e72f4940a39edf",
+      "source_commit": "52f471acaaa29b4edb7a2f2d197186acfdeebf6e",
+      "lines": [
+        298,
+        311
+      ],
+      "heading": "###### Artículo 6. Recursos adicionales que se integran en el Sistema de Financiación en el año 2010.",
+      "article_sha256": "2e49bbe03f6d67f16386a3636e90b93116a4c22277051ba8709dffb83a88fc3e",
+      "char_count": 1924,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-18",
+      "unit": "LGSS_8_2015:2026:art-353",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "LGSS_8_2015",
+      "boe_id": "BOE-A-2015-11724",
+      "article": "art-353",
+      "tax_year": 2026,
+      "local_path": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "source_commit": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        6577,
+        6586
+      ],
+      "heading": "###### Artículo 353. Cuantía de las asignaciones.",
+      "article_sha256": "ea94ac7adaf22bfe23097a8eca67d287574a9950876cbfff86e5f90ba1cf8f00",
+      "char_count": 998,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-19",
+      "unit": "RGR_939_2005:2026:art-111",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "RGR_939_2005",
+      "boe_id": "BOE-A-2005-14803",
+      "article": "art-111",
+      "tax_year": 2026,
+      "local_path": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+      "source_sha256": "f3ac80ee270baf8c68f620e9340517457f55fae273bf19520d404f367b869ddc",
+      "source_commit": "29f6c742991b269ffbfb6d301a3172d0ed9f8a10",
+      "lines": [
+        2348,
+        2365
+      ],
+      "heading": "###### Artículo 111. Escritura pública de venta y cancelación de cargas.",
+      "article_sha256": "e032604c391fe24c3045f43a079c8844892104717c90386ca492bfba53e2f7ca",
+      "char_count": 1989,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-20",
+      "unit": "RGR_939_2005:2026:art-127",
+      "stratum": "S2_rate_or_amount",
+      "norm_id": "RGR_939_2005",
+      "boe_id": "BOE-A-2005-14803",
+      "article": "art-127",
+      "tax_year": 2026,
+      "local_path": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+      "source_sha256": "f3ac80ee270baf8c68f620e9340517457f55fae273bf19520d404f367b869ddc",
+      "source_commit": "29f6c742991b269ffbfb6d301a3172d0ed9f8a10",
+      "lines": [
+        2628,
+        2665
+      ],
+      "heading": "###### Artículo 127. Procedimiento de recaudación frente a los sucesores.",
+      "article_sha256": "81e9f49f6971ad82b869e726a5462a5e2d46547c6ffb464c6d36cae83f20a1a6",
+      "char_count": 6486,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-21",
+      "unit": "CCAA_CANTABRIA:2026:art-16",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "CCAA_CANTABRIA",
+      "boe_id": "BOCT-c-2008-90028",
+      "article": "art-16",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+      "source_commit": "b0a707d5bcda0b0fbd8c44276ecee5cce047b603",
+      "lines": [
+        1341,
+        1474
+      ],
+      "heading": "###### Artículo 16. Regulación de los tipos de gravamen tributarios y cuotas fijas de la tasa fiscal sobre los juegos de suerte, envite o azar.",
+      "article_sha256": "73cf53f204bd83d53196071a4ebe4a48b31ce4cb12e20407a6fdafac07a610a9",
+      "char_count": 10361,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-22",
+      "unit": "CCAA_CATALUNA:2026:art-641-10",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "CCAA_CATALUNA",
+      "boe_id": "BOE-A-2024-6951",
+      "article": "art-641-10",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "source_commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        1728,
+        1745
+      ],
+      "heading": "###### Artículo 641-10. Bonificación por la transmisión de viviendas a entidades financieras.",
+      "article_sha256": "b4a557c7271b5ad5c263629e707f791822af04d9f4a6a33572e4fcd2e1beae16",
+      "char_count": 2302,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-23",
+      "unit": "CCAA_CATALUNA:2026:art-641-5",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "CCAA_CATALUNA",
+      "boe_id": "BOE-A-2024-6951",
+      "article": "art-641-5",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "source_commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "lines": [
+        1658,
+        1679
+      ],
+      "heading": "###### Artículo 641-5. Tipo de gravamen en la adquisición de la vivienda habitual por jóvenes.",
+      "article_sha256": "c2555ec1dc1bc57633fce8f44184c818dc35676370f9fca54e168e65d54962a7",
+      "char_count": 2770,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-24",
+      "unit": "CCAA_EXTREMADURA:2026:art-19-bis",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "CCAA_EXTREMADURA",
+      "boe_id": "BOE-A-2018-8159",
+      "article": "art-19-bis",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "source_commit": "63d32a0bcea7b274aeb235759cbe7879c99d2eb1",
+      "lines": [
+        854,
+        893
+      ],
+      "heading": "###### Artículo 19 bis. Reducción por adquisición por causa de muerte de participaciones en entidades societarias.",
+      "article_sha256": "7fcf746aa5694d12fe82dafbe39a5c66d9903e1091be4e5de6d84966de6014fe",
+      "char_count": 5129,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-25",
+      "unit": "CCAA_EXTREMADURA:2026:art-44-bis",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "CCAA_EXTREMADURA",
+      "boe_id": "BOE-A-2018-8159",
+      "article": "art-44-bis",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "source_commit": "63d32a0bcea7b274aeb235759cbe7879c99d2eb1",
+      "lines": [
+        1400,
+        1419
+      ],
+      "heading": "###### Artículo 44 bis. Tipo de gravamen reducido en las adquisiciones de viviendas habituales ubicadas en zonas rurales.",
+      "article_sha256": "6b076d44d566c5a2205dc0be465f499b5788c7441af76e5ee2a01a16a5d053c1",
+      "char_count": 1760,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-26",
+      "unit": "CCAA_LA_RIOJA:2026:art-44",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "CCAA_LA_RIOJA",
+      "boe_id": "BOE-A-2017-13750",
+      "article": "art-44",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "source_commit": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+      "lines": [
+        1139,
+        1162
+      ],
+      "heading": "###### Artículo 44. Tipo impositivo general en la modalidad de transmisiones patrimoniales onerosas.",
+      "article_sha256": "2c7491a934e8409b9b9299ed6a298ff869e8a020a761f5a1c00fa59698f2de35",
+      "char_count": 1984,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-27",
+      "unit": "LGSS_8_2015:2026:art-337",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "LGSS_8_2015",
+      "boe_id": "BOE-A-2015-11724",
+      "article": "art-337",
+      "tax_year": 2026,
+      "local_path": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "source_commit": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        6245,
+        6272
+      ],
+      "heading": "###### Artículo 337. Solicitud y nacimiento del derecho a la protección por cese de actividad.",
+      "article_sha256": "c437ba84246006966844f41386e0e29ee6efe5875a95f5049ed30d29212f78e3",
+      "char_count": 4521,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-28",
+      "unit": "LIS_27_2014:2026:art-86",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "LIS_27_2014",
+      "boe_id": "BOE-A-2014-12328",
+      "article": "art-86",
+      "tax_year": 2026,
+      "local_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "source_commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2922,
+        2949
+      ],
+      "heading": "###### Artículo 86. Obligaciones contables.",
+      "article_sha256": "9cfdb320feab5ab85218a7e183495b3b4efab33e4963f1afbeaf13ecdd9c2cb0",
+      "char_count": 2719,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-29",
+      "unit": "RGAT_1065_2007:2026:art-35",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "RGAT_1065_2007",
+      "boe_id": "BOE-A-2007-15984",
+      "article": "art-35",
+      "tax_year": 2026,
+      "local_path": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "source_commit": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1582,
+        1615
+      ],
+      "heading": "###### Artículo 35. Criterios de imputación temporal.",
+      "article_sha256": "6aa7fff4968ec4f09680564edd8101ec7a122bd2476d0322b588343382ad6587",
+      "char_count": 4495,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-30",
+      "unit": "RIVA_1624_1992:2026:art-61-quaterdecies",
+      "stratum": "S3_conditional_exception",
+      "norm_id": "RIVA_1624_1992",
+      "boe_id": "BOE-A-1992-28925",
+      "article": "art-61-quaterdecies",
+      "tax_year": 2026,
+      "local_path": "sources/liva_37_1992/2026/BOE-A-1992-28925.md",
+      "source_sha256": "169fb7ce1ed9a621dd5633f6496075ea297e7830618b97db16355ea5b55b443f",
+      "source_commit": "4e90a689cede4a4fd9acced448678cc731698503",
+      "lines": [
+        2650,
+        2719
+      ],
+      "heading": "###### Artículo 61 quaterdecies. Exclusión y efectos.",
+      "article_sha256": "469926955e4211093685013a0af203808fab01e51d5cc7119d046e13bcbe506a",
+      "char_count": 9249,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-31",
+      "unit": "CCAA_ARAGON:2026:art-000-2",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CCAA_ARAGON",
+      "boe_id": "BOA-d-2005-90006",
+      "article": "art-000-2",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "source_commit": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        116,
+        143
+      ],
+      "heading": "###### Artículo 000-2. Tributos cedidos con facultades normativas.",
+      "article_sha256": "a828c6c461c41afd1691b71a5c36137c69d08230b1991fccad0698776b358ad8",
+      "char_count": 1456,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-32",
+      "unit": "CCAA_CANARIAS:2026:art-39-quater",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CCAA_CANARIAS",
+      "boe_id": "BOC-j-2009-90008",
+      "article": "art-39-quater",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "source_commit": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1659,
+        1666
+      ],
+      "heading": "###### Artículo 39 quáter. Escrituras de cancelación hipotecaria.",
+      "article_sha256": "105b5466e465262ecdae0f3a4dc35a846e4909c04d9c28735447667656a251ea",
+      "char_count": 1165,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-33",
+      "unit": "CCAA_EXTREMADURA:2026:art-81",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CCAA_EXTREMADURA",
+      "boe_id": "BOE-A-2018-8159",
+      "article": "art-81",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "source_commit": "63d32a0bcea7b274aeb235759cbe7879c99d2eb1",
+      "lines": [
+        1934,
+        1939
+      ],
+      "heading": "###### Artículo 81. Obligación de suministro de información sobre otorgamiento de concesiones.",
+      "article_sha256": "2f1f39f99268978921e2ae542141bed9cee91154e5a83b23c810019509effde1",
+      "char_count": 1026,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-34",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-53",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CCAA_ILLES_BALEARS",
+      "boe_id": "BOE-A-2014-6925",
+      "article": "art-53",
+      "tax_year": 2026,
+      "local_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "source_commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "lines": [
+        1897,
+        1902
+      ],
+      "heading": "###### Artículo 53. Cuota bonificada.",
+      "article_sha256": "8bbfd9193cb808c2ded4056d75f117b167aafe7145044edd7fc1dc4005bdf192",
+      "char_count": 442,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-35",
+      "unit": "CODIGO_CIVIL:2026:art-1167",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CODIGO_CIVIL",
+      "boe_id": "BOE-A-1889-4763",
+      "article": "art-1167",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-1889-4763.md",
+      "source_sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660",
+      "source_commit": "c95157bae0d7f24a9b5ade37aa6682854793658a",
+      "lines": [
+        10038,
+        10041
+      ],
+      "heading": "###### Artículo 1167.",
+      "article_sha256": "911d2502b73e6266e5afc9a4b467ab4974c67a0d237db326d7360a3a77cb97d5",
+      "char_count": 251,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-36",
+      "unit": "CODIGO_CIVIL:2026:art-1430",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CODIGO_CIVIL",
+      "boe_id": "BOE-A-1889-4763",
+      "article": "art-1430",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-1889-4763.md",
+      "source_sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660",
+      "source_commit": "c95157bae0d7f24a9b5ade37aa6682854793658a",
+      "lines": [
+        11836,
+        11841
+      ],
+      "heading": "###### Artículo 1430.",
+      "article_sha256": "f98f68a9a5a867a90eaeebc59eee284b422ca659f7684a152eb9f545390e31de",
+      "char_count": 278,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-37",
+      "unit": "CODIGO_CIVIL:2026:art-1822",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CODIGO_CIVIL",
+      "boe_id": "BOE-A-1889-4763",
+      "article": "art-1822",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-1889-4763.md",
+      "source_sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660",
+      "source_commit": "c95157bae0d7f24a9b5ade37aa6682854793658a",
+      "lines": [
+        14162,
+        14167
+      ],
+      "heading": "###### Artículo 1822.",
+      "article_sha256": "9be393bcaebbf0b4712eeee847ed4121c2312ee39f99c31e3b136eae2b5f4145",
+      "char_count": 267,
+      "has_editorial_blockquote": false
+    },
+    {
+      "sample_id": "P40-38",
+      "unit": "CODIGO_CIVIL:2026:art-931",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "CODIGO_CIVIL",
+      "boe_id": "BOE-A-1889-4763",
+      "article": "art-931",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-1889-4763.md",
+      "source_sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660",
+      "source_commit": "c95157bae0d7f24a9b5ade37aa6682854793658a",
+      "lines": [
+        8642,
+        8647
+      ],
+      "heading": "###### Artículo 931.",
+      "article_sha256": "1fc64692aa3e823b1d1486456f7e1404ee895e228e1507256ee8f34219fc27a5",
+      "char_count": 295,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-39",
+      "unit": "LGSS_8_2015:2026:art-163",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "LGSS_8_2015",
+      "boe_id": "BOE-A-2015-11724",
+      "article": "art-163",
+      "tax_year": 2026,
+      "local_path": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "source_commit": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "lines": [
+        2747,
+        2758
+      ],
+      "heading": "###### Artículo 163. Incompatibilidad de pensiones.",
+      "article_sha256": "ef2872fed1019afa906bd97f7c36031b5f958597c4d09c16f5466233e0f0c9b9",
+      "char_count": 1219,
+      "has_editorial_blockquote": true
+    },
+    {
+      "sample_id": "P40-40",
+      "unit": "RDL_1_2002_PLANES_PENSIONES:2026:art-30",
+      "stratum": "S4_crossref_or_general",
+      "norm_id": "RDL_1_2002_PLANES_PENSIONES",
+      "boe_id": "BOE-A-2002-24252",
+      "article": "art-30",
+      "tax_year": 2026,
+      "local_path": "sources/aux/2026/BOE-A-2002-24252.md",
+      "source_sha256": "b894ad498afc3e47dfaedfe677b88140136415e6d4b7e27d91e69b1baba51ffe",
+      "source_commit": "38be79828b64d254e4c30f7ecd685eb9cb2e1e08",
+      "lines": [
+        1428,
+        1447
+      ],
+      "heading": "###### Artículo 30. Funciones clave.",
+      "article_sha256": "d3a91b8670c873691006a6f21652abbe8c57322b16c294aabfe05db5b39098ea",
+      "char_count": 2984,
+      "has_editorial_blockquote": true
+    }
+  ]
+}

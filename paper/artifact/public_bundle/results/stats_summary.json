@@ -1,0 +1,543 @@
+{
+  "schema": "quod.paper.stats.v1",
+  "alpha": 0.05,
+  "proportions": [
+    {
+      "label": "quod50_coverage_with_module",
+      "k": 655,
+      "n": 6898,
+      "rate": 0.09495505943751813,
+      "wilson_low": 0.08826075230203727,
+      "wilson_high": 0.10210025014414224,
+      "cp_low": 0.08813684049418974,
+      "cp_high": 0.10211780791626829
+    },
+    {
+      "label": "quod50_coverage_audited",
+      "k": 459,
+      "n": 6898,
+      "rate": 0.06654102638445926,
+      "wilson_low": 0.06089759755979785,
+      "wilson_high": 0.0726669684080177,
+      "cp_low": 0.060771344949719086,
+      "cp_high": 0.07268028561529977
+    },
+    {
+      "label": "quod50_coverage_validado_aeat",
+      "k": 0,
+      "n": 6898,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.0005565846230755206,
+      "cp_low": 0.0,
+      "cp_high": 0.0005346322512699841
+    },
+    {
+      "label": "main_coverage_with_module",
+      "k": 580,
+      "n": 6898,
+      "rate": 0.08408234270803132,
+      "wilson_low": 0.07776268627492891,
+      "wilson_high": 0.09086498588616235,
+      "cp_low": 0.0776377966488297,
+      "cp_high": 0.09088093664463343
+    },
+    {
+      "label": "main_coverage_audited",
+      "k": 459,
+      "n": 6898,
+      "rate": 0.06654102638445926,
+      "wilson_low": 0.06089759755979785,
+      "wilson_high": 0.0726669684080177,
+      "cp_low": 0.060771344949719086,
+      "cp_high": 0.07268028561529977
+    },
+    {
+      "label": "main_coverage_validado_aeat",
+      "k": 0,
+      "n": 6898,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.0005565846230755206,
+      "cp_low": 0.0,
+      "cp_high": 0.0005346322512699841
+    },
+    {
+      "label": "loop20_first_attempt",
+      "k": 16,
+      "n": 20,
+      "rate": 0.8,
+      "wilson_low": 0.5839825675598971,
+      "wilson_high": 0.919342337477647,
+      "cp_low": 0.5633859970033317,
+      "cp_high": 0.9426660029499674
+    },
+    {
+      "label": "loop20_after_auto_repair",
+      "k": 19,
+      "n": 20,
+      "rate": 0.95,
+      "wilson_low": 0.7638688063470479,
+      "wilson_high": 0.9911185512092681,
+      "cp_low": 0.7512672372279723,
+      "cp_high": 0.9987349105020502
+    },
+    {
+      "label": "loop20_after_manual_reopen",
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "wilson_low": 0.83887484172924,
+      "wilson_high": 1.0,
+      "cp_low": 0.8315665290169147,
+      "cp_high": 1.0
+    },
+    {
+      "label": "a20_first_attempt",
+      "k": 13,
+      "n": 20,
+      "rate": 0.65,
+      "wilson_low": 0.4328542765199861,
+      "wilson_high": 0.818808175998786,
+      "cp_low": 0.40781146546717184,
+      "cp_high": 0.8460907952154595
+    },
+    {
+      "label": "a20_after_turn2",
+      "k": 14,
+      "n": 20,
+      "rate": 0.7,
+      "wilson_low": 0.48102718147282847,
+      "wilson_high": 0.8545227552188674,
+      "cp_low": 0.45721081772371086,
+      "cp_high": 0.8810684095942725
+    },
+    {
+      "label": "a20_after_editorial_fix",
+      "k": 17,
+      "n": 20,
+      "rate": 0.85,
+      "wilson_low": 0.639581135064831,
+      "wilson_high": 0.9476312541456369,
+      "cp_low": 0.6210731734546862,
+      "cp_high": 0.9679290628145363
+    },
+    {
+      "label": "a20_strict_legal_credit",
+      "k": 0,
+      "n": 20,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.16112515827076002,
+      "cp_low": 0.0,
+      "cp_high": 0.1684334709830853
+    },
+    {
+      "label": "r20_luna_direct_compile",
+      "k": 0,
+      "n": 20,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.16112515827076002,
+      "cp_low": 0.0,
+      "cp_high": 0.1684334709830853
+    },
+    {
+      "label": "r20_hybrid_first_compile",
+      "k": 13,
+      "n": 20,
+      "rate": 0.65,
+      "wilson_low": 0.4328542765199861,
+      "wilson_high": 0.818808175998786,
+      "cp_low": 0.40781146546717184,
+      "cp_high": 0.8460907952154595
+    },
+    {
+      "label": "r20_static_audit_complete",
+      "k": 1,
+      "n": 20,
+      "rate": 0.05,
+      "wilson_low": 0.008881448790731938,
+      "wilson_high": 0.23613119365295207,
+      "cp_low": 0.001265089497949845,
+      "cp_high": 0.24873276277202777
+    },
+    {
+      "label": "boe_compiler_blind1_complete",
+      "k": 0,
+      "n": 5,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.43448246517935796,
+      "cp_low": 0.0,
+      "cp_high": 0.5218237501049816
+    },
+    {
+      "label": "boe_compiler_blind2_complete",
+      "k": 0,
+      "n": 3,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.561497032152052,
+      "cp_low": 0.0,
+      "cp_high": 0.7075982261787135
+    },
+    {
+      "label": "boe_compiler_blind_combined_scales",
+      "k": 0,
+      "n": 7,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.3543304354355771,
+      "cp_low": 0.0,
+      "cp_high": 0.4096163972250034
+    },
+    {
+      "label": "boe_compiler_known_combined",
+      "k": 4,
+      "n": 8,
+      "rate": 0.5,
+      "wilson_low": 0.21521606205876465,
+      "wilson_high": 0.7847839379412354,
+      "cp_low": 0.1570127704870556,
+      "cp_high": 0.8429872295129419
+    },
+    {
+      "label": "luna_ir_blind_ir_legal_complete",
+      "k": 0,
+      "n": 3,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.561497032152052,
+      "cp_low": 0.0,
+      "cp_high": 0.7075982261787135
+    },
+    {
+      "label": "luna_ir_blind_direct_legal_complete",
+      "k": 0,
+      "n": 3,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.561497032152052,
+      "cp_low": 0.0,
+      "cp_high": 0.7075982261787135
+    },
+    {
+      "label": "luna_ir_blind_ir_tests_clean_pkg",
+      "k": 1,
+      "n": 3,
+      "rate": 0.3333333333333333,
+      "wilson_low": 0.061491944648904784,
+      "wilson_high": 0.7923403994017792,
+      "cp_low": 0.00840375865961257,
+      "cp_high": 0.9057006759497539
+    },
+    {
+      "label": "luna_ir_blind_direct_tests_clean_pkg",
+      "k": 0,
+      "n": 3,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.561497032152052,
+      "cp_low": 0.0,
+      "cp_high": 0.7075982261787135
+    },
+    {
+      "label": "pilot_mutation_lsc_legal_reserve_raw",
+      "k": 28,
+      "n": 30,
+      "rate": 0.9333333333333333,
+      "wilson_low": 0.7867654162161665,
+      "wilson_high": 0.9815229762257732,
+      "cp_low": 0.7792645984770374,
+      "cp_high": 0.9918218655393432
+    },
+    {
+      "label": "pilot_renta_web_2025_two_methods",
+      "k": 350,
+      "n": 350,
+      "rate": 1.0,
+      "wilson_low": 0.9891435592662772,
+      "wilson_high": 1.0,
+      "cp_low": 0.9895156919680166,
+      "cp_high": 1.0
+    },
+    {
+      "label": "pilot_renta_web_2025_final_rounding",
+      "k": 348,
+      "n": 350,
+      "rate": 0.9942857142857143,
+      "wilson_low": 0.9794075259818252,
+      "wilson_high": 0.998431535464266,
+      "cp_low": 0.9795115305682243,
+      "cp_high": 0.9993072227808375
+    },
+    {
+      "label": "new_symbolic_scan_clean_scopes",
+      "k": 692,
+      "n": 798,
+      "rate": 0.8671679197994987,
+      "wilson_low": 0.841851834128894,
+      "wilson_high": 0.8889659522915424,
+      "cp_low": 0.8416337280565047,
+      "cp_high": 0.8899511569603165
+    },
+    {
+      "label": "new_symbolic_scan_reproduced_conflicts",
+      "k": 0,
+      "n": 798,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.004790795966709309,
+      "cp_low": 0.0,
+      "cp_high": 0.004611987928025807
+    },
+    {
+      "label": "new_mutation_15modules_scored",
+      "k": 215,
+      "n": 228,
+      "rate": 0.9429824561403509,
+      "wilson_low": 0.9049057395051008,
+      "wilson_high": 0.966379323236114,
+      "cp_low": 0.9044717182614501,
+      "cp_high": 0.9692946982995758
+    },
+    {
+      "label": "new_p40_compiler_complete_syntax",
+      "k": 0,
+      "n": 40,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.0876216013261899,
+      "cp_low": 0.0,
+      "cp_high": 0.08809730287880241
+    },
+    {
+      "label": "new_p40_compiler_emitted_catala",
+      "k": 1,
+      "n": 40,
+      "rate": 0.025,
+      "wilson_low": 0.004426831497675518,
+      "wilson_high": 0.12881368976220486,
+      "cp_low": 0.0006327449320494005,
+      "cp_high": 0.13158585848276533
+    },
+    {
+      "label": "new_p40_compiler_s1_scales_complete",
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson_low": 0.0,
+      "wilson_high": 0.27753280018619253,
+      "cp_low": 0.0,
+      "cp_high": 0.30849710781876094
+    },
+    {
+      "label": "new_p40_compiler_s1_scales_emitted",
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson_low": 0.0178762130747335,
+      "wilson_high": 0.40415002707422054,
+      "cp_low": 0.0025285785444618125,
+      "cp_high": 0.44501611702819555
+    }
+  ],
+  "comparisons": {
+    "a20_turn1_vs_strict_credit": {
+      "description": "A20 paired comparison: public tests on turn 1 (13/20) vs strict legal credit (0/20)",
+      "mcnemar": {
+        "b": 13,
+        "c": 0,
+        "discordant": 13,
+        "p_value": 0.00024414062500000016,
+        "odds_ratio": null,
+        "odds_ratio_inf": true
+      }
+    },
+    "a20_editorial_fix_vs_strict_credit": {
+      "description": "A20 paired comparison: public tests after editorial fix (17/20) vs strict legal credit (0/20)",
+      "mcnemar": {
+        "b": 17,
+        "c": 0,
+        "discordant": 17,
+        "p_value": 1.5258789062500003e-05,
+        "odds_ratio": null,
+        "odds_ratio_inf": true
+      }
+    },
+    "loop20_first_vs_auto_repair": {
+      "description": "Loop-20 paired comparison: 1st attempt (16/20) vs after auto repair (19/20)",
+      "mcnemar": {
+        "b": 0,
+        "c": 3,
+        "discordant": 3,
+        "p_value": 0.25000000000000006,
+        "odds_ratio": 0.0,
+        "odds_ratio_inf": false
+      }
+    },
+    "r20_luna_direct_vs_hybrid_first": {
+      "description": "R20 paired comparison: Luna direct compile (0/20) vs hybrid templates+Luna (13/20)",
+      "mcnemar": {
+        "b": 0,
+        "c": 13,
+        "discordant": 13,
+        "p_value": 0.00024414062500000016,
+        "odds_ratio": 0.0,
+        "odds_ratio_inf": false
+      }
+    },
+    "boe_compiler_blind_vs_known": {
+      "description": "Deterministic BOE compiler: blind first encounter (0/7 scales) vs after grammar adaptation on known (4/7 scales)",
+      "mcnemar": {
+        "b": 0,
+        "c": 4,
+        "discordant": 4,
+        "p_value": 0.125,
+        "odds_ratio": 0.0,
+        "odds_ratio_inf": false
+      },
+      "fisher": {
+        "table": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "p_value": 0.06993006993006948,
+        "odds_ratio": 0.0,
+        "odds_ratio_inf": false
+      }
+    },
+    "luna_ir_blind_clean_pkg_ir_vs_direct": {
+      "description": "luna-ir blind (n=3) after editorial packaging fix: IR compiled+passed (1/3) vs Direct (0/3)",
+      "mcnemar": {
+        "b": 1,
+        "c": 0,
+        "discordant": 1,
+        "p_value": 1.0,
+        "odds_ratio": null,
+        "odds_ratio_inf": true
+      }
+    },
+    "mutation_pilot_lsc_vs_other_14_modules": {
+      "description": "Fisher exact test: pilot Lsc_legal_reserve (28/30 raw incl. 2 unobservable internals) vs other 14 stratified modules (scored)",
+      "fisher_scored_ex_exceptions": {
+        "table": [
+          [
+            28,
+            0
+          ],
+          [
+            187,
+            13
+          ]
+        ],
+        "p_value": 0.37716308927020303,
+        "odds_ratio": null,
+        "odds_ratio_inf": true
+      },
+      "fisher_raw_incl_exceptions": {
+        "table": [
+          [
+            28,
+            2
+          ],
+          [
+            187,
+            13
+          ]
+        ],
+        "p_value": 0.9999999999999535,
+        "odds_ratio": 0.9732620320855615,
+        "odds_ratio_inf": false
+      }
+    },
+    "compiler_p40_blind_vs_historical_known": {
+      "description": "Fisher exact test: frozen deterministic compiler on unseen P40 (0/40) vs historical adapted known set (4/8)",
+      "fisher": {
+        "table": [
+          [
+            0,
+            40
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "p_value": 0.000359749203412486,
+        "odds_ratio": 0.0,
+        "odds_ratio_inf": false
+      }
+    }
+  },
+  "power_analysis": {
+    "wilson_halfwidth_10pct_worst_case_p50": {
+      "description": "Minimum n for Wilson 95% CI half-width <= +/-10 pp at p=0.50",
+      "min_n": 93
+    },
+    "wilson_halfwidth_15pct_worst_case_p50": {
+      "description": "Minimum n for Wilson 95% CI half-width <= +/-15 pp at p=0.50",
+      "min_n": 39
+    },
+    "wilson_halfwidth_5pct_worst_case_p50": {
+      "description": "Minimum n for Wilson 95% CI half-width <= +/-5 pp at p=0.50",
+      "min_n": 381
+    },
+    "zero_of_n_upper_bounds_95pct": {
+      "0/3": {
+        "wilson_high": 0.5615,
+        "clopper_pearson_high": 0.7076
+      },
+      "0/7": {
+        "wilson_high": 0.3543,
+        "clopper_pearson_high": 0.4096
+      },
+      "0/20": {
+        "wilson_high": 0.1611,
+        "clopper_pearson_high": 0.1684
+      },
+      "0/30": {
+        "wilson_high": 0.1135,
+        "clopper_pearson_high": 0.1157
+      },
+      "0/50": {
+        "wilson_high": 0.0713,
+        "clopper_pearson_high": 0.0711
+      },
+      "0/100": {
+        "wilson_high": 0.037,
+        "clopper_pearson_high": 0.0362
+      }
+    },
+    "mcnemar_paired_power_scenarios": {
+      "large_effect_p10_0.30_p01_0.05": {
+        "description": "Detect +25 pp paired advantage (p10=0.30, p01=0.05) at 80% power, alpha=0.05",
+        "min_n": 45,
+        "power_at_n3": 0.0,
+        "power_at_n20": 0.3212,
+        "power_at_n30": 0.5699,
+        "power_at_n40": 0.7406
+      },
+      "moderate_effect_p10_0.25_p01_0.05": {
+        "description": "Detect +20 pp paired advantage (p10=0.25, p01=0.05) at 80% power, alpha=0.05",
+        "min_n": 61,
+        "power_at_n20": 0.1956,
+        "power_at_n30": 0.4032,
+        "power_at_n60": 0.7973
+      },
+      "asymmetric_dominant_p10_0.35_p01_0.02": {
+        "description": "Detect strong asymmetric advantage (p10=0.35, p01=0.02) at 80% power, alpha=0.05",
+        "min_n": 26,
+        "power_at_n20": 0.6189,
+        "power_at_n30": 0.8855
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Normative coverage across 39 indexed Spanish tax statutes in \texttt{legalize-es} (separate denominators preserved). \texttt{quod-50} (\texttt{7c6f157e}) is a preserved branch cut; \texttt{main} (\texttt{6d00fddd}) is the unified artifact base commit.}
+\label{tab:coverage}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Dimension / Denominator & \texttt{quod-50} & \texttt{main@6d00fddd} & Rate (\texttt{main}) & 95\% Wilson CI \\
+\midrule
+Indexed precepts (39 norms) & 7,343 & 7,343 & 100.0\% & --- \\
+Computational precepts (normative denom.) & 6,898 & 6,898 & 93.9\% & --- \\
+With Catala module in \texttt{src/} & 655 & 580 & 8.4\% & [7.8, 9.1]\% \\
+Status \texttt{auditado} (internal blind audit) & 459 & 459 & 6.7\% & [6.1, 7.3]\% \\
+Status \texttt{validado\_aeat} (2026 external) & 0 & 0 & 0.0\% & [0.0, 0.1]\% \\
+\midrule
+Planned modules (separate denom.) & 281 / 533 & 281 / 455 & 61.8\% & [57.2, 66.1]\% \\
+\bottomrule
+\end{tabular}
+\end{table}
