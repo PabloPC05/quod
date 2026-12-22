@@ -20,3 +20,12 @@ declaration scope BalearsTelecomGame:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope BalearsTelecomGame:
+  definition applicable equals taxed_game and (premium_service or additional_tariff)
+
+  definition applicable_rate equals
+    if applicable then 0.12
+    else 0.0
+```
