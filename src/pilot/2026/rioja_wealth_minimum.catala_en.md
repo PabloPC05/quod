@@ -16,3 +16,8 @@ Importe autonómico fijo del mínimo exento sin entradas. No liquidar el impuest
 declaration scope RiojaWealthMinimum:
   output minimum_amount content money
 ```
+
+```catala
+scope RiojaWealthMinimum:
+  definition minimum_amount equals $700000.00
+```
