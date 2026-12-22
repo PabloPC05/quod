@@ -539,13 +539,13 @@
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
         "pendiente": 43,
-        "pendiente_with_code": 1,
+        "pendiente_with_code": 2,
         "pendiente_with_module": 2,
         "pendiente_without_module": 41,
         "planned_only": 0,
         "total": 55,
         "validado_aeat": 0,
-        "with_effective_catala": 7,
+        "with_effective_catala": 8,
         "with_module": 8
       },
       "norm_progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
@@ -1282,13 +1282,13 @@
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
         "pendiente": 43,
-        "pendiente_with_code": 1,
+        "pendiente_with_code": 2,
         "pendiente_with_module": 2,
         "pendiente_without_module": 41,
         "planned_only": 0,
         "total": 55,
         "validado_aeat": 0,
-        "with_effective_catala": 7,
+        "with_effective_catala": 8,
         "with_module": 8
       },
       "indexed": true,
@@ -2762,10 +2762,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 52,
-      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░",
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░",
       "modules_total_scope": 52,
       "modules_verified_pct": 0.0,
-      "modules_with_effective_catala": 45,
+      "modules_with_effective_catala": 46,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 0,
@@ -2775,7 +2775,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 49,
-      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░",
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░",
       "precepts_verified_pct": 0.0,
       "wave": "fiscal"
     }
@@ -32915,7 +32915,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_group_one_deduction",
       "module_path": "src/pilot/2026/galicia_group_one_deduction.catala_en.md",
@@ -33537,9 +33537,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 36,
+      "skeletons_only": 35,
       "total_in_src": 414,
-      "with_effective_catala": 378
+      "with_effective_catala": 379
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -33558,13 +33558,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 110,
+      "pendiente_with_code": 111,
       "pendiente_with_module": 156,
       "pendiente_without_module": 6269,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 583,
+      "with_effective_catala": 584,
       "with_module": 629
     },
     "primary_norms_total": 40,

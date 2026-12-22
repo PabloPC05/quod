@@ -21,3 +21,9 @@ declaration scope GaliciaGroupOneDeduction:
   output applicable content boolean
   output relief content money
 ```
+
+```catala
+scope GaliciaGroupOneDeduction:
+  definition applicable equals group_one and (inheritance or life_insurance_death)
+  definition relief equals if applicable then tax_charge * 0.99 else $0.00
+```
