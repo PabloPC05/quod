@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-16",
+  "role": "auditor",
+  "module": "Aplusbalearsrebates",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-35",
+      "summary": "Aplica primero bonificaciones estatales y después autonómicas. Revisión estática de 12d30e96a0e685162064c29c4602a4eb58cb1f0f7d00c1c178c66bd795797a5a."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-35",
+      "summary": "Recibe las dos cuantías efectivas. No determina el derecho ni la cuantía de cada fase.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

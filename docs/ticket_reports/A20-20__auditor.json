@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-20",
+  "role": "auditor",
+  "module": "Aplusasturiasmultiplier",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-22",
+      "summary": "Aplica grupo I por muerte, con intervalos y tipos literales. En los demás casos usa el coeficiente suministrado. Revisión estática de 19d10d981fdb0af3977b9d3450f286f020be2c1b509c1ca0c21bb38655713829."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-22",
+      "summary": "Falta art. 22 estatal, incluida la corrección por salto entre tramos.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

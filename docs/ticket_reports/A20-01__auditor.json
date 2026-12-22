@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-01",
+  "role": "auditor",
+  "module": "Aplusandaluciaisd",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-37",
+      "summary": "Las 11 filas de tarifa coinciden. En igualdad usa la anterior. Revisión estática de 270fa906220692e8a4bfb72d3ed1bf649c71753b32abc7950cd4e9d2fc2bb33b."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-37",
+      "summary": "Base liquidable recibida sin productor.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

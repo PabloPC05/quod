@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-18",
+  "role": "auditor",
+  "module": "Aplusriojadocuments",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-48",
+      "summary": "Distingue primera copia, documento, objeto, registro y exclusiones. Agrega cuota fija. Revisión estática de f9c4f158c7bc61efad00fa0b0e6d064388b3e8b2ee4fd0554469b42e945cac61."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-48",
+      "summary": "Base, sujeción a otros tributos y cuota fija precalculadas. No discrimina tipos especiales.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-14",
+  "role": "auditor",
+  "module": "Aplusasturiasdocuments",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-33",
+      "summary": "Multiplica la base por el tipo indicado. Revisión estática de 2beec27cec0b90852a52534df498bdc984e7db4bb527f1bf9cd27de654d5ebdb."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-33",
+      "summary": "No resuelve requisitos del 31.2 ni selección del tipo en 34 y siguientes.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}
