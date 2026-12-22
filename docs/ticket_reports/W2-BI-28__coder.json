@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W2-BI-28",
+  "role": "coder",
+  "module": "Bizkaia_deduction_carryforward",
+  "thresholds_verified": [
+    "36 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "summary": "Solo saldos de origen elegibles y vigentes. Se separan las deducciones condicionadas a edad y se limita el total por cuota disponible."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "93 bis y 93 ter",
+      "summary": "No hay ejercicio de origen. Debe acreditarse la vigencia de cinco años en el llamador o revisar el contrato.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-28 --role coder --base 85481dc1",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/cross_check_wave2.py W2-BI-28 --coder-branch lab2/bi --oracle-branch lab2/or-bi --base lab2/wired --json",
+      "status": "ok"
+    }
+  ]
+}
