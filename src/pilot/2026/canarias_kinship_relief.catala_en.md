@@ -21,3 +21,9 @@ declaration scope CanariasKinshipRelief:
   output applicable content boolean
   output relief content money
 ```
+
+```catala
+scope CanariasKinshipRelief:
+  definition applicable equals ((kinship_group = 1) or (kinship_group = 2) or (kinship_group = 3)) and (inheritance or accumulated_life_insurance)
+  definition relief equals if applicable then tax_charge * 0.999 else $0.00
+```
