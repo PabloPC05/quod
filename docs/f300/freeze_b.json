@@ -1,0 +1,634 @@
+{
+  "public_sha256": "4231b6ed849fe8d76de66efa39be6de0b89cde983655461c82ad86af985bd962",
+  "planner_sha256": "f6f2d2315accab97c54bbc69baa9164ff644f63e77656a82039f8b8795908c69",
+  "tickets": [
+    {
+      "id": "F300-051",
+      "catala_metadata": "declaration scope BatchBClientIncomeShare:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "ee41d10427c13c92bcdefc7db5a9618fe2fe481138c79db0239284b564f67dd6",
+      "boundary_thresholds": [
+        "75"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-052",
+      "catala_metadata": "declaration scope BatchBExtraActivityLimit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "77da75a2d9a12e579f69eeb7571d2cc5cb2b03c79e8fefc96984cd8a5ee7becb",
+      "boundary_thresholds": [
+        "30"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-053",
+      "catala_metadata": "declaration scope BatchBCareRelativeDisability:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d5316eed607cecf6b79cd92fba2b5eda13f515632f3d64dd711d434d813057d6",
+      "boundary_thresholds": [
+        "33"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-054",
+      "catala_metadata": "declaration scope BatchBCapitalizedUnemploymentAdvice:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "8b8e9860e5785251093df08f8a4cd4992d575a272694c8cd152389eb6c7f2973",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-055",
+      "catala_metadata": "declaration scope BatchBCollaboratingRelativeDiscount:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "80716a0da083f08a6df3332da45c78603e0368d0a308702967139966c9f13842",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-056",
+      "catala_metadata": "declaration scope BatchBCityContributionDiscount:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "09c9fda6d5d269da9995c444f2f97f11e52762f3c92539e983cfdda4f5ccf24f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-057",
+      "catala_metadata": "declaration scope BatchBFarmRelativeDiscount:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "be07a7b72c2a0f2f59be086c08adc21f26e6805abe482c4df44a86a13a1b78d3",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-058",
+      "catala_metadata": "declaration scope BatchBReturnToWorkDiscount:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "799bfe16f54b7170675112f3218c5fffae992c034157fc6db1a6903aa7758fc1",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-059",
+      "catala_metadata": "declaration scope BatchBChildCareDiscount:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "4a2654f94a7bc316eb28f9165ec5db24b3815f0973ca620ce90dbb5942c0f082",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-060",
+      "catala_metadata": "declaration scope BatchBCapitalizedCessationAdvice:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "afbfb2e5d31b560eac64cd8894ffa608359e6b49468461b9fc90acce774fb5eb",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-061",
+      "catala_metadata": "declaration scope BatchBAdultChildDisability:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "b6e836dc994c5d2b4ccccfce814b5088048140287a43f99b0e9ba390b08b05a1",
+      "boundary_thresholds": [
+        "33"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-062",
+      "catala_metadata": "declaration scope BatchBDeferredDebtSurcharge:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "ee7b967ce54332faca6ac9194e8ea47ddd0dbdee54569d519daa93a2f9423680",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-063",
+      "catala_metadata": "declaration scope BatchBLatePaymentSurcharge:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "07caaba846b4502e587b9cac03ef7e666e4910356182976f0f0c6061e2dbea87",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-064",
+      "catala_metadata": "declaration scope BatchBSettlementPenalty:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "13f5c5ab2d617e9aac2e2162db4e210e61f137ed23464c54d27c0abfe65795d2",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-065",
+      "catala_metadata": "declaration scope BatchBEnforcementCosts:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "b6c91d1460420e499048e2f4a5fd091a033dff263d3ce837cea5ea4510f1948b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-066",
+      "catala_metadata": "declaration scope BatchBOccupationalReserveMinimum:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "6e07880de528d57ce51bc32f8bffd5d00a2d2919ba3e4e26c3d8d7b79ab39a94",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-067",
+      "catala_metadata": "declaration scope BatchBOccupationalFundTransfer:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "114464f97282a63392465d9bdc61160cf189a40fd44bc3eee835d07b49e171a0",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-068",
+      "catala_metadata": "declaration scope BatchBOccupationalReserveShortfall:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d4d9afb4e5292053b296cef6903219f0e8cbdc507fd0e5708a6264e5510ee8b5",
+      "boundary_thresholds": [
+        "80"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-069",
+      "catala_metadata": "declaration scope BatchBSeniorSicknessReduction:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "5fe14bfe17a57daaa509474dd1e934b825ae049fcc8be44ee8eea864526b840b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-070",
+      "catala_metadata": "declaration scope BatchBEmploymentSolidarity:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "cc60029d4cb8a48dc53443ea02c102d615f8317f1a96625e51a2988cd3202e46",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-071",
+      "catala_metadata": "declaration scope BatchBArtistEmploymentSolidarity:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "0aaf86be7af16a5b32c5169b1cd74db600e053371b63cbd92f697d4e5b59ae15",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-072",
+      "catala_metadata": "declaration scope BatchBChildCareHoursReduction:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "bf7a2b2eb4db59fc7dbfba0a066172181bc5540f2b9211224d095d4db7d0135c",
+      "boundary_thresholds": [
+        "50"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-073",
+      "catala_metadata": "declaration scope BatchBAssistanceMinimumComponent:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "a0cee1b4588569a2a8b4bb0102490d3d3455eb6ea874b414d19ea53fd70b13c9",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-074",
+      "catala_metadata": "declaration scope BatchBShortContributionBase:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "81253e7d3861c347fd596019a3494026dd8eca29c945377a4ec76c9086d73b69",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-075",
+      "catala_metadata": "declaration scope BatchBEarlyRetirementDisability:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "97906ad5fb5deb1d76955b6f3e0c31d4340b0557fa4445567f616545004aebff",
+      "boundary_thresholds": [
+        "65"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-076",
+      "catala_metadata": "declaration scope BatchBInitialRetirementShare:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "7378d1ddc73288348e58aea9480d01647d761769f7c09c50322c1b4854790a3b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-077",
+      "catala_metadata": "declaration scope BatchBActiveRetirementFirstYear:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "e591dbd9ca265e2c6edf39f9b905fa14e92bd003318432e93a327e42345cb86d",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-078",
+      "catala_metadata": "declaration scope BatchBPartialRetirementMinimum:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "a3a8425eb1ae97dd95f497e2e7c7acf26d66bf032d5f94e9893cf1c7f88ab5c0",
+      "boundary_thresholds": [
+        "25"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-079",
+      "catala_metadata": "declaration scope BatchBWidowGuaranteedShare:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "3c4b11040da3fcd72e89e26a2fdf5175570bbd587101b150167070a90ef683a6",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-080",
+      "catala_metadata": "declaration scope BatchBWidowRateException:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "05c5852412a34a09227324bdb486deaf5321f5b02bcfd94782ec3c2393fccac0",
+      "boundary_thresholds": [
+        "52"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-081",
+      "catala_metadata": "declaration scope BatchBInactiveArtistContribution:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "c85c143706ac9341815ced6bc0ba06ceae081cb48d40ba7d6572c5782f1dbea8",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-082",
+      "catala_metadata": "declaration scope BatchBFarmInactivityRatio:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d4933d4bf440bf07273cd2ca8a4c7d75e32e30a1832c60ed4ae0cacb63a94b6a",
+      "boundary_thresholds": [
+        "76.67"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-083",
+      "catala_metadata": "declaration scope BatchBFarmWageGuarantee:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "13b566ee906aa740bb668f1935a425f078c0ca9afac59844f2ec7f332b7c0f4c",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-084",
+      "catala_metadata": "declaration scope BatchBMandatoryReinsuranceMinimum:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "7d55b60c6d7f7275f508388cbfa8a936cd781719a2894ea3d181edd519aec24c",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-085",
+      "catala_metadata": "declaration scope BatchBPartialUnemploymentMaximum:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "c3f3ed3c6ab665b179feff59d2dc4fc411ded0a2b3467c9212b7d26b6b47adcd",
+      "boundary_thresholds": [
+        "70"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-086",
+      "catala_metadata": "declaration scope BatchBInitialUnemploymentBenefit:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "995abd2064018aafd40fa44b7b8613c76a0aafc72036545cc9f10d8fdfc4a40f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-087",
+      "catala_metadata": "declaration scope BatchBSubsidyIncomeLimit:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "ed40f7217cfe2c06115ab077c6f1fea0e1fec6c88b18bbb0fe8b8815d7e3f772",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-088",
+      "catala_metadata": "declaration scope BatchBInitialUnemploymentSubsidy:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "5e2a15dd5b083affb26485b09659c2eaf37af1721b0091082d548353ec4970e5",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-089",
+      "catala_metadata": "declaration scope BatchBSeniorUnemploymentSubsidy:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "86a13d55d156bc9565d7a17b025cef10877d33bcfc7b4f1482ec26956f4f7363",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-090",
+      "catala_metadata": "declaration scope BatchBFarmUnemploymentContribution:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "7fb00f23237dcd0cb90f8476d2faba586470d951637fc6e7f1f5825443bae3f7",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-091",
+      "catala_metadata": "declaration scope BatchBSelfEmploymentSolidarity:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "60c50861738bb32f6a8f751d9107f319c035d9630ba4588eec4b70e76173aad7",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-092",
+      "catala_metadata": "declaration scope BatchBSelfEmployedArtistSolidarity:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "6794241cda06703cb8eb17b340ba9bdad89df0bd201f827f9f60fe918a96a817",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-093",
+      "catala_metadata": "declaration scope BatchBConcurrentWorkRefund:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "78f77345ac39c07047599247f070a45dec17aea661256599b42f4ef2e877cf46",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-094",
+      "catala_metadata": "declaration scope BatchBFarmIncomeShare:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "5a36b78dea67458f78bb4da451db80a05e6e93afbab018c6d4dd956ab913cee6",
+      "boundary_thresholds": [
+        "50"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-095",
+      "catala_metadata": "declaration scope BatchBFarmBaseThreshold:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "e58a2a0ed063173d73a7f42dc393d5657f5d2b5e3bf23932481a796bd2034e86",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-096",
+      "catala_metadata": "declaration scope BatchBCessationContributionShare:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "1a8b21bae56c75fdd996712159b7dd3026e4f08e740e05dcfe14bc1951e96114",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-097",
+      "catala_metadata": "declaration scope BatchBCessationLossRatio:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "0a1cd894793c76b3af60f1184957b9b6f092c9b8f26c6747436d0e33bc16f3b1",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-098",
+      "catala_metadata": "declaration scope BatchBOrdinaryCessationBenefit:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "f2bb63433fc88ccc57ad5db4814e1026e26c5ebfc76d920c029aa5905f8071a3",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-099",
+      "catala_metadata": "declaration scope BatchBCessationReserveMinimum:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "3fd568bd937405c08b1d2e315a3644d791eb8e812aaeb33b996fbe6aa3a31663",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-100",
+      "catala_metadata": "declaration scope BatchBBirthSinglePayment:\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "fd141ba9c94581314ff7cdb0465e39411268ef985d757a7f90bed03efb26a814",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    }
+  ]
+}

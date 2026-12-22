@@ -1,0 +1,2007 @@
+{
+  "year": 2026,
+  "base": "b59d3332",
+  "contract": "Una cláusula por artículo. conditions_met acredita todos los demás presupuestos del supuesto seleccionado. Si es falso devolver cero o false. Magnitudes no negativas. measure en unidades indicadas, puntos porcentuales sobre 100. eligible_amount es el importe al que aplicar el porcentaje o límite descrito, sin otros topes, ajustes ni liquidación. Prestaciones por su unidad de devengo. No se resuelven vigencia individual ni excepciones ajenas a la cláusula.",
+  "units": [
+    {
+      "id": "F300-001",
+      "unit": "CCAA_ANDALUCIA:2026:art-27",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-27",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        646,
+        655
+      ],
+      "clause_line": 648,
+      "title": "Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de la vivienda habitual.",
+      "module": "Batch_areductionandaluciaart27",
+      "scope": "BatchAReductionAndaluciaArt27",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de la vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-002",
+      "unit": "CCAA_ANDALUCIA:2026:art-30",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-30",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        678,
+        703
+      ],
+      "clause_line": 680,
+      "title": "Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de empresas individuales o negocios profesionales.",
+      "module": "Batch_areductionandaluciaart30",
+      "scope": "BatchAReductionAndaluciaArt30",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de empresas individuales o negocios profesionales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-003",
+      "unit": "CCAA_ANDALUCIA:2026:art-31",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-31",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        704,
+        731
+      ],
+      "clause_line": 706,
+      "title": "Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de participaciones en entidades.",
+      "module": "Batch_areductionandaluciaart31",
+      "scope": "BatchAReductionAndaluciaArt31",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «mortis causa» de participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-004",
+      "unit": "CCAA_ANDALUCIA:2026:art-32",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-32",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        732,
+        759
+      ],
+      "clause_line": 734,
+      "title": "Reducción propia por la donación de dinero a descendientes para la adquisición de la vivienda habitual.",
+      "module": "Batch_areductionandaluciaart32",
+      "scope": "BatchAReductionAndaluciaArt32",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción propia por la donación de dinero a descendientes para la adquisición de la vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-005",
+      "unit": "CCAA_ANDALUCIA:2026:art-33",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-33",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        760,
+        785
+      ],
+      "clause_line": 762,
+      "title": "Reducción propia por la donación de vivienda habitual a descendientes.",
+      "module": "Batch_areductionandaluciaart33",
+      "scope": "BatchAReductionAndaluciaArt33",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción propia por la donación de vivienda habitual a descendientes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-006",
+      "unit": "CCAA_ANDALUCIA:2026:art-34",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-34",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        786,
+        805
+      ],
+      "clause_line": 788,
+      "title": "Reducción propia por donación de dinero a parientes para la constitución o ampliación de una empresa individual o negocio profesional.",
+      "module": "Batch_areductionandaluciaart34",
+      "scope": "BatchAReductionAndaluciaArt34",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción propia por donación de dinero a parientes para la constitución o ampliación de una empresa individual o negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-007",
+      "unit": "CCAA_ANDALUCIA:2026:art-35",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-35",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        806,
+        829
+      ],
+      "clause_line": 808,
+      "title": "Mejora de la reducción estatal de la base imponible por la adquisición «inter vivos» de empresas individuales o negocios profesionales.",
+      "module": "Batch_areductionandaluciaart35",
+      "scope": "BatchAReductionAndaluciaArt35",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «inter vivos» de empresas individuales o negocios profesionales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-008",
+      "unit": "CCAA_ANDALUCIA:2026:art-36",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-36",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        830,
+        855
+      ],
+      "clause_line": 832,
+      "title": "Mejora de la reducción estatal de la base imponible por la adquisición «inter vivos» de participaciones en entidades.",
+      "module": "Batch_areductionandaluciaart36",
+      "scope": "BatchAReductionAndaluciaArt36",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Mejora de la reducción estatal de la base imponible por la adquisición «inter vivos» de participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-009",
+      "unit": "CCAA_ARAGON:2026:art-131-2",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-2",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1051,
+        1058
+      ],
+      "clause_line": 1053,
+      "title": "Reducción en la adquisición mortis causa por personas con discapacidad.",
+      "module": "Batch_areductionaragonart1312",
+      "scope": "BatchAReductionAragonArt1312",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la adquisición mortis causa por personas con discapacidad.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-010",
+      "unit": "CCAA_ARAGON:2026:art-131-3",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-3",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1059,
+        1092
+      ],
+      "clause_line": 1061,
+      "title": "Reducción por la adquisición *mortis causa* de empresa individual o negocio profesional.",
+      "module": "Batch_areductionaragonart1313",
+      "scope": "BatchAReductionAragonArt1313",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *mortis causa* de empresa individual o negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-011",
+      "unit": "CCAA_ARAGON:2026:art-131-4",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-4",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1093,
+        1128
+      ],
+      "clause_line": 1095,
+      "title": "Reducción por la adquisición *mortis causa* sobre participaciones en entidades.",
+      "module": "Batch_areductionaragonart1314",
+      "scope": "BatchAReductionAragonArt1314",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *mortis causa* sobre participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-012",
+      "unit": "CCAA_ARAGON:2026:art-131-5",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-5",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1129,
+        1166
+      ],
+      "clause_line": 1131,
+      "title": "Reducción en la base imponible del impuesto a favor del cónyuge y de los ascendientes y descendientes.",
+      "module": "Batch_areductionaragonart1315",
+      "scope": "BatchAReductionAragonArt1315",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la base imponible del impuesto a favor del cónyuge y de los ascendientes y descendientes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-013",
+      "unit": "CCAA_ARAGON:2026:art-131-6",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-6",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1167,
+        1188
+      ],
+      "clause_line": 1169,
+      "title": "Reducción por la adquisición mortis causa sobre empresa individual, negocio profesional o participaciones en entidades por causahabientes distintos del cónyuge o descendientes.",
+      "module": "Batch_areductionaragonart1316",
+      "scope": "BatchAReductionAragonArt1316",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición mortis causa sobre empresa individual, negocio profesional o participaciones en entidades por causahabientes distintos del cónyuge o descendientes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-014",
+      "unit": "CCAA_ARAGON:2026:art-131-7",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-7",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1189,
+        1218
+      ],
+      "clause_line": 1191,
+      "title": "Reducción por la creación de empresas y empleo.",
+      "module": "Batch_areductionaragonart1317",
+      "scope": "BatchAReductionAragonArt1317",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la creación de empresas y empleo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-015",
+      "unit": "CCAA_ARAGON:2026:art-131-8",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-8",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1219,
+        1242
+      ],
+      "clause_line": 1221,
+      "title": "Reducción por la adquisición mortis causa de la vivienda habitual de la persona fallecida.",
+      "module": "Batch_areductionaragonart1318",
+      "scope": "BatchAReductionAragonArt1318",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición mortis causa de la vivienda habitual de la persona fallecida.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-016",
+      "unit": "CCAA_ARAGON:2026:art-132-1",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-1",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1287,
+        1310
+      ],
+      "clause_line": 1289,
+      "title": "Reducción por la adquisición *inter vivos* de empresas individuales o negocios profesionales.",
+      "module": "Batch_areductionaragonart1321",
+      "scope": "BatchAReductionAragonArt1321",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *inter vivos* de empresas individuales o negocios profesionales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-017",
+      "unit": "CCAA_ARAGON:2026:art-132-2",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-2",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1311,
+        1352
+      ],
+      "clause_line": 1313,
+      "title": "Reducción en la base imponible del impuesto a favor del cónyuge y de los hijos del donante.",
+      "module": "Batch_areductionaragonart1322",
+      "scope": "BatchAReductionAragonArt1322",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la base imponible del impuesto a favor del cónyuge y de los hijos del donante.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-018",
+      "unit": "CCAA_ARAGON:2026:art-132-3",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-3",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1353,
+        1384
+      ],
+      "clause_line": 1355,
+      "title": "Reducción por la adquisición *inter vivos* de participaciones en entidades.",
+      "module": "Batch_areductionaragonart1323",
+      "scope": "BatchAReductionAragonArt1323",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición *inter vivos* de participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-019",
+      "unit": "CCAA_ARAGON:2026:art-132-4",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-4",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1385,
+        1410
+      ],
+      "clause_line": 1387,
+      "title": "Reducción por la adquisición ínter vivos sobre participaciones en entidades por donatarios distintos del cónyuge o descendientes.",
+      "module": "Batch_areductionaragonart1324",
+      "scope": "BatchAReductionAragonArt1324",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición ínter vivos sobre participaciones en entidades por donatarios distintos del cónyuge o descendientes.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-020",
+      "unit": "CCAA_ARAGON:2026:art-132-5",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-5",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1411,
+        1436
+      ],
+      "clause_line": 1413,
+      "title": "Reducción por la creación de empresas y empleo.",
+      "module": "Batch_areductionaragonart1325",
+      "scope": "BatchAReductionAragonArt1325",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la creación de empresas y empleo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-021",
+      "unit": "CCAA_ARAGON:2026:art-132-8",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-8",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1463,
+        1490
+      ],
+      "clause_line": 1465,
+      "title": "Reducción en la base imponible del impuesto a favor de los hijos del donante para la adquisición de vivienda habitual.",
+      "module": "Batch_areductionaragonart1328",
+      "scope": "BatchAReductionAragonArt1328",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la base imponible del impuesto a favor de los hijos del donante para la adquisición de vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-022",
+      "unit": "CCAA_ASTURIAS:2026:art-18",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-18",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        899,
+        922
+      ],
+      "clause_line": 901,
+      "title": "Reducción de la base imponible por la adquisición mortis causa de empresas individuales, negocios profesionales y participaciones en entidades por herederos con grado de parentesco con el causante.",
+      "module": "Batch_areductionasturiasart18",
+      "scope": "BatchAReductionAsturiasArt18",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de empresas individuales, negocios profesionales y participaciones en entidades por herederos con grado de parentesco con el causante.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-023",
+      "unit": "CCAA_ASTURIAS:2026:art-18-bis",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-18-bis",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        923,
+        946
+      ],
+      "clause_line": 925,
+      "title": "Reducción de la base imponible por la adquisición mortis causa de explotaciones agrarias y de elementos afectos a las mismas.",
+      "module": "Batch_areductionasturiasart18bis",
+      "scope": "BatchAReductionAsturiasArt18Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de explotaciones agrarias y de elementos afectos a las mismas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-024",
+      "unit": "CCAA_ASTURIAS:2026:art-18-ter",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-18-ter",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        947,
+        974
+      ],
+      "clause_line": 949,
+      "title": "Reducción de la base imponible por la adquisición mortis causa de empresas individuales, negocios profesionales y participaciones en entidades por herederos sin grado de parentesco con el causante.",
+      "module": "Batch_areductionasturiasart18ter",
+      "scope": "BatchAReductionAsturiasArt18Ter",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de empresas individuales, negocios profesionales y participaciones en entidades por herederos sin grado de parentesco con el causante.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-025",
+      "unit": "CCAA_ASTURIAS:2026:art-18-quater",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-18-quater",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        975,
+        998
+      ],
+      "clause_line": 977,
+      "title": "Reducción de la base imponible por la adquisición mortis causa de bienes destinados a la constitución, ampliación o adquisición de una empresa o de un negocio profesional.",
+      "module": "Batch_areductionasturiasart18quater",
+      "scope": "BatchAReductionAsturiasArt18Quater",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición mortis causa de bienes destinados a la constitución, ampliación o adquisición de una empresa o de un negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-026",
+      "unit": "CCAA_ASTURIAS:2026:art-19",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-19",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        999,
+        1026
+      ],
+      "clause_line": 1001,
+      "title": "Reducción de la base imponible por la adquisición inter vivos de empresas individuales, negocios profesionales y participaciones en entidades por donatarios con grado de parentesco con el donante.",
+      "module": "Batch_areductionasturiasart19",
+      "scope": "BatchAReductionAsturiasArt19",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de empresas individuales, negocios profesionales y participaciones en entidades por donatarios con grado de parentesco con el donante.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-027",
+      "unit": "CCAA_ASTURIAS:2026:art-19-bis",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-19-bis",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1027,
+        1050
+      ],
+      "clause_line": 1029,
+      "title": "Reducción de la base imponible por la adquisición inter vivos de explotaciones agrarias y de elementos afectos a las mismas.",
+      "module": "Batch_areductionasturiasart19bis",
+      "scope": "BatchAReductionAsturiasArt19Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de explotaciones agrarias y de elementos afectos a las mismas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-028",
+      "unit": "CCAA_ASTURIAS:2026:art-19-ter",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-19-ter",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1051,
+        1082
+      ],
+      "clause_line": 1053,
+      "title": "Reducción de la base imponible por la adquisición inter vivos de empresas individuales, negocios profesionales y participaciones en entidades por donatarios sin grado de parentesco con el donante.",
+      "module": "Batch_areductionasturiasart19ter",
+      "scope": "BatchAReductionAsturiasArt19Ter",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de empresas individuales, negocios profesionales y participaciones en entidades por donatarios sin grado de parentesco con el donante.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-029",
+      "unit": "CCAA_ASTURIAS:2026:art-19-quater",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-19-quater",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1083,
+        1110
+      ],
+      "clause_line": 1085,
+      "title": "Reducción de la base imponible por la adquisición inter vivos de bienes destinados a la constitución, ampliación o adquisición de una empresa o de un negocio profesional.",
+      "module": "Batch_areductionasturiasart19quater",
+      "scope": "BatchAReductionAsturiasArt19Quater",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción de la base imponible por la adquisición inter vivos de bienes destinados a la constitución, ampliación o adquisición de una empresa o de un negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-030",
+      "unit": "CCAA_ASTURIAS:2026:art-20",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-20",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1111,
+        1136
+      ],
+      "clause_line": 1113,
+      "title": "Reducción en las donaciones dinerarias de ascendientes a descendientes para la adquisición de la primera vivienda habitual que tenga la consideración de protegida.",
+      "module": "Batch_areductionasturiasart20",
+      "scope": "BatchAReductionAsturiasArt20",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en las donaciones dinerarias de ascendientes a descendientes para la adquisición de la primera vivienda habitual que tenga la consideración de protegida.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-031",
+      "unit": "CCAA_ANDALUCIA:2026:art-40",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-40",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        896,
+        917
+      ],
+      "clause_line": 898,
+      "title": "Bonificación en adquisiciones inter vivos.",
+      "module": "Batch_acreditandaluciaart40",
+      "scope": "BatchACreditAndaluciaArt40",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en adquisiciones inter vivos.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-032",
+      "unit": "CCAA_ANDALUCIA:2026:art-48",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-48",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        1028,
+        1037
+      ],
+      "clause_line": 1030,
+      "title": "Bonificaciones de la cuota tributaria en la constitución y en el ejercicio de opción de compra en contratos de arrendamiento vinculados a determinadas operaciones de dación en pago.",
+      "module": "Batch_acreditandaluciaart48",
+      "scope": "BatchACreditAndaluciaArt48",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria en la constitución y en el ejercicio de opción de compra en contratos de arrendamiento vinculados a determinadas operaciones de dación en pago.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-033",
+      "unit": "CCAA_ARAGON:2026:art-121-4",
+      "norm": "CCAA_ARAGON",
+      "article": "art-121-4",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        671,
+        694
+      ],
+      "clause_line": 675,
+      "title": "Bonificación en cuota aplicable a la adquisición de su vivienda habitual por parte de personas físicas incluidas en determinados colectivos.",
+      "module": "Batch_acreditaragonart1214",
+      "scope": "BatchACreditAragonArt1214",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de su vivienda habitual por parte de personas físicas incluidas en determinados colectivos.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-034",
+      "unit": "CCAA_ARAGON:2026:art-121-5",
+      "norm": "CCAA_ARAGON",
+      "article": "art-121-5",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        695,
+        730
+      ],
+      "clause_line": 697,
+      "title": "Bonificación en cuota aplicable a la adquisición de vivienda habitual por familias numerosas.",
+      "module": "Batch_acreditaragonart1215",
+      "scope": "BatchACreditAragonArt1215",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de vivienda habitual por familias numerosas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-035",
+      "unit": "CCAA_ARAGON:2026:art-121-7",
+      "norm": "CCAA_ARAGON",
+      "article": "art-121-7",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        743,
+        754
+      ],
+      "clause_line": 745,
+      "title": "Bonificación de la cuota tributaria en los arrendamientos de determinadas fincas urbanas y rústicas.",
+      "module": "Batch_acreditaragonart1217",
+      "scope": "BatchACreditAragonArt1217",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota tributaria en los arrendamientos de determinadas fincas urbanas y rústicas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-036",
+      "unit": "CCAA_ARAGON:2026:art-121-10",
+      "norm": "CCAA_ARAGON",
+      "article": "art-121-10",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        775,
+        792
+      ],
+      "clause_line": 777,
+      "title": "Bonificaciones de la cuota tributaria en la dación en pago de la vivienda habitual.",
+      "module": "Batch_acreditaragonart12110",
+      "scope": "BatchACreditAragonArt12110",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria en la dación en pago de la vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-037",
+      "unit": "CCAA_ARAGON:2026:art-122-3",
+      "norm": "CCAA_ARAGON",
+      "article": "art-122-3",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        853,
+        888
+      ],
+      "clause_line": 855,
+      "title": "Bonificación en cuota aplicable a la adquisición de vivienda habitual por familias numerosas.",
+      "module": "Batch_acreditaragonart1223",
+      "scope": "BatchACreditAragonArt1223",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de vivienda habitual por familias numerosas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-038",
+      "unit": "CCAA_ARAGON:2026:art-122-7",
+      "norm": "CCAA_ARAGON",
+      "article": "art-122-7",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        917,
+        934
+      ],
+      "clause_line": 919,
+      "title": "Bonificación de la cuota tributaria en operaciones de préstamo a microempresas.",
+      "module": "Batch_acreditaragonart1227",
+      "scope": "BatchACreditAragonArt1227",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota tributaria en operaciones de préstamo a microempresas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-039",
+      "unit": "CCAA_ARAGON:2026:art-122-10",
+      "norm": "CCAA_ARAGON",
+      "article": "art-122-10",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        957,
+        978
+      ],
+      "clause_line": 961,
+      "title": "Bonificación en cuota aplicable a la adquisición de su vivienda habitual por parte de personas físicas incluidas en determinados colectivos.",
+      "module": "Batch_acreditaragonart12210",
+      "scope": "BatchACreditAragonArt12210",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en cuota aplicable a la adquisición de su vivienda habitual por parte de personas físicas incluidas en determinados colectivos.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-040",
+      "unit": "CCAA_ARAGON:2026:art-131-10",
+      "norm": "CCAA_ARAGON",
+      "article": "art-131-10",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1249,
+        1260
+      ],
+      "clause_line": 1251,
+      "title": "Bonificación por la adquisición mortis causa de la vivienda habitual de la persona fallecida.",
+      "module": "Batch_acreditaragonart13110",
+      "scope": "BatchACreditAragonArt13110",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación por la adquisición mortis causa de la vivienda habitual de la persona fallecida.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-041",
+      "unit": "CCAA_ARAGON:2026:art-132-6",
+      "norm": "CCAA_ARAGON",
+      "article": "art-132-6",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1437,
+        1454
+      ],
+      "clause_line": 1439,
+      "title": "Bonificación de la cuota del impuesto a favor del cónyuge, ascendientes y descendientes mayores de 21 años del donante.",
+      "module": "Batch_acreditaragonart1326",
+      "scope": "BatchACreditAragonArt1326",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota del impuesto a favor del cónyuge, ascendientes y descendientes mayores de 21 años del donante.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-042",
+      "unit": "CCAA_ARAGON:2026:art-150-1",
+      "norm": "CCAA_ARAGON",
+      "article": "art-150-1",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        1779,
+        1788
+      ],
+      "clause_line": 1781,
+      "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad.",
+      "module": "Batch_acreditaragonart1501",
+      "scope": "BatchACreditAragonArt1501",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-043",
+      "unit": "CCAA_ANDALUCIA:2026:art-43",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-43",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        928,
+        959
+      ],
+      "clause_line": 930,
+      "title": "Tipo de gravamen reducido para promover una política social de vivienda.",
+      "module": "Batch_achargeandaluciaart43",
+      "scope": "BatchAChargeAndaluciaArt43",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para promover una política social de vivienda.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-044",
+      "unit": "CCAA_ANDALUCIA:2026:art-44",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-44",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        960,
+        985
+      ],
+      "clause_line": 962,
+      "title": "Tipo de gravamen reducido para la adquisición de viviendas para su reventa por profesionales inmobiliarios.",
+      "module": "Batch_achargeandaluciaart44",
+      "scope": "BatchAChargeAndaluciaArt44",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para la adquisición de viviendas para su reventa por profesionales inmobiliarios.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-045",
+      "unit": "CCAA_ANDALUCIA:2026:art-45",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-45",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        986,
+        1009
+      ],
+      "clause_line": 988,
+      "title": "Tipo de gravamen reducido para determinadas operaciones en las que participen las sociedades de garantía recíproca o las sociedades mercantiles del sector público estatal o andaluz cuyo objeto sea la prestación de garantías.",
+      "module": "Batch_achargeandaluciaart45",
+      "scope": "BatchAChargeAndaluciaArt45",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para determinadas operaciones en las que participen las sociedades de garantía recíproca o las sociedades mercantiles del sector público estatal o andaluz cuyo objeto sea la prestación de garantías.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-046",
+      "unit": "CCAA_ANDALUCIA:2026:art-46",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-46",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        1010,
+        1023
+      ],
+      "clause_line": 1012,
+      "title": "Tipo de gravamen reducido para la adquisición de determinados vehículos impulsados de manera eficiente y sostenible.",
+      "module": "Batch_achargeandaluciaart46",
+      "scope": "BatchAChargeAndaluciaArt46",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para la adquisición de determinados vehículos impulsados de manera eficiente y sostenible.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-047",
+      "unit": "CCAA_ANDALUCIA:2026:art-49",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-49",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        1038,
+        1041
+      ],
+      "clause_line": 1040,
+      "title": "Tipo de gravamen general para los documentos notariales.",
+      "module": "Batch_achargeandaluciaart49",
+      "scope": "BatchAChargeAndaluciaArt49",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen general para los documentos notariales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-048",
+      "unit": "CCAA_ANDALUCIA:2026:art-50",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-50",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        1042,
+        1073
+      ],
+      "clause_line": 1044,
+      "title": "Tipo de gravamen reducido para promover una política social de vivienda.",
+      "module": "Batch_achargeandaluciaart50",
+      "scope": "BatchAChargeAndaluciaArt50",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para promover una política social de vivienda.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-049",
+      "unit": "CCAA_ANDALUCIA:2026:art-51",
+      "norm": "CCAA_ANDALUCIA",
+      "article": "art-51",
+      "tax_year": 2026,
+      "territory": "andalucia",
+      "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+      "version": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+      "lines": [
+        1074,
+        1085
+      ],
+      "clause_line": 1076,
+      "title": "Tipo de gravamen reducido para determinadas operaciones en las que participen las sociedades de garantía recíproca o las sociedades mercantiles del sector público estatal o andaluz cuyo objeto sea la prestación de garantías.",
+      "module": "Batch_achargeandaluciaart51",
+      "scope": "BatchAChargeAndaluciaArt51",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para determinadas operaciones en las que participen las sociedades de garantía recíproca o las sociedades mercantiles del sector público estatal o andaluz cuyo objeto sea la prestación de garantías.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-050",
+      "unit": "CCAA_ARAGON:2026:art-121-3",
+      "norm": "CCAA_ARAGON",
+      "article": "art-121-3",
+      "tax_year": 2026,
+      "territory": "aragon",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "lines": [
+        657,
+        670
+      ],
+      "clause_line": 659,
+      "title": "Tipo impositivo de determinadas operaciones inmobiliarias en función del cumplimiento de ciertos requisitos.",
+      "module": "Batch_achargearagonart1213",
+      "scope": "BatchAChargeAragonArt1213",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo impositivo de determinadas operaciones inmobiliarias en función del cumplimiento de ciertos requisitos.",
+      "rounding": "EUR 0.01 half up once"
+    }
+  ]
+}

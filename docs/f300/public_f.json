@@ -1,0 +1,2007 @@
+{
+  "year": 2026,
+  "base": "b59d3332",
+  "contract": "Una cláusula por artículo. conditions_met acredita todos los demás presupuestos del supuesto seleccionado. Si es falso devolver cero o false. Magnitudes no negativas. measure en unidades indicadas, puntos porcentuales sobre 100. eligible_amount es el importe al que aplicar el porcentaje o límite descrito, sin otros topes, ajustes ni liquidación. Prestaciones por su unidad de devengo. No se resuelven vigencia individual ni excepciones ajenas a la cláusula.",
+  "units": [
+    {
+      "id": "F300-251",
+      "unit": "CCAA_CANARIAS:2026:art-21",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-21",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        967,
+        982
+      ],
+      "clause_line": 969,
+      "title": "Reducción por seguros de vida.",
+      "module": "Batch_freductioncanariasart21",
+      "scope": "BatchFReductionCanariasArt21",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por seguros de vida.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-252",
+      "unit": "CCAA_CANARIAS:2026:art-22",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-22",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        983,
+        1014
+      ],
+      "clause_line": 985,
+      "title": "Reducción por la adquisición de una empresa individual o de un negocio profesional.",
+      "module": "Batch_freductioncanariasart22",
+      "scope": "BatchFReductionCanariasArt22",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de una empresa individual o de un negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-253",
+      "unit": "CCAA_CANARIAS:2026:art-22-bis",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-22-bis",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1015,
+        1064
+      ],
+      "clause_line": 1017,
+      "title": "Reducción por la adquisición de participaciones en entidades.",
+      "module": "Batch_freductioncanariasart22bis",
+      "scope": "BatchFReductionCanariasArt22Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-254",
+      "unit": "CCAA_CANARIAS:2026:art-22-ter",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-22-ter",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1065,
+        1082
+      ],
+      "clause_line": 1067,
+      "title": "Reducción por la adquisición de la vivienda habitual del causante.",
+      "module": "Batch_freductioncanariasart22ter",
+      "scope": "BatchFReductionCanariasArt22Ter",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de la vivienda habitual del causante.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-255",
+      "unit": "CCAA_CANARIAS:2026:art-23",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-23",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1083,
+        1092
+      ],
+      "clause_line": 1085,
+      "title": "Reducción por la adquisición de bienes integrantes del Patrimonio Histórico o Cultural.",
+      "module": "Batch_freductioncanariasart23",
+      "scope": "BatchFReductionCanariasArt23",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de bienes integrantes del Patrimonio Histórico o Cultural.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-256",
+      "unit": "CCAA_CANARIAS:2026:art-23-bis",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-23-bis",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1093,
+        1100
+      ],
+      "clause_line": 1095,
+      "title": "Reducción por la adquisición de bienes integrantes del Patrimonio Natural.",
+      "module": "Batch_freductioncanariasart23bis",
+      "scope": "BatchFReductionCanariasArt23Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de bienes integrantes del Patrimonio Natural.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-257",
+      "unit": "CCAA_CANARIAS:2026:art-24",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-24",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1101,
+        1122
+      ],
+      "clause_line": 1107,
+      "title": "Reducción por sobreimposición decenal.",
+      "module": "Batch_freductioncanariasart24",
+      "scope": "BatchFReductionCanariasArt24",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por sobreimposición decenal.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-258",
+      "unit": "CCAA_CANARIAS:2026:art-26",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-26",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1187,
+        1226
+      ],
+      "clause_line": 1189,
+      "title": "Reducción por la adquisición de una empresa o negocio profesional.",
+      "module": "Batch_freductioncanariasart26",
+      "scope": "BatchFReductionCanariasArt26",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de una empresa o negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-259",
+      "unit": "CCAA_CANARIAS:2026:art-26-bis",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-26-bis",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1227,
+        1268
+      ],
+      "clause_line": 1229,
+      "title": "Reducción por la adquisición de participaciones en entidades.",
+      "module": "Batch_freductioncanariasart26bis",
+      "scope": "BatchFReductionCanariasArt26Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la adquisición de participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-260",
+      "unit": "CCAA_CANARIAS:2026:art-26-ter",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-26-ter",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1269,
+        1296
+      ],
+      "clause_line": 1271,
+      "title": "Reducción por la donación de cantidades en metálico con destino a la adquisición o rehabilitación de la vivienda habitual.",
+      "module": "Batch_freductioncanariasart26ter",
+      "scope": "BatchFReductionCanariasArt26Ter",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la donación de cantidades en metálico con destino a la adquisición o rehabilitación de la vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-261",
+      "unit": "CCAA_CANARIAS:2026:art-26-quater",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-26-quater",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1297,
+        1330
+      ],
+      "clause_line": 1299,
+      "title": "Reducción por la donación de cantidades en metálico con destino a la constitución o adquisición de una empresa individual o un negocio profesional o para adquirir participaciones en entidades.",
+      "module": "Batch_freductioncanariasart26quater",
+      "scope": "BatchFReductionCanariasArt26Quater",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por la donación de cantidades en metálico con destino a la constitución o adquisición de una empresa individual o un negocio profesional o para adquirir participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-262",
+      "unit": "CCAA_CANARIAS:2026:art-26-quinquies",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-26-quinquies",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1331,
+        1338
+      ],
+      "clause_line": 1333,
+      "title": "Reducción por aportaciones a patrimonios protegidos de personas con discapacidad.",
+      "module": "Batch_freductioncanariasart26quinquies",
+      "scope": "BatchFReductionCanariasArt26Quinquies",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por aportaciones a patrimonios protegidos de personas con discapacidad.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-263",
+      "unit": "CCAA_CANTABRIA:2026:art-5",
+      "norm": "CCAA_CANTABRIA",
+      "article": "art-5",
+      "tax_year": 2026,
+      "territory": "cantabria",
+      "source": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+      "version": "b0a707d5bcda0b0fbd8c44276ecee5cce047b603",
+      "lines": [
+        601,
+        694
+      ],
+      "clause_line": 623,
+      "title": "Reducciones de la base imponible.",
+      "module": "Batch_freductioncantabriaart5",
+      "scope": "BatchFReductionCantabriaArt5",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducciones de la base imponible.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-264",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-14",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-14",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        718,
+        739
+      ],
+      "clause_line": 720,
+      "title": "Reducción en adquisiciones «mortis causa» de una empresa individual, un negocio profesional o participaciones en entidades.",
+      "module": "Batch_freductioncastillalamanchaart14",
+      "scope": "BatchFReductionCastillaLaManchaArt14",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en adquisiciones «mortis causa» de una empresa individual, un negocio profesional o participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-265",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-16",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-16",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        748,
+        769
+      ],
+      "clause_line": 750,
+      "title": "Reducción en adquisiciones «inter vivos» de una empresa individual, un negocio profesional o participaciones en entidades.",
+      "module": "Batch_freductioncastillalamanchaart16",
+      "scope": "BatchFReductionCastillaLaManchaArt16",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en adquisiciones «inter vivos» de una empresa individual, un negocio profesional o participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-266",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-16-bis",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-16-bis",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        770,
+        797
+      ],
+      "clause_line": 780,
+      "title": "Reducciones de la base imponible por la cesión de bienes inscritos en el Catálogo del Patrimonio Cultural de Castilla-La Mancha.",
+      "module": "Batch_freductioncastillalamanchaart16bis",
+      "scope": "BatchFReductionCastillaLaManchaArt16Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducciones de la base imponible por la cesión de bienes inscritos en el Catálogo del Patrimonio Cultural de Castilla-La Mancha.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-267",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-14",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-14",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        574,
+        583
+      ],
+      "clause_line": 576,
+      "title": "Reducción en las adquisiciones de bienes muebles integrantes del patrimonio cultural.",
+      "module": "Batch_freductioncastillayleonart14",
+      "scope": "BatchFReductionCastillaYLeonArt14",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en las adquisiciones de bienes muebles integrantes del patrimonio cultural.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-268",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-15",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-15",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        584,
+        599
+      ],
+      "clause_line": 586,
+      "title": "Reducción por indemnizaciones y por adquisiciones de víctimas del terrorismo y de violencia de género.",
+      "module": "Batch_freductioncastillayleonart15",
+      "scope": "BatchFReductionCastillaYLeonArt15",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por indemnizaciones y por adquisiciones de víctimas del terrorismo y de violencia de género.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-269",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-16",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-16",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        600,
+        609
+      ],
+      "clause_line": 602,
+      "title": "Reducción en la adquisición de explotaciones agrarias.",
+      "module": "Batch_freductioncastillayleonart16",
+      "scope": "BatchFReductionCastillaYLeonArt16",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la adquisición de explotaciones agrarias.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-270",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-17",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-17",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        610,
+        659
+      ],
+      "clause_line": 612,
+      "title": "Reducción en la adquisición de empresas individuales, negocios profesionales y participaciones en entidades.",
+      "module": "Batch_freductioncastillayleonart17",
+      "scope": "BatchFReductionCastillaYLeonArt17",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en la adquisición de empresas individuales, negocios profesionales y participaciones en entidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-271",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-18",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-18",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        668,
+        671
+      ],
+      "clause_line": 670,
+      "title": "Reducción por las donaciones realizadas al patrimonio especialmente protegido de contribuyentes con discapacidad.",
+      "module": "Batch_freductioncastillayleonart18",
+      "scope": "BatchFReductionCastillaYLeonArt18",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por las donaciones realizadas al patrimonio especialmente protegido de contribuyentes con discapacidad.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-272",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-19",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-19",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        678,
+        699
+      ],
+      "clause_line": 680,
+      "title": "Reducción por donaciones para la adquisición de vivienda habitual.",
+      "module": "Batch_freductioncastillayleonart19",
+      "scope": "BatchFReductionCastillaYLeonArt19",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por donaciones para la adquisición de vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-273",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-20",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-20",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        700,
+        717
+      ],
+      "clause_line": 702,
+      "title": "Reducción por donaciones para la constitución o ampliación de una empresa individual o de un negocio profesional.",
+      "module": "Batch_freductioncastillayleonart20",
+      "scope": "BatchFReductionCastillaYLeonArt20",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción por donaciones para la constitución o ampliación de una empresa individual o de un negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-274",
+      "unit": "CCAA_ASTURIAS:2026:art-32-sexies",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-32-sexies",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1385,
+        1394
+      ],
+      "clause_line": 1387,
+      "title": "Deducción aplicable a las transmisiones de inmuebles para construcción de vivienda protegida.",
+      "module": "Batch_fcreditasturiasart32sexies",
+      "scope": "BatchFCreditAsturiasArt32Sexies",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción aplicable a las transmisiones de inmuebles para construcción de vivienda protegida.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-275",
+      "unit": "CCAA_ASTURIAS:2026:art-32-septies",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-32-septies",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1395,
+        1406
+      ],
+      "clause_line": 1397,
+      "title": "Deducción aplicable a las transmisiones patrimoniales onerosas en el desarrollo de políticas públicas.",
+      "module": "Batch_fcreditasturiasart32septies",
+      "scope": "BatchFCreditAsturiasArt32Septies",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción aplicable a las transmisiones patrimoniales onerosas en el desarrollo de políticas públicas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-276",
+      "unit": "CCAA_ASTURIAS:2026:art-39-bis",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-39-bis",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1477,
+        1486
+      ],
+      "clause_line": 1479,
+      "title": "Deducción aplicable a las escrituras y actas notariales que contengan actos o contratos relacionados con la construcción de vivienda protegida.",
+      "module": "Batch_fcreditasturiasart39bis",
+      "scope": "BatchFCreditAsturiasArt39Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción aplicable a las escrituras y actas notariales que contengan actos o contratos relacionados con la construcción de vivienda protegida.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-277",
+      "unit": "CCAA_CANARIAS:2026:art-26-sexies",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-26-sexies",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1339,
+        1352
+      ],
+      "clause_line": 1341,
+      "title": "Bonificación de la cuota por parentesco.",
+      "module": "Batch_fcreditcanariasart26sexies",
+      "scope": "BatchFCreditCanariasArt26Sexies",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota por parentesco.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-278",
+      "unit": "CCAA_CANARIAS:2026:art-35",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-35",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1535,
+        1554
+      ],
+      "clause_line": 1537,
+      "title": "Bonificaciones de la cuota por transmisiones de la vivienda habitual para el adquirente.",
+      "module": "Batch_fcreditcanariasart35",
+      "scope": "BatchFCreditCanariasArt35",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota por transmisiones de la vivienda habitual para el adquirente.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-279",
+      "unit": "CCAA_CANARIAS:2026:art-35-bis",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-35-bis",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1555,
+        1574
+      ],
+      "clause_line": 1557,
+      "title": "Bonificaciones en la cuota en relación a determinadas operaciones sujetas al impuesto sobre transmisiones patrimoniales y actos jurídicos documentados.",
+      "module": "Batch_fcreditcanariasart35bis",
+      "scope": "BatchFCreditCanariasArt35Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones en la cuota en relación a determinadas operaciones sujetas al impuesto sobre transmisiones patrimoniales y actos jurídicos documentados.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-280",
+      "unit": "CCAA_CANTABRIA:2026:art-8",
+      "norm": "CCAA_CANTABRIA",
+      "article": "art-8",
+      "tax_year": 2026,
+      "territory": "cantabria",
+      "source": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+      "version": "b0a707d5bcda0b0fbd8c44276ecee5cce047b603",
+      "lines": [
+        811,
+        864
+      ],
+      "clause_line": 813,
+      "title": "Bonificaciones autonómicas.",
+      "module": "Batch_fcreditcantabriaart8",
+      "scope": "BatchFCreditCantabriaArt8",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones autonómicas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-281",
+      "unit": "CCAA_CANTABRIA:2026:art-15",
+      "norm": "CCAA_CANTABRIA",
+      "article": "art-15",
+      "tax_year": 2026,
+      "territory": "cantabria",
+      "source": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+      "version": "b0a707d5bcda0b0fbd8c44276ecee5cce047b603",
+      "lines": [
+        1309,
+        1340
+      ],
+      "clause_line": 1313,
+      "title": "Bonificación de la cuota en caso de arrendamientos destinados a vivienda.",
+      "module": "Batch_fcreditcantabriaart15",
+      "scope": "BatchFCreditCantabriaArt15",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación de la cuota en caso de arrendamientos destinados a vivienda.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-282",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-17",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-17",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        798,
+        817
+      ],
+      "clause_line": 804,
+      "title": "Bonificaciones de la cuota del Impuesto sobre Sucesiones y Donaciones, en adquisiciones “mortis causa”.",
+      "module": "Batch_fcreditcastillalamanchaart17",
+      "scope": "BatchFCreditCastillaLaManchaArt17",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota del Impuesto sobre Sucesiones y Donaciones, en adquisiciones “mortis causa”.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-283",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-17-bis",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-17-bis",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        818,
+        833
+      ],
+      "clause_line": 824,
+      "title": "Bonificaciones de la cuota del Impuesto sobre Sucesiones y Donaciones en adquisiciones “inter vivos”.",
+      "module": "Batch_fcreditcastillalamanchaart17bis",
+      "scope": "BatchFCreditCastillaLaManchaArt17Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota del Impuesto sobre Sucesiones y Donaciones en adquisiciones “inter vivos”.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-284",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-23",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-23",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        1030,
+        1049
+      ],
+      "clause_line": 1032,
+      "title": "Deducciones en transmisiones onerosas de explotaciones agrarias.",
+      "module": "Batch_fcreditcastillalamanchaart23",
+      "scope": "BatchFCreditCastillaLaManchaArt23",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducciones en transmisiones onerosas de explotaciones agrarias.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-285",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-24",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-24",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        1050,
+        1075
+      ],
+      "clause_line": 1052,
+      "title": "Deducción en las adquisiciones de local de negocios para la constitución de una empresa o puesta en marcha de un negocio profesional.",
+      "module": "Batch_fcreditcastillalamanchaart24",
+      "scope": "BatchFCreditCastillaLaManchaArt24",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción en las adquisiciones de local de negocios para la constitución de una empresa o puesta en marcha de un negocio profesional.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-286",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-25",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-25",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        1076,
+        1095
+      ],
+      "clause_line": 1078,
+      "title": "Bonificaciones de la cuota tributaria por actuaciones en suelo industrial y terciario.",
+      "module": "Batch_fcreditcastillalamanchaart25",
+      "scope": "BatchFCreditCastillaLaManchaArt25",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria por actuaciones en suelo industrial y terciario.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-287",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-26",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-26",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        1096,
+        1105
+      ],
+      "clause_line": 1098,
+      "title": "Bonificaciones de la cuota tributaria para comunidades de regantes y sociedades de garantía recíproca.",
+      "module": "Batch_fcreditcastillalamanchaart26",
+      "scope": "BatchFCreditCastillaLaManchaArt26",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria para comunidades de regantes y sociedades de garantía recíproca.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-288",
+      "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-27",
+      "norm": "CCAA_CASTILLA_LA_MANCHA",
+      "article": "art-27",
+      "tax_year": 2026,
+      "territory": "castilla_la_mancha",
+      "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+      "version": "48d5294f256160c6c3bca73b014a17696f623da0",
+      "lines": [
+        1106,
+        1113
+      ],
+      "clause_line": 1110,
+      "title": "Bonificaciones de la cuota tributaria en la constitución y ejecución de opción de compra en contratos de arrendamiento vinculados a determinadas operaciones de dación en pago.",
+      "module": "Batch_fcreditcastillalamanchaart27",
+      "scope": "BatchFCreditCastillaLaManchaArt27",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria en la constitución y ejecución de opción de compra en contratos de arrendamiento vinculados a determinadas operaciones de dación en pago.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-289",
+      "unit": "CCAA_CASTILLA_Y_LEON:2026:art-20-bis",
+      "norm": "CCAA_CASTILLA_Y_LEON",
+      "article": "art-20-bis",
+      "tax_year": 2026,
+      "territory": "castilla_y_leon",
+      "source": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "source_sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
+      "version": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
+      "lines": [
+        718,
+        729
+      ],
+      "clause_line": 720,
+      "title": "Bonificación en adquisiciones «inter vivos».",
+      "module": "Batch_fcreditcastillayleonart20bis",
+      "scope": "BatchFCreditCastillaYLeonArt20Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificación en adquisiciones «inter vivos».",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-290",
+      "unit": "CCAA_ASTURIAS:2026:art-27",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-27",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1254,
+        1271
+      ],
+      "clause_line": 1256,
+      "title": "Tipo de gravamen aplicable a la adquisición de viviendas calificadas de protección pública por el Principado de Asturias, así como a la constitución y cesión de derechos reales sobre los mismos.",
+      "module": "Batch_fchargeasturiasart27",
+      "scope": "BatchFChargeAsturiasArt27",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a la adquisición de viviendas calificadas de protección pública por el Principado de Asturias, así como a la constitución y cesión de derechos reales sobre los mismos.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-291",
+      "unit": "CCAA_ASTURIAS:2026:art-28",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-28",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1272,
+        1283
+      ],
+      "clause_line": 1274,
+      "title": "Tipo de gravamen aplicable a los inmuebles incluidos en la transmisión global de empresas individuales o negocios profesionales.",
+      "module": "Batch_fchargeasturiasart28",
+      "scope": "BatchFChargeAsturiasArt28",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a los inmuebles incluidos en la transmisión global de empresas individuales o negocios profesionales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-292",
+      "unit": "CCAA_ASTURIAS:2026:art-31-bis",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-31-bis",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1298,
+        1325
+      ],
+      "clause_line": 1300,
+      "title": "Tipo de gravamen aplicable a las transmisiones de inmuebles cuando el adquirente sea una persona física o jurídica que tenga la consideración de gran tenedor.",
+      "module": "Batch_fchargeasturiasart31bis",
+      "scope": "BatchFChargeAsturiasArt31Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las transmisiones de inmuebles cuando el adquirente sea una persona física o jurídica que tenga la consideración de gran tenedor.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-293",
+      "unit": "CCAA_ASTURIAS:2026:art-32",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-32",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1326,
+        1333
+      ],
+      "clause_line": 1330,
+      "title": "Tipos de gravamen aplicables a la transmisión onerosa de bienes muebles.",
+      "module": "Batch_fchargeasturiasart32",
+      "scope": "BatchFChargeAsturiasArt32",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipos de gravamen aplicables a la transmisión onerosa de bienes muebles.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-294",
+      "unit": "CCAA_ASTURIAS:2026:art-35",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-35",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1421,
+        1428
+      ],
+      "clause_line": 1423,
+      "title": "Tipo de gravamen aplicable a las escrituras y actas notariales que contengan actos o contratos por los que se transmitan viviendas de protección pública.",
+      "module": "Batch_fchargeasturiasart35",
+      "scope": "BatchFChargeAsturiasArt35",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las escrituras y actas notariales que contengan actos o contratos por los que se transmitan viviendas de protección pública.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-295",
+      "unit": "CCAA_ASTURIAS:2026:art-37",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-37",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1433,
+        1454
+      ],
+      "clause_line": 1435,
+      "title": "Tipo de gravamen aplicable a las escrituras y actas notariales en las que se formalice la declaración de obra nueva o la división horizontal de edificios destinados a viviendas en alquiler para vivienda habitual.",
+      "module": "Batch_fchargeasturiasart37",
+      "scope": "BatchFChargeAsturiasArt37",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las escrituras y actas notariales en las que se formalice la declaración de obra nueva o la división horizontal de edificios destinados a viviendas en alquiler para vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-296",
+      "unit": "CCAA_ASTURIAS:2026:art-38",
+      "norm": "CCAA_ASTURIAS",
+      "article": "art-38",
+      "tax_year": 2026,
+      "territory": "asturias",
+      "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+      "version": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+      "lines": [
+        1455,
+        1472
+      ],
+      "clause_line": 1457,
+      "title": "Tipo de gravamen aplicable a las escrituras y actas notariales que contengan actos o contratos por los que se transmitan viviendas destinadas a arrendamiento para vivienda habitual.",
+      "module": "Batch_fchargeasturiasart38",
+      "scope": "BatchFChargeAsturiasArt38",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen aplicable a las escrituras y actas notariales que contengan actos o contratos por los que se transmitan viviendas destinadas a arrendamiento para vivienda habitual.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-297",
+      "unit": "CCAA_CANARIAS:2026:art-31",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-31",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1411,
+        1470
+      ],
+      "clause_line": 1415,
+      "title": "Tipo de gravamen general aplicable en las transmisiones patrimoniales onerosas.",
+      "module": "Batch_fchargecanariasart31",
+      "scope": "BatchFChargeCanariasArt31",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen general aplicable en las transmisiones patrimoniales onerosas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-298",
+      "unit": "CCAA_CANARIAS:2026:art-32",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-32",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1471,
+        1486
+      ],
+      "clause_line": 1473,
+      "title": "Tipo de gravamen reducido en la adquisición de vivienda habitual por familias numerosas.",
+      "module": "Batch_fchargecanariasart32",
+      "scope": "BatchFChargeCanariasArt32",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido en la adquisición de vivienda habitual por familias numerosas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-299",
+      "unit": "CCAA_CANARIAS:2026:art-33",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-33",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1487,
+        1504
+      ],
+      "clause_line": 1489,
+      "title": "Tipo de gravamen reducido en la adquisición de vivienda habitual por personas con discapacidad.",
+      "module": "Batch_fchargecanariasart33",
+      "scope": "BatchFChargeCanariasArt33",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido en la adquisición de vivienda habitual por personas con discapacidad.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-300",
+      "unit": "CCAA_CANARIAS:2026:art-33-bis",
+      "norm": "CCAA_CANARIAS",
+      "article": "art-33-bis",
+      "tax_year": 2026,
+      "territory": "canarias",
+      "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+      "version": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+      "lines": [
+        1505,
+        1524
+      ],
+      "clause_line": 1507,
+      "title": "Tipo de gravamen reducido en la adquisición de vivienda habitual por familias monoparentales.",
+      "module": "Batch_fchargecanariasart33bis",
+      "scope": "BatchFChargeCanariasArt33Bis",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido en la adquisición de vivienda habitual por familias monoparentales.",
+      "rounding": "EUR 0.01 half up once"
+    }
+  ]
+}
