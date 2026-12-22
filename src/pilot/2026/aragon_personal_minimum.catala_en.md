@@ -18,3 +18,9 @@ declaration scope AragonPersonalMinimum:
   output applicable content boolean
   output minimum_amount content money
 ```
+
+```catala
+scope AragonPersonalMinimum:
+  definition applicable equals personal_liability
+  definition minimum_amount equals if applicable then $700000.00 else $0.00
+```
