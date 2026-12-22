@@ -2,10 +2,10 @@
 import argparse
 import json
 import re
+import sys
 from decimal import Decimal
 from pathlib import Path
 from generate import digest, money
-from extract import regex
 
 PLAN = Path(__file__).with_name("round2.json")
 NUMBER = r"(?:[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)(?:,[0-9]+)?"
@@ -81,12 +81,18 @@ def extract(kind, parts):
 def body(kind, p, scopes):
     if kind == "age_band":
         return f"""scope {scopes[0]}:
-  definition fertility_treatment_deduction equals
-    if general_income_limit_met and (treatment_amount > $0)
-       and (taxpayer_age >= {p['lower']}) and (taxpayer_age <= {p['upper']})
-    then {money(p['fixed'])} * deduction_amount_coefficient else $0"""
+  label no_right_to_fertility_treatment_deduction_art_4_uno_ab
+  definition fertility_treatment_deduction equals $0
+
+  exception no_right_to_fertility_treatment_deduction_art_4_uno_ab
+  definition fertility_treatment_deduction
+  under condition
+    general_income_limit_met and (treatment_amount > $0)
+    and (taxpayer_age >= {p['lower']}) and (taxpayer_age <= {p['upper']})
+  consequence equals
+    {money(p['fixed'])} * (Decimal.max of (0.0, deduction_amount_coefficient))"""
     if kind == "rates":
-        expr = "match rate_class with\n" + "\n".join(
+        expr = "match rate_class with pattern\n" + "\n".join(
             f"    -- {key}: {p[key]/100:.4f}" for key in CLASSES)
         return f"""scope {scopes[0]}:
   definition surcharge_rate equals
@@ -106,7 +112,7 @@ scope {scopes[1]}:
     if kind == "carry":
         return f"""scope {scopes[0]}:
   definition applicable_pending_deductions equals
-    Money.min of (Money.max of ($0, available_gross_tax),
+    Money.min of ((Money.max of ($0, available_gross_tax)),
       (Money.max of ($0, pending_rent_deduction))
       + (if taxpayer_age < {p['strict_age']}
          then (Money.max of ($0, pending_descendants_deduction))
@@ -174,7 +180,8 @@ def render(plan):
     p = extract(kind, parts)
     if p != {k: Decimal(v) for k, v in plan["expected"].items()}:
         raise ValueError("extracción distinta de la referencia")
-    source = "\n\n".join(parts.values())
+    # Sangrar las citas para que Catala conserve el texto sin leer directivas.
+    source = re.sub(r"^> ", "    > ", "\n\n".join(parts.values()), flags=re.M)
     module = (t["module_header"]+"\n\n"+source+"\n\n```catala-metadata\n"+t["catala_metadata"]
               +"\n```\n\n```catala\n"+body(kind, p, t["scopes"])+"\n```\n")
     return {t["target_file"]: module, t["test_file"]: "\n".join(tests(t, kind, p))+"\n"}
@@ -183,9 +190,15 @@ def render(plan):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
+    parser.add_argument("--cohort", choices=("historical", "pending", "all"), default="all")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=False)
     for plan in json.loads(PLAN.read_text()):
+        cohort = "historical" if plan["kind"] in {"age_band", "rates"} else "pending"
+        if args.cohort not in ("all", cohort):
+            continue
+        if plan["kind"] == "carry":
+            print("W2-BI-28 bloqueado para uso fiscal. Solo saldos ya elegibles.", file=sys.stderr)
         for rel, text in render(plan).items():
             dest = args.out / plan["ticket"] / rel
             dest.parent.mkdir(parents=True, exist_ok=True)

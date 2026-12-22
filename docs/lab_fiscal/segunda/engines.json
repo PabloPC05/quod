@@ -1,0 +1,110 @@
+{
+  "hist": {
+    "ref": "8dec5104",
+    "typecheck_s": 45.737,
+    "ocaml": {
+      "passed": 105,
+      "total": 122,
+      "seconds": null
+    },
+    "python": {
+      "passed": 105,
+      "total": 122,
+      "seconds": 1.407
+    },
+    "c": {
+      "passed": 105,
+      "total": 122,
+      "seconds": 3.872
+    }
+  },
+  "base": {
+    "ref": "3706404e",
+    "typecheck_s": 45.108,
+    "ocaml": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 8.756
+    },
+    "python": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 1.313
+    },
+    "c": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 3.713
+    }
+  },
+  "repaired": {
+    "ref": "a04377d5",
+    "typecheck_s": 49.693,
+    "ocaml": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 9.2
+    },
+    "python": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 1.557
+    },
+    "c": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 4.123
+    }
+  },
+  "contrast": {
+    "ref": "c3ea21da",
+    "typecheck_s": 50.893,
+    "ocaml": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 7.909
+    },
+    "python": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 1.289
+    },
+    "c": {
+      "passed": 122,
+      "total": 122,
+      "seconds": 3.882
+    }
+  },
+  "ip": {
+    "ref": "d5440ede",
+    "cross_seconds": 84.588,
+    "passed": {
+      "coder": {
+        "c": 7,
+        "ocaml": 7,
+        "python": 7
+      },
+      "oracle": {
+        "c": 9,
+        "ocaml": 9,
+        "python": 9
+      }
+    }
+  },
+  "bi": {
+    "ref": "11d7f3bc",
+    "cross_seconds": 60.49,
+    "passed": {
+      "coder": {
+        "c": 8,
+        "ocaml": 8,
+        "python": 8
+      },
+      "oracle": {
+        "c": 12,
+        "ocaml": 12,
+        "python": 12
+      }
+    }
+  }
+}
