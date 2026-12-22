@@ -23,3 +23,13 @@ declaration scope ExtremaduraGeneralCharge:
   output applicable content boolean
   output charge content money
 ```
+
+```catala
+scope ExtremaduraGeneralCharge:
+  definition applicable equals
+    first_copy and ((deed or notarial_record) and
+      (taxed_as_notarial and not specific_rate_applies))
+
+  definition charge equals
+    if applicable then taxable_base * 0.015 else $0.00
+```
