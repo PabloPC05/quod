@@ -31,3 +31,30 @@ declaration scope CorporateAdvanceSettlement:
   output payable content money
   output refund content money
 ```
+
+```catala
+scope CorporateAdvanceSettlement:
+  definition payable equals
+    if minimum_charge_applies then
+      if minimum_charge >= withholding + payments_on_account + instalments then
+        minimum_charge - withholding - payments_on_account - instalments
+      else
+        $0.00
+    else
+      if net_charge >= withholding + payments_on_account + instalments then
+        net_charge - withholding - payments_on_account - instalments
+      else
+        $0.00
+
+  definition refund equals
+    if minimum_charge_applies then
+      if withholding + payments_on_account + instalments > minimum_charge then
+        withholding + payments_on_account + instalments - minimum_charge
+      else
+        $0.00
+    else
+      if withholding + payments_on_account + instalments > net_charge then
+        withholding + payments_on_account + instalments - net_charge
+      else
+        $0.00
+```
