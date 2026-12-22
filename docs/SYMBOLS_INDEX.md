@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 395 |
+| Scopes | 831 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7809 |
 
 ## 1. Resumen por módulo
 
@@ -67,6 +67,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Asturias_tax_liability` | `src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md` | 1 | 0 | 0 | `Asturias_scale`, `Fiscal_types` |
 | `Asturias_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Asturias_work_accident_descendants_deduction` | `src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_deduction_carryforward` | `src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Canarias_built_heritage_and_home_investment_deductions` | `src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Canarias_company_investment_deduction` | `src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -1370,6 +1371,19 @@ Dependencias: `Fiscal_types`
 - internos: —
 - sub-scopes: —
 - salidas: `work_accident_descendants_deduction` (money)
+
+### `Bizkaia_deduction_carryforward` — `src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaDeductionCarryforward`**
+
+- entradas: `available_gross_tax` (money), `pending_descendants_deduction` (money), `pending_housing_deduction` (money), `pending_rent_deduction` (money), `taxpayer_age` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_pending_deductions` (money)
 
 ### `Canarias_birth_and_large_family_deductions` — `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md`
 
@@ -9731,6 +9745,7 @@ Dependencias: —
 | `BeckhamFamilyMemberEligibility` | scope | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
 | `BeckhamFamilyRelationship` | enumeration | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
 | `BeckhamTaxLiability` | scope | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
+| `BizkaiaDeductionCarryforward` | scope | `Bizkaia_deduction_carryforward` | `src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md` |
 | `BusinessIncomeReductions` | scope | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` |
 | `CanariasAidReducedDeductionBase` | scope | `Canarias_deduction_limits` | `src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md` |
 | `CanariasAscendantsAllowance` | scope | `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` |
