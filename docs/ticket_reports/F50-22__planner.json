@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-22",
+  "role": "planner",
+  "module": "Fifty_protectedwealth",
+  "thresholds_verified": [
+    "99 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "16",
+      "summary": "CCAA_ASTURIAS · 99 % sobre gross_tax para relief_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "status": "ok"
+    }
+  ]
+}

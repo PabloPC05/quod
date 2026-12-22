@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-01",
+  "role": "planner",
+  "module": "Fifty_leasetransfer",
+  "thresholds_verified": [
+    "0,3 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "42",
+      "summary": "CCAA_ANDALUCIA · 0,3 % sobre taxable_base para tax_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "status": "ok"
+    }
+  ]
+}

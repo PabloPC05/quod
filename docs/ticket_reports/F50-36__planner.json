@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F50-36",
+  "role": "planner",
+  "module": "Fifty_culturalwealth",
+  "thresholds_verified": [
+    "90 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "9 bis",
+      "summary": "CCAA_ILLES_BALEARS · 90 % sobre gross_tax para relief_amount.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "status": "ok"
+    }
+  ]
+}
