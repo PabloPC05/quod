@@ -23,3 +23,10 @@ declaration scope CatalunaAgeReduction:
   output applicable content boolean
   output reduction_amount content money
 ```
+
+```catala
+scope CatalunaAgeReduction:
+  definition applicable equals inheritance and group_two and (completed_years >= 75) and (not disability_reduction_applied)
+
+  definition reduction_amount equals if applicable then $275000.00 else $0.00
+```
