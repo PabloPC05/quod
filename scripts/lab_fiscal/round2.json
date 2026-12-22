@@ -1,0 +1,48 @@
+[
+  {
+    "ticket": "W2-CV-23",
+    "fragment": "docs/wave2_backlog/comunitat_valenciana.json",
+    "kind": "age_band",
+    "expected": {
+      "lower": "40",
+      "upper": "45",
+      "fixed": "100"
+    },
+    "source_sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607",
+    "contract": "ee2a640f08c2cd58f72aa57f47b24f2b63a73e611718ecd5aecc576aa73984ac"
+  },
+  {
+    "ticket": "W4-IVR-07",
+    "fragment": "docs/wave4_backlog/iva_regimenes.json",
+    "kind": "rates",
+    "expected": {
+      "General": "5.2",
+      "GoodsUnderTheArticle91OneRate": "1.4",
+      "GoodsUnderTheArticle91TwoRate": "0.50",
+      "ManufacturedTobacco": "1.75"
+    },
+    "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+    "contract": "cca6fe09136d0e90d0cead21d3c708d070e678ac0bb382ec390aa5165408f0c3"
+  },
+  {
+    "ticket": "W5-IP-20",
+    "fragment": "docs/wave5_backlog/ip_itsgf.json",
+    "kind": "filing",
+    "expected": {
+      "strict_limit": "2000000"
+    },
+    "source_sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
+    "contract": "30c9c285cefcd5678200e6bdc4a82469f84ade4c829bbeca48c1dd59232c5cbd"
+  },
+  {
+    "ticket": "W2-BI-28",
+    "fragment": "docs/wave2_backlog/bizkaia.json",
+    "kind": "carry",
+    "expected": {
+      "strict_age": "36",
+      "window": "5"
+    },
+    "source_sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe",
+    "contract": "ef5c0e336f524fd90e77d473d09785a8e3e4b92f0898850e69abf3e86da3e2a7"
+  }
+]
