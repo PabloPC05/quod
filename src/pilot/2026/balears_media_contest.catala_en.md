@@ -20,3 +20,12 @@ declaration scope BalearsMediaContest:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope BalearsMediaContest:
+  definition applicable equals
+    media_contest and (not premium_service) and (not additional_tariff)
+
+  definition applicable_rate equals
+    if applicable then 0.2 else 0.0
+```
