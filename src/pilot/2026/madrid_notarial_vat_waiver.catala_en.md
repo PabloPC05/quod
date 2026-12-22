@@ -22,3 +22,9 @@ declaration scope MadridNotarialVatWaiver:
   output applicable content boolean
   output rate content optional of decimal
 ```
+
+```catala
+scope MadridNotarialVatWaiver:
+  definition applicable equals first_copy and (deed or notarial_record) and real_estate_transfer and vat_article_20_two_waived
+  definition rate equals if applicable then Present content 0.015 else Absent
+```
