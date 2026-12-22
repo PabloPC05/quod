@@ -1,0 +1,26 @@
+{
+  "ticket_id": "W5-IP-05",
+  "role": "coder",
+  "module": "Ip_primary_residence_exemption",
+  "thresholds_verified": [
+    "$0",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "summary": "La valoración y la calificación llegan del llamador. Se limita la exención y se conserva la diferencia. Los valores negativos están fuera del dominio económico."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-IP-05 --role coder --base d327735b",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 ../quod-lab/scripts/lab_fiscal/bench.py",
+      "status": "ok"
+    }
+  ]
+}
