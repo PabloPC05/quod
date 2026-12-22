@@ -1,0 +1,32 @@
+{
+  "ticket_id": "R20-06",
+  "role": "oracle",
+  "module": "Raw_nursing",
+  "thresholds_verified": [
+    "9 meses",
+    "12 meses"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "art-185",
+      "summary": "7 casos independientes según el texto fijado, las remisiones y las convenciones del contrato público R20. Ejecución pendiente de cruce."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-185",
+      "summary": "Se presupone concesión previa de la prestación del art. 183.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}
