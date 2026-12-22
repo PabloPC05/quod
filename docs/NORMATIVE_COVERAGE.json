@@ -1590,13 +1590,13 @@
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
         "pendiente": 44,
-        "pendiente_with_code": 0,
+        "pendiente_with_code": 2,
         "pendiente_with_module": 8,
         "pendiente_without_module": 36,
         "planned_only": 26,
         "total": 47,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
+        "with_effective_catala": 2,
         "with_module": 8
       },
       "indexed": true,
@@ -1612,8 +1612,8 @@
         "with_module_of_total": 17.0
       },
       "planned_tickets_count": 15,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "▓░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "▓░░░░░░░░░░░░░░░░░░░",
       "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2706,10 +2706,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 26,
-      "modules_progress_bar": "███▓▓▓░░░░░░░░░░░░░░",
+      "modules_progress_bar": "███▓▓▓▓░░░░░░░░░░░░░",
       "modules_total_scope": 42,
       "modules_verified_pct": 16.7,
-      "modules_with_effective_catala": 13,
+      "modules_with_effective_catala": 14,
       "planned_without_src_file": 16,
       "precepts_by_state": {
         "auditado": 12,
@@ -28376,11 +28376,11 @@
       "wave": "0"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_filing_obligation",
       "module_path": "src/ip/2026/ip_filing_obligation.catala_en.md",
@@ -28397,7 +28397,12 @@
           "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15"
         }
       ],
-      "reports_present": [],
+      "reports_present": [
+        "auditor",
+        "coder",
+        "oracle",
+        "planner"
+      ],
       "ticket_ids": [
         "W5-IP-20"
       ],
@@ -32637,9 +32642,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 29,
+      "skeletons_only": 28,
       "total_in_src": 394,
-      "with_effective_catala": 365
+      "with_effective_catala": 366
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -32658,13 +32663,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 97,
+      "pendiente_with_code": 99,
       "pendiente_with_module": 136,
       "pendiente_without_module": 6289,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 570,
+      "with_effective_catala": 572,
       "with_module": 609
     },
     "primary_norms_total": 40,
