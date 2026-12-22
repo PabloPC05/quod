@@ -354,6 +354,166 @@
           "art-206"
         ]
       }
+    },
+    "src/full20/2026/raw_casino.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-140-6"
+        ]
+      }
+    },
+    "src/full20/2026/raw_mileage.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "ORDEN_HFP_793_2023_VEHICULO": [
+          "art-1"
+        ]
+      }
+    },
+    "src/full20/2026/raw_fund.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "RDL_1_2002_PLANES_PENSIONES": [
+          "art-18"
+        ]
+      }
+    },
+    "src/full20/2026/raw_household.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "ISD_29_1987": [
+          "art-15"
+        ]
+      }
+    },
+    "src/full20/2026/raw_bullion.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "RIVA_1624_1992": [
+          "art-51-bis"
+        ]
+      }
+    },
+    "src/full20/2026/raw_nursing.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-185"
+        ]
+      }
+    },
+    "src/full20/2026/raw_shares.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-631-14"
+        ]
+      }
+    },
+    "src/full20/2026/raw_natural.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-631-28"
+        ]
+      }
+    },
+    "src/full20/2026/raw_forest.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-631-21"
+        ]
+      }
+    },
+    "src/full20/2026/raw_heritage.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-631-26"
+        ]
+      }
+    },
+    "src/full20/2026/raw_forest_gift.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-632-17"
+        ]
+      }
+    },
+    "src/full20/2026/raw_heritage_gift.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-632-15"
+        ]
+      }
+    },
+    "src/full20/2026/raw_galicia.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-13-quater"
+        ]
+      }
+    },
+    "src/full20/2026/raw_balearic.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-8"
+        ]
+      }
+    },
+    "src/full20/2026/raw_raffles.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-62"
+        ]
+      }
+    },
+    "src/full20/2026/raw_fine.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "LEY_16_1985_PATRIMONIO_HISTORICO": [
+          "art-78"
+        ]
+      }
+    },
+    "src/full20/2026/raw_agreements.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-143"
+        ]
+      }
+    },
+    "src/full20/2026/raw_waste_weight.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_LA_RIOJA": [
+          "art-9"
+        ]
+      }
+    },
+    "src/full20/2026/raw_waste_delivery.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "CCAA_LA_RIOJA": [
+          "art-12"
+        ]
+      }
+    },
+    "src/full20/2026/raw_corporate.catala_en.md": {
+      "wave": "R20",
+      "norms": {
+        "LIS_27_2014": [
+          "art-28"
+        ]
+      }
     }
   },
   "module_overrides": {},
