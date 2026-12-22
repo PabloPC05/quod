@@ -40,7 +40,7 @@ declaration scope BizkaiaDeductionCarryforward:
 ```catala
 scope BizkaiaDeductionCarryforward:
   definition applicable_pending_deductions equals
-    Money.min of (Money.max of ($0, available_gross_tax),
+    Money.min of ((Money.max of ($0, available_gross_tax)),
       (Money.max of ($0, pending_rent_deduction))
       + (if taxpayer_age < 36
          then (Money.max of ($0, pending_descendants_deduction))
