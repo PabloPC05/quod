@@ -1,0 +1,21 @@
+{
+  "ticket_id": "R20-13",
+  "module": "Raw_galicia",
+  "role": "coder",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-13-quater",
+      "summary": "Implementación revisada y contrastada en tres motores. La cobertura de contrato se registra separada del alcance jurídico.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 scripts/lab_fiscal/run20.py /tmp/r20-cross",
+      "status": "ok"
+    }
+  ]
+}

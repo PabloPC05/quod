@@ -1,0 +1,21 @@
+{
+  "ticket_id": "R20-05",
+  "module": "Raw_bullion",
+  "role": "planner",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-51-bis",
+      "summary": "Contrato de hechos originales, fuentes y remisiones congelado antes de generación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/freeze20.py",
+      "status": "ok"
+    }
+  ]
+}

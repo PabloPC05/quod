@@ -1,0 +1,21 @@
+{
+  "ticket_id": "R20-12",
+  "module": "Raw_heritage_gift",
+  "role": "planner",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-632-15",
+      "summary": "Contrato de hechos originales, fuentes y remisiones congelado antes de generación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/freeze20.py",
+      "status": "ok"
+    }
+  ]
+}

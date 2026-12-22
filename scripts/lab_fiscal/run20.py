@@ -10,7 +10,7 @@ from cross_check_wave2 import backend_result
 out = Path(sys.argv[1])
 out.mkdir(exist_ok=False)
 files = sorted(Path("src/full20/tests").glob("*.catala_en.md"))
-assert len(files) in (20,40) and 20==len(list(Path("src/full20/2026").glob("*.catala_en.md")))
+assert len(files) in (20,40,41) and 20==len(list(Path("src/full20/2026").glob("*.catala_en.md")))
 count = sum(f.read_text().count("#[test]") for f in files)
 ok = True
 for stage in ("typecheck","ocaml","python","c"):

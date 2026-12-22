@@ -1,0 +1,55 @@
+{
+  "bench_commit": "f36666d",
+  "development": {
+    "hybrid": {
+      "revision": "531d2500",
+      "exact": 11715,
+      "coverage_modules": 13,
+      "tree": "6707b244cf17f53b9e06ba173563a088bffac6f477b55eb3c1dded64609c05e1",
+      "source_list_sha256": "15e15715c82f97d3cbae7f4cd2cb60577d88a26ec0004244d8d2012abcd12d88"
+    },
+    "luna": {
+      "revision": "823149a8",
+      "exact": 0,
+      "coverage_modules": 0,
+      "tree": "bbcb3e46388b62530e20372708cc5e47d0aa91ee11c7c4388c179dc91cd1181a",
+      "source_list_sha256": "dd9f3080a9ba55c3ec7758e0cbbe17f5635aa977a09e4fcaf2124d3ec14f370b"
+    },
+    "review": {
+      "revision": "0add4a17",
+      "exact": 13804,
+      "coverage_modules": 20,
+      "tree": "b04fe2abf33b21803f87c33c07a83abed8cc9fdc6c0cdec38f38a2faa907408f",
+      "source_list_sha256": "d7cca3d4e7d375c7bcb4cb121e426f53260178b994ccf6124ea92520a0335246"
+    }
+  },
+  "cases": 13804,
+  "final": {
+    "stage": "final",
+    "revision": "0add4a17",
+    "evidence": "mathematical",
+    "official_credit": false,
+    "full_legal_credit": false,
+    "source_list_sha256": "d7cca3d4e7d375c7bcb4cb121e426f53260178b994ccf6124ea92520a0335246",
+    "tree": "b04fe2abf33b21803f87c33c07a83abed8cc9fdc6c0cdec38f38a2faa907408f",
+    "panel": {
+      "cases": 8803,
+      "fields": 45409,
+      "units": 20,
+      "commitment": "7ca4b9df484cab9ad01452fa77686ea42d2b41b32c304348be017c20b0d36059"
+    },
+    "exact_cases": 8803,
+    "metrics": {
+      "requested": 45409,
+      "emitted": 45409,
+      "exact": 45409,
+      "coverage": 1.0,
+      "exact_all": 1.0,
+      "accuracy": 1.0,
+      "monetary_emitted": 2526,
+      "absolute_error": 0,
+      "mae": 0.0,
+      "max_error": 0
+    }
+  }
+}

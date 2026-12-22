@@ -1,0 +1,21 @@
+{
+  "ticket_id": "R20-07",
+  "module": "Raw_shares",
+  "role": "planner",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-631-14",
+      "summary": "Contrato de hechos originales, fuentes y remisiones congelado antes de generación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/freeze20.py",
+      "status": "ok"
+    }
+  ]
+}
