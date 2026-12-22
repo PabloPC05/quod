@@ -18,3 +18,14 @@ declaration scope AndaluciaTransportRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope AndaluciaTransportRate:
+  definition applicable equals
+    heading = 4 or heading = 9 or heading = 5
+
+  definition applicable_rate equals
+    if heading = 4 or heading = 9 then 0.1475
+    else if heading = 5 then 0.12
+    else 0.0
+```
