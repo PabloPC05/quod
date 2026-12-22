@@ -23,3 +23,9 @@ declaration scope AsturiasExemptProperty:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope AsturiasExemptProperty:
+  definition applicable equals property_transfer and acquirer_vat_taxpayer and (exemption_20 or exemption_21 or exemption_22) and not waiver
+  definition applicable_rate equals if applicable then 0.02 else 0.0
+```
