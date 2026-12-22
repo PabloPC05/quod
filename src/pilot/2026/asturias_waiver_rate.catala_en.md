@@ -20,3 +20,9 @@ declaration scope AsturiasWaiverRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope AsturiasWaiverRate:
+  definition applicable equals deed and transfer and explicit_vat_waiver
+  definition applicable_rate equals if applicable then 0.015 else 0.0
+```
