@@ -29,8 +29,8 @@ declaration scope NavarreUnionAndPartyDeduction:
 
 ```catala
 scope NavarreUnionAndPartyDeduction:
-  internal union_base equals Decimal.min of (600.0, decimal of Money.max of ($0.00, union_dues))
-  internal party_base equals Decimal.min of (600.0, decimal of Money.max of ($0.00, political_party_contributions))
-  output union_dues_deduction equals if dues_declared_by_the_organization then $1.00 * (union_base * 15%) else $0.00
-  output political_party_deduction equals if contributions_declared_by_the_party then $1.00 * (party_base * 15%) else $0.00
+  definition union_base equals Decimal.min of (600.0, decimal of (Money.max of ($0.00, union_dues)))
+  definition party_base equals Decimal.min of (600.0, decimal of (Money.max of ($0.00, political_party_contributions)))
+  definition union_dues_deduction equals if dues_declared_by_the_organization then $1.00 * (union_base * 15%) else $0.00
+  definition political_party_deduction equals if contributions_declared_by_the_party then $1.00 * (party_base * 15%) else $0.00
 ```

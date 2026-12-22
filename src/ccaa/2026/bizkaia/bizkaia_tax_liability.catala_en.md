@@ -28,7 +28,7 @@ declaration scope BizkaiaTaxLiability:
 
 ```catala
 scope BizkaiaTaxLiability:
-  internal general_scale_after_reduction content money equals Money.max of ($0, money of (decimal of general_scale_gross_tax - 1615.0))
-  output gross_tax_after_reduction content money equals money of (decimal of gross_tax - decimal of general_scale_gross_tax + decimal of general_scale_after_reduction)
-  output net_tax content money equals Money.max of ($0, money of (decimal of gross_tax_after_reduction - decimal of total_deductions))
+  definition general_scale_after_reduction equals Money.max of ($0, $1.00 * (decimal of general_scale_gross_tax - 1615.0))
+  definition gross_tax_after_reduction equals $1.00 * (decimal of gross_tax - decimal of general_scale_gross_tax + decimal of general_scale_after_reduction)
+  definition net_tax equals Money.max of ($0, $1.00 * (decimal of gross_tax_after_reduction - decimal of total_deductions))
 ```
