@@ -1,0 +1,502 @@
+[
+  {
+    "index": 2699,
+    "name": "InheritanceRelief",
+    "kind": "percent",
+    "value": "50",
+    "unit": "EUR",
+    "scope_es": "Bonificación ordinaria sobre cuota mortis causa en Ceuta o Melilla con residencia exigida y fuera de los grupos I y II.",
+    "quote": "se acumulen al resto de bienes y derechos que integran la porción hereditaria del beneficiario, se efectuará una bonificación del 50 por 100 de la cuota, siempre que el causante hubiera tenido su residencia habitual a la fecha del",
+    "doubt": ""
+  },
+  {
+    "index": 2716,
+    "name": "ValuationFine",
+    "kind": "fixed",
+    "value": "500",
+    "unit": "EUR",
+    "scope_es": "Multa base por incumplir el artículo 18.2 antes de graduación y reducciones.",
+    "quote": "ere el apartado 2 del artículo 18 de esta ley se considerará infracción grave y la sanción consistirá en multa pecuniaria fija de 500 euros.",
+    "doubt": ""
+  },
+  {
+    "index": 3031,
+    "name": "PurposeAllocation",
+    "kind": "ge",
+    "value": "70",
+    "unit": "percent_points",
+    "scope_es": "Proporción mínima de rentas e ingresos computables destinada a fines de interés general.",
+    "quote": "2.° Que destinen, directa o indirectamente, a la realización de dichos fines al menos el 70 por ciento de las siguientes rentas e ingresos:",
+    "doubt": ""
+  },
+  {
+    "index": 3035,
+    "name": "AncillaryTurnover",
+    "kind": "gt",
+    "value": "20",
+    "unit": "percent_points",
+    "scope_es": "Exclusión por exceso de cifra de negocios conjunta de explotaciones auxiliares o complementarias sobre ingresos totales.",
+    "quote": "iar o complementario cuando el importe neto de la cifra de negocios del ejercicio correspondiente al conjunto de ellas exceda del 20 % de los ingresos totales de la entidad.",
+    "doubt": ""
+  },
+  {
+    "index": 3044,
+    "name": "SymbolicBenefit",
+    "kind": "le",
+    "value": "15",
+    "unit": "percent_points",
+    "scope_es": "Límite relativo del valor recibido sobre la aportación para contraprestación simbólica con límite absoluto ya comprobado.",
+    "quote": "atario o beneficiario, de carácter simbólico, siempre y cuando el valor de los bienes o servicios recibidos no represente más del 15 % del valor del donativo, donación o aportación y, en todo caso, no supere el importe de 25",
+    "doubt": ""
+  },
+  {
+    "index": 3045,
+    "name": "RealEstateUsufruct",
+    "kind": "percent",
+    "value": "2",
+    "unit": "EUR",
+    "scope_es": "Base anual por donación de usufructo inmobiliario sobre valor catastral para período anual completo.",
+    "quote": "bienes inmuebles, el importe anual que resulte de aplicar, en cada uno de los períodos impositivos de duración del usufructo, el 2 % al valor catastral, determinándose proporcionalmente al número de días que corresponda en",
+    "doubt": ""
+  },
+  {
+    "index": 3046,
+    "name": "DonationFirstBand",
+    "kind": "cap",
+    "value": "250",
+    "unit": "EUR",
+    "scope_es": "Parte de la base de donativos del IRPF incluida en el primer tramo ordinario.",
+    "quote": "| 250 euros. | 80 |",
+    "doubt": ""
+  },
+  {
+    "index": 3047,
+    "name": "CorporateDonation",
+    "kind": "percent",
+    "value": "40",
+    "unit": "EUR",
+    "scope_es": "Deducción ordinaria del IS sobre base de donativos del artículo 18 sin incremento por reiteración.",
+    "quote": "es previstas en los Capítulos II, III y IV del Título VI de la Ley 43/1995, de 27 de diciembre, del Impuesto sobre Sociedades, el 40 % de la base de la deducción determinada según lo dispuesto en el artículo 18. Las cantidad",
+    "doubt": ""
+  },
+  {
+    "index": 3048,
+    "name": "NonResidentDonation",
+    "kind": "percent",
+    "value": "15",
+    "unit": "EUR",
+    "scope_es": "Límite de base de donativos del IRNR sin establecimiento permanente sobre base imponible conjunta declarada en el plazo legal.",
+    "quote": "caecidos en el plazo de un año desde la fecha del donativo, donación o aportación. La base de esta deducción no podrá exceder del 15 % de la base imponible del conjunto de las declaraciones presentadas en ese plazo.",
+    "doubt": ""
+  },
+  {
+    "index": 3054,
+    "name": "EventAdvertising",
+    "kind": "percent",
+    "value": "15",
+    "unit": "EUR",
+    "scope_es": "Deducción sobre base elegible de publicidad plurianual de acontecimiento excepcional antes del límite por donaciones.",
+    "quote": "esidentes que operen en territorio español mediante establecimiento permanente podrán deducir de la cuota íntegra del impuesto el 15 por 100 de los gastos que, en cumplimiento de los planes y programas de actividades establecidos",
+    "doubt": ""
+  },
+  {
+    "index": 3714,
+    "name": "ManagedHolding",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima en capital de valores mantenidos para dirección y gestión a efectos de entidad patrimonial.",
+    "quote": "d) Los que otorguen, al menos, el 5 por ciento del capital de una entidad y se posean durante un plazo mínimo de un año, con la finalida",
+    "doubt": ""
+  },
+  {
+    "index": 3722,
+    "name": "DividendHolding",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación directa o indirecta mínima en capital o fondos propios para exención de dividendos.",
+    "quote": ") Que el porcentaje de participación, directa o indirecta, en el capital o en los fondos propios de la entidad sea, al menos, del 5 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3723,
+    "name": "ForeignBranchRate",
+    "kind": "ge",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Tipo nominal extranjero mínimo para la vía ordinaria de exención de rentas de establecimiento permanente.",
+    "quote": "aya estado sujeto y no exento a un impuesto de naturaleza idéntica o análoga a este Impuesto con un tipo nominal de, al menos, un 10 por ciento, en los términos del apartado 1 del artículo anterior.",
+    "doubt": ""
+  },
+  {
+    "index": 3725,
+    "name": "SocialWorkAllocation",
+    "kind": "ge",
+    "value": "50",
+    "unit": "percent_points",
+    "scope_es": "Fracción mínima de la asignación a obra benéfico-social aplicada en el período de asignación o el inmediato siguiente.",
+    "quote": "ades asignadas a la obra benéfico-social de las cajas de ahorro y de las fundaciones bancarias deberán aplicarse, al menos, en un 50 por ciento, en el mismo período impositivo al que corresponda la asignación, o en el inmediato sigui",
+    "doubt": ""
+  },
+  {
+    "index": 3726,
+    "name": "CapitalReserve",
+    "kind": "percent",
+    "value": "20",
+    "unit": "EUR",
+    "scope_es": "Reducción ordinaria por reserva de capitalización sobre incremento de fondos propios sin mejora por empleo.",
+    "quote": "de gravamen previsto en los apartados 1 o 6 del artículo 29 de esta ley tendrán derecho a una reducción en la base imponible del 20 por ciento del importe del incremento de sus fondos propios, siempre que se cumplan los siguientes r",
+    "doubt": ""
+  },
+  {
+    "index": 3727,
+    "name": "CorporatePeriod",
+    "kind": "le",
+    "value": "12",
+    "unit": "months",
+    "scope_es": "Duración máxima del período impositivo del IS en meses.",
+    "quote": "3\\. El período impositivo no excederá de 12 meses.",
+    "doubt": ""
+  },
+  {
+    "index": 3731,
+    "name": "ForeignDividendHolding",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima en capital o fondos propios de la no residente para deducción por doble imposición económica.",
+    "quote": "entaje de participación, directa o indirecta, en el capital o en los fondos propios de la entidad no residente sea, al menos, del 5 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3732,
+    "name": "TerritorialIncomeRelief",
+    "kind": "percent",
+    "value": "60",
+    "unit": "EUR",
+    "scope_es": "Bonificación sobre cuota íntegra atribuible a rentas elegibles obtenidas en Ceuta o Melilla.",
+    "quote": "1\\. Tendrá una bonificación del 60 por ciento, la parte de cuota íntegra que corresponda a las rentas obtenidas en Ceuta o Melilla por",
+    "doubt": ""
+  },
+  {
+    "index": 3733,
+    "name": "LocalServicesRelief",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Bonificación sobre cuota íntegra de rentas por servicios locales elegibles.",
+    "quote": "Tendrá una bonificación del 99 por ciento la parte de cuota íntegra que corresponda a las rentas derivadas de la prestación de cual",
+    "doubt": ""
+  },
+  {
+    "index": 3734,
+    "name": "ResearchExpense",
+    "kind": "percent",
+    "value": "25",
+    "unit": "EUR",
+    "scope_es": "Deducción ordinaria por gastos de I+D del período correspondientes al tramo sin exceso sobre la media previa.",
+    "quote": "1.º El 25 por ciento de los gastos efectuados en el período impositivo por este concepto.",
+    "doubt": ""
+  },
+  {
+    "index": 3735,
+    "name": "FilmFirstBand",
+    "kind": "percent",
+    "value": "30",
+    "unit": "EUR",
+    "scope_es": "Deducción de producción audiovisual sobre la base ya asignada al primer tramo estatal.",
+    "quote": "a) Del 30 por ciento respecto del primer millón de base de la deducción.",
+    "doubt": ""
+  },
+  {
+    "index": 3739,
+    "name": "EmployerPension",
+    "kind": "percent",
+    "value": "10",
+    "unit": "EUR",
+    "scope_es": "Deducción sobre contribuciones empresariales imputadas a trabajadores del tramo retributivo inferior sin prorrateo.",
+    "quote": "El sujeto pasivo podrá practicar una deducción en la cuota íntegra del 10 por ciento de las contribuciones empresariales imputadas a favor de los trabajadores con retribucion",
+    "doubt": ""
+  },
+  {
+    "index": 3747,
+    "name": "RentalContinuity",
+    "kind": "ge",
+    "value": "3",
+    "unit": "years",
+    "scope_es": "Plazo mínimo en años de arrendamiento u oferta en alquiler de cada vivienda.",
+    "quote": "b) Que las viviendas permanezcan arrendadas u ofrecidas en arrendamiento durante al menos 3 años. Este plazo se computará:",
+    "doubt": ""
+  },
+  {
+    "index": 3748,
+    "name": "RentalIncomeRelief",
+    "kind": "percent",
+    "value": "40",
+    "unit": "EUR",
+    "scope_es": "Bonificación sobre cuota íntegra atribuible a rentas elegibles de arrendamiento de viviendas.",
+    "quote": "1\\. Tendrá una bonificación del 40 por ciento la parte de cuota íntegra que corresponda a las rentas derivadas del arrendamiento de viv",
+    "doubt": ""
+  },
+  {
+    "index": 3749,
+    "name": "VentureCapitalExemption",
+    "kind": "percent",
+    "value": "99",
+    "unit": "EUR",
+    "scope_es": "Parte exenta de rentas positivas elegibles por transmisión de participaciones de entidades de capital riesgo.",
+    "quote": "rrado, y por la que se modifica la Ley 35/2003, de 4 de noviembre, de Instituciones de Inversión Colectiva, estarán exentas en el 99 por ciento de las rentas positivas que obtengan en la transmisión de valores representativos de la p",
+    "doubt": ""
+  },
+  {
+    "index": 3760,
+    "name": "GroupAgreementFine",
+    "kind": "fixed",
+    "value": "20000",
+    "unit": "EUR",
+    "scope_es": "Multa base de la representante por falta de acuerdos de incorporación posterior en el primer período de aplicación irregular.",
+    "quote": "upo fiscal constituirá infracción tributaria grave de la entidad representante. La sanción consistirá en multa pecuniaria fija de 20.000 euros por el primer período impositivo en que se haya aplicado el régimen sin cumplir este requ",
+    "doubt": ""
+  },
+  {
+    "index": 3774,
+    "name": "MergerCashLimit",
+    "kind": "le",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Límite de compensación dineraria sobre valor nominal o equivalente en fusión por absorción.",
+    "quote": "s de valores representativos del capital social de la otra entidad y, en su caso, de una compensación en dinero que no exceda del 10 por ciento del valor nominal o, a falta de valor nominal, de un valor equivalente al nominal de dich",
+    "doubt": ""
+  },
+  {
+    "index": 3780,
+    "name": "CancelledHolding",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima de la adquirente en la transmitente para no integrar renta por anulación de participación.",
+    "quote": "1\\. Cuando la entidad adquirente participe en el capital o en los fondos propios de la entidad transmitente en, al menos un 5 por ciento, no se integrará en la base imponible de aquella la renta positiva o negativa derivada de",
+    "doubt": ""
+  },
+  {
+    "index": 3785,
+    "name": "ContributionHolding",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima del aportante en fondos propios de la receptora tras aportación no dineraria.",
+    "quote": "Impuesto sobre la Renta de no Residentes, participe en los fondos propios de la entidad que recibe la aportación en, al menos, el 5 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3787,
+    "name": "OperationNoticeFine",
+    "kind": "fixed",
+    "value": "10000",
+    "unit": "EUR",
+    "scope_es": "Multa base por una operación cuya comunicación obligatoria no se presentó en plazo.",
+    "quote": "sentación en plazo de esta comunicación constituye infracción tributaria grave. La sanción consistirá en multa pecuniaria fija de 10.000 euros por cada operación respecto de la que hubiese de suministrarse información.",
+    "doubt": ""
+  },
+  {
+    "index": 3789,
+    "name": "MiningDepletion",
+    "kind": "percent",
+    "value": "30",
+    "unit": "EUR",
+    "scope_es": "Tope ordinario del factor de agotamiento sobre base imponible atribuible a aprovechamientos mineros elegibles.",
+    "quote": "2\\. El factor de agotamiento no excederá del 30 por ciento de la parte de base imponible correspondiente a los aprovechamientos señalados en el apar",
+    "doubt": ""
+  },
+  {
+    "index": 3791,
+    "name": "MiningReinvestment",
+    "kind": "le",
+    "value": "10",
+    "unit": "years",
+    "scope_es": "Plazo máximo en años desde el cierre del período de reducción hasta la inversión del factor de agotamiento minero.",
+    "quote": "te que en concepto de factor de agotamiento reduzca la base imponible en cada período impositivo deberá invertirse en el plazo de 10 años, contados a partir de su conclusión.",
+    "doubt": ""
+  },
+  {
+    "index": 3798,
+    "name": "ForeignControl",
+    "kind": "ge",
+    "value": "50",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima individual o conjunta con vinculados en capital de no residente para transparencia fiscal internacional.",
+    "quote": "amente con personas o entidades vinculadas en el sentido del artículo 18 de esta Ley tengan una participación igual o superior al 50 por ciento en el capital, los fondos propios, los resultados o los derechos de voto de una entidad n",
+    "doubt": ""
+  },
+  {
+    "index": 3801,
+    "name": "CommissionedAsset",
+    "kind": "le",
+    "value": "12",
+    "unit": "months",
+    "scope_es": "Plazo máximo en meses desde conclusión de obra encargada hasta puesta a disposición para amortización acelerada.",
+    "quote": "rtud de un contrato de ejecución de obra suscrito en el período impositivo, siempre que su puesta a disposición sea dentro de los 12 meses siguientes a su conclusión.",
+    "doubt": ""
+  },
+  {
+    "index": 3802,
+    "name": "InsolvencyProvision",
+    "kind": "percent",
+    "value": "1",
+    "unit": "EUR",
+    "scope_es": "Límite global del deterioro por insolvencias sobre saldo computable de deudores al cierre en empresas de reducida dimensión.",
+    "quote": "e la pérdida por deterioro de los créditos para la cobertura del riesgo derivado de las posibles insolvencias hasta el límite del 1 por ciento sobre los deudores existentes a la conclusión del período impositivo.",
+    "doubt": ""
+  },
+  {
+    "index": 3803,
+    "name": "EqualisationReserve",
+    "kind": "percent",
+    "value": "10",
+    "unit": "EUR",
+    "scope_es": "Límite porcentual de minoración por reserva de nivelación sobre base imponible positiva antes del límite absoluto.",
+    "quote": "amen previsto en el primer párrafo del apartado 1 del artículo 29 de esta Ley, podrán minorar su base imponible positiva hasta el 10 por ciento de su importe.",
+    "doubt": ""
+  },
+  {
+    "index": 3804,
+    "name": "MovableLease",
+    "kind": "ge",
+    "value": "2",
+    "unit": "years",
+    "scope_es": "Duración mínima en años del arrendamiento financiero de bienes muebles.",
+    "quote": "2\\. Los contratos a que se refiere el apartado anterior tendrán una duración mínima de 2 años cuando tengan por objeto bienes muebles y de 10 años cuando tengan por objeto bienes inmu",
+    "doubt": ""
+  },
+  {
+    "index": 3812,
+    "name": "CharteredFleet",
+    "kind": "le",
+    "value": "75",
+    "unit": "percent_points",
+    "scope_es": "Proporción máxima de tonelaje neto de buques tomados en fletamento sobre flota total acogida al régimen.",
+    "quote": "plan dichos requisitos, pudiendo acogerse a él buques tomados en fletamento, siempre que la suma de su tonelaje neto no supere el 75 por ciento del total de la flota de la entidad o, en su caso, del grupo fiscal sujeto al régimen. En",
+    "doubt": ""
+  },
+  {
+    "index": 3820,
+    "name": "RevaluationFine",
+    "kind": "percent",
+    "value": "5",
+    "unit": "EUR",
+    "scope_es": "Multa proporcional única sobre importe de revalorización por incumplimiento de información en memoria.",
+    "quote": "Dicha infracción se sancionará, por una sola vez, con una multa pecuniaria proporcional del 5 por ciento del importe de la revalorización, cuyo pago no determinará que el citado importe se incor",
+    "doubt": ""
+  },
+  {
+    "index": 3826,
+    "name": "CorporateWithholding",
+    "kind": "percent",
+    "value": "19",
+    "unit": "EUR",
+    "scope_es": "Retención o ingreso a cuenta general del IS sobre base sujeta sin especialidades.",
+    "quote": "a) Con carácter general, el 19 por ciento.",
+    "doubt": ""
+  },
+  {
+    "index": 3835,
+    "name": "AdvertisingGoods",
+    "kind": "gt",
+    "value": "200",
+    "unit": "EUR",
+    "scope_es": "Exceso del coste anual de objetos publicitarios por destinatario sin redistribución gratuita.",
+    "quote": "tregas de objetos publicitarios cuando el coste total de los suministros a un mismo destinatario durante el año natural exceda de 200 euros, a menos que se entreguen a otros sujetos pasivos para su redistribución gratuita.",
+    "doubt": ""
+  },
+  {
+    "index": 3836,
+    "name": "ConstructionMaterials",
+    "kind": "gt",
+    "value": "40",
+    "unit": "percent_points",
+    "scope_es": "Coste de materiales aportados sobre base imponible que convierte la ejecución de obra de construcción o rehabilitación en entrega.",
+    "quote": "do el empresario que ejecute la obra aporte una parte de los materiales utilizados, siempre que el coste de los mismos exceda del 40 por 100 de la base imponible.",
+    "doubt": ""
+  },
+  {
+    "index": 3837,
+    "name": "PlatformShipment",
+    "kind": "le",
+    "value": "150",
+    "unit": "EUR",
+    "scope_es": "Valor intrínseco máximo del envío importado en venta a distancia facilitada por interfaz electrónica.",
+    "quote": "a) La venta a distancia de bienes importados de países o territorios terceros en envíos cuyo valor intrínseco no exceda de 150 euros, o",
+    "doubt": ""
+  },
+  {
+    "index": 3844,
+    "name": "PriorAcquisitions",
+    "kind": "lt",
+    "value": "10000",
+    "unit": "EUR",
+    "scope_es": "Importe computable de adquisiciones intracomunitarias del año natural anterior sin impuesto de origen para no sujeción.",
+    "quote": "s de los demás Estados miembros, excluido el impuesto devengado en dichos Estados, no haya alcanzado en el año natural precedente 10.000 euros.",
+    "doubt": ""
+  },
+  {
+    "index": 3862,
+    "name": "WeddingGift",
+    "kind": "le",
+    "value": "200",
+    "unit": "EUR",
+    "scope_es": "Valor unitario máximo de regalo de matrimonio importado para exención.",
+    "quote": "a las que se refiere el apartado uno anterior, siempre que el valor unitario de los objetos ofrecidos como regalo no excediera de 200 euros.",
+    "doubt": ""
+  },
+  {
+    "index": 3865,
+    "name": "TravellerLuggage",
+    "kind": "le",
+    "value": "300",
+    "unit": "EUR",
+    "scope_es": "Límite global por viajero adulto por vía terrestre para equipaje personal no comercial procedente de terceros países.",
+    "quote": "2.º Que el valor global de los citados bienes no exceda, por persona, de 300 euros. No obstante, cuando se trate de viajeros que lleguen al territorio de aplicación del imp",
+    "doubt": ""
+  },
+  {
+    "index": 3866,
+    "name": "PrivateShipment",
+    "kind": "le",
+    "value": "45",
+    "unit": "EUR",
+    "scope_es": "Valor global máximo de bienes importados en pequeño envío gratuito entre particulares.",
+    "quote": "4.º Que el valor global de los bienes importados no exceda de 45 euros.",
+    "doubt": ""
+  },
+  {
+    "index": 3958,
+    "name": "GroupControl",
+    "kind": "gt",
+    "value": "50",
+    "unit": "percent_points",
+    "scope_es": "Participación directa o indirecta en capital o derechos de voto necesaria para control efectivo del grupo de IVA.",
+    "quote": "b) Que tenga el control efectivo sobre las entidades del grupo, a través de una participación, directa o indirecta, de más del 50 por ciento, en el capital o en los derechos de voto de las mismas.",
+    "doubt": ""
+  },
+  {
+    "index": 3972,
+    "name": "ImportSales",
+    "kind": "le",
+    "value": "150",
+    "unit": "EUR",
+    "scope_es": "Valor intrínseco máximo del envío para régimen especial de ventas a distancia de bienes importados sin impuestos especiales.",
+    "quote": "ue realicen ventas a distancia de bienes importados de países o territorios terceros en envíos cuyo valor intrínseco no exceda de 150 euros, a excepción de los productos que sean objeto de impuestos especiales, siempre que sean:",
+    "doubt": ""
+  },
+  {
+    "index": 3988,
+    "name": "ImportPayment",
+    "kind": "le",
+    "value": "150",
+    "unit": "EUR",
+    "scope_es": "Valor intrínseco máximo del envío para modalidad especial de declaración y pago del IVA de importación.",
+    "quote": "a) que el valor intrínseco del envío no supere los 150 euros;",
+    "doubt": ""
+  }
+]
