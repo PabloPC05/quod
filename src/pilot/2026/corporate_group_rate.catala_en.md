@@ -20,3 +20,10 @@ declaration scope CorporateGroupRate:
   input includes_credit_entity content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope CorporateGroupRate:
+  definition applicable_rate equals
+    if includes_credit_entity then 0.30
+    else representative_rate
+```
