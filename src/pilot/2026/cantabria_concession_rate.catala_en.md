@@ -22,3 +22,15 @@ declaration scope CantabriaConcessionRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope CantabriaConcessionRate:
+  definition applicable equals
+    (concession_grant)
+    or (right_creation and (not security_right))
+    or (right_assignment)
+    or (equivalent_act)
+
+  definition applicable_rate equals
+    if applicable then 0.09 else 0.0
+```
