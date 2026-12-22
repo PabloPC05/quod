@@ -388,7 +388,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` | 1 | 0 | 0 | `Lirpf_estimated_income_criterion` |
 | `Madrid_charge_adjustment` | `src/pilot/2026/madrid_charge_adjustment.catala_en.md` | 1 | 0 | 0 | — |
 | `Madrid_ip_minimum` | `src/pilot/2026/madrid_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
-| `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_notarial_residual_rate` |
+| `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_notarial_residual_rate`, `Madrid_notarial_vat_waiver` |
 | `Madrid_notarial_residual_rate` | `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Madrid_notarial_vat_waiver` | `src/pilot/2026/madrid_notarial_vat_waiver.catala_en.md` | 1 | 0 | 0 | — |
 | `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_property_general_rate` |
@@ -9187,7 +9187,7 @@ Dependencias: —
 
 ### `Madrid_notarial_general_charge` — `src/pilot/2026/madrid_notarial_general_charge.catala_en.md`
 
-Dependencias: `Madrid_notarial_residual_rate`
+Dependencias: `Madrid_notarial_residual_rate`, `Madrid_notarial_vat_waiver`
 
 #### Scopes
 

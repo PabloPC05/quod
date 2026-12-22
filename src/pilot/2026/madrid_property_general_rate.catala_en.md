@@ -25,6 +25,9 @@ declaration scope MadridPropertyGeneralRate:
 
 ```catala
 scope MadridPropertyGeneralRate:
+  assertion not (property_transfer and (right_creation or right_assignment))
+  assertion not (right_creation and right_assignment)
+  assertion not security_right or (right_creation or right_assignment)
   definition applicable equals
     (property_transfer or right_creation or right_assignment)
     and not security_right

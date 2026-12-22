@@ -23,6 +23,10 @@ declaration scope MadridChargeAdjustment:
 
 ```catala
 scope MadridChargeAdjustment:
+  assertion base_increase >= $0.00
+  assertion charge_increase >= $0.00
+  assertion resulting_charge >= $0.00
+  assertion charge_increase <= resulting_charge
   definition adjusted_charge equals
     if article_32_or_33 and charge_increase > base_increase
     then resulting_charge - (charge_increase - base_increase)

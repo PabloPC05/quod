@@ -1,5 +1,6 @@
 > Module Madrid_notarial_general_charge
 > Using Madrid_notarial_residual_rate
+> Using Madrid_notarial_vat_waiver
 
 # MadridNotarialGeneralCharge
 
@@ -90,7 +91,14 @@ scope MadridNotarialGeneralCharge:
   definition covered_32 equals (housing_transfer and individual_buyer)
   definition covered_33 equals (home_loan_mortgage and individual_borrower)
   definition covered_34 equals (qualifying_sgr and (security_creation_or_change or rank_change))
-  definition covered_35 equals (property_transfer and vat_exemption_waived)
+  definition covered_35 equals
+    (output of Madrid_notarial_vat_waiver.MadridNotarialVatWaiver with {
+      -- first_copy: first_copy
+      -- deed: deed
+      -- notarial_record: notarial_record
+      -- real_estate_transfer: property_transfer
+      -- vat_article_20_two_waived: vat_exemption_waived
+    }).applicable
   definition residual_rate equals (output of Madrid_notarial_residual_rate.MadridNotarialResidualRate with {
     -- first_copy: first_copy
     -- deed: deed
