@@ -1,0 +1,43 @@
+{
+  "ticket_id": "W5-IP-05",
+  "role": "oracle",
+  "module": "Ip_primary_residence_exemption",
+  "thresholds_verified": [
+    "$0",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "IP 4.9",
+      "summary": "El cierre 5f3bfab0 registró que las líneas 224–226 solo contenían notas históricas. El Planner corrigió el fragmento en d327735b y el prompt ya incluye el apartado Nueve de la línea 212."
+    },
+    {
+      "article": "IP 4.9",
+      "summary": "La calificación corresponde al llamador. Si la vivienda cumple el requisito, se exime su valor hasta 300.000 euros y tributa el exceso. En otro caso tributa todo el valor. La especificación no exige importes negativos. El integrador ejecutará el cruce con Clerk."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W5-IP-05",
+      "status": "ok"
+    },
+    {
+      "command": "shasum -a 256 sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "status": "ok"
+    },
+    {
+      "command": "sed -n '212,212p' sources/ip_19_1991/2026/BOE-A-1991-14392.md | grep -F 'Nueve. La vivienda habitual del contribuyente'",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-IP-05 --role oracle --base d327735b",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "skipped"
+    }
+  ]
+}
