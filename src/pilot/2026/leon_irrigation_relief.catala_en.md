@@ -21,3 +21,12 @@ declaration scope LeonIrrigationRelief:
   output applicable content boolean
   output relief content money
 ```
+
+```catala
+scope LeonIrrigationRelief:
+  definition applicable equals
+    regional_irrigators and related_to_works and general_interest_declared
+
+  definition relief equals
+    if applicable then tax_charge else $0.00
+```
