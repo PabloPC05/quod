@@ -26,3 +26,10 @@ declaration scope WithholdingCertificatePenalty:
   output minor_offence content boolean
   output fine content money
 ```
+
+```catala
+scope WithholdingCertificatePenalty:
+  definition infringement equals subject_income and (withholding_practised or payment_on_account_practised) and certificate_not_delivered
+  definition minor_offence equals infringement
+  definition fine equals if infringement then $150.00 else $0.00
+```

@@ -1986,13 +1986,13 @@
         "no_computacional_auto": 12,
         "no_computacional_explicit": 6,
         "pendiente": 306,
-        "pendiente_with_code": 9,
+        "pendiente_with_code": 10,
         "pendiente_with_module": 11,
         "pendiente_without_module": 295,
         "planned_only": 0,
         "total": 335,
         "validado_aeat": 0,
-        "with_effective_catala": 20,
+        "with_effective_catala": 21,
         "with_module": 22
       },
       "indexed": true,
@@ -2762,10 +2762,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 32,
-      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░",
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░",
       "modules_total_scope": 32,
       "modules_verified_pct": 0.0,
-      "modules_with_effective_catala": 27,
+      "modules_with_effective_catala": 28,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 0,
@@ -32590,7 +32590,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Withholding_certificate_penalty",
       "module_path": "src/pilot/2026/withholding_certificate_penalty.catala_en.md",
@@ -32637,9 +32637,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 34,
+      "skeletons_only": 33,
       "total_in_src": 394,
-      "with_effective_catala": 360
+      "with_effective_catala": 361
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -32658,13 +32658,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 92,
+      "pendiente_with_code": 93,
       "pendiente_with_module": 136,
       "pendiente_without_module": 6289,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 565,
+      "with_effective_catala": 566,
       "with_module": 609
     },
     "primary_norms_total": 40,
