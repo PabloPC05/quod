@@ -1,0 +1,102 @@
+[
+  {
+    "article": "asturias",
+    "attempt": "ir-1",
+    "expected": 8,
+    "emitted": 8,
+    "correct_values": 8,
+    "correct_with_line": 0,
+    "offsets": [
+      -2,
+      -2,
+      -2,
+      -2,
+      -2,
+      -2,
+      -2,
+      -2
+    ]
+  },
+  {
+    "article": "asturias",
+    "attempt": "ir-2",
+    "expected": 8,
+    "emitted": 8,
+    "correct_values": 8,
+    "correct_with_line": 0,
+    "offsets": [
+      -2,
+      -2,
+      -2,
+      -2,
+      -2,
+      -2,
+      -2,
+      -2
+    ]
+  },
+  {
+    "article": "canarias",
+    "attempt": "ir-1",
+    "expected": 7,
+    "emitted": 7,
+    "correct_values": 7,
+    "correct_with_line": 0,
+    "offsets": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "article": "canarias",
+    "attempt": "ir-2",
+    "expected": 7,
+    "emitted": 7,
+    "correct_values": 7,
+    "correct_with_line": 0,
+    "offsets": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "article": "castilla_la_mancha",
+    "attempt": "ir-1",
+    "expected": 5,
+    "emitted": 5,
+    "correct_values": 5,
+    "correct_with_line": 0,
+    "offsets": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "article": "castilla_la_mancha",
+    "attempt": "ir-2",
+    "expected": 5,
+    "emitted": 5,
+    "correct_values": 5,
+    "correct_with_line": 5,
+    "offsets": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+]

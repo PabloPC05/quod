@@ -1,0 +1,7 @@
+]─
+│
+│  Syntax error at "definition":
+│  » expected some declaration or scope use inside this code block.
+│  Those are valid at this point: "declaration", "scope".
+│
+├─

@@ -1,0 +1,20 @@
+{
+  "ocaml": {
+    "exit": 123,
+    "seconds": 3.5766352920327336,
+    "cases": 47,
+    "tail": "at this point: \"declaration\", \"scope\".\n│\n├─➤ trial.catala_en.md:33:\n│    │\n│ 33 │ definition scale_gross_tax equals\n│    │ ‾‾‾‾‾‾‾‾‾‾\n│\n│ Maybe you wanted to write: \"declaration\"?\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "python": {
+    "exit": 123,
+    "seconds": 0.06725404097232968,
+    "cases": 47,
+    "tail": "at this point: \"declaration\", \"scope\".\n│\n├─➤ trial.catala_en.md:33:\n│    │\n│ 33 │ definition scale_gross_tax equals\n│    │ ‾‾‾‾‾‾‾‾‾‾\n│\n│ Maybe you wanted to write: \"declaration\"?\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "c": {
+    "exit": 123,
+    "seconds": 0.5835052500478923,
+    "cases": 47,
+    "tail": "at this point: \"declaration\", \"scope\".\n│\n├─➤ trial.catala_en.md:33:\n│    │\n│ 33 │ definition scale_gross_tax equals\n│    │ ‾‾‾‾‾‾‾‾‾‾\n│\n│ Maybe you wanted to write: \"declaration\"?\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  }
+}

@@ -1,0 +1,9 @@
+]─ 1/104 ─
+│
+│  Syntax error at "input":
+│  » expected the next item in the scope (rule, definition or assertion), or
+│    the start of a new top-level declaration.
+│  Those are valid at this point: "scope", "date", "label", "rule",
+│  "assertion", "exception", "definition", "declaration".
+│
+├─

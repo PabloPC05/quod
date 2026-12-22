@@ -1,0 +1,7 @@
+]─ 1/6 ─
+│
+│  Syntax error at "input":
+│  » expected a colon followed by the list of context items of this scope.
+│  Those are valid at this point: ":".
+│
+├─

@@ -1,0 +1,20 @@
+{
+  "ocaml": {
+    "exit": 123,
+    "seconds": 0.04703570902347565,
+    "cases": 41,
+    "tail": "ial\n│\n├─➤ trial.catala_en.md:340.14-31:\n│     │\n│ 340 │   definition trial.base_amount equals $123845.00\n│     │              ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 18 bis. Escala autonómica.\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "python": {
+    "exit": 123,
+    "seconds": 0.04018308303784579,
+    "cases": 41,
+    "tail": "ial\n│\n├─➤ trial.catala_en.md:340.14-31:\n│     │\n│ 340 │   definition trial.base_amount equals $123845.00\n│     │              ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 18 bis. Escala autonómica.\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "c": {
+    "exit": 123,
+    "seconds": 0.04002029198454693,
+    "cases": 41,
+    "tail": "ial\n│\n├─➤ trial.catala_en.md:340.14-31:\n│     │\n│ 340 │   definition trial.base_amount equals $123845.00\n│     │              ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Artículo 18 bis. Escala autonómica.\nninja: build stopped: cannot make progress due to previous errors.\n"
+  }
+}
