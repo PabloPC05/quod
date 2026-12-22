@@ -20,3 +20,9 @@ declaration scope AsturiasMortgageDeed:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope AsturiasMortgageDeed:
+  definition applicable equals deed and loan and mortgage_security
+  definition applicable_rate equals if applicable then 0.015 else 0.0
+```
