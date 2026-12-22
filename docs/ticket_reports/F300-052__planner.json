@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-052",
+  "module": "Batch_bextraactivitylimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "30 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-14",
+      "summary": "Máximo incremento del tiempo de actividad sobre el ordinario pactado individualmente sin acuerdo de interés profesional.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

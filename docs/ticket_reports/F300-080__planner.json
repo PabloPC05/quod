@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-080",
+  "module": "Batch_bwidowrateexception",
+  "role": "planner",
+  "thresholds_verified": [
+    "52 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-229",
+      "summary": "Umbral estricto del porcentaje de viudedad sobre su base reguladora para la excepción al límite conjunto al concurrir con orfandad.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,44 @@
+{
+  "a": {
+    "development": 4800,
+    "blind": 4800,
+    "blind_units": 50,
+    "coder": 250,
+    "oracle": 363
+  },
+  "b": {
+    "development": 4034,
+    "blind": 4032,
+    "blind_units": 49,
+    "coder": 247,
+    "oracle": 315
+  },
+  "c": {
+    "development": 2568,
+    "blind": 2568,
+    "blind_units": 50,
+    "coder": 250,
+    "oracle": 263
+  },
+  "d": {
+    "development": 2008,
+    "blind": 1992,
+    "blind_units": 42,
+    "coder": 226,
+    "oracle": 241
+  },
+  "e": {
+    "development": 3054,
+    "blind": 3048,
+    "blind_units": 47,
+    "coder": 241,
+    "oracle": 280
+  },
+  "f": {
+    "development": 4800,
+    "blind": 4800,
+    "blind_units": 50,
+    "coder": 250,
+    "oracle": 342
+  }
+}

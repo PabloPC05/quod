@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-221",
+  "module": "Batch_efilmfirstband",
+  "role": "planner",
+  "thresholds_verified": [
+    "30 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-36",
+      "summary": "Deducción de producción audiovisual sobre la base ya asignada al primer tramo estatal.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

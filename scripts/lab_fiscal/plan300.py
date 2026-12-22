@@ -56,12 +56,6 @@ def freeze(batch,rows):
     print(batch,sha(path.read_bytes()))
 if __name__=="__main__":
     index=root/"index.json"
-    rows=read(index) if index.exists() else {}
+    rows=read(index)
     for batch in sys.argv[1:]:
-        for p in read(root/f"{batch}.json"):
-            key=str(p["index"])
-            if key not in rows:
-                r=read("/tmp/q300/rows.json")[int(key)]
-                rows[key]={k:v for k,v in r.items() if k not in ("body","family")}
         freeze(batch,rows)
-    save(index,rows)

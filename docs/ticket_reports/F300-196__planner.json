@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-196",
+  "module": "Batch_ddeferralguaranteesupplement",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-48",
+      "summary": "Cobertura adicional de la garantía de aplazamiento en periodo voluntario sobre la suma de deuda e intereses de demora.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

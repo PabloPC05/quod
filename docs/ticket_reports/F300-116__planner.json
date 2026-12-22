@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-116",
+  "module": "Batch_csignificantinfluence",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-231",
+      "summary": "Presunción de influencia significativa del administrador por participación en el capital social.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

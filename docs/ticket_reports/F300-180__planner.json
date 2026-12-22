@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-180",
+  "module": "Batch_dforeignaccountexclusion",
+  "role": "planner",
+  "thresholds_verified": [
+    "50000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-42-bis",
+      "summary": "Límite agregado de saldos de cuentas extranjeras al cierre de diciembre para la exención informativa, cumplido el requisito de saldos medios.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

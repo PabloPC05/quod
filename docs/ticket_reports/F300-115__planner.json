@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-115",
+  "module": "Batch_cwaivermeetingthreshold",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-230",
+      "summary": "Umbral del valor de la transacción respecto de activos sociales que exige acuerdo de junta para la dispensa.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

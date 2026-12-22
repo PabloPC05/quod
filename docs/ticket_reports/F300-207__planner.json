@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-207",
+  "module": "Batch_edonationfirstband",
+  "role": "planner",
+  "thresholds_verified": [
+    "250 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-19",
+      "summary": "Parte de la base de donativos del IRPF incluida en el primer tramo ordinario.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

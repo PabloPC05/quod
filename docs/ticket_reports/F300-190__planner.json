@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-190",
+  "module": "Batch_dinspectionappearanceminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-180",
+      "summary": "Plazo mínimo para comparecer en oficinas desde el día siguiente a la notificación del requerimiento inspector realizado sin presencia del obligado.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

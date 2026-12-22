@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-246",
+  "module": "Batch_etravellerluggage",
+  "role": "planner",
+  "thresholds_verified": [
+    "300 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-35",
+      "summary": "Límite global por viajero adulto por vía terrestre para equipaje personal no comercial procedente de terceros países.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

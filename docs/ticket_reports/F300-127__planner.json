@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-127",
+  "module": "Batch_clossreductionobstacle",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-322",
+      "summary": "Obstáculo a la reducción por pérdidas en anónima por exceso de reserva legal respecto del capital tras la reducción.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

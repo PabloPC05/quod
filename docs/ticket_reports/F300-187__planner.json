@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-187",
+  "module": "Batch_dcertificateissuewindow",
+  "role": "planner",
+  "thresholds_verified": [
+    "20 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-73",
+      "summary": "Plazo ordinario de expedición del certificado tributario sin norma especial.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

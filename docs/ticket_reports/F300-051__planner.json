@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-051",
+  "module": "Batch_bclientincomeshare",
+  "role": "planner",
+  "thresholds_verified": [
+    "75 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-11",
+      "summary": "Mínimo de ingresos del cliente sobre los rendimientos totales de trabajo y actividades económicas o profesionales para la dependencia económica.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

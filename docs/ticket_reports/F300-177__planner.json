@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-177",
+  "module": "Batch_dloanbalancereporting",
+  "role": "planner",
+  "thresholds_verified": [
+    "6000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-38",
+      "summary": "Umbral del saldo de un préstamo concedido por entidad de crédito al cierre de diciembre para la declaración informativa anual.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

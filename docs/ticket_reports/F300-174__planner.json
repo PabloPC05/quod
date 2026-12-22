@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-174",
+  "module": "Batch_dexternalreportingexclusion",
+  "role": "planner",
+  "thresholds_verified": [
+    "3005.06 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-32",
+      "summary": "Límite del mayor total anual computable por contraparte para la exclusión de declarar operaciones con terceros, sin cobros por cuenta ajena.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

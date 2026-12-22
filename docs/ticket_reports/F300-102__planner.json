@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-102",
+  "module": "Batch_cinitialsubscriptionminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-44",
+      "summary": "Importe mínimo a desembolsar sobre nominal de cada acción para la suscripción en fundación sucesiva.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

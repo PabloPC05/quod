@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-104",
+  "module": "Batch_creciprocalholdinglimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-151",
+      "summary": "Límite permitido de participación recíproca sobre el capital de la participada fuera de excepciones.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

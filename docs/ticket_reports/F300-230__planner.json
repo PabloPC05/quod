@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-230",
+  "module": "Batch_eoperationnoticefine",
+  "role": "planner",
+  "thresholds_verified": [
+    "10000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-89",
+      "summary": "Multa base por una operación cuya comunicación obligatoria no se presentó en plazo.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-149",
+  "module": "Batch_cassociationexclusion",
+  "role": "planner",
+  "thresholds_verified": [
+    "0.5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-539",
+      "summary": "Participación sobre capital con voto que impide al accionista integrar una asociación de accionistas de cotizada.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

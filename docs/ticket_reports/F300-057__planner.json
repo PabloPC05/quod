@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-057",
+  "module": "Batch_bfarmrelativediscount",
+  "role": "planner",
+  "thresholds_verified": [
+    "40 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-37",
+      "summary": "Bonificación del familiar del titular agrario durante los cinco años siguientes al alta sobre la cuota común de la base mínima del primer tramo general.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

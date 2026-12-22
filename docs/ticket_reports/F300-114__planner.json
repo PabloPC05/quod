@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-114",
+  "module": "Batch_cshareholderchallenge",
+  "role": "planner",
+  "thresholds_verified": [
+    "1 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-206",
+      "summary": "Participación mínima conjunta en capital de socios anteriores al acuerdo para impugnación ordinaria de no cotizada sin rebaja estatutaria.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

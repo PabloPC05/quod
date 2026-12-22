@@ -1,0 +1,166 @@
+{
+  "historical45": {
+    "integer": {
+      "miss": 10,
+      "correct": 35,
+      "seconds": 0.000797
+    },
+    "typed": {
+      "correct": 45,
+      "seconds": 0.000392
+    },
+    "first": {
+      "correct": 45,
+      "seconds": 0.000323
+    }
+  },
+  "a": {
+    "integer": {
+      "correct": 25,
+      "miss": 24,
+      "wrong": 1,
+      "seconds": 0.004454
+    },
+    "typed": {
+      "correct": 32,
+      "miss": 18,
+      "seconds": 0.002111
+    },
+    "first": {
+      "correct": 50,
+      "seconds": 0.000536
+    },
+    "anchor": {
+      "correct": 50,
+      "seconds": 0.000123
+    }
+  },
+  "b": {
+    "integer": {
+      "miss": 48,
+      "wrong": 1,
+      "correct": 1,
+      "seconds": 0.006034
+    },
+    "typed": {
+      "miss": 29,
+      "correct": 21,
+      "seconds": 0.003114
+    },
+    "first": {
+      "correct": 50,
+      "seconds": 0.00149
+    },
+    "anchor": {
+      "correct": 50,
+      "seconds": 0.000131
+    }
+  },
+  "c": {
+    "integer": {
+      "miss": 45,
+      "correct": 5,
+      "seconds": 0.002841
+    },
+    "typed": {
+      "miss": 33,
+      "correct": 16,
+      "wrong": 1,
+      "seconds": 0.001432
+    },
+    "first": {
+      "correct": 48,
+      "wrong": 2,
+      "seconds": 0.000847
+    },
+    "anchor": {
+      "correct": 50,
+      "seconds": 0.000121
+    }
+  },
+  "d": {
+    "integer": {
+      "correct": 7,
+      "miss": 43,
+      "seconds": 0.006764
+    },
+    "typed": {
+      "correct": 14,
+      "miss": 36,
+      "seconds": 0.003673
+    },
+    "first": {
+      "correct": 50,
+      "seconds": 0.002661
+    },
+    "anchor": {
+      "correct": 50,
+      "seconds": 0.000242
+    }
+  },
+  "e": {
+    "integer": {
+      "correct": 16,
+      "wrong": 1,
+      "miss": 33,
+      "seconds": 0.006993
+    },
+    "typed": {
+      "miss": 21,
+      "correct": 29,
+      "seconds": 0.00367
+    },
+    "first": {
+      "correct": 50,
+      "seconds": 0.001156
+    },
+    "anchor": {
+      "correct": 50,
+      "seconds": 0.000144
+    }
+  },
+  "f": {
+    "integer": {
+      "miss": 40,
+      "wrong": 1,
+      "correct": 9,
+      "seconds": 0.003645
+    },
+    "typed": {
+      "correct": 28,
+      "miss": 22,
+      "seconds": 0.001984
+    },
+    "first": {
+      "correct": 50,
+      "seconds": 0.000567
+    },
+    "anchor": {
+      "correct": 50,
+      "seconds": 0.000112
+    }
+  },
+  "new300": {
+    "integer": {
+      "correct": 63,
+      "miss": 233,
+      "wrong": 4,
+      "seconds": 0.029767
+    },
+    "typed": {
+      "correct": 140,
+      "miss": 159,
+      "wrong": 1,
+      "seconds": 0.016734
+    },
+    "first": {
+      "correct": 298,
+      "wrong": 2,
+      "seconds": 0.006255
+    },
+    "anchor": {
+      "correct": 300,
+      "seconds": 0.000929
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-249",
+  "module": "Batch_eimportsales",
+  "role": "planner",
+  "thresholds_verified": [
+    "150 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-163-quinvicies",
+      "summary": "Valor intrínseco máximo del envío para régimen especial de ventas a distancia de bienes importados sin impuestos especiales.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

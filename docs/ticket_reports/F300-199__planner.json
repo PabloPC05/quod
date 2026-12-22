@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-199",
+  "module": "Batch_dauctionopeningbid",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-104",
+      "summary": "Puja mínima sobre el tipo de subasta en el supuesto ordinario sin la excepción por cargas.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

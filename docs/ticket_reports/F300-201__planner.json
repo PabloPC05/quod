@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-201",
+  "module": "Batch_einheritancerelief",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-23-bis",
+      "summary": "Bonificación ordinaria sobre cuota mortis causa en Ceuta o Melilla con residencia exigida y fuera de los grupos I y II.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

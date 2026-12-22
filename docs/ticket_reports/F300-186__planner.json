@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-186",
+  "module": "Batch_dbankingrequestminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-57",
+      "summary": "Plazo mínimo concedido a la entidad requerida para aportar datos de movimientos bancarios desde el día siguiente a la notificación.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

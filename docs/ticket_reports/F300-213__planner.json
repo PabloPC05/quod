@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-213",
+  "module": "Batch_eforeignbranchrate",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-22",
+      "summary": "Tipo nominal extranjero mínimo para la vía ordinaria de exención de rentas de establecimiento permanente.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

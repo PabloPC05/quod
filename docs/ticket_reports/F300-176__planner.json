@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-176",
+  "module": "Batch_dcashreportingthreshold",
+  "role": "planner",
+  "thresholds_verified": [
+    "6000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-34",
+      "summary": "Umbral de cobros en metálico por cada persona o entidad relacionada para consignarlos en la declaración.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

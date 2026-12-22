@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-217",
+  "module": "Batch_eforeigndividendholding",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-32",
+      "summary": "Participación mínima en capital o fondos propios de la no residente para deducción por doble imposición económica.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

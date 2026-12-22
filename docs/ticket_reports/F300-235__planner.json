@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-235",
+  "module": "Batch_einsolvencyprovision",
+  "role": "planner",
+  "thresholds_verified": [
+    "1 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-104",
+      "summary": "Límite global del deterioro por insolvencias sobre saldo computable de deudores al cierre en empresas de reducida dimensión.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

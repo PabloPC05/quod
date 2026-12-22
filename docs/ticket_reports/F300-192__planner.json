@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-192",
+  "module": "Batch_dsettlementguaranteesupplement",
+  "role": "planner",
+  "thresholds_verified": [
+    "20 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-186",
+      "summary": "Cobertura adicional de la garantía del acta con acuerdo sobre la suma de deuda tributaria y sanción.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

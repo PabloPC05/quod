@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-240",
+  "module": "Batch_ecorporatewithholding",
+  "role": "planner",
+  "thresholds_verified": [
+    "19 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-128",
+      "summary": "Retención o ingreso a cuenta general del IS sobre base sujeta sin especialidades.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-032",
+  "module": "Batch_acreditandaluciaart48",
+  "role": "planner",
+  "thresholds_verified": [
+    "100 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-48",
+      "summary": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones de la cuota tributaria en la constitución y en el ejercicio de opción de compra en contratos de arrendamiento vinculados a determinadas operaciones de dación en pago.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

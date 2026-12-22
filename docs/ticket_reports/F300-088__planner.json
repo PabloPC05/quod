@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-088",
+  "module": "Batch_binitialunemploymentsubsidy",
+  "role": "planner",
+  "thresholds_verified": [
+    "95 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-278",
+      "summary": "Subsidio ordinario de desempleo durante los primeros ciento ochenta días sobre IPREM mensual vigente.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

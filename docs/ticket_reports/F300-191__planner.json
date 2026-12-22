@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-191",
+  "module": "Batch_dinspectionpauseminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "7 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-184",
+      "summary": "Duración mínima en días naturales de cada periodo solicitado por el obligado antes del trámite de audiencia en inspección.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

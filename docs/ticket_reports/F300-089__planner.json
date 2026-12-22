@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-089",
+  "module": "Batch_bseniorunemploymentsubsidy",
+  "role": "planner",
+  "thresholds_verified": [
+    "80 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-280",
+      "summary": "Subsidio de desempleo para mayores de cincuenta y dos años sobre IPREM mensual vigente.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

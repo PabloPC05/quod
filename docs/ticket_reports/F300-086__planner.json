@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-086",
+  "module": "Batch_binitialunemploymentbenefit",
+  "role": "planner",
+  "thresholds_verified": [
+    "70 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-270",
+      "summary": "Prestación contributiva por desempleo sobre base reguladora durante los primeros ciento ochenta días, antes de topes.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

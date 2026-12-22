@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-148",
+  "module": "Batch_cacquisitionagreementterm",
+  "role": "planner",
+  "thresholds_verified": [
+    "36 months"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-535-bis",
+      "summary": "Plazo estatutario inicial máximo en meses para formalizar el acuerdo de adquisición en cotizada con propósito de adquisición.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

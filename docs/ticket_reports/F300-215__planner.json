@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-215",
+  "module": "Batch_ecapitalreserve",
+  "role": "planner",
+  "thresholds_verified": [
+    "20 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-25",
+      "summary": "Reducción ordinaria por reserva de capitalización sobre incremento de fondos propios sin mejora por empleo.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

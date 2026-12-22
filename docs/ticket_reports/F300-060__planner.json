@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-060",
+  "module": "Batch_bcapitalizedcessationadvice",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-39",
+      "summary": "Importe máximo de la prestación capitalizada por cese de actividad destinable a asesoramiento, formación e información admisibles.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

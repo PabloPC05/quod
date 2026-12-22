@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-084",
+  "module": "Batch_bmandatoryreinsuranceminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-260",
+      "summary": "Límite inferior del porcentaje de riesgos asumidos que debe reasegurarse en la Tesorería General, sin comprobar el máximo.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

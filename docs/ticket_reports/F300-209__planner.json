@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-209",
+  "module": "Batch_enonresidentdonation",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-21",
+      "summary": "Límite de base de donativos del IRNR sin establecimiento permanente sobre base imponible conjunta declarada en el plazo legal.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

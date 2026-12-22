@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-193",
+  "module": "Batch_dgroupinspectionpauselimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "60 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-195",
+      "summary": "Máximo de días naturales solicitables por sociedad integrada en el grupo fiscal para cada procedimiento propio, sin calcular la extensión del grupo.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

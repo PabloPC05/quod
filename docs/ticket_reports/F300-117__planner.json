@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-117",
+  "module": "Batch_cgrouptransactionthreshold",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-231-bis",
+      "summary": "Competencia de junta por importe de operación intragrupo individual con conflicto de interés respecto del activo total.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

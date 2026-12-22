@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-161",
+  "module": "Batch_dcreditallocationfine",
+  "role": "planner",
+  "thresholds_verified": [
+    "75 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-197",
+      "summary": "Multa sobre la base sancionable depurada por imputación incorrecta a socios o miembros de deducciones, bonificaciones o pagos a cuenta.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

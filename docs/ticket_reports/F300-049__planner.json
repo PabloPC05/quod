@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-049",
+  "module": "Batch_achargeandaluciaart51",
+  "role": "planner",
+  "thresholds_verified": [
+    "0.1 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-51",
+      "summary": "Cuota proporcional sobre la base elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Tipo de gravamen reducido para determinadas operaciones en las que participen las sociedades de garantía recíproca o las sociedades mercantiles del sector público estatal o andaluz cuyo objeto sea la prestación de garantías.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

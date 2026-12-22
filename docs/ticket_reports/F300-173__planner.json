@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-173",
+  "module": "Batch_dnonresidentexchangelimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "3000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-28",
+      "summary": "Umbral de importe de cambio de moneda para omitir la comunicación del número de identificación fiscal a la entidad de crédito acreditando no residencia.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

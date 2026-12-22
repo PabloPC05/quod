@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-091",
+  "module": "Batch_bselfemploymentsolidarity",
+  "role": "planner",
+  "thresholds_verified": [
+    "9 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-310",
+      "summary": "Cotización especial de solidaridad del autónomo con jubilación compatible sobre su base de contingencias comunes del apartado primero.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

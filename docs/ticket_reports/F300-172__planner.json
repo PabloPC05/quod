@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-172",
+  "module": "Batch_dminoridentificationage",
+  "role": "planner",
+  "thresholds_verified": [
+    "14 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-19",
+      "summary": "Condición de edad en años cumplidos para la vía de obtención de identificación fiscal propia por españoles sin obligación de DNI por minoría de edad.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-078",
+  "module": "Batch_bpartialretirementminimum",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-215",
+      "summary": "Límite inferior de reducción de jornada para jubilación parcial sin contrato de relevo una vez cumplida la edad ordinaria, comprobado aparte el máximo.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-234",
+  "module": "Batch_ecommissionedasset",
+  "role": "planner",
+  "thresholds_verified": [
+    "12 months"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-103",
+      "summary": "Plazo máximo en meses desde conclusión de obra encargada hasta puesta a disposición para amortización acelerada.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

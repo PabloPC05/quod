@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-156",
+  "module": "Batch_dordinaryinspectionterm",
+  "role": "planner",
+  "thresholds_verified": [
+    "18 months"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-150",
+      "summary": "Plazo general de conclusión de la inspección sobre duración computable, sin ampliaciones ni supuestos especiales.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

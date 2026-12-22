@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-208",
+  "module": "Batch_ecorporatedonation",
+  "role": "planner",
+  "thresholds_verified": [
+    "40 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-20",
+      "summary": "Deducción ordinaria del IS sobre base de donativos del artículo 18 sin incremento por reiteración.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

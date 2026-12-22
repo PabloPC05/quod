@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-118",
+  "module": "Batch_cshortbalanceassetlimit",
+  "role": "planner",
+  "thresholds_verified": [
+    "4000000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-257",
+      "summary": "Criterio aislado de activo total al cierre de un ejercicio para balance abreviado, sin evaluar otros criterios ni permanencia.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

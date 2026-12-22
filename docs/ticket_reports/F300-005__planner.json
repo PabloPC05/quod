@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-005",
+  "module": "Batch_areductionandaluciaart33",
+  "role": "planner",
+  "thresholds_verified": [
+    "99 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-33",
+      "summary": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción propia por la donación de vivienda habitual a descendientes.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py a",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

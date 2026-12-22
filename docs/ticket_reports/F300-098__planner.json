@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-098",
+  "module": "Batch_bordinarycessationbenefit",
+  "role": "planner",
+  "thresholds_verified": [
+    "70 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-339",
+      "summary": "Prestación ordinaria por cese de actividad sobre base reguladora antes de topes y fuera de los supuestos especiales.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

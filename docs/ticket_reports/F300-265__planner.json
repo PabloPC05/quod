@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-265",
+  "module": "Batch_freductioncastillalamanchaart16",
+  "role": "planner",
+  "thresholds_verified": [
+    "4 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-16",
+      "summary": "Importe de la reducción sobre la magnitud elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Reducción en adquisiciones «inter vivos» de una empresa individual, un negocio profesional o participaciones en entidades.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

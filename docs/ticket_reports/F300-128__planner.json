@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-128",
+  "module": "Batch_cdividenddistributionfloor",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-348-bis",
+      "summary": "Importe de referencia para distribución mínima a efectos de separación sobre beneficios legalmente distribuibles obtenidos en el ejercicio anterior.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

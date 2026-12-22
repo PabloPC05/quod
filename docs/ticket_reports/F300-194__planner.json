@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-194",
+  "module": "Batch_dcriminalassessmenthearing",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-197-quater",
+      "summary": "Plazo de alegaciones en días naturales desde el día siguiente a la notificación de la propuesta de liquidación vinculada a delito.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

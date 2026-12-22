@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-243",
+  "module": "Batch_eplatformshipment",
+  "role": "planner",
+  "thresholds_verified": [
+    "150 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-8-bis",
+      "summary": "Valor intrínseco máximo del envío importado en venta a distancia facilitada por interfaz electrónica.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-074",
+  "module": "Batch_bshortcontributionbase",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-197",
+      "summary": "Base reguladora por incapacidad permanente derivada de enfermedad común sobre resultado previo del apartado 1.a al no alcanzar quince años computables.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-073",
+  "module": "Batch_bassistanceminimumcomponent",
+  "role": "planner",
+  "thresholds_verified": [
+    "45 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-196",
+      "summary": "Componente del complemento por gran incapacidad calculado sobre la base mínima de cotización al hecho causante, antes de sumar el otro componente y aplicar el mínimo.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

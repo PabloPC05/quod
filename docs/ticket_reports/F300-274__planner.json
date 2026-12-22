@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-274",
+  "module": "Batch_fcreditasturiasart32sexies",
+  "role": "planner",
+  "thresholds_verified": [
+    "100 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-32-sexies",
+      "summary": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Deducción aplicable a las transmisiones de inmuebles para construcción de vivienda protegida.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

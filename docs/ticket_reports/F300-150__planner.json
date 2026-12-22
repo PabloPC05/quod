@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-150",
+  "module": "Batch_cremunerationprivacy",
+  "role": "planner",
+  "thresholds_verified": [
+    "10 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-541",
+      "summary": "Años desde publicación del informe de remuneraciones para cesar el acceso público a los datos personales de administradores.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

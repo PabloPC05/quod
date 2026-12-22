@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-144",
+  "module": "Batch_cexecutivecoolingperiod",
+  "role": "planner",
+  "thresholds_verified": [
+    "5 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-529-duodecies",
+      "summary": "Años transcurridos desde el cese como consejero ejecutivo del grupo para superar este impedimento de independencia.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

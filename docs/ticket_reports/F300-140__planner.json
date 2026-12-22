@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-140",
+  "module": "Batch_clistedessentialassets",
+  "role": "planner",
+  "thresholds_verified": [
+    "25 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-511-bis",
+      "summary": "Presunción de carácter esencial de actividades y activos operativos de cotizada por volumen de operación respecto del total de activos del balance.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

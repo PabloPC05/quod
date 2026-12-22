@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-113",
+  "module": "Batch_cabsolutemajoritytrigger",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-201",
+      "summary": "Umbral de capital presente o representado respecto del capital con voto para aplicar mayoría absoluta a acuerdos del artículo 194 sin refuerzo estatutario.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py c",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

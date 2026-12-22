@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-153",
+  "module": "Batch_dnoticeappearancewindow",
+  "role": "planner",
+  "thresholds_verified": [
+    "15 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-112",
+      "summary": "Plazo de comparecencia para notificación en días naturales desde el siguiente a la publicación del anuncio en el BOE.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-055",
+  "module": "Batch_bcollaboratingrelativediscount",
+  "role": "planner",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-35",
+      "summary": "Bonificación de los primeros dieciocho meses del familiar colaborador sobre la cuota común de la base mínima del tramo primero general.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py b",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

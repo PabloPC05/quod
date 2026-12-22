@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-279",
+  "module": "Batch_fcreditcanariasart35bis",
+  "role": "planner",
+  "thresholds_verified": [
+    "100 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-35-bis",
+      "summary": "Importe de la bonificación o deducción sobre la cuota elegible del primer supuesto porcentual del cuerpo del artículo, antes de límites y ajustes. Bonificaciones en la cuota en relación a determinadas operaciones sujetas al impuesto sobre transmisiones patrimoniales y actos jurídicos documentados.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py f",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

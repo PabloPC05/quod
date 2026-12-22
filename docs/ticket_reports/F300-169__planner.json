@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-169",
+  "module": "Batch_dwithholdersecrecyfine",
+  "role": "planner",
+  "thresholds_verified": [
+    "300 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-204",
+      "summary": "Multa base por un dato o conjunto de datos de una misma persona comunicado indebidamente por el retenedor, antes de graduación.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

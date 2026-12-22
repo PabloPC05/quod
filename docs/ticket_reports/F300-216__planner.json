@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-216",
+  "module": "Batch_ecorporateperiod",
+  "role": "planner",
+  "thresholds_verified": [
+    "12 months"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-27",
+      "summary": "Duración máxima del período impositivo del IS en meses.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py e",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

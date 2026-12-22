@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-184",
+  "module": "Batch_dforeignpropertyexclusion",
+  "role": "planner",
+  "thresholds_verified": [
+    "50000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-54-bis",
+      "summary": "Límite conjunto de valores computables de inmuebles y derechos inmobiliarios en el extranjero para la exención informativa.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

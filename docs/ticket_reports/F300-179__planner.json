@@ -1,0 +1,23 @@
+{
+  "ticket_id": "F300-179",
+  "module": "Batch_dcashchequereporting",
+  "role": "planner",
+  "thresholds_verified": [
+    "3000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-41",
+      "summary": "Umbral de valor facial del cheque librado por persona distinta de entidad de crédito y abonado en efectivo fuera de cuenta.",
+      "adr": null
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/lab_fiscal/plan300.py d",
+      "status": "ok"
+    }
+  ],
+  "open_doubts": []
+}

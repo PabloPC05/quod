@@ -1,6 +1,7 @@
 """Generate isolated F300 candidates from anchored, typed clauses."""
 from decimal import Decimal as D, ROUND_HALF_UP
 import re,sys,time
+from functools import lru_cache
 from plan300 import root,read,sha,Path,save
 
 words=dict(uno=1,dos=2,tres=3,cinco=5,diez=10,veinte=20,veinticinco=25,cincuenta=50,sesenta=60)
@@ -82,7 +83,14 @@ scope {case}:
     Path(f"src/f300/tests/test_{module.lower()}.catala_en.md").write_text("".join(tests))
     return f"{u['id']} {sha(path.read_bytes())} {path}"
 
+@lru_cache(maxsize=32)
+def source(path,digest):
+    data=Path(path).read_bytes()
+    if sha(data)!=digest:raise ValueError(path)
+    return data.decode().splitlines()
+
 def build(l):
+    source.cache_clear()
     start=time.perf_counter()
     frozen=read(root/f"freeze_{l}.json")
     public=root/f"public_{l}.json"
@@ -91,10 +99,8 @@ def build(l):
     paths=[]
     for u,p,f in zip(read(public)["units"],read(plan),frozen["tickets"],strict=True):
         assert f["id"]==u["id"] and sha(f["catala_metadata"].encode())==f["catala_metadata_sha256"]
-        data=Path(u["source"]).read_bytes()
-        assert sha(data)==u["source_sha256"]
         a,b=u["lines"]
-        lines=data.decode().splitlines()[a-1:b]
+        lines=source(u["source"],u["source_sha256"])[a-1:b]
         try:
             if p["doubt"]:raise ValueError(p["doubt"])
             v=extract(p,lines)
