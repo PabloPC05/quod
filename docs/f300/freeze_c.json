@@ -1,0 +1,696 @@
+{
+  "public_sha256": "574a2f9530b22082c07a1149dc53f8a95bf67905115f45810ca36e3ba686c68f",
+  "planner_sha256": "3cc19bc609a4d89c8fd2d316e1fd12a098986f8838f78cbeb19707de77c8f272",
+  "tickets": [
+    {
+      "id": "F300-101",
+      "catala_metadata": "declaration scope BatchCFounderBenefitLimit:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "9b06242e644269cc84c9975edb2696e09b618f6dcce0c1dfa74352cfac0c092c",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-102",
+      "catala_metadata": "declaration scope BatchCInitialSubscriptionMinimum:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "2d8bd063d800b0f29949c08d50f507c0af8d749e491a7a73983d2a31bc867269",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-103",
+      "catala_metadata": "declaration scope BatchCDissentingMemberShare:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "15aee3b8a0946de1ba660b524efc50d2a3a51056d20f41f2ddf745a38fab78a9",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-104",
+      "catala_metadata": "declaration scope BatchCReciprocalHoldingLimit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d89c1ded44229fde92d4f9880dba4198f7c56f3d5b3d41df4ca10948286e7536",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-105",
+      "catala_metadata": "declaration scope BatchCReciprocalReserveTrigger:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "4415863e0b06efa1aff5b9eaddd27daba197783b6d30ade3206109cd065c2a23",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-106",
+      "catala_metadata": "declaration scope BatchCSubsequentPurchaseNotice:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "9274421109352c1b3f6f48d7039e2e45755593fbf9379522a76a03364c76542b",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-107",
+      "catala_metadata": "declaration scope BatchCEssentialAssetPresumption:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "3357ae60441f491e20198921f968cd9bd9f86c4459f15d9db2c58ebc6771d66d",
+      "boundary_thresholds": [
+        "25"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-108",
+      "catala_metadata": "declaration scope BatchCMinorityMeetingRequest:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d64f57adbc7c29e755b120c3b1d606f4cdd801edc7d044351935a2f5c477b15b",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-109",
+      "catala_metadata": "declaration scope BatchCMeetingSupplementRequest:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "1bdb01015845c04ce270ae11cdbe105a7cc9ebf0b8fcad247b78dbd87e2b2bf6",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-110",
+      "catala_metadata": "declaration scope BatchCOrdinaryMeetingQuorum:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "5e1316aa28cdb5749345bf9b4c8de9e689d433e21e3b1495f96a20d487fe67a1",
+      "boundary_thresholds": [
+        "25"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-111",
+      "catala_metadata": "declaration scope BatchCSpecialMeetingQuorum:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "a63c72553d75009c8aed1e5ef7f18fd4aa71efb985ca6a4844a4daa8ddbfbb60",
+      "boundary_thresholds": [
+        "50"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-112",
+      "catala_metadata": "declaration scope BatchCMemberInformationShare:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "2e214735851b32c3a5d7cb48b6bdb7b5b756dc5264d3fdbcc49b424d9d152ba2",
+      "boundary_thresholds": [
+        "25"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-113",
+      "catala_metadata": "declaration scope BatchCAbsoluteMajorityTrigger:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "a0d30d5f8075de43c4e43b4bf495424af69b76d6bf14f99cf6044f27edcc5e19",
+      "boundary_thresholds": [
+        "50"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-114",
+      "catala_metadata": "declaration scope BatchCShareholderChallenge:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "2a5597ba349e490b2b554028fc0bbb3dfd52440d6da282a162d7c8c1f85fad72",
+      "boundary_thresholds": [
+        "1"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-115",
+      "catala_metadata": "declaration scope BatchCWaiverMeetingThreshold:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "943711c2af19fafcc56d54489b6c09cbdc4d5cca5647395e63fa87c8167383b2",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-116",
+      "catala_metadata": "declaration scope BatchCSignificantInfluence:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "3d49138f12e199efbfc6c13b711dcbb886ef99b79cb50e76912070e7a8a90d2d",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-117",
+      "catala_metadata": "declaration scope BatchCGroupTransactionThreshold:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "282be1b50a32c2e3e5239b207b944a5f66c8c4ebd14d2dea948d962fe2e6c93e",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-118",
+      "catala_metadata": "declaration scope BatchCShortBalanceAssetLimit:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "65901d98af3076e72d293599853e7327ad4a76f473213b7a0eeb5890d19561ed",
+      "boundary_thresholds": [
+        "4000000"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-119",
+      "catala_metadata": "declaration scope BatchCNotesOwnershipThreshold:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "9ddd2e78dd06f9fc60d94d6f29cf9eb408f89460d098ef36a6102bd6644fefb2",
+      "boundary_thresholds": [
+        "20"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-120",
+      "catala_metadata": "declaration scope BatchCMinorityAuditorRequest:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "b939ec24b4e11b7067c395b310af8a15a242aa461576ecf5f7e1d8fdb96c52f7",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-121",
+      "catala_metadata": "declaration scope BatchCAuditorRemovalRequest:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "2e664de2c7d34a63b2f05183abe95e6a7df57fdc2ded9349cc8328b3d7ce0a72",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-122",
+      "catala_metadata": "declaration scope BatchCDocumentInspection:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "6e10e286c601fc296f96c4e8abf2fcd300886f1d42e2107599cbc6ea47a34c6d",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-123",
+      "catala_metadata": "declaration scope BatchCLateFilingTurnover:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "a9ca1b19a72c0a4e638aabaccb71967aeba28ea6b29a3d3efa3eb101ab5ec121",
+      "boundary_thresholds": [
+        "6000000"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-124",
+      "catala_metadata": "declaration scope BatchCOutstandingCapitalLimit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "36f7cd1475139ea653de5e75df227c6af0ce7b1214d30a0ac5250a713a2a9dff",
+      "boundary_thresholds": [
+        "3"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-125",
+      "catala_metadata": "declaration scope BatchCDebtConversionMinimum:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d43f7afd98defad0ff62d5f855ae9e4584e6220bb1a5b5150d1241ed5354c893",
+      "boundary_thresholds": [
+        "25"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-126",
+      "catala_metadata": "declaration scope BatchCReserveCapitalizationFloor:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "0c65b2aefb1ab20e5ad542dda82dd0cc2aa669d6af5a6f0dd8dd6c7af5ddedd3",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-127",
+      "catala_metadata": "declaration scope BatchCLossReductionObstacle:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d1b96ad5de809a46c62cd08fc243c2bb14dcab332629547873f0989d45ca7d48",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-128",
+      "catala_metadata": "declaration scope BatchCDividendDistributionFloor:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "2ad46dbde061c3570ae4c5b879a6fe8fc136d884d8cb61eea32c36926afd87d3",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-129",
+      "catala_metadata": "declaration scope BatchCMemberExclusionThreshold:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "bc961b806528483f3ac362769fc16281105541ec93271868bf8eb7ecf5b81086",
+      "boundary_thresholds": [
+        "25"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-130",
+      "catala_metadata": "declaration scope BatchCBondSyndicateExpenses:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "c586fec4a8a26159bab43b1f4f5c32d124b6cbaec0db195680f77a7e83fd9a21",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-131",
+      "catala_metadata": "declaration scope BatchCEuropeanMeetingRequest:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "48fe75dfb2dbe51292bd892f4580d2506dadf1d8f946fae175777afe6bfa861b",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-132",
+      "catala_metadata": "declaration scope BatchCEuropeanAgendaRequest:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "5611dc49cedfed4d5cff5732f48e3f3e36cf1c85e1eac26fc4d3743cc653e52b",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-133",
+      "catala_metadata": "declaration scope BatchCAssociationIdentification:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "52ada1b7ef1f60cb6cb59898f9bec4d42ad3dc628e4e2cd06eab899480773046",
+      "boundary_thresholds": [
+        "1"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-134",
+      "catala_metadata": "declaration scope BatchCBeneficiaryIdentification:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "f1b3c4b83a23048a0751262b6c4f25921ea90593ad8ad3ad919d2f5293f3731c",
+      "boundary_thresholds": [
+        "1"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-135",
+      "catala_metadata": "declaration scope BatchCSubscriptionExpertTrigger:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "3194becea2933a7f80ac2de5052bcf4de06c3c6c0a8825d88d9fbe83b3020077",
+      "boundary_thresholds": [
+        "20"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-136",
+      "catala_metadata": "declaration scope BatchCDelegatedIncreaseLimit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "1b9cf3d9ac2f45f9630fe3b54cb36f72e71ca38b35d0ee449bcd15333238b3b2",
+      "boundary_thresholds": [
+        "20"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-137",
+      "catala_metadata": "declaration scope BatchCTreasuryShareLimit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "1be1b2245d2b7aaf511fcf54e07eb880abd711fdacb6225182088611fb2f97e2",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-138",
+      "catala_metadata": "declaration scope BatchCConvertibleExpertExemption:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "954fdb7e1e099fe37cb4160d2629c622834b27d66ebd2bf71d3d6b9d915a7973",
+      "boundary_thresholds": [
+        "20"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-139",
+      "catala_metadata": "declaration scope BatchCDelegatedConversionLimit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "b75e03a355b6821553e5c595431d8d2462f28cb6b157c88fc7451a2503a4ecd1",
+      "boundary_thresholds": [
+        "20"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-140",
+      "catala_metadata": "declaration scope BatchCListedEssentialAssets:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "7c98a51eefc81ab6e5e4127f6d98212d6c92a957f738999110d30d2e82877a9d",
+      "boundary_thresholds": [
+        "25"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-141",
+      "catala_metadata": "declaration scope BatchCListedAgendaRequest:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "a45400dc473b4fa19b21e611e6b23287801dcb7c327dcd36deb7d31e1e1f17f1",
+      "boundary_thresholds": [
+        "3"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-142",
+      "catala_metadata": "declaration scope BatchCTakeoverVotingThreshold:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "4835d26258ff001715ec526b3fff080206dea7e0c6d0c35decf2f56bb3e8dbba",
+      "boundary_thresholds": [
+        "70"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-143",
+      "catala_metadata": "declaration scope BatchCLoyaltyVotingMajority:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "05028c944368801f8af211e0ac81c817d0322798bfff702edc2f33dd66d21ebf",
+      "boundary_thresholds": [
+        "60"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-144",
+      "catala_metadata": "declaration scope BatchCExecutiveCoolingPeriod:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "e8108e520e297b63507873c0d9ea799ad59a473dd1ddc1286a5f813b4f3af74f",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-145",
+      "catala_metadata": "declaration scope BatchCRelatedShareholder:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "21e53560488c639b564b2af163c0fb002cebb193ab59da561940231657f87a7c",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-146",
+      "catala_metadata": "declaration scope BatchCRelatedDisclosure:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "57d1b0a6838deb150b6526d38e0c5830f98b0862a2db77f9d48c6ff085c321dc",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-147",
+      "catala_metadata": "declaration scope BatchCRelatedApproval:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "035231867f66b172c01252fa8d80036766fa017e89911c619fbdeda78b96d74a",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-148",
+      "catala_metadata": "declaration scope BatchCAcquisitionAgreementTerm:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "48d750d15e9cff7619827d44115fe8c30a51df2748df37a56a7d7a51f62361ef",
+      "boundary_thresholds": [
+        "36"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-149",
+      "catala_metadata": "declaration scope BatchCAssociationExclusion:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "410113ddf49c7801bbd26e3b95f30dc3fe8ab933980ea18abb39bdce2f653e9e",
+      "boundary_thresholds": [
+        "0.5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-150",
+      "catala_metadata": "declaration scope BatchCRemunerationPrivacy:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "af64702da1d16cbc4a43884eb0e107d9a5dd34946282b5098640cc4d044c8677",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    }
+  ]
+}

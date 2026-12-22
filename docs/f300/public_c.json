@@ -1,0 +1,2007 @@
+{
+  "year": 2026,
+  "base": "b59d3332",
+  "contract": "Una cláusula por artículo. conditions_met acredita todos los demás presupuestos del supuesto seleccionado. Si es falso devolver cero o false. Magnitudes no negativas. measure en unidades indicadas, puntos porcentuales sobre 100. eligible_amount es el importe al que aplicar el porcentaje o límite descrito, sin otros topes, ajustes ni liquidación. Prestaciones por su unidad de devengo. No se resuelven vigencia individual ni excepciones ajenas a la cláusula.",
+  "units": [
+    {
+      "id": "F300-101",
+      "unit": "LSC_1_2010:2026:art-27",
+      "norm": "LSC_1_2010",
+      "article": "art-27",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        453,
+        460
+      ],
+      "clause_line": 455,
+      "title": "Ventajas de los fundadores de las sociedades anónimas.",
+      "module": "Batch_cfounderbenefitlimit",
+      "scope": "BatchCFounderBenefitLimit",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe máximo conjunto de derechos económicos especiales de fundadores sobre beneficios netos de balance tras deducir la dotación a reserva legal.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-102",
+      "unit": "LSC_1_2010:2026:art-44",
+      "norm": "LSC_1_2010",
+      "article": "art-44",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        625,
+        630
+      ],
+      "clause_line": 627,
+      "title": "Suscripción y desembolso de acciones.",
+      "module": "Batch_cinitialsubscriptionminimum",
+      "scope": "BatchCInitialSubscriptionMinimum",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe mínimo a desembolsar sobre nominal de cada acción para la suscripción en fundación sucesiva.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-103",
+      "unit": "LSC_1_2010:2026:art-74",
+      "norm": "LSC_1_2010",
+      "article": "art-74",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        907,
+        912
+      ],
+      "clause_line": 911,
+      "title": "Legitimación para el ejercicio de la acción de responsabilidad.",
+      "module": "Batch_cdissentingmembershare",
+      "scope": "BatchCDissentingMemberShare",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima en capital del socio que votó en contra para ejercitar la acción de responsabilidad por aportaciones no dinerarias.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-104",
+      "unit": "LSC_1_2010:2026:art-151",
+      "norm": "LSC_1_2010",
+      "article": "art-151",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        1635,
+        1638
+      ],
+      "clause_line": 1637,
+      "title": "Participaciones recíprocas.",
+      "module": "Batch_creciprocalholdinglimit",
+      "scope": "BatchCReciprocalHoldingLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite permitido de participación recíproca sobre el capital de la participada fuera de excepciones.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-105",
+      "unit": "LSC_1_2010:2026:art-153",
+      "norm": "LSC_1_2010",
+      "article": "art-153",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        1651,
+        1654
+      ],
+      "clause_line": 1653,
+      "title": "Reserva de participaciones recíprocas.",
+      "module": "Batch_creciprocalreservetrigger",
+      "scope": "BatchCReciprocalReserveTrigger",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Detección del exceso de participación recíproca computada en activo respecto del capital para constituir reserva mientras se reduce.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-106",
+      "unit": "LSC_1_2010:2026:art-155",
+      "norm": "LSC_1_2010",
+      "article": "art-155",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        1659,
+        1668
+      ],
+      "clause_line": 1663,
+      "title": "Notificación.",
+      "module": "Batch_csubsequentpurchasenotice",
+      "scope": "BatchCSubsequentPurchaseNotice",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral para repetir notificación por cada adquisición sucesiva como porcentaje del capital de la otra sociedad.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-107",
+      "unit": "LSC_1_2010:2026:art-160",
+      "norm": "LSC_1_2010",
+      "article": "art-160",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        1711,
+        1738
+      ],
+      "clause_line": 1725,
+      "title": "Competencia de la junta.",
+      "module": "Batch_cessentialassetpresumption",
+      "scope": "BatchCEssentialAssetPresumption",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Presunción de activo esencial por importe de la operación respecto del valor de activos del último balance aprobado.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-108",
+      "unit": "LSC_1_2010:2026:art-168",
+      "norm": "LSC_1_2010",
+      "article": "art-168",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        1779,
+        1786
+      ],
+      "clause_line": 1781,
+      "title": "Solicitud de convocatoria por la minoría.",
+      "module": "Batch_cminoritymeetingrequest",
+      "scope": "BatchCMinorityMeetingRequest",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima conjunta en capital para exigir convocatoria de junta general en sociedad no cotizada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-109",
+      "unit": "LSC_1_2010:2026:art-172",
+      "norm": "LSC_1_2010",
+      "article": "art-172",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        1815,
+        1822
+      ],
+      "clause_line": 1817,
+      "title": "Complemento de convocatoria.",
+      "module": "Batch_cmeetingsupplementrequest",
+      "scope": "BatchCMeetingSupplementRequest",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Capital mínimo de accionistas de anónima no cotizada para pedir publicación del complemento de convocatoria.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-110",
+      "unit": "LSC_1_2010:2026:art-193",
+      "norm": "LSC_1_2010",
+      "article": "art-193",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2009,
+        2014
+      ],
+      "clause_line": 2011,
+      "title": "Constitución de la junta de la sociedad anónima.",
+      "module": "Batch_cordinarymeetingquorum",
+      "scope": "BatchCOrdinaryMeetingQuorum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Quórum ordinario de primera convocatoria de anónima sin refuerzo estatutario sobre capital suscrito con voto presente o representado respecto del total con voto.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-111",
+      "unit": "LSC_1_2010:2026:art-194",
+      "norm": "LSC_1_2010",
+      "article": "art-194",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2015,
+        2026
+      ],
+      "clause_line": 2017,
+      "title": "Quórum de constitución reforzado en casos especiales.",
+      "module": "Batch_cspecialmeetingquorum",
+      "scope": "BatchCSpecialMeetingQuorum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Quórum reforzado legal en primera convocatoria para acuerdos especiales de anónima sin aumento estatutario, sobre capital suscrito con voto presente o representado respecto del total con voto.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-112",
+      "unit": "LSC_1_2010:2026:art-196",
+      "norm": "LSC_1_2010",
+      "article": "art-196",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2037,
+        2044
+      ],
+      "clause_line": 2043,
+      "title": "Derecho de información en la sociedad de responsabilidad limitada.",
+      "module": "Batch_cmemberinformationshare",
+      "scope": "BatchCMemberInformationShare",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima sobre capital de limitada que impide denegar información solicitada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-113",
+      "unit": "LSC_1_2010:2026:art-201",
+      "norm": "LSC_1_2010",
+      "article": "art-201",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2117,
+        2128
+      ],
+      "clause_line": 2121,
+      "title": "Mayorías.",
+      "module": "Batch_cabsolutemajoritytrigger",
+      "scope": "BatchCAbsoluteMajorityTrigger",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral de capital presente o representado respecto del capital con voto para aplicar mayoría absoluta a acuerdos del artículo 194 sin refuerzo estatutario.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-114",
+      "unit": "LSC_1_2010:2026:art-206",
+      "norm": "LSC_1_2010",
+      "article": "art-206",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2179,
+        2194
+      ],
+      "clause_line": 2181,
+      "title": "Legitimación para impugnar.",
+      "module": "Batch_cshareholderchallenge",
+      "scope": "BatchCShareholderChallenge",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima conjunta en capital de socios anteriores al acuerdo para impugnación ordinaria de no cotizada sin rebaja estatutaria.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-115",
+      "unit": "LSC_1_2010:2026:art-230",
+      "norm": "LSC_1_2010",
+      "article": "art-230",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2419,
+        2434
+      ],
+      "clause_line": 2425,
+      "title": "Régimen de imperatividad y dispensa.",
+      "module": "Batch_cwaivermeetingthreshold",
+      "scope": "BatchCWaiverMeetingThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral del valor de la transacción respecto de activos sociales que exige acuerdo de junta para la dispensa.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-116",
+      "unit": "LSC_1_2010:2026:art-231",
+      "norm": "LSC_1_2010",
+      "article": "art-231",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2435,
+        2460
+      ],
+      "clause_line": 2445,
+      "title": "Personas vinculadas a los administradores.",
+      "module": "Batch_csignificantinfluence",
+      "scope": "BatchCSignificantInfluence",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Presunción de influencia significativa del administrador por participación en el capital social.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-117",
+      "unit": "LSC_1_2010:2026:art-231-bis",
+      "norm": "LSC_1_2010",
+      "article": "art-231-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2461,
+        2472
+      ],
+      "clause_line": 2463,
+      "title": "Operaciones intragrupo.",
+      "module": "Batch_cgrouptransactionthreshold",
+      "scope": "BatchCGroupTransactionThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Competencia de junta por importe de operación intragrupo individual con conflicto de interés respecto del activo total.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-118",
+      "unit": "LSC_1_2010:2026:art-257",
+      "norm": "LSC_1_2010",
+      "article": "art-257",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2715,
+        2742
+      ],
+      "clause_line": 2719,
+      "title": "Balance y estado de cambios en el patrimonio neto abreviados.",
+      "module": "Batch_cshortbalanceassetlimit",
+      "scope": "BatchCShortBalanceAssetLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Criterio aislado de activo total al cierre de un ejercicio para balance abreviado, sin evaluar otros criterios ni permanencia.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-119",
+      "unit": "LSC_1_2010:2026:art-260",
+      "norm": "LSC_1_2010",
+      "article": "art-260",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        2763,
+        2904
+      ],
+      "clause_line": 2771,
+      "title": "Contenido de la memoria.",
+      "module": "Batch_cnotesownershipthreshold",
+      "scope": "BatchCNotesOwnershipThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación directa o indirecta sobre capital de otra sociedad que activa por sí misma la información de la indicación segunda de la memoria.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-120",
+      "unit": "LSC_1_2010:2026:art-265",
+      "norm": "LSC_1_2010",
+      "article": "art-265",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3023,
+        3052
+      ],
+      "clause_line": 3029,
+      "title": "Competencia para el nombramiento de auditor.",
+      "module": "Batch_cminorityauditorrequest",
+      "scope": "BatchCMinorityAuditorRequest",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima de socios sobre capital para instar nombramiento registral de auditor en sociedad no obligada a verificación.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-121",
+      "unit": "LSC_1_2010:2026:art-266",
+      "norm": "LSC_1_2010",
+      "article": "art-266",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3053,
+        3070
+      ],
+      "clause_line": 3063,
+      "title": "Revocación del auditor.",
+      "module": "Batch_cauditorremovalrequest",
+      "scope": "BatchCAuditorRemovalRequest",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima sobre derechos de voto para instar revocación de auditor en sociedad de interés público.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-122",
+      "unit": "LSC_1_2010:2026:art-272",
+      "norm": "LSC_1_2010",
+      "article": "art-272",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3113,
+        3124
+      ],
+      "clause_line": 3121,
+      "title": "Aprobación de las cuentas.",
+      "module": "Batch_cdocumentinspection",
+      "scope": "BatchCDocumentInspection",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Mínimo de capital de socios de limitada para examinar documentos soporte de cuentas sin disposición estatutaria contraria.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-123",
+      "unit": "LSC_1_2010:2026:art-283",
+      "norm": "LSC_1_2010",
+      "article": "art-283",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3219,
+        3230
+      ],
+      "clause_line": 3223,
+      "title": "Régimen sancionador.",
+      "module": "Batch_clatefilingturnover",
+      "scope": "BatchCLateFilingTurnover",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Volumen de facturación anual de sociedad o grupo que activa el límite incrementado de multa por retraso en depósito de cuentas.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-124",
+      "unit": "LSC_1_2010:2026:art-299",
+      "norm": "LSC_1_2010",
+      "article": "art-299",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3345,
+        3350
+      ],
+      "clause_line": 3349,
+      "title": "Aumento con cargo a aportaciones dinerarias.",
+      "module": "Batch_coutstandingcapitallimit",
+      "scope": "BatchCOutstandingCapitalLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Máximo pendiente de desembolso respecto del capital social para permitir aumento dinerario en anónima.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-125",
+      "unit": "LSC_1_2010:2026:art-301",
+      "norm": "LSC_1_2010",
+      "article": "art-301",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3357,
+        3368
+      ],
+      "clause_line": 3359,
+      "title": "Aumento por compensación de créditos.",
+      "module": "Batch_cdebtconversionminimum",
+      "scope": "BatchCDebtConversionMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Proporción mínima de créditos líquidos vencidos y exigibles respecto del total a compensar en aumento de capital de anónima.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-126",
+      "unit": "LSC_1_2010:2026:art-303",
+      "norm": "LSC_1_2010",
+      "article": "art-303",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3373,
+        3380
+      ],
+      "clause_line": 3375,
+      "title": "Aumento con cargo a reservas.",
+      "module": "Batch_creservecapitalizationfloor",
+      "scope": "BatchCReserveCapitalizationFloor",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Porción de referencia no capitalizable de la reserva legal calculada sobre el capital ya aumentado de la anónima.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-127",
+      "unit": "LSC_1_2010:2026:art-322",
+      "norm": "LSC_1_2010",
+      "article": "art-322",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3525,
+        3530
+      ],
+      "clause_line": 3529,
+      "title": "Presupuesto de la reducción del capital social.",
+      "module": "Batch_clossreductionobstacle",
+      "scope": "BatchCLossReductionObstacle",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Obstáculo a la reducción por pérdidas en anónima por exceso de reserva legal respecto del capital tras la reducción.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-128",
+      "unit": "LSC_1_2010:2026:art-348-bis",
+      "norm": "LSC_1_2010",
+      "article": "art-348-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3719,
+        3756
+      ],
+      "clause_line": 3721,
+      "title": "Derecho de separación en caso de falta de distribución de dividendos.",
+      "module": "Batch_cdividenddistributionfloor",
+      "scope": "BatchCDividendDistributionFloor",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Importe de referencia para distribución mínima a efectos de separación sobre beneficios legalmente distribuibles obtenidos en el ejercicio anterior.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-129",
+      "unit": "LSC_1_2010:2026:art-352",
+      "norm": "LSC_1_2010",
+      "article": "art-352",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        3773,
+        3782
+      ],
+      "clause_line": 3777,
+      "title": "Procedimiento de exclusión.",
+      "module": "Batch_cmemberexclusionthreshold",
+      "scope": "BatchCMemberExclusionThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación sobre capital que exige resolución judicial adicional para excluir al socio disconforme fuera de la excepción por condena del administrador.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-130",
+      "unit": "LSC_1_2010:2026:art-420",
+      "norm": "LSC_1_2010",
+      "article": "art-420",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        4405,
+        4408
+      ],
+      "clause_line": 4407,
+      "title": "Gastos del sindicato.",
+      "module": "Batch_cbondsyndicateexpenses",
+      "scope": "BatchCBondSyndicateExpenses",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Máximo de gastos de sostenimiento del sindicato sobre intereses anuales devengados por las obligaciones emitidas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-131",
+      "unit": "LSC_1_2010:2026:art-492",
+      "norm": "LSC_1_2010",
+      "article": "art-492",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        4899,
+        4908
+      ],
+      "clause_line": 4901,
+      "title": "Convocatoria de la junta general en el sistema dual.",
+      "module": "Batch_ceuropeanmeetingrequest",
+      "scope": "BatchCEuropeanMeetingRequest",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Capital mínimo de accionistas para exigir a la dirección convocatoria de junta general en sociedad anónima europea dual no cotizada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-132",
+      "unit": "LSC_1_2010:2026:art-494",
+      "norm": "LSC_1_2010",
+      "article": "art-494",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        4913,
+        4920
+      ],
+      "clause_line": 4915,
+      "title": "Inclusión de nuevos asuntos en el orden del día.",
+      "module": "Batch_ceuropeanagendarequest",
+      "scope": "BatchCEuropeanAgendaRequest",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Capital mínimo de accionistas minoritarios para pedir inclusión de asuntos en el orden del día de sociedad anónima europea no cotizada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-133",
+      "unit": "LSC_1_2010:2026:art-497",
+      "norm": "LSC_1_2010",
+      "article": "art-497",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        4961,
+        4992
+      ],
+      "clause_line": 4973,
+      "title": "Derecho a conocer la identidad de los accionistas.",
+      "module": "Batch_cassociationidentification",
+      "scope": "BatchCAssociationIdentification",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Porcentaje mínimo de capital de la asociación de accionistas constituida en la emisora para conocer la identidad de accionistas.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-134",
+      "unit": "LSC_1_2010:2026:art-497-bis",
+      "norm": "LSC_1_2010",
+      "article": "art-497-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        4993,
+        5016
+      ],
+      "clause_line": 4997,
+      "title": "Derecho a identificar a los beneficiarios últimos.",
+      "module": "Batch_cbeneficiaryidentification",
+      "scope": "BatchCBeneficiaryIdentification",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Porcentaje mínimo de capital de asociación de accionistas para identificar beneficiarios últimos.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-135",
+      "unit": "LSC_1_2010:2026:art-504",
+      "norm": "LSC_1_2010",
+      "article": "art-504",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5065,
+        5076
+      ],
+      "clause_line": 5067,
+      "title": "Régimen de exclusión del derecho de suscripción preferente.",
+      "module": "Batch_csubscriptionexperttrigger",
+      "scope": "BatchCSubscriptionExpertTrigger",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral de la propuesta de emisión con exclusión de suscripción preferente sobre capital para exigir informe de experto en el supuesto general de cotizada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-136",
+      "unit": "LSC_1_2010:2026:art-506",
+      "norm": "LSC_1_2010",
+      "article": "art-506",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5085,
+        5096
+      ],
+      "clause_line": 5087,
+      "title": "Delegación de la facultad de excluir el derecho de suscripción preferente en caso de emisión de nuevas acciones.",
+      "module": "Batch_cdelegatedincreaselimit",
+      "scope": "BatchCDelegatedIncreaseLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite de delegación de aumento con exclusión de suscripción preferente respecto del capital de cotizada al autorizar.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-137",
+      "unit": "LSC_1_2010:2026:art-509",
+      "norm": "LSC_1_2010",
+      "article": "art-509",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5117,
+        5122
+      ],
+      "clause_line": 5119,
+      "title": "Límite máximo de la autocartera.",
+      "module": "Batch_ctreasurysharelimit",
+      "scope": "BatchCTreasuryShareLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Máximo de autocartera computable respecto del capital suscrito de cotizada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-138",
+      "unit": "LSC_1_2010:2026:art-510",
+      "norm": "LSC_1_2010",
+      "article": "art-510",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5123,
+        5128
+      ],
+      "clause_line": 5125,
+      "title": "Emisión de obligaciones convertibles.",
+      "module": "Batch_cconvertibleexpertexemption",
+      "scope": "BatchCConvertibleExpertExemption",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Emisión de obligaciones convertibles de cotizada respecto del capital para dispensa de informes de experto independiente.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-139",
+      "unit": "LSC_1_2010:2026:art-511",
+      "norm": "LSC_1_2010",
+      "article": "art-511",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5129,
+        5146
+      ],
+      "clause_line": 5131,
+      "title": "Delegación de la facultad de excluir el derecho de suscripción preferente en caso de emisión de obligaciones convertibles.",
+      "module": "Batch_cdelegatedconversionlimit",
+      "scope": "BatchCDelegatedConversionLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite del número agregado de acciones computables de conversión y delegación respecto del número de acciones del capital al autorizar.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-140",
+      "unit": "LSC_1_2010:2026:art-511-bis",
+      "norm": "LSC_1_2010",
+      "article": "art-511-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5147,
+        5168
+      ],
+      "clause_line": 5157,
+      "title": "Competencias adicionales.",
+      "module": "Batch_clistedessentialassets",
+      "scope": "BatchCListedEssentialAssets",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Presunción de carácter esencial de actividades y activos operativos de cotizada por volumen de operación respecto del total de activos del balance.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-141",
+      "unit": "LSC_1_2010:2026:art-519",
+      "norm": "LSC_1_2010",
+      "article": "art-519",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5263,
+        5274
+      ],
+      "clause_line": 5265,
+      "title": "Derecho a completar el orden del día y a presentar nuevas propuestas de acuerdo.",
+      "module": "Batch_clistedagendarequest",
+      "scope": "BatchCListedAgendaRequest",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Capital mínimo para solicitar publicación del complemento de convocatoria de junta ordinaria en cotizada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-142",
+      "unit": "LSC_1_2010:2026:art-527",
+      "norm": "LSC_1_2010",
+      "article": "art-527",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5447,
+        5458
+      ],
+      "clause_line": 5449,
+      "title": "Cláusulas limitativas del derecho de voto.",
+      "module": "Batch_ctakeovervotingthreshold",
+      "scope": "BatchCTakeoverVotingThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación alcanzada por oferente tras oferta pública sobre capital con voto para neutralizar limitaciones de voto sin excepción de reciprocidad.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-143",
+      "unit": "LSC_1_2010:2026:art-527-quater",
+      "norm": "LSC_1_2010",
+      "article": "art-527-quater",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5485,
+        5492
+      ],
+      "clause_line": 5487,
+      "title": "Mayorías necesarias para su aprobación.",
+      "module": "Batch_cloyaltyvotingmajority",
+      "scope": "BatchCLoyaltyVotingMajority",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Voto favorable mínimo sobre capital presente o representado para introducir voto doble por lealtad con asistencia de al menos la mitad del capital suscrito con voto, sin refuerzo estatutario.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-144",
+      "unit": "LSC_1_2010:2026:art-529-duodecies",
+      "norm": "LSC_1_2010",
+      "article": "art-529-duodecies",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        5795,
+        5844
+      ],
+      "clause_line": 5809,
+      "title": "Categorías de consejeros.",
+      "module": "Batch_cexecutivecoolingperiod",
+      "scope": "BatchCExecutiveCoolingPeriod",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "years"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Años transcurridos desde el cese como consejero ejecutivo del grupo para superar este impedimento de independencia.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-145",
+      "unit": "LSC_1_2010:2026:art-529-vicies",
+      "norm": "LSC_1_2010",
+      "article": "art-529-vicies",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        6013,
+        6028
+      ],
+      "clause_line": 6015,
+      "title": "Definición de operaciones vinculadas.",
+      "module": "Batch_crelatedshareholder",
+      "scope": "BatchCRelatedShareholder",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Derechos de voto mínimos del accionista para considerarlo contraparte vinculada por este criterio.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-146",
+      "unit": "LSC_1_2010:2026:art-529-unvicies",
+      "norm": "LSC_1_2010",
+      "article": "art-529-unvicies",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        6029,
+        6052
+      ],
+      "clause_line": 6033,
+      "title": "Publicación de información sobre operaciones vinculadas.",
+      "module": "Batch_crelateddisclosure",
+      "scope": "BatchCRelatedDisclosure",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral de publicación de operaciones vinculadas por importe computable respecto del total de partidas de activo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-147",
+      "unit": "LSC_1_2010:2026:art-529-duovicies",
+      "norm": "LSC_1_2010",
+      "article": "art-529-duovicies",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        6053,
+        6070
+      ],
+      "clause_line": 6055,
+      "title": "Aprobación de las operaciones vinculadas.",
+      "module": "Batch_crelatedapproval",
+      "scope": "BatchCRelatedApproval",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Competencia de junta para aprobar operaciones vinculadas por importe o valor respecto del activo del último balance anual aprobado.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-148",
+      "unit": "LSC_1_2010:2026:art-535-bis",
+      "norm": "LSC_1_2010",
+      "article": "art-535-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        6145,
+        6160
+      ],
+      "clause_line": 6153,
+      "title": "Sociedad cotizada con propósito para la adquisición.",
+      "module": "Batch_cacquisitionagreementterm",
+      "scope": "BatchCAcquisitionAgreementTerm",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "months"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo estatutario inicial máximo en meses para formalizar el acuerdo de adquisición en cotizada con propósito de adquisición.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-149",
+      "unit": "LSC_1_2010:2026:art-539",
+      "norm": "LSC_1_2010",
+      "article": "art-539",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        6245,
+        6282
+      ],
+      "clause_line": 6259,
+      "title": "Instrumentos especiales de información.",
+      "module": "Batch_cassociationexclusion",
+      "scope": "BatchCAssociationExclusion",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación sobre capital con voto que impide al accionista integrar una asociación de accionistas de cotizada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-150",
+      "unit": "LSC_1_2010:2026:art-541",
+      "norm": "LSC_1_2010",
+      "article": "art-541",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+      "source_sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+      "version": "71d07b76177e89a689b272407a8a08ec108cd77c",
+      "lines": [
+        6357,
+        6394
+      ],
+      "clause_line": 6387,
+      "title": "Informe anual sobre remuneraciones de los consejeros.",
+      "module": "Batch_cremunerationprivacy",
+      "scope": "BatchCRemunerationPrivacy",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "years"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Años desde publicación del informe de remuneraciones para cesar el acceso público a los datos personales de administradores.",
+      "rounding": "none"
+    }
+  ]
+}

@@ -1798,5 +1798,455 @@
     "unit": "RGR_939_2005:2026:art-104-bis",
     "end": 2227,
     "title": "Finalización, adjudicación y pago."
+  },
+  "4024": {
+    "norm": "LSC_1_2010",
+    "article": "art-27",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 453,
+    "unit": "LSC_1_2010:2026:art-27",
+    "end": 460,
+    "title": "Ventajas de los fundadores de las sociedades anónimas."
+  },
+  "4045": {
+    "norm": "LSC_1_2010",
+    "article": "art-44",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 625,
+    "unit": "LSC_1_2010:2026:art-44",
+    "end": 630,
+    "title": "Suscripción y desembolso de acciones."
+  },
+  "4075": {
+    "norm": "LSC_1_2010",
+    "article": "art-74",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 907,
+    "unit": "LSC_1_2010:2026:art-74",
+    "end": 912,
+    "title": "Legitimación para el ejercicio de la acción de responsabilidad."
+  },
+  "4149": {
+    "norm": "LSC_1_2010",
+    "article": "art-151",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 1635,
+    "unit": "LSC_1_2010:2026:art-151",
+    "end": 1638,
+    "title": "Participaciones recíprocas."
+  },
+  "4151": {
+    "norm": "LSC_1_2010",
+    "article": "art-153",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 1651,
+    "unit": "LSC_1_2010:2026:art-153",
+    "end": 1654,
+    "title": "Reserva de participaciones recíprocas."
+  },
+  "4153": {
+    "norm": "LSC_1_2010",
+    "article": "art-155",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 1659,
+    "unit": "LSC_1_2010:2026:art-155",
+    "end": 1668,
+    "title": "Notificación."
+  },
+  "4158": {
+    "norm": "LSC_1_2010",
+    "article": "art-160",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 1711,
+    "unit": "LSC_1_2010:2026:art-160",
+    "end": 1738,
+    "title": "Competencia de la junta."
+  },
+  "4166": {
+    "norm": "LSC_1_2010",
+    "article": "art-168",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 1779,
+    "unit": "LSC_1_2010:2026:art-168",
+    "end": 1786,
+    "title": "Solicitud de convocatoria por la minoría."
+  },
+  "4170": {
+    "norm": "LSC_1_2010",
+    "article": "art-172",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 1815,
+    "unit": "LSC_1_2010:2026:art-172",
+    "end": 1822,
+    "title": "Complemento de convocatoria."
+  },
+  "4192": {
+    "norm": "LSC_1_2010",
+    "article": "art-193",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2009,
+    "unit": "LSC_1_2010:2026:art-193",
+    "end": 2014,
+    "title": "Constitución de la junta de la sociedad anónima."
+  },
+  "4193": {
+    "norm": "LSC_1_2010",
+    "article": "art-194",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2015,
+    "unit": "LSC_1_2010:2026:art-194",
+    "end": 2026,
+    "title": "Quórum de constitución reforzado en casos especiales."
+  },
+  "4195": {
+    "norm": "LSC_1_2010",
+    "article": "art-196",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2037,
+    "unit": "LSC_1_2010:2026:art-196",
+    "end": 2044,
+    "title": "Derecho de información en la sociedad de responsabilidad limitada."
+  },
+  "4201": {
+    "norm": "LSC_1_2010",
+    "article": "art-201",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2117,
+    "unit": "LSC_1_2010:2026:art-201",
+    "end": 2128,
+    "title": "Mayorías."
+  },
+  "4206": {
+    "norm": "LSC_1_2010",
+    "article": "art-206",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2179,
+    "unit": "LSC_1_2010:2026:art-206",
+    "end": 2194,
+    "title": "Legitimación para impugnar."
+  },
+  "4228": {
+    "norm": "LSC_1_2010",
+    "article": "art-230",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2419,
+    "unit": "LSC_1_2010:2026:art-230",
+    "end": 2434,
+    "title": "Régimen de imperatividad y dispensa."
+  },
+  "4229": {
+    "norm": "LSC_1_2010",
+    "article": "art-231",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2435,
+    "unit": "LSC_1_2010:2026:art-231",
+    "end": 2460,
+    "title": "Personas vinculadas a los administradores."
+  },
+  "4230": {
+    "norm": "LSC_1_2010",
+    "article": "art-231-bis",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2461,
+    "unit": "LSC_1_2010:2026:art-231-bis",
+    "end": 2472,
+    "title": "Operaciones intragrupo."
+  },
+  "4257": {
+    "norm": "LSC_1_2010",
+    "article": "art-257",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2715,
+    "unit": "LSC_1_2010:2026:art-257",
+    "end": 2742,
+    "title": "Balance y estado de cambios en el patrimonio neto abreviados."
+  },
+  "4260": {
+    "norm": "LSC_1_2010",
+    "article": "art-260",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 2763,
+    "unit": "LSC_1_2010:2026:art-260",
+    "end": 2904,
+    "title": "Contenido de la memoria."
+  },
+  "4265": {
+    "norm": "LSC_1_2010",
+    "article": "art-265",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3023,
+    "unit": "LSC_1_2010:2026:art-265",
+    "end": 3052,
+    "title": "Competencia para el nombramiento de auditor."
+  },
+  "4266": {
+    "norm": "LSC_1_2010",
+    "article": "art-266",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3053,
+    "unit": "LSC_1_2010:2026:art-266",
+    "end": 3070,
+    "title": "Revocación del auditor."
+  },
+  "4272": {
+    "norm": "LSC_1_2010",
+    "article": "art-272",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3113,
+    "unit": "LSC_1_2010:2026:art-272",
+    "end": 3124,
+    "title": "Aprobación de las cuentas."
+  },
+  "4279": {
+    "norm": "LSC_1_2010",
+    "article": "art-283",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3219,
+    "unit": "LSC_1_2010:2026:art-283",
+    "end": 3230,
+    "title": "Régimen sancionador."
+  },
+  "4294": {
+    "norm": "LSC_1_2010",
+    "article": "art-299",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3345,
+    "unit": "LSC_1_2010:2026:art-299",
+    "end": 3350,
+    "title": "Aumento con cargo a aportaciones dinerarias."
+  },
+  "4296": {
+    "norm": "LSC_1_2010",
+    "article": "art-301",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3357,
+    "unit": "LSC_1_2010:2026:art-301",
+    "end": 3368,
+    "title": "Aumento por compensación de créditos."
+  },
+  "4298": {
+    "norm": "LSC_1_2010",
+    "article": "art-303",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3373,
+    "unit": "LSC_1_2010:2026:art-303",
+    "end": 3380,
+    "title": "Aumento con cargo a reservas."
+  },
+  "4317": {
+    "norm": "LSC_1_2010",
+    "article": "art-322",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3525,
+    "unit": "LSC_1_2010:2026:art-322",
+    "end": 3530,
+    "title": "Presupuesto de la reducción del capital social."
+  },
+  "4342": {
+    "norm": "LSC_1_2010",
+    "article": "art-348-bis",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3719,
+    "unit": "LSC_1_2010:2026:art-348-bis",
+    "end": 3756,
+    "title": "Derecho de separación en caso de falta de distribución de dividendos."
+  },
+  "4346": {
+    "norm": "LSC_1_2010",
+    "article": "art-352",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 3773,
+    "unit": "LSC_1_2010:2026:art-352",
+    "end": 3782,
+    "title": "Procedimiento de exclusión."
+  },
+  "4410": {
+    "norm": "LSC_1_2010",
+    "article": "art-420",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 4405,
+    "unit": "LSC_1_2010:2026:art-420",
+    "end": 4408,
+    "title": "Gastos del sindicato."
+  },
+  "4463": {
+    "norm": "LSC_1_2010",
+    "article": "art-492",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 4899,
+    "unit": "LSC_1_2010:2026:art-492",
+    "end": 4908,
+    "title": "Convocatoria de la junta general en el sistema dual."
+  },
+  "4465": {
+    "norm": "LSC_1_2010",
+    "article": "art-494",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 4913,
+    "unit": "LSC_1_2010:2026:art-494",
+    "end": 4920,
+    "title": "Inclusión de nuevos asuntos en el orden del día."
+  },
+  "4468": {
+    "norm": "LSC_1_2010",
+    "article": "art-497",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 4961,
+    "unit": "LSC_1_2010:2026:art-497",
+    "end": 4992,
+    "title": "Derecho a conocer la identidad de los accionistas."
+  },
+  "4469": {
+    "norm": "LSC_1_2010",
+    "article": "art-497-bis",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 4993,
+    "unit": "LSC_1_2010:2026:art-497-bis",
+    "end": 5016,
+    "title": "Derecho a identificar a los beneficiarios últimos."
+  },
+  "4476": {
+    "norm": "LSC_1_2010",
+    "article": "art-504",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5065,
+    "unit": "LSC_1_2010:2026:art-504",
+    "end": 5076,
+    "title": "Régimen de exclusión del derecho de suscripción preferente."
+  },
+  "4478": {
+    "norm": "LSC_1_2010",
+    "article": "art-506",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5085,
+    "unit": "LSC_1_2010:2026:art-506",
+    "end": 5096,
+    "title": "Delegación de la facultad de excluir el derecho de suscripción preferente en caso de emisión de nuevas acciones."
+  },
+  "4481": {
+    "norm": "LSC_1_2010",
+    "article": "art-509",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5117,
+    "unit": "LSC_1_2010:2026:art-509",
+    "end": 5122,
+    "title": "Límite máximo de la autocartera."
+  },
+  "4482": {
+    "norm": "LSC_1_2010",
+    "article": "art-510",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5123,
+    "unit": "LSC_1_2010:2026:art-510",
+    "end": 5128,
+    "title": "Emisión de obligaciones convertibles."
+  },
+  "4483": {
+    "norm": "LSC_1_2010",
+    "article": "art-511",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5129,
+    "unit": "LSC_1_2010:2026:art-511",
+    "end": 5146,
+    "title": "Delegación de la facultad de excluir el derecho de suscripción preferente en caso de emisión de obligaciones convertibles."
+  },
+  "4484": {
+    "norm": "LSC_1_2010",
+    "article": "art-511-bis",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5147,
+    "unit": "LSC_1_2010:2026:art-511-bis",
+    "end": 5168,
+    "title": "Competencias adicionales."
+  },
+  "4492": {
+    "norm": "LSC_1_2010",
+    "article": "art-519",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5263,
+    "unit": "LSC_1_2010:2026:art-519",
+    "end": 5274,
+    "title": "Derecho a completar el orden del día y a presentar nuevas propuestas de acuerdo."
+  },
+  "4506": {
+    "norm": "LSC_1_2010",
+    "article": "art-527",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5447,
+    "unit": "LSC_1_2010:2026:art-527",
+    "end": 5458,
+    "title": "Cláusulas limitativas del derecho de voto."
+  },
+  "4509": {
+    "norm": "LSC_1_2010",
+    "article": "art-527-quater",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5485,
+    "unit": "LSC_1_2010:2026:art-527-quater",
+    "end": 5492,
+    "title": "Mayorías necesarias para su aprobación."
+  },
+  "4529": {
+    "norm": "LSC_1_2010",
+    "article": "art-529-duodecies",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 5795,
+    "unit": "LSC_1_2010:2026:art-529-duodecies",
+    "end": 5844,
+    "title": "Categorías de consejeros."
+  },
+  "4537": {
+    "norm": "LSC_1_2010",
+    "article": "art-529-vicies",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 6013,
+    "unit": "LSC_1_2010:2026:art-529-vicies",
+    "end": 6028,
+    "title": "Definición de operaciones vinculadas."
+  },
+  "4538": {
+    "norm": "LSC_1_2010",
+    "article": "art-529-unvicies",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 6029,
+    "unit": "LSC_1_2010:2026:art-529-unvicies",
+    "end": 6052,
+    "title": "Publicación de información sobre operaciones vinculadas."
+  },
+  "4539": {
+    "norm": "LSC_1_2010",
+    "article": "art-529-duovicies",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 6053,
+    "unit": "LSC_1_2010:2026:art-529-duovicies",
+    "end": 6070,
+    "title": "Aprobación de las operaciones vinculadas."
+  },
+  "4547": {
+    "norm": "LSC_1_2010",
+    "article": "art-535-bis",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 6145,
+    "unit": "LSC_1_2010:2026:art-535-bis",
+    "end": 6160,
+    "title": "Sociedad cotizada con propósito para la adquisición."
+  },
+  "4554": {
+    "norm": "LSC_1_2010",
+    "article": "art-539",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 6245,
+    "unit": "LSC_1_2010:2026:art-539",
+    "end": 6282,
+    "title": "Instrumentos especiales de información."
+  },
+  "4556": {
+    "norm": "LSC_1_2010",
+    "article": "art-541",
+    "source": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "line": 6357,
+    "unit": "LSC_1_2010:2026:art-541",
+    "end": 6394,
+    "title": "Informe anual sobre remuneraciones de los consejeros."
   }
 }
