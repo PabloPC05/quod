@@ -18,3 +18,8 @@ declaration scope AsturiasTransferCharge:
   input applicable_rate content decimal
   output tax_charge content money
 ```
+
+```catala
+scope AsturiasTransferCharge:
+  definition tax_charge equals liquidable_base * applicable_rate
+```
