@@ -18,3 +18,8 @@ declaration scope GeneralLiquidableBase:
   input reductions content money
   output liquidable_base content money
 ```
+
+```catala
+scope GeneralLiquidableBase:
+  definition liquidable_base equals taxable_base - reductions
+```
