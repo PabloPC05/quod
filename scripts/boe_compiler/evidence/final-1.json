@@ -1,0 +1,77 @@
+{
+  "compiler": "57223a2b6f32d0951cadbf1c0c8c78f333f7d8542a9065dee2985e1ad49eff89",
+  "articles": [
+    {
+      "path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "heading": "###### Artículo 4. Escala autonómica o complementaria del impuesto sobre la renta de las personas físicas.",
+      "sha256": "195814244bf8ca9d36567eeeb3eba928c7b5413032ed8cd653a33f1efb06e3a7",
+      "status": "complete",
+      "pending": [],
+      "emitted": true,
+      "cases": 24,
+      "errors": [],
+      "preparation_s": 0.0010330829536542296,
+      "compiler_s": 0.036619958002120256,
+      "verification_s": 0.5743795000016689
+    },
+    {
+      "path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "heading": "###### Artículo 611-1. Escala autonómica.",
+      "sha256": "54a27aab153b5efd706ce38d57469815ee639ae20a07d14c55206ed18beda035",
+      "status": "complete",
+      "pending": [],
+      "emitted": true,
+      "cases": 39,
+      "errors": [],
+      "preparation_s": 0.0009345419821329415,
+      "compiler_s": 0.04109404201153666,
+      "verification_s": 0.9541855410207063
+    },
+    {
+      "path": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
+      "heading": "###### Artículo 2. Tarifa autonómica. Escala autonómica del Impuesto sobre la Renta de las Personas Físicas.",
+      "sha256": "0d757841eac95dad979d543a28e2b681a775079b4aaf1946e977a6c056954a85",
+      "status": "partial",
+      "pending": [
+        3
+      ],
+      "emitted": true,
+      "cases": 24,
+      "errors": [],
+      "preparation_s": 0.0008701250189915299,
+      "compiler_s": 0.037473166012205184,
+      "verification_s": 0.5661898750113323
+    },
+    {
+      "path": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "heading": "###### Artículo 1. Escala autonómica del Impuesto sobre la Renta de las Personas Físicas.",
+      "sha256": "6f67ff2de5a8dd4576ea2f9d9798dfa488f3f9b3a79c060c1ae6db305611c9d6",
+      "status": "partial",
+      "pending": [
+        3
+      ],
+      "emitted": true,
+      "cases": 29,
+      "errors": [],
+      "preparation_s": 0.0006843329756520689,
+      "compiler_s": 0.03583316702861339,
+      "verification_s": 0.6756169999716803
+    },
+    {
+      "path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "heading": "###### Artículo 13. Mínimo exento.",
+      "sha256": "0d3714817976b5e95a46e3ff2e31e8f89508d19c7122b4ed29593b3fa4ed73fb",
+      "status": "partial",
+      "pending": [
+        3
+      ],
+      "emitted": false,
+      "cases": 0,
+      "errors": [],
+      "preparation_s": 0.0010879579931497574,
+      "compiler_s": 0.04252412501955405,
+      "verification_s": 0.00031224999111145735
+    }
+  ],
+  "elapsed_s": 2.969666499993764
+}

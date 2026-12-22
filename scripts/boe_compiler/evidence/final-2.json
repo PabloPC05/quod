@@ -1,0 +1,47 @@
+{
+  "compiler": "57223a2b6f32d0951cadbf1c0c8c78f333f7d8542a9065dee2985e1ad49eff89",
+  "articles": [
+    {
+      "path": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "heading": "###### Artículo 110-1. Escala autonómica del impuesto.",
+      "sha256": "75c2be6578c13b65d4561c8241302b0a00a71d88b6253a243061107d56a19561",
+      "status": "complete",
+      "pending": [],
+      "emitted": true,
+      "cases": 44,
+      "errors": [],
+      "preparation_s": 0.0007925410172902048,
+      "compiler_s": 0.03947770898230374,
+      "verification_s": 1.1449365830048919
+    },
+    {
+      "path": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "heading": "###### Artículo 31. Escala autonómica.",
+      "sha256": "ec3de8e99c486f639ee57ff3ff7ce1458cfe308b3b250e3b4e9bc1243acbd5df",
+      "status": "partial",
+      "pending": [
+        3
+      ],
+      "emitted": true,
+      "cases": 39,
+      "errors": [],
+      "preparation_s": 0.0009382080170325935,
+      "compiler_s": 0.03741737501695752,
+      "verification_s": 0.9719099170179106
+    },
+    {
+      "path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "heading": "###### Artículo 1. Escala autonómica del impuesto aplicable a la base liquidable general.",
+      "sha256": "d656ced6afdbb5ec9d371c12a2223e78164752f6dacf9a6c321cf5d4d5ffce5f",
+      "status": "complete",
+      "pending": [],
+      "emitted": true,
+      "cases": 44,
+      "errors": [],
+      "preparation_s": 0.0009872909868136048,
+      "compiler_s": 0.03664079197915271,
+      "verification_s": 1.1277956670382991
+    }
+  ],
+  "elapsed_s": 3.361474208009895
+}
