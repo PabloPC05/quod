@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 367 |
-| Scopes | 803 |
+| Módulos | 370 |
+| Scopes | 806 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7614 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7679 |
 
 ## 1. Resumen por módulo
 
@@ -385,8 +385,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Galicia_ip_minimum` | `src/pilot/2026/galicia_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
 | `Lirpf_estimated_income_criterion` | `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md` | 1 | 0 | 0 | — |
+| `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` | 1 | 0 | 0 | `Lirpf_estimated_income_criterion` |
 | `Madrid_ip_minimum` | `src/pilot/2026/madrid_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_notarial_residual_rate` |
 | `Madrid_notarial_residual_rate` | `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_property_general_rate` |
 | `Madrid_property_general_rate` | `src/pilot/2026/madrid_property_general_rate.catala_en.md` | 1 | 0 | 0 | — |
 
 ## 2. Símbolos por módulo
@@ -9141,6 +9144,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `use_period_end_legal_rate` (boolean)
 
+### `Lirpf_estimated_income_valuation` — `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md`
+
+Dependencias: `Lirpf_estimated_income_criterion`
+
+#### Scopes
+
+**`LirpfEstimatedIncomeValuation`**
+
+- entradas: `capital_raising` (boolean), `capital_yield` (boolean), `contrary_market_proof` (boolean), `employment_yield` (boolean), `goods` (boolean), `independent_consideration` (money), `legal_rate` (decimal), `loan` (boolean), `period_end` (date), `proven_value` (money), `rate_end` (date), `rate_start` (date), `remuneration_rebutted` (boolean), `rights` (boolean), `services` (boolean), `use_of_borrowed_capital` (boolean)
+- internos: `presumed_remuneration` (boolean)
+- sub-scopes: `prior` (scope `Lirpf_estimated_income_criterion.LirpfEstimatedIncomeCriterion`)
+- salidas: `applicable_rate` (optional of decimal), `market_value` (optional of money), `missing_rate` (boolean)
+
 ### `Madrid_ip_minimum` — `src/pilot/2026/madrid_ip_minimum.catala_en.md`
 
 Dependencias: —
@@ -9154,6 +9170,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `regional_minimum_amount` (money)
 
+### `Madrid_notarial_general_charge` — `src/pilot/2026/madrid_notarial_general_charge.catala_en.md`
+
+Dependencias: `Madrid_notarial_residual_rate`
+
+#### Scopes
+
+**`MadridNotarialGeneralCharge`**
+
+- entradas: `deed` (boolean), `first_copy` (boolean), `home_loan_mortgage` (boolean), `housing_transfer` (boolean), `individual_borrower` (boolean), `individual_buyer` (boolean), `notarial_record` (boolean), `property_transfer` (boolean), `qualifying_sgr` (boolean), `rank_change` (boolean), `security_creation_or_change` (boolean), `taxable_base` (money), `vat_exemption_waived` (boolean)
+- internos: `covered_32` (boolean), `covered_33` (boolean), `covered_34` (boolean), `covered_35` (boolean)
+- sub-scopes: `prior` (scope `Madrid_notarial_residual_rate.MadridNotarialResidualRate`)
+- salidas: `residual_charge` (optional of money), `residual_rate` (optional of decimal)
+
 ### `Madrid_notarial_residual_rate` — `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md`
 
 Dependencias: —
@@ -9166,6 +9195,19 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `applicable` (boolean), `rate` (optional of decimal)
+
+### `Madrid_property_general_charge` — `src/pilot/2026/madrid_property_general_charge.catala_en.md`
+
+Dependencias: `Madrid_property_general_rate`
+
+#### Scopes
+
+**`MadridPropertyGeneralCharge`**
+
+- entradas: `adjoining_union` (boolean), `all_resold_within_three_years` (boolean), `documented_large_family` (boolean), `eligible_company` (boolean), `excluded_securities` (boolean), `habitual_home` (boolean), `housing_and_annexes` (boolean), `judicial_auction` (boolean), `previous_home_owned` (boolean), `principal_real_estate_activity` (boolean), `property_transfer` (boolean), `public_resale_document` (boolean), `resale_inventory` (boolean), `resale_taxable` (boolean), `right_assignment` (boolean), `right_creation` (boolean), `security_right` (boolean), `sold_within_two_years` (boolean), `taxable_base` (money)
+- internos: `business_exception` (boolean), `family_exception` (boolean)
+- sub-scopes: `prior` (scope `Madrid_property_general_rate.MadridPropertyGeneralRate`)
+- salidas: `general_charge` (optional of money), `general_rate` (optional of decimal)
 
 ### `Madrid_property_general_rate` — `src/pilot/2026/madrid_property_general_rate.catala_en.md`
 
@@ -9867,6 +9909,7 @@ Dependencias: —
 | `LgtSimulation` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
 | `LgtTaxationRegime` | enumeration | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
 | `LirpfEstimatedIncomeCriterion` | scope | `Lirpf_estimated_income_criterion` | `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md` |
+| `LirpfEstimatedIncomeValuation` | scope | `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` |
 | `LisAccountingImputation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationDetermination` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
@@ -9979,8 +10022,10 @@ Dependencias: —
 | `MadridMortgageCostIncreaseDeduction` | scope | `Madrid_mortgage_interest_deductions` | `src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md` |
 | `MadridNewEntityInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
 | `MadridNewResidentInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
+| `MadridNotarialGeneralCharge` | scope | `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` |
 | `MadridNotarialResidualRate` | scope | `Madrid_notarial_residual_rate` | `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md` |
 | `MadridPrimaryResidenceLeaseDeduction` | scope | `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` |
+| `MadridPropertyGeneralCharge` | scope | `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` |
 | `MadridPropertyGeneralRate` | scope | `Madrid_property_general_rate` | `src/pilot/2026/madrid_property_general_rate.catala_en.md` |
 | `MadridRegionalSettlement` | scope | `Madrid_regional_settlement` | `src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md` |
 | `MadridSavingsScale` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |

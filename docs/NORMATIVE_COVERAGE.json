@@ -1426,7 +1426,7 @@
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "local_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
-      "modules_count": 25,
+      "modules_count": 27,
       "norm_id": "CCAA_MADRID",
       "percentages": {
         "non_computational_of_total": 7.4,
@@ -2042,7 +2042,7 @@
       "indexed": true,
       "legalize_path": "es/7f/BOE-A-2006-20764.md",
       "local_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
-      "modules_count": 61,
+      "modules_count": 62,
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
@@ -2758,12 +2758,12 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 5,
+        "pendiente": 8,
         "validado_aeat": 0
       },
-      "modules_in_src": 5,
-      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
-      "modules_total_scope": 5,
+      "modules_in_src": 8,
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░",
+      "modules_total_scope": 8,
       "modules_verified_pct": 0.0,
       "modules_with_effective_catala": 5,
       "planned_without_src_file": 0,
@@ -8966,6 +8966,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Madrid_property_general_charge",
+              "module_path": "src/pilot/2026/madrid_property_general_charge.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Madrid_property_general_rate",
               "module_path": "src/pilot/2026/madrid_property_general_rate.catala_en.md",
               "ticket_ids": []
@@ -8983,6 +8990,13 @@
           "label": "art. 36",
           "line": 1382,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Madrid_notarial_general_charge",
+              "module_path": "src/pilot/2026/madrid_notarial_general_charge.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -15395,6 +15409,13 @@
               "coverage_state": "pendiente",
               "module_name": "Lirpf_estimated_income_criterion",
               "module_path": "src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Lirpf_estimated_income_valuation",
+              "module_path": "src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md",
               "ticket_ids": []
             }
           ],
@@ -31364,6 +31385,31 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
+      "has_effective_catala": false,
+      "mapping_source": "module_mappings",
+      "module_name": "Lirpf_estimated_income_valuation",
+      "module_path": "src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-40"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "fiscal"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_ip_minimum",
@@ -31389,6 +31435,31 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
+      "has_effective_catala": false,
+      "mapping_source": "module_mappings",
+      "module_name": "Madrid_notarial_general_charge",
+      "module_path": "src/pilot/2026/madrid_notarial_general_charge.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOCM-m-2010-90068",
+          "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
+          "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
+          "norm_id": "CCAA_MADRID",
+          "precepts": [
+            "art-36"
+          ],
+          "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "fiscal"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_notarial_residual_rate",
@@ -31401,6 +31472,31 @@
           "norm_id": "CCAA_MADRID",
           "precepts": [
             "art-36"
+          ],
+          "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "fiscal"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": false,
+      "mapping_source": "module_mappings",
+      "module_name": "Madrid_property_general_charge",
+      "module_path": "src/pilot/2026/madrid_property_general_charge.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOCM-m-2010-90068",
+          "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
+          "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
+          "norm_id": "CCAA_MADRID",
+          "precepts": [
+            "art-28"
           ],
           "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
         }
@@ -31457,12 +31553,12 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 86,
+        "pendiente": 89,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 29,
-      "total_in_src": 367,
+      "skeletons_only": 32,
+      "total_in_src": 370,
       "with_effective_catala": 338
     },
     "percentages": {

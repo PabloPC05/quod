@@ -138,6 +138,30 @@
           "art-40"
         ]
       }
+    },
+    "src/pilot/2026/madrid_property_general_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-28"
+        ]
+      }
+    },
+    "src/pilot/2026/madrid_notarial_general_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-36"
+        ]
+      }
+    },
+    "src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-40"
+        ]
+      }
     }
   },
   "module_overrides": {},
