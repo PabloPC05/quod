@@ -1,0 +1,1967 @@
+{
+  "year": 2026,
+  "base": "b59d3332",
+  "contract": "Una cláusula por artículo. conditions_met acredita todos los demás presupuestos del supuesto seleccionado. Si es falso devolver cero o false. Magnitudes no negativas. measure en unidades indicadas, puntos porcentuales sobre 100. eligible_amount es el importe al que aplicar el porcentaje o límite descrito, sin otros topes, ajustes ni liquidación. Prestaciones por su unidad de devengo. No se resuelven vigencia individual ni excepciones ajenas a la cláusula.",
+  "units": [
+    {
+      "id": "F300-151",
+      "unit": "LGT_58_2003:2026:art-95-bis",
+      "norm": "LGT_58_2003",
+      "article": "art-95-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        1902,
+        1969
+      ],
+      "clause_line": 1906,
+      "title": "Publicidad de situaciones de incumplimiento relevante de las obligaciones tributarias.",
+      "module": "Batch_ddebtorpublicationthreshold",
+      "scope": "BatchDDebtorPublicationThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral del importe total computable pendiente de ingreso por deudas y sanciones para el listado público de deudores.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-152",
+      "unit": "LGT_58_2003:2026:art-99",
+      "norm": "LGT_58_2003",
+      "article": "art-99",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        2006,
+        2037
+      ],
+      "clause_line": 2028,
+      "title": "Desarrollo de las actuaciones y procedimientos tributarios.",
+      "module": "Batch_dallegationsminimum",
+      "scope": "BatchDAllegationsMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Duración mínima del trámite de alegaciones en aplicación de tributos, sin evaluar el máximo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-153",
+      "unit": "LGT_58_2003:2026:art-112",
+      "norm": "LGT_58_2003",
+      "article": "art-112",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        2212,
+        2261
+      ],
+      "clause_line": 2220,
+      "title": "Notificación por comparecencia.",
+      "module": "Batch_dnoticeappearancewindow",
+      "scope": "BatchDNoticeAppearanceWindow",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo de comparecencia para notificación en días naturales desde el siguiente a la publicación del anuncio en el BOE.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-154",
+      "unit": "LGT_58_2003:2026:art-135",
+      "norm": "LGT_58_2003",
+      "article": "art-135",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        2552,
+        2581
+      ],
+      "clause_line": 2562,
+      "title": "Tasación pericial contradictoria.",
+      "module": "Batch_dappraisalabsolutelimit",
+      "scope": "BatchDAppraisalAbsoluteLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite monetario de la diferencia absoluta entre valor del perito administrativo y tasación del perito del obligado, supuesto satisfecho el límite relativo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-155",
+      "unit": "LGT_58_2003:2026:art-146",
+      "norm": "LGT_58_2003",
+      "article": "art-146",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        2736,
+        2747
+      ],
+      "clause_line": 2742,
+      "title": "Medidas cautelares en el procedimiento de inspección.",
+      "module": "Batch_devidencemeasureratification",
+      "scope": "BatchDEvidenceMeasureRatification",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo para que el órgano liquidador ratifique las medidas cautelares de inspección desde su adopción.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-156",
+      "unit": "LGT_58_2003:2026:art-150",
+      "norm": "LGT_58_2003",
+      "article": "art-150",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        2774,
+        2857
+      ],
+      "clause_line": 2776,
+      "title": "Plazo de las actuaciones inspectoras.",
+      "module": "Batch_dordinaryinspectionterm",
+      "scope": "BatchDOrdinaryInspectionTerm",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "months"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo general de conclusión de la inspección sobre duración computable, sin ampliaciones ni supuestos especiales.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-157",
+      "unit": "LGT_58_2003:2026:art-172",
+      "norm": "LGT_58_2003",
+      "article": "art-172",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        3262,
+        3277
+      ],
+      "clause_line": 3268,
+      "title": "Enajenación de los bienes embargados.",
+      "module": "Batch_dtreasuryawardceiling",
+      "scope": "BatchDTreasuryAwardCeiling",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Techo de adjudicación a la Hacienda Pública sobre el tipo inicial del procedimiento de enajenación, antes de comparar con el débito.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-158",
+      "unit": "LGT_58_2003:2026:art-177-quinquies",
+      "norm": "LGT_58_2003",
+      "article": "art-177-quinquies",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        3414,
+        3437
+      ],
+      "clause_line": 3428,
+      "title": "Inspecciones conjuntas.",
+      "module": "Batch_djointinspectionnotice",
+      "scope": "BatchDJointInspectionNotice",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo en días naturales desde la emisión del informe final de inspección conjunta para notificarlo a los obligados.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-159",
+      "unit": "LGT_58_2003:2026:art-186",
+      "norm": "LGT_58_2003",
+      "article": "art-186",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        3672,
+        3697
+      ],
+      "clause_line": 3674,
+      "title": "Sanciones no pecuniarias por infracciones graves o muy graves.",
+      "module": "Batch_drepeatedoffencefinethreshold",
+      "scope": "BatchDRepeatedOffenceFineThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Mínimo de multa grave o muy grave para considerar sanciones accesorias del apartado inicial cuando se aplicó la graduación por repetición.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-160",
+      "unit": "LGT_58_2003:2026:art-196",
+      "norm": "LGT_58_2003",
+      "article": "art-196",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        3962,
+        3971
+      ],
+      "clause_line": 3968,
+      "title": "Infracción tributaria por imputar incorrectamente o no imputar bases imponibles, rentas o resultados por las entidades sometidas a un régimen de imputación de rentas.",
+      "module": "Batch_dincomeallocationfine",
+      "scope": "BatchDIncomeAllocationFine",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa sobre la base sancionable depurada por falta de imputación o imputación incorrecta de bases imponibles o resultados a socios o miembros.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-161",
+      "unit": "LGT_58_2003:2026:art-197",
+      "norm": "LGT_58_2003",
+      "article": "art-197",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        3972,
+        3981
+      ],
+      "clause_line": 3978,
+      "title": "Infracción tributaria por imputar incorrectamente deducciones, bonificaciones y pagos a cuenta por las entidades sometidas a un régimen de imputación de rentas.",
+      "module": "Batch_dcreditallocationfine",
+      "scope": "BatchDCreditAllocationFine",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa sobre la base sancionable depurada por imputación incorrecta a socios o miembros de deducciones, bonificaciones o pagos a cuenta.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-162",
+      "unit": "LGT_58_2003:2026:art-198",
+      "norm": "LGT_58_2003",
+      "article": "art-198",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        3982,
+        4015
+      ],
+      "clause_line": 3984,
+      "title": "Infracción tributaria por no presentar en plazo autoliquidaciones o declaraciones sin que se produzca perjuicio económico, por incumplir la obligación de comunicar el domicilio fiscal o por incumplir las condiciones de determinadas autorizaciones.",
+      "module": "Batch_dlatereturnfine",
+      "scope": "BatchDLateReturnFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa ordinaria por una autoliquidación fuera de plazo sin perjuicio económico, con requerimiento previo y sin modalidades especiales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-163",
+      "unit": "LGT_58_2003:2026:art-199",
+      "norm": "LGT_58_2003",
+      "article": "art-199",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4016,
+        4053
+      ],
+      "clause_line": 4024,
+      "title": "Infracción tributaria por presentar incorrectamente autoliquidaciones o declaraciones sin que se produzca perjuicio económico o contestaciones a requerimientos individualizados de información.",
+      "module": "Batch_dinaccuratereturnfine",
+      "scope": "BatchDInaccurateReturnFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa por una autoliquidación incompleta sin perjuicio económico presentada por el medio correcto, fuera de supuestos especiales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-164",
+      "unit": "LGT_58_2003:2026:art-200",
+      "norm": "LGT_58_2003",
+      "article": "art-200",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4054,
+        4121
+      ],
+      "clause_line": 4072,
+      "title": "Infracción tributaria por incumplir obligaciones contables y registrales.",
+      "module": "Batch_daccountingdefaultfine",
+      "scope": "BatchDAccountingDefaultFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa residual por una infracción contable o registral grave sin supuesto específico de cuantificación.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-165",
+      "unit": "LGT_58_2003:2026:art-201",
+      "norm": "LGT_58_2003",
+      "article": "art-201",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4122,
+        4147
+      ],
+      "clause_line": 4134,
+      "title": "Infracción tributaria por incumplir obligaciones de facturación o documentación.",
+      "module": "Batch_dmissinginvoicefine",
+      "scope": "BatchDMissingInvoiceFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa base por una operación de importe desconocido sin emisión o conservación de la factura exigida, antes de graduación.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-166",
+      "unit": "LGT_58_2003:2026:art-201-bis",
+      "norm": "LGT_58_2003",
+      "article": "art-201-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4148,
+        4177
+      ],
+      "clause_line": 4168,
+      "title": "Infracción tributaria por fabricación, producción, comercialización y tenencia de sistemas informáticos que no cumplan las especificaciones exigidas por la normativa aplicable.",
+      "module": "Batch_dsoftwaresalefine",
+      "scope": "BatchDSoftwareSaleFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa por un ejercicio con ventas y un tipo de programa infractor del apartado primero, excluida la falta de certificado de la letra f).",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-167",
+      "unit": "LGT_58_2003:2026:art-202",
+      "norm": "LGT_58_2003",
+      "article": "art-202",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4178,
+        4199
+      ],
+      "clause_line": 4182,
+      "title": "Infracción tributaria por incumplir las obligaciones relativas a la utilización y a la solicitud del número de identificación fiscal o de otros números o códigos.",
+      "module": "Batch_didentificationdefaultfine",
+      "scope": "BatchDIdentificationDefaultFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa por una infracción leve de las obligaciones relativas al número de identificación fiscal.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-168",
+      "unit": "LGT_58_2003:2026:art-203",
+      "norm": "LGT_58_2003",
+      "article": "art-203",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4200,
+        4283
+      ],
+      "clause_line": 4218,
+      "title": "Infracción tributaria por resistencia, obstrucción, excusa o negativa a las actuaciones de la Administración tributaria.",
+      "module": "Batch_dobstructiondefaultfine",
+      "scope": "BatchDObstructionDefaultFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa residual por una infracción de resistencia u obstrucción a la Administración tributaria fuera de supuestos especiales.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-169",
+      "unit": "LGT_58_2003:2026:art-204",
+      "norm": "LGT_58_2003",
+      "article": "art-204",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4284,
+        4293
+      ],
+      "clause_line": 4286,
+      "title": "Infracción tributaria por incumplir el deber de sigilo exigido a los retenedores y a los obligados a realizar ingresos a cuenta.",
+      "module": "Batch_dwithholdersecrecyfine",
+      "scope": "BatchDWithholderSecrecyFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa base por un dato o conjunto de datos de una misma persona comunicado indebidamente por el retenedor, antes de graduación.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-170",
+      "unit": "LGT_58_2003:2026:art-205",
+      "norm": "LGT_58_2003",
+      "article": "art-205",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "source_sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+      "version": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+      "lines": [
+        4294,
+        4309
+      ],
+      "clause_line": 4300,
+      "title": "Infracción tributaria por incumplir la obligación de comunicar correctamente datos al pagador de rentas sometidas a retención o ingreso a cuenta.",
+      "module": "Batch_dwithholdingdatafine",
+      "scope": "BatchDWithholdingDataFine",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa leve sobre la diferencia de retención procedente y practicada por datos incorrectos al pagador, con obligación de autoliquidar las rentas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-171",
+      "unit": "RGAT_1065_2007:2026:art-3",
+      "norm": "RGAT_1065_2007",
+      "article": "art-3",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        510,
+        581
+      ],
+      "clause_line": 550,
+      "title": "Formación de los censos tributarios en el ámbito de competencias del Estado.",
+      "module": "Batch_dlargebusinessregister",
+      "scope": "BatchDLargeBusinessRegister",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral de volumen de operaciones del año natural inmediato anterior conforme al IVA para el Registro de grandes empresas.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-172",
+      "unit": "RGAT_1065_2007:2026:art-19",
+      "norm": "RGAT_1065_2007",
+      "article": "art-19",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1066,
+        1075
+      ],
+      "clause_line": 1070,
+      "title": "El número de identificación fiscal de las personas físicas de nacionalidad española.",
+      "module": "Batch_dminoridentificationage",
+      "scope": "BatchDMinorIdentificationAge",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "years"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Condición de edad en años cumplidos para la vía de obtención de identificación fiscal propia por españoles sin obligación de DNI por minoría de edad.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-173",
+      "unit": "RGAT_1065_2007:2026:art-28",
+      "norm": "RGAT_1065_2007",
+      "article": "art-28",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1262,
+        1291
+      ],
+      "clause_line": 1266,
+      "title": "Utilización del número de identificación fiscal en las operaciones con entidades de crédito.",
+      "module": "Batch_dnonresidentexchangelimit",
+      "scope": "BatchDNonresidentExchangeLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral de importe de cambio de moneda para omitir la comunicación del número de identificación fiscal a la entidad de crédito acreditando no residencia.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-174",
+      "unit": "RGAT_1065_2007:2026:art-32",
+      "norm": "RGAT_1065_2007",
+      "article": "art-32",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1364,
+        1391
+      ],
+      "clause_line": 1374,
+      "title": "Personas o entidades excluidas de la obligación de presentar declaración anual de operaciones con terceras personas.",
+      "module": "Batch_dexternalreportingexclusion",
+      "scope": "BatchDExternalReportingExclusion",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite del mayor total anual computable por contraparte para la exclusión de declarar operaciones con terceros, sin cobros por cuenta ajena.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-175",
+      "unit": "RGAT_1065_2007:2026:art-33",
+      "norm": "RGAT_1065_2007",
+      "article": "art-33",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1392,
+        1501
+      ],
+      "clause_line": 1394,
+      "title": "Contenido de la declaración anual de operaciones con terceras personas.",
+      "module": "Batch_dcounterpartyreportingthreshold",
+      "scope": "BatchDCounterpartyReportingThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral ordinario del total anual computable por contraparte para incluirla en la declaración de operaciones con terceros.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-176",
+      "unit": "RGAT_1065_2007:2026:art-34",
+      "norm": "RGAT_1065_2007",
+      "article": "art-34",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1502,
+        1581
+      ],
+      "clause_line": 1520,
+      "title": "Cumplimentación de la declaración anual de operaciones con terceras personas.",
+      "module": "Batch_dcashreportingthreshold",
+      "scope": "BatchDCashReportingThreshold",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral de cobros en metálico por cada persona o entidad relacionada para consignarlos en la declaración.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-177",
+      "unit": "RGAT_1065_2007:2026:art-38",
+      "norm": "RGAT_1065_2007",
+      "article": "art-38",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1690,
+        1717
+      ],
+      "clause_line": 1692,
+      "title": "Obligación de informar acerca de préstamos y créditos, y de movimientos de efectivo.",
+      "module": "Batch_dloanbalancereporting",
+      "scope": "BatchDLoanBalanceReporting",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral del saldo de un préstamo concedido por entidad de crédito al cierre de diciembre para la declaración informativa anual.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-178",
+      "unit": "RGAT_1065_2007:2026:art-38-ter",
+      "norm": "RGAT_1065_2007",
+      "article": "art-38-ter",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1750,
+        1787
+      ],
+      "clause_line": 1760,
+      "title": "Obligación de informar acerca de las operaciones realizadas con todo tipo de tarjetas.",
+      "module": "Batch_dcardreportingexclusion",
+      "scope": "BatchDCardReportingExclusion",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Exclusión informativa de una tarjeta sobre el mayor entre el total anual de cargos y el total anual de abonos.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-179",
+      "unit": "RGAT_1065_2007:2026:art-41",
+      "norm": "RGAT_1065_2007",
+      "article": "art-41",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1914,
+        1925
+      ],
+      "clause_line": 1918,
+      "title": "Obligación de informar acerca del libramiento de cheques por parte de las entidades de crédito.",
+      "module": "Batch_dcashchequereporting",
+      "scope": "BatchDCashChequeReporting",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Umbral de valor facial del cheque librado por persona distinta de entidad de crédito y abonado en efectivo fuera de cuenta.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-180",
+      "unit": "RGAT_1065_2007:2026:art-42-bis",
+      "norm": "RGAT_1065_2007",
+      "article": "art-42-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        1956,
+        2007
+      ],
+      "clause_line": 1990,
+      "title": "Obligación de informar acerca de cuentas en entidades financieras situadas en el extranjero.",
+      "module": "Batch_dforeignaccountexclusion",
+      "scope": "BatchDForeignAccountExclusion",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite agregado de saldos de cuentas extranjeras al cierre de diciembre para la exención informativa, cumplido el requisito de saldos medios.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-181",
+      "unit": "RGAT_1065_2007:2026:art-42-ter",
+      "norm": "RGAT_1065_2007",
+      "article": "art-42-ter",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        2008,
+        2097
+      ],
+      "clause_line": 2062,
+      "title": "Obligación de información sobre valores, derechos, seguros y rentas depositados, gestionados u obtenidas en el extranjero.",
+      "module": "Batch_dforeignsecuritiesexclusion",
+      "scope": "BatchDForeignSecuritiesExclusion",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite conjunto para la exención informativa sobre la suma de valores computables de títulos, activos, derechos, seguros y rentas en el extranjero.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-182",
+      "unit": "RGAT_1065_2007:2026:art-42-quater",
+      "norm": "RGAT_1065_2007",
+      "article": "art-42-quater",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        2098,
+        2151
+      ],
+      "clause_line": 2132,
+      "title": "Obligación de informar acerca de las monedas virtuales situadas en el extranjero.",
+      "module": "Batch_dforeignvirtualcurrencyexclusion",
+      "scope": "BatchDForeignVirtualCurrencyExclusion",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite conjunto de saldos en euros de monedas virtuales en el extranjero al cierre de diciembre para la exención informativa.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-183",
+      "unit": "RGAT_1065_2007:2026:art-47",
+      "norm": "RGAT_1065_2007",
+      "article": "art-47",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        2386,
+        2453
+      ],
+      "clause_line": 2416,
+      "title": "Señas distintivas.",
+      "module": "Batch_dnearzeronominalrate",
+      "scope": "BatchDNearZeroNominalRate",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Criterio de tipo nominal nulo o casi nulo en la jurisdicción de residencia del destinatario para la seña distintiva de pagos transfronterizos.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-184",
+      "unit": "RGAT_1065_2007:2026:art-54-bis",
+      "norm": "RGAT_1065_2007",
+      "article": "art-54-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        2666,
+        2721
+      ],
+      "clause_line": 2694,
+      "title": "Obligación de informar sobre bienes inmuebles y derechos sobre bienes inmuebles situados en el extranjero.",
+      "module": "Batch_dforeignpropertyexclusion",
+      "scope": "BatchDForeignPropertyExclusion",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite conjunto de valores computables de inmuebles y derechos inmobiliarios en el extranjero para la exención informativa.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-185",
+      "unit": "RGAT_1065_2007:2026:art-55",
+      "norm": "RGAT_1065_2007",
+      "article": "art-55",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        2818,
+        2831
+      ],
+      "clause_line": 2826,
+      "title": "Disposiciones generales.",
+      "module": "Batch_dinformationrequestminimum",
+      "scope": "BatchDInformationRequestMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo mínimo ordinario concedido para aportar información desde el día siguiente a la notificación del requerimiento, sin actuación inmediata.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-186",
+      "unit": "RGAT_1065_2007:2026:art-57",
+      "norm": "RGAT_1065_2007",
+      "article": "art-57",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        2840,
+        2863
+      ],
+      "clause_line": 2858,
+      "title": "Procedimiento para realizar determinados requerimientos a entidades dedicadas al tráfico bancario o crediticio.",
+      "module": "Batch_dbankingrequestminimum",
+      "scope": "BatchDBankingRequestMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo mínimo concedido a la entidad requerida para aportar datos de movimientos bancarios desde el día siguiente a la notificación.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-187",
+      "unit": "RGAT_1065_2007:2026:art-73",
+      "norm": "RGAT_1065_2007",
+      "article": "art-73",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        3108,
+        3123
+      ],
+      "clause_line": 3110,
+      "title": "Expedición de los certificados tributarios.",
+      "module": "Batch_dcertificateissuewindow",
+      "scope": "BatchDCertificateIssueWindow",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo ordinario de expedición del certificado tributario sin norma especial.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-188",
+      "unit": "RGAT_1065_2007:2026:art-87",
+      "norm": "RGAT_1065_2007",
+      "article": "art-87",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        3310,
+        3337
+      ],
+      "clause_line": 3332,
+      "title": "Iniciación de oficio.",
+      "module": "Batch_dinitiationnoticeminimum",
+      "scope": "BatchDInitiationNoticeMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo mínimo concedido al obligado para comparecer desde el día siguiente a la notificación de inicio sin personación.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-189",
+      "unit": "RGAT_1065_2007:2026:art-138",
+      "norm": "RGAT_1065_2007",
+      "article": "art-138",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        4190,
+        4213
+      ],
+      "clause_line": 4196,
+      "title": "Obligados tributarios que pueden acogerse al sistema de cuenta corriente en materia tributaria.",
+      "module": "Batch_dtaxaccountcreditratio",
+      "scope": "BatchDTaxAccountCreditRatio",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Proporción mínima de créditos reconocidos sobre deudas devengadas computables positivas del ejercicio anterior para la solicitud de cuenta corriente tributaria.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-190",
+      "unit": "RGAT_1065_2007:2026:art-180",
+      "norm": "RGAT_1065_2007",
+      "article": "art-180",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        5002,
+        5015
+      ],
+      "clause_line": 5012,
+      "title": "Tramitación del procedimiento inspector.",
+      "module": "Batch_dinspectionappearanceminimum",
+      "scope": "BatchDInspectionAppearanceMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo mínimo para comparecer en oficinas desde el día siguiente a la notificación del requerimiento inspector realizado sin presencia del obligado.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-191",
+      "unit": "RGAT_1065_2007:2026:art-184",
+      "norm": "RGAT_1065_2007",
+      "article": "art-184",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        5066,
+        5091
+      ],
+      "clause_line": 5068,
+      "title": "Duración del procedimiento inspector.",
+      "module": "Batch_dinspectionpauseminimum",
+      "scope": "BatchDInspectionPauseMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Duración mínima en días naturales de cada periodo solicitado por el obligado antes del trámite de audiencia en inspección.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-192",
+      "unit": "RGAT_1065_2007:2026:art-186",
+      "norm": "RGAT_1065_2007",
+      "article": "art-186",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        5116,
+        5165
+      ],
+      "clause_line": 5130,
+      "title": "Tramitación de las actas con acuerdo.",
+      "module": "Batch_dsettlementguaranteesupplement",
+      "scope": "BatchDSettlementGuaranteeSupplement",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cobertura adicional de la garantía del acta con acuerdo sobre la suma de deuda tributaria y sanción.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-193",
+      "unit": "RGAT_1065_2007:2026:art-195",
+      "norm": "RGAT_1065_2007",
+      "article": "art-195",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        5386,
+        5417
+      ],
+      "clause_line": 5402,
+      "title": "Entidades que tributen en régimen de consolidación fiscal",
+      "module": "Batch_dgroupinspectionpauselimit",
+      "scope": "BatchDGroupInspectionPauseLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Máximo de días naturales solicitables por sociedad integrada en el grupo fiscal para cada procedimiento propio, sin calcular la extensión del grupo.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-194",
+      "unit": "RGAT_1065_2007:2026:art-197-quater",
+      "norm": "RGAT_1065_2007",
+      "article": "art-197-quater",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        5512,
+        5545
+      ],
+      "clause_line": 5514,
+      "title": "Reglas generales de la tramitación del procedimiento inspector en caso de liquidación vinculada a delito.",
+      "module": "Batch_dcriminalassessmenthearing",
+      "scope": "BatchDCriminalAssessmentHearing",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo de alegaciones en días naturales desde el día siguiente a la notificación de la propuesta de liquidación vinculada a delito.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-195",
+      "unit": "RGAT_1065_2007:2026:art-204",
+      "norm": "RGAT_1065_2007",
+      "article": "art-204",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "source_sha256": "71236b2cbbcf92bcf5849d8d5606d0780ad485182f94431e9e0ec5cbea6bee94",
+      "version": "dc9ae1518ed64a024302134d4b19a1e3c0192156",
+      "lines": [
+        5684,
+        5695
+      ],
+      "clause_line": 5688,
+      "title": "Tramitación de solicitudes de asistencia mutua.",
+      "module": "Batch_dmutualassistanceresponse",
+      "scope": "BatchDMutualAssistanceResponse",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "months"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo máximo ordinario de remisión interna de información para asistencia mutua fuera del supuesto de plazo abreviado.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-196",
+      "unit": "RGR_939_2005:2026:art-48",
+      "norm": "RGR_939_2005",
+      "article": "art-48",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+      "source_sha256": "f3ac80ee270baf8c68f620e9340517457f55fae273bf19520d404f367b869ddc",
+      "version": "29f6c742991b269ffbfb6d301a3172d0ed9f8a10",
+      "lines": [
+        1096,
+        1147
+      ],
+      "clause_line": 1100,
+      "title": "Garantías en aplazamientos y fraccionamientos.",
+      "module": "Batch_ddeferralguaranteesupplement",
+      "scope": "BatchDDeferralGuaranteeSupplement",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Cobertura adicional de la garantía de aplazamiento en periodo voluntario sobre la suma de deuda e intereses de demora.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-197",
+      "unit": "RGR_939_2005:2026:art-101",
+      "norm": "RGR_939_2005",
+      "article": "art-101",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+      "source_sha256": "f3ac80ee270baf8c68f620e9340517457f55fae273bf19520d404f367b869ddc",
+      "version": "29f6c742991b269ffbfb6d301a3172d0ed9f8a10",
+      "lines": [
+        2074,
+        2117
+      ],
+      "clause_line": 2086,
+      "title": "Acuerdo de enajenación y anuncio de la subasta.",
+      "module": "Batch_delectronicauctionminimum",
+      "scope": "BatchDElectronicAuctionMinimum",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Intervalo mínimo entre la práctica de las notificaciones y la celebración de la subasta electrónica.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-198",
+      "unit": "RGR_939_2005:2026:art-103-bis",
+      "norm": "RGR_939_2005",
+      "article": "art-103-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+      "source_sha256": "f3ac80ee270baf8c68f620e9340517457f55fae273bf19520d404f367b869ddc",
+      "version": "29f6c742991b269ffbfb6d301a3172d0ed9f8a10",
+      "lines": [
+        2140,
+        2159
+      ],
+      "clause_line": 2142,
+      "title": "El Depósito obligatorio.",
+      "module": "Batch_dmovableauctiondeposit",
+      "scope": "BatchDMovableAuctionDeposit",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Depósito para licitar sobre el tipo de subasta de bienes o lotes exclusivamente muebles.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-199",
+      "unit": "RGR_939_2005:2026:art-104",
+      "norm": "RGR_939_2005",
+      "article": "art-104",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+      "source_sha256": "f3ac80ee270baf8c68f620e9340517457f55fae273bf19520d404f367b869ddc",
+      "version": "29f6c742991b269ffbfb6d301a3172d0ed9f8a10",
+      "lines": [
+        2170,
+        2189
+      ],
+      "clause_line": 2176,
+      "title": "Desarrollo de la subasta.",
+      "module": "Batch_dauctionopeningbid",
+      "scope": "BatchDAuctionOpeningBid",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Puja mínima sobre el tipo de subasta en el supuesto ordinario sin la excepción por cargas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-200",
+      "unit": "RGR_939_2005:2026:art-104-bis",
+      "norm": "RGR_939_2005",
+      "article": "art-104-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+      "source_sha256": "f3ac80ee270baf8c68f620e9340517457f55fae273bf19520d404f367b869ddc",
+      "version": "29f6c742991b269ffbfb6d301a3172d0ed9f8a10",
+      "lines": [
+        2190,
+        2227
+      ],
+      "clause_line": 2192,
+      "title": "Finalización, adjudicación y pago.",
+      "module": "Batch_dauctionboardwindow",
+      "scope": "BatchDAuctionBoardWindow",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "days"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo máximo en días naturales para la reunión de la Mesa una vez finalizada la presentación de ofertas.",
+      "rounding": "none"
+    }
+  ]
+}

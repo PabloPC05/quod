@@ -1348,5 +1348,455 @@
     "unit": "CCAA_CANARIAS:2026:art-33-bis",
     "end": 1524,
     "title": "Tipo de gravamen reducido en la adquisición de vivienda habitual por familias monoparentales."
+  },
+  "3513": {
+    "norm": "LGT_58_2003",
+    "article": "art-95-bis",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 1902,
+    "unit": "LGT_58_2003:2026:art-95-bis",
+    "end": 1969,
+    "title": "Publicidad de situaciones de incumplimiento relevante de las obligaciones tributarias."
+  },
+  "3517": {
+    "norm": "LGT_58_2003",
+    "article": "art-99",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 2006,
+    "unit": "LGT_58_2003:2026:art-99",
+    "end": 2037,
+    "title": "Desarrollo de las actuaciones y procedimientos tributarios."
+  },
+  "3530": {
+    "norm": "LGT_58_2003",
+    "article": "art-112",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 2212,
+    "unit": "LGT_58_2003:2026:art-112",
+    "end": 2261,
+    "title": "Notificación por comparecencia."
+  },
+  "3553": {
+    "norm": "LGT_58_2003",
+    "article": "art-135",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 2552,
+    "unit": "LGT_58_2003:2026:art-135",
+    "end": 2581,
+    "title": "Tasación pericial contradictoria."
+  },
+  "3564": {
+    "norm": "LGT_58_2003",
+    "article": "art-146",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 2736,
+    "unit": "LGT_58_2003:2026:art-146",
+    "end": 2747,
+    "title": "Medidas cautelares en el procedimiento de inspección."
+  },
+  "3568": {
+    "norm": "LGT_58_2003",
+    "article": "art-150",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 2774,
+    "unit": "LGT_58_2003:2026:art-150",
+    "end": 2857,
+    "title": "Plazo de las actuaciones inspectoras."
+  },
+  "3590": {
+    "norm": "LGT_58_2003",
+    "article": "art-172",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 3262,
+    "unit": "LGT_58_2003:2026:art-172",
+    "end": 3277,
+    "title": "Enajenación de los bienes embargados."
+  },
+  "3599": {
+    "norm": "LGT_58_2003",
+    "article": "art-177-quinquies",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 3414,
+    "unit": "LGT_58_2003:2026:art-177-quinquies",
+    "end": 3437,
+    "title": "Inspecciones conjuntas."
+  },
+  "3616": {
+    "norm": "LGT_58_2003",
+    "article": "art-186",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 3672,
+    "unit": "LGT_58_2003:2026:art-186",
+    "end": 3697,
+    "title": "Sanciones no pecuniarias por infracciones graves o muy graves."
+  },
+  "3619": {
+    "norm": "LGT_58_2003",
+    "article": "art-196",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 3962,
+    "unit": "LGT_58_2003:2026:art-196",
+    "end": 3971,
+    "title": "Infracción tributaria por imputar incorrectamente o no imputar bases imponibles, rentas o resultados por las entidades sometidas a un régimen de imputación de rentas."
+  },
+  "3620": {
+    "norm": "LGT_58_2003",
+    "article": "art-197",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 3972,
+    "unit": "LGT_58_2003:2026:art-197",
+    "end": 3981,
+    "title": "Infracción tributaria por imputar incorrectamente deducciones, bonificaciones y pagos a cuenta por las entidades sometidas a un régimen de imputación de rentas."
+  },
+  "3621": {
+    "norm": "LGT_58_2003",
+    "article": "art-198",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 3982,
+    "unit": "LGT_58_2003:2026:art-198",
+    "end": 4015,
+    "title": "Infracción tributaria por no presentar en plazo autoliquidaciones o declaraciones sin que se produzca perjuicio económico, por incumplir la obligación de comunicar el domicilio fiscal o por incumplir las condiciones de determinadas autorizaciones."
+  },
+  "3622": {
+    "norm": "LGT_58_2003",
+    "article": "art-199",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4016,
+    "unit": "LGT_58_2003:2026:art-199",
+    "end": 4053,
+    "title": "Infracción tributaria por presentar incorrectamente autoliquidaciones o declaraciones sin que se produzca perjuicio económico o contestaciones a requerimientos individualizados de información."
+  },
+  "3623": {
+    "norm": "LGT_58_2003",
+    "article": "art-200",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4054,
+    "unit": "LGT_58_2003:2026:art-200",
+    "end": 4121,
+    "title": "Infracción tributaria por incumplir obligaciones contables y registrales."
+  },
+  "3624": {
+    "norm": "LGT_58_2003",
+    "article": "art-201",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4122,
+    "unit": "LGT_58_2003:2026:art-201",
+    "end": 4147,
+    "title": "Infracción tributaria por incumplir obligaciones de facturación o documentación."
+  },
+  "3625": {
+    "norm": "LGT_58_2003",
+    "article": "art-201-bis",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4148,
+    "unit": "LGT_58_2003:2026:art-201-bis",
+    "end": 4177,
+    "title": "Infracción tributaria por fabricación, producción, comercialización y tenencia de sistemas informáticos que no cumplan las especificaciones exigidas por la normativa aplicable."
+  },
+  "3626": {
+    "norm": "LGT_58_2003",
+    "article": "art-202",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4178,
+    "unit": "LGT_58_2003:2026:art-202",
+    "end": 4199,
+    "title": "Infracción tributaria por incumplir las obligaciones relativas a la utilización y a la solicitud del número de identificación fiscal o de otros números o códigos."
+  },
+  "3627": {
+    "norm": "LGT_58_2003",
+    "article": "art-203",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4200,
+    "unit": "LGT_58_2003:2026:art-203",
+    "end": 4283,
+    "title": "Infracción tributaria por resistencia, obstrucción, excusa o negativa a las actuaciones de la Administración tributaria."
+  },
+  "3628": {
+    "norm": "LGT_58_2003",
+    "article": "art-204",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4284,
+    "unit": "LGT_58_2003:2026:art-204",
+    "end": 4293,
+    "title": "Infracción tributaria por incumplir el deber de sigilo exigido a los retenedores y a los obligados a realizar ingresos a cuenta."
+  },
+  "3629": {
+    "norm": "LGT_58_2003",
+    "article": "art-205",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "line": 4294,
+    "unit": "LGT_58_2003:2026:art-205",
+    "end": 4309,
+    "title": "Infracción tributaria por incumplir la obligación de comunicar correctamente datos al pagador de rentas sometidas a retención o ingreso a cuenta."
+  },
+  "4656": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-3",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 510,
+    "unit": "RGAT_1065_2007:2026:art-3",
+    "end": 581,
+    "title": "Formación de los censos tributarios en el ámbito de competencias del Estado."
+  },
+  "4678": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-19",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1066,
+    "unit": "RGAT_1065_2007:2026:art-19",
+    "end": 1075,
+    "title": "El número de identificación fiscal de las personas físicas de nacionalidad española."
+  },
+  "4687": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-28",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1262,
+    "unit": "RGAT_1065_2007:2026:art-28",
+    "end": 1291,
+    "title": "Utilización del número de identificación fiscal en las operaciones con entidades de crédito."
+  },
+  "4691": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-32",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1364,
+    "unit": "RGAT_1065_2007:2026:art-32",
+    "end": 1391,
+    "title": "Personas o entidades excluidas de la obligación de presentar declaración anual de operaciones con terceras personas."
+  },
+  "4692": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-33",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1392,
+    "unit": "RGAT_1065_2007:2026:art-33",
+    "end": 1501,
+    "title": "Contenido de la declaración anual de operaciones con terceras personas."
+  },
+  "4693": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-34",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1502,
+    "unit": "RGAT_1065_2007:2026:art-34",
+    "end": 1581,
+    "title": "Cumplimentación de la declaración anual de operaciones con terceras personas."
+  },
+  "4697": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-38",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1690,
+    "unit": "RGAT_1065_2007:2026:art-38",
+    "end": 1717,
+    "title": "Obligación de informar acerca de préstamos y créditos, y de movimientos de efectivo."
+  },
+  "4699": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-38-ter",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1750,
+    "unit": "RGAT_1065_2007:2026:art-38-ter",
+    "end": 1787,
+    "title": "Obligación de informar acerca de las operaciones realizadas con todo tipo de tarjetas."
+  },
+  "4705": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-41",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1914,
+    "unit": "RGAT_1065_2007:2026:art-41",
+    "end": 1925,
+    "title": "Obligación de informar acerca del libramiento de cheques por parte de las entidades de crédito."
+  },
+  "4707": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-42-bis",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 1956,
+    "unit": "RGAT_1065_2007:2026:art-42-bis",
+    "end": 2007,
+    "title": "Obligación de informar acerca de cuentas en entidades financieras situadas en el extranjero."
+  },
+  "4708": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-42-ter",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 2008,
+    "unit": "RGAT_1065_2007:2026:art-42-ter",
+    "end": 2097,
+    "title": "Obligación de información sobre valores, derechos, seguros y rentas depositados, gestionados u obtenidas en el extranjero."
+  },
+  "4709": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-42-quater",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 2098,
+    "unit": "RGAT_1065_2007:2026:art-42-quater",
+    "end": 2151,
+    "title": "Obligación de informar acerca de las monedas virtuales situadas en el extranjero."
+  },
+  "4714": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-47",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 2386,
+    "unit": "RGAT_1065_2007:2026:art-47",
+    "end": 2453,
+    "title": "Señas distintivas."
+  },
+  "4724": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-54-bis",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 2666,
+    "unit": "RGAT_1065_2007:2026:art-54-bis",
+    "end": 2721,
+    "title": "Obligación de informar sobre bienes inmuebles y derechos sobre bienes inmuebles situados en el extranjero."
+  },
+  "4726": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-55",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 2818,
+    "unit": "RGAT_1065_2007:2026:art-55",
+    "end": 2831,
+    "title": "Disposiciones generales."
+  },
+  "4728": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-57",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 2840,
+    "unit": "RGAT_1065_2007:2026:art-57",
+    "end": 2863,
+    "title": "Procedimiento para realizar determinados requerimientos a entidades dedicadas al tráfico bancario o crediticio."
+  },
+  "4744": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-73",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 3108,
+    "unit": "RGAT_1065_2007:2026:art-73",
+    "end": 3123,
+    "title": "Expedición de los certificados tributarios."
+  },
+  "4757": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-87",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 3310,
+    "unit": "RGAT_1065_2007:2026:art-87",
+    "end": 3337,
+    "title": "Iniciación de oficio."
+  },
+  "4809": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-138",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 4190,
+    "unit": "RGAT_1065_2007:2026:art-138",
+    "end": 4213,
+    "title": "Obligados tributarios que pueden acogerse al sistema de cuenta corriente en materia tributaria."
+  },
+  "4851": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-180",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 5002,
+    "unit": "RGAT_1065_2007:2026:art-180",
+    "end": 5015,
+    "title": "Tramitación del procedimiento inspector."
+  },
+  "4855": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-184",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 5066,
+    "unit": "RGAT_1065_2007:2026:art-184",
+    "end": 5091,
+    "title": "Duración del procedimiento inspector."
+  },
+  "4857": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-186",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 5116,
+    "unit": "RGAT_1065_2007:2026:art-186",
+    "end": 5165,
+    "title": "Tramitación de las actas con acuerdo."
+  },
+  "4866": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-195",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 5386,
+    "unit": "RGAT_1065_2007:2026:art-195",
+    "end": 5417,
+    "title": "Entidades que tributen en régimen de consolidación fiscal"
+  },
+  "4871": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-197-quater",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 5512,
+    "unit": "RGAT_1065_2007:2026:art-197-quater",
+    "end": 5545,
+    "title": "Reglas generales de la tramitación del procedimiento inspector en caso de liquidación vinculada a delito."
+  },
+  "4880": {
+    "norm": "RGAT_1065_2007",
+    "article": "art-204",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+    "line": 5684,
+    "unit": "RGAT_1065_2007:2026:art-204",
+    "end": 5695,
+    "title": "Tramitación de solicitudes de asistencia mutua."
+  },
+  "4933": {
+    "norm": "RGR_939_2005",
+    "article": "art-48",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+    "line": 1096,
+    "unit": "RGR_939_2005:2026:art-48",
+    "end": 1147,
+    "title": "Garantías en aplazamientos y fraccionamientos."
+  },
+  "4988": {
+    "norm": "RGR_939_2005",
+    "article": "art-101",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+    "line": 2074,
+    "unit": "RGR_939_2005:2026:art-101",
+    "end": 2117,
+    "title": "Acuerdo de enajenación y anuncio de la subasta."
+  },
+  "4991": {
+    "norm": "RGR_939_2005",
+    "article": "art-103-bis",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+    "line": 2140,
+    "unit": "RGR_939_2005:2026:art-103-bis",
+    "end": 2159,
+    "title": "El Depósito obligatorio."
+  },
+  "4993": {
+    "norm": "RGR_939_2005",
+    "article": "art-104",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+    "line": 2170,
+    "unit": "RGR_939_2005:2026:art-104",
+    "end": 2189,
+    "title": "Desarrollo de la subasta."
+  },
+  "4994": {
+    "norm": "RGR_939_2005",
+    "article": "art-104-bis",
+    "source": "sources/lgt_58_2003/2026/BOE-A-2005-14803.md",
+    "line": 2190,
+    "unit": "RGR_939_2005:2026:art-104-bis",
+    "end": 2227,
+    "title": "Finalización, adjudicación y pago."
   }
 }
