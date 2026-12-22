@@ -23,3 +23,17 @@ declaration scope AndaluciaDisabilityMinimum:
   output applicable content boolean
   output minimum_amount content money
 ```
+
+```catala
+scope AndaluciaDisabilityMinimum:
+  definition applicable equals
+    disability_status
+    and ((disability_percent >= 33.0 and disability_percent < 65.0)
+      or disability_percent >= 65.0)
+
+  definition minimum_amount equals
+    if applicable then
+      if disability_percent >= 65.0 then $1500000.00
+      else $1250000.00
+    else $0.00
+```
