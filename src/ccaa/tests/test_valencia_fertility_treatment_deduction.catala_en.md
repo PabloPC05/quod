@@ -231,3 +231,136 @@ scope Test_W2CV23_Coder_Gasto_Negativo:
   definition result.deduction_amount_coefficient equals 1.0
   assertion result.fertility_treatment_deduction = $0
 ```
+
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_0:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_0:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 0
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 0.5
+  assertion result.fertility_treatment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_1:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_1:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 39
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 0.5
+  assertion result.fertility_treatment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_2:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_2:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 40
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 0.5
+  assertion result.fertility_treatment_deduction = $50.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_3:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_3:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 41
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 0.5
+  assertion result.fertility_treatment_deduction = $50.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_4:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_4:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 44
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 0.5
+  assertion result.fertility_treatment_deduction = $50.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_5:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_5:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 45
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 0.5
+  assertion result.fertility_treatment_deduction = $50.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_6:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_6:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 46
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 0.5
+  assertion result.fertility_treatment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_7:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_7:
+  definition result.treatment_amount equals -$0.01
+  definition result.taxpayer_age equals 40
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.fertility_treatment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_8:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_8:
+  definition result.treatment_amount equals $0.00
+  definition result.taxpayer_age equals 40
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.fertility_treatment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_9:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_9:
+  definition result.treatment_amount equals $0.01
+  definition result.taxpayer_age equals 40
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.fertility_treatment_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV23_Generated_10:
+  output result scope Valencia_fertility_treatment_deduction.ValenciaFertilityTreatmentDeduction
+scope Test_W2CV23_Generated_10:
+  definition result.treatment_amount equals $1
+  definition result.taxpayer_age equals 45
+  definition result.general_income_limit_met equals false
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.fertility_treatment_deduction = $0
+```

@@ -343,3 +343,160 @@ scope Test_W4IVR07_Coder_Redondeo_Unico_1_75:
   definition result.vat_taxable_base_of_the_operation equals $123.45
   assertion result.surcharge_amount = $2.16
 ```
+
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_0:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeRate
+scope Test_W4IVR07_Generated_0:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.General
+  assertion result.surcharge_rate = 0.0520
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_1:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_1:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.General
+  definition result.vat_taxable_base_of_the_operation equals -$100.00
+  assertion result.surcharge_amount = -$5.20
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_2:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_2:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.General
+  definition result.vat_taxable_base_of_the_operation equals $0.00
+  assertion result.surcharge_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_3:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_3:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.General
+  definition result.vat_taxable_base_of_the_operation equals $100.00
+  assertion result.surcharge_amount = $5.20
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_4:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeRate
+scope Test_W4IVR07_Generated_4:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91OneRate
+  assertion result.surcharge_rate = 0.0140
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_5:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_5:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91OneRate
+  definition result.vat_taxable_base_of_the_operation equals -$100.00
+  assertion result.surcharge_amount = -$1.40
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_6:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_6:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91OneRate
+  definition result.vat_taxable_base_of_the_operation equals $0.00
+  assertion result.surcharge_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_7:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_7:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91OneRate
+  definition result.vat_taxable_base_of_the_operation equals $100.00
+  assertion result.surcharge_amount = $1.40
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_8:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeRate
+scope Test_W4IVR07_Generated_8:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91TwoRate
+  assertion result.surcharge_rate = 0.0050
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_9:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_9:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91TwoRate
+  definition result.vat_taxable_base_of_the_operation equals -$100.00
+  assertion result.surcharge_amount = -$0.50
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_10:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_10:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91TwoRate
+  definition result.vat_taxable_base_of_the_operation equals $0.00
+  assertion result.surcharge_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_11:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_11:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.GoodsUnderTheArticle91TwoRate
+  definition result.vat_taxable_base_of_the_operation equals $100.00
+  assertion result.surcharge_amount = $0.50
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_12:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeRate
+scope Test_W4IVR07_Generated_12:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.ManufacturedTobacco
+  assertion result.surcharge_rate = 0.0175
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_13:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_13:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.ManufacturedTobacco
+  definition result.vat_taxable_base_of_the_operation equals -$100.00
+  assertion result.surcharge_amount = -$1.75
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_14:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_14:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.ManufacturedTobacco
+  definition result.vat_taxable_base_of_the_operation equals $0.00
+  assertion result.surcharge_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR07_Generated_15:
+  output result scope Iva_retail_surcharge_rate.IvaRetailSurchargeAmount
+scope Test_W4IVR07_Generated_15:
+  definition result.rate_class equals Iva_retail_surcharge_rate.IvaRetailSurchargeRateClass.ManufacturedTobacco
+  definition result.vat_taxable_base_of_the_operation equals $100.00
+  assertion result.surcharge_amount = $1.75
+```
