@@ -1,0 +1,664 @@
+{
+  "public_sha256": "da8eedb1d905dd54032774ba81bd7279049906ef008b31dff2fa253ad68a0043",
+  "planner_sha256": "d99e70c4bb16ba71b532176383d88274c46a0364591fb23c350a2fe58a3f93b6",
+  "tickets": [
+    {
+      "id": "F300-201",
+      "catala_metadata": "declaration scope BatchEInheritanceRelief:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "cb986b6e0b9a7a4b82ec2715228a7cbe16f8ff5c81521062a84fb46b94be0254",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-202",
+      "catala_metadata": "declaration scope BatchEValuationFine:\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "fdf751333c349caeb2945a564e6b44ee4c531f422668123e2cd857827f54a71a",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-203",
+      "catala_metadata": "declaration scope BatchEPurposeAllocation:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "805610aadaeff798f58c655360ba2c7be72b66f8e1469c60ca355710f27f1103",
+      "boundary_thresholds": [
+        "70"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-204",
+      "catala_metadata": "declaration scope BatchEAncillaryTurnover:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "8e84f5591685fc3bc36c452b982b7d2321adde52678a3244c83065c4229072de",
+      "boundary_thresholds": [
+        "20"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-205",
+      "catala_metadata": "declaration scope BatchESymbolicBenefit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "ad8d748c4f007a9016cc37b991bbb41b8f809357b033b0790437d4992d0563ff",
+      "boundary_thresholds": [
+        "15"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-206",
+      "catala_metadata": "declaration scope BatchERealEstateUsufruct:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "e4e68594fa05d63631222b07abb7efadd7f63466d32a6b2ea0296d91d0c6a180",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-207",
+      "catala_metadata": "declaration scope BatchEDonationFirstBand:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "30efe81d9a71eea3c6bfe5df6e02a65410a86261bccd1320a914787385a2fc2d",
+      "boundary_thresholds": [
+        "250"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-208",
+      "catala_metadata": "declaration scope BatchECorporateDonation:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "24af5cc1260dba2e2665a2a8c97eda4fd9765b777178a6cd33b5b463e94daa75",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-209",
+      "catala_metadata": "declaration scope BatchENonResidentDonation:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "0ed5ac2a1929cbd73558e1e31891181935900cfce7fb329411e061c9f987945f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-210",
+      "catala_metadata": "declaration scope BatchEEventAdvertising:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "02dd3fa029b03938687108ad7fc8f8a6d22272472a3d8c84fce918373a95b657",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-211",
+      "catala_metadata": "declaration scope BatchEManagedHolding:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "67e99fcaa764c611ee9e06f9ba656546da46d22b8c749e15b09a4002418991c5",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-212",
+      "catala_metadata": "declaration scope BatchEDividendHolding:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "fe81be20203476725d5bdad823cfe2ad65e3bc3d4d27b0c318b3395b132d6bf5",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-213",
+      "catala_metadata": "declaration scope BatchEForeignBranchRate:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "8f7f13d6bc52fc9e91d3c0301028d9ca608c0c6798a893d687ba2834009e324b",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-214",
+      "catala_metadata": "declaration scope BatchESocialWorkAllocation:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "e7b3d9a13fb0c749e9fdd2f3b0b99250358e8cf7ce3f97507d23789a8cc97934",
+      "boundary_thresholds": [
+        "50"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-215",
+      "catala_metadata": "declaration scope BatchECapitalReserve:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "b0f39712c17ef3a7e39520768dcd196144e53964a75a753d6fa0f3183fd8881b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-216",
+      "catala_metadata": "declaration scope BatchECorporatePeriod:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "71235b759a98b4019fe2a9bca910b7f0e45aa876257c41a06fab4e31162cf571",
+      "boundary_thresholds": [
+        "12"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-217",
+      "catala_metadata": "declaration scope BatchEForeignDividendHolding:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "47242c9d4b8ac57350481d258b42fc860a42c57fda96df59a7a4e2f80231d9a0",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-218",
+      "catala_metadata": "declaration scope BatchETerritorialIncomeRelief:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "923f582c394a4dad61acf436b6bb68bf650152819676ecc0ba9a6b51e4b2b8f4",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-219",
+      "catala_metadata": "declaration scope BatchELocalServicesRelief:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "9f45524a50dbed18e3d6702ea679c42658a5327547885cf0babbe16ffd7f5008",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-220",
+      "catala_metadata": "declaration scope BatchEResearchExpense:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "3ab639dec496d4c6388270135526ff2d752797cda479650c4276e3bd8a15e46f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-221",
+      "catala_metadata": "declaration scope BatchEFilmFirstBand:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "f275ab85eb8d05458bd412d757a8e223c1b05745dae7ccfc089a38e795f9f27a",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-222",
+      "catala_metadata": "declaration scope BatchEEmployerPension:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "f8753d6a440f4c79a55204eb18e9df5ef5d4f76ce3d409c118dbb3cf934c0b8f",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-223",
+      "catala_metadata": "declaration scope BatchERentalContinuity:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "524bbc204b5dd9e13d941193d0beb01e3628051fa9309f696f665041fe3f9218",
+      "boundary_thresholds": [
+        "3"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-224",
+      "catala_metadata": "declaration scope BatchERentalIncomeRelief:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "d5a782003498f5f498ed867f87807824b5123ddd9ca7aa070a65824e5002da4b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-225",
+      "catala_metadata": "declaration scope BatchEVentureCapitalExemption:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "7001cfbcdf853157f69a24873f67bd25e1438183e48552be098e1759f25add1b",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-226",
+      "catala_metadata": "declaration scope BatchEGroupAgreementFine:\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "4ca738eb06f14fc7d226af6205d293891cf1d9eaf868dfd7d1b91259873c7aa8",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-227",
+      "catala_metadata": "declaration scope BatchEMergerCashLimit:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "1fae79c392ade5fcac46d7a48df4060c1e7aff271b0f0650c4414da8fa6a145c",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-228",
+      "catala_metadata": "declaration scope BatchECancelledHolding:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "96f63021ebb2a61eb9d5e8bfb216d0a5308ea4d950a2f9b5de031ad36b083884",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-229",
+      "catala_metadata": "declaration scope BatchEContributionHolding:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "b2dc2577f59fb771d5ed1f93acea04856d82d3b6dac1d5b654757317fa647748",
+      "boundary_thresholds": [
+        "5"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-230",
+      "catala_metadata": "declaration scope BatchEOperationNoticeFine:\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "625e48cd51abcf602ffa6811d9c54db41c630ade90d964885b762dec952de080",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-231",
+      "catala_metadata": "declaration scope BatchEMiningDepletion:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "4015986dd01c1c985f1e470d81968f977ac00a096a71ac1ba57897f9c4e85196",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-232",
+      "catala_metadata": "declaration scope BatchEMiningReinvestment:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "d57f1b2e54caa53f2bf342f6d744a7092530a2444b9577f038e42c197172acb5",
+      "boundary_thresholds": [
+        "10"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-233",
+      "catala_metadata": "declaration scope BatchEForeignControl:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "8217fb3322191597a4b4810bc02f577fcd7994310653dd7ef08312954035bd4b",
+      "boundary_thresholds": [
+        "50"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-234",
+      "catala_metadata": "declaration scope BatchECommissionedAsset:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "e726c1f5a75d18e20058a0f51a17978a99c5a1338f0e115905192d178ad4b8ea",
+      "boundary_thresholds": [
+        "12"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-235",
+      "catala_metadata": "declaration scope BatchEInsolvencyProvision:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "fba42eb9c905db2067cfeb472f7b5cacc74ced2cabbb3c31094535da50808931",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-236",
+      "catala_metadata": "declaration scope BatchEEqualisationReserve:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "b756b617e0e70acbd889b1491b4f23020f53f16dcae0913648fcc0542f72a158",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-237",
+      "catala_metadata": "declaration scope BatchEMovableLease:\n  input measure content integer\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "5c97496619e6494cd2c5d90977cccfe3f4c20706c11cef7ef68424babe9a5048",
+      "boundary_thresholds": [
+        "2"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-238",
+      "catala_metadata": "declaration scope BatchECharteredFleet:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "f657d77c2a056b482dead6bb8b22be361513993cc56375cc630e2831e4440208",
+      "boundary_thresholds": [
+        "75"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-239",
+      "catala_metadata": "declaration scope BatchERevaluationFine:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "3a539e587a42c1fbb8b7c54b28afff2c6e42cd6ede3072d8ad9f98274cce0ebf",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-240",
+      "catala_metadata": "declaration scope BatchECorporateWithholding:\n  input eligible_amount content money\n  input conditions_met content boolean\n  output amount content money\n",
+      "catala_metadata_sha256": "2a2a9e8cfbe91001524c8bec657d5c711d585ece251c1f59ab7e5552677c892a",
+      "boundary_thresholds": [],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "positive"
+      ]
+    },
+    {
+      "id": "F300-241",
+      "catala_metadata": "declaration scope BatchEAdvertisingGoods:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "6b8695d745deba31899a3f67ee8f0ec5242c546e5aeb733e658a637bfe2e7162",
+      "boundary_thresholds": [
+        "200"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-242",
+      "catala_metadata": "declaration scope BatchEConstructionMaterials:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "e3b21226b858af8dfc19c5910c701e36ad7815c28bf6bf383446b2bed87536d0",
+      "boundary_thresholds": [
+        "40"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-243",
+      "catala_metadata": "declaration scope BatchEPlatformShipment:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "29ca5e5cce2ef5cfae79c0aec76049af958c45d5a6748015ce64eab06a0b33be",
+      "boundary_thresholds": [
+        "150"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-244",
+      "catala_metadata": "declaration scope BatchEPriorAcquisitions:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "604768dced16bb609b6ca2d822433d4d85d31a95f4ca5929c7143cedead7d2d8",
+      "boundary_thresholds": [
+        "10000"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-245",
+      "catala_metadata": "declaration scope BatchEWeddingGift:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "b82b07182c5becdda4ab8d848950076467945805fa3424f255545d822e0da0e1",
+      "boundary_thresholds": [
+        "200"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-246",
+      "catala_metadata": "declaration scope BatchETravellerLuggage:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "5146a315f233e7927be77da78987bf430fe800a55e7583befffe6970aa804606",
+      "boundary_thresholds": [
+        "300"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-247",
+      "catala_metadata": "declaration scope BatchEPrivateShipment:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "5781d4bbfb0ae1823a03a21fb4f0ed8d605e14d21fe7cb8af50f96a5c03c6065",
+      "boundary_thresholds": [
+        "45"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-248",
+      "catala_metadata": "declaration scope BatchEGroupControl:\n  input measure content decimal\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "f83d4b271acee731f357b425d2cf4c39824f42351ea038342d7e905b6958981e",
+      "boundary_thresholds": [
+        "50"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-249",
+      "catala_metadata": "declaration scope BatchEImportSales:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "b60c1febce42cec20e8e417f11862e209dc5a8f6515203e079bc99fe7150d3b3",
+      "boundary_thresholds": [
+        "150"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    },
+    {
+      "id": "F300-250",
+      "catala_metadata": "declaration scope BatchEImportPayment:\n  input measure content money\n  input conditions_met content boolean\n  output meets_threshold content boolean\n",
+      "catala_metadata_sha256": "f527c3999f2d3c13f68f6f04cc97009c04194d0c2ddfd02d883eef4bd06606aa",
+      "boundary_thresholds": [
+        "150"
+      ],
+      "edge_classes_strict": true,
+      "edge_classes": [
+        "zero",
+        "outside",
+        "boundary"
+      ]
+    }
+  ]
+}

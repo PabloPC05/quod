@@ -2248,5 +2248,455 @@
     "unit": "LSC_1_2010:2026:art-541",
     "end": 6394,
     "title": "Informe anual sobre remuneraciones de los consejeros."
+  },
+  "2699": {
+    "norm": "ISD_29_1987",
+    "article": "art-23-bis",
+    "source": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+    "line": 557,
+    "unit": "ISD_29_1987:2026:art-23-bis",
+    "end": 574,
+    "title": "Bonificación de la cuota en Ceuta y Melilla."
+  },
+  "2716": {
+    "norm": "ISD_29_1987",
+    "article": "art-40",
+    "source": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+    "line": 819,
+    "unit": "ISD_29_1987:2026:art-40",
+    "end": 830,
+    "title": "Régimen sancionador."
+  },
+  "3031": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-3",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 213,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-3",
+    "end": 272,
+    "title": "Requisitos de las entidades sin fines lucrativos."
+  },
+  "3035": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-7",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 311,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-7",
+    "end": 372,
+    "title": "Explotaciones económicas exentas."
+  },
+  "3044": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-17",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 463,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-17",
+    "end": 486,
+    "title": "Donativos, donaciones y aportaciones deducibles."
+  },
+  "3045": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-18",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 487,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-18",
+    "end": 508,
+    "title": "Base de las deducciones por donativos, donaciones y aportaciones."
+  },
+  "3046": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-19",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 509,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-19",
+    "end": 531,
+    "title": "Deducción de la cuota del Impuesto sobre la Renta de las Personas Físicas."
+  },
+  "3047": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-20",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 532,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-20",
+    "end": 545,
+    "title": "Deducción de la cuota del Impuesto sobre Sociedades."
+  },
+  "3048": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-21",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 546,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-21",
+    "end": 555,
+    "title": "Deducción de la cuota del Impuesto sobre la Renta de no Residentes."
+  },
+  "3054": {
+    "norm": "LEY_49_2002_MECENAZGO",
+    "article": "art-27",
+    "source": "sources/aux/2026/BOE-A-2002-25039.md",
+    "line": 610,
+    "unit": "LEY_49_2002_MECENAZGO:2026:art-27",
+    "end": 655,
+    "title": "Programas de apoyo a acontecimientos de excepcional interés público."
+  },
+  "3714": {
+    "norm": "LIS_27_2014",
+    "article": "art-5",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 264,
+    "unit": "LIS_27_2014:2026:art-5",
+    "end": 285,
+    "title": "Concepto de actividad económica y entidad patrimonial."
+  },
+  "3722": {
+    "norm": "LIS_27_2014",
+    "article": "art-21",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1190,
+    "unit": "LIS_27_2014:2026:art-21",
+    "end": 1325,
+    "title": "Exención sobre dividendos y rentas derivadas de la transmisión de valores representativos de los fondos propios de entidades residentes y no residentes en territorio español."
+  },
+  "3723": {
+    "norm": "LIS_27_2014",
+    "article": "art-22",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1326,
+    "unit": "LIS_27_2014:2026:art-22",
+    "end": 1353,
+    "title": "Exención de las rentas obtenidas en el extranjero a través de un establecimiento permanente."
+  },
+  "3725": {
+    "norm": "LIS_27_2014",
+    "article": "art-24",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1406,
+    "unit": "LIS_27_2014:2026:art-24",
+    "end": 1421,
+    "title": "Obra benéfico-social de las cajas de ahorro y fundaciones bancarias."
+  },
+  "3726": {
+    "norm": "LIS_27_2014",
+    "article": "art-25",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1422,
+    "unit": "LIS_27_2014:2026:art-25",
+    "end": 1477,
+    "title": "Reserva de capitalización."
+  },
+  "3727": {
+    "norm": "LIS_27_2014",
+    "article": "art-27",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1516,
+    "unit": "LIS_27_2014:2026:art-27",
+    "end": 1535,
+    "title": "Período impositivo."
+  },
+  "3731": {
+    "norm": "LIS_27_2014",
+    "article": "art-32",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1710,
+    "unit": "LIS_27_2014:2026:art-32",
+    "end": 1747,
+    "title": "Deducción para evitar la doble imposición económica internacional: dividendos y participaciones en beneficios."
+  },
+  "3732": {
+    "norm": "LIS_27_2014",
+    "article": "art-33",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1748,
+    "unit": "LIS_27_2014:2026:art-33",
+    "end": 1791,
+    "title": "Bonificación por rentas obtenidas en Ceuta o Melilla."
+  },
+  "3733": {
+    "norm": "LIS_27_2014",
+    "article": "art-34",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1792,
+    "unit": "LIS_27_2014:2026:art-34",
+    "end": 1799,
+    "title": "Bonificación por prestación de servicios públicos locales."
+  },
+  "3734": {
+    "norm": "LIS_27_2014",
+    "article": "art-35",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1800,
+    "unit": "LIS_27_2014:2026:art-35",
+    "end": 1915,
+    "title": "Deducción por actividades de investigación y desarrollo e innovación tecnológica."
+  },
+  "3735": {
+    "norm": "LIS_27_2014",
+    "article": "art-36",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 1916,
+    "unit": "LIS_27_2014:2026:art-36",
+    "end": 2031,
+    "title": "Deducción por inversiones en producciones cinematográficas, series audiovisuales y espectáculos en vivo de artes escénicas y musicales."
+  },
+  "3739": {
+    "norm": "LIS_27_2014",
+    "article": "art-38-ter",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2122,
+    "unit": "LIS_27_2014:2026:art-38-ter",
+    "end": 2129,
+    "title": "Deducción por contribuciones empresariales a sistemas de previsión social empresarial."
+  },
+  "3747": {
+    "norm": "LIS_27_2014",
+    "article": "art-48",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2344,
+    "unit": "LIS_27_2014:2026:art-48",
+    "end": 2373,
+    "title": "Ámbito de aplicación."
+  },
+  "3748": {
+    "norm": "LIS_27_2014",
+    "article": "art-49",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2374,
+    "unit": "LIS_27_2014:2026:art-49",
+    "end": 2391,
+    "title": "Bonificaciones."
+  },
+  "3749": {
+    "norm": "LIS_27_2014",
+    "article": "art-50",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2392,
+    "unit": "LIS_27_2014:2026:art-50",
+    "end": 2429,
+    "title": "Entidades de capital-riesgo y sus socios."
+  },
+  "3760": {
+    "norm": "LIS_27_2014",
+    "article": "art-61",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2550,
+    "unit": "LIS_27_2014:2026:art-61",
+    "end": 2571,
+    "title": "Aplicación del régimen de consolidación fiscal."
+  },
+  "3774": {
+    "norm": "LIS_27_2014",
+    "article": "art-76",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2760,
+    "unit": "LIS_27_2014:2026:art-76",
+    "end": 2789,
+    "title": "Definiciones."
+  },
+  "3780": {
+    "norm": "LIS_27_2014",
+    "article": "art-82",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2884,
+    "unit": "LIS_27_2014:2026:art-82",
+    "end": 2889,
+    "title": "Participaciones en el capital de la entidad transmitente y de la entidad adquirente."
+  },
+  "3785": {
+    "norm": "LIS_27_2014",
+    "article": "art-87",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2950,
+    "unit": "LIS_27_2014:2026:art-87",
+    "end": 2969,
+    "title": "Aportaciones no dinerarias."
+  },
+  "3787": {
+    "norm": "LIS_27_2014",
+    "article": "art-89",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 2980,
+    "unit": "LIS_27_2014:2026:art-89",
+    "end": 2995,
+    "title": "Aplicación del régimen fiscal."
+  },
+  "3789": {
+    "norm": "LIS_27_2014",
+    "article": "art-91",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3002,
+    "unit": "LIS_27_2014:2026:art-91",
+    "end": 3015,
+    "title": "Factor de agotamiento: ámbito de aplicación y modalidades."
+  },
+  "3791": {
+    "norm": "LIS_27_2014",
+    "article": "art-93",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3034,
+    "unit": "LIS_27_2014:2026:art-93",
+    "end": 3047,
+    "title": "Factor de agotamiento: requisitos."
+  },
+  "3798": {
+    "norm": "LIS_27_2014",
+    "article": "art-100",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3112,
+    "unit": "LIS_27_2014:2026:art-100",
+    "end": 3243,
+    "title": "Imputación de rentas positivas obtenidas por entidades no residentes y establecimientos permanentes."
+  },
+  "3801": {
+    "norm": "LIS_27_2014",
+    "article": "art-103",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3278,
+    "unit": "LIS_27_2014:2026:art-103",
+    "end": 3289,
+    "title": "Amortización de los elementos nuevos del inmovilizado material y de las inversiones inmobiliarias y del inmovilizado intangible."
+  },
+  "3802": {
+    "norm": "LIS_27_2014",
+    "article": "art-104",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3290,
+    "unit": "LIS_27_2014:2026:art-104",
+    "end": 3299,
+    "title": "Pérdidas por deterioro de los créditos por posibles insolvencias de deudores."
+  },
+  "3803": {
+    "norm": "LIS_27_2014",
+    "article": "art-105",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3300,
+    "unit": "LIS_27_2014:2026:art-105",
+    "end": 3329,
+    "title": "Reserva de nivelación de bases imponibles."
+  },
+  "3804": {
+    "norm": "LIS_27_2014",
+    "article": "art-106",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3330,
+    "unit": "LIS_27_2014:2026:art-106",
+    "end": 3359,
+    "title": "Contratos de arrendamiento financiero."
+  },
+  "3812": {
+    "norm": "LIS_27_2014",
+    "article": "art-114",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3496,
+    "unit": "LIS_27_2014:2026:art-114",
+    "end": 3533,
+    "title": "Determinación de la base imponible por el método de estimación objetiva."
+  },
+  "3820": {
+    "norm": "LIS_27_2014",
+    "article": "art-122",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3630,
+    "unit": "LIS_27_2014:2026:art-122",
+    "end": 3641,
+    "title": "Revalorizaciones contables voluntarias."
+  },
+  "3826": {
+    "norm": "LIS_27_2014",
+    "article": "art-128",
+    "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "line": 3706,
+    "unit": "LIS_27_2014:2026:art-128",
+    "end": 3759,
+    "title": "Retenciones e ingresos a cuenta."
+  },
+  "3835": {
+    "norm": "LIVA_37_1992",
+    "article": "art-7",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 425,
+    "unit": "LIVA_37_1992:2026:art-7",
+    "end": 544,
+    "title": "Operaciones no sujetas al impuesto."
+  },
+  "3836": {
+    "norm": "LIVA_37_1992",
+    "article": "art-8",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 545,
+    "unit": "LIVA_37_1992:2026:art-8",
+    "end": 612,
+    "title": "Concepto de entrega de bienes."
+  },
+  "3837": {
+    "norm": "LIVA_37_1992",
+    "article": "art-8-bis",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 613,
+    "unit": "LIVA_37_1992:2026:art-8-bis",
+    "end": 624,
+    "title": "Entregas de bienes facilitadas a través de una interfaz digital."
+  },
+  "3844": {
+    "norm": "LIVA_37_1992",
+    "article": "art-14",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 899,
+    "unit": "LIVA_37_1992:2026:art-14",
+    "end": 926,
+    "title": "Adquisiciones no sujetas."
+  },
+  "3862": {
+    "norm": "LIVA_37_1992",
+    "article": "art-31",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 1935,
+    "unit": "LIVA_37_1992:2026:art-31",
+    "end": 1958,
+    "title": "Importaciones de bienes personales por razón de matrimonio."
+  },
+  "3865": {
+    "norm": "LIVA_37_1992",
+    "article": "art-35",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 2009,
+    "unit": "LIVA_37_1992:2026:art-35",
+    "end": 2076,
+    "title": "Importaciones de bienes en régimen de viajeros."
+  },
+  "3866": {
+    "norm": "LIVA_37_1992",
+    "article": "art-36",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 2077,
+    "unit": "LIVA_37_1992:2026:art-36",
+    "end": 2122,
+    "title": "Importaciones de pequeños envíos."
+  },
+  "3958": {
+    "norm": "LIVA_37_1992",
+    "article": "art-163-quinquies",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 5653,
+    "unit": "LIVA_37_1992:2026:art-163-quinquies",
+    "end": 5680,
+    "title": "Requisitos subjetivos del régimen especial del grupo de entidades."
+  },
+  "3972": {
+    "norm": "LIVA_37_1992",
+    "article": "art-163-quinvicies",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 6177,
+    "unit": "LIVA_37_1992:2026:art-163-quinvicies",
+    "end": 6224,
+    "title": "Ámbito de aplicación."
+  },
+  "3988": {
+    "norm": "LIVA_37_1992",
+    "article": "art-167-bis",
+    "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+    "line": 6599,
+    "unit": "LIVA_37_1992:2026:art-167-bis",
+    "end": 6632,
+    "title": "Modalidad especial para la declaración y el pago del impuesto sobre el valor añadido sobre las importaciones."
   }
 }

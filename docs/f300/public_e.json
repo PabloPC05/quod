@@ -1,0 +1,1992 @@
+{
+  "year": 2026,
+  "base": "b59d3332",
+  "contract": "Una cláusula por artículo. conditions_met acredita todos los demás presupuestos del supuesto seleccionado. Si es falso devolver cero o false. Magnitudes no negativas. measure en unidades indicadas, puntos porcentuales sobre 100. eligible_amount es el importe al que aplicar el porcentaje o límite descrito, sin otros topes, ajustes ni liquidación. Prestaciones por su unidad de devengo. No se resuelven vigencia individual ni excepciones ajenas a la cláusula.",
+  "units": [
+    {
+      "id": "F300-201",
+      "unit": "ISD_29_1987:2026:art-23-bis",
+      "norm": "ISD_29_1987",
+      "article": "art-23-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+      "source_sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
+      "version": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+      "lines": [
+        557,
+        574
+      ],
+      "clause_line": 559,
+      "title": "Bonificación de la cuota en Ceuta y Melilla.",
+      "module": "Batch_einheritancerelief",
+      "scope": "BatchEInheritanceRelief",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación ordinaria sobre cuota mortis causa en Ceuta o Melilla con residencia exigida y fuera de los grupos I y II.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-202",
+      "unit": "ISD_29_1987:2026:art-40",
+      "norm": "ISD_29_1987",
+      "article": "art-40",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+      "source_sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
+      "version": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+      "lines": [
+        819,
+        830
+      ],
+      "clause_line": 823,
+      "title": "Régimen sancionador.",
+      "module": "Batch_evaluationfine",
+      "scope": "BatchEValuationFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa base por incumplir el artículo 18.2 antes de graduación y reducciones.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-203",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-3",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-3",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        213,
+        272
+      ],
+      "clause_line": 219,
+      "title": "Requisitos de las entidades sin fines lucrativos.",
+      "module": "Batch_epurposeallocation",
+      "scope": "BatchEPurposeAllocation",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Proporción mínima de rentas e ingresos computables destinada a fines de interés general.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-204",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-7",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-7",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        311,
+        372
+      ],
+      "clause_line": 367,
+      "title": "Explotaciones económicas exentas.",
+      "module": "Batch_eancillaryturnover",
+      "scope": "BatchEAncillaryTurnover",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Exclusión por exceso de cifra de negocios conjunta de explotaciones auxiliares o complementarias sobre ingresos totales.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-205",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-17",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-17",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        463,
+        486
+      ],
+      "clause_line": 479,
+      "title": "Donativos, donaciones y aportaciones deducibles.",
+      "module": "Batch_esymbolicbenefit",
+      "scope": "BatchESymbolicBenefit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite relativo del valor recibido sobre la aportación para contraprestación simbólica con límite absoluto ya comprobado.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-206",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-18",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-18",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        487,
+        508
+      ],
+      "clause_line": 495,
+      "title": "Base de las deducciones por donativos, donaciones y aportaciones.",
+      "module": "Batch_erealestateusufruct",
+      "scope": "BatchERealEstateUsufruct",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Base anual por donación de usufructo inmobiliario sobre valor catastral para período anual completo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-207",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-19",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-19",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        509,
+        531
+      ],
+      "clause_line": 515,
+      "title": "Deducción de la cuota del Impuesto sobre la Renta de las Personas Físicas.",
+      "module": "Batch_edonationfirstband",
+      "scope": "BatchEDonationFirstBand",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Parte de la base de donativos del IRPF incluida en el primer tramo ordinario.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-208",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-20",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-20",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        532,
+        545
+      ],
+      "clause_line": 534,
+      "title": "Deducción de la cuota del Impuesto sobre Sociedades.",
+      "module": "Batch_ecorporatedonation",
+      "scope": "BatchECorporateDonation",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Deducción ordinaria del IS sobre base de donativos del artículo 18 sin incremento por reiteración.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-209",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-21",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-21",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        546,
+        555
+      ],
+      "clause_line": 548,
+      "title": "Deducción de la cuota del Impuesto sobre la Renta de no Residentes.",
+      "module": "Batch_enonresidentdonation",
+      "scope": "BatchENonResidentDonation",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Límite de base de donativos del IRNR sin establecimiento permanente sobre base imponible conjunta declarada en el plazo legal.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-210",
+      "unit": "LEY_49_2002_MECENAZGO:2026:art-27",
+      "norm": "LEY_49_2002_MECENAZGO",
+      "article": "art-27",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/aux/2026/BOE-A-2002-25039.md",
+      "source_sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d",
+      "version": "3a02d67408800f82976cf58fb0395914e9b72143",
+      "lines": [
+        610,
+        655
+      ],
+      "clause_line": 630,
+      "title": "Programas de apoyo a acontecimientos de excepcional interés público.",
+      "module": "Batch_eeventadvertising",
+      "scope": "BatchEEventAdvertising",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Deducción sobre base elegible de publicidad plurianual de acontecimiento excepcional antes del límite por donaciones.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-211",
+      "unit": "LIS_27_2014:2026:art-5",
+      "norm": "LIS_27_2014",
+      "article": "art-5",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        264,
+        285
+      ],
+      "clause_line": 284,
+      "title": "Concepto de actividad económica y entidad patrimonial.",
+      "module": "Batch_emanagedholding",
+      "scope": "BatchEManagedHolding",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima en capital de valores mantenidos para dirección y gestión a efectos de entidad patrimonial.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-212",
+      "unit": "LIS_27_2014:2026:art-21",
+      "norm": "LIS_27_2014",
+      "article": "art-21",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1190,
+        1325
+      ],
+      "clause_line": 1194,
+      "title": "Exención sobre dividendos y rentas derivadas de la transmisión de valores representativos de los fondos propios de entidades residentes y no residentes en territorio español.",
+      "module": "Batch_edividendholding",
+      "scope": "BatchEDividendHolding",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación directa o indirecta mínima en capital o fondos propios para exención de dividendos.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-213",
+      "unit": "LIS_27_2014:2026:art-22",
+      "norm": "LIS_27_2014",
+      "article": "art-22",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1326,
+        1353
+      ],
+      "clause_line": 1328,
+      "title": "Exención de las rentas obtenidas en el extranjero a través de un establecimiento permanente.",
+      "module": "Batch_eforeignbranchrate",
+      "scope": "BatchEForeignBranchRate",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Tipo nominal extranjero mínimo para la vía ordinaria de exención de rentas de establecimiento permanente.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-214",
+      "unit": "LIS_27_2014:2026:art-24",
+      "norm": "LIS_27_2014",
+      "article": "art-24",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1406,
+        1421
+      ],
+      "clause_line": 1410,
+      "title": "Obra benéfico-social de las cajas de ahorro y fundaciones bancarias.",
+      "module": "Batch_esocialworkallocation",
+      "scope": "BatchESocialWorkAllocation",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Fracción mínima de la asignación a obra benéfico-social aplicada en el período de asignación o el inmediato siguiente.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-215",
+      "unit": "LIS_27_2014:2026:art-25",
+      "norm": "LIS_27_2014",
+      "article": "art-25",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1422,
+        1477
+      ],
+      "clause_line": 1424,
+      "title": "Reserva de capitalización.",
+      "module": "Batch_ecapitalreserve",
+      "scope": "BatchECapitalReserve",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Reducción ordinaria por reserva de capitalización sobre incremento de fondos propios sin mejora por empleo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-216",
+      "unit": "LIS_27_2014:2026:art-27",
+      "norm": "LIS_27_2014",
+      "article": "art-27",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1516,
+        1535
+      ],
+      "clause_line": 1534,
+      "title": "Período impositivo.",
+      "module": "Batch_ecorporateperiod",
+      "scope": "BatchECorporatePeriod",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "months"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Duración máxima del período impositivo del IS en meses.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-217",
+      "unit": "LIS_27_2014:2026:art-32",
+      "norm": "LIS_27_2014",
+      "article": "art-32",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1710,
+        1747
+      ],
+      "clause_line": 1714,
+      "title": "Deducción para evitar la doble imposición económica internacional: dividendos y participaciones en beneficios.",
+      "module": "Batch_eforeigndividendholding",
+      "scope": "BatchEForeignDividendHolding",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima en capital o fondos propios de la no residente para deducción por doble imposición económica.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-218",
+      "unit": "LIS_27_2014:2026:art-33",
+      "norm": "LIS_27_2014",
+      "article": "art-33",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1748,
+        1791
+      ],
+      "clause_line": 1750,
+      "title": "Bonificación por rentas obtenidas en Ceuta o Melilla.",
+      "module": "Batch_eterritorialincomerelief",
+      "scope": "BatchETerritorialIncomeRelief",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación sobre cuota íntegra atribuible a rentas elegibles obtenidas en Ceuta o Melilla.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-219",
+      "unit": "LIS_27_2014:2026:art-34",
+      "norm": "LIS_27_2014",
+      "article": "art-34",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1792,
+        1799
+      ],
+      "clause_line": 1794,
+      "title": "Bonificación por prestación de servicios públicos locales.",
+      "module": "Batch_elocalservicesrelief",
+      "scope": "BatchELocalServicesRelief",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación sobre cuota íntegra de rentas por servicios locales elegibles.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-220",
+      "unit": "LIS_27_2014:2026:art-35",
+      "norm": "LIS_27_2014",
+      "article": "art-35",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1800,
+        1915
+      ],
+      "clause_line": 1832,
+      "title": "Deducción por actividades de investigación y desarrollo e innovación tecnológica.",
+      "module": "Batch_eresearchexpense",
+      "scope": "BatchEResearchExpense",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Deducción ordinaria por gastos de I+D del período correspondientes al tramo sin exceso sobre la media previa.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-221",
+      "unit": "LIS_27_2014:2026:art-36",
+      "norm": "LIS_27_2014",
+      "article": "art-36",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        1916,
+        2031
+      ],
+      "clause_line": 1920,
+      "title": "Deducción por inversiones en producciones cinematográficas, series audiovisuales y espectáculos en vivo de artes escénicas y musicales.",
+      "module": "Batch_efilmfirstband",
+      "scope": "BatchEFilmFirstBand",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Deducción de producción audiovisual sobre la base ya asignada al primer tramo estatal.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-222",
+      "unit": "LIS_27_2014:2026:art-38-ter",
+      "norm": "LIS_27_2014",
+      "article": "art-38-ter",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2122,
+        2129
+      ],
+      "clause_line": 2124,
+      "title": "Deducción por contribuciones empresariales a sistemas de previsión social empresarial.",
+      "module": "Batch_eemployerpension",
+      "scope": "BatchEEmployerPension",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Deducción sobre contribuciones empresariales imputadas a trabajadores del tramo retributivo inferior sin prorrateo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-223",
+      "unit": "LIS_27_2014:2026:art-48",
+      "norm": "LIS_27_2014",
+      "article": "art-48",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2344,
+        2373
+      ],
+      "clause_line": 2356,
+      "title": "Ámbito de aplicación.",
+      "module": "Batch_erentalcontinuity",
+      "scope": "BatchERentalContinuity",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "years"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo mínimo en años de arrendamiento u oferta en alquiler de cada vivienda.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-224",
+      "unit": "LIS_27_2014:2026:art-49",
+      "norm": "LIS_27_2014",
+      "article": "art-49",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2374,
+        2391
+      ],
+      "clause_line": 2376,
+      "title": "Bonificaciones.",
+      "module": "Batch_erentalincomerelief",
+      "scope": "BatchERentalIncomeRelief",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Bonificación sobre cuota íntegra atribuible a rentas elegibles de arrendamiento de viviendas.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-225",
+      "unit": "LIS_27_2014:2026:art-50",
+      "norm": "LIS_27_2014",
+      "article": "art-50",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2392,
+        2429
+      ],
+      "clause_line": 2394,
+      "title": "Entidades de capital-riesgo y sus socios.",
+      "module": "Batch_eventurecapitalexemption",
+      "scope": "BatchEVentureCapitalExemption",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Parte exenta de rentas positivas elegibles por transmisión de participaciones de entidades de capital riesgo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-226",
+      "unit": "LIS_27_2014:2026:art-61",
+      "norm": "LIS_27_2014",
+      "article": "art-61",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2550,
+        2571
+      ],
+      "clause_line": 2560,
+      "title": "Aplicación del régimen de consolidación fiscal.",
+      "module": "Batch_egroupagreementfine",
+      "scope": "BatchEGroupAgreementFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa base de la representante por falta de acuerdos de incorporación posterior en el primer período de aplicación irregular.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-227",
+      "unit": "LIS_27_2014:2026:art-76",
+      "norm": "LIS_27_2014",
+      "article": "art-76",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2760,
+        2789
+      ],
+      "clause_line": 2764,
+      "title": "Definiciones.",
+      "module": "Batch_emergercashlimit",
+      "scope": "BatchEMergerCashLimit",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite de compensación dineraria sobre valor nominal o equivalente en fusión por absorción.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-228",
+      "unit": "LIS_27_2014:2026:art-82",
+      "norm": "LIS_27_2014",
+      "article": "art-82",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2884,
+        2889
+      ],
+      "clause_line": 2886,
+      "title": "Participaciones en el capital de la entidad transmitente y de la entidad adquirente.",
+      "module": "Batch_ecancelledholding",
+      "scope": "BatchECancelledHolding",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima de la adquirente en la transmitente para no integrar renta por anulación de participación.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-229",
+      "unit": "LIS_27_2014:2026:art-87",
+      "norm": "LIS_27_2014",
+      "article": "art-87",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2950,
+        2969
+      ],
+      "clause_line": 2956,
+      "title": "Aportaciones no dinerarias.",
+      "module": "Batch_econtributionholding",
+      "scope": "BatchEContributionHolding",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima del aportante en fondos propios de la receptora tras aportación no dineraria.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-230",
+      "unit": "LIS_27_2014:2026:art-89",
+      "norm": "LIS_27_2014",
+      "article": "art-89",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        2980,
+        2995
+      ],
+      "clause_line": 2988,
+      "title": "Aplicación del régimen fiscal.",
+      "module": "Batch_eoperationnoticefine",
+      "scope": "BatchEOperationNoticeFine",
+      "inputs": [
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa base por una operación cuya comunicación obligatoria no se presentó en plazo.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-231",
+      "unit": "LIS_27_2014:2026:art-91",
+      "norm": "LIS_27_2014",
+      "article": "art-91",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3002,
+        3015
+      ],
+      "clause_line": 3010,
+      "title": "Factor de agotamiento: ámbito de aplicación y modalidades.",
+      "module": "Batch_eminingdepletion",
+      "scope": "BatchEMiningDepletion",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Tope ordinario del factor de agotamiento sobre base imponible atribuible a aprovechamientos mineros elegibles.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-232",
+      "unit": "LIS_27_2014:2026:art-93",
+      "norm": "LIS_27_2014",
+      "article": "art-93",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3034,
+        3047
+      ],
+      "clause_line": 3036,
+      "title": "Factor de agotamiento: requisitos.",
+      "module": "Batch_eminingreinvestment",
+      "scope": "BatchEMiningReinvestment",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "years"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo máximo en años desde el cierre del período de reducción hasta la inversión del factor de agotamiento minero.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-233",
+      "unit": "LIS_27_2014:2026:art-100",
+      "norm": "LIS_27_2014",
+      "article": "art-100",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3112,
+        3243
+      ],
+      "clause_line": 3116,
+      "title": "Imputación de rentas positivas obtenidas por entidades no residentes y establecimientos permanentes.",
+      "module": "Batch_eforeigncontrol",
+      "scope": "BatchEForeignControl",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación mínima individual o conjunta con vinculados en capital de no residente para transparencia fiscal internacional.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-234",
+      "unit": "LIS_27_2014:2026:art-103",
+      "norm": "LIS_27_2014",
+      "article": "art-103",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3278,
+        3289
+      ],
+      "clause_line": 3282,
+      "title": "Amortización de los elementos nuevos del inmovilizado material y de las inversiones inmobiliarias y del inmovilizado intangible.",
+      "module": "Batch_ecommissionedasset",
+      "scope": "BatchECommissionedAsset",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "months"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Plazo máximo en meses desde conclusión de obra encargada hasta puesta a disposición para amortización acelerada.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-235",
+      "unit": "LIS_27_2014:2026:art-104",
+      "norm": "LIS_27_2014",
+      "article": "art-104",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3290,
+        3299
+      ],
+      "clause_line": 3292,
+      "title": "Pérdidas por deterioro de los créditos por posibles insolvencias de deudores.",
+      "module": "Batch_einsolvencyprovision",
+      "scope": "BatchEInsolvencyProvision",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Límite global del deterioro por insolvencias sobre saldo computable de deudores al cierre en empresas de reducida dimensión.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-236",
+      "unit": "LIS_27_2014:2026:art-105",
+      "norm": "LIS_27_2014",
+      "article": "art-105",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3300,
+        3329
+      ],
+      "clause_line": 3302,
+      "title": "Reserva de nivelación de bases imponibles.",
+      "module": "Batch_eequalisationreserve",
+      "scope": "BatchEEqualisationReserve",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Límite porcentual de minoración por reserva de nivelación sobre base imponible positiva antes del límite absoluto.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-237",
+      "unit": "LIS_27_2014:2026:art-106",
+      "norm": "LIS_27_2014",
+      "article": "art-106",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3330,
+        3359
+      ],
+      "clause_line": 3334,
+      "title": "Contratos de arrendamiento financiero.",
+      "module": "Batch_emovablelease",
+      "scope": "BatchEMovableLease",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "integer",
+          "unit": "years"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Duración mínima en años del arrendamiento financiero de bienes muebles.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-238",
+      "unit": "LIS_27_2014:2026:art-114",
+      "norm": "LIS_27_2014",
+      "article": "art-114",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3496,
+        3533
+      ],
+      "clause_line": 3512,
+      "title": "Determinación de la base imponible por el método de estimación objetiva.",
+      "module": "Batch_echarteredfleet",
+      "scope": "BatchECharteredFleet",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Proporción máxima de tonelaje neto de buques tomados en fletamento sobre flota total acogida al régimen.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-239",
+      "unit": "LIS_27_2014:2026:art-122",
+      "norm": "LIS_27_2014",
+      "article": "art-122",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3630,
+        3641
+      ],
+      "clause_line": 3638,
+      "title": "Revalorizaciones contables voluntarias.",
+      "module": "Batch_erevaluationfine",
+      "scope": "BatchERevaluationFine",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Multa proporcional única sobre importe de revalorización por incumplimiento de información en memoria.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-240",
+      "unit": "LIS_27_2014:2026:art-128",
+      "norm": "LIS_27_2014",
+      "article": "art-128",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "lines": [
+        3706,
+        3759
+      ],
+      "clause_line": 3748,
+      "title": "Retenciones e ingresos a cuenta.",
+      "module": "Batch_ecorporatewithholding",
+      "scope": "BatchECorporateWithholding",
+      "inputs": [
+        {
+          "name": "eligible_amount",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "amount",
+          "type": "money",
+          "unit": "EUR"
+        }
+      ],
+      "scope_es": "Retención o ingreso a cuenta general del IS sobre base sujeta sin especialidades.",
+      "rounding": "EUR 0.01 half up once"
+    },
+    {
+      "id": "F300-241",
+      "unit": "LIVA_37_1992:2026:art-7",
+      "norm": "LIVA_37_1992",
+      "article": "art-7",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        425,
+        544
+      ],
+      "clause_line": 459,
+      "title": "Operaciones no sujetas al impuesto.",
+      "module": "Batch_eadvertisinggoods",
+      "scope": "BatchEAdvertisingGoods",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Exceso del coste anual de objetos publicitarios por destinatario sin redistribución gratuita.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-242",
+      "unit": "LIVA_37_1992:2026:art-8",
+      "norm": "LIVA_37_1992",
+      "article": "art-8",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        545,
+        612
+      ],
+      "clause_line": 553,
+      "title": "Concepto de entrega de bienes.",
+      "module": "Batch_econstructionmaterials",
+      "scope": "BatchEConstructionMaterials",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Coste de materiales aportados sobre base imponible que convierte la ejecución de obra de construcción o rehabilitación en entrega.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-243",
+      "unit": "LIVA_37_1992:2026:art-8-bis",
+      "norm": "LIVA_37_1992",
+      "article": "art-8-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        613,
+        624
+      ],
+      "clause_line": 617,
+      "title": "Entregas de bienes facilitadas a través de una interfaz digital.",
+      "module": "Batch_eplatformshipment",
+      "scope": "BatchEPlatformShipment",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Valor intrínseco máximo del envío importado en venta a distancia facilitada por interfaz electrónica.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-244",
+      "unit": "LIVA_37_1992:2026:art-14",
+      "norm": "LIVA_37_1992",
+      "article": "art-14",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        899,
+        926
+      ],
+      "clause_line": 909,
+      "title": "Adquisiciones no sujetas.",
+      "module": "Batch_eprioracquisitions",
+      "scope": "BatchEPriorAcquisitions",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Importe computable de adquisiciones intracomunitarias del año natural anterior sin impuesto de origen para no sujeción.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-245",
+      "unit": "LIVA_37_1992:2026:art-31",
+      "norm": "LIVA_37_1992",
+      "article": "art-31",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        1935,
+        1958
+      ],
+      "clause_line": 1949,
+      "title": "Importaciones de bienes personales por razón de matrimonio.",
+      "module": "Batch_eweddinggift",
+      "scope": "BatchEWeddingGift",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Valor unitario máximo de regalo de matrimonio importado para exención.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-246",
+      "unit": "LIVA_37_1992:2026:art-35",
+      "norm": "LIVA_37_1992",
+      "article": "art-35",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        2009,
+        2076
+      ],
+      "clause_line": 2015,
+      "title": "Importaciones de bienes en régimen de viajeros.",
+      "module": "Batch_etravellerluggage",
+      "scope": "BatchETravellerLuggage",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Límite global por viajero adulto por vía terrestre para equipaje personal no comercial procedente de terceros países.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-247",
+      "unit": "LIVA_37_1992:2026:art-36",
+      "norm": "LIVA_37_1992",
+      "article": "art-36",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        2077,
+        2122
+      ],
+      "clause_line": 2089,
+      "title": "Importaciones de pequeños envíos.",
+      "module": "Batch_eprivateshipment",
+      "scope": "BatchEPrivateShipment",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Valor global máximo de bienes importados en pequeño envío gratuito entre particulares.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-248",
+      "unit": "LIVA_37_1992:2026:art-163-quinquies",
+      "norm": "LIVA_37_1992",
+      "article": "art-163-quinquies",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        5653,
+        5680
+      ],
+      "clause_line": 5663,
+      "title": "Requisitos subjetivos del régimen especial del grupo de entidades.",
+      "module": "Batch_egroupcontrol",
+      "scope": "BatchEGroupControl",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "decimal",
+          "unit": "percent_points"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Participación directa o indirecta en capital o derechos de voto necesaria para control efectivo del grupo de IVA.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-249",
+      "unit": "LIVA_37_1992:2026:art-163-quinvicies",
+      "norm": "LIVA_37_1992",
+      "article": "art-163-quinvicies",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        6177,
+        6224
+      ],
+      "clause_line": 6179,
+      "title": "Ámbito de aplicación.",
+      "module": "Batch_eimportsales",
+      "scope": "BatchEImportSales",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Valor intrínseco máximo del envío para régimen especial de ventas a distancia de bienes importados sin impuestos especiales.",
+      "rounding": "none"
+    },
+    {
+      "id": "F300-250",
+      "unit": "LIVA_37_1992:2026:art-167-bis",
+      "norm": "LIVA_37_1992",
+      "article": "art-167-bis",
+      "tax_year": 2026,
+      "territory": "estatal",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28740.md",
+      "source_sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
+      "version": "0867881142a53c353d9a33b19995bfa3eec1d349",
+      "lines": [
+        6599,
+        6632
+      ],
+      "clause_line": 6603,
+      "title": "Modalidad especial para la declaración y el pago del impuesto sobre el valor añadido sobre las importaciones.",
+      "module": "Batch_eimportpayment",
+      "scope": "BatchEImportPayment",
+      "inputs": [
+        {
+          "name": "measure",
+          "type": "money",
+          "unit": "EUR"
+        },
+        {
+          "name": "conditions_met",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "meets_threshold",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ],
+      "scope_es": "Valor intrínseco máximo del envío para modalidad especial de declaración y pago del IVA de importación.",
+      "rounding": "none"
+    }
+  ]
+}
