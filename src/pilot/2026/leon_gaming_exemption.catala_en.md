@@ -21,3 +21,8 @@ declaration scope LeonGamingExemption:
   input prizes content money
   output exempt content boolean
 ```
+
+```catala
+scope LeonGamingExemption:
+  definition exempt equals state_exemption or ((raffle or tombola) and nonprofit and (prizes <= $3000.00))
+```
