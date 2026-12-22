@@ -20,7 +20,8 @@ def contracts():
     rows=read(root/"articles.json")
     for record,u in zip(rows,read(root/"public.json")["units"],strict=True):
         if any(u[k]!=v for k,v in record.items()):raise ValueError(record["unit"])
-        yield u,text(u)
+        deps=read(root/"deps.json").get(u["id"],[])
+        yield u,text(u)+"".join("\n\nDependencia íntegra "+dep["source"]+"\n"+text(dep) for dep in deps)
 prompt="""Formaliza el artículo íntegro vigente en el ejercicio indicado. Devuelve exclusivamente el bloque de implementación Catala 1.3.2 en inglés, sin Markdown. Empieza por scope Nombre: y usa definition nombre equals expresión. Define todas las salidas. No introduzcas inputs o variables internas ni supongas resueltos los requisitos. Usa label y exception para las excepciones. Extrae del texto todas las magnitudes y respeta las unidades. Usa decimal para las operaciones compuestas, con una sola conversión final a money. Catala usa $ para dinero, punto decimal, decimal of para conversiones y = para igualdad. Si una remisión no está disponible no la inventes. Indica omisiones como comentarios #. Sin pruebas ni explicaciones adicionales.
 """
 def run(u,article):
