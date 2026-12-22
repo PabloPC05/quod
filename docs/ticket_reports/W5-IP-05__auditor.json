@@ -1,0 +1,49 @@
+{
+  "ticket_id": "W5-IP-05",
+  "role": "auditor",
+  "module": "Ip_primary_residence_exemption",
+  "thresholds_verified": [
+    "$0",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.Nueve",
+      "summary": "Revisión estática de 9ddec036 frente a d327735b. La línea 212 del cuerpo de la LIP se reproduce literalmente. Coinciden la huella de la fuente y la metadata congelada. El integrador debe registrar el módulo en ip_2026 antes del cierre global."
+    },
+    {
+      "article": "4.Nueve",
+      "summary": "El llamador aporta la calificación al devengo y el importe valorado atribuible al sujeto pasivo. La exención se limita a 300.000 euros si procede. La resta del importe exento es exacta al céntimo y no hay negaciones para ocultar conflictos.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Nueve",
+      "summary": "Los siete casos del Coder cubren ambos umbrales y sus céntimos adyacentes, así como una vivienda sin derecho. El valor negativo prueba la conservación del signo del residuo fuera del dominio ordinario."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Nueve",
+      "summary": "A-12 sigue abierta en el backlog. Queda por documentar la vigencia de la remisión al art. 68.1.3.º LIRPF. El alcance del módulo se limita al cálculo tras recibir la calificación.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff d327735b lab/ip05",
+      "status": "ok"
+    },
+    {
+      "command": "shasum -a 256 sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "status": "ok"
+    },
+    {
+      "command": "git diff --check d327735b lab/ip05",
+      "status": "ok"
+    }
+  ]
+}
