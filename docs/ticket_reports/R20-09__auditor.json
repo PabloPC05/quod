@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-09",
+  "role": "auditor",
+  "module": "Raw_forest",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-631-21",
+      "summary": "Parcial. Diez años y fallecimiento modelados. El contrato no identifica los requisitos forestales del art. 631-20 ni traza la subrogación."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-631-21",
+      "summary": "Diez años y fallecimiento modelados. El contrato no identifica los requisitos forestales del art. 631-20 ni traza la subrogación.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

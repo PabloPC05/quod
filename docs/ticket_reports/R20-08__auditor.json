@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-08",
+  "role": "auditor",
+  "module": "Raw_natural",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-631-28",
+      "summary": "Parcial. Diez años y fallecimiento modelados. Falta identificar la finca que habilita la reducción del art. 631-27 y trazar el bien subrogado."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-631-28",
+      "summary": "Diez años y fallecimiento modelados. Falta identificar la finca que habilita la reducción del art. 631-27 y trazar el bien subrogado.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

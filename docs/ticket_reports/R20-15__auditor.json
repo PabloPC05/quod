@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-15",
+  "role": "auditor",
+  "module": "Raw_raffles",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-62",
+      "summary": "Parcial. Se cubre la exención autonómica hasta 3.000 euros. La remisión estatal queda en revisión sin reglas ni enlace."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-62",
+      "summary": "Se cubre la exención autonómica hasta 3.000 euros. La remisión estatal queda en revisión sin reglas ni enlace.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

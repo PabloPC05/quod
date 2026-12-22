@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-02",
+  "role": "auditor",
+  "module": "Raw_mileage",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-1",
+      "summary": "Parcial. Ambas tarifas y distancia cubiertas. El contrato de tarifas deja fuera la remisión al art. 18.1 RD 462/2002, ausente de las dependencias."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-1",
+      "summary": "Ambas tarifas y distancia cubiertas. El contrato de tarifas deja fuera la remisión al art. 18.1 RD 462/2002, ausente de las dependencias.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

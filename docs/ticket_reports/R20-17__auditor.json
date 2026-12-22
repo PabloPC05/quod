@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-17",
+  "role": "auditor",
+  "module": "Raw_agreements",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-143",
+      "summary": "Parcial. Solo pactos monetarios. La comparación con recorded_base no deriva la base del art. 147 ni detecta una cláusula de alteración sin cifra."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-143",
+      "summary": "Solo pactos monetarios. La comparación con recorded_base no deriva la base del art. 147 ni detecta una cláusula de alteración sin cifra.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}
