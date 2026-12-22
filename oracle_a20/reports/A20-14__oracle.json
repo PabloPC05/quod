@@ -1,0 +1,24 @@
+{
+  "ticket_id": "A20-14",
+  "module": "Aplusasturiasdocuments",
+  "role": "oracle",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-33",
+      "summary": "Se comprueba el producto con el tipo suministrado y el empate de redondeo. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

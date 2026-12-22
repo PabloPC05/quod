@@ -1,0 +1,32 @@
+{
+  "ticket_id": "A20-02",
+  "module": "Aplusasturiasip",
+  "role": "oracle",
+  "thresholds_verified": [
+    "167.129,45",
+    "334.252,88",
+    "668.499,75",
+    "1.336.999,51",
+    "2.673.999,01",
+    "5.347.998,03",
+    "10.695.996,06"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-15",
+      "summary": "Se comprueban las bases iniciales y sus céntimos contiguos con los acumulados publicados, además de un punto interior por tramo. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

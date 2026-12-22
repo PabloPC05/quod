@@ -1,0 +1,30 @@
+{
+  "ticket_id": "A20-05",
+  "module": "Aplusbalearskinship",
+  "role": "oracle",
+  "thresholds_verified": [
+    "21 años",
+    "50.000 euros",
+    "grado 2",
+    "grado 3",
+    "grado 4"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-21",
+      "summary": "Se comprueban el tope a los 17 años, el cambio de grupo y los grados de parentesco. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

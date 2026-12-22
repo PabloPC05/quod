@@ -1,0 +1,27 @@
+{
+  "ticket_id": "A20-11",
+  "module": "Apluscatalunyadisability",
+  "role": "oracle",
+  "thresholds_verified": [
+    "33%",
+    "65%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-631-3",
+      "summary": "Se comprueban los grados acreditados y la suma con parentesco, con distinción por tipo y modalidad de adquisición. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "ticket_id": "A20-03",
+  "module": "Apluscatalunyaisd",
+  "role": "oracle",
+  "thresholds_verified": [
+    "50.000,00",
+    "150.000,00",
+    "400.000,00",
+    "800.000,00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-633-1",
+      "summary": "Se comprueban las bases iniciales y sus céntimos contiguos con los acumulados publicados, además de un punto interior por tramo. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

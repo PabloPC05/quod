@@ -1,0 +1,40 @@
+{
+  "ticket_id": "A20-04",
+  "module": "Aplusvalenciaisd",
+  "role": "oracle",
+  "thresholds_verified": [
+    "7.993,46",
+    "15.662,38",
+    "23.493,56",
+    "31.324,75",
+    "39.155,94",
+    "46.987,13",
+    "54.818,31",
+    "62.649,50",
+    "70.480,69",
+    "78.311,88",
+    "117.407,71",
+    "156.503,55",
+    "234.695,23",
+    "390.958,37",
+    "781.916,75"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-11",
+      "summary": "Se comprueban las bases iniciales y sus céntimos contiguos con los acumulados publicados, además de un punto interior por tramo. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

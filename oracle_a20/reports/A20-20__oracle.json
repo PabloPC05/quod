@@ -1,0 +1,28 @@
+{
+  "ticket_id": "A20-20",
+  "module": "Aplusasturiasmultiplier",
+  "role": "oracle",
+  "thresholds_verified": [
+    "402.678,11",
+    "2.007.380,43",
+    "4.020.770,98"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-22",
+      "summary": "Se comprueban los extremos inclusivos por patrimonio y el grupo del adquirente. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

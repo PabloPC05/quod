@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-19",
+  "module": "Aplusbalearsterminals",
+  "role": "oracle",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-69",
+      "summary": "Se excluye el contrato de la congelación de casos. El alcance es el contrato público y la ejecución corresponde al cruce ciego."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "69",
+      "summary": "La remisión al artículo 67.3 carece de contenido en la fuente fijada.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 oracle_a20/freeze.py /Users/pablo/quod-loop/tmp/A20-20261222-01/public.json",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}
