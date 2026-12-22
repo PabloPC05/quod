@@ -23,3 +23,16 @@ declaration scope AsturiasPriorityFarmRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope AsturiasPriorityFarmRate:
+  definition applicable equals
+    onerous_transfer
+    and priority_holding
+    and (family_holding or associative_holding)
+    and in_asturias
+    and formal_requirements
+
+  definition applicable_rate equals
+    if applicable then 0.03 else 0.0
+```
