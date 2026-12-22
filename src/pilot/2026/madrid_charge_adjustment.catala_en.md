@@ -20,3 +20,11 @@ declaration scope MadridChargeAdjustment:
   input resulting_charge content money
   output adjusted_charge content money
 ```
+
+```catala
+scope MadridChargeAdjustment:
+  definition adjusted_charge equals
+    if article_32_or_33 and charge_increase > base_increase
+    then resulting_charge - (charge_increase - base_increase)
+    else resulting_charge
+```
