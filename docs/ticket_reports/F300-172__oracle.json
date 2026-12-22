@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-172",
+  "role": "oracle",
+  "module": "Batch_dminoridentificationage",
+  "thresholds_verified": [
+    "14 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-19",
+      "summary": "<14 years en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

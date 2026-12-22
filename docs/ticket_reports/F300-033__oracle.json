@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-033",
+  "role": "oracle",
+  "module": "Batch_acreditaragonart1214",
+  "thresholds_verified": [
+    "12.5%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-121-4",
+      "summary": "12.5% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

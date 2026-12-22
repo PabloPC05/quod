@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-159",
+  "role": "oracle",
+  "module": "Batch_drepeatedoffencefinethreshold",
+  "thresholds_verified": [
+    "30000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-186",
+      "summary": ">=30000 EUR en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

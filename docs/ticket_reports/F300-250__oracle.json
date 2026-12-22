@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-250",
+  "role": "oracle",
+  "module": "Batch_eimportpayment",
+  "thresholds_verified": [
+    "150 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-167-bis",
+      "summary": "<=150 EUR en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

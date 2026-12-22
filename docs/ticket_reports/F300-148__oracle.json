@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-148",
+  "role": "oracle",
+  "module": "Batch_cacquisitionagreementterm",
+  "thresholds_verified": [
+    "36 months"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-535-bis",
+      "summary": "<=36 months en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-121",
+  "role": "oracle",
+  "module": "Batch_cauditorremovalrequest",
+  "thresholds_verified": [
+    "5 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-266",
+      "summary": ">=5 percent_points en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

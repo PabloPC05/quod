@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-105",
+  "role": "oracle",
+  "module": "Batch_creciprocalreservetrigger",
+  "thresholds_verified": [
+    "10 percent_points"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-153",
+      "summary": ">10 percent_points en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

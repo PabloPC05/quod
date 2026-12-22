@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-100",
+  "role": "oracle",
+  "module": "Batch_bbirthsinglepayment",
+  "thresholds_verified": [
+    "1000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-358",
+      "summary": "Cuantía fija de 1000 EUR por supuesto."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-232",
+  "role": "oracle",
+  "module": "Batch_eminingreinvestment",
+  "thresholds_verified": [
+    "10 years"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-93",
+      "summary": "<=10 years en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

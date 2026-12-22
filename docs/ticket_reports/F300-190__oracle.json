@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-190",
+  "role": "oracle",
+  "module": "Batch_dinspectionappearanceminimum",
+  "thresholds_verified": [
+    "10 days"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-180",
+      "summary": ">=10 days en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}
