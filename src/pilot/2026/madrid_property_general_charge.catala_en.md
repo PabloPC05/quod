@@ -87,3 +87,19 @@ declaration scope MadridPropertyGeneralCharge:
   output general_rate content optional of decimal
   output general_charge content optional of money
 ```
+
+```catala
+scope MadridPropertyGeneralCharge:
+  definition family_exception equals (property_transfer and documented_large_family and habitual_home and ((not previous_home_owned) or sold_within_two_years or adjoining_union))
+  definition business_exception equals (property_transfer and housing_and_annexes and eligible_company and resale_inventory and principal_real_estate_activity and public_resale_document and resale_taxable and all_resold_within_three_years and (not judicial_auction) and (not excluded_securities))
+  definition general_rate equals (output of Madrid_property_general_rate.MadridPropertyGeneralRate with {
+    -- property_transfer: property_transfer
+    -- right_creation: right_creation
+    -- right_assignment: right_assignment
+    -- security_right: security_right
+    -- special_regime: (family_exception or business_exception)
+  }).rate
+  definition general_charge equals match general_rate with pattern
+    -- Absent: Absent
+    -- Present content r: Present content (taxable_base * r)
+```
