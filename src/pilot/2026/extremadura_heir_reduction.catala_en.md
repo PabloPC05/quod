@@ -19,3 +19,9 @@ declaration scope ExtremaduraHeirReduction:
   output applicable content boolean
   output reduction content money
 ```
+
+```catala
+scope ExtremaduraHeirReduction:
+  definition applicable equals successor and ((kinship_group = 1) or (kinship_group = 2))
+  definition reduction equals if applicable then $500000.00 else $0.00
+```
