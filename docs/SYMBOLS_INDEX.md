@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 440 |
+| Scopes | 876 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8018 |
 
 ## 1. Resumen por módulo
 
@@ -281,6 +281,52 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Fifty_businessgift` | `src/fifty/2026/fifty_businessgift.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_compensatedexcess` | `src/fifty/2026/fifty_compensatedexcess.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_concession` | `src/fifty/2026/fifty_concession.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_culturalgoods` | `src/fifty/2026/fifty_culturalgoods.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_culturalwealth` | `src/fifty/2026/fifty_culturalwealth.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_depositdeed` | `src/fifty/2026/fifty_depositdeed.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_familyinheritance` | `src/fifty/2026/fifty_familyinheritance.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_farmequipment` | `src/fifty/2026/fifty_farmequipment.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_farmgift` | `src/fifty/2026/fifty_farmgift.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_forestwealth` | `src/fifty/2026/fifty_forestwealth.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_gaming` | `src/fifty/2026/fifty_gaming.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_grouponegift` | `src/fifty/2026/fifty_grouponegift.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_grouponeinheritance` | `src/fifty/2026/fifty_grouponeinheritance.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_guaranteedeed` | `src/fifty/2026/fifty_guaranteedeed.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_highvalueproperty` | `src/fifty/2026/fifty_highvalueproperty.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_housingcooperative` | `src/fifty/2026/fifty_housingcooperative.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_industrialland` | `src/fifty/2026/fifty_industrialland.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_leasetransfer` | `src/fifty/2026/fifty_leasetransfer.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_lightvehicle` | `src/fifty/2026/fifty_lightvehicle.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_localheritagegift` | `src/fifty/2026/fifty_localheritagegift.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_localheritageinheritance` | `src/fifty/2026/fifty_localheritageinheritance.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_mortgagenovation` | `src/fifty/2026/fifty_mortgagenovation.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_nationalheritageinheritance` | `src/fifty/2026/fifty_nationalheritageinheritance.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_natureinheritance` | `src/fifty/2026/fifty_natureinheritance.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_nonprofitincome` | `src/fifty/2026/fifty_nonprofitincome.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_notarialcharge` | `src/fifty/2026/fifty_notarialcharge.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_priorityfarm` | `src/fifty/2026/fifty_priorityfarm.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_prizedraw` | `src/fifty/2026/fifty_prizedraw.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_professionallease` | `src/fifty/2026/fifty_professionallease.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_propertywaiver` | `src/fifty/2026/fifty_propertywaiver.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_protectedgift` | `src/fifty/2026/fifty_protectedgift.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_protectedwealth` | `src/fifty/2026/fifty_protectedwealth.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_publicpolicy` | `src/fifty/2026/fifty_publicpolicy.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_rentaltransfer` | `src/fifty/2026/fifty_rentaltransfer.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_ruralland` | `src/fifty/2026/fifty_ruralland.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_rurallease` | `src/fifty/2026/fifty_rurallease.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_separation` | `src/fifty/2026/fifty_separation.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_sharesgift` | `src/fifty/2026/fifty_sharesgift.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_socialrental` | `src/fifty/2026/fifty_socialrental.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_sportsgoods` | `src/fifty/2026/fifty_sportsgoods.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_successionagreement` | `src/fifty/2026/fifty_successionagreement.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_uncompensatedexcess` | `src/fifty/2026/fifty_uncompensatedexcess.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_vatwaiver` | `src/fifty/2026/fifty_vatwaiver.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_vehicleregistration` | `src/fifty/2026/fifty_vehicleregistration.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_vehicletransfer` | `src/fifty/2026/fifty_vehicletransfer.catala_en.md` | 1 | 0 | 0 | — |
+| `Fifty_victiminheritance` | `src/fifty/2026/fifty_victiminheritance.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
@@ -5966,6 +6012,604 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Fifty_businessgift` — `src/fifty/2026/fifty_businessgift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyBusinessGift`**
+
+- entradas: `exempt_business` (boolean), `qualifying_value` (money), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_compensatedexcess` — `src/fifty/2026/fifty_compensatedexcess.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyCompensatedExcess`**
+
+- entradas: `compensated_with_estate_assets` (boolean), `gross_tax` (money), `indivisible_asset` (boolean), `inheritance_partition` (boolean), `partition_agreement` (boolean), `qualifying_group` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_concession` — `src/fifty/2026/fifty_concession.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyConcession`**
+
+- entradas: `qualifying_concession` (boolean), `subsequent_transfer` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_culturalgoods` — `src/fifty/2026/fifty_culturalgoods.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyCulturalGoods`**
+
+- entradas: `cultural_project` (boolean), `registered_goods` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_culturalwealth` — `src/fifty/2026/fifty_culturalwealth.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyCulturalWealth`**
+
+- entradas: `full_ownership` (boolean), `gross_tax` (money), `qualifying_cultural_goods` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_depositdeed` — `src/fifty/2026/fifty_depositdeed.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyDepositDeed`**
+
+- entradas: `gross_tax` (money), `qualifying_deposit` (boolean), `registry_cancellation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_familyinheritance` — `src/fifty/2026/fifty_familyinheritance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyFamilyInheritance`**
+
+- entradas: `gross_tax` (money), `group_one_or_two` (boolean), `inheritance_or_life_insurance` (boolean), `timely_filing` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_farmequipment` — `src/fifty/2026/fifty_farmequipment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyFarmEquipment`**
+
+- entradas: `census_registration` (boolean), `farm_use` (boolean), `gross_tax` (money), `main_income_source` (boolean), `operating_farm` (boolean), `qualifying_equipment` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_farmgift` — `src/fifty/2026/fifty_farmgift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyFarmGift`**
+
+- entradas: `local_farm_or_usufruct` (boolean), `national_requirements` (boolean), `qualifying_relative` (boolean), `qualifying_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_forestwealth` — `src/fifty/2026/fifty_forestwealth.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyForestWealth`**
+
+- entradas: `approved_management_plan` (boolean), `forest_property` (boolean), `gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_gaming` — `src/fifty/2026/fifty_gaming.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyGaming`**
+
+- entradas: `general_gaming` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_grouponegift` — `src/fifty/2026/fifty_grouponegift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyGroupOneGift`**
+
+- entradas: `gift` (boolean), `gross_tax` (money), `group_one` (boolean), `timely_filing` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_grouponeinheritance` — `src/fifty/2026/fifty_grouponeinheritance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyGroupOneInheritance`**
+
+- entradas: `gross_tax` (money), `group_one` (boolean), `inheritance_or_life_insurance` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_guaranteedeed` — `src/fifty/2026/fifty_guaranteedeed.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyGuaranteeDeed`**
+
+- entradas: `qualifying_guarantee` (boolean), `qualifying_priority_change` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_highvalueproperty` — `src/fifty/2026/fifty_highvalueproperty.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyHighValueProperty`**
+
+- entradas: `declared_value` (money), `first_copy` (boolean), `qualifying_property_right` (boolean), `real_value` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_housingcooperative` — `src/fifty/2026/fifty_housingcooperative.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyHousingCooperative`**
+
+- entradas: `gross_tax` (money), `qualifying_cooperative` (boolean), `qualifying_housing_operation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_industrialland` — `src/fifty/2026/fifty_industrialland.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyIndustrialLand`**
+
+- entradas: `expressly_recorded` (boolean), `first_copy` (boolean), `gross_tax` (money), `industrial_or_tertiary_use` (boolean), `qualifying_reorganisation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_leasetransfer` — `src/fifty/2026/fifty_leasetransfer.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyLeaseTransfer`**
+
+- entradas: `lease` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_lightvehicle` — `src/fifty/2026/fifty_lightvehicle.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyLightVehicle`**
+
+- entradas: `business_use` (boolean), `maximum_mass_kg` (integer), `qualifying_business` (boolean), `taxable_base` (money), `used_commercial_vehicle` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_localheritagegift` — `src/fifty/2026/fifty_localheritagegift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyLocalHeritageGift`**
+
+- entradas: `local_heritage` (boolean), `qualifying_public_donation` (boolean), `qualifying_value` (money), `retention_met` (boolean), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_localheritageinheritance` — `src/fifty/2026/fifty_localheritageinheritance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyLocalHeritageInheritance`**
+
+- entradas: `local_heritage` (boolean), `qualifying_value` (money), `retention_met` (boolean), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_mortgagenovation` — `src/fifty/2026/fifty_mortgagenovation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyMortgageNovation`**
+
+- entradas: `first_copy` (boolean), `gross_tax` (money), `qualifying_nonexempt_novation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_nationalheritageinheritance` — `src/fifty/2026/fifty_nationalheritageinheritance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyNationalHeritageInheritance`**
+
+- entradas: `qualifying_heritage` (boolean), `qualifying_value` (money), `retention_met` (boolean), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_natureinheritance` — `src/fifty/2026/fifty_natureinheritance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyNatureInheritance`**
+
+- entradas: `forest_land` (boolean), `natura_network` (boolean), `protected_natural_area` (boolean), `qualifying_relative` (boolean), `qualifying_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_nonprofitincome` — `src/fifty/2026/fifty_nonprofitincome.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyNonprofitIncome`**
+
+- entradas: `non_exempt_business` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_notarialcharge` — `src/fifty/2026/fifty_notarialcharge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyNotarialCharge`**
+
+- entradas: `first_copy` (boolean), `outside_other_taxes` (boolean), `registrable` (boolean), `taxable_base` (money), `valuable_object` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_priorityfarm` — `src/fifty/2026/fifty_priorityfarm.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyPriorityFarm`**
+
+- entradas: `taxable_base` (money), `whole_priority_farm_transfer` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_prizedraw` — `src/fifty/2026/fifty_prizedraw.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyPrizeDraw`**
+
+- entradas: `prize_value` (money), `promotional_draw` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_professionallease` — `src/fifty/2026/fifty_professionallease.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyProfessionalLease`**
+
+- entradas: `farm_assignment` (boolean), `gross_tax` (money), `local_tax_residence` (boolean), `professional_farmer` (boolean), `qualifying_rural_lease` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_propertywaiver` — `src/fifty/2026/fifty_propertywaiver.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyPropertyWaiver`**
+
+- entradas: `first_copy` (boolean), `property_transfer` (boolean), `taxable_base` (money), `vat_exemption_waived` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_protectedgift` — `src/fifty/2026/fifty_protectedgift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyProtectedGift`**
+
+- entradas: `article_48_applied` (boolean), `protected_estate` (boolean), `qualifying_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_protectedwealth` — `src/fifty/2026/fifty_protectedwealth.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyProtectedWealth`**
+
+- entradas: `gross_tax` (money), `protected_assets` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_publicpolicy` — `src/fifty/2026/fifty_publicpolicy.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyPublicPolicy`**
+
+- entradas: `certificate` (boolean), `gross_tax` (money), `notarial_deed` (boolean), `public_company` (boolean), `public_policy` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_rentaltransfer` — `src/fifty/2026/fifty_rentaltransfer.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyRentalTransfer`**
+
+- entradas: `lease` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_ruralland` — `src/fifty/2026/fifty_ruralland.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyRuralLand`**
+
+- entradas: `gross_tax` (money), `rural_transfer` (boolean), `unrelated_building` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_rurallease` — `src/fifty/2026/fifty_rurallease.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyRuralLease`**
+
+- entradas: `agricultural_registration` (boolean), `farm_assignment` (boolean), `farmer` (boolean), `gross_tax` (money), `rural_lease` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_separation` — `src/fifty/2026/fifty_separation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftySeparation`**
+
+- entradas: `gross_tax` (money), `mutual_partnership_termination` (boolean), `mutual_separation_or_divorce` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_sharesgift` — `src/fifty/2026/fifty_sharesgift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftySharesGift`**
+
+- entradas: `exempt_shares` (boolean), `qualifying_value` (money), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_socialrental` — `src/fifty/2026/fifty_socialrental.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftySocialRental`**
+
+- entradas: `gross_tax` (money), `lease` (boolean), `public_social_housing` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_sportsgoods` — `src/fifty/2026/fifty_sportsgoods.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftySportsGoods`**
+
+- entradas: `essential_sports_goods` (boolean), `holding_years` (integer), `sports_project` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_successionagreement` — `src/fifty/2026/fifty_successionagreement.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftySuccessionAgreement`**
+
+- entradas: `first_copy` (boolean), `gross_tax` (money), `post_death_succession_agreement` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relief_amount` (money)
+
+### `Fifty_uncompensatedexcess` — `src/fifty/2026/fifty_uncompensatedexcess.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyUncompensatedExcess`**
+
+- entradas: `compensation_impossible` (boolean), `indivisible_asset` (boolean), `inheritance_partition` (boolean), `partition_agreement` (boolean), `qualifying_group` (boolean), `qualifying_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
+### `Fifty_vatwaiver` — `src/fifty/2026/fifty_vatwaiver.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyVatWaiver`**
+
+- entradas: `first_copy` (boolean), `property_transfer` (boolean), `taxable_base` (money), `vat_exemption_waived` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_vehicleregistration` — `src/fifty/2026/fifty_vehicleregistration.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyVehicleRegistration`**
+
+- entradas: `epigraph` (integer), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_vehicletransfer` — `src/fifty/2026/fifty_vehicletransfer.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyVehicleTransfer`**
+
+- entradas: `art_or_antique` (boolean), `fiscal_horsepower` (decimal), `length_metres` (decimal), `passenger_vehicle` (boolean), `recreational_boat` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_amount` (money)
+
+### `Fifty_victiminheritance` — `src/fifty/2026/fifty_victiminheritance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`FiftyVictimInheritance`**
+
+- entradas: `qualifying_relative` (boolean), `qualifying_value` (money), `recognised_gender_violence_victim` (boolean), `recognised_terrorism_victim` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_amount` (money)
+
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
 Dependencias: —
@@ -9959,6 +10603,52 @@ Dependencias: —
 | `FamilyUnitChild` | structure | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
 | `FamilyUnitEligibility` | scope | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
 | `FamilyUnitModality` | enumeration | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
+| `FiftyBusinessGift` | scope | `Fifty_businessgift` | `src/fifty/2026/fifty_businessgift.catala_en.md` |
+| `FiftyCompensatedExcess` | scope | `Fifty_compensatedexcess` | `src/fifty/2026/fifty_compensatedexcess.catala_en.md` |
+| `FiftyConcession` | scope | `Fifty_concession` | `src/fifty/2026/fifty_concession.catala_en.md` |
+| `FiftyCulturalGoods` | scope | `Fifty_culturalgoods` | `src/fifty/2026/fifty_culturalgoods.catala_en.md` |
+| `FiftyCulturalWealth` | scope | `Fifty_culturalwealth` | `src/fifty/2026/fifty_culturalwealth.catala_en.md` |
+| `FiftyDepositDeed` | scope | `Fifty_depositdeed` | `src/fifty/2026/fifty_depositdeed.catala_en.md` |
+| `FiftyFamilyInheritance` | scope | `Fifty_familyinheritance` | `src/fifty/2026/fifty_familyinheritance.catala_en.md` |
+| `FiftyFarmEquipment` | scope | `Fifty_farmequipment` | `src/fifty/2026/fifty_farmequipment.catala_en.md` |
+| `FiftyFarmGift` | scope | `Fifty_farmgift` | `src/fifty/2026/fifty_farmgift.catala_en.md` |
+| `FiftyForestWealth` | scope | `Fifty_forestwealth` | `src/fifty/2026/fifty_forestwealth.catala_en.md` |
+| `FiftyGaming` | scope | `Fifty_gaming` | `src/fifty/2026/fifty_gaming.catala_en.md` |
+| `FiftyGroupOneGift` | scope | `Fifty_grouponegift` | `src/fifty/2026/fifty_grouponegift.catala_en.md` |
+| `FiftyGroupOneInheritance` | scope | `Fifty_grouponeinheritance` | `src/fifty/2026/fifty_grouponeinheritance.catala_en.md` |
+| `FiftyGuaranteeDeed` | scope | `Fifty_guaranteedeed` | `src/fifty/2026/fifty_guaranteedeed.catala_en.md` |
+| `FiftyHighValueProperty` | scope | `Fifty_highvalueproperty` | `src/fifty/2026/fifty_highvalueproperty.catala_en.md` |
+| `FiftyHousingCooperative` | scope | `Fifty_housingcooperative` | `src/fifty/2026/fifty_housingcooperative.catala_en.md` |
+| `FiftyIndustrialLand` | scope | `Fifty_industrialland` | `src/fifty/2026/fifty_industrialland.catala_en.md` |
+| `FiftyLeaseTransfer` | scope | `Fifty_leasetransfer` | `src/fifty/2026/fifty_leasetransfer.catala_en.md` |
+| `FiftyLightVehicle` | scope | `Fifty_lightvehicle` | `src/fifty/2026/fifty_lightvehicle.catala_en.md` |
+| `FiftyLocalHeritageGift` | scope | `Fifty_localheritagegift` | `src/fifty/2026/fifty_localheritagegift.catala_en.md` |
+| `FiftyLocalHeritageInheritance` | scope | `Fifty_localheritageinheritance` | `src/fifty/2026/fifty_localheritageinheritance.catala_en.md` |
+| `FiftyMortgageNovation` | scope | `Fifty_mortgagenovation` | `src/fifty/2026/fifty_mortgagenovation.catala_en.md` |
+| `FiftyNationalHeritageInheritance` | scope | `Fifty_nationalheritageinheritance` | `src/fifty/2026/fifty_nationalheritageinheritance.catala_en.md` |
+| `FiftyNatureInheritance` | scope | `Fifty_natureinheritance` | `src/fifty/2026/fifty_natureinheritance.catala_en.md` |
+| `FiftyNonprofitIncome` | scope | `Fifty_nonprofitincome` | `src/fifty/2026/fifty_nonprofitincome.catala_en.md` |
+| `FiftyNotarialCharge` | scope | `Fifty_notarialcharge` | `src/fifty/2026/fifty_notarialcharge.catala_en.md` |
+| `FiftyPriorityFarm` | scope | `Fifty_priorityfarm` | `src/fifty/2026/fifty_priorityfarm.catala_en.md` |
+| `FiftyPrizeDraw` | scope | `Fifty_prizedraw` | `src/fifty/2026/fifty_prizedraw.catala_en.md` |
+| `FiftyProfessionalLease` | scope | `Fifty_professionallease` | `src/fifty/2026/fifty_professionallease.catala_en.md` |
+| `FiftyPropertyWaiver` | scope | `Fifty_propertywaiver` | `src/fifty/2026/fifty_propertywaiver.catala_en.md` |
+| `FiftyProtectedGift` | scope | `Fifty_protectedgift` | `src/fifty/2026/fifty_protectedgift.catala_en.md` |
+| `FiftyProtectedWealth` | scope | `Fifty_protectedwealth` | `src/fifty/2026/fifty_protectedwealth.catala_en.md` |
+| `FiftyPublicPolicy` | scope | `Fifty_publicpolicy` | `src/fifty/2026/fifty_publicpolicy.catala_en.md` |
+| `FiftyRentalTransfer` | scope | `Fifty_rentaltransfer` | `src/fifty/2026/fifty_rentaltransfer.catala_en.md` |
+| `FiftyRuralLand` | scope | `Fifty_ruralland` | `src/fifty/2026/fifty_ruralland.catala_en.md` |
+| `FiftyRuralLease` | scope | `Fifty_rurallease` | `src/fifty/2026/fifty_rurallease.catala_en.md` |
+| `FiftySeparation` | scope | `Fifty_separation` | `src/fifty/2026/fifty_separation.catala_en.md` |
+| `FiftySharesGift` | scope | `Fifty_sharesgift` | `src/fifty/2026/fifty_sharesgift.catala_en.md` |
+| `FiftySocialRental` | scope | `Fifty_socialrental` | `src/fifty/2026/fifty_socialrental.catala_en.md` |
+| `FiftySportsGoods` | scope | `Fifty_sportsgoods` | `src/fifty/2026/fifty_sportsgoods.catala_en.md` |
+| `FiftySuccessionAgreement` | scope | `Fifty_successionagreement` | `src/fifty/2026/fifty_successionagreement.catala_en.md` |
+| `FiftyUncompensatedExcess` | scope | `Fifty_uncompensatedexcess` | `src/fifty/2026/fifty_uncompensatedexcess.catala_en.md` |
+| `FiftyVatWaiver` | scope | `Fifty_vatwaiver` | `src/fifty/2026/fifty_vatwaiver.catala_en.md` |
+| `FiftyVehicleRegistration` | scope | `Fifty_vehicleregistration` | `src/fifty/2026/fifty_vehicleregistration.catala_en.md` |
+| `FiftyVehicleTransfer` | scope | `Fifty_vehicletransfer` | `src/fifty/2026/fifty_vehicletransfer.catala_en.md` |
+| `FiftyVictimInheritance` | scope | `Fifty_victiminheritance` | `src/fifty/2026/fifty_victiminheritance.catala_en.md` |
 | `FilingMode` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `FilingObligation` | scope | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` |
 | `FixedWithholdings` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
