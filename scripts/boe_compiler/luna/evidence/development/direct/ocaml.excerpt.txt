@@ -1,0 +1,12 @@
+┌─[ERROR]─ 1/134 ─
+│
+│  Syntax error at "input":
+│  » expected a scope use condition or the content of this scope use.
+│  Those are valid at this point: ":", "under condition".
+│
+├─➤ trial.catala_en.md:23:
+│    │
+│ 23 │ input base_amount content money
+│    │ ‾‾‾‾‾
+│
+│ Maybe you wanted to write: ":"?

@@ -1,0 +1,12 @@
+┌─[ERROR]─ 1/2 ─
+│
+│  Parsing error after token " ": what comes after could not be recognised
+│
+├─➤ trial.catala_en.md:14.2-3:
+│    │
+│ 14 │ > <small>Se añade por el art. 1 de la Ley 9/2014, de 4 de diciembre. [Ref. BOE-A-2015-1628](https://www.boe.es/buscar/doc.php?id=BOE-A-2015-1628).</small>
+│    │  ‾
+└─
+┌─[ERROR]─ 2/2 ─
+│
+│  Unclosed block or missing newline at the end of file.

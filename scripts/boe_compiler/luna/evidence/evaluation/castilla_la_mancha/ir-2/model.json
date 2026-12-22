@@ -1,0 +1,85 @@
+{
+  "kind": "scale",
+  "facts": {
+    "base_amount": "money"
+  },
+  "rules": [
+    {
+      "line": 8,
+      "bracket_floor": "0",
+      "bracket_width": "12450.00",
+      "fixed_tax": "0",
+      "applicable_rate": "0.095"
+    },
+    {
+      "line": 9,
+      "bracket_floor": "12450.00",
+      "bracket_width": "7750.00",
+      "fixed_tax": "1182.75",
+      "applicable_rate": "0.12"
+    },
+    {
+      "line": 10,
+      "bracket_floor": "20200.00",
+      "bracket_width": "15000.00",
+      "fixed_tax": "2112.75",
+      "applicable_rate": "0.15"
+    },
+    {
+      "line": 11,
+      "bracket_floor": "35200.00",
+      "bracket_width": "24800.00",
+      "fixed_tax": "4362.75",
+      "applicable_rate": "0.185"
+    },
+    {
+      "line": 12,
+      "bracket_floor": "60000.00",
+      "bracket_width": null,
+      "fixed_tax": "8950.75",
+      "applicable_rate": "0.225"
+    }
+  ],
+  "coverage": [],
+  "omitted": [],
+  "classification": {
+    "1": [
+      "header"
+    ],
+    "3": [
+      "requirement"
+    ],
+    "5": [
+      "header"
+    ],
+    "6": [
+      "header"
+    ],
+    "7": [
+      "header"
+    ],
+    "14": [
+      "editorial"
+    ],
+    "8": [
+      "row"
+    ],
+    "9": [
+      "row"
+    ],
+    "10": [
+      "row"
+    ],
+    "11": [
+      "row"
+    ],
+    "12": [
+      "row"
+    ]
+  },
+  "status": "partial",
+  "pending": [
+    "third column and eligibility require independent review",
+    "non-table passages are classified only"
+  ]
+}

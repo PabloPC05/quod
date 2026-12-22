@@ -1,0 +1,12 @@
+┌─[ERROR]─ 1/4 ─
+│
+│  Syntax error at "input":
+│  » expected a colon followed by the list of context items of this scope.
+│  Those are valid at this point: ":".
+│
+├─➤ trial.catala_en.md:22:
+│    │
+│ 22 │ input base_amount content money
+│    │ ‾‾‾‾‾
+│
+│ Maybe you wanted to write: ":"?

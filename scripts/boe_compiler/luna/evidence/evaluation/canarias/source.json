@@ -1,0 +1,16 @@
+{
+  "id": "CCAA_CANARIAS",
+  "boe_id": "BOC-j-2009-90008",
+  "ccaa": "canarias",
+  "title": "Decreto-Legislativo 1/2009, de 21 de abril, por el que se aprueba el Texto Refundido de las disposiciones legales vigentes dictadas por la Comunidad Autónoma de Canarias en materia de tributos cedidos",
+  "tax_year": 2026,
+  "legalize_path": "es-cn/3c/BOC-j-2009-90008.md",
+  "local_path": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+  "commit": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+  "sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+  "bytes": 255761,
+  "source_updated_at": "2026-08-14T07:13:14Z",
+  "source_effective_date": "2026-01-01",
+  "article_sha256": "87b34ec2499b731f533c2539a10ba6baa2978249d7cc856d55ddeb8f7442e80f",
+  "start": 793
+}

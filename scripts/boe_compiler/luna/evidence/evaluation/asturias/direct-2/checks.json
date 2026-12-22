@@ -1,0 +1,20 @@
+{
+  "ocaml": {
+    "exit": 123,
+    "seconds": 0.044315916020423174,
+    "cases": 47,
+    "tail": "16 │ > <small>Se modifica por el art. único.1 de la Ley 3/2025, de 19 de noviembre. [Ref. BOE-A-2025-25707](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-25707)</small>\n│    │ ‾\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "python": {
+    "exit": 123,
+    "seconds": 0.039429666998330504,
+    "cases": 47,
+    "tail": "16 │ > <small>Se modifica por el art. único.1 de la Ley 3/2025, de 19 de noviembre. [Ref. BOE-A-2025-25707](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-25707)</small>\n│    │ ‾\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "c": {
+    "exit": 123,
+    "seconds": 0.041393166000489146,
+    "cases": 47,
+    "tail": "16 │ > <small>Se modifica por el art. único.1 de la Ley 3/2025, de 19 de noviembre. [Ref. BOE-A-2025-25707](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-25707)</small>\n│    │ ‾\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  }
+}

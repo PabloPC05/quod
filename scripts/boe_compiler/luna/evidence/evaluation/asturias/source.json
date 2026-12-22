@@ -1,0 +1,16 @@
+{
+  "id": "CCAA_ASTURIAS",
+  "boe_id": "BOE-A-2015-945",
+  "ccaa": "asturias",
+  "title": "Decreto Legislativo 2/2014, de 22 de octubre, por el que se aprueba el texto refundido de las disposiciones legales del Principado de Asturias en materia de tributos cedidos por el Estado",
+  "tax_year": 2026,
+  "legalize_path": "es-as/57/BOE-A-2015-945.md",
+  "local_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+  "commit": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+  "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+  "bytes": 234211,
+  "source_updated_at": "2026-02-09T12:51:35Z",
+  "source_effective_date": "2026-01-01",
+  "article_sha256": "a89b3722e72b51610699b2edafcddd4fa9e164535839ade0bd6f7386c9e5c189",
+  "start": 172
+}

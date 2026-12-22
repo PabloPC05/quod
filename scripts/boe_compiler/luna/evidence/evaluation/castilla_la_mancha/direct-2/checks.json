@@ -1,0 +1,20 @@
+{
+  "ocaml": {
+    "exit": 123,
+    "seconds": 0.06973724998533726,
+    "cases": 29,
+    "tail": ":\n│    │\n│ 14 │ > <small>Se añade por el art. 1 de la Ley 9/2014, de 4 de diciembre. [Ref. BOE-A-2015-1628](https://www.boe.es/buscar/doc.php?id=BOE-A-2015-1628).</small>\n│    │ ‾\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "python": {
+    "exit": 123,
+    "seconds": 0.060432166035752743,
+    "cases": 29,
+    "tail": ":\n│    │\n│ 14 │ > <small>Se añade por el art. 1 de la Ley 9/2014, de 4 de diciembre. [Ref. BOE-A-2015-1628](https://www.boe.es/buscar/doc.php?id=BOE-A-2015-1628).</small>\n│    │ ‾\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "c": {
+    "exit": 123,
+    "seconds": 0.06755583302583545,
+    "cases": 29,
+    "tail": ":\n│    │\n│ 14 │ > <small>Se añade por el art. 1 de la Ley 9/2014, de 4 de diciembre. [Ref. BOE-A-2015-1628](https://www.boe.es/buscar/doc.php?id=BOE-A-2015-1628).</small>\n│    │ ‾\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  }
+}

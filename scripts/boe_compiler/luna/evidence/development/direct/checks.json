@@ -1,0 +1,20 @@
+{
+  "ocaml": {
+    "exit": 123,
+    "seconds": 0.07695904199499637,
+    "cases": 65,
+    "tail": "ubscope trial\n│\n├─➤ trial.catala_en.md:515.14-31:\n│     │\n│ 515 │   definition trial.base_amount equals $800100\n│     │              ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Sección 4.ª Cuota tributaria\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "python": {
+    "exit": 123,
+    "seconds": 0.07299620896810666,
+    "cases": 65,
+    "tail": "ubscope trial\n│\n├─➤ trial.catala_en.md:515.14-31:\n│     │\n│ 515 │   definition trial.base_amount equals $800100\n│     │              ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Sección 4.ª Cuota tributaria\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "c": {
+    "exit": 123,
+    "seconds": 0.061153082991950214,
+    "cases": 65,
+    "tail": "ubscope trial\n│\n├─➤ trial.catala_en.md:515.14-31:\n│     │\n│ 515 │   definition trial.base_amount equals $800100\n│     │              ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ Sección 4.ª Cuota tributaria\nninja: build stopped: cannot make progress due to previous errors.\n"
+  }
+}

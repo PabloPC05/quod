@@ -1,0 +1,184 @@
+{
+  "seconds": 9.801045834028628,
+  "rows": [
+    {
+      "region": "asturias",
+      "method": "direct",
+      "attempt": 1,
+      "tokens_in": 647,
+      "tokens_out": 425,
+      "result": "failed",
+      "seconds": 16.611863208003342,
+      "luna_s": 10.015244291978888,
+      "cases": 47,
+      "replay": {
+        "ocaml": 123,
+        "python": 123,
+        "c": 123
+      }
+    },
+    {
+      "region": "asturias",
+      "method": "direct",
+      "attempt": 2,
+      "tokens_in": 1114,
+      "tokens_out": 696,
+      "result": "failed",
+      "seconds": 14.94092374999309,
+      "luna_s": 14.814621458994225,
+      "cases": 47,
+      "replay": {
+        "ocaml": 123,
+        "python": 123,
+        "c": 123
+      }
+    },
+    {
+      "region": "asturias",
+      "method": "ir",
+      "attempt": 1,
+      "tokens_in": 777,
+      "tokens_out": 775,
+      "result": "rejected",
+      "seconds": 16.55539937497815,
+      "luna_s": 16.554965290997643,
+      "cases": 47,
+      "typed": true,
+      "rejection": "row provenance"
+    },
+    {
+      "region": "asturias",
+      "method": "ir",
+      "attempt": 2,
+      "tokens_in": 1558,
+      "tokens_out": 775,
+      "result": "rejected",
+      "seconds": 16.711098333995324,
+      "luna_s": 16.710719999973662,
+      "cases": 47,
+      "typed": true,
+      "rejection": "row provenance"
+    },
+    {
+      "region": "canarias",
+      "method": "direct",
+      "attempt": 1,
+      "tokens_in": 1126,
+      "tokens_out": 741,
+      "result": "failed",
+      "seconds": 16.93653795798309,
+      "luna_s": 16.733856457984075,
+      "cases": 41,
+      "replay": {
+        "ocaml": 123,
+        "python": 123,
+        "c": 123
+      }
+    },
+    {
+      "region": "canarias",
+      "method": "direct",
+      "attempt": 2,
+      "tokens_in": 1564,
+      "tokens_out": 464,
+      "result": "failed",
+      "seconds": 12.058215791999828,
+      "luna_s": 11.78191495797364,
+      "cases": 41,
+      "replay": {
+        "ocaml": 123,
+        "python": 123,
+        "c": 123
+      }
+    },
+    {
+      "region": "canarias",
+      "method": "ir",
+      "attempt": 1,
+      "tokens_in": 1256,
+      "tokens_out": 849,
+      "result": "rejected",
+      "seconds": 17.49091800005408,
+      "luna_s": 17.4904844170087,
+      "cases": 41,
+      "typed": true,
+      "rejection": "source mismatch line 6"
+    },
+    {
+      "region": "canarias",
+      "method": "ir",
+      "attempt": 2,
+      "tokens_in": 1960,
+      "tokens_out": 559,
+      "result": "rejected",
+      "seconds": 12.263107583974488,
+      "luna_s": 12.262182916980237,
+      "cases": 41,
+      "typed": true,
+      "rejection": "source mismatch line 6"
+    },
+    {
+      "region": "castilla_la_mancha",
+      "method": "direct",
+      "attempt": 1,
+      "tokens_in": 516,
+      "tokens_out": 632,
+      "result": "failed",
+      "seconds": 14.151944749988616,
+      "luna_s": 13.928136292030104,
+      "cases": 29,
+      "replay": {
+        "ocaml": 123,
+        "python": 123,
+        "c": 123
+      }
+    },
+    {
+      "region": "castilla_la_mancha",
+      "method": "direct",
+      "attempt": 2,
+      "tokens_in": 870,
+      "tokens_out": 547,
+      "result": "failed",
+      "seconds": 12.556243458006065,
+      "luna_s": 12.356566875008866,
+      "cases": 29,
+      "replay": {
+        "ocaml": 123,
+        "python": 123,
+        "c": 123
+      }
+    },
+    {
+      "region": "castilla_la_mancha",
+      "method": "ir",
+      "attempt": 1,
+      "tokens_in": 646,
+      "tokens_out": 627,
+      "result": "rejected",
+      "seconds": 13.866068416042253,
+      "luna_s": 13.865533625008538,
+      "cases": 29,
+      "typed": true,
+      "rejection": "source mismatch line 7"
+    },
+    {
+      "region": "castilla_la_mancha",
+      "method": "ir",
+      "attempt": 2,
+      "tokens_in": 989,
+      "tokens_out": 579,
+      "result": "failed",
+      "seconds": 12.97084216598887,
+      "luna_s": 12.795490832999349,
+      "cases": 29,
+      "typed": true,
+      "omitted": [],
+      "replay": {
+        "ocaml": 0,
+        "python": 0,
+        "c": 0
+      }
+    }
+  ]
+}

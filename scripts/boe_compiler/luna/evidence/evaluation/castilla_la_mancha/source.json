@@ -1,0 +1,16 @@
+{
+  "id": "CCAA_CASTILLA_LA_MANCHA",
+  "boe_id": "BOE-A-2014-1368",
+  "ccaa": "castilla_la_mancha",
+  "title": "Ley 8/2013, de 21 de noviembre, de Medidas Tributarias de Castilla-La Mancha (art. 13 bis: escala autonómica del IRPF)",
+  "tax_year": 2026,
+  "legalize_path": "es-cm/98/BOE-A-2014-1368.md",
+  "local_path": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+  "commit": "48d5294f256160c6c3bca73b014a17696f623da0",
+  "sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+  "bytes": 221057,
+  "source_updated_at": "2026-11-10T13:37:10Z",
+  "source_effective_date": "2026-03-31",
+  "article_sha256": "41ff88a3852811aa5dcb663024b62856331de08ecb8d17a70ab6ea946c5987b4",
+  "start": 701
+}

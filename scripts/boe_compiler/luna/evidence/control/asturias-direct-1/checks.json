@@ -1,0 +1,20 @@
+{
+  "ocaml": {
+    "exit": 123,
+    "seconds": 5.614406750013586,
+    "cases": 47,
+    "tail": "lock.\n│  Those are valid at this point: \"scope\", \"declaration\".\n│\n├─➤ trial.catala_en.md:34:\n│    │\n│ 34 │ let scale_gross_tax =\n│    │ ‾‾‾\n│\n│ Maybe you wanted to write: \"scope\"?\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "python": {
+    "exit": 123,
+    "seconds": 0.09367187501629815,
+    "cases": 47,
+    "tail": "lock.\n│  Those are valid at this point: \"scope\", \"declaration\".\n│\n├─➤ trial.catala_en.md:34:\n│    │\n│ 34 │ let scale_gross_tax =\n│    │ ‾‾‾\n│\n│ Maybe you wanted to write: \"scope\"?\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  },
+  "c": {
+    "exit": 123,
+    "seconds": 1.0494961660006084,
+    "cases": 47,
+    "tail": "lock.\n│  Those are valid at this point: \"scope\", \"declaration\".\n│\n├─➤ trial.catala_en.md:34:\n│    │\n│ 34 │ let scale_gross_tax =\n│    │ ‾‾‾\n│\n│ Maybe you wanted to write: \"scope\"?\n└─\nninja: build stopped: cannot make progress due to previous errors.\n"
+  }
+}
