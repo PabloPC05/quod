@@ -22,8 +22,8 @@
         "non_computational_of_total": 3.2,
         "verified_of_computational": 20.9,
         "verified_of_total": 20.2,
-        "with_module_of_computational": 25.3,
-        "with_module_of_total": 24.5
+        "with_module_of_computational": 26.4,
+        "with_module_of_total": 25.5
       },
       "norm_precepts": {
         "auditado": 19,
@@ -35,14 +35,14 @@
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
         "pendiente": 72,
-        "pendiente_with_code": 4,
-        "pendiente_with_module": 4,
-        "pendiente_without_module": 68,
+        "pendiente_with_code": 5,
+        "pendiente_with_module": 5,
+        "pendiente_without_module": 67,
         "planned_only": 0,
         "total": 94,
         "validado_aeat": 0,
-        "with_effective_catala": 23,
-        "with_module": 23
+        "with_effective_catala": 24,
+        "with_module": 24
       },
       "norm_progress_bar_computational": "████▓░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
@@ -118,8 +118,8 @@
         "non_computational_of_total": 6.2,
         "verified_of_computational": 35.2,
         "verified_of_total": 33.0,
-        "with_module_of_computational": 39.6,
-        "with_module_of_total": 37.1
+        "with_module_of_computational": 42.9,
+        "with_module_of_total": 40.2
       },
       "norm_precepts": {
         "auditado": 32,
@@ -131,16 +131,16 @@
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
         "pendiente": 59,
-        "pendiente_with_code": 4,
-        "pendiente_with_module": 4,
-        "pendiente_without_module": 55,
+        "pendiente_with_code": 7,
+        "pendiente_with_module": 7,
+        "pendiente_without_module": 52,
         "planned_only": 0,
         "total": 97,
         "validado_aeat": 0,
-        "with_effective_catala": 36,
-        "with_module": 36
+        "with_effective_catala": 39,
+        "with_module": 39
       },
-      "norm_progress_bar_computational": "███████▓░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "███████▓▓░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -190,8 +190,8 @@
         "non_computational_of_total": 2.2,
         "verified_of_computational": 37.4,
         "verified_of_total": 36.6,
-        "with_module_of_computational": 37.4,
-        "with_module_of_total": 36.6
+        "with_module_of_computational": 38.5,
+        "with_module_of_total": 37.6
       },
       "norm_precepts": {
         "auditado": 34,
@@ -203,16 +203,16 @@
         "no_computacional_auto": 2,
         "no_computacional_explicit": 0,
         "pendiente": 57,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 57,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
+        "pendiente_without_module": 56,
         "planned_only": 0,
         "total": 93,
         "validado_aeat": 0,
-        "with_effective_catala": 34,
-        "with_module": 34
+        "with_effective_catala": 35,
+        "with_module": 35
       },
-      "norm_progress_bar_computational": "███████░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "███████▓░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -286,8 +286,8 @@
         "non_computational_of_total": 13.6,
         "verified_of_computational": 52.9,
         "verified_of_total": 45.8,
-        "with_module_of_computational": 52.9,
-        "with_module_of_total": 45.8
+        "with_module_of_computational": 54.9,
+        "with_module_of_total": 47.5
       },
       "norm_precepts": {
         "auditado": 27,
@@ -299,16 +299,16 @@
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
         "pendiente": 24,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 24,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
+        "pendiente_without_module": 23,
         "planned_only": 0,
         "total": 59,
         "validado_aeat": 0,
-        "with_effective_catala": 27,
-        "with_module": 27
+        "with_effective_catala": 28,
+        "with_module": 28
       },
-      "norm_progress_bar_computational": "███████████░░░░░░░░░",
+      "norm_progress_bar_computational": "███████████▓░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -382,8 +382,8 @@
         "non_computational_of_total": 3.0,
         "verified_of_computational": 11.1,
         "verified_of_total": 10.8,
-        "with_module_of_computational": 11.1,
-        "with_module_of_total": 10.8
+        "with_module_of_computational": 13.0,
+        "with_module_of_total": 12.6
       },
       "norm_precepts": {
         "auditado": 18,
@@ -395,16 +395,16 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 144,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 144,
+        "pendiente_with_code": 3,
+        "pendiente_with_module": 3,
+        "pendiente_without_module": 141,
         "planned_only": 0,
         "total": 167,
         "validado_aeat": 0,
-        "with_effective_catala": 18,
-        "with_module": 18
+        "with_effective_catala": 21,
+        "with_module": 21
       },
-      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -574,8 +574,8 @@
         "non_computational_of_total": 3.2,
         "verified_of_computational": 4.0,
         "verified_of_total": 3.9,
-        "with_module_of_computational": 18.8,
-        "with_module_of_total": 18.2
+        "with_module_of_computational": 22.1,
+        "with_module_of_total": 21.4
       },
       "norm_precepts": {
         "auditado": 6,
@@ -587,14 +587,14 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 143,
-        "pendiente_with_code": 22,
-        "pendiente_with_module": 22,
-        "pendiente_without_module": 121,
+        "pendiente_with_code": 27,
+        "pendiente_with_module": 27,
+        "pendiente_without_module": 116,
         "planned_only": 0,
         "total": 154,
         "validado_aeat": 0,
-        "with_effective_catala": 28,
-        "with_module": 28
+        "with_effective_catala": 33,
+        "with_module": 33
       },
       "norm_progress_bar_computational": "█▓▓▓░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
@@ -622,8 +622,8 @@
         "non_computational_of_total": 4.0,
         "verified_of_computational": 1.1,
         "verified_of_total": 1.0,
-        "with_module_of_computational": 7.4,
-        "with_module_of_total": 7.1
+        "with_module_of_computational": 8.4,
+        "with_module_of_total": 8.1
       },
       "norm_precepts": {
         "auditado": 1,
@@ -635,14 +635,14 @@
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
         "pendiente": 91,
-        "pendiente_with_code": 3,
-        "pendiente_with_module": 3,
-        "pendiente_without_module": 88,
+        "pendiente_with_code": 4,
+        "pendiente_with_module": 4,
+        "pendiente_without_module": 87,
         "planned_only": 0,
         "total": 99,
         "validado_aeat": 0,
-        "with_effective_catala": 7,
-        "with_module": 7
+        "with_effective_catala": 8,
+        "with_module": 8
       },
       "norm_progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
@@ -718,8 +718,8 @@
         "non_computational_of_total": 9.1,
         "verified_of_computational": 10.0,
         "verified_of_total": 9.1,
-        "with_module_of_computational": 10.0,
-        "with_module_of_total": 9.1
+        "with_module_of_computational": 13.3,
+        "with_module_of_total": 12.1
       },
       "norm_precepts": {
         "auditado": 3,
@@ -731,16 +731,16 @@
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
         "pendiente": 27,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 27,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
+        "pendiente_without_module": 26,
         "planned_only": 0,
         "total": 33,
         "validado_aeat": 0,
-        "with_effective_catala": 3,
-        "with_module": 3
+        "with_effective_catala": 4,
+        "with_module": 4
       },
-      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -808,26 +808,26 @@
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
         "pendiente": 72,
-        "pendiente_with_code": 4,
-        "pendiente_with_module": 4,
-        "pendiente_without_module": 68,
+        "pendiente_with_code": 5,
+        "pendiente_with_module": 5,
+        "pendiente_without_module": 67,
         "planned_only": 0,
         "total": 94,
         "validado_aeat": 0,
-        "with_effective_catala": 23,
-        "with_module": 23
+        "with_effective_catala": 24,
+        "with_module": 24
       },
       "indexed": true,
       "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
       "local_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
-      "modules_count": 15,
+      "modules_count": 16,
       "norm_id": "CCAA_ANDALUCIA",
       "percentages": {
         "non_computational_of_total": 3.2,
         "verified_of_computational": 20.9,
         "verified_of_total": 20.2,
-        "with_module_of_computational": 25.3,
-        "with_module_of_total": 24.5
+        "with_module_of_computational": 26.4,
+        "with_module_of_total": 25.5
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "████▓░░░░░░░░░░░░░░░",
@@ -896,29 +896,29 @@
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
         "pendiente": 59,
-        "pendiente_with_code": 4,
-        "pendiente_with_module": 4,
-        "pendiente_without_module": 55,
+        "pendiente_with_code": 7,
+        "pendiente_with_module": 7,
+        "pendiente_without_module": 52,
         "planned_only": 0,
         "total": 97,
         "validado_aeat": 0,
-        "with_effective_catala": 36,
-        "with_module": 36
+        "with_effective_catala": 39,
+        "with_module": 39
       },
       "indexed": true,
       "legalize_path": "es-as/57/BOE-A-2015-945.md",
       "local_path": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
-      "modules_count": 23,
+      "modules_count": 26,
       "norm_id": "CCAA_ASTURIAS",
       "percentages": {
         "non_computational_of_total": 6.2,
         "verified_of_computational": 35.2,
         "verified_of_total": 33.0,
-        "with_module_of_computational": 39.6,
-        "with_module_of_total": 37.1
+        "with_module_of_computational": 42.9,
+        "with_module_of_total": 40.2
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "███████▓░░░░░░░░░░░░",
+      "progress_bar_computational": "███████▓▓░░░░░░░░░░░",
       "progress_bar_total": "███████▓░░░░░░░░░░░░",
       "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
       "snapshots": [],
@@ -963,30 +963,30 @@
         "no_computacional_auto": 2,
         "no_computacional_explicit": 0,
         "pendiente": 57,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 57,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
+        "pendiente_without_module": 56,
         "planned_only": 0,
         "total": 93,
         "validado_aeat": 0,
-        "with_effective_catala": 34,
-        "with_module": 34
+        "with_effective_catala": 35,
+        "with_module": 35
       },
       "indexed": true,
       "legalize_path": "es-cn/3c/BOC-j-2009-90008.md",
       "local_path": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
-      "modules_count": 17,
+      "modules_count": 18,
       "norm_id": "CCAA_CANARIAS",
       "percentages": {
         "non_computational_of_total": 2.2,
         "verified_of_computational": 37.4,
         "verified_of_total": 36.6,
-        "with_module_of_computational": 37.4,
-        "with_module_of_total": 36.6
+        "with_module_of_computational": 38.5,
+        "with_module_of_total": 37.6
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "███████░░░░░░░░░░░░░",
-      "progress_bar_total": "███████░░░░░░░░░░░░░",
+      "progress_bar_computational": "███████▓░░░░░░░░░░░░",
+      "progress_bar_total": "███████▓░░░░░░░░░░░░",
       "sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1051,30 +1051,30 @@
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
         "pendiente": 24,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 24,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
+        "pendiente_without_module": 23,
         "planned_only": 0,
         "total": 59,
         "validado_aeat": 0,
-        "with_effective_catala": 27,
-        "with_module": 27
+        "with_effective_catala": 28,
+        "with_module": 28
       },
       "indexed": true,
       "legalize_path": "es-cm/98/BOE-A-2014-1368.md",
       "local_path": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
-      "modules_count": 13,
+      "modules_count": 14,
       "norm_id": "CCAA_CASTILLA_LA_MANCHA",
       "percentages": {
         "non_computational_of_total": 13.6,
         "verified_of_computational": 52.9,
         "verified_of_total": 45.8,
-        "with_module_of_computational": 52.9,
-        "with_module_of_total": 45.8
+        "with_module_of_computational": 54.9,
+        "with_module_of_total": 47.5
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "███████████░░░░░░░░░",
-      "progress_bar_total": "█████████░░░░░░░░░░░",
+      "progress_bar_computational": "███████████▓░░░░░░░░",
+      "progress_bar_total": "█████████▓░░░░░░░░░░",
       "sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1139,30 +1139,30 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 144,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 144,
+        "pendiente_with_code": 3,
+        "pendiente_with_module": 3,
+        "pendiente_without_module": 141,
         "planned_only": 0,
         "total": 167,
         "validado_aeat": 0,
-        "with_effective_catala": 18,
-        "with_module": 18
+        "with_effective_catala": 21,
+        "with_module": 21
       },
       "indexed": true,
       "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
       "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
-      "modules_count": 12,
+      "modules_count": 15,
       "norm_id": "CCAA_CATALUNA",
       "percentages": {
         "non_computational_of_total": 3.0,
         "verified_of_computational": 11.1,
         "verified_of_total": 10.8,
-        "with_module_of_computational": 11.1,
-        "with_module_of_total": 10.8
+        "with_module_of_computational": 13.0,
+        "with_module_of_total": 12.6
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
       "snapshots": [
         {
@@ -1326,26 +1326,26 @@
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
         "pendiente": 143,
-        "pendiente_with_code": 22,
-        "pendiente_with_module": 22,
-        "pendiente_without_module": 121,
+        "pendiente_with_code": 27,
+        "pendiente_with_module": 27,
+        "pendiente_without_module": 116,
         "planned_only": 0,
         "total": 154,
         "validado_aeat": 0,
-        "with_effective_catala": 28,
-        "with_module": 28
+        "with_effective_catala": 33,
+        "with_module": 33
       },
       "indexed": true,
       "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
       "local_path": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
-      "modules_count": 14,
+      "modules_count": 19,
       "norm_id": "CCAA_ILLES_BALEARS",
       "percentages": {
         "non_computational_of_total": 3.2,
         "verified_of_computational": 4.0,
         "verified_of_total": 3.9,
-        "with_module_of_computational": 18.8,
-        "with_module_of_total": 18.2
+        "with_module_of_computational": 22.1,
+        "with_module_of_total": 21.4
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "█▓▓▓░░░░░░░░░░░░░░░░",
@@ -1370,26 +1370,26 @@
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
         "pendiente": 91,
-        "pendiente_with_code": 3,
-        "pendiente_with_module": 3,
-        "pendiente_without_module": 88,
+        "pendiente_with_code": 4,
+        "pendiente_with_module": 4,
+        "pendiente_without_module": 87,
         "planned_only": 0,
         "total": 99,
         "validado_aeat": 0,
-        "with_effective_catala": 7,
-        "with_module": 7
+        "with_effective_catala": 8,
+        "with_module": 8
       },
       "indexed": true,
       "legalize_path": "es-ri/f9/BOE-A-2017-13750.md",
       "local_path": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
-      "modules_count": 17,
+      "modules_count": 18,
       "norm_id": "CCAA_LA_RIOJA",
       "percentages": {
         "non_computational_of_total": 4.0,
         "verified_of_computational": 1.1,
         "verified_of_total": 1.0,
-        "with_module_of_computational": 7.4,
-        "with_module_of_total": 7.1
+        "with_module_of_computational": 8.4,
+        "with_module_of_total": 8.1
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
@@ -1458,30 +1458,30 @@
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
         "pendiente": 27,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 27,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
+        "pendiente_without_module": 26,
         "planned_only": 0,
         "total": 33,
         "validado_aeat": 0,
-        "with_effective_catala": 3,
-        "with_module": 3
+        "with_effective_catala": 4,
+        "with_module": 4
       },
       "indexed": true,
       "legalize_path": "es-mc/a5/BOE-A-2011-10542.md",
       "local_path": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
-      "modules_count": 17,
+      "modules_count": 18,
       "norm_id": "CCAA_MURCIA",
       "percentages": {
         "non_computational_of_total": 9.1,
         "verified_of_computational": 10.0,
         "verified_of_total": 9.1,
-        "with_module_of_computational": 10.0,
-        "with_module_of_total": 9.1
+        "with_module_of_computational": 13.3,
+        "with_module_of_total": 12.1
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
       "sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2098,26 +2098,26 @@
         "no_computacional_auto": 13,
         "no_computacional_explicit": 3,
         "pendiente": 195,
-        "pendiente_with_code": 12,
-        "pendiente_with_module": 13,
-        "pendiente_without_module": 182,
+        "pendiente_with_code": 13,
+        "pendiente_with_module": 14,
+        "pendiente_without_module": 181,
         "planned_only": 0,
         "total": 213,
         "validado_aeat": 0,
-        "with_effective_catala": 14,
-        "with_module": 15
+        "with_effective_catala": 15,
+        "with_module": 16
       },
       "indexed": true,
       "legalize_path": "es/8b/BOE-A-2014-12328.md",
       "local_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
-      "modules_count": 12,
+      "modules_count": 13,
       "norm_id": "LIS_27_2014",
       "percentages": {
         "non_computational_of_total": 7.5,
         "verified_of_computational": 1.0,
         "verified_of_total": 0.9,
-        "with_module_of_computational": 7.6,
-        "with_module_of_total": 7.0
+        "with_module_of_computational": 8.1,
+        "with_module_of_total": 7.5
       },
       "planned_tickets_count": 3,
       "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
@@ -2751,6 +2751,34 @@
       "precepts_verified_pct": 55.0,
       "wave": "6"
     },
+    "a20": {
+      "label": "Oleada a20",
+      "modules_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 0,
+        "pendiente": 17,
+        "validado_aeat": 0
+      },
+      "modules_in_src": 17,
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "modules_total_scope": 17,
+      "modules_verified_pct": 0.0,
+      "modules_with_effective_catala": 17,
+      "planned_without_src_file": 0,
+      "precepts_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "pendiente": 17,
+        "validado_aeat": 0
+      },
+      "precepts_in_wave_scope": 17,
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "precepts_verified_pct": 0.0,
+      "wave": "a20"
+    },
     "fiscal": {
       "label": "Piloto fiscal aislado (`src/pilot/`)",
       "modules_by_state": {
@@ -3202,6 +3230,26 @@
           "precept_sha256": "60a8df972a4a9f39eae505bfd043fb412a148173fb80df737d22bd1ba3f3a109",
           "status": "pendiente",
           "title": "Mínimo exento para los contribuyentes con discapacidad."
+        },
+        "art-37": {
+          "effective_snapshot": null,
+          "end_line": 875,
+          "kind": "art",
+          "label": "art. 37",
+          "line": 856,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusandaluciaisd",
+              "module_path": "src/a20/2026/aplusandaluciaisd.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "0e230f03d9837804821eb31c27549d52913e8ae9719032195d18de94698eaf38",
+          "status": "pendiente",
+          "title": "Tarifa."
         },
         "art-39": {
           "effective_snapshot": null,
@@ -4391,6 +4439,26 @@
           "status": "auditado",
           "title": "Deducción por adquisición de vehículos eléctricos."
         },
+        "art-15": {
+          "effective_snapshot": null,
+          "end_line": 862,
+          "kind": "art",
+          "label": "art. 15",
+          "line": 847,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusasturiasip",
+              "module_path": "src/a20/2026/aplusasturiasip.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "6d4864f803fe719cf29b9efb6290d2a461d98c77513c0a220dee529ff426f42d",
+          "status": "pendiente",
+          "title": "Escala aplicable a la base liquidable."
+        },
         "art-17": {
           "effective_snapshot": null,
           "end_line": 878,
@@ -4521,6 +4589,26 @@
           "status": "auditado",
           "title": "Mínimo por descendientes."
         },
+        "art-22": {
+          "effective_snapshot": null,
+          "end_line": 1212,
+          "kind": "art",
+          "label": "art. 22",
+          "line": 1197,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusasturiasmultiplier",
+              "module_path": "src/a20/2026/aplusasturiasmultiplier.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "16e937e853d4d97fa81f7be662676280ec242a3e1887210e35bffdfdd537275d",
+          "status": "pendiente",
+          "title": "Coeficientes del patrimonio preexistente."
+        },
         "art-25": {
           "effective_snapshot": null,
           "end_line": 1242,
@@ -4582,6 +4670,26 @@
           "precept_sha256": "8f3ad6ff22ad6ddfc4f43212269282831108f2ccfd512663eef8fa8e190c9963",
           "status": "pendiente",
           "title": "Tipo de gravamen aplicable a las transmisiones onerosas de determinadas explotaciones agrarias."
+        },
+        "art-33": {
+          "effective_snapshot": null,
+          "end_line": 1410,
+          "kind": "art",
+          "label": "art. 33",
+          "line": 1407,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusasturiasdocuments",
+              "module_path": "src/a20/2026/aplusasturiasdocuments.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "7210885a07cc5d98ca6582a8d57987d06eec4065cd54ba657bf5c5fbf3b09c03",
+          "status": "pendiente",
+          "title": "Tipos de gravamen."
         },
         "art-36": {
           "effective_snapshot": null,
@@ -5448,6 +5556,26 @@
           "status": "auditado",
           "title": "Escala autonómica del Impuesto sobre la Renta de las Personas Físicas."
         },
+        "art-15": {
+          "effective_snapshot": null,
+          "end_line": 747,
+          "kind": "art",
+          "label": "art. 15",
+          "line": 740,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusmanchadisability",
+              "module_path": "src/a20/2026/aplusmanchadisability.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "637d09856631666c9fbebebe70e754b56197a17544e9e77c3161ea1ca345908f",
+          "status": "pendiente",
+          "title": "Reducciones por discapacidad."
+        },
         "art-2": {
           "effective_snapshot": null,
           "end_line": 148,
@@ -6293,6 +6421,26 @@
           "status": "auditado",
           "title": "Deducciones en el tramo autonómico del Impuesto sobre la Renta de las Personas Físicas."
         },
+        "art-20-bis": {
+          "effective_snapshot": null,
+          "end_line": 958,
+          "kind": "art",
+          "label": "art. 20-bis",
+          "line": 949,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Apluscanariasdisability",
+              "module_path": "src/a20/2026/apluscanariasdisability.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "0ea7728651275d1b412e6071081334d1dcbcaeffd7d0cb6979312583afb2bbaf",
+          "status": "pendiente",
+          "title": "Reducción por discapacidad."
+        },
         "art-3": {
           "effective_snapshot": null,
           "end_line": 141,
@@ -6917,6 +7065,66 @@
           "precept_sha256": "f43f1d2bc8ede66d65c484df74a8ad9f322988941c4e1dd9c5980a1bc86f8099",
           "status": "auditado",
           "title": "Deducción por inversión en la vivienda habitual."
+        },
+        "art-631-3": {
+          "effective_snapshot": null,
+          "end_line": 584,
+          "kind": "art",
+          "label": "art. 631-3",
+          "line": 581,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Apluscatalunyadisability",
+              "module_path": "src/a20/2026/apluscatalunyadisability.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "41de5cdc1e20a5c21d740b8ec403ac36da18702c9e20e7d72a644e80fe655068",
+          "status": "pendiente",
+          "title": "Reducción por discapacidad."
+        },
+        "art-633-1": {
+          "effective_snapshot": null,
+          "end_line": 1396,
+          "kind": "art",
+          "label": "art. 633-1",
+          "line": 1385,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Apluscatalunyaisd",
+              "module_path": "src/a20/2026/apluscatalunyaisd.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "84e08a2315ec947c7f6c41cefa2628b3e25333f8d74836b7502f7b30c9395bb7",
+          "status": "pendiente",
+          "title": "Tarifa general."
+        },
+        "art-633-3": {
+          "effective_snapshot": null,
+          "end_line": 1426,
+          "kind": "art",
+          "label": "art. 633-3",
+          "line": 1415,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Apluscatalunyamultiplier",
+              "module_path": "src/a20/2026/apluscatalunyamultiplier.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "43e7c91d518293be5be6af3c2460cbc9151d51d8580dde6d90592089ecb1c947",
+          "status": "pendiente",
+          "title": "Cuota tributaria."
         }
       },
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
@@ -7840,6 +8048,26 @@
           "status": "auditado",
           "title": "Incremento del mínimo personal y familiar."
         },
+        "art-21": {
+          "effective_snapshot": null,
+          "end_line": 1264,
+          "kind": "art",
+          "label": "art. 21",
+          "line": 1253,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusbalearskinship",
+              "module_path": "src/a20/2026/aplusbalearskinship.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "648268468fe9ba4775fdf4aa808e7d6be8828d11db435c359f4965af09760e84",
+          "status": "pendiente",
+          "title": "Reducción por parentesco."
+        },
         "art-3": {
           "effective_snapshot": null,
           "end_line": 277,
@@ -7971,6 +8199,46 @@
           "precept_sha256": "f259b57c9866f1788e73577cb6197c5529ce11af31a85b080c099288fba3221b",
           "status": "pendiente",
           "title": "Deducción por determinadas subvenciones y ayudas otorgadas por razón de una declaración de zona afectada gravemente por una emergencia de protección civil."
+        },
+        "art-35": {
+          "effective_snapshot": null,
+          "end_line": 1566,
+          "kind": "art",
+          "label": "art. 35",
+          "line": 1563,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusbalearsrebates",
+              "module_path": "src/a20/2026/aplusbalearsrebates.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "1d6cfe03945ccc50a676f7dc50f1364826e28fd39d0700bd229c56ac4cdd9464",
+          "status": "pendiente",
+          "title": "Cuota bonificada."
+        },
+        "art-37": {
+          "effective_snapshot": null,
+          "end_line": 1604,
+          "kind": "art",
+          "label": "art. 37",
+          "line": 1601,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusbalearsdeductions",
+              "module_path": "src/a20/2026/aplusbalearsdeductions.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "de5450eb0bd7cb15b45a3f6494987118268358b9fd8b057162ca3b26d7688fe4",
+          "status": "pendiente",
+          "title": "Cuota líquida."
         },
         "art-4": {
           "effective_snapshot": null,
@@ -8214,6 +8482,26 @@
           "status": "pendiente",
           "title": "Deducción autonómica por donaciones, cesiones de uso o contratos de comodato y convenios de colaboración, relativos al mecenazgo deportivo."
         },
+        "art-51": {
+          "effective_snapshot": null,
+          "end_line": 1875,
+          "kind": "art",
+          "label": "art. 51",
+          "line": 1853,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusbalearsgift",
+              "module_path": "src/a20/2026/aplusbalearsgift.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "29b3eef08a0e497afcef953d4727d78fdf1d52e8d3ab09c756f648f414932c2c",
+          "status": "pendiente",
+          "title": "Tarifa."
+        },
         "art-6": {
           "effective_snapshot": null,
           "end_line": 621,
@@ -8411,6 +8699,26 @@
           "precept_sha256": "4cb2dc920fd92ac0442e174ac66d8ced530cab56ad969eabe3a505fdc6b6e160",
           "status": "auditado",
           "title": "Deducción por ocupación de puestos de trabajo de difícil cobertura en las Illes Balears."
+        },
+        "art-9": {
+          "effective_snapshot": null,
+          "end_line": 915,
+          "kind": "art",
+          "label": "art. 9",
+          "line": 898,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusbalearsip",
+              "module_path": "src/a20/2026/aplusbalearsip.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "74c3c40f1320a8384ec67b778e30df2210ad3d505c8033d27ab911aaf72634ec",
+          "status": "pendiente",
+          "title": "Tipo de gravamen."
         }
       },
       "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
@@ -8568,6 +8876,26 @@
           "precept_sha256": "90e49766b14c4991fcac79fe3b6c19c9e00c5d5c8e7ba61978f1b31de86b05d2",
           "status": "auditado",
           "title": "Deducciones autonómicas en el Impuesto sobre la Renta de las Personas Físicas."
+        },
+        "art-13": {
+          "effective_snapshot": null,
+          "end_line": 1570,
+          "kind": "art",
+          "label": "art. 13",
+          "line": 1548,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusmurciaip",
+              "module_path": "src/a20/2026/aplusmurciaip.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "884f9b65b0234d3cea0dad42feb0d42081b9f98d430f459d2a9624f5e9c16712",
+          "status": "pendiente",
+          "title": "Tipo de gravamen."
         },
         "art-2": {
           "effective_snapshot": null,
@@ -11249,6 +11577,26 @@
           "precept_sha256": "6c906c691455515002a93e560a03460ea0cdd0a4602be86033b8ba45705f0e09",
           "status": "pendiente",
           "title": "Mínimo exento."
+        },
+        "art-48": {
+          "effective_snapshot": null,
+          "end_line": 1238,
+          "kind": "art",
+          "label": "art. 48",
+          "line": 1235,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusriojadocuments",
+              "module_path": "src/a20/2026/aplusriojadocuments.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "43248e506de61f5ac1dfd7752ab8423348123d1665f6f409c21d67c531bc0438",
+          "status": "pendiente",
+          "title": "Tipo de gravamen general para documentos notariales."
         },
         "art-51": {
           "effective_snapshot": null,
@@ -18220,6 +18568,26 @@
           "precept_sha256": "e9d9f435ef729eea231f1b15728600110475c914a89d3d61fd2244198cf7c322",
           "status": "pendiente",
           "title": "Tipo de gravamen del grupo fiscal."
+        },
+        "art-70": {
+          "effective_snapshot": null,
+          "end_line": 2667,
+          "kind": "art",
+          "label": "art. 70",
+          "line": 2662,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Aplusgroupincome",
+              "module_path": "src/a20/2026/aplusgroupincome.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "90a95892706fdb5335560bb8f14b7d7a102f52177da058321c5cff094755f6ca",
+          "status": "pendiente",
+          "title": "Cuota íntegra del grupo fiscal."
         }
       },
       "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
@@ -20125,6 +20493,431 @@
     }
   },
   "modules": [
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusandaluciaisd",
+      "module_path": "src/a20/2026/aplusandaluciaisd.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2021-17915",
+          "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+          "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+          "norm_id": "CCAA_ANDALUCIA",
+          "precepts": [
+            "art-37"
+          ],
+          "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusasturiasdocuments",
+      "module_path": "src/a20/2026/aplusasturiasdocuments.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2015-945",
+          "commit": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+          "legalize_path": "es-as/57/BOE-A-2015-945.md",
+          "norm_id": "CCAA_ASTURIAS",
+          "precepts": [
+            "art-33"
+          ],
+          "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusasturiasip",
+      "module_path": "src/a20/2026/aplusasturiasip.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2015-945",
+          "commit": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+          "legalize_path": "es-as/57/BOE-A-2015-945.md",
+          "norm_id": "CCAA_ASTURIAS",
+          "precepts": [
+            "art-15"
+          ],
+          "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusasturiasmultiplier",
+      "module_path": "src/a20/2026/aplusasturiasmultiplier.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2015-945",
+          "commit": "f5bc52e42410dd553485148208fe2b952c8d15cc",
+          "legalize_path": "es-as/57/BOE-A-2015-945.md",
+          "norm_id": "CCAA_ASTURIAS",
+          "precepts": [
+            "art-22"
+          ],
+          "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusbalearsdeductions",
+      "module_path": "src/a20/2026/aplusbalearsdeductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-6925",
+          "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+          "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
+          "norm_id": "CCAA_ILLES_BALEARS",
+          "precepts": [
+            "art-37"
+          ],
+          "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusbalearsgift",
+      "module_path": "src/a20/2026/aplusbalearsgift.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-6925",
+          "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+          "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
+          "norm_id": "CCAA_ILLES_BALEARS",
+          "precepts": [
+            "art-51"
+          ],
+          "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusbalearsip",
+      "module_path": "src/a20/2026/aplusbalearsip.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-6925",
+          "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+          "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
+          "norm_id": "CCAA_ILLES_BALEARS",
+          "precepts": [
+            "art-9"
+          ],
+          "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusbalearskinship",
+      "module_path": "src/a20/2026/aplusbalearskinship.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-6925",
+          "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+          "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
+          "norm_id": "CCAA_ILLES_BALEARS",
+          "precepts": [
+            "art-21"
+          ],
+          "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusbalearsrebates",
+      "module_path": "src/a20/2026/aplusbalearsrebates.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-6925",
+          "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+          "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
+          "norm_id": "CCAA_ILLES_BALEARS",
+          "precepts": [
+            "art-35"
+          ],
+          "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Apluscanariasdisability",
+      "module_path": "src/a20/2026/apluscanariasdisability.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOC-j-2009-90008",
+          "commit": "7951aeec6dd13c96af46133e271ba20e790e01e2",
+          "legalize_path": "es-cn/3c/BOC-j-2009-90008.md",
+          "norm_id": "CCAA_CANARIAS",
+          "precepts": [
+            "art-20-bis"
+          ],
+          "sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Apluscatalunyadisability",
+      "module_path": "src/a20/2026/apluscatalunyadisability.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-631-3"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Apluscatalunyaisd",
+      "module_path": "src/a20/2026/apluscatalunyaisd.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-633-1"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Apluscatalunyamultiplier",
+      "module_path": "src/a20/2026/apluscatalunyamultiplier.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-633-3"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusgroupincome",
+      "module_path": "src/a20/2026/aplusgroupincome.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-12328",
+          "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+          "legalize_path": "es/8b/BOE-A-2014-12328.md",
+          "norm_id": "LIS_27_2014",
+          "precepts": [
+            "art-70"
+          ],
+          "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusmanchadisability",
+      "module_path": "src/a20/2026/aplusmanchadisability.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-1368",
+          "commit": "48d5294f256160c6c3bca73b014a17696f623da0",
+          "legalize_path": "es-cm/98/BOE-A-2014-1368.md",
+          "norm_id": "CCAA_CASTILLA_LA_MANCHA",
+          "precepts": [
+            "art-15"
+          ],
+          "sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusmurciaip",
+      "module_path": "src/a20/2026/aplusmurciaip.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2011-10542",
+          "commit": "902fb303105ff498f4a69fb57d09f814e1c0e1d5",
+          "legalize_path": "es-mc/a5/BOE-A-2011-10542.md",
+          "norm_id": "CCAA_MURCIA",
+          "precepts": [
+            "art-13"
+          ],
+          "sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Aplusriojadocuments",
+      "module_path": "src/a20/2026/aplusriojadocuments.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2017-13750",
+          "commit": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+          "legalize_path": "es-ri/f9/BOE-A-2017-13750.md",
+          "norm_id": "CCAA_LA_RIOJA",
+          "precepts": [
+            "art-48"
+          ],
+          "sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "a20"
+    },
     {
       "auditor_report_present": false,
       "ccaa": "andalucia",
@@ -32622,7 +33415,7 @@
     "indexed_primary_norms": 39,
     "inverse_index_stats": {
       "legalize_files_indexed": 31,
-      "precepts_linked": 716
+      "precepts_linked": 733
     },
     "manifest_norms_total": 44,
     "modules": {
@@ -32633,20 +33426,20 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 113,
+        "pendiente": 130,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
       "skeletons_only": 29,
-      "total_in_src": 394,
-      "with_effective_catala": 365
+      "total_in_src": 411,
+      "with_effective_catala": 382
     },
     "percentages": {
       "non_computational_of_total": 6.1,
       "verified_of_computational": 6.7,
       "verified_of_total": 6.3,
-      "with_module_of_computational": 8.8,
-      "with_module_of_total": 8.3
+      "with_module_of_computational": 9.1,
+      "with_module_of_total": 8.5
     },
     "precepts": {
       "auditado": 459,
@@ -32658,14 +33451,14 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 97,
-      "pendiente_with_module": 136,
-      "pendiente_without_module": 6289,
+      "pendiente_with_code": 114,
+      "pendiente_with_module": 153,
+      "pendiente_without_module": 6272,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 570,
-      "with_module": 609
+      "with_effective_catala": 587,
+      "with_module": 626
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",

@@ -354,6 +354,142 @@
           "art-206"
         ]
       }
+    },
+    "src/a20/2026/aplusandaluciaisd.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-37"
+        ]
+      }
+    },
+    "src/a20/2026/aplusasturiasip.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-15"
+        ]
+      }
+    },
+    "src/a20/2026/apluscatalunyaisd.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-633-1"
+        ]
+      }
+    },
+    "src/a20/2026/aplusbalearskinship.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-21"
+        ]
+      }
+    },
+    "src/a20/2026/aplusbalearsip.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-9"
+        ]
+      }
+    },
+    "src/a20/2026/aplusbalearsgift.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-51"
+        ]
+      }
+    },
+    "src/a20/2026/aplusmurciaip.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_MURCIA": [
+          "art-13"
+        ]
+      }
+    },
+    "src/a20/2026/apluscanariasdisability.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-20-bis"
+        ]
+      }
+    },
+    "src/a20/2026/aplusmanchadisability.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-15"
+        ]
+      }
+    },
+    "src/a20/2026/apluscatalunyadisability.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-631-3"
+        ]
+      }
+    },
+    "src/a20/2026/apluscatalunyamultiplier.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-633-3"
+        ]
+      }
+    },
+    "src/a20/2026/aplusasturiasdocuments.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-33"
+        ]
+      }
+    },
+    "src/a20/2026/aplusgroupincome.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "LIS_27_2014": [
+          "art-70"
+        ]
+      }
+    },
+    "src/a20/2026/aplusbalearsrebates.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-35"
+        ]
+      }
+    },
+    "src/a20/2026/aplusbalearsdeductions.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-37"
+        ]
+      }
+    },
+    "src/a20/2026/aplusriojadocuments.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_LA_RIOJA": [
+          "art-48"
+        ]
+      }
+    },
+    "src/a20/2026/aplusasturiasmultiplier.catala_en.md": {
+      "wave": "a20",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-22"
+        ]
+      }
     }
   },
   "module_overrides": {},

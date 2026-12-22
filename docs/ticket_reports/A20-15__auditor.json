@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-15",
+  "role": "auditor",
+  "module": "Aplusgroupincome",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-70",
+      "summary": "Ajusta la base antes de aplicar el tipo. Revisión estática de c1e0036911ca070cf3b99d50d2da6c7ff187e7ea926792fe6fbfa0060fd065db."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-70",
+      "summary": "No acredita base del grupo, tipo del 69 ni procedencia y límites de los ajustes del 105.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

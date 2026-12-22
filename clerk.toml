@@ -64,3 +64,9 @@ name = "fiscal_pilot_2026"
 modules = ["Andalucia_disability_minimum", "Andalucia_inheritance_relief", "Andalucia_property_transfer", "Andalucia_transport_rate", "Aragon_general_notarial_charge", "Aragon_waiver_charge", "Aragon_guarantee_charge", "Aragon_minor_child_reduction", "Aragon_sibling_reduction", "Aragon_personal_minimum", "Asturias_kinship_reduction", "Asturias_transfer_charge", "Asturias_priority_farm_rate", "Asturias_waiver_rate", "Rioja_wealth_minimum", "Rioja_guarantee_rate", "Corporate_advance_settlement", "Corporate_group_rate", "General_liquidable_base", "Withholding_certificate_penalty", "Madrid_transfer_charge", "Madrid_notarial_charge", "Madrid_notarial_vat_waiver", "Madrid_charge_adjustment", "Madrid_property_general_charge", "Madrid_notarial_general_charge", "Lirpf_estimated_income_valuation", "Galicia_ip_minimum", "Madrid_ip_minimum", "Madrid_property_general_rate", "Madrid_notarial_residual_rate", "Lirpf_estimated_income_criterion"]
 tests = ["src/pilot/tests/"]
 backends = ["ocaml", "python", "c"]
+
+[[target]]
+name = "a20_2026"
+modules = ["Aplusandaluciaisd", "Aplusasturiasip", "Apluscatalunyaisd", "Aplusbalearskinship", "Aplusbalearsip", "Aplusbalearsgift", "Aplusmurciaip", "Apluscanariasdisability", "Aplusmanchadisability", "Apluscatalunyadisability", "Apluscatalunyamultiplier", "Aplusasturiasdocuments", "Aplusgroupincome", "Aplusbalearsrebates", "Aplusbalearsdeductions", "Aplusriojadocuments", "Aplusasturiasmultiplier"]
+tests = ["src/a20/tests/"]
+backends = ["ocaml", "python", "c"]

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-06",
+  "role": "auditor",
+  "module": "Aplusbalearsip",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-9",
+      "summary": "Ocho filas. En igualdad usa la anterior. Revisión estática de 26077a32a0e3bddfd22795f291cafdad869f2222306c4cc648c3505a75613cc1."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-9",
+      "summary": "Base liquidable recibida sin productor.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

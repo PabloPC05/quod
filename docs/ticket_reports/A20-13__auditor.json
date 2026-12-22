@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-13",
+  "role": "auditor",
+  "module": "Apluscatalunyamultiplier",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-633-3",
+      "summary": "Cuatro intervalos y coeficientes de los grupos reproducidos. Revisión estática de 813b2ab4aacd914f236aa195aad039502e8d11f864ec0efbc84987622c54d622."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-633-3",
+      "summary": "Falta derivar parentesco del art. 631-2, patrimonio y cuota.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

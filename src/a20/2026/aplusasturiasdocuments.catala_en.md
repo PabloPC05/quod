@@ -1,0 +1,23 @@
+> Module Aplusasturiasdocuments
+
+# AplusAsturiasDocuments
+
+## CCAA_ASTURIAS (BOE-A-2015-945)
+
+###### Artículo 33. Tipos de gravamen.
+
+De acuerdo con lo dispuesto en el apartado 2 del artículo 31 del Texto Refundido de la Ley del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, la cuota tributaria en la modalidad de «actos jurídicos documentados» se obtendrá aplicando sobre la base liquidable los tipos de gravamen establecidos en los artículos siguientes.
+
+## Contrato técnico
+
+```catala-metadata
+declaration scope AplusAsturiasDocuments:
+  input taxable_base content money
+  input tax_rate content decimal
+  output tax_charge content money
+```
+
+```catala
+scope AplusAsturiasDocuments:
+  definition tax_charge equals taxable_base * tax_rate
+```

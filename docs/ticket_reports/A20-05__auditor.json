@@ -1,0 +1,31 @@
+{
+  "ticket_id": "A20-05",
+  "role": "auditor",
+  "module": "Aplusbalearskinship",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-21",
+      "summary": "Clasifica cuatro grupos, grados, edad y tope. Revisión estática de de6992a443cdb61656999ae8286513e2e94a64dd4ce224bd7857453e26a3bae2."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-21",
+      "summary": "No acredita equiparación del art. 60.1 para parejas estables.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 docs/a20-audit/verify.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 docs/a20-audit/inspect_modules.py /Users/pablo/quod-loop/tmp/A20-20261222-01/candidates/src/a20/2026",
+      "status": "ok"
+    }
+  ]
+}

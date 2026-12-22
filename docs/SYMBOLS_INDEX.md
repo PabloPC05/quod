@@ -10,17 +10,34 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 411 |
+| Scopes | 847 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7876 |
 
 ## 1. Resumen por módulo
 
 | Módulo | Archivo | Scopes | Estructuras | Enumeraciones | Dependencias (`> Using`) |
 | :--- | :--- | ---: | ---: | ---: | :--- |
+| `Aplusandaluciaisd` | `src/a20/2026/aplusandaluciaisd.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusasturiasdocuments` | `src/a20/2026/aplusasturiasdocuments.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusasturiasip` | `src/a20/2026/aplusasturiasip.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusasturiasmultiplier` | `src/a20/2026/aplusasturiasmultiplier.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusbalearsdeductions` | `src/a20/2026/aplusbalearsdeductions.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusbalearsgift` | `src/a20/2026/aplusbalearsgift.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusbalearsip` | `src/a20/2026/aplusbalearsip.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusbalearskinship` | `src/a20/2026/aplusbalearskinship.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusbalearsrebates` | `src/a20/2026/aplusbalearsrebates.catala_en.md` | 1 | 0 | 0 | — |
+| `Apluscanariasdisability` | `src/a20/2026/apluscanariasdisability.catala_en.md` | 1 | 0 | 0 | — |
+| `Apluscatalunyadisability` | `src/a20/2026/apluscatalunyadisability.catala_en.md` | 1 | 0 | 0 | — |
+| `Apluscatalunyaisd` | `src/a20/2026/apluscatalunyaisd.catala_en.md` | 1 | 0 | 0 | — |
+| `Apluscatalunyamultiplier` | `src/a20/2026/apluscatalunyamultiplier.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusgroupincome` | `src/a20/2026/aplusgroupincome.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusmanchadisability` | `src/a20/2026/aplusmanchadisability.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusmurciaip` | `src/a20/2026/aplusmurciaip.catala_en.md` | 1 | 0 | 0 | — |
+| `Aplusriojadocuments` | `src/a20/2026/aplusriojadocuments.catala_en.md` | 1 | 0 | 0 | — |
 | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Andalucia_company_investment_deduction` | `src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -417,6 +434,227 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Withholding_certificate_penalty` | `src/pilot/2026/withholding_certificate_penalty.catala_en.md` | 1 | 0 | 0 | — |
 
 ## 2. Símbolos por módulo
+
+### `Aplusandaluciaisd` — `src/a20/2026/aplusandaluciaisd.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusAndaluciaIsd`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_charge` (money)
+
+### `Aplusasturiasdocuments` — `src/a20/2026/aplusasturiasdocuments.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusAsturiasDocuments`**
+
+- entradas: `tax_rate` (decimal), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_charge` (money)
+
+### `Aplusasturiasip` — `src/a20/2026/aplusasturiasip.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusAsturiasIp`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_charge` (money)
+
+### `Aplusasturiasmultiplier` — `src/a20/2026/aplusasturiasmultiplier.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusAsturiasMultiplier`**
+
+- entradas: `acquisition` (integer), `gross_charge` (money), `kinship_group` (integer), `national_multiplier` (decimal), `prior_wealth` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `multiplier` (decimal), `tax_charge` (money)
+
+### `Aplusbalearsdeductions` — `src/a20/2026/aplusbalearsdeductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusBalearsDeductions`**
+
+- entradas: `rebated_charge` (money), `regional_amount` (money), `state_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `after_state` (money), `net_charge` (money)
+
+### `Aplusbalearsgift` — `src/a20/2026/aplusbalearsgift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusBalearsGift`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_charge` (money)
+
+### `Aplusbalearsip` — `src/a20/2026/aplusbalearsip.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusBalearsIp`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_charge` (money)
+
+### `Aplusbalearskinship` — `src/a20/2026/aplusbalearskinship.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusBalearsKinship`**
+
+- entradas: `age` (integer), `degree` (integer), `relationship` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `kinship_group` (integer), `reduction` (money)
+
+### `Aplusbalearsrebates` — `src/a20/2026/aplusbalearsrebates.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusBalearsRebates`**
+
+- entradas: `corrected_charge` (money), `regional_amount` (money), `state_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `after_state` (money), `rebated_charge` (money)
+
+### `Apluscanariasdisability` — `src/a20/2026/apluscanariasdisability.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusCanariasDisability`**
+
+- entradas: `acquisition` (integer), `degree` (decimal), `disability_kind` (integer), `kinship_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `combined` (money), `reduction` (money)
+
+### `Apluscatalunyadisability` — `src/a20/2026/apluscatalunyadisability.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusCatalunyaDisability`**
+
+- entradas: `acquisition` (integer), `degree` (decimal), `disability_kind` (integer), `kinship_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `combined` (money), `reduction` (money)
+
+### `Apluscatalunyaisd` — `src/a20/2026/apluscatalunyaisd.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusCatalunyaIsd`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_charge` (money)
+
+### `Apluscatalunyamultiplier` — `src/a20/2026/apluscatalunyamultiplier.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusCatalunyaMultiplier`**
+
+- entradas: `gross_charge` (money), `kinship_group` (integer), `prior_wealth` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_charge` (money)
+
+### `Aplusgroupincome` — `src/a20/2026/aplusgroupincome.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusGroupIncome`**
+
+- entradas: `decrease` (money), `group_base` (money), `increase` (money), `tax_rate` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_charge` (money)
+
+### `Aplusmanchadisability` — `src/a20/2026/aplusmanchadisability.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusManchaDisability`**
+
+- entradas: `acquisition` (integer), `degree` (decimal), `disability_kind` (integer), `kinship_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `combined` (money), `reduction` (money)
+
+### `Aplusmurciaip` — `src/a20/2026/aplusmurciaip.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusMurciaIp`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_charge` (money)
+
+### `Aplusriojadocuments` — `src/a20/2026/aplusriojadocuments.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AplusRiojaDocuments`**
+
+- entradas: `document` (integer), `first_copy` (boolean), `fixed_charge` (money), `object_kind` (integer), `other_tax` (integer), `registry` (integer), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `total` (money), `variable_rate` (decimal)
 
 ### `Andalucia_birth_and_adoption_deductions` — `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md`
 
@@ -9598,6 +9836,23 @@ Dependencias: —
 | `AndaluciaTaxpayerDisabilityDeduction` | scope | `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` |
 | `AndaluciaTransportRate` | scope | `Andalucia_transport_rate` | `src/pilot/2026/andalucia_transport_rate.catala_en.md` |
 | `AndaluciaVeterinaryExpensesDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
+| `AplusAndaluciaIsd` | scope | `Aplusandaluciaisd` | `src/a20/2026/aplusandaluciaisd.catala_en.md` |
+| `AplusAsturiasDocuments` | scope | `Aplusasturiasdocuments` | `src/a20/2026/aplusasturiasdocuments.catala_en.md` |
+| `AplusAsturiasIp` | scope | `Aplusasturiasip` | `src/a20/2026/aplusasturiasip.catala_en.md` |
+| `AplusAsturiasMultiplier` | scope | `Aplusasturiasmultiplier` | `src/a20/2026/aplusasturiasmultiplier.catala_en.md` |
+| `AplusBalearsDeductions` | scope | `Aplusbalearsdeductions` | `src/a20/2026/aplusbalearsdeductions.catala_en.md` |
+| `AplusBalearsGift` | scope | `Aplusbalearsgift` | `src/a20/2026/aplusbalearsgift.catala_en.md` |
+| `AplusBalearsIp` | scope | `Aplusbalearsip` | `src/a20/2026/aplusbalearsip.catala_en.md` |
+| `AplusBalearsKinship` | scope | `Aplusbalearskinship` | `src/a20/2026/aplusbalearskinship.catala_en.md` |
+| `AplusBalearsRebates` | scope | `Aplusbalearsrebates` | `src/a20/2026/aplusbalearsrebates.catala_en.md` |
+| `AplusCanariasDisability` | scope | `Apluscanariasdisability` | `src/a20/2026/apluscanariasdisability.catala_en.md` |
+| `AplusCatalunyaDisability` | scope | `Apluscatalunyadisability` | `src/a20/2026/apluscatalunyadisability.catala_en.md` |
+| `AplusCatalunyaIsd` | scope | `Apluscatalunyaisd` | `src/a20/2026/apluscatalunyaisd.catala_en.md` |
+| `AplusCatalunyaMultiplier` | scope | `Apluscatalunyamultiplier` | `src/a20/2026/apluscatalunyamultiplier.catala_en.md` |
+| `AplusGroupIncome` | scope | `Aplusgroupincome` | `src/a20/2026/aplusgroupincome.catala_en.md` |
+| `AplusManchaDisability` | scope | `Aplusmanchadisability` | `src/a20/2026/aplusmanchadisability.catala_en.md` |
+| `AplusMurciaIp` | scope | `Aplusmurciaip` | `src/a20/2026/aplusmurciaip.catala_en.md` |
+| `AplusRiojaDocuments` | scope | `Aplusriojadocuments` | `src/a20/2026/aplusriojadocuments.catala_en.md` |
 | `AragonAutonomyTrainingDeduction` | scope | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` |
 | `AragonBirthOrAdoptionChild` | structure | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
 | `AragonBornOrAdoptedChild` | structure | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` |
