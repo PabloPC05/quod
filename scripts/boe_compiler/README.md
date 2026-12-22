@@ -1,5 +1,13 @@
 # Compilador experimental de artículos del BOE
 
+## Ensayos auditables de esta rama
+
+- [D20, comparación de 20 artículos y 55 turnos](d20/README.md). Incluye los textos, pruebas, resultados por motor y comandos de reproducción sin Luna.
+- [Tres escalas con Luna](luna/README.md). Los controles posteriores están en [transcripción](luna/evidence/transcription.json), [reparación directa](luna/evidence/clean-retry/) y [anclaje por valores](luna/evidence/anchor/). Tras la medición se comprobaron 20 de 20 ternas numéricas correctas y cero líneas exactas de 20 al primer intento. El control de anclaje posterior pasó 117 casos por motor, con la prosa pendiente. Las tres reparaciones directas adicionales fallaron al compilar.
+- El resto de este documento corresponde al compilador determinista anterior a Luna. Para revisar solo la aportación de la rama, usar la base 1964d41a.
+
+## Uso del compilador determinista
+
 Desde la raíz del worktree, con Python 3.10+ y un directorio de salida nuevo, se puede ejecutar así.
 
 ```sh
