@@ -1,0 +1,18 @@
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "cold", "backend": "typecheck", "seconds": 52.845, "code": 0}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "cold", "backend": "ocaml", "seconds": 21.82, "code": 0, "passed": 55, "total": 55}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "cold", "backend": "python", "seconds": 1.777, "code": 0, "passed": 55, "total": 55}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "cold", "backend": "c", "seconds": 8.831, "code": 0, "passed": 55, "total": 55}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "warm", "backend": "typecheck", "seconds": 56.667, "code": 0}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "warm", "backend": "ocaml", "seconds": 6.259, "code": 0, "passed": 55, "total": 55}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "warm", "backend": "python", "seconds": 1.137, "code": 0, "passed": 55, "total": 55}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "warm", "backend": "c", "seconds": 4.607, "code": 0, "passed": 55, "total": 55}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "typecheck", "seconds": 58.112, "code": 0}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "ocaml", "seconds": 2.869, "code": 0, "passed": 17, "total": 17}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "ocaml", "seconds": 2.964, "code": 0, "passed": 21, "total": 21}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "ocaml", "seconds": 3.35, "code": 0, "passed": 17, "total": 17}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "python", "seconds": 1.812, "code": 0, "passed": 17, "total": 17}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "python", "seconds": 1.787, "code": 0, "passed": 21, "total": 21}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "python", "seconds": 1.78, "code": 0, "passed": 17, "total": 17}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "c", "seconds": 3.651, "code": 0, "passed": 17, "total": 17}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "c", "seconds": 3.777, "code": 0, "passed": 21, "total": 21}
+{"head": "5668d220866777ab0202637848889e2ead6cc9fd", "phase": "separate", "backend": "c", "seconds": 2.999, "code": 0, "passed": 17, "total": 17}

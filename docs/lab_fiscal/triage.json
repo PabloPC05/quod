@@ -1,0 +1,34 @@
+{
+  "unindexed": [
+    "CCAA_BIZKAIA"
+  ],
+  "corpus": {
+    "total": 7343,
+    "computational": 6898,
+    "no_computacional": 445,
+    "no_computacional_auto": 420,
+    "no_computacional_explicit": 25,
+    "validado_aeat": 0,
+    "auditado": 459,
+    "auditado_with_auditor_report": 90,
+    "contrastado": 0,
+    "en_curso": 14,
+    "pendiente": 6425,
+    "pendiente_with_module": 136,
+    "pendiente_with_code": 97,
+    "pendiente_without_module": 6289,
+    "with_module": 609,
+    "with_effective_catala": 570,
+    "planned_only": 107
+  },
+  "screened": 6182,
+  "by_family": {
+    "otra_lectura": 3906,
+    "excepciones": 967,
+    "tabla": 57,
+    "porcentaje": 180,
+    "importe": 76,
+    "porcentaje_e_importe": 65,
+    "vigencia": 931
+  }
+}

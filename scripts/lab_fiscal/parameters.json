@@ -1,0 +1,83 @@
+[
+  {
+    "ticket": "W2-BI-17",
+    "ticket_digest": "86750ffc7be2e7d7477cad707b9e25e911382d7494204eaffb9f80e5de33ff4f",
+    "template": "general_reduction",
+    "period": [
+      "2026-01-01",
+      "2026-12-31"
+    ],
+    "snapshot": "2026-01-01",
+    "source": "sources/ccaa/2026/bizkaia/NF-13-2013.md",
+    "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe",
+    "lines": {
+      "minoracion_77": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2209-2213",
+      "liquida_78": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2215-2221"
+    },
+    "parameters": {
+      "reduction": {
+        "type": "money",
+        "unit": "EUR",
+        "values": {
+          "2026-01-01": 1615
+        }
+      }
+    }
+  },
+  {
+    "ticket": "W2-NA-29",
+    "ticket_digest": "cf5c2adc81012484942cbef8ecc72831f47480cff3cfb8142c237bc49d4a80bb",
+    "template": "independent_caps",
+    "period": [
+      "2026-01-01",
+      "2026-12-31"
+    ],
+    "snapshot": "2026-04-20",
+    "source": "sources/ccaa/2026/navarra/BON-n-2008-90013.md",
+    "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222",
+    "lines": {
+      "art_62_apartado_6": "sources/ccaa/2026/navarra/BON-n-2008-90013.md:2310-2314",
+      "art_62_apartado_8": "sources/ccaa/2026/navarra/BON-n-2008-90013.md:2318-2322"
+    },
+    "parameters": {
+      "cap": {
+        "type": "money",
+        "unit": "EUR",
+        "values": {
+          "2026-01-01": 600
+        }
+      },
+      "rate": {
+        "type": "decimal",
+        "unit": "percent",
+        "values": {
+          "2026-01-01": 15
+        }
+      }
+    }
+  },
+  {
+    "ticket": "W5-IP-05",
+    "ticket_digest": "f872defbc1600dfdf857b5671ac59d4d6bb0d4865e619b13dcaf38c33e49b49c",
+    "template": "exempt_cap",
+    "period": [
+      "2026-01-01",
+      "2026-12-31"
+    ],
+    "snapshot": "2023-12-29",
+    "source": "sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+    "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
+    "lines": {
+      "vivienda_habitual_art_4_9": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:212-212"
+    },
+    "parameters": {
+      "exemption": {
+        "type": "money",
+        "unit": "EUR",
+        "values": {
+          "2026-01-01": 300000
+        }
+      }
+    }
+  }
+]

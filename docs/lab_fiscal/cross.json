@@ -1,0 +1,38 @@
+{
+  "W2-BI-17": {
+    "coder": {
+      "c": 7,
+      "ocaml": 7,
+      "python": 7
+    },
+    "oracle": {
+      "c": 10,
+      "ocaml": 10,
+      "python": 10
+    }
+  },
+  "W2-NA-29": {
+    "coder": {
+      "c": 7,
+      "ocaml": 7,
+      "python": 7
+    },
+    "oracle": {
+      "c": 14,
+      "ocaml": 14,
+      "python": 14
+    }
+  },
+  "W5-IP-05": {
+    "coder": {
+      "c": 7,
+      "ocaml": 7,
+      "python": 7
+    },
+    "oracle": {
+      "c": 10,
+      "ocaml": 10,
+      "python": 10
+    }
+  }
+}

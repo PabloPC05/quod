@@ -1,0 +1,6 @@
+{
+  "repetitions": 11,
+  "validate_ms": 7.962,
+  "validate_and_render_ms": 7.465,
+  "diff_ms": 79.773
+}
