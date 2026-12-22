@@ -23,3 +23,9 @@ declaration scope LeonTransferCharge:
   output applicable content boolean
   output tax_charge content money
 ```
+
+```catala
+scope LeonTransferCharge:
+  definition applicable equals regional_revenue and (onerous_transfer or (documented_act and not commercial_document))
+  definition tax_charge equals if applicable then taxable_base * applicable_rate else $0.00
+```
