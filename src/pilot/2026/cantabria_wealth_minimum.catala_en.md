@@ -16,3 +16,8 @@ Mínimo general del impuesto. Importe nominal, sin calcular la base resultante. 
 declaration scope CantabriaWealthMinimum:
   output minimum_amount content money
 ```
+
+```catala
+scope CantabriaWealthMinimum:
+  definition minimum_amount equals $700000.00
+```
