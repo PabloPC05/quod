@@ -25,3 +25,13 @@ declaration scope LeonInheritanceRelief:
   output applicable content boolean
   output relief content money
 ```
+
+```catala
+scope LeonInheritanceRelief:
+  definition applicable equals
+    (inheritance or accumulated_life_insurance) and
+    (spouse or descendant or adopted or ascendant or adopter)
+
+  definition relief equals
+    if applicable then tax_charge * 0.99 else $0.00
+```
