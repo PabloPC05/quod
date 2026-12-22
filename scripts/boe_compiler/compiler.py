@@ -8,11 +8,12 @@ from pathlib import Path
 
 NUMBER = r"(?:[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)(?:,[0-9]{1,2})?"
 INTRO = (r"(?:la )?(?:escala|tarifa)(?: autonómica| regional)?"
-         r"(?: aplicable a la base liquidable general| en el impuesto sobre la renta de las personas físicas)?"
+         r"(?: aplicable a la base liquidable general)?"
+         r"(?: (?:del|en el) impuesto sobre la renta de las personas físicas)?"
          r" (?:es|será) la siguiente:")
 RATE = rf"el tipo (?:aplicable|de gravamen) (?:es|será) (?:del? )?({NUMBER}) *(?:%|por ciento)\."
 AGE = r"(?:no obstante,? |por excepción,? )?para (?:los )?contribuyentes (menores|mayores) de (\d+) años,? "
-REFERENCE = r"\b(?:artículos?|arts?\.|apartado|disposición)\s+(?:\d+[\d.-]*\d|\d|únic[oa]|adicional|final)\b"
+REFERENCE = r"\b(?:artículos?|arts?\.|apartado|disposición)\s+(?:\d+(?:[.-]\d+)*(?:\.[a-z]\))?|únic[oa]|adicional|final)(?!\w)"
 
 
 def number(value):
@@ -27,11 +28,16 @@ def parse_table(parts):
 
     headers = ("base liquidable(?: general)?", "cuota (?:íntegra|tributaria)",
                "resto (?:de (?:la )?)?base liquidable(?: general)?", "tipo (?:aplicable|de gravamen)")
-    names = cells(parts[0])
+    names = []
+    for name in cells(parts[0]):
+        name = re.sub(r"\((euros?|%)\)", r"\1", name)
+        name = re.sub(r" +[–—-] +", " ", name)
+        name = re.sub(r"\bb\. (?=liquidable)", "base ", name)
+        names.append(name.replace("porcentaje %", "porcentaje"))
     if len(names) != 4 or any(not re.fullmatch(h + r"(?: [–—-])? " + unit, n)
                               for h, n, unit in zip(headers, names, (
                                   r"hasta (?:euros?|€)", r"(?:euros?|€)",
-                                  r"hasta (?:euros?|€)", r"(?:porcentaje|%)"))):
+                                  r"(?:hasta )?(?:euros?|€)", r"(?:porcentaje|%)"))):
         raise ValueError("cabecera no reconocida")
     if len(parts) < 3 or len(cells(parts[1])) != 4 or not all(re.fullmatch(r":?-{3,}:?", c) for c in cells(parts[1])):
         raise ValueError("tabla incompleta")
@@ -40,7 +46,9 @@ def parse_table(parts):
     for part in parts[2:]:
         floor, quota, width, rate = cells(part)
         floor, quota, rate = number(floor), number(quota), number(rate.removesuffix("%").strip())
-        width = None if width in ("en adelante", "resto", "en lo sucesivo") else number(width)
+        width = None if width.removesuffix(".") in ("en adelante", "resto", "en lo sucesivo") else number(width)
+        if any(len(str(x).replace(".", "")) > 12 for x in (floor, quota, rate)):
+            raise ValueError("precisión fuera de dominio")
         if floor != end or (width is not None and width <= 0) or rate > 100 or (not rows and quota):
             raise ValueError("tramo discontinuo o fuera de dominio")
         end = floor + width if width is not None else None
@@ -115,6 +123,8 @@ def compile_article(text, source, tax_year):
             continue
         if norm.startswith("|"):
             table.append(p)
+        elif p["references"]:
+            p["candidate"] = "reference"
         elif re.fullmatch(INTRO, norm):
             p["intro"] = True
         elif (match := re.fullmatch(RATE, norm)):
@@ -151,10 +161,14 @@ def compile_article(text, source, tax_year):
                 model["rules"].append(r)
     if len(rates) > 2:
         model["error"] = "prioridad de excepciones pendiente"
-    if any(re.match(r"\s*(?:```|>\s*(?:Module|Using)|~~~)", p["text"]) for p in parts):
+    if any(re.match(r"\s*(?:```|>|~~~)", p["text"]) and p["status"] != "editorial" for p in parts):
         model.update(rules=[], error="directiva Catala en la entrada")
         for p in parts:
             if p["status"] == "compiled":
+                p["status"] = "pending"
+    if not model["rules"] and not any(p["status"] == "pending" for p in parts):
+        for p in parts:
+            if p["status"] == "heading":
                 p["status"] = "pending"
     model["sections"] = {}
     for p in parts:

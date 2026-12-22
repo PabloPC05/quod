@@ -68,3 +68,15 @@ class CompilerTest(unittest.TestCase):
             model, code = compile_text(text)
             self.assertIsNone(code)
             self.assertEqual(model["status"], "partial")
+
+    def test_header_variants(self):
+        body = TABLE.replace("euros", "(euros)").replace("hasta", "hasta –")
+        body = body.replace("Resto base", "Resto b.").replace("En adelante", "En adelante.")
+        self.assertEqual(compile_text(body)[0]["status"], "complete")
+        self.assertEqual(compile_text(body.replace("(euros)", "%"))[0]["status"], "partial")
+
+    def test_external_law(self):
+        body = TABLE + "De acuerdo con el artículo 5.2.c) de la Ley 1/2000.\n"
+        model, _ = compile_text(body)
+        self.assertEqual(model["status"], "partial")
+        self.assertEqual(model["coverage"][-1]["references"], ["artículo 5.2.c)"])

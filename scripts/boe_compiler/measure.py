@@ -9,7 +9,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 COMPILER = Path(__file__).with_name("compiler.py")
-FROZEN = "a091f21e35959ca588cb102b657d64631795ae4daa57b837e3366b9b67258ad9"
+FROZEN = "d0d19f10b50e195339dbab20da963381e6fcb70c3951b77f0fb4a126e9914ca8"
 
 
 def audit_scale(body, path):
