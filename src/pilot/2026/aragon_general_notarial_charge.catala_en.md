@@ -25,3 +25,12 @@ declaration scope AragonGeneralNotarialCharge:
   output applicable content boolean
   output tax_charge content money
 ```
+
+```catala
+scope AragonGeneralNotarialCharge:
+  definition applicable equals
+    first_copy and (deed or notarial_record) and subject_to_ajd and not special_rate
+
+  definition tax_charge equals
+    if applicable then liquidable_base * 0.015 else $0.00
+```
