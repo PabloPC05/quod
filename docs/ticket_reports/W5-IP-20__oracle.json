@@ -1,0 +1,23 @@
+{
+  "ticket_id": "W5-IP-20",
+  "role": "oracle",
+  "module": "Ip_filing_obligation",
+  "thresholds_verified": [
+    "$0",
+    "$2,000,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "37",
+      "summary": "Se contrastan las dos causas de obligación y la cuota a ingresar, incluido un saldo de menos un céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-IP-20 --role oracle --base 85481dc1",
+      "status": "ok"
+    }
+  ]
+}
