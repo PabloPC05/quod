@@ -21,3 +21,12 @@ declaration scope CanariasProtectedHomeRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope CanariasProtectedHomeRate:
+  definition applicable equals
+    transfer and (protected_public or protected_private) and first_habitual_home
+
+  definition applicable_rate equals
+    if applicable then 0.0 else 0.0
+```
