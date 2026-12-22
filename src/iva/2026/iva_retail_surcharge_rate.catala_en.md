@@ -12,11 +12,11 @@ Los tipos del recargo de equivalencia serán los siguientes:
 
 4.º Para las entregas de bienes objeto del Impuesto Especial sobre las Labores del Tabaco, el 1,75 por ciento.
 
-- Téngase en cuenta que esta última actualización del artículo surte efectos desde el 1 de septiembre de 2012.
+    > Téngase en cuenta que esta última actualización del artículo surte efectos desde el 1 de septiembre de 2012.
 
-- <small>Se modifica, con efectos desde el 1 de septiembre de 2012, por el art. 23.5 del Real Decreto-ley 20/2012, de 13 de julio. [Ref. BOE-A-2012-9364](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9364).</small>
+    > <small>Se modifica, con efectos desde el 1 de septiembre de 2012, por el art. 23.5 del Real Decreto-ley 20/2012, de 13 de julio. [Ref. BOE-A-2012-9364](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9364).</small>
 
-- <small>Se modifica por el art. 10.15 de la Ley 13/1996, de 30 de diciembre. [Ref. BOE-A-1996-29117](https://www.boe.es/buscar/doc.php?id=BOE-A-1996-29117)</small>
+    > <small>Se modifica por el art. 10.15 de la Ley 13/1996, de 30 de diciembre. [Ref. BOE-A-1996-29117](https://www.boe.es/buscar/doc.php?id=BOE-A-1996-29117)</small>
 
 ###### Artículo 162. Liquidación e ingreso.
 
@@ -26,9 +26,9 @@ La liquidación y el ingreso del recargo de equivalencia se efectuarán conjunta
 
 Uno. El Impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente.
 
-- **Atención:** esta última actualización del apartado 1 surte efectos desde el 1 de septiembre de 2012.
+    > **Atención:** esta última actualización del apartado 1 surte efectos desde el 1 de septiembre de 2012.
 
-- <small>Se modifica el apartado 1, con efectos desde el 1 de enero de 1995, por el art. 78.1 de la Ley 41/1994, de 30 de diciembre. [Ref. BOE-A-1994-28967](https://www.boe.es/buscar/doc.php?id=BOE-A-1994-28967)</small>
+    > <small>Se modifica el apartado 1, con efectos desde el 1 de enero de 1995, por el art. 78.1 de la Ley 41/1994, de 30 de diciembre. [Ref. BOE-A-1994-28967](https://www.boe.es/buscar/doc.php?id=BOE-A-1994-28967)</small>
 
 ###### Artículo 91. Tipos impositivos reducidos.
 
