@@ -1,0 +1,502 @@
+[
+  {
+    "index": 4024,
+    "name": "FounderBenefitLimit",
+    "kind": "percent",
+    "value": "10",
+    "unit": "EUR",
+    "scope_es": "Importe máximo conjunto de derechos económicos especiales de fundadores sobre beneficios netos de balance tras deducir la dotación a reserva legal.",
+    "quote": "cuyo valor en conjunto, cualquiera que sea su naturaleza, no podrá exceder del diez por ciento de los beneficios netos obtenidos según balance, una vez deducida la cuota destinada a",
+    "doubt": ""
+  },
+  {
+    "index": 4045,
+    "name": "InitialSubscriptionMinimum",
+    "kind": "percent",
+    "value": "25",
+    "unit": "EUR",
+    "scope_es": "Importe mínimo a desembolsar sobre nominal de cada acción para la suscripción en fundación sucesiva.",
+    "quote": "en el mismo, o del de su prórroga, si la hubiere, previo desembolso de un veinticinco por ciento, al menos, del importe nominal de cada una de ellas, que deberá depositarse a nombre",
+    "doubt": ""
+  },
+  {
+    "index": 4075,
+    "name": "DissentingMemberShare",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima en capital del socio que votó en contra para ejercitar la acción de responsabilidad por aportaciones no dinerarias.",
+    "quote": "que hubiera votado en contra del acuerdo siempre que represente, al menos, el cinco por ciento de la cifra del capital social y por cualquier acreedor en caso de insolvencia de la",
+    "doubt": ""
+  },
+  {
+    "index": 4149,
+    "name": "ReciprocalHoldingLimit",
+    "kind": "le",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Límite permitido de participación recíproca sobre el capital de la participada fuera de excepciones.",
+    "quote": "No podrán establecerse participaciones recíprocas que excedan del diez por ciento de la cifra de capital de las sociedades participadas. La prohibición afectará también",
+    "doubt": ""
+  },
+  {
+    "index": 4151,
+    "name": "ReciprocalReserveTrigger",
+    "kind": "gt",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Detección del exceso de participación recíproca computada en activo respecto del capital para constituir reserva mientras se reduce.",
+    "quote": "equivalente al importe de las participaciones recíprocas que excedan del diez por ciento del capital computadas en el activo.",
+    "doubt": ""
+  },
+  {
+    "index": 4153,
+    "name": "SubsequentPurchaseNotice",
+    "kind": "gt",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Umbral para repetir notificación por cada adquisición sucesiva como porcentaje del capital de la otra sociedad.",
+    "quote": "habrá de repetirse para cada una de las sucesivas adquisiciones que superen el 5 por ciento del capital.",
+    "doubt": ""
+  },
+  {
+    "index": 4158,
+    "name": "EssentialAssetPresumption",
+    "kind": "gt",
+    "value": "25",
+    "unit": "percent_points",
+    "scope_es": "Presunción de activo esencial por importe de la operación respecto del valor de activos del último balance aprobado.",
+    "quote": "el carácter esencial del activo cuando el importe de la operación supere el veinticinco por ciento del valor de los activos que figuren en el último balance aprobado.",
+    "doubt": ""
+  },
+  {
+    "index": 4166,
+    "name": "MinorityMeetingRequest",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima conjunta en capital para exigir convocatoria de junta general en sociedad no cotizada.",
+    "quote": "general cuando lo soliciten uno o varios socios que representen, al menos, el cinco por ciento del capital social, expresando en la solicitud los asuntos a tratar.",
+    "doubt": ""
+  },
+  {
+    "index": 4170,
+    "name": "MeetingSupplementRequest",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Capital mínimo de accionistas de anónima no cotizada para pedir publicación del complemento de convocatoria.",
+    "quote": "1\\. En la sociedad anónima, los accionistas que representen, al menos, el cinco por ciento del capital social, podrán solicitar que se publique un complemento a la convocatoria",
+    "doubt": ""
+  },
+  {
+    "index": 4192,
+    "name": "OrdinaryMeetingQuorum",
+    "kind": "ge",
+    "value": "25",
+    "unit": "percent_points",
+    "scope_es": "Quórum ordinario de primera convocatoria de anónima sin refuerzo estatutario sobre capital suscrito con voto presente o representado respecto del total con voto.",
+    "quote": "cuando los accionistas presentes o representados posean, al menos, el veinticinco por ciento del capital suscrito con derecho de voto. Los estatutos podrán fijar un quórum",
+    "doubt": ""
+  },
+  {
+    "index": 4193,
+    "name": "SpecialMeetingQuorum",
+    "kind": "ge",
+    "value": "50",
+    "unit": "percent_points",
+    "scope_es": "Quórum reforzado legal en primera convocatoria para acuerdos especiales de anónima sin aumento estatutario, sobre capital suscrito con voto presente o representado respecto del total con voto.",
+    "quote": "concurrencia de accionistas presentes o representados que posean, al menos, el cincuenta por ciento del capital suscrito con derecho de voto.",
+    "doubt": ""
+  },
+  {
+    "index": 4195,
+    "name": "MemberInformationShare",
+    "kind": "ge",
+    "value": "25",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima sobre capital de limitada que impide denegar información solicitada.",
+    "quote": "cuando la solicitud esté apoyada por socios que representen, al menos, el veinticinco por ciento del capital social.",
+    "doubt": ""
+  },
+  {
+    "index": 4201,
+    "name": "AbsoluteMajorityTrigger",
+    "kind": "gt",
+    "value": "50",
+    "unit": "percent_points",
+    "scope_es": "Umbral de capital presente o representado respecto del capital con voto para aplicar mayoría absoluta a acuerdos del artículo 194 sin refuerzo estatutario.",
+    "quote": "que se refiere el artículo 194, si el capital presente o representado supera el cincuenta por ciento bastará con que el acuerdo se adopte por mayoría absoluta. Sin embargo, se requerirá",
+    "doubt": ""
+  },
+  {
+    "index": 4206,
+    "name": "ShareholderChallenge",
+    "kind": "ge",
+    "value": "1",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima conjunta en capital de socios anteriores al acuerdo para impugnación ordinaria de no cotizada sin rebaja estatutaria.",
+    "quote": "del acuerdo, siempre que representen, individual o conjuntamente, al menos el uno por ciento del capital.",
+    "doubt": ""
+  },
+  {
+    "index": 4228,
+    "name": "WaiverMeetingThreshold",
+    "kind": "gt",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Umbral del valor de la transacción respecto de activos sociales que exige acuerdo de junta para la dispensa.",
+    "quote": "remuneración de terceros, o afecte a una transacción cuyo valor sea superior al diez por ciento de los activos sociales. En las sociedades de responsabilidad limitada, también deberá",
+    "doubt": ""
+  },
+  {
+    "index": 4229,
+    "name": "SignificantInfluence",
+    "kind": "ge",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Presunción de influencia significativa del administrador por participación en el capital social.",
+    "quote": "que otorga influencia significativa cualquier participación igual o superior al 10 % del capital social o de los derechos de voto o en atención a la cual se ha podido",
+    "doubt": ""
+  },
+  {
+    "index": 4230,
+    "name": "GroupTransactionThreshold",
+    "kind": "gt",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Competencia de junta por importe de operación intragrupo individual con conflicto de interés respecto del activo total.",
+    "quote": "de operaciones previstas en un acuerdo o contrato marco sea superior al 10 % del activo total de la sociedad.",
+    "doubt": ""
+  },
+  {
+    "index": 4257,
+    "name": "ShortBalanceAssetLimit",
+    "kind": "le",
+    "value": "4000000",
+    "unit": "EUR",
+    "scope_es": "Criterio aislado de activo total al cierre de un ejercicio para balance abreviado, sin evaluar otros criterios ni permanencia.",
+    "quote": "a) Que el total de las partidas del activo no supere los cuatro millones de euros.",
+    "doubt": ""
+  },
+  {
+    "index": 4260,
+    "name": "NotesOwnershipThreshold",
+    "kind": "ge",
+    "value": "20",
+    "unit": "percent_points",
+    "scope_es": "Participación directa o indirecta sobre capital de otra sociedad que activa por sí misma la información de la indicación segunda de la memoria.",
+    "quote": "o en las que posea, directa o indirectamente, un porcentaje no inferior al veinte por ciento de su capital, o en las que sin llegar a dicho porcentaje ejerza una influencia",
+    "doubt": ""
+  },
+  {
+    "index": 4265,
+    "name": "MinorityAuditorRequest",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima de socios sobre capital para instar nombramiento registral de auditor en sociedad no obligada a verificación.",
+    "quote": "anuales a verificación por un auditor, los socios que representen, al menos, el cinco por ciento del capital social podrán solicitar del registrador mercantil del domicilio social",
+    "doubt": ""
+  },
+  {
+    "index": 4266,
+    "name": "AuditorRemovalRequest",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Participación mínima sobre derechos de voto para instar revocación de auditor en sociedad de interés público.",
+    "quote": "tratándose de sociedades de interés público, los accionistas que representen el 5 por ciento o más de los derechos de voto o del capital, la Comisión de Auditoría o el Instituto",
+    "doubt": ""
+  },
+  {
+    "index": 4272,
+    "name": "DocumentInspection",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Mínimo de capital de socios de limitada para examinar documentos soporte de cuentas sin disposición estatutaria contraria.",
+    "quote": "o socios de la sociedad de responsabilidad limitada que representen al menos el cinco por ciento del capital podrán examinar en el domicilio social, por sí o en unión de experto",
+    "doubt": ""
+  },
+  {
+    "index": 4279,
+    "name": "LateFilingTurnover",
+    "kind": "gt",
+    "value": "6000000",
+    "unit": "EUR",
+    "scope_es": "Volumen de facturación anual de sociedad o grupo que activa el límite incrementado de multa por retraso en depósito de cuentas.",
+    "quote": "caso, el grupo de sociedades tenga un volumen de facturación anual superior a 6.000.000 euros",
+    "doubt": ""
+  },
+  {
+    "index": 4294,
+    "name": "OutstandingCapitalLimit",
+    "kind": "le",
+    "value": "3",
+    "unit": "percent_points",
+    "scope_es": "Máximo pendiente de desembolso respecto del capital social para permitir aumento dinerario en anónima.",
+    "quote": "el aumento si existe una cantidad pendiente de desembolso que no exceda del tres por ciento del capital social.",
+    "doubt": ""
+  },
+  {
+    "index": 4296,
+    "name": "DebtConversionMinimum",
+    "kind": "ge",
+    "value": "25",
+    "unit": "percent_points",
+    "scope_es": "Proporción mínima de créditos líquidos vencidos y exigibles respecto del total a compensar en aumento de capital de anónima.",
+    "quote": "del capital de la anónima se realice por compensación de créditos, al menos, un veinticinco por ciento de los créditos a compensar deberán ser líquidos, estar vencidos y ser exigibles, y el",
+    "doubt": ""
+  },
+  {
+    "index": 4298,
+    "name": "ReserveCapitalizationFloor",
+    "kind": "percent",
+    "value": "10",
+    "unit": "EUR",
+    "scope_es": "Porción de referencia no capitalizable de la reserva legal calculada sobre el capital ya aumentado de la anónima.",
+    "quote": "si la sociedad fuera de responsabilidad limitada, o en la parte que exceda del diez por ciento del capital ya aumentado, si la sociedad fuera anónima.",
+    "doubt": ""
+  },
+  {
+    "index": 4317,
+    "name": "LossReductionObstacle",
+    "kind": "gt",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Obstáculo a la reducción por pérdidas en anónima por exceso de reserva legal respecto del capital tras la reducción.",
+    "quote": "o cuando la reserva legal, una vez efectuada la reducción, exceda del diez por ciento del capital.",
+    "doubt": ""
+  },
+  {
+    "index": 4342,
+    "name": "DividendDistributionFloor",
+    "kind": "percent",
+    "value": "25",
+    "unit": "EUR",
+    "scope_es": "Importe de referencia para distribución mínima a efectos de separación sobre beneficios legalmente distribuibles obtenidos en el ejercicio anterior.",
+    "quote": "la junta general no acordara la distribución como dividendo de, al menos, el veinticinco por ciento de los beneficios obtenidos durante el ejercicio anterior que sean legalmente",
+    "doubt": ""
+  },
+  {
+    "index": 4346,
+    "name": "MemberExclusionThreshold",
+    "kind": "ge",
+    "value": "25",
+    "unit": "percent_points",
+    "scope_es": "Participación sobre capital que exige resolución judicial adicional para excluir al socio disconforme fuera de la excepción por condena del administrador.",
+    "quote": "a la sociedad, la exclusión de un socio con participación igual o superior al veinticinco por ciento en el capital social requerirá, además del acuerdo de la junta general, resolución",
+    "doubt": ""
+  },
+  {
+    "index": 4410,
+    "name": "BondSyndicateExpenses",
+    "kind": "percent",
+    "value": "2",
+    "unit": "EUR",
+    "scope_es": "Máximo de gastos de sostenimiento del sindicato sobre intereses anuales devengados por las obligaciones emitidas.",
+    "quote": "a cargo de la sociedad emisora, sin que en ningún caso puedan exceder del dos por ciento de los intereses anuales devengados por las obligaciones emitidas.",
+    "doubt": ""
+  },
+  {
+    "index": 4463,
+    "name": "EuropeanMeetingRequest",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Capital mínimo de accionistas para exigir a la dirección convocatoria de junta general en sociedad anónima europea dual no cotizada.",
+    "quote": "general cuando lo soliciten accionistas que sean titulares de, al menos, el cinco por ciento del capital social.",
+    "doubt": ""
+  },
+  {
+    "index": 4465,
+    "name": "EuropeanAgendaRequest",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Capital mínimo de accionistas minoritarios para pedir inclusión de asuntos en el orden del día de sociedad anónima europea no cotizada.",
+    "quote": "Los accionistas minoritarios que sean titulares de, al menos, el cinco por ciento del capital social podrán solicitar la inclusión de asuntos en el orden del día de la",
+    "doubt": ""
+  },
+  {
+    "index": 4468,
+    "name": "AssociationIdentification",
+    "kind": "ge",
+    "value": "1",
+    "unit": "percent_points",
+    "scope_es": "Porcentaje mínimo de capital de la asociación de accionistas constituida en la emisora para conocer la identidad de accionistas.",
+    "quote": "se hubieran constituido en la sociedad emisora y que representen al menos el uno por ciento del capital social, así como los accionistas que tengan individual o conjuntamente una",
+    "doubt": ""
+  },
+  {
+    "index": 4469,
+    "name": "BeneficiaryIdentification",
+    "kind": "ge",
+    "value": "1",
+    "unit": "percent_points",
+    "scope_es": "Porcentaje mínimo de capital de asociación de accionistas para identificar beneficiarios últimos.",
+    "quote": "central de valores. Las asociaciones de accionistas que representen al menos el uno por ciento del capital social o los accionistas que sean titulares individual o conjuntamente de",
+    "doubt": ""
+  },
+  {
+    "index": 4476,
+    "name": "SubscriptionExpertTrigger",
+    "kind": "gt",
+    "value": "20",
+    "unit": "percent_points",
+    "scope_es": "Umbral de la propuesta de emisión con exclusión de suscripción preferente sobre capital para exigir informe de experto en el supuesto general de cotizada.",
+    "quote": "con exclusión del derecho de suscripción preferente, por un importe superior al 20 % del capital. En los casos en los que el importe de la emisión sea inferior al 20 % del",
+    "doubt": ""
+  },
+  {
+    "index": 4478,
+    "name": "DelegatedIncreaseLimit",
+    "kind": "le",
+    "value": "20",
+    "unit": "percent_points",
+    "scope_es": "Límite de delegación de aumento con exclusión de suscripción preferente respecto del capital de cotizada al autorizar.",
+    "quote": "exclusión del derecho de suscripción preferente no podrá referirse a más del veinte por ciento del capital de la sociedad en el momento de la autorización.",
+    "doubt": ""
+  },
+  {
+    "index": 4481,
+    "name": "TreasuryShareLimit",
+    "kind": "le",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Máximo de autocartera computable respecto del capital suscrito de cotizada.",
+    "quote": "y, en su caso, la sociedad dominante y sus filiales, no podrá ser superior al diez por ciento del capital suscrito.",
+    "doubt": ""
+  },
+  {
+    "index": 4482,
+    "name": "ConvertibleExpertExemption",
+    "kind": "lt",
+    "value": "20",
+    "unit": "percent_points",
+    "scope_es": "Emisión de obligaciones convertibles de cotizada respecto del capital para dispensa de informes de experto independiente.",
+    "quote": "414 y en la letra b) del apartado 2 del artículo 417 cuando esta no alcance el veinte por ciento del capital. La sociedad cotizada podrá, no obstante, obtener voluntariamente dichos",
+    "doubt": ""
+  },
+  {
+    "index": 4483,
+    "name": "DelegatedConversionLimit",
+    "kind": "le",
+    "value": "20",
+    "unit": "percent_points",
+    "scope_es": "Límite del número agregado de acciones computables de conversión y delegación respecto del número de acciones del capital al autorizar.",
+    "quote": "al amparo de la delegación prevista en el artículo 506, no podrá exceder del veinte por ciento del número de acciones integrantes del capital social en el momento de la",
+    "doubt": ""
+  },
+  {
+    "index": 4484,
+    "name": "ListedEssentialAssets",
+    "kind": "gt",
+    "value": "25",
+    "unit": "percent_points",
+    "scope_es": "Presunción de carácter esencial de actividades y activos operativos de cotizada por volumen de operación respecto del total de activos del balance.",
+    "quote": "y de los activos operativos cuando el volumen de la operación supere el veinticinco por ciento del total de activos del balance.",
+    "doubt": ""
+  },
+  {
+    "index": 4492,
+    "name": "ListedAgendaRequest",
+    "kind": "ge",
+    "value": "3",
+    "unit": "percent_points",
+    "scope_es": "Capital mínimo para solicitar publicación del complemento de convocatoria de junta ordinaria en cotizada.",
+    "quote": "1\\. Los accionistas que representen al menos el tres por ciento del capital social podrán solicitar que se publique un complemento a la convocatoria",
+    "doubt": ""
+  },
+  {
+    "index": 4506,
+    "name": "TakeoverVotingThreshold",
+    "kind": "ge",
+    "value": "70",
+    "unit": "percent_points",
+    "scope_es": "Participación alcanzada por oferente tras oferta pública sobre capital con voto para neutralizar limitaciones de voto sin excepción de reciprocidad.",
+    "quote": "de adquisición, el oferente haya alcanzado un porcentaje igual o superior al 70 por ciento del capital que confiera derechos de voto, salvo que dicho oferente no estuviera",
+    "doubt": ""
+  },
+  {
+    "index": 4509,
+    "name": "LoyaltyVotingMajority",
+    "kind": "ge",
+    "value": "60",
+    "unit": "percent_points",
+    "scope_es": "Voto favorable mínimo sobre capital presente o representado para introducir voto doble por lealtad con asistencia de al menos la mitad del capital suscrito con voto, sin refuerzo estatutario.",
+    "quote": "de voto doble por lealtad será necesario el voto favorable de, al menos, el sesenta por ciento del capital presente o representado en la junta si asisten accionistas que representen",
+    "doubt": ""
+  },
+  {
+    "index": 4529,
+    "name": "ExecutiveCoolingPeriod",
+    "kind": "ge",
+    "value": "5",
+    "unit": "years",
+    "scope_es": "Años transcurridos desde el cese como consejero ejecutivo del grupo para superar este impedimento de independencia.",
+    "quote": "Quienes hayan sido empleados o consejeros ejecutivos de sociedades del grupo, salvo que hubieran transcurrido 3 ó 5 años, respectivamente, desde el cese en esa relación.",
+    "doubt": ""
+  },
+  {
+    "index": 4537,
+    "name": "RelatedShareholder",
+    "kind": "ge",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Derechos de voto mínimos del accionista para considerarlo contraparte vinculada por este criterio.",
+    "quote": "o sus sociedades dependientes con consejeros, con accionistas titulares de un 10 % o más de los derechos de voto o representados en el consejo de administración de la",
+    "doubt": ""
+  },
+  {
+    "index": 4538,
+    "name": "RelatedDisclosure",
+    "kind": "ge",
+    "value": "5",
+    "unit": "percent_points",
+    "scope_es": "Umbral de publicación de operaciones vinculadas por importe computable respecto del total de partidas de activo.",
+    "quote": "a) el 5 por ciento del total de las partidas del activo",
+    "doubt": ""
+  },
+  {
+    "index": 4539,
+    "name": "RelatedApproval",
+    "kind": "ge",
+    "value": "10",
+    "unit": "percent_points",
+    "scope_es": "Competencia de junta para aprobar operaciones vinculadas por importe o valor respecto del activo del último balance anual aprobado.",
+    "quote": "aprobar las operaciones vinculadas cuyo importe o valor sea igual o superior al 10 % del total de las partidas del activo según el último balance anual aprobado por la",
+    "doubt": ""
+  },
+  {
+    "index": 4547,
+    "name": "AcquisitionAgreementTerm",
+    "kind": "le",
+    "value": "36",
+    "unit": "months",
+    "scope_es": "Plazo estatutario inicial máximo en meses para formalizar el acuerdo de adquisición en cotizada con propósito de adquisición.",
+    "quote": "cotizada con propósito para la adquisición deberán contemplar un plazo de 36 meses como máximo para la formalización del acuerdo de adquisición. Este plazo podrá ser",
+    "doubt": ""
+  },
+  {
+    "index": 4554,
+    "name": "AssociationExclusion",
+    "kind": "gt",
+    "value": "0.5",
+    "unit": "percent_points",
+    "scope_es": "Participación sobre capital con voto que impide al accionista integrar una asociación de accionistas de cotizada.",
+    "quote": "formar parte de ellas los accionistas con una participación superior al 0,5 por ciento del capital con derecho de voto de la sociedad.",
+    "doubt": ""
+  },
+  {
+    "index": 4556,
+    "name": "RemunerationPrivacy",
+    "kind": "ge",
+    "value": "10",
+    "unit": "years",
+    "scope_es": "Años desde publicación del informe de remuneraciones para cesar el acceso público a los datos personales de administradores.",
+    "quote": "incluidos en el informe al que se refiere este apartado transcurridos 10 años desde su publicación.",
+    "doubt": ""
+  }
+]
