@@ -1,0 +1,686 @@
+[
+  {
+    "unit": "CCAA_ANDALUCIA:2026:art-25-bis",
+    "group": 1,
+    "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+    "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+    "start": 614,
+    "end": 619,
+    "article_sha256": "0627ca2cca277a83a99d84966b1e28ef06e8b1cf556586eb0023a41bb6f1b00c"
+  },
+  {
+    "unit": "CCAA_ANDALUCIA:2026:art-29",
+    "group": 2,
+    "source": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+    "source_sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+    "start": 668,
+    "end": 677,
+    "article_sha256": "b411535262244be893ea55d5a75defbccd4a102b2444ad4ed90c5a1e38c14e53"
+  },
+  {
+    "unit": "CCAA_ASTURIAS:2026:art-23",
+    "group": 1,
+    "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+    "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+    "start": 1213,
+    "end": 1218,
+    "article_sha256": "2f12ef387d181d880d0d0a2df86714ec55a9d3188c6fbb61457955ff5675fa71"
+  },
+  {
+    "unit": "CCAA_ASTURIAS:2026:art-32-quater",
+    "group": 0,
+    "source": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+    "source_sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
+    "start": 1371,
+    "end": 1376,
+    "article_sha256": "22b6582230b5c52f37a8130195a509e64af89eecd5d349146e547fe6e398576a"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-5-sexties",
+    "group": 0,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 592,
+    "end": 599,
+    "article_sha256": "ff22bf4bd931c5d109cc2107974b27bde883430f1796827a950fcd401901c07b"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-14-quater",
+    "group": 1,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1051,
+    "end": 1078,
+    "article_sha256": "f375b38ef0b951c23388b0a04ce18445e13704c7cd77101d958bc3f3c5a73efa"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-14-sexties",
+    "group": 1,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1085,
+    "end": 1106,
+    "article_sha256": "6588dad7cfb312753c0bcc44aabd799e487d1afc1a324eefcbd85b7ca7496ca6"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-19-ter",
+    "group": 1,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1185,
+    "end": 1206,
+    "article_sha256": "b97e3232bf5cd3364810fadb79c607f3b0f440e70ef46984e781b52ccaeae750"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-19-quater",
+    "group": 1,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1207,
+    "end": 1230,
+    "article_sha256": "71013c778fe7a0f07a8ecb06942c010d633d535b19cfc4cb66d586352deb0219"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-23",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1275,
+    "end": 1306,
+    "article_sha256": "0bd0edbd69aaa27f0b6bb6134dd95eaeef6f72ca4908c8961e015c029fd106c5"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-24",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1307,
+    "end": 1314,
+    "article_sha256": "1fbd2fad87800c7decf2a436e96995c8a8dad8919b159c57770d3264b2d66de4"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-25",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1315,
+    "end": 1330,
+    "article_sha256": "53036c5d23a46c1c3f2c60517364601052b09144940226e3428151ef8061cb63"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-26",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1331,
+    "end": 1346,
+    "article_sha256": "c2f5844b7cc5b09661604c698d31f4c29d8a0d4e12554db50a0b223aa2fb5fc8"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-28",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1357,
+    "end": 1384,
+    "article_sha256": "d27dcfc929fab20f5bc670977765bcc74f4ac1643d553f288a256ab0f61cbe82"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-28-bis",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1385,
+    "end": 1414,
+    "article_sha256": "443ef8f00167b6b7d82e6a73b55caacc7746f39bc1f5463f36ac37b19fe7eebb"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-28-ter",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1415,
+    "end": 1444,
+    "article_sha256": "37111fd0b6247deddb4b0e393e2bf811c8af7d98626a72b43b4378ee4140aac0"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-32",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1463,
+    "end": 1486,
+    "article_sha256": "55dd92c4abefd59c3a1b4ab25443716a6a40cb8ec73bfabe8e2a3c9b9731b5e4"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-32-bis",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1487,
+    "end": 1494,
+    "article_sha256": "834ba8c35c58762666dba9ed84a1e4afa58fdb4125b003828d70c3403babb7ae"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-36",
+    "group": 1,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1567,
+    "end": 1582,
+    "article_sha256": "f8bc916f4249591208cc254b2ae004fdcf9656bfe5560d80f2da5d3c1572a573"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-36-bis",
+    "group": 1,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1583,
+    "end": 1600,
+    "article_sha256": "59fff99a7956750cbf4c3aa7436cb2e79afda0d59aeec16308e8b2dfcd509bd4"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-43",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1637,
+    "end": 1652,
+    "article_sha256": "343ba55e53ff464794e1c01569e2e95d13cc56d9f878c1ef403e47c48c4dd136"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-45",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1667,
+    "end": 1696,
+    "article_sha256": "67491baee4b632591a80de48ae7ea279c95cd5536f93d2f7d3b8dd023eeb53df"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-45-bis",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1697,
+    "end": 1726,
+    "article_sha256": "6a91fc3a07a72d8ade333749147a144b5bb53c49d565280f9d60eda34fcf406d"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-45-ter",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1727,
+    "end": 1756,
+    "article_sha256": "daef2e6f2a6a987d88a2588fb1acafc735ae1eb1166db7418c50feaffa85d016"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-47",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1767,
+    "end": 1770,
+    "article_sha256": "f9e61834a111e3575a554b72537fea0bf03e23160d1f56b70e1307a754eed62d"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-47-bis",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1771,
+    "end": 1792,
+    "article_sha256": "ade0a2baf54cc0c9e791c3d819f4aad171ebf11ba19c4aee44b217ba417d79c9"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-48",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1793,
+    "end": 1820,
+    "article_sha256": "e936ecaf46e58ce6ef25c5a273035e11f62132d004bb25d039a7ce2aa15a4964"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-50",
+    "group": 2,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1825,
+    "end": 1850,
+    "article_sha256": "f71f5ab1cde3229381acf6d61b1a7079f2d0fc324c89eba086832e7ea2f60505"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-53-bis",
+    "group": 1,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1903,
+    "end": 1926,
+    "article_sha256": "fa9d0125c1128400924c560e3db51119b97f0c370660a15e66ddbcd0f1d02447"
+  },
+  {
+    "unit": "CCAA_ILLES_BALEARS:2026:art-54",
+    "group": 0,
+    "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+    "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+    "start": 1933,
+    "end": 1962,
+    "article_sha256": "38072bd9c4cceac1ba99800ce7943ba4ea2f48ff9ca6427e9d043bc5e5db60df"
+  },
+  {
+    "unit": "CCAA_CANARIAS:2026:art-20",
+    "group": 2,
+    "source": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+    "source_sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
+    "start": 919,
+    "end": 948,
+    "article_sha256": "b0526a42de4e66075d341592232c9b14b77cef3aaf1d00b11a9286d7ea7b69b8"
+  },
+  {
+    "unit": "CCAA_CANTABRIA:2026:art-4-bis",
+    "group": 1,
+    "source": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+    "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+    "start": 593,
+    "end": 598,
+    "article_sha256": "dacc3b8e62b90a5a8c4c1cef3e5a6ab46ff1f64ecec12a9345b5849d7fbd1974"
+  },
+  {
+    "unit": "CCAA_CANTABRIA:2026:art-17",
+    "group": 1,
+    "source": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+    "source_sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
+    "start": 1475,
+    "end": 1508,
+    "article_sha256": "124a3051d7ab82d6c12ede1201e59432e10b3e49f38474b551c258aae283aa86"
+  },
+  {
+    "unit": "CCAA_CASTILLA_LA_MANCHA:2026:art-13",
+    "group": 0,
+    "source": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+    "source_sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568",
+    "start": 669,
+    "end": 700,
+    "article_sha256": "8b33257aaca08f14be07446275f5a4167fada586ab03e40400915c4d9664152b"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-622-1",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 505,
+    "end": 510,
+    "article_sha256": "e31a0834cd49a653793768eb49a658db7c3081f3073f344127bf550d71f890ca"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-631-5",
+    "group": 2,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 593,
+    "end": 598,
+    "article_sha256": "44d644b7ce5572776b75c311c767f443c0063dd61237aff443182cc4faf6b204"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-633-4",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1427,
+    "end": 1488,
+    "article_sha256": "fad27f3ed4e59feb22ad62fd57e9976c5089ac01a49c9e40d74483a4fd21d1a0"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-641-7",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1710,
+    "end": 1715,
+    "article_sha256": "590e757549eb8a805bb1d17b570dd21e51184ceaf4caf2aaf927714b0560d97f"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-641-10",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1728,
+    "end": 1745,
+    "article_sha256": "b4a557c7271b5ad5c263629e707f791822af04d9f4a6a33572e4fcd2e1beae16"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-641-11",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1746,
+    "end": 1761,
+    "article_sha256": "cd85835cf8bfb0e1dd0e53404cb84a88106be5c85413eebca7523f1a5859720b"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-641-13",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1770,
+    "end": 1783,
+    "article_sha256": "c1f9c1e41650db90cf0c50e860cc5533d7da30d93adf736264863fd515a66327"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-641-14",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1784,
+    "end": 1803,
+    "article_sha256": "ea07f5f617176adf6e747797541550edd886f7d16148b88194698ba009288993"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-641-15",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1804,
+    "end": 1823,
+    "article_sha256": "64b56ba39874f92c4d1f81fc25460ce393038556bcd0eb44b494348feabe1e0c"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-641-16",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1824,
+    "end": 1833,
+    "article_sha256": "0fb09a67833feae81fc10ee184a4fb2f502c75d064d08647734baf69e9e2d091"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-642-2",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1860,
+    "end": 1871,
+    "article_sha256": "45eed49c51af990a8e0dc0a1b74894b9b248a474715b91a2d0d81572e9b1f637"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-642-4",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1878,
+    "end": 1885,
+    "article_sha256": "281abebf45646ec29eea7a912df2c977afcc3813f03aa9668a5896ec1d7bf2eb"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-642-6",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1890,
+    "end": 1899,
+    "article_sha256": "5adce49736e1a0a36fcd63d1c1843e78d35c5115d76d9726e00c4a1259f49a3b"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-642-7",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1900,
+    "end": 1911,
+    "article_sha256": "5222b807c8fc8a38f52a0c2d38aa0a071f94c8dc7cd16e2a15b6e513ac003c7b"
+  },
+  {
+    "unit": "CCAA_CATALUNA:2026:art-642-8",
+    "group": 1,
+    "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+    "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+    "start": 1912,
+    "end": 1921,
+    "article_sha256": "a7ff68fc234b2a6a72569005d06c1bac72e3766d373881af8c7ae2f0a7d5844e"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-15-bis",
+    "group": 1,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 784,
+    "end": 791,
+    "article_sha256": "30ab6857242ab32f33cf13db4a57a467c7799cf0f16f97e3d84dbd01d65992a9"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-18",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 808,
+    "end": 821,
+    "article_sha256": "ddbf89243e612ae99791ef3609b56deea85dfe4c5a3f7d169819dede56890ab6"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-19",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 822,
+    "end": 853,
+    "article_sha256": "2cbaad3b550f914df3e67f98b589b5dc061b0b174c12315b343fc8ee6fd63c2d"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-19-bis",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 854,
+    "end": 893,
+    "article_sha256": "7fcf746aa5694d12fe82dafbe39a5c66d9903e1091be4e5de6d84966de6014fe"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-21",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 948,
+    "end": 979,
+    "article_sha256": "b461a29602206703aadb1948dc9d500f786d918f147953c7026bbaef9cc20a4d"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-22",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 980,
+    "end": 1013,
+    "article_sha256": "a49b1137b7d7f93f812816a9bf936cf280e7a263483cc92b43f4aa1207b0e5e5"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-23",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 1014,
+    "end": 1049,
+    "article_sha256": "02b99634486b5646599642b14196a6f18d68e52106eb01a668480dbb404d8a77"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-24",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 1050,
+    "end": 1085,
+    "article_sha256": "8e144d1ec916941897770f25b932709ea84d819364c3ddbb384e328dd00658dd"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-25",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 1086,
+    "end": 1121,
+    "article_sha256": "5fb74fe17196d9e47afa8a735856cf74417dce811c856d795d54dfecca72c608"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-27",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 1128,
+    "end": 1161,
+    "article_sha256": "c9be3d749c600f7d8453e20ee2619197f3044e8f8a4c8afef48a4a93b573d276"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-29",
+    "group": 2,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 1168,
+    "end": 1181,
+    "article_sha256": "d515892b382ec4d4417c1969d64712783d3031d572a12a8fa5669ee2011ba334"
+  },
+  {
+    "unit": "CCAA_EXTREMADURA:2026:art-30",
+    "group": 1,
+    "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+    "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+    "start": 1182,
+    "end": 1211,
+    "article_sha256": "350c870e834c666833f8ef0aed9a1bd9509443bdfc385023852fd0af74e077da"
+  },
+  {
+    "unit": "CCAA_GALICIA:2026:art-6",
+    "group": 2,
+    "source": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+    "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+    "start": 751,
+    "end": 798,
+    "article_sha256": "acaf51b84faad46a87b144455cf4d81381aa033dad8113f8450b44afb576a844"
+  },
+  {
+    "unit": "CCAA_MADRID:2026:art-20",
+    "group": 1,
+    "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "start": 873,
+    "end": 878,
+    "article_sha256": "84d644a35616a897df584a2e4ea265fd00c398bf2e0d94318952e7c5e686b6c4"
+  },
+  {
+    "unit": "CCAA_MADRID:2026:art-30-bis",
+    "group": 1,
+    "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "start": 1234,
+    "end": 1251,
+    "article_sha256": "950df9caf036261696136f79c3d783f5d3dd6b9b9f5c439190d0f20461d9a214"
+  },
+  {
+    "unit": "CCAA_MADRID:2026:art-30-ter",
+    "group": 1,
+    "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "start": 1252,
+    "end": 1265,
+    "article_sha256": "4f4d19f22a8a4a3cd1932d953ee5eb514fda76769b5e177a76ad620ed4f21dc9"
+  },
+  {
+    "unit": "CCAA_MADRID:2026:art-30-quinques",
+    "group": 1,
+    "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "start": 1274,
+    "end": 1331,
+    "article_sha256": "900604c0256aaa57b66136fd266f0235d03673ca5fd96b9645fe846dbcb68b7d"
+  },
+  {
+    "unit": "CCAA_MADRID:2026:art-38",
+    "group": 1,
+    "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "start": 1394,
+    "end": 1407,
+    "article_sha256": "5c604e056728f30b6bfc02f71a8f90912cf8e1572609b823dcacb3e5d68ca3e3"
+  },
+  {
+    "unit": "CCAA_MADRID:2026:art-38-ter",
+    "group": 1,
+    "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "start": 1426,
+    "end": 1445,
+    "article_sha256": "7dc7065f7d91140050018a7dc875a47dcacb0d4985936c07098d563732709286"
+  },
+  {
+    "unit": "CCAA_MADRID:2026:art-38-quater",
+    "group": 1,
+    "source": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "start": 1446,
+    "end": 1505,
+    "article_sha256": "008edfbd88e99625a8f324cec60340f43c1b3e2a47f8e8387304a30db9a69372"
+  },
+  {
+    "unit": "CCAA_MURCIA:2026:art-13-bis",
+    "group": 0,
+    "source": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
+    "source_sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0",
+    "start": 1571,
+    "end": 1582,
+    "article_sha256": "3d5910bf804835fb61b042783da7df7a30b90ea0c3a44d3c84e5cb1e0788bde5"
+  },
+  {
+    "unit": "CCAA_LA_RIOJA:2026:art-33-bis",
+    "group": 1,
+    "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+    "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+    "start": 845,
+    "end": 852,
+    "article_sha256": "888c5bf8fb072cf412283c90857b5cecd170b57a9714dfc90593d7044b5831d3"
+  },
+  {
+    "unit": "CCAA_LA_RIOJA:2026:art-37",
+    "group": 0,
+    "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+    "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+    "start": 945,
+    "end": 960,
+    "article_sha256": "04888e2419c30b23b604d96c8c257dbb27c39972e4d98e509f0d1388ee32e1a2"
+  },
+  {
+    "unit": "CCAA_LA_RIOJA:2026:art-41",
+    "group": 0,
+    "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+    "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+    "start": 1067,
+    "end": 1092,
+    "article_sha256": "24061fefe17b42ef123192b455ceda311d8b968850e2af64e8529b602d5a0626"
+  },
+  {
+    "unit": "CCAA_LA_RIOJA:2026:art-49",
+    "group": 0,
+    "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+    "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+    "start": 1239,
+    "end": 1258,
+    "article_sha256": "c6b6b31ea34b48288312125445ed713fa246a825b5141d64d5adf61e5568f117"
+  },
+  {
+    "unit": "CCAA_LA_RIOJA:2026:art-53-bis",
+    "group": 0,
+    "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+    "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+    "start": 1285,
+    "end": 1296,
+    "article_sha256": "d17235cceec4549d0190d9252401df916dbc036ce97d3b7e1a365d92b196204b"
+  },
+  {
+    "unit": "CCAA_COMUNITAT_VALENCIANA:2026:art-9-bis",
+    "group": 0,
+    "source": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
+    "source_sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607",
+    "start": 1003,
+    "end": 1014,
+    "article_sha256": "2f0922c5eaeb79c5faebaa2aa3dbd02bdd6b913833b8a522d15753edab8f8139"
+  }
+]
