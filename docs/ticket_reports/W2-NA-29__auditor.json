@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W2-NA-29",
+  "role": "auditor",
+  "module": "Navarre_unions_and_parties_deduction",
+  "thresholds_verified": [
+    "$600.00",
+    "15%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "62.6 y 62.8",
+      "summary": "Revisión estática de fdf67fc2 frente a 7efe929. Coinciden los pasajes de source_lines, las huellas del MANIFEST y la metadata congelada. El test del Coder incluye cero, el umbral y sus dos céntimos adyacentes, y una entrada negativa. Sin negaciones para ocultar conflictos ni reglas de fecha en los pasajes revisados."
+    },
+    {
+      "article": "62.6 y 62.8",
+      "summary": "Bases independientes con máximo anual de 600 euros y cálculo en decimal al 15 % con una conversión final por deducción. El test del Coder fija ambas declaraciones a verdadero y no distingue bases diferentes.",
+      "adr": "003"
+    },
+    {
+      "article": "62.6 y 62.8",
+      "summary": "Se mantiene como hipótesis por sujeto pasivo en conjunta la lectura de N-D-14, registrada como baja y pendiente de ratificación.",
+      "adr": "ADR_2C_navarra_bizkaia"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "62.6",
+      "summary": "El contrato congelado no exige rendimientos del trabajo. Con 600 euros de cuotas declaradas por el sindicato se devuelven 90 euros aunque falten esos rendimientos. El Planner debe explicitar y congelar esta condición o la preselección verificable del importe.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "62.8",
+      "summary": "La declaración del partido no acredita por sí sola el requisito del art. 8.1 de la LO 8/2007 en el contrato congelado. Con 600 euros declarados pero sin acreditación se devuelven 90 euros. El Planner debe distinguir ambos requisitos o documentar y verificar la preselección de las aportaciones.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff 7efe929 lab/na29",
+      "status": "ok"
+    },
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/{bizkaia/NF-13-2013*,navarra/BON-n-2008-90013.md}",
+      "status": "ok"
+    },
+    {
+      "command": "git diff --check 7efe929 lab/na29",
+      "status": "ok"
+    }
+  ]
+}
