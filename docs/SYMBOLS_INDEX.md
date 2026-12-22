@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 374 |
-| Scopes | 810 |
+| Módulos | 394 |
+| Scopes | 830 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7695 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
 
 ## 1. Resumen por módulo
 
@@ -383,7 +383,24 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | 4 | 0 | 1 | `Fiscal_types` |
 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_disability_minimum` | `src/pilot/2026/andalucia_disability_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Andalucia_inheritance_relief` | `src/pilot/2026/andalucia_inheritance_relief.catala_en.md` | 1 | 0 | 0 | — |
+| `Andalucia_property_transfer` | `src/pilot/2026/andalucia_property_transfer.catala_en.md` | 1 | 0 | 0 | — |
+| `Andalucia_transport_rate` | `src/pilot/2026/andalucia_transport_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Aragon_general_notarial_charge` | `src/pilot/2026/aragon_general_notarial_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Aragon_guarantee_charge` | `src/pilot/2026/aragon_guarantee_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Aragon_minor_child_reduction` | `src/pilot/2026/aragon_minor_child_reduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Aragon_personal_minimum` | `src/pilot/2026/aragon_personal_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Aragon_sibling_reduction` | `src/pilot/2026/aragon_sibling_reduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Aragon_waiver_charge` | `src/pilot/2026/aragon_waiver_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_kinship_reduction` | `src/pilot/2026/asturias_kinship_reduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_priority_farm_rate` | `src/pilot/2026/asturias_priority_farm_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_transfer_charge` | `src/pilot/2026/asturias_transfer_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_waiver_rate` | `src/pilot/2026/asturias_waiver_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Corporate_advance_settlement` | `src/pilot/2026/corporate_advance_settlement.catala_en.md` | 1 | 0 | 0 | — |
+| `Corporate_group_rate` | `src/pilot/2026/corporate_group_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Galicia_ip_minimum` | `src/pilot/2026/galicia_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `General_liquidable_base` | `src/pilot/2026/general_liquidable_base.catala_en.md` | 1 | 0 | 0 | — |
 | `Lirpf_estimated_income_criterion` | `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md` | 1 | 0 | 0 | — |
 | `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` | 1 | 0 | 0 | `Lirpf_estimated_income_criterion` |
 | `Madrid_charge_adjustment` | `src/pilot/2026/madrid_charge_adjustment.catala_en.md` | 1 | 0 | 0 | — |
@@ -395,6 +412,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` | 1 | 0 | 0 | `Madrid_property_general_rate` |
 | `Madrid_property_general_rate` | `src/pilot/2026/madrid_property_general_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Madrid_transfer_charge` | `src/pilot/2026/madrid_transfer_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Rioja_guarantee_rate` | `src/pilot/2026/rioja_guarantee_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Rioja_wealth_minimum` | `src/pilot/2026/rioja_wealth_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Withholding_certificate_penalty` | `src/pilot/2026/withholding_certificate_penalty.catala_en.md` | 1 | 0 | 0 | — |
 
 ## 2. Símbolos por módulo
 
@@ -9122,6 +9142,214 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `share_based_remuneration_applicable` (boolean), `shares_exceeding_agreement` (integer)
 
+### `Andalucia_disability_minimum` — `src/pilot/2026/andalucia_disability_minimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AndaluciaDisabilityMinimum`**
+
+- entradas: `disability_percent` (decimal), `disability_status` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `minimum_amount` (money)
+
+### `Andalucia_inheritance_relief` — `src/pilot/2026/andalucia_inheritance_relief.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AndaluciaInheritanceRelief`**
+
+- entradas: `equivalent_under_26` (boolean), `group_one` (boolean), `group_two` (boolean), `inheritance` (boolean), `life_insurance_death` (boolean), `tax_charge` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `relief` (money)
+
+### `Andalucia_property_transfer` — `src/pilot/2026/andalucia_property_transfer.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AndaluciaPropertyTransfer`**
+
+- entradas: `liquidable_base` (money), `property_transfer` (boolean), `right_assignment` (boolean), `right_creation` (boolean), `security_right` (boolean), `special_regime` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `tax_charge` (money)
+
+### `Andalucia_transport_rate` — `src/pilot/2026/andalucia_transport_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AndaluciaTransportRate`**
+
+- entradas: `heading` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Aragon_general_notarial_charge` — `src/pilot/2026/aragon_general_notarial_charge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonGeneralNotarialCharge`**
+
+- entradas: `deed` (boolean), `first_copy` (boolean), `liquidable_base` (money), `notarial_record` (boolean), `special_rate` (boolean), `subject_to_ajd` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `tax_charge` (money)
+
+### `Aragon_guarantee_charge` — `src/pilot/2026/aragon_guarantee_charge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonGuaranteeCharge`**
+
+- entradas: `beneficiary_sgr` (boolean), `deed` (boolean), `first_copy` (boolean), `liquidable_base` (money), `registered_in_aragon` (boolean), `security_change` (boolean), `security_creation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `tax_charge` (money)
+
+### `Aragon_minor_child_reduction` — `src/pilot/2026/aragon_minor_child_reduction.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonMinorChildReduction`**
+
+- entradas: `child_of_deceased` (boolean), `inheritance` (boolean), `minor` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `reduction` (money)
+
+### `Aragon_personal_minimum` — `src/pilot/2026/aragon_personal_minimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonPersonalMinimum`**
+
+- entradas: `personal_liability` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `minimum_amount` (money)
+
+### `Aragon_sibling_reduction` — `src/pilot/2026/aragon_sibling_reduction.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonSiblingReduction`**
+
+- entradas: `inheritance` (boolean), `sibling` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `reduction_amount` (money)
+
+### `Aragon_waiver_charge` — `src/pilot/2026/aragon_waiver_charge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonWaiverCharge`**
+
+- entradas: `deed` (boolean), `first_copy` (boolean), `real_estate_transfer` (boolean), `taxable_base` (money), `vat_article_20_two_waived` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `tax_charge` (money)
+
+### `Asturias_kinship_reduction` — `src/pilot/2026/asturias_kinship_reduction.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasKinshipReduction`**
+
+- entradas: `group_one` (boolean), `group_two` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `reduction_amount` (money)
+
+### `Asturias_priority_farm_rate` — `src/pilot/2026/asturias_priority_farm_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasPriorityFarmRate`**
+
+- entradas: `associative_holding` (boolean), `family_holding` (boolean), `formal_requirements` (boolean), `in_asturias` (boolean), `onerous_transfer` (boolean), `priority_holding` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Asturias_transfer_charge` — `src/pilot/2026/asturias_transfer_charge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasTransferCharge`**
+
+- entradas: `applicable_rate` (decimal), `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `tax_charge` (money)
+
+### `Asturias_waiver_rate` — `src/pilot/2026/asturias_waiver_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasWaiverRate`**
+
+- entradas: `deed` (boolean), `explicit_vat_waiver` (boolean), `transfer` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Corporate_advance_settlement` — `src/pilot/2026/corporate_advance_settlement.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CorporateAdvanceSettlement`**
+
+- entradas: `instalments` (money), `minimum_charge` (money), `minimum_charge_applies` (boolean), `net_charge` (money), `payments_on_account` (money), `withholding` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `payable` (money), `refund` (money)
+
+### `Corporate_group_rate` — `src/pilot/2026/corporate_group_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CorporateGroupRate`**
+
+- entradas: `includes_credit_entity` (boolean), `representative_rate` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_rate` (decimal)
+
 ### `Galicia_ip_minimum` — `src/pilot/2026/galicia_ip_minimum.catala_en.md`
 
 Dependencias: —
@@ -9134,6 +9362,19 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `regional_minimum_amount` (money)
+
+### `General_liquidable_base` — `src/pilot/2026/general_liquidable_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`GeneralLiquidableBase`**
+
+- entradas: `reductions` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `liquidable_base` (money)
 
 ### `Lirpf_estimated_income_criterion` — `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md`
 
@@ -9278,6 +9519,45 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `tax_charge` (money)
 
+### `Rioja_guarantee_rate` — `src/pilot/2026/rioja_guarantee_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RiojaGuaranteeRate`**
+
+- entradas: `notarial_document` (boolean), `real_security_creation` (boolean), `tax_domicile_rioja` (boolean), `taxpayer_sgr` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Rioja_wealth_minimum` — `src/pilot/2026/rioja_wealth_minimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RiojaWealthMinimum`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `minimum_amount` (money)
+
+### `Withholding_certificate_penalty` — `src/pilot/2026/withholding_certificate_penalty.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`WithholdingCertificatePenalty`**
+
+- entradas: `certificate_not_delivered` (boolean), `payment_on_account_practised` (boolean), `subject_income` (boolean), `withholding_practised` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `fine` (money), `infringement` (boolean), `minor_offence` (boolean)
+
 ## 3. Índice alfabético
 
 | Símbolo | Clase | Módulo | Archivo |
@@ -9293,12 +9573,14 @@ Dependencias: —
 | `AndaluciaDependentCareContributionsDeduction` | scope | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` |
 | `AndaluciaDescendantsAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
 | `AndaluciaDisabilityAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
+| `AndaluciaDisabilityMinimum` | scope | `Andalucia_disability_minimum` | `src/pilot/2026/andalucia_disability_minimum.catala_en.md` |
 | `AndaluciaDisabledPersonAssistanceDeduction` | scope | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` |
 | `AndaluciaEcologicalDonationsDeduction` | scope | `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` |
 | `AndaluciaEducationExpensesDeduction` | scope | `Andalucia_education_deduction` | `src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md` |
 | `AndaluciaGeneralScale` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
 | `AndaluciaGrossTax` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
 | `AndaluciaHouseholdEmploymentDeduction` | scope | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` |
+| `AndaluciaInheritanceRelief` | scope | `Andalucia_inheritance_relief` | `src/pilot/2026/andalucia_inheritance_relief.catala_en.md` |
 | `AndaluciaInternationalAdoptionDeduction` | scope | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` |
 | `AndaluciaLargeFamilyDeduction` | scope | `Andalucia_family_deductions` | `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md` |
 | `AndaluciaLegalDefenceExpensesDeduction` | scope | `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` |
@@ -9306,6 +9588,7 @@ Dependencias: —
 | `AndaluciaPersonalAndFamilyAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
 | `AndaluciaPrimaryResidenceInvestmentDeduction` | scope | `Andalucia_housing_deductions` | `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md` |
 | `AndaluciaPrimaryResidenceRentDeduction` | scope | `Andalucia_housing_deductions` | `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md` |
+| `AndaluciaPropertyTransfer` | scope | `Andalucia_property_transfer` | `src/pilot/2026/andalucia_property_transfer.catala_en.md` |
 | `AndaluciaSavingsScale` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
 | `AndaluciaSingleParentFamilyDeduction` | scope | `Andalucia_family_deductions` | `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md` |
 | `AndaluciaSportAndPhysicalActivityDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
@@ -9313,6 +9596,7 @@ Dependencias: —
 | `AndaluciaTaxLiability` | scope | `Andalucia_tax_liability` | `src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md` |
 | `AndaluciaTaxpayerAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
 | `AndaluciaTaxpayerDisabilityDeduction` | scope | `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` |
+| `AndaluciaTransportRate` | scope | `Andalucia_transport_rate` | `src/pilot/2026/andalucia_transport_rate.catala_en.md` |
 | `AndaluciaVeterinaryExpensesDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
 | `AragonAutonomyTrainingDeduction` | scope | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` |
 | `AragonBirthOrAdoptionChild` | structure | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
@@ -9327,17 +9611,22 @@ Dependencias: —
 | `AragonDisabledChildBirthDeduction` | scope | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` |
 | `AragonEcologicalAndResearchDonationsDeduction` | scope | `Aragon_ecological_and_research_donations_deduction` | `src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md` |
 | `AragonFirstAndSecondChildRuralDeduction` | scope | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
+| `AragonGeneralNotarialCharge` | scope | `Aragon_general_notarial_charge` | `src/pilot/2026/aragon_general_notarial_charge.catala_en.md` |
 | `AragonGeneralScale` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
 | `AragonGrossTax` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
+| `AragonGuaranteeCharge` | scope | `Aragon_guarantee_charge` | `src/pilot/2026/aragon_guarantee_charge.catala_en.md` |
 | `AragonInternationalAdoptionDeduction` | scope | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
 | `AragonMABExpansionInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
 | `AragonMinimumAllocation` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
+| `AragonMinorChildReduction` | scope | `Aragon_minor_child_reduction` | `src/pilot/2026/aragon_minor_child_reduction.catala_en.md` |
 | `AragonNewCompanyInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
 | `AragonOver70Deduction` | scope | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` |
+| `AragonPersonalMinimum` | scope | `Aragon_personal_minimum` | `src/pilot/2026/aragon_personal_minimum.catala_en.md` |
 | `AragonRuralHousingDeduction` | scope | `Aragon_rural_housing_deductions` | `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md` |
 | `AragonSavingsScale` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
 | `AragonSchoolMaterialsDeduction` | scope | `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` |
 | `AragonSchoolMaterialsExpense` | structure | `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` |
+| `AragonSiblingReduction` | scope | `Aragon_sibling_reduction` | `src/pilot/2026/aragon_sibling_reduction.catala_en.md` |
 | `AragonSocialEconomyInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
 | `AragonSocialHousingRentDeduction` | scope | `Aragon_rent_deductions` | `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md` |
 | `AragonSupportClassesDeduction` | scope | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` |
@@ -9345,6 +9634,7 @@ Dependencias: —
 | `AragonTerrorismVictimHousingDeduction` | scope | `Aragon_rural_housing_deductions` | `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md` |
 | `AragonThirdOrLaterChildDeduction` | scope | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` |
 | `AragonTransportPassDeduction` | scope | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` |
+| `AragonWaiverCharge` | scope | `Aragon_waiver_charge` | `src/pilot/2026/aragon_waiver_charge.catala_en.md` |
 | `Ascendant` | structure | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AscendantsAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AsturiasAlsSubsidyDeduction` | scope | `Asturias_subsidy_and_celiac_deductions` | `src/ccaa/2026/asturias/asturias_subsidy_and_celiac_deductions.catala_en.md` |
@@ -9366,6 +9656,7 @@ Dependencias: —
 | `AsturiasGeneralScale` | scope | `Asturias_scale` | `src/ccaa/2026/asturias/asturias_scale.catala_en.md` |
 | `AsturiasGrossTax` | scope | `Asturias_scale` | `src/ccaa/2026/asturias/asturias_scale.catala_en.md` |
 | `AsturiasInternationalAdoptionDeduction` | scope | `Asturias_birth_and_adoption_deductions` | `src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md` |
+| `AsturiasKinshipReduction` | scope | `Asturias_kinship_reduction` | `src/pilot/2026/asturias_kinship_reduction.catala_en.md` |
 | `AsturiasLargeFamilyCategory` | enumeration | `Asturias_family_deductions` | `src/ccaa/2026/asturias/asturias_family_deductions.catala_en.md` |
 | `AsturiasLargeFamilyDeduction` | scope | `Asturias_family_deductions` | `src/ccaa/2026/asturias/asturias_family_deductions.catala_en.md` |
 | `AsturiasLeaseManagementExpensesDeduction` | scope | `Asturias_rent_deductions` | `src/ccaa/2026/asturias/asturias_rent_deductions.catala_en.md` |
@@ -9373,6 +9664,7 @@ Dependencias: —
 | `AsturiasMultipleBirthDeduction` | scope | `Asturias_birth_and_adoption_deductions` | `src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md` |
 | `AsturiasNewSelfEmploymentDeduction` | scope | `Asturias_selfemployment_and_transport_deductions` | `src/ccaa/2026/asturias/asturias_selfemployment_and_transport_deductions.catala_en.md` |
 | `AsturiasNonRemuneratedFosterCareDeduction` | scope | `Asturias_foster_care_deductions` | `src/ccaa/2026/asturias/asturias_foster_care_deductions.catala_en.md` |
+| `AsturiasPriorityFarmRate` | scope | `Asturias_priority_farm_rate` | `src/pilot/2026/asturias_priority_farm_rate.catala_en.md` |
 | `AsturiasProtectedHousingDeduction` | scope | `Asturias_home_acquisition_deductions` | `src/ccaa/2026/asturias/asturias_home_acquisition_deductions.catala_en.md` |
 | `AsturiasPublicTransportDeduction` | scope | `Asturias_selfemployment_and_transport_deductions` | `src/ccaa/2026/asturias/asturias_selfemployment_and_transport_deductions.catala_en.md` |
 | `AsturiasRelocationDeduction` | scope | `Asturias_qualification_and_relocation_deductions` | `src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md` |
@@ -9384,7 +9676,9 @@ Dependencias: —
 | `AsturiasTaxLiability` | scope | `Asturias_tax_liability` | `src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md` |
 | `AsturiasTaxpayerMinimum` | scope | `Asturias_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md` |
 | `AsturiasTrainingExpensesDeduction` | scope | `Asturias_qualification_and_relocation_deductions` | `src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md` |
+| `AsturiasTransferCharge` | scope | `Asturias_transfer_charge` | `src/pilot/2026/asturias_transfer_charge.catala_en.md` |
 | `AsturiasVitalExpensesDeduction` | scope | `Asturias_emancipation_and_vital_expenses_deductions` | `src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md` |
+| `AsturiasWaiverRate` | scope | `Asturias_waiver_rate` | `src/pilot/2026/asturias_waiver_rate.catala_en.md` |
 | `AsturiasWorkAccidentDescendantsDeduction` | scope | `Asturias_work_accident_descendants_deduction` | `src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md` |
 | `AutonomousCity` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `BalearicIslandsAdoptionDeduction` | scope | `BalearicIslands_birth_and_adoption_deductions` | `src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md` |
@@ -9613,6 +9907,8 @@ Dependencias: —
 | `CataloniaWidowhoodDeduction` | scope | `Catalonia_widowhood_and_celiac_deductions` | `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md` |
 | `CommonRegimeAutonomousCommunity` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `CompletedAge` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
+| `CorporateAdvanceSettlement` | scope | `Corporate_advance_settlement` | `src/pilot/2026/corporate_advance_settlement.catala_en.md` |
+| `CorporateGroupRate` | scope | `Corporate_group_rate` | `src/pilot/2026/corporate_group_rate.catala_en.md` |
 | `DT9AssetType` | enumeration | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `DeductibleEmploymentExpenses` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
 | `DependencySituation` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
@@ -9716,6 +10012,7 @@ Dependencias: —
 | `GaliciaTaxpayerAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
 | `GaliciaThalidomideAidDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GeneralExemptions` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
+| `GeneralLiquidableBase` | scope | `General_liquidable_base` | `src/pilot/2026/general_liquidable_base.catala_en.md` |
 | `GeneralMovableCapital` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
 | `GeneralTaxBase` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
 | `GrossEmploymentIncome` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
@@ -10173,6 +10470,8 @@ Dependencias: —
 | `RelatedEntityCapitalIncomeSplit` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
 | `ResidenceTerritory` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `ResidentialLeaseReduction` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
+| `RiojaGuaranteeRate` | scope | `Rioja_guarantee_rate` | `src/pilot/2026/rioja_guarantee_rate.catala_en.md` |
+| `RiojaWealthMinimum` | scope | `Rioja_wealth_minimum` | `src/pilot/2026/rioja_wealth_minimum.catala_en.md` |
 | `SavingsMovableCapital` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
 | `SavingsTaxBase` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
 | `ScaleBracket` | structure | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
@@ -10269,6 +10568,7 @@ Dependencias: —
 | `ValenciaWorkRelocationLeaseDeduction` | scope | `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` |
 | `ValenciaYoungFirstHomeDeduction` | scope | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` |
 | `WashSaleLossBlock` | scope | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
+| `WithholdingCertificatePenalty` | scope | `Withholding_certificate_penalty` | `src/pilot/2026/withholding_certificate_penalty.catala_en.md` |
 | `WithholdingExclusionLimit` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `WithholdingExclusionSituation` | enumeration | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `WithholdingIncomeClass` | enumeration | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |

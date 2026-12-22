@@ -1,0 +1,63 @@
+{
+  "schema": "quod.technical_units/1",
+  "units": {
+    "ADR:LIRPF_35_2006:2026:art-40": {
+      "automation_tier": "T2",
+      "tax_year": 2026,
+      "jurisdiction": "estatal",
+      "obligations": {
+        "LIRPF_35_2006:2026:art-40": {
+          "module": "src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md",
+          "scope": "LirpfEstimatedIncomeValuation",
+          "test": "src/pilot/tests/test_lirpf_estimated_income_valuation.catala_en.md",
+          "source_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
+          "source_sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Aplicar los dos apartados del art. 40. Determinar el supuesto del art. 6.5: una prestación de bienes, derechos o servicios susceptible de generar rendimiento de trabajo o capital, sin prueba que desvirtúe la retribución. Pasar ese resultado a el módulo anterior, campo within_article_6_5 y las tres entradas homónimas de operaciones financieras al módulo anterior. Usar use_period_end_legal_rate para la rama especial. Fuera de la presunción ambas salidas opcionales ausentes. En la rama ordinaria devolver solo market_value con la contraprestación independiente o, si contrary_market_proof, el valor de mercado ya acreditado; la valoración probatoria es externa. En la especial devolver solo el tipo legal aportado si period_end está dentro de su intervalo de vigencia cerrado, sin inventar una tasa ni un prorrateo. missing_rate solo si corresponde el tipo y el intervalo no cubre el último día. El dato de tipo y las fechas proceden de una fuente externa acreditada. Para definir use_period_end_legal_rate invoca el módulo anterior mediante la expresión Catala (output of Lirpf_estimated_income_criterion.LirpfEstimatedIncomeCriterion with { -- within_article_6_5: EXPRESION -- loan: loan -- capital_raising: capital_raising -- use_of_borrowed_capital: use_of_borrowed_capital }).use_period_end_legal_rate. Sustituye EXPRESION por la condición pertinente entre paréntesis. Cada campo empieza por -- y no lleva coma. No declares subámbitos. Usa una definición por cada internal y output, agrupando and/or con paréntesis. Para optional usa Absent o Present content expresión."
+      ],
+      "needs_adr": true,
+      "ambiguities": [
+        "LIRPF 40.2 y 6.5: ¿puede una prueba del valor de mercado distinto del interés legal desplazar el tipo del apartado 2 sin desvirtuar la presunción de retribución? Requiere criterio documentado antes de cambiar el módulo."
+      ]
+    },
+    "CCAA_MADRID:2026:art-27": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-27": {
+          "module": "src/pilot/2026/madrid_transfer_charge.catala_en.md",
+          "scope": "MadridTransferCharge",
+          "test": "src/pilot/tests/test_madrid_transfer_charge.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Cuota en euros para una operación sujeta de la sección correspondiente. taxable_base es la base imponible ya determinada y applicable_rate es el tipo ya seleccionado en tanto por uno, sin volver a dividir por cien. Ambas entradas deben ser no negativas, exigirlo mediante assertion. La selección del tipo y las bonificaciones se resuelven fuera del módulo."
+      ]
+    },
+    "CCAA_MADRID:2026:art-31": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "madrid",
+      "obligations": {
+        "CCAA_MADRID:2026:art-31": {
+          "module": "src/pilot/2026/madrid_notarial_charge.catala_en.md",
+          "scope": "MadridNotarialCharge",
+          "test": "src/pilot/tests/test_madrid_notarial_charge.catala_en.md",
+          "source_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+          "source_sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+          "completeness": "complete"
+        }
+      },
+      "invariants": [
+        "Cuota en euros para una operación sujeta de la sección correspondiente. taxable_base es la base imponible ya determinada y applicable_rate es el tipo ya seleccionado en tanto por uno, sin volver a dividir por cien. Ambas entradas deben ser no negativas, exigirlo mediante assertion. La selección del tipo y las bonificaciones se resuelven fuera del módulo."
+      ]
+    }
+  }
+}

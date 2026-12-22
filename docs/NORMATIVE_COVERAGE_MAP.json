@@ -194,6 +194,166 @@
           "art-31"
         ]
       }
+    },
+    "src/pilot/2026/andalucia_disability_minimum.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-24"
+        ]
+      }
+    },
+    "src/pilot/2026/andalucia_inheritance_relief.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-39"
+        ]
+      }
+    },
+    "src/pilot/2026/andalucia_property_transfer.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-41"
+        ]
+      }
+    },
+    "src/pilot/2026/andalucia_transport_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-57"
+        ]
+      }
+    },
+    "src/pilot/2026/aragon_general_notarial_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-1"
+        ]
+      }
+    },
+    "src/pilot/2026/aragon_waiver_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-2"
+        ]
+      }
+    },
+    "src/pilot/2026/aragon_guarantee_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-4"
+        ]
+      }
+    },
+    "src/pilot/2026/aragon_minor_child_reduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-1"
+        ]
+      }
+    },
+    "src/pilot/2026/aragon_sibling_reduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-9"
+        ]
+      }
+    },
+    "src/pilot/2026/aragon_personal_minimum.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-150-2"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_kinship_reduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-17"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_transfer_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-25"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_priority_farm_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-30"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_waiver_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-36"
+        ]
+      }
+    },
+    "src/pilot/2026/rioja_wealth_minimum.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_LA_RIOJA": [
+          "art-33"
+        ]
+      }
+    },
+    "src/pilot/2026/rioja_guarantee_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_LA_RIOJA": [
+          "art-51"
+        ]
+      }
+    },
+    "src/pilot/2026/corporate_advance_settlement.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "LIS_27_2014": [
+          "art-41"
+        ]
+      }
+    },
+    "src/pilot/2026/corporate_group_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "LIS_27_2014": [
+          "art-69"
+        ]
+      }
+    },
+    "src/pilot/2026/general_liquidable_base.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "LGT_58_2003": [
+          "art-54"
+        ]
+      }
+    },
+    "src/pilot/2026/withholding_certificate_penalty.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "LGT_58_2003": [
+          "art-206"
+        ]
+      }
     }
   },
   "module_overrides": {},
