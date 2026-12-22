@@ -1,0 +1,32 @@
+> Module Fifty_mortgagenovation
+
+# F50-18
+
+`sources/ccaa/2026/aragon/BOA-d-2005-90006.md:907-916`
+
+###### Artículo 122-6. Bonificación de la cuota tributaria en determinadas operaciones de modificación de préstamos y créditos hipotecarios.
+
+Las primeras copias de escrituras de novación modificativa no exentas de los préstamos y créditos hipotecarios a que se refieren los apartados II), III) y IV) del punto 2 del artículo 4 de la Ley 2/1994, de 30 de marzo, de subrogación y modificación de préstamos hipotecarios, tendrán una bonificación del 100 por 100 de la cuota tributaria del subconcepto "Documentos Notariales" prevista en el artículo 31.2 del Texto Refundido de la Ley del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, aprobado por Real Decreto Legislativo 1/1993, de 24 de septiembre.
+
+    > <small>Se modifica por el art. 2.2 de la Ley 12/2010, de 29 de diciembre. [Ref. BOE-A-2011-3639](https://www.boe.es/buscar/doc.php?id=BOE-A-2011-3639).</small>
+
+    > <small>Se modifica por el art. 1.3 de la Ley 13/2009, de 30 de diciembre. [Ref. BOE-A-2010-2164](https://www.boe.es/buscar/doc.php?id=BOE-A-2010-2164).</small>
+
+    > <small>Se añade por el art. 2.3 de la Ley 11/2008, de 29 de diciembre. [Ref. BOE-A-2009-1542](https://www.boe.es/buscar/doc.php?id=BOE-A-2009-1542).</small>
+
+```catala-metadata
+declaration scope FiftyMortgageNovation:
+  input gross_tax content money
+  input first_copy content boolean
+  input qualifying_nonexempt_novation content boolean
+  output relief_amount content money
+
+```
+
+```catala
+scope FiftyMortgageNovation:
+  label article_amount
+  definition relief_amount equals
+    if (gross_tax > $0) and (first_copy and qualifying_nonexempt_novation)
+    then $1.00 * ((decimal of gross_tax) * 1.00000) else $0
+```
