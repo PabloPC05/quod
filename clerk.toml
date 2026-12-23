@@ -3,7 +3,13 @@ name = "quod"
 include_dirs = ["src"]
 exclude_dirs = ["docs", "sources", "engine", "scripts", "tests", "_build", "_target"]
 target_dir = "_target/"
-default_targets = ["lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "lis_2026", "isd_2026", "iva_2026", "lgss_2026", "lsc_2026", "lgt_2026", "ip_2026"]
+default_targets = ["lirpf_2023", "lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "lis_2026", "isd_2026", "iva_2026", "lgss_2026", "lsc_2026", "lgt_2026", "ip_2026"]
+
+[[target]]
+name = "lirpf_2023"
+modules = ["Fiscal_types", "Fiscal_math", "Employment_net_2023", "Minimo_personal_2023", "State_gross_tax_2023"]
+tests = ["src/core/tests/", "src/lirpf/tests/"]
+backends = ["ocaml", "python", "c"]
 
 [[target]]
 name = "lirpf_2025"

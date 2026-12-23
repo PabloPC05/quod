@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 415/6898 (6.0%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 415 · `contrastado`: 0 · `en_curso`: 81 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 415/7343 (5.7%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓░░░░░` | 300/478 (62.8%) | 385/478 (80.5%) | 478 | `validado_aeat`: 0 · `auditado`: 300 (84 con `__auditor.json`, 216 heredados) · `pendiente`: 85 (61 con código, 24 esqueletos) · planif. sin `src/`: 93 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 300/481 (62.4%) | 388/481 (80.7%) | 481 | `validado_aeat`: 0 · `auditado`: 300 (84 con `__auditor.json`, 216 heredados) · `pendiente`: 88 (64 con código, 24 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -28,7 +28,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada | Módulos (barra) | Verificados / Alcance | Preceptos del alcance (barra) | Verificados / Alcance | Desglose preceptos |
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `███████████▓▓▓▓▓▓▓▓▓` | 21/38 (55.3%) | `████████████▓▓▓▓▓▓▓▓` | 110/177 (62.1%) | `val`: 0 · `aud`: 110 · `con`: 0 · `cur`: 67 · `pen`: 0 |
+| Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `██████████▓▓▓▓▓▓▓▓▓▓` | 21/41 (51.2%) | `████████████▓▓▓▓▓▓▓▓` | 110/177 (62.1%) | `val`: 0 · `aud`: 110 · `con`: 0 · `cur`: 67 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████▓░░░░` | 246/326 (75.5%) | `███████████████▓░░░░` | 265/354 (74.9%) | `val`: 0 · `aud`: 265 · `con`: 0 · `cur`: 8 · `pen`: 81 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓▓▓░░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓▓▓░░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
@@ -852,6 +852,14 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | IR25-MA-01 | `Madrid_scale_2025` | `src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md` | `pendiente` |
 | IR25-MA-01 | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` | `pendiente` |
 | IR25-MA-02 | `Madrid_regional_settlement_2025` | `src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md` | `pendiente` |
+
+## Ejercicios pasados no prescritos (2022–2024)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| IR23-01 | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` | `pendiente` |
+| IR23-01 | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` | `pendiente` |
+| IR23-01 | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` | `pendiente` |
 
 ## Motor de optimización (Oleada 7) — cobertura exigida en producción
 

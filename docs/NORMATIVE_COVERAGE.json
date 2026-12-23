@@ -2042,7 +2042,7 @@
       "indexed": true,
       "legalize_path": "es/7f/BOE-A-2006-20764.md",
       "local_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
-      "modules_count": 79,
+      "modules_count": 82,
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
@@ -2618,14 +2618,14 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 17,
+        "pendiente": 20,
         "validado_aeat": 0
       },
-      "modules_in_src": 38,
-      "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
-      "modules_total_scope": 38,
-      "modules_verified_pct": 55.3,
-      "modules_with_effective_catala": 38,
+      "modules_in_src": 41,
+      "modules_progress_bar": "██████████▓▓▓▓▓▓▓▓▓▓",
+      "modules_total_scope": 41,
+      "modules_verified_pct": 51.2,
+      "modules_with_effective_catala": 41,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 110,
@@ -14912,6 +14912,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Employment_net_2023",
+              "module_path": "src/lirpf/2023/employment_net_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Employment_net_2025",
               "module_path": "src/lirpf/2025/employment_net_2025.catala_en.md",
               "ticket_ids": []
@@ -14938,6 +14945,13 @@
           "label": "art. 20",
           "line": 822,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Employment_net_2023",
+              "module_path": "src/lirpf/2023/employment_net_2023.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -15964,6 +15978,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Minimo_personal_2023",
+              "module_path": "src/lirpf/2023/minimo_personal_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Minimo_personal_2025",
               "module_path": "src/lirpf/2025/minimo_personal_2025.catala_en.md",
               "ticket_ids": []
@@ -16007,6 +16028,13 @@
               "ticket_ids": [
                 "W2-IB-02"
               ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Minimo_personal_2023",
+              "module_path": "src/lirpf/2023/minimo_personal_2023.catala_en.md",
+              "ticket_ids": []
             },
             {
               "composes_only": false,
@@ -16067,6 +16095,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Minimo_personal_2023",
+              "module_path": "src/lirpf/2023/minimo_personal_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Minimo_personal_2025",
               "module_path": "src/lirpf/2025/minimo_personal_2025.catala_en.md",
               "ticket_ids": []
@@ -16093,6 +16128,13 @@
           "label": "art. 59",
           "line": 2160,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Minimo_personal_2023",
+              "module_path": "src/lirpf/2023/minimo_personal_2023.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -16163,6 +16205,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Minimo_personal_2023",
+              "module_path": "src/lirpf/2023/minimo_personal_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Minimo_personal_2025",
               "module_path": "src/lirpf/2025/minimo_personal_2025.catala_en.md",
               "ticket_ids": []
@@ -16208,6 +16257,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Minimo_personal_2023",
+              "module_path": "src/lirpf/2023/minimo_personal_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Minimo_personal_2025",
               "module_path": "src/lirpf/2025/minimo_personal_2025.catala_en.md",
               "ticket_ids": []
@@ -16234,6 +16290,13 @@
           "label": "art. 62",
           "line": 2242,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "State_gross_tax_2023",
+              "module_path": "src/lirpf/2023/state_gross_tax_2023.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -16275,6 +16338,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "State_gross_tax_2023",
+              "module_path": "src/lirpf/2023/state_gross_tax_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "State_gross_tax_2025",
               "module_path": "src/lirpf/2025/state_gross_tax_2025.catala_en.md",
               "ticket_ids": []
@@ -16301,6 +16371,13 @@
           "label": "art. 64",
           "line": 2281,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "State_gross_tax_2023",
+              "module_path": "src/lirpf/2023/state_gross_tax_2023.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -16342,6 +16419,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "State_gross_tax_2023",
+              "module_path": "src/lirpf/2023/state_gross_tax_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "State_gross_tax_2025",
               "module_path": "src/lirpf/2025/state_gross_tax_2025.catala_en.md",
               "ticket_ids": []
@@ -16376,6 +16460,13 @@
               "ticket_ids": [
                 "B0-02"
               ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "State_gross_tax_2023",
+              "module_path": "src/lirpf/2023/state_gross_tax_2023.catala_en.md",
+              "ticket_ids": []
             },
             {
               "composes_only": false,
@@ -30342,6 +30433,91 @@
       "coverage_state": "pendiente",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
+      "module_name": "Employment_net_2023",
+      "module_path": "src/lirpf/2023/employment_net_2023.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-19",
+            "art-20"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Minimo_personal_2023",
+      "module_path": "src/lirpf/2023/minimo_personal_2023.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-56",
+            "art-57",
+            "art-58",
+            "art-59",
+            "art-60",
+            "art-61"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "State_gross_tax_2023",
+      "module_path": "src/lirpf/2023/state_gross_tax_2023.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-62",
+            "art-63",
+            "art-64",
+            "art-65",
+            "art-66"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
       "module_name": "Capital_gains_exemptions_2025",
       "module_path": "src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md",
       "norms": [
@@ -32423,13 +32599,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 85,
+        "pendiente": 88,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
       "skeletons_only": 24,
-      "total_in_src": 385,
-      "with_effective_catala": 361
+      "total_in_src": 388,
+      "with_effective_catala": 364
     },
     "percentages": {
       "non_computational_of_total": 6.1,

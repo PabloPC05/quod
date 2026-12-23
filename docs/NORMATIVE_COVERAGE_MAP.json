@@ -418,6 +418,49 @@
         ]
       },
       "note": "Obligación de declarar e integrador estatal Modelo 100 IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2023/state_gross_tax_2023.catala_en.md": {
+      "module_name": "State_gross_tax_2023",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-62",
+          "art-63",
+          "art-64",
+          "art-65",
+          "art-66"
+        ]
+      },
+      "note": "Cuota íntegra estatal IRPF 2023 (IR23-01, fuente LIRPF_35_2006_2023, ahorro estatal 14 % > 300.000 €)."
+    },
+    "src/lirpf/2023/employment_net_2023.catala_en.md": {
+      "module_name": "Employment_net_2023",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-19",
+          "art-20"
+        ]
+      },
+      "note": "Rendimiento neto y reducción del trabajo IRPF 2023 (IR23-01, fuente LIRPF_35_2006_2023, máx 6.498 €)."
+    },
+    "src/lirpf/2023/minimo_personal_2023.catala_en.md": {
+      "module_name": "Minimo_personal_2023",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-56",
+          "art-57",
+          "art-58",
+          "art-59",
+          "art-60",
+          "art-61"
+        ]
+      },
+      "note": "Mínimo personal y familiar estatal IRPF 2023 (IR23-01, fuente LIRPF_35_2006_2023)."
     }
   },
   "module_overrides": {},
