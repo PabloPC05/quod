@@ -1399,6 +1399,54 @@ El art. 48.a integra en la base imponible general «sin limitación alguna» el 
 
 ```catala
 #[test]
+declaration scope Test_Negative_Reductions_Do_Not_Increase_Taxable_Bases_2025:
+  output unit scope Tax_base_reductions_2025.TaxableBases2025
+
+#[test]
+declaration scope Test_Mixed_Reductions_Clamp_Negative_Inputs_2025:
+  output unit scope Tax_base_reductions_2025.TaxableBases2025
+```
+
+```catala
+scope Test_Negative_Reductions_Do_Not_Increase_Taxable_Bases_2025:
+  # Las cinco entradas negativas se acotan a cero: ninguna eleva las bases ni
+  # el remanente del art. 55 puede aumentar la base del ahorro.
+  definition unit.general_tax_base equals $10,000.00
+  definition unit.savings_tax_base equals $1,000.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals -$100.00
+  definition unit.disability_plan_reduction equals -$200.00
+  definition unit.protected_patrimony_reduction equals -$300.00
+  definition unit.compensatory_pension_and_alimony_reduction equals -$400.00
+  definition unit.professional_athletes_mutuality_reduction equals -$500.00
+  assertion unit.general_taxable_base = $10,000.00
+  assertion unit.savings_taxable_base = $1,000.00
+  assertion unit.general_reductions_applied = $0.00
+  assertion unit.reduction_applied_to_savings_base = $0.00
+
+scope Test_Mixed_Reductions_Clamp_Negative_Inputs_2025:
+  # Las reducciones positivas se aplican en orden; las negativas, incluida la
+  # del art. 55, no elevan la base general ni producen remanente negativo.
+  definition unit.general_tax_base equals $5,000.00
+  definition unit.savings_tax_base equals $750.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $1,000.00
+  definition unit.disability_plan_reduction equals $500.00
+  definition unit.protected_patrimony_reduction equals -$3,000.00
+  definition unit.compensatory_pension_and_alimony_reduction equals -$250.00
+  definition unit.professional_athletes_mutuality_reduction equals -$400.00
+  assertion unit.general_taxable_base = $3,500.00
+  assertion unit.savings_taxable_base = $750.00
+  assertion unit.general_reductions_applied = $1,500.00
+  assertion unit.reduction_applied_to_savings_base = $0.00
+```
+
+```catala
+#[test]
 declaration scope Test_Negative_General_Base_With_Joint_Reduction_2025:
   output unit scope Tax_base_reductions_2025.TaxableBases2025
 

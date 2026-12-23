@@ -81,27 +81,27 @@ scope TaxableBases2025:
   definition general_base_after_art_51 equals
     general_tax_base_after_joint_filing
     - (Money.min of
-        prevision_social_reduction,
+        (Money.max of $0, prevision_social_reduction),
         (Money.max of $0, general_tax_base_after_joint_filing))
 
   # Orden 2: art. 53.
   definition general_base_after_art_53 equals
     general_base_after_art_51
     - (Money.min of
-        disability_plan_reduction,
+        (Money.max of $0, disability_plan_reduction),
         (Money.max of $0, general_base_after_art_51))
 
   # Orden 3: art. 54.
   definition general_base_after_art_54 equals
     general_base_after_art_53
     - (Money.min of
-        protected_patrimony_reduction,
+        (Money.max of $0, protected_patrimony_reduction),
         (Money.max of $0, general_base_after_art_53))
 
   # Orden 4: art. 55.
   definition compensatory_pension_applied_to_general_base equals
     Money.min of
-      compensatory_pension_and_alimony_reduction,
+      (Money.max of $0, compensatory_pension_and_alimony_reduction),
       (Money.max of $0, general_base_after_art_54)
 
   definition general_base_after_art_55 equals
@@ -111,7 +111,7 @@ scope TaxableBases2025:
   definition general_taxable_base equals
     general_base_after_art_55
     - (Money.min of
-        professional_athletes_mutuality_reduction,
+        (Money.max of $0, professional_athletes_mutuality_reduction),
         (Money.max of $0, general_base_after_art_55))
 
   # Art. 50.2: el remanente de la reducción del art. 55 minora la base imponible
@@ -119,7 +119,8 @@ scope TaxableBases2025:
   # reducción no ha podido aplicar a la parte positiva de la base general, así
   # que nunca supera la reducción ni es negativo.
   definition compensatory_pension_remaining equals
-    compensatory_pension_and_alimony_reduction - compensatory_pension_applied_to_general_base
+    (Money.max of $0, compensatory_pension_and_alimony_reduction)
+    - compensatory_pension_applied_to_general_base
 
   definition reduction_applied_to_savings_base equals
     Money.min of
