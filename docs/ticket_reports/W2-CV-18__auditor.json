@@ -1,0 +1,53 @@
+{
+  "ticket_id": "W2-CV-18",
+  "role": "auditor",
+  "module": "Valencia_cultural_and_music_deductions",
+  "thresholds_verified": [
+    "21 %",
+    "$50,000.00",
+    "$165.00",
+    "$60,000.00",
+    "$72,000.00",
+    "$78,000.00",
+    "$150.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La comprobación de texto legal terminó sin diferencias de contenido. Se revisó el módulo para literalidad, exclusiones y condiciones, redondeo único en decimal y aplicación al ejercicio 2026; no se encontró desviación bloqueante.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_cultural_and_music_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml <coder and oracle test files for W2-CV-02 through W2-CV-23>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python <coder and oracle test files for W2-CV-02 through W2-CV-23>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c <coder and oracle test files for W2-CV-02 through W2-CV-23>",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
