@@ -104,6 +104,8 @@ En los supuestos de elevación a público de documentos privados que documenten 
 
 ```catala
 scope IsdMadridInterVivosBonification:
+  # ADR 069: the frozen interface has no input for registrable public-register assets. The caller
+  # must treat this exemption as applicable only when the donated asset is not registrable.
   # For the three-year rule in art. 25.2.a), taxable_base is the aggregate base of all
   # computable acquisitions from this donor to this donee, including the current acquisition.
   definition eligible_under_small_amount_rule equals

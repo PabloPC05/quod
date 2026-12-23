@@ -47,6 +47,27 @@ scope BusinessReductionNoOption:
 
 ```catala
 #[test]
+declaration scope BusinessReductionDisabilityRequiresLetterA:
+  output result scope Isd_madrid_inter_vivos_business_reductions.IsdMadridInterVivosBusinessReduction
+
+scope BusinessReductionDisabilityRequiresLetterA:
+  definition result.business_net_value equals $100,000.00
+  definition result.relationship_group equals GroupI
+  definition result.donee_is_fourth_degree_collateral_by_consanguinity_or_affinity equals false
+  definition result.donor_exercised_activity_habitually_personally_and_directly equals true
+  definition result.donor_activity_income_exceeds_half_of_labour_and_economic_income equals true
+  definition result.donor_permanent_absolute_or_greater_disability equals true
+  definition result.requirements_met_by_person_in_letter_a equals false
+  definition result.donee_keeps_assets_and_affectation_five_years equals true
+  definition result.donee_has_labour_contract_with_ten_years_seniority equals false
+  definition result.donee_exercised_director_functions_four_years equals false
+  definition result.taxpayer_opted_for_regional_reduction equals true
+  assertion result.business_reduction_applies = false
+  assertion result.business_reduction = $0.00
+```
+
+```catala
+#[test]
 declaration scope ShareholdingReductionPreservesNegativeNetValue:
   output result scope Isd_madrid_inter_vivos_business_reductions.IsdMadridInterVivosShareholdingReduction
 

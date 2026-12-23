@@ -204,12 +204,20 @@ scope IsdMadridInterVivosBusinessReduction:
       and donee_has_labour_contract_with_ten_years_seniority
       and donee_exercised_director_functions_four_years)
 
-  definition requirements_met equals
-    donee_keeps_assets_and_affectation_five_years
-    and ((donor_permanent_absolute_or_greater_disability
-      and requirements_met_by_person_in_letter_a)
-      or (donor_exercised_activity_habitually_personally_and_directly
-        and donor_activity_income_exceeds_half_of_labour_and_economic_income))
+  # Art. 22.Tres.1.b): recognized absolute permanent disability or great disability
+  # replaces the donor's paragraph b) requirements with those met by a person in letter a).
+  label donor_activity_requirements_art_22_tres_1_b
+  definition requirements_met
+  equals donee_keeps_assets_and_affectation_five_years
+    and donor_exercised_activity_habitually_personally_and_directly
+    and donor_activity_income_exceeds_half_of_labour_and_economic_income
+
+  label disability_substitution_art_22_tres_1_b
+  exception donor_activity_requirements_art_22_tres_1_b
+  definition requirements_met
+  under condition donor_permanent_absolute_or_greater_disability
+  consequence equals donee_keeps_assets_and_affectation_five_years
+    and requirements_met_by_person_in_letter_a
 
   definition business_reduction_applies equals
     eligible_donee and requirements_met and taxpayer_opted_for_regional_reduction
