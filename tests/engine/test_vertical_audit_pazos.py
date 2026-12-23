@@ -50,12 +50,12 @@ def _blocking(case: facts.Case, field: str) -> list[facts.FactGap]:
 # --------------------------------------------------------------------------- #
 
 
-def test_galicia_sigue_siendo_el_unico_territorio_soportado(synthetic_case):
-    assert facts.SUPPORTED_IRPF_RESIDENCES == ("GA",)
+def test_registro_incluye_las_doce_ccaa_auditadas(synthetic_case):
+    assert facts.SUPPORTED_IRPF_RESIDENCES == ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC")
     assert not _blocking(synthetic_case, "person.residence")
 
 
-@pytest.mark.parametrize("residence", ["MD", "comun", "ga-minuscula", "CT"])
+@pytest.mark.parametrize("residence", ["NA", "BI", "ga-minuscula", "comun"])
 def test_otra_residencia_es_una_incidencia_explicita(synthetic_case, residence):
     case = _with_residence(synthetic_case, residence)
     gaps = _blocking(case, "person.residence")
@@ -65,7 +65,7 @@ def test_otra_residencia_es_una_incidencia_explicita(synthetic_case, residence):
     assert residence in gaps[0].why
 
 
-@pytest.mark.parametrize("residence", ["MD", "comun", ""])
+@pytest.mark.parametrize("residence", ["NA", "BI", ""])
 def test_la_cadena_se_niega_a_aplicar_normativa_gallega(synthetic_case, residence):
     case = _with_residence(synthetic_case, residence)
     with pytest.raises(irpf.FactsIncomplete):
@@ -73,21 +73,11 @@ def test_la_cadena_se_niega_a_aplicar_normativa_gallega(synthetic_case, residenc
 
 
 @requires_backend
-def test_residente_en_madrid_nunca_publica_cuota_gallega(synthetic_case):
-    case = _with_residence(synthetic_case, "MD")
-    report = report_module.build(case)
-    terms = _irpf_terms(report)
-    assert {t.tax for t in terms} == set(IRPF_TAXES)
-    for term in terms:
-        assert term.state is states.State.UNAVAILABLE
-        assert term.amount_cents is None
-        assert "person.residence" in term.reason
-        # Sin evidencia de Galicia: ningún término cita un *scope* autonómico gallego.
-        assert not any("Galicia" in e.module for e in term.evidence)
-    assert not report.marginal, "sin cadena ejecutada no hay delta marginal"
-    assert not any(
-        t.state is states.State.DETERMINED and t.tax == "irpf_autonomico" for t in report.terms
-    )
+@pytest.mark.parametrize(("residence", "regional_module"), [("MD", "Madrid_regional_settlement"), ("CT", "Catalonia_tax_liability")])
+def test_residencia_cableada_no_aplica_normativa_gallega(synthetic_case, residence, regional_module):
+    result = irpf.assess(_with_residence(synthetic_case, residence))
+    assert result.values["regional_net_tax_liability"].module == regional_module
+    assert not any(run.module == "Galicia_tax_liability" for run in result.values.values())
 
 
 def test_la_cadena_gallega_directa_no_se_ejecuta_con_otra_residencia(synthetic_case, monkeypatch):
@@ -98,7 +88,7 @@ def test_la_cadena_gallega_directa_no_se_ejecuta_con_otra_residencia(synthetic_c
 
     monkeypatch.setattr(irpf.vc, "run", _no_scope)
     with pytest.raises(irpf.FactsIncomplete):
-        irpf.assess(_with_residence(synthetic_case, "MD"))
+        irpf.assess(_with_residence(synthetic_case, "NA"))
 
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,202 @@
+"""Enrutamiento de la liquidación autonómica del IRPF por residencia.
+
+Este módulo solo conecta scopes Catala. Las especificaciones de cada comunidad conservan el
+cálculo de escala, mínimos y cuota; aquí se elige el cierre territorial y se adaptan los nombres
+de sus interfaces.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from types import SimpleNamespace
+from typing import Any
+
+import vertical_catala as vc
+
+CCAA = "ccaa_2026"
+
+
+@dataclass(frozen=True)
+class Route:
+    code: str
+    name: str
+    module: str
+    scope: str
+    kind: str = "combined"
+
+
+ROUTES: dict[str, Route] = {
+    "AN": Route("AN", "Andalucía", "Andalucia_tax_liability", "AndaluciaTaxLiability"),
+    "AR": Route("AR", "Aragón", "Aragon_tax_liability", "AragonTaxLiability", "external_gross"),
+    "AS": Route("AS", "Asturias", "Asturias_tax_liability", "AsturiasTaxLiability"),
+    "CN": Route("CN", "Canarias", "Canarias_tax_liability", "CanariasTaxLiability"),
+    "CB": Route("CB", "Cantabria", "Cantabria_tax_liability", "CantabriaTaxLiability"),
+    "CM": Route("CM", "Castilla-La Mancha", "CastileLaMancha_tax_liability", "CastileLaManchaTaxLiability"),
+    "CL": Route("CL", "Castilla y León", "CastileAndLeon_tax_liability", "CastileAndLeonTaxLiability"),
+    "CT": Route("CT", "Cataluña", "Catalonia_tax_liability", "CataloniaTaxLiability"),
+    "EX": Route("EX", "Extremadura", "Extremadura_tax_liability", "ExtremaduraTaxLiability", "external_gross"),
+    "GA": Route("GA", "Galicia", "Galicia_tax_liability", "GaliciaTaxLiability"),
+    "MD": Route("MD", "Madrid", "Madrid_regional_settlement", "MadridRegionalSettlement", "madrid"),
+    "MC": Route("MC", "Murcia", "Murcia_tax_liability", "MurciaTaxLiability"),
+}
+
+
+def supported_residences() -> tuple[str, ...]:
+    return tuple(ROUTES)
+
+
+def has_output(route: Route, output: str, backend: Any = vc) -> bool:
+    if hasattr(backend, "scope_spec"):
+        return output in {name for name, _ in backend.scope_spec(route.module, route.scope, CCAA).outputs}
+    generated = backend.module(route.module, CCAA)
+    struct = getattr(generated, route.scope)
+    return output in struct.fields
+
+
+def _cents(value: Any) -> int:
+    raw = getattr(value, "value", value)
+    return int(raw)
+
+
+def personal_minimum(code: str, birth_date: Any, accrual_date: Any, state_minimum: Any, backend: Any = vc) -> Any:
+    """Run the territorial taxpayer minimum where a closed module changes it.
+
+    The route currently has no descendant, ascendant or disability facts, so those components are
+    passed as the empty/zero inputs declared by each Catala scope.
+    """
+    key = code.strip().upper()
+    config = {
+        "AN": ("Andalucia_minimum", "AndaluciaTaxpayerAllowance", "AndaluciaPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),
+        "CN": ("Canarias_minimum", "CanariasTaxpayerAllowance", "CanariasPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),
+        "CL": ("CastileAndLeon_minimum", "CastileAndLeonTaxpayerAllowance", "CastileAndLeonPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),
+        "CT": ("Catalonia_minimum", "CataloniaTaxpayerAllowance", "CataloniaPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),
+        "GA": ("Galicia_minimum", "GaliciaTaxpayerAllowance", "GaliciaPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),
+        "AS": ("Asturias_taxpayer_and_ascendants_minimum", "AsturiasTaxpayerMinimum", None, "regional_taxpayer_minimum"),
+        "MD": ("Madrid_taxpayer_and_ascendants_minimum", "MadridTaxpayerPersonalAllowance", None, "regional_taxpayer_personal_allowance"),
+    }
+    if key not in config:
+        return state_minimum
+    module, taxpayer_scope, combined_scope, taxpayer_output = config[key]
+    taxpayer = backend.run(module, taxpayer_scope, CCAA,
+        taxpayer_birth_date=backend.date(birth_date.year, birth_date.month, birth_date.day),
+        accrual_date=backend.date(accrual_date.year, accrual_date.month, accrual_date.day),
+    )
+    if combined_scope is None:
+        return getattr(taxpayer, taxpayer_output)
+    components = {
+        "regional_descendants_allowance": backend.money(0),
+        "regional_ascendants_allowance": backend.money(0),
+        "regional_disability_allowance": backend.money(0),
+        "state_descendants_allowance": backend.money(0),
+        "state_ascendants_allowance": backend.money(0),
+        "state_disability_allowance": backend.money(0),
+    }
+    result = backend.run(module, combined_scope, CCAA, **_scope_inputs(backend, module, combined_scope, {
+        **components,
+        taxpayer_output: getattr(taxpayer, taxpayer_output),
+    }))
+    return result.regional_personal_and_family_allowance
+
+
+def _scope_inputs(backend: Any, module: str, scope: str, candidates: dict[str, Any]) -> dict[str, Any]:
+    """Select inputs from the generated Catala declaration and reject unknown requirements."""
+    if hasattr(backend, "scope_spec"):
+        names = set(backend.scope_spec(module, scope, CCAA).input_names)
+    else:
+        generated = backend.module(module, CCAA)
+        struct = getattr(generated, f"{scope}In")
+        names = {name[:-3] if name.endswith("_in") else name for name in struct.fields}
+    missing = names - candidates.keys()
+    if missing:
+        raise backend.ScopeError(f"{module}.{scope}: el enrutador no tiene hechos para: {', '.join(sorted(missing))}")
+    return {name: candidates[name] for name in names}
+
+
+def evaluate(
+    code: str,
+    *,
+    general_taxable_base: Any,
+    savings_taxable_base: Any,
+    state_personal_and_family_allowance: Any,
+    regional_personal_and_family_allowance: Any | None = None,
+    food_annuities_to_children: Any | None = None,
+    children_entitled_to_descendants_allowance: Any | None = None,
+    article_68_2_to_68_5_deductions: Any | None = None,
+    backend: Any = vc,
+) -> tuple[Route, Any]:
+    """Evalúa el cierre autonómico real; rentas y deducciones sin hechos se envían como cero."""
+    key = code.strip().upper()
+    try:
+        route = ROUTES[key]
+    except KeyError as exc:
+        raise ValueError(f"territorio fuera_de_alcance: {code!r}") from exc
+
+    zero = backend.money(0)
+    regional_min = regional_personal_and_family_allowance or state_personal_and_family_allowance
+    common = {
+        "general_taxable_base": general_taxable_base,
+        "savings_taxable_base": savings_taxable_base,
+        "state_personal_and_family_allowance": state_personal_and_family_allowance,
+        "regional_personal_and_family_allowance": regional_min,
+        "food_annuities_to_children": food_annuities_to_children or zero,
+        "children_entitled_to_descendants_allowance": children_entitled_to_descendants_allowance or backend.boolean(False),
+        "article_68_2_to_68_5_deductions": article_68_2_to_68_5_deductions or zero,
+        "regional_deductions": backend.array([]),
+        "other_regional_deductions": backend.array([]),
+        "housing_deductions": backend.array([]),
+        "total_regional_deductions": zero,
+    }
+
+    if route.kind == "madrid":
+        gross = backend.run(
+            "Madrid_regional_gross_tax", "MadridGrossTax", CCAA,
+            **_scope_inputs(backend, "Madrid_regional_gross_tax", "MadridGrossTax", {
+                **common,
+                "regional_taxpayer_personal_allowance": regional_min,
+                "regional_descendants_allowance": zero,
+                "regional_ascendants_allowance": zero,
+                "regional_disability_allowance": zero,
+            }),
+        )
+        candidates = {
+            **common,
+            "general_base_regional_gross_tax": gross.regional_general_gross_tax,
+            "savings_base_regional_gross_tax": gross.regional_savings_gross_tax,
+        }
+        result = backend.run(route.module, route.scope, CCAA, **_scope_inputs(backend, route.module, route.scope, candidates))
+        return route, result
+
+    if route.kind == "external_gross":
+        scale_module = "Aragon_scale" if key == "AR" else "Extremadura_scale"
+        scale_scope = "AragonGrossTax" if key == "AR" else "ExtremaduraGrossTax"
+        scale_inputs = {
+            **common,
+            "personal_and_family_allowance": state_personal_and_family_allowance,
+            "regional_general_gross_tax": zero,
+            "regional_savings_gross_tax": zero,
+        }
+        gross = backend.run(scale_module, scale_scope, CCAA, **_scope_inputs(backend, scale_module, scale_scope, scale_inputs))
+        candidates = {
+            **common,
+            "general_base_regional_gross_tax": gross.regional_general_gross_tax,
+            "savings_base_regional_gross_tax": gross.regional_savings_gross_tax,
+            "regional_general_gross_tax": gross.regional_general_gross_tax,
+            "regional_savings_gross_tax": gross.regional_savings_gross_tax,
+        }
+        result = backend.run(route.module, route.scope, CCAA, **_scope_inputs(backend, route.module, route.scope, candidates))
+        if key == "EX":
+            return route, SimpleNamespace(
+                regional_general_gross_tax=_cents(gross.regional_general_gross_tax),
+                regional_savings_gross_tax=_cents(gross.regional_savings_gross_tax),
+                regional_net_tax_liability=_cents(result.regional_net_tax_liability),
+                gross_module=scale_module,
+                gross_scope=scale_scope,
+            )
+        return route, result
+
+    result = backend.run(route.module, route.scope, CCAA, **_scope_inputs(backend, route.module, route.scope, common))
+    return route, result
+
+
+def result_run(route: Route, result: Any, output: str) -> vc.ScopeRun:
+    return vc.reading(route.module, route.scope, result, output)
