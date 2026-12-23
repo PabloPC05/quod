@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W2-NA-02",
+  "role": "coder",
+  "module": "Navarre_exempt_income",
+  "thresholds_verified": [
+    "$180,000.00",
+    "$60,000.00",
+    "$30,000.00",
+    "$20,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La catala-metadata congelada se reproduce byte a byte; los imports y las salidas implementan la interfaz exacta del ticket.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_NAVARRA 7.a), 7.k)",
+      "summary": "La prestación máxima de la Seguridad Social no está publicada en la fuente fijada; el contrato recibe los importes ya resueltos por el llamador.",
+      "severity": "media",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md --file src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md --file src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "nix develop --offline --no-write-lock-file --command clerk typecheck src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_income_estimation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 5.0
+    },
+    {
+      "command": "nix develop --offline --no-write-lock-file --command clerk test --backend ocaml src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_income_estimation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 13.6
+    },
+    {
+      "command": "nix develop --offline --no-write-lock-file --command clerk test --backend python src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_income_estimation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 7.5
+    },
+    {
+      "command": "nix develop --offline --no-write-lock-file --command clerk test --backend c src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_income_estimation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 12.0
+    }
+  ]
+}
