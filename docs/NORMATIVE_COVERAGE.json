@@ -606,31 +606,31 @@
       "indexed": true,
       "legalize_path": "es-ri/f9/BOE-A-2017-13750.md",
       "modules_by_state": {
-        "auditado": 14,
+        "auditado": 16,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 2,
+        "pendiente": 0,
         "validado_aeat": 0
       },
       "modules_in_src": 16,
-      "modules_progress_bar": "██████████████████▓▓",
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 16,
-      "modules_verified_pct": 87.5,
+      "modules_verified_pct": 100.0,
       "norm_id": "CCAA_LA_RIOJA",
       "norm_percentages": {
         "non_computational_of_total": 4.0,
-        "verified_of_computational": 4.2,
-        "verified_of_total": 4.0,
+        "verified_of_computational": 5.3,
+        "verified_of_total": 5.1,
         "with_module_of_computational": 5.3,
         "with_module_of_total": 5.1
       },
       "norm_precepts": {
-        "auditado": 4,
-        "auditado_with_auditor_report": 4,
+        "auditado": 5,
+        "auditado_with_auditor_report": 5,
         "computational": 95,
         "contrastado": 0,
-        "en_curso": 1,
+        "en_curso": 0,
         "no_computacional": 4,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
@@ -644,7 +644,7 @@
         "with_effective_catala": 5,
         "with_module": 5
       },
-      "norm_progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -1361,11 +1361,11 @@
       "ccaa": "la_rioja",
       "commit": "6342b51e829deabc0e0147bf848b84ec08e7c152",
       "counts": {
-        "auditado": 4,
-        "auditado_with_auditor_report": 4,
+        "auditado": 5,
+        "auditado_with_auditor_report": 5,
         "computational": 95,
         "contrastado": 0,
-        "en_curso": 1,
+        "en_curso": 0,
         "no_computacional": 4,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
@@ -1386,14 +1386,14 @@
       "norm_id": "CCAA_LA_RIOJA",
       "percentages": {
         "non_computational_of_total": 4.0,
-        "verified_of_computational": 4.2,
-        "verified_of_total": 4.0,
+        "verified_of_computational": 5.3,
+        "verified_of_total": 5.1,
         "with_module_of_computational": 5.3,
         "with_module_of_total": 5.1
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2642,29 +2642,29 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 244,
+        "auditado": 246,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 6,
+        "pendiente": 4,
         "validado_aeat": 0
       },
       "modules_in_src": 250,
       "modules_progress_bar": "███████████████▓░░░░",
       "modules_total_scope": 324,
-      "modules_verified_pct": 75.3,
+      "modules_verified_pct": 75.9,
       "modules_with_effective_catala": 250,
       "planned_without_src_file": 74,
       "precepts_by_state": {
-        "auditado": 268,
+        "auditado": 269,
         "contrastado": 0,
-        "en_curso": 5,
+        "en_curso": 4,
         "pendiente": 81,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
       "precepts_progress_bar": "███████████████▓░░░░",
-      "precepts_verified_pct": 75.7,
+      "precepts_verified_pct": 76.0,
       "wave": "2"
     },
     "4": {
@@ -10673,7 +10673,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_agrarian_and_celiac_deductions",
               "module_path": "src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md",
               "ticket_ids": [
@@ -10727,7 +10727,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_patronage_and_heritage_deductions",
               "module_path": "src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md",
               "ticket_ids": [
@@ -10773,7 +10773,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ef8fc955db1e8f538e8a12f3641cf69a91fd447ecadc615895ac8372459feec5",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Deducciones autonómicas a aplicar sobre la cuota íntegra autonómica del impuesto sobre la renta de las personas físicas."
         },
         "dt-1": {
@@ -26467,10 +26467,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_agrarian_and_celiac_deductions",
@@ -26488,6 +26488,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -26694,10 +26695,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_patronage_and_heritage_deductions",
@@ -26715,6 +26716,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32276,14 +32278,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 82,
+      "auditado_with_auditor_json": 84,
       "auditado_without_auditor_json": 216,
       "by_state": {
-        "auditado": 298,
+        "auditado": 300,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 85,
+        "pendiente": 83,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
@@ -32299,11 +32301,11 @@
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 418,
-      "auditado_with_auditor_report": 110,
+      "auditado": 419,
+      "auditado_with_auditor_report": 111,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 78,
+      "en_curso": 77,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,

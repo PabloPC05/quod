@@ -66,24 +66,34 @@ declaration scope LaRiojaHeritageConservationDeduction:
 
 declaration scope LaRiojaPatronageDeductionsLimit:
   # Art. 32.14.g): «La suma de las deducciones de este apartado 14 no podrá exceder, en ningún
-  # caso, el límite del 30 % de la cuota íntegra autonómica del sujeto pasivo». Art. 32.16: «La
-  # cuota líquida autonómica no podrá arrojar un resultado negativo como consecuencia del
-  # resultado de las operaciones derivadas de la aplicación de las deducciones recogidas en los
-  # apartados 14 y 15 de este artículo».
+  # caso, el límite del 30 % de la cuota íntegra autonómica del sujeto pasivo». El tope del 30 %
+  # alcanza solo a la suma del apartado 14; la deducción del apartado 15 no está enumerada y solo
+  # la limita el suelo de la cuota líquida del art. 32.16: «La cuota líquida autonómica no podrá
+  # arrojar un resultado negativo como consecuencia del resultado de las operaciones derivadas de
+  # la aplicación de las deducciones recogidas en los apartados 14 y 15 de este artículo» (ADR 009
+  # §4).
   input regional_gross_tax content money
   # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los
   # apartados 2, 3, 4 y 5 del artículo 68».
   input article_68_2_to_68_5_deductions content money
   # Las demás deducciones autonómicas del ejercicio, ya resueltas por el llamador.
   input other_regional_deductions content list of money
-  # Las deducciones de los apartados 14 y 15 que el contribuyente aplica; el tope del 30 % y el
-  # suelo de la cuota líquida se aplican a esta lista.
-  input patronage_and_heritage_deductions content list of money
+  # Las deducciones del apartado 14 que el contribuyente aplica —letras a), b), d) y e)—: solo su
+  # suma la acota el 30 % de la letra g).
+  input section_14_deductions content list of money
+  # La deducción del apartado 15, con el tope de 500 euros de su propio scope ya aplicado: el 30 %
+  # de la letra g) no la alcanza.
+  input section_15_deduction content money
   internal half_of_article_68_2_to_68_5_deductions content decimal
   internal available_net_tax_liability content decimal
+  internal section_14_total content decimal
   internal total_before_limit content decimal
   internal thirty_percent_limit content money
+  # Art. 32.14.g): la suma del apartado 14 acotada al 30 % de la cuota íntegra autonómica.
+  output section_14_deductions_total content money
+  # Art. 32.16: los apartados 14 y 15 sumados, acotados a la cuota líquida disponible.
   output patronage_and_heritage_deductions_total content money
+  # Art. 32.16: techo efectivo del bloque, en `$0` si no queda cuota líquida disponible.
   output patronage_deductions_limit content money
 ```
 
@@ -368,20 +378,29 @@ scope LaRiojaPatronageDeductionsLimit:
 
   # Las deducciones de los apartados 14 y 15 que el contribuyente aplica, sumadas en `decimal` y con
   # suelo en cero (ADR 003 §3.d.1 y §4.1).
-  definition total_before_limit equals
+  definition section_14_total equals
     Decimal.max of 0.0,
       (Decimal.sum of
-        (map each deduction among patronage_and_heritage_deductions to (decimal of deduction)))
+        (map each deduction among section_14_deductions to (decimal of deduction)))
 
-  # Art. 32.14.g) y art. 32.16: el techo efectivo es el menor entre el 30 % de la cuota íntegra y la
-  # cuota líquida disponible; agotada la cuota líquida, el techo es `$0` (notas 9 y 10).
+  # Art. 32.14.g): solo el apartado 14 queda sujeto al 30 % de la cuota íntegra autonómica.
+  definition section_14_deductions_total equals
+    Money.max of $0,
+      (Money.min of ($1.00 * section_14_total), thirty_percent_limit)
+
+  # El cierre del art. 32.16 suma los apartados 14 y 15 después de aplicar el tope propio del 14.
+  definition total_before_limit equals
+    (decimal of section_14_deductions_total) + (decimal of section_15_deduction)
+
+  # Techo informativo del bloque: el menor entre el 30 % aplicable al apartado 14 y la cuota
+  # líquida disponible. El apartado 15 no recibe este tope del 30 % (art. 32.14.g; ADR 009 §4).
   definition patronage_deductions_limit equals
     Money.max of $0,
       (Money.min of thirty_percent_limit, ($1.00 * available_net_tax_liability))
 
-  # Art. 32.16: la suma aplicada no puede superar el techo efectivo, de modo que la cuota líquida
-  # autonómica no arroja un resultado negativo por estas deducciones (notas 9 y 10).
+  # Art. 32.16: la suma del apartado 14 ya limitado y del apartado 15 no puede superar la cuota
+  # líquida disponible. No se usa el techo del 30 % otra vez sobre el apartado 15.
   definition patronage_and_heritage_deductions_total equals
     Money.max of $0,
-      (Money.min of ($1.00 * total_before_limit), (patronage_deductions_limit))
+      (Money.min of ($1.00 * total_before_limit), ($1.00 * available_net_tax_liability))
 ```

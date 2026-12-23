@@ -25821,6 +25821,203 @@
       "catala_metadata": "declaration scope LaRiojaTransitionalRehabilitationDeduction:\n  # Disposición transitoria primera a) de la Ley 10/2017: «Los jóvenes ... podrán deducir el 5 %\n  # de las cantidades satisfechas en el ejercicio en la rehabilitación de aquella vivienda que,\n  # radicando en la Comunidad Autónoma de La Rioja, constituya o vaya a constituir su residencia\n  # habitual»; «Los jóvenes ... cuya base liquidable general ... no exceda de 18.030 euros en\n  # tributación individual o de 30.050 euros en tributación conjunta ... podrán aplicar un\n  # porcentaje de deducción del 7 %»; «El resto de contribuyentes ... podrán deducirse el 2 %».\n  # «los diferentes porcentajes son incompatibles entre sí» (Manual de Renta 2025): se resuelven\n  # con `label`/`exception` en este scope.\n  input amounts_satisfied content money\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input filing_mode content Fiscal_types.FilingMode\n  # Disposición transitoria segunda 3: «La base máxima anual conjunta de las deducciones por\n  # rehabilitación de vivienda habitual y por obras de adecuación de vivienda habitual para\n  # personas con discapacidad, reguladas en las letras a) y d) de la disposición transitoria\n  # primera, se establece en 9.040 euros».\n  # La minoración de la disposición transitoria segunda 2 no alcanza a esta letra a): el precepto\n  # la ciñe a las deducciones de «las letras b) y c) de la disposición transitoria primera», de\n  # modo que el scope no recibe la base estatal y su base máxima son los 9.040 euros íntegros\n  # (ADR 009 §7).\n  # El 7 % exige el límite de base liquidable de la letra común (W2-LR-03).\n  input income_limit_met content boolean\n  internal young_taxpayer content boolean\n  internal maximum_base content money\n  internal deduction_base content money\n  internal applicable_rate content decimal\n  output transitional_rehabilitation_deduction content money\n  # Base consumida, que la disposición transitoria segunda 3 descuenta de la base conjunta de la\n  # deducción por obras de adecuación para personas con discapacidad (W2-LR-15).\n  output transitional_rehabilitation_deduction_base content money\n\ndeclaration scope LaRiojaTransitionalAcquisitionDeduction:\n  # Disposición transitoria primera b): «Los jóvenes ... podrán deducir el 3 % de las cantidades\n  # satisfechas en el ejercicio en la adquisición de aquella vivienda que, radicando en la\n  # Comunidad Autónoma de La Rioja, constituya o vaya a constituir su residencia habitual»;\n  # «Los jóvenes ... cuya base liquidable general ... no exceda de 18.030 euros en tributación\n  # individual o de 30.050 euros en tributación conjunta ... podrán aplicar un porcentaje de\n  # deducción del 5 %».\n  input amounts_satisfied content money\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Disposición transitoria segunda 2: la misma base máxima de 9.040 euros minorada en la base\n  # estatal de la disposición transitoria decimoctava de la Ley 35/2006.\n  input state_home_investment_deduction_base content money\n  input income_limit_met content boolean\n  internal young_taxpayer content boolean\n  internal maximum_base content money\n  internal deduction_base content money\n  internal applicable_rate content decimal\n  output transitional_acquisition_deduction content money",
       "catala_metadata_sha256": "0b3a744fd03f461d8e3b7983d40166cca232a0c1d0193e06d1c395fbf7917074",
       "scope_count": 2
+    },
+    {
+      "id": "W2-LR-11",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "LaRioja_patronage_and_heritage_deductions",
+      "title": "Deducciones por mecenazgo y por el patrimonio histórico, con su límite conjunto y el del 30 % (art. 32.14, 32.15 y 32.16)",
+      "articles": [
+        "La Rioja 32.14",
+        "La Rioja 32.15",
+        "La Rioja 32.16"
+      ],
+      "additional_articles": [
+        "Ley 3/2021 de Mecenazgo de La Rioja",
+        "Ley 49/2002 art. 18"
+      ],
+      "module_header": "> Module LaRioja_patronage_and_heritage_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "mecenazgo": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:675-730",
+        "patrimonio_historico": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:731-736",
+        "limite_e_incompatibilidad": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:737-742"
+      },
+      "scopes": [
+        "LaRiojaPatronageDonationsDeduction",
+        "LaRiojaCulturalCompaniesDonationsDeduction",
+        "LaRiojaAuthorsCulturalGoodsDonationDeduction",
+        "LaRiojaHeritageConservationDeduction",
+        "LaRiojaPatronageDeductionsLimit"
+      ],
+      "boundary_thresholds": [
+        "$300,000.00",
+        "30 %"
+      ],
+      "fixed_amounts": [
+        "$500.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_patronage_and_heritage_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaPatronageDonationsDeduction",
+          "name": "promotion_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaPatronageDonationsDeduction",
+          "name": "heritage_patronage_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaCulturalCompaniesDonationsDeduction",
+          "name": "cultural_companies_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaAuthorsCulturalGoodsDonationDeduction",
+          "name": "authors_cultural_goods_donation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaHeritageConservationDeduction",
+          "name": "heritage_conservation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaPatronageDeductionsLimit",
+          "name": "section_14_deductions_total",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaPatronageDeductionsLimit",
+          "name": "patronage_and_heritage_deductions_total",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaPatronageDeductionsLimit",
+          "name": "patronage_deductions_limit",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaPatronageDeductionsLimit",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-LR-01",
+          "from_scope": "LaRiojaGrossTax",
+          "from_name": "regional_gross_tax"
+        },
+        {
+          "scope": "LaRiojaPatronageDeductionsLimit",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "El art. 77.1.a) LIRPF resta el 50 % del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 de la cuota íntegra autonómica. W1-16 (State_deductions) no publica ese agregado: hoy solo publica las deducciones una a una y la cuota líquida estatal, así que el Integrador debe declararlo o el llamador entregarlo."
+        }
+      ],
+      "rounding_notes": [
+        "Cada porcentaje se aplica una sola vez y el producto se redondea al céntimo; los topes de 500 euros y el del 30 % de la cuota íntegra son importes legales en `money` (ADR 003 §3.d.1).",
+        "El límite conjunto de 500 euros de las letras a) y b) se aplica a la suma de las dos deducciones antes de publicarlas: si la suma excede, se reducen en el orden en que las aplica el llamador y el total queda en 500 euros; se documenta en el comentario del scope."
+      ],
+      "notes": [
+        "Art. 32.14.a) y b): dos deducciones del 15 %, la primera para las actividades de la Ley 3/2021 de Mecenazgo y la segunda para bienes del patrimonio histórico de La Rioja; art. 32.14.c): «Las deducciones previstas en las letras a) y b) de este apartado 14 tendrán un límite conjunto de 500 euros anuales».",
+        "Art. 32.14.d): 20 % de las donaciones a empresas culturales con fondos propios inferiores a 300.000 euros y domicilio en La Rioja; «El límite de la deducción aplicable por contribuyente será de 500 euros anuales». Art. 32.14.e): 20 % de la valoración de los bienes culturales donados por sus autores y herederos o sobre los que constituyan usufructo o depósito temporal; mismo límite de 500 euros.",
+        "Art. 32.14.f): «Las deducciones establecidas en las letras a) y b) anteriores serán incompatibles con las deducciones reguladas en las letras d) y e)». El Manual de Renta 2025 precisa dos reglas de reparto que el llamador aplica: en conjunta «si se presenta una declaración conjunta y los cónyuges tuvieran derecho a deducciones diferentes que fueran incompatibles entre sí, podrán aplicarse ambas en una misma declaración, siempre que el derecho a cada una de las deducciones incompatibles corresponda diferenciada e individualmente a cada cónyuge», y en gananciales «En el caso de donaciones hechas con cargo a la sociedad de gananciales, solo podrá aplicarse la deducción de su 50 por 100 el cónyuge que no tenga derecho a otra deducción incompatible con la anterior. Se podrá optar por la más favorable».",
+        "Art. 32.14.g): «La suma de las deducciones de este apartado 14 no podrá exceder, en ningún caso, el límite del 30 % de la cuota íntegra autonómica del sujeto pasivo».",
+        "Art. 32.15: 15 % de las cantidades destinadas a investigación, conservación, restauración, rehabilitación o consolidación de bienes del patrimonio histórico riojano; «El límite de la deducción aplicable por contribuyente será de 500 euros anuales» y «No podrá aplicarse esta deducción a las cantidades destinadas a inversiones empresariales».",
+        "Art. 32.16: «La cuota líquida autonómica no podrá arrojar un resultado negativo como consecuencia del resultado de las operaciones derivadas de la aplicación de las deducciones recogidas en los apartados 14 y 15 de este artículo» y la incompatibilidad con «el crédito fiscal a que se refiere la Ley de Mecenazgo de la Comunidad Autónoma de La Rioja, en tanto el referido crédito fiscal permanezca vigente». El suelo se publica en `LaRiojaPatronageDeductionsLimit` y lo aplica el cierre (W2-LR-16); la incompatibilidad con el crédito fiscal no cabe en `incompatibilities` porque no es una deducción `<scope>.<salida>` de este fragmento: entra como hecho del llamador y se documenta en la duda D-7.",
+        "Datos del llamador: valoración de las donaciones en especie por el art. 18 de la Ley 49/2002, condición de empresa cultural conforme a la Ley 3/2021, aceptación de las donaciones por la consejería competente en materia de Cultura (art. 50.2 de la Ley 11/2005) e inscripción en el Registro General del Patrimonio Cultural, Histórico y Artístico de La Rioja.",
+        "El art. 32.14.h) es una obligación de suministro de información de las entidades beneficiarias, no una deducción: no se modela (`out_of_scope`).",
+        "Recongelado por ADR 009 §4: el tope del 30 % del art. 32.14.g) solo alcanza a la suma del apartado 14 y la deducción del apartado 15 no está enumerada. `LaRiojaPatronageDeductionsLimit` recibe dos agregados (`section_14_deductions` y `section_15_deduction`), acota el del apartado 14 al 30 % de la cuota íntegra autonómica en `section_14_deductions_total` y aplica el suelo del art. 32.16 a la suma de los dos en `patronage_and_heritage_deductions_total`. Caso de control que separa los dos agregados: cuota íntegra autonómica de 1.000,00 euros, sin el 50 % del art. 68 ni otras deducciones, apartado 14 de 400,00 y apartado 15 de 250,00 → 300,00 (el 30 %) + 250,00 = 550,00, que supera el 30 % del apartado 14 porque el apartado 15 no está sujeto a ese tope."
+      ],
+      "catala_metadata": "declaration scope LaRiojaPatronageDonationsDeduction:\n  # Art. 32.14.a): «una deducción del 15 % de las cantidades donadas durante el ejercicio para la\n  # promoción y estímulo de las actividades previstas en el artículo 1 de la Ley 3/2021, de 28 de\n  # abril, de Mecenazgo de la Comunidad Autónoma de La Rioja, y recogidas en la Estrategia\n  # Regional de Mecenazgo». Art. 32.14.b): «una deducción del 15 % de las cantidades donadas ...\n  # para la investigación, conservación, restauración, rehabilitación, consolidación, difusión,\n  # exposición y adquisición de bienes ubicados en el territorio de la Comunidad Autónoma de La\n  # Rioja».\n  input promotion_donations content money\n  input heritage_donations content money\n  # Art. 32.14.c): «Las deducciones previstas en las letras a) y b) de este apartado 14 tendrán un\n  # límite conjunto de 500 euros anuales».\n  internal promotion_donation_amount content decimal\n  internal heritage_donation_amount content decimal\n  internal joint_limit content money\n  output promotion_donations_deduction content money\n  output heritage_patronage_donations_deduction content money\n\ndeclaration scope LaRiojaCulturalCompaniesDonationsDeduction:\n  # Art. 32.14.d): «una deducción del 20 % de las cantidades donadas durante el ejercicio a\n  # empresas culturales con fondos propios inferiores a 300.000 euros con domicilio fiscal en el\n  # territorio de la Comunidad Autónoma de La Rioja»; «El límite de la deducción aplicable por\n  # contribuyente será de 500 euros anuales».\n  input donations_to_cultural_companies content money\n  output cultural_companies_donations_deduction content money\n\ndeclaration scope LaRiojaAuthorsCulturalGoodsDonationDeduction:\n  # Art. 32.14.e): «Los autores y creadores de bienes culturales y sus herederos podrán deducirse\n  # el 20 % del importe a que ascienda la valoración de los bienes culturales de calidad\n  # garantizada que sean donados, o sobre los que se constituya un derecho real de usufructo o\n  # depósito temporal sin contraprestación en favor de las instituciones culturales de la\n  # Comunidad Autónoma de La Rioja»; límite de 500 euros anuales por contribuyente.\n  input cultural_goods_valuation content money\n  output authors_cultural_goods_donation_deduction content money\n\ndeclaration scope LaRiojaHeritageConservationDeduction:\n  # Art. 32.15: «una deducción del 15 % de las cantidades destinadas a investigación,\n  # conservación, restauración, rehabilitación o consolidación de bienes que sean de su\n  # titularidad en propiedad o en usufructo, que formen parte del patrimonio histórico de La\n  # Rioja y que estén inscritos en el Registro General del Patrimonio Cultural, Histórico y\n  # Artístico de La Rioja»; «El límite de la deducción aplicable por contribuyente será de 500\n  # euros anuales».\n  input conservation_amounts content money\n  output heritage_conservation_deduction content money\n\ndeclaration scope LaRiojaPatronageDeductionsLimit:\n  # Art. 32.14.g): «La suma de las deducciones de este apartado 14 no podrá exceder, en ningún\n  # caso, el límite del 30 % de la cuota íntegra autonómica del sujeto pasivo». El tope del 30 %\n  # alcanza solo a la suma del apartado 14; la deducción del apartado 15 no está enumerada y solo\n  # la limita el suelo de la cuota líquida del art. 32.16: «La cuota líquida autonómica no podrá\n  # arrojar un resultado negativo como consecuencia del resultado de las operaciones derivadas de\n  # la aplicación de las deducciones recogidas en los apartados 14 y 15 de este artículo» (ADR 009\n  # §4).\n  input regional_gross_tax content money\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los\n  # apartados 2, 3, 4 y 5 del artículo 68».\n  input article_68_2_to_68_5_deductions content money\n  # Las demás deducciones autonómicas del ejercicio, ya resueltas por el llamador.\n  input other_regional_deductions content list of money\n  # Las deducciones del apartado 14 que el contribuyente aplica —letras a), b), d) y e)—: solo su\n  # suma la acota el 30 % de la letra g).\n  input section_14_deductions content list of money\n  # La deducción del apartado 15, con el tope de 500 euros de su propio scope ya aplicado: el 30 %\n  # de la letra g) no la alcanza.\n  input section_15_deduction content money\n  internal half_of_article_68_2_to_68_5_deductions content decimal\n  internal available_net_tax_liability content decimal\n  internal section_14_total content decimal\n  internal total_before_limit content decimal\n  internal thirty_percent_limit content money\n  # Art. 32.14.g): la suma del apartado 14 acotada al 30 % de la cuota íntegra autonómica.\n  output section_14_deductions_total content money\n  # Art. 32.16: los apartados 14 y 15 sumados, acotados a la cuota líquida disponible.\n  output patronage_and_heritage_deductions_total content money\n  # Art. 32.16: techo efectivo del bloque, en `$0` si no queda cuota líquida disponible.\n  output patronage_deductions_limit content money",
+      "catala_metadata_sha256": "6c2426b45291058b0cba2ec4dd24968029f4b59b87eb10c3c387ed8a0a1254a2",
+      "scope_count": 5
+    },
+    {
+      "id": "W2-LR-13",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "LaRioja_agrarian_and_celiac_deductions",
+      "title": "Deducción por cuotas a organizaciones profesionales agrarias y por enfermedad celíaca diagnosticada (art. 32.19 y 32.20)",
+      "articles": [
+        "La Rioja 32.19",
+        "La Rioja 32.20"
+      ],
+      "additional_articles": [
+        "Ley 19/1977 art. 1"
+      ],
+      "module_header": "> Module LaRioja_agrarian_and_celiac_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "cuotas_agrarias": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:779-786",
+        "celiaca": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:787-800"
+      },
+      "scopes": [
+        "LaRiojaAgrarianFeesDeduction",
+        "LaRiojaCeliacDeduction"
+      ],
+      "boundary_thresholds": [
+        "$100.00"
+      ],
+      "fixed_amounts": [
+        "$250.00"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "target_file": "src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaAgrarianFeesDeduction",
+          "name": "agrarian_fees_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaCeliacDeduction",
+          "name": "celiac_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El tope de 100 euros se aplica a las cuotas de cada contribuyente por separado y los importes resultantes se suman en `decimal` para convertirlos a `money` una sola vez al final, en el último paso (ADR 003 §3.d y ADR 009 §6).",
+        "En la deducción por celiaquía, cada 250 euros se reparte en `decimal` entre los contribuyentes con derecho a la misma persona y se convierte a `money` una sola vez al sumar la lista."
+      ],
+      "notes": [
+        "Art. 32.19: «Las cantidades abonadas a una organización profesional agraria, constituida al amparo de la Ley 19/1977, de 1 de abril, sobre regulación del derecho de asociación sindical, en concepto de cuotas, ya sean de inscripción, periódicas o extraordinarias, podrán ser deducidas de la cuota íntegra autonómica del impuesto con el límite de 100 euros anuales. En el supuesto de tributación conjunta, la cuantía de 100 euros de deducción podrá aplicarse por cada uno de los contribuyentes que cumplan los requisitos establecidos en este artículo para su disfrute».",
+        "El Manual de Renta 2025 confirma el 100 % de las cuotas con el tope y su carácter **por contribuyente**: «El 100 por 100 de las cantidades abonadas ... Se establece un límite máximo de 100 euros anuales por cada contribuyente que cumpla los requisitos establecidos para su disfrute». El tope no se reparte entre cónyuges: se multiplica por el número de contribuyentes que cumplen los requisitos, dato del llamador.",
+        "Art. 32.20: «Los contribuyentes podrán aplicar ... una deducción de 250 euros por cada persona integrante de su unidad familiar que tenga enfermedad celiaca diagnosticada»; «se consideran personas integrantes de la unidad familiar del contribuyente al propio contribuyente, su cónyuge y aquellas personas que le den derecho a la aplicación del mínimo por ascendientes o descendientes»; «Cuando dos o más contribuyentes tengan derecho a la aplicación de la deducción por razón de una misma persona, su importe se distribuirá por partes iguales».",
+        "El diagnóstico llega acreditado con el certificado médico que exige la letra d) (médico en activo, número de colegiado, especialidad, fecha de emisión y de diagnóstico): el módulo recibe la condición acreditada y no la interpreta.",
+        "El art. 32.20 tiene efectos retroactivos desde el 1 de enero de 2025 (nota «Téngase en cuenta» de la disposición final única.2 de la Ley 9/2025), de modo que en 2026 está plenamente vigente y no hay nada que aislar.",
+        "Recongelado por ADR 009 §6: «la cuantía de 100 euros de deducción podrá aplicarse por cada uno de los contribuyentes que cumplan los requisitos establecidos en este artículo para su disfrute», de modo que un total de cuotas agregado no expresa el precepto. `LaRiojaAgrarianFeesDeduction` recibe `fees_paid_by_contributor`, una entrada por contribuyente que cumple los requisitos, y devuelve la suma de min(cuotas; 100 euros) de cada uno. Caso de control: 150,00 y 40,00 satisfechos por dos contribuyentes → 100,00 + 40,00 = 140,00 (leerlo como un tope único de 200 euros sobre 190,00 daría 190,00 y es incorrecto)."
+      ],
+      "catala_metadata": "declaration structure LaRiojaCeliacFamilyMember:\n  # Art. 32.20.a) y b): una entrada por cada persona integrante de la unidad familiar con\n  # enfermedad celíaca diagnosticada, con la condición acreditada por el certificado médico de la\n  # letra d).\n  data celiac_condition_certified content boolean\n  # Art. 32.20.c): «Cuando dos o más contribuyentes tengan derecho a la aplicación de la deducción\n  # por razón de una misma persona, su importe se distribuirá por partes iguales». Precondición:\n  # >= 1.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope LaRiojaAgrarianFeesDeduction:\n  # Art. 32.19 de la Ley 10/2017: «las cantidades abonadas ... en concepto de cuotas, ya sean de\n  # inscripción, periódicas o extraordinarias, podrán ser deducidas de la cuota íntegra\n  # autonómica del impuesto con el límite de 100 euros anuales». «En el supuesto de tributación\n  # conjunta, la cuantía de 100 euros de deducción podrá aplicarse por cada uno de los\n  # contribuyentes que cumplan los requisitos establecidos en este artículo para su disfrute»: el\n  # tope es por contribuyente, así que la entrada son las cuotas de cada uno y la deducción es la\n  # suma de min(cuotas; 100) (ADR 009 §6). Una lista vacía no da derecho a nada.\n  input fees_paid_by_contributor content list of money\n  # El límite de 100 euros anuales de cada contribuyente (art. 32.19, párrafo primero).\n  internal deduction_limit content money\n  internal deduction_amounts content list of decimal\n  output agrarian_fees_deduction content money\n\ndeclaration scope LaRiojaCeliacDeduction:\n  # Art. 32.20.a): «una deducción de 250 euros por cada persona integrante de su unidad familiar\n  # que tenga enfermedad celiaca diagnosticada».\n  input family_members content list of LaRiojaCeliacFamilyMember\n  internal member_amounts content list of decimal\n  output celiac_deduction content money",
+      "catala_metadata_sha256": "8234465dd2a4fdb0b75c4cfcd365bdba0e999ffaff42283b8a2745f86855ccd6",
+      "scope_count": 2
     }
   ]
 }

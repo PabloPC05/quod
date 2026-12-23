@@ -66,9 +66,10 @@ Decisiones de modelado que la letra no cierra y que se aplican aquí:
    científica», emitido «por médico en activo» con número de colegiado, especialidad y fechas: el
    módulo recibe la condición ya acreditada en `celiac_condition_certified` y no revisa el documento
    (ADR 003 §4.2). La certificación de las cuotas del art. 32.19 es igualmente del llamador.
-8. **Cada sumando lleva su suelo en 0 y la deducción también.** Una persona sin el certificado de la
-   letra d) no aporta nada y no puede restar del resto de la lista, y un importe fuera de dominio
-   negativo no puede convertir una deducción en cuota en un importe negativo (ADR 003 §4.1).
+8. **Cada sumando lleva su suelo en 0 antes de agregar.** Una persona sin el certificado de la
+   letra d) no aporta nada y no puede restar del resto de la lista. En el art. 32.19 se acota cada
+   cuota negativa a cero antes de sumar, para que nunca reduzca la cuota de otro contribuyente; la
+   deducción final tampoco puede ser negativa (ADR 003 §4.1).
 
 Esta es la `catala-metadata` congelada por el Planner (`docs/wave2_backlog/la_rioja.json`, ticket
 `W2-LR-13`, huella `a3feeffc6709dc127a31546a29ee91d14b64be13aea5261976f19d2402fb866a`). No se
@@ -88,13 +89,15 @@ declaration structure LaRiojaCeliacFamilyMember:
 declaration scope LaRiojaAgrarianFeesDeduction:
   # Art. 32.19 de la Ley 10/2017: «las cantidades abonadas ... en concepto de cuotas, ya sean de
   # inscripción, periódicas o extraordinarias, podrán ser deducidas de la cuota íntegra
-  # autonómica del impuesto con el límite de 100 euros anuales».
-  input fees_paid content money
-  # «En el supuesto de tributación conjunta, la cuantía de 100 euros de deducción podrá aplicarse
-  # por cada uno de los contribuyentes que cumplan los requisitos establecidos en este artículo
-  # para su disfrute». Precondición: >= 1.
-  input contributors_meeting_requirements content integer
+  # autonómica del impuesto con el límite de 100 euros anuales». «En el supuesto de tributación
+  # conjunta, la cuantía de 100 euros de deducción podrá aplicarse por cada uno de los
+  # contribuyentes que cumplan los requisitos establecidos en este artículo para su disfrute»: el
+  # tope es por contribuyente, así que la entrada son las cuotas de cada uno y la deducción es la
+  # suma de min(cuotas; 100) (ADR 009 §6). Una lista vacía no da derecho a nada.
+  input fees_paid_by_contributor content list of money
+  # El límite de 100 euros anuales de cada contribuyente (art. 32.19, párrafo primero).
   internal deduction_limit content money
+  internal deduction_amounts content list of decimal
   output agrarian_fees_deduction content money
 
 declaration scope LaRiojaCeliacDeduction:
@@ -146,26 +149,20 @@ y la letra d) exige certificado médico para acreditar el diagnóstico, requisit
 
 ```catala
 scope LaRiojaAgrarianFeesDeduction:
-  # Art. 32.19, párrafo segundo: «la cuantía de 100 euros de deducción podrá aplicarse por cada uno
-  # de los contribuyentes que cumplan los requisitos establecidos en este artículo para su
-  # disfrute», de modo que el tope del `scope` es de 100 euros por contribuyente y no un tope único
-  # por declaración; el Manual de Renta 2025 lo confirma: «un límite máximo de 100 euros anuales
-  # por cada contribuyente que cumpla los requisitos». El contador es una precondición (entero
-  # >= 1) y el `scope` no la corrige (ADR 003 §4.4): el tope es un producto y no un divisor, así
-  # que multiplicar por cero no divide y no hay divisor que blindar. Con cero contribuyentes no
-  # hay «contribuyentes que cumplan los requisitos» por los que aplicar la cuantía, el tope es
-  # 0,00 y el suelo de ADR 003 §4.1 deja la deducción en 0,00, también con un contador negativo.
-  definition deduction_limit equals
-    $100.00 * (decimal of contributors_meeting_requirements)
+  # Art. 32.19: cada contribuyente tiene su propio límite anual de 100 euros. Se acota cada importe
+  # en cero antes de sumar, para que una cuota negativa de una persona no reduzca la deducción de
+  # otra (ADR 003 §4.1). La lista vacía produce cero.
+  definition deduction_limit equals $100.00
 
-  # Art. 32.19, párrafo primero: «las cantidades abonadas [...] podrán ser deducidas de la cuota
-  # íntegra autonómica del impuesto con el límite de 100 euros anuales», es decir, el 100 % de las
-  # cuotas acotado por el tope. Las dos magnitudes son importes legales en `money` y se comparan
-  # directamente, sin conversión ni redondeo intermedio (ADR 003 §3.b y §3.c.2). El suelo en cero
-  # cubre un importe fuera de dominio negativo, porque una deducción en cuota nunca es negativa
-  # (ADR 003 §4.1).
+  # La suma se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1).
+  definition deduction_amounts equals
+    map each fees_paid among fees_paid_by_contributor to
+      Decimal.min of
+        (decimal of deduction_limit),
+        (Decimal.max of 0.0, (decimal of fees_paid))
+
   definition agrarian_fees_deduction equals
-    Money.max of $0, (Money.min of fees_paid, deduction_limit)
+    $1.00 * (Decimal.sum of deduction_amounts)
 ```
 
 ```catala

@@ -59,7 +59,7 @@ cuota íntegra autonómica del impuesto con el límite de 100 euros anuales». S
 pagado, acotado por el tope:
 
 ```text
-deducción = max($0.00, min(fees_paid, $100.00 × contributors_meeting_requirements))
+deducción = max($0.00, min(fees_paid, $100.00 × contributors (individual fee list)))
 ```
 
 Dos consecuencias que se prueban por separado:
@@ -156,8 +156,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Zero_Fees:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Zero_Fees:
   # Suelo de la deducción (ADR 003 §4.1). Cálculo a mano: min(0,00; 100,00 × 1) = 0,00.
-  definition result.fees_paid equals $0.00
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$0.00]
   assertion result.agrarian_fees_deduction = $0.00
 ```
 
@@ -167,8 +166,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_One_Cent:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_One_Cent:
   # Punto inferior del suelo: min(0,01; 100,00 × 1) = 0,01. Se deduce el 100 % de la cuota.
-  definition result.fees_paid equals $0.01
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$0.01]
   assertion result.agrarian_fees_deduction = $0.01
 ```
 
@@ -178,8 +176,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Just_Below_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Just_Below_Limit:
   # Frontera u − 0,01 del tope de 100 euros: min(99,99; 100,00) = 99,99.
-  definition result.fees_paid equals $99.99
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$99.99]
   assertion result.agrarian_fees_deduction = $99.99
 ```
 
@@ -190,8 +187,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_At_Limit:
 scope Test_W2LR13_Oracle_Art3219_At_Limit:
   # Frontera u del tope: min(100,00; 100,00) = 100,00. El límite pertenece al tramo del tope
   # (ADR 003 §1.2): en 100,00 no se deduce un céntimo más de lo pagado.
-  definition result.fees_paid equals $100.00
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$100.00]
   assertion result.agrarian_fees_deduction = $100.00
 ```
 
@@ -201,8 +197,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Just_Above_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Just_Above_Limit:
   # Frontera u + 0,01: min(100,01; 100,00) = 100,00. El céntimo que pasa del tope no se deduce.
-  definition result.fees_paid equals $100.01
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$100.01]
   assertion result.agrarian_fees_deduction = $100.00
 ```
 
@@ -212,8 +207,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Far_Above_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Far_Above_Limit:
   # El tope es «de 100 euros anuales», no un porcentaje: min(1.234,56; 100,00) = 100,00.
-  definition result.fees_paid equals $1,234.56
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$1,234.56]
   assertion result.agrarian_fees_deduction = $100.00
 ```
 
@@ -241,8 +235,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Single_Below_With_Two_Contrib
 scope Test_W2LR13_Oracle_Art3219_Joint_Single_Below_With_Two_Contributors:
   # El tope se multiplica, no se prorratea: min(50,00; 100,00 × 2 = 200,00) = 50,00. Si el
   # módulo repartiera el tope entre cónyuges (25,00 + 25,00) daría 25,00 y este caso lo detecta.
-  definition result.fees_paid equals $50.00
-  definition result.contributors_meeting_requirements equals 2
+  definition result.fees_paid_by_contributor equals [$50.00; $0.00]
   assertion result.agrarian_fees_deduction = $50.00
 ```
 
@@ -252,8 +245,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Two_Half_Of_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_Two_Half_Of_Limit:
   # min(150,00; 200,00) = 150,00: por debajo del tope doble se deduce todo lo pagado.
-  definition result.fees_paid equals $150.00
-  definition result.contributors_meeting_requirements equals 2
+  definition result.fees_paid_by_contributor equals [$50.00; $100.00]
   assertion result.agrarian_fees_deduction = $150.00
 ```
 
@@ -263,8 +255,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Below_Double_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_Below_Double_Limit:
   # Frontera u − 0,01 del tope doble: min(199,99; 200,00) = 199,99.
-  definition result.fees_paid equals $199.99
-  definition result.contributors_meeting_requirements equals 2
+  definition result.fees_paid_by_contributor equals [$99.99; $100.00]
   assertion result.agrarian_fees_deduction = $199.99
 ```
 
@@ -274,8 +265,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_At_Double_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_At_Double_Limit:
   # Frontera u del tope doble: min(200,00; 200,00) = 200,00.
-  definition result.fees_paid equals $200.00
-  definition result.contributors_meeting_requirements equals 2
+  definition result.fees_paid_by_contributor equals [$100.00; $100.00]
   assertion result.agrarian_fees_deduction = $200.00
 ```
 
@@ -285,8 +275,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Above_Double_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_Above_Double_Limit:
   # Frontera u + 0,01: min(200,01; 200,00) = 200,00.
-  definition result.fees_paid equals $200.01
-  definition result.contributors_meeting_requirements equals 2
+  definition result.fees_paid_by_contributor equals [$100.01; $100.00]
   assertion result.agrarian_fees_deduction = $200.00
 ```
 
@@ -296,8 +285,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Two_Far_Above:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_Two_Far_Above:
   # min(1.000,00; 200,00) = 200,00: el exceso sobre el tope doble se pierde.
-  definition result.fees_paid equals $1,000.00
-  definition result.contributors_meeting_requirements equals 2
+  definition result.fees_paid_by_contributor equals [$1,000.00; $1,000.00]
   assertion result.agrarian_fees_deduction = $200.00
 ```
 
@@ -307,8 +295,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Three_Below_Triple_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_Three_Below_Triple_Limit:
   # Frontera u − 0,01 del tope triple: min(299,99; 300,00) = 299,99.
-  definition result.fees_paid equals $299.99
-  definition result.contributors_meeting_requirements equals 3
+  definition result.fees_paid_by_contributor equals [$99.99; $100.00; $100.00]
   assertion result.agrarian_fees_deduction = $299.99
 ```
 
@@ -318,8 +305,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Three_At_Triple_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_Three_At_Triple_Limit:
   # Frontera u del tope triple: min(300,00; 300,00) = 300,00.
-  definition result.fees_paid equals $300.00
-  definition result.contributors_meeting_requirements equals 3
+  definition result.fees_paid_by_contributor equals [$100.00; $100.00; $100.00]
   assertion result.agrarian_fees_deduction = $300.00
 ```
 
@@ -329,8 +315,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Joint_Three_Above_Triple_Limit:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Joint_Three_Above_Triple_Limit:
   # Frontera u + 0,01: min(300,01; 300,00) = 300,00.
-  definition result.fees_paid equals $300.01
-  definition result.contributors_meeting_requirements equals 3
+  definition result.fees_paid_by_contributor equals [$100.01; $100.00; $100.00]
   assertion result.agrarian_fees_deduction = $300.00
 ```
 
@@ -339,7 +324,7 @@ scope Test_W2LR13_Oracle_Art3219_Joint_Three_Above_Triple_Limit:
 - **`negative_money`** (no la declara el ticket, pero se añade): una cuota negativa es un abono o un
   dato corrupto; el art. 32.19 habla de «cantidades abonadas» y el suelo de ADR 003 §4.1 impide que
   se convierta en una deducción negativa. Esperado `$0.00`.
-- **`zero_divisor`** sobre `contributors_meeting_requirements` (divisor propio del ticket): el tope es
+- **`zero_divisor`** sobre `contributors (individual fee list)` (divisor propio del ticket): el tope es
   `100,00 × n`, así que con `n = 0` el tope es 0,00 y la deducción `max($0.00, min(250,00; 0,00)) =
   $0.00`. La precondición del contrato congela `n >= 1`; este caso documenta que por debajo de la
   precondición el módulo no inventa un tope, devuelve el suelo.
@@ -351,8 +336,7 @@ declaration scope Test_W2LR13_Oracle_Art3219_Negative_Fees:
 scope Test_W2LR13_Oracle_Art3219_Negative_Fees:
   # Clase negative_money: un importe negativo literal. Cálculo a mano:
   # max(0,00; min(-500,00; 100,00 × 1 = 100,00)) = max(0,00; -500,00) = 0,00.
-  definition result.fees_paid equals -$500.00
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [-$500.00]
   assertion result.agrarian_fees_deduction = $0.00
 ```
 
@@ -361,11 +345,10 @@ scope Test_W2LR13_Oracle_Art3219_Negative_Fees:
 declaration scope Test_W2LR13_Oracle_Art3219_Zero_Contributors:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Oracle_Art3219_Zero_Contributors:
-  # Clase zero_divisor sobre contributors_meeting_requirements (fuera de la precondición >= 1):
-  # tope 100,00 × 0 = 0,00 y la deducción es max(0,00; min(250,00; 0,00)) = 0,00. «Por cada uno
+  # Clase zero_divisor sobre lista vacía (sin contribuyentes con derecho):
+  # la lista vacía suma 0,00. «Por cada uno
   # de los contribuyentes» con cero contribuyentes no hay cuota que deducir.
-  definition result.fees_paid equals $250.00
-  definition result.contributors_meeting_requirements equals 0
+  definition result.fees_paid_by_contributor equals []
   assertion result.agrarian_fees_deduction = $0.00
 ```
 
@@ -664,7 +647,7 @@ ejecutable: inventar un campo de fecha que la metadata congelada no tiene sería
 | Importe fijo de 250 € y su reparto por partes iguales | §5 y §6 (n = 1, 2, 3, 4, 7, 8, 9, 32) |
 | Redondeo único de la cadena en `decimal` | §7 (166,67 / 119,05 / 250,00 / 625,00 / 666,67) |
 | `negative_money` (no declarada; se añade) | §4 `Negative_Fees` (`-$500.00` → $0.00) |
-| `zero_divisor` (`contributors_meeting_requirements`, `taxpayers_sharing_deduction`) | §4 `Zero_Contributors` y §6 `Shared_By_Zero` y `Shared_By_Negative_Two` |
+| `zero_divisor` (`contributors (individual fee list)`, `taxpayers_sharing_deduction`) | §4 `Zero_Contributors` y §6 `Shared_By_Zero` y `Shared_By_Negative_Two` |
 | `empty_and_singleton_list` | §5 `Empty_List` (lista vacía) y `Singleton_*` (lista de un elemento) |
 | `boundary_dates` | §8: la interfaz no recibe fechas; se documenta y se eleva como duda |
 | Tramos de escala autonómica y columna «cuota íntegra» | no aplican: este módulo no contiene escala (§1.4) |

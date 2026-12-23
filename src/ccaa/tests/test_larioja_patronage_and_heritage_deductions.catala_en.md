@@ -396,6 +396,22 @@ scope Test_W2LR11_Patrimonio_Tope_U_Mas:
   assertion result.heritage_conservation_deduction = $500.00
 ```
 
+```catala
+#[test]
+declaration scope Test_W2LR11_Section14_30_Percent_Does_Not_Limit_Section15:
+  output result scope LaRioja_patronage_and_heritage_deductions.LaRiojaPatronageDeductionsLimit
+scope Test_W2LR11_Section14_30_Percent_Does_Not_Limit_Section15:
+  # ADR 009 §4: con cuota íntegra de 1.000,00, el apartado 14 se limita a 300,00 por el 30 %,
+  # mientras que los 250,00 del apartado 15 se suman después y no reciben ese tope.
+  definition result.regional_gross_tax equals $1,000.00
+  definition result.article_68_2_to_68_5_deductions equals $0.00
+  definition result.other_regional_deductions equals []
+  definition result.section_14_deductions equals [$400.00]
+  definition result.section_15_deduction equals $250.00
+  assertion result.section_14_deductions_total = $300.00
+  assertion result.patronage_and_heritage_deductions_total = $550.00
+```
+
 ## 5. Arts. 32.14.g) y 32.16 — el 30 por 100 de la cuota íntegra y el suelo de la cuota líquida
 
 ```catala
@@ -411,7 +427,8 @@ scope Test_W2LR11_Limite_Listas_Vacias:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals []
+  definition result.section_14_deductions equals []
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -427,7 +444,8 @@ scope Test_W2LR11_Limite_Lista_Unitaria:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $500.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -443,7 +461,8 @@ scope Test_W2LR11_Limite_Treinta_U_Menos:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$2,999.99]
+  definition result.section_14_deductions equals [$2,999.99]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $2,999.99
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -460,7 +479,8 @@ scope Test_W2LR11_Limite_Treinta_U:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$3,000.00]
+  definition result.section_14_deductions equals [$3,000.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $3,000.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -476,7 +496,8 @@ scope Test_W2LR11_Limite_Treinta_U_Mas:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$3,000.01]
+  definition result.section_14_deductions equals [$3,000.01]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $3,000.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -493,7 +514,8 @@ scope Test_W2LR11_Limite_Sobre_La_Cuota_Integra:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$4,000.00]
+  definition result.section_14_deductions equals [$4,000.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $3,000.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -510,7 +532,8 @@ scope Test_W2LR11_Limite_Cuota_Liquida_Muerde:
   definition result.regional_gross_tax equals $1,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals [$900.00]
-  definition result.patronage_and_heritage_deductions equals [$250.00]
+  definition result.section_14_deductions equals [$250.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $100.00
   assertion result.patronage_deductions_limit = $100.00
 ```
@@ -526,7 +549,8 @@ scope Test_W2LR11_Limite_Cuota_Liquida_Agotada:
   definition result.regional_gross_tax equals $1,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals [$1,000.00]
-  definition result.patronage_and_heritage_deductions equals [$250.00]
+  definition result.section_14_deductions equals [$250.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $0.00
 ```
@@ -543,7 +567,8 @@ scope Test_W2LR11_Limite_Cuota_Liquida_Negativa:
   definition result.regional_gross_tax equals $1,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals [$1,500.00]
-  definition result.patronage_and_heritage_deductions equals [$250.00]
+  definition result.section_14_deductions equals [$250.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $0.00
 ```
@@ -561,7 +586,8 @@ scope Test_W2LR11_Limite_Mitad_Articulo_68:
   definition result.regional_gross_tax equals $2,000.00
   definition result.article_68_2_to_68_5_deductions equals $400.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$700.00]
+  definition result.section_14_deductions equals [$700.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $600.00
   assertion result.patronage_deductions_limit = $600.00
 ```
@@ -577,7 +603,8 @@ scope Test_W2LR11_Limite_Cuota_Integra_Negativa:
   definition result.regional_gross_tax equals -$1,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $0.00
 ```
@@ -593,7 +620,8 @@ scope Test_W2LR11_Limite_Deducciones_Negativas:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [-$500.00; $100.00]
+  definition result.section_14_deductions equals [-$500.00; $100.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -609,7 +637,8 @@ scope Test_W2LR11_Limite_Cuota_Integra_Cero:
   definition result.regional_gross_tax equals $0
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $0.00
 ```
@@ -625,7 +654,8 @@ scope Test_W2LR11_Limite_Cuota_Integra_Un_Centimo:
   definition result.regional_gross_tax equals $0.01
   definition result.article_68_2_to_68_5_deductions equals $0
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $0.00
 ```

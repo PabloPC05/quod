@@ -14,11 +14,11 @@ ejecutar el módulo.
 
 Cubren también las tres clases de entrada del ticket:
 
-- `zero_divisor`: `contributors_meeting_requirements` y `taxpayers_sharing_deduction` son
+- `zero_divisor`: `contributors (individual fee list)` y `taxpayers_sharing_deduction` son
   precondiciones (entero ≥ 1) fuera de dominio con el valor `0`. El reparto del art. 32.20.c) sí
   divide por `taxpayers_sharing_deduction`, así que el divisor se blinda con `Integer.max of (…, 1)` y
   no hay cociente indefinido; el tope del art. 32.19 solo multiplica por
-  `contributors_meeting_requirements`, y multiplicar por cero no divide: el `scope` no corrige esa
+  `contributors (individual fee list)`, y multiplicar por cero no divide: el `scope` no corrige esa
   precondición y con cero contribuyentes el tope y la deducción son `$0.00` (ADR 003 §4.4).
 - `empty_and_singleton_list`: la lista de personas de la unidad familiar se prueba vacía y con un solo
   elemento, que son los dos extremos del recorrido.
@@ -36,8 +36,7 @@ declaration scope Test_W2LR13_Art32_19_Cuotas_Por_Debajo_Del_Tope:
 scope Test_W2LR13_Art32_19_Cuotas_Por_Debajo_Del_Tope:
   # Art. 32.19: el 100 % de las cuotas, sin llegar al tope, con un solo contribuyente con derecho:
   # 50,00 < 100,00, de modo que la deducción es la cuota entera y no el límite.
-  definition result.fees_paid equals $50.00
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$50.00; $0.00]
   assertion result.agrarian_fees_deduction = $50.00
   # Los dos céntimos vecinos de la cuota satisfecha: no se recorta ni se redondea.
   assertion result.agrarian_fees_deduction != $49.99
@@ -51,8 +50,7 @@ declaration scope Test_W2LR13_Art32_19_Frontera_Del_Tope_Inferior:
 scope Test_W2LR13_Art32_19_Frontera_Del_Tope_Inferior:
   # Frontera del tope por debajo: con 99,99 euros de cuotas el importe legal es la cuota, no el tope
   # de 100,00; la deducción no se redondea al alza.
-  definition result.fees_paid equals $99.99
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$99.99]
   assertion result.agrarian_fees_deduction = $99.99
   assertion result.agrarian_fees_deduction != $100.00
 ```
@@ -64,8 +62,7 @@ declaration scope Test_W2LR13_Art32_19_Frontera_Del_Tope_Exacta:
 scope Test_W2LR13_Art32_19_Frontera_Del_Tope_Exacta:
   # Frontera del tope en el límite exacto: «con el límite de 100 euros anuales» incluye los 100,00
   # euros de cuotas, que es el límite del tramo (ADR 003 §1.2).
-  definition result.fees_paid equals $100.00
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$100.00]
   assertion result.agrarian_fees_deduction = $100.00
   assertion result.agrarian_fees_deduction != $99.99
   assertion result.agrarian_fees_deduction != $100.01
@@ -78,8 +75,7 @@ declaration scope Test_W2LR13_Art32_19_Frontera_Del_Tope_Superior:
 scope Test_W2LR13_Art32_19_Frontera_Del_Tope_Superior:
   # Frontera del tope por encima: un céntimo más de cuotas no aumenta la deducción, que se queda en
   # el límite de 100,00 euros.
-  definition result.fees_paid equals $100.01
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$100.01]
   assertion result.agrarian_fees_deduction = $100.00
   assertion result.agrarian_fees_deduction != $100.01
   assertion result.agrarian_fees_deduction != $99.99
@@ -93,8 +89,7 @@ scope Test_W2LR13_Art32_19_Tributacion_Conjunta_Dos_Contribuyentes:
   # Art. 32.19, párrafo segundo: en tributación conjunta «la cuantía de 100 euros de deducción podrá
   # aplicarse por cada uno de los contribuyentes que cumplan los requisitos», de modo que el tope de
   # dos contribuyentes es 200,00 y las cuotas de 250,00 quedan recortadas ahí.
-  definition result.fees_paid equals $250.00
-  definition result.contributors_meeting_requirements equals 2
+  definition result.fees_paid_by_contributor equals [$100.00; $150.00]
   assertion result.agrarian_fees_deduction = $200.00
   assertion result.agrarian_fees_deduction != $199.99
   assertion result.agrarian_fees_deduction != $200.01
@@ -107,8 +102,7 @@ declaration scope Test_W2LR13_Art32_19_Tributacion_Conjunta_Tres_Contribuyentes:
 scope Test_W2LR13_Art32_19_Tributacion_Conjunta_Tres_Contribuyentes:
   # El tope es multiplicativo, no un importe único por declaración: tres contribuyentes con derecho
   # dan 300,00 de límite y las cuotas de 350,00 se recortan a esa cifra.
-  definition result.fees_paid equals $350.00
-  definition result.contributors_meeting_requirements equals 3
+  definition result.fees_paid_by_contributor equals [$150.00; $100.00; $100.00]
   assertion result.agrarian_fees_deduction = $300.00
 ```
 
@@ -119,8 +113,7 @@ declaration scope Test_W2LR13_Art32_19_Cuotas_Cero:
 scope Test_W2LR13_Art32_19_Cuotas_Cero:
   # Suelo del art. 32.19: sin cuotas satisfechas no hay deducción, y los 100,00 del tope no se
   # convierten en un mínimo.
-  definition result.fees_paid equals $0.00
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$0.00]
   assertion result.agrarian_fees_deduction = $0.00
   assertion result.agrarian_fees_deduction != $0.01
   assertion result.agrarian_fees_deduction != $100.00
@@ -132,8 +125,7 @@ declaration scope Test_W2LR13_Art32_19_Cuotas_Un_Centimo:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Art32_19_Cuotas_Un_Centimo:
   # El vecino del suelo: un céntimo de cuotas produce un céntimo de deducción, no un cero.
-  definition result.fees_paid equals $0.01
-  definition result.contributors_meeting_requirements equals 1
+  definition result.fees_paid_by_contributor equals [$0.01]
   assertion result.agrarian_fees_deduction = $0.01
   assertion result.agrarian_fees_deduction != $0.00
 ```
@@ -143,15 +135,26 @@ scope Test_W2LR13_Art32_19_Cuotas_Un_Centimo:
 declaration scope Test_W2LR13_Art32_19_Divisor_Cero:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Art32_19_Divisor_Cero:
-  # Clase `zero_divisor`: `contributors_meeting_requirements` es una precondición (entero >= 1) y el
+  # Clase `zero_divisor`: `contributors (individual fee list)` es una precondición (entero >= 1) y el
   # valor fuera de contrato 0 no se corrige, porque el tope es `100,00 × n` —un producto, no un
   # divisor— y multiplicar por cero no divide (ADR 003 §4.4). Cálculo a mano: tope 100,00 × 0 = 0,00
   # y deducción max(0,00; min(250,00; 0,00)) = 0,00: sin contribuyentes que cumplan los requisitos no
   # hay cuantía que deducir, y el módulo no inventa el tope de 100,00.
-  definition result.fees_paid equals $250.00
-  definition result.contributors_meeting_requirements equals 0
+  definition result.fees_paid_by_contributor equals []
   assertion result.agrarian_fees_deduction = $0.00
   assertion result.agrarian_fees_deduction != $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR13_Art3219_Negative_Contributor_Does_Not_Reduce_Other:
+  output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
+scope Test_W2LR13_Art3219_Negative_Contributor_Does_Not_Reduce_Other:
+  # ADR 003 §4.1: el importe negativo se acota a cero antes de agregar; no merma los 80,00 euros
+  # satisfechos por el otro contribuyente.
+  definition result.fees_paid_by_contributor equals [-$50.00; $80.00]
+  assertion result.agrarian_fees_deduction = $80.00
+  assertion result.agrarian_fees_deduction != $30.00
 ```
 
 ## Art. 32.20 — 250 euros por persona integrante de la unidad familiar con enfermedad celíaca
@@ -303,8 +306,7 @@ scope Test_W2LR13_Devengo_Fin_De_Mes:
   # prorratea por días —el art. 32.19 habla de «100 euros anuales» y el art. 32.20.a) de «250 euros
   # por cada persona», sin fracción de período—. Con el devengo a 31 de diciembre (|2026-12-31|,
   # último día de un año de 365 días) los importes son los mismos que en cualquier otra fecha.
-  definition agrarian.fees_paid equals $60.00
-  definition agrarian.contributors_meeting_requirements equals 1
+  definition agrarian.fees_paid_by_contributor equals [$60.00]
   definition celiac.family_members equals [
     LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
   assertion agrarian.agrarian_fees_deduction = $60.00
@@ -319,8 +321,7 @@ declaration scope Test_W2LR13_Devengo_29_De_Febrero:
 scope Test_W2LR13_Devengo_29_De_Febrero:
   # El otro extremo del calendario: un año bisiesto con devengo a |2024-02-29| tampoco altera los
   # dos importes, porque ninguna de las dos deducciones depende de la duración del período.
-  definition agrarian.fees_paid equals $60.00
-  definition agrarian.contributors_meeting_requirements equals 1
+  definition agrarian.fees_paid_by_contributor equals [$60.00]
   definition celiac.family_members equals [
     LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
   assertion agrarian.agrarian_fees_deduction = $60.00
@@ -339,8 +340,7 @@ scope Test_W2LR13_Las_Dos_Deducciones_No_Se_Condicionan:
   # otra: quien paga cuotas a una organización profesional agraria y además tiene una persona
   # celíaca en su unidad familiar devenga las dos, 100,00 y 250,00, y el módulo no las suma ni las
   # recorta entre sí.
-  definition agrarian.fees_paid equals $120.00
-  definition agrarian.contributors_meeting_requirements equals 1
+  definition agrarian.fees_paid_by_contributor equals [$120.00]
   definition celiac.family_members equals [
     LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
   assertion agrarian.agrarian_fees_deduction = $100.00

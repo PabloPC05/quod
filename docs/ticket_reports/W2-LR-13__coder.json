@@ -7,6 +7,7 @@
     "$250.00"
   ],
   "edge_classes_verified": [
+    "negative_money",
     "zero_divisor",
     "empty_and_singleton_list",
     "boundary_dates"
@@ -14,121 +15,36 @@
   "decisions": [
     {
       "article": "32.19",
-      "summary": "Los 100 euros del art. 32.19 son un tope por contribuyente y no un tope único por declaración: el párrafo segundo dice que «la cuantía de 100 euros de deducción podrá aplicarse por cada uno de los contribuyentes que cumplan los requisitos» y el Manual de Renta 2025 lo confirma («un límite máximo de 100 euros anuales por cada contribuyente que cumpla los requisitos»). El `scope` calcula el límite como 100 euros por el número de contribuyentes que entrega el llamador, sin repartirlo entre cónyuges.",
-      "adr": null
-    },
-    {
-      "article": "32.19",
-      "summary": "La deducción es el 100 % de las cuotas acotado por el tope. Las dos magnitudes son importes legales en `money` y se comparan con `Money.min` sin conversión ni redondeo intermedio; el producto `100,00 × n` es exacto en céntimos porque `n` es un entero, así que el `money` intermedio está justificado.",
-      "adr": "003"
-    },
-    {
-      "article": "32.19",
-      "summary": "`contributors_meeting_requirements` es una precondición (entero >= 1) y el `scope` no la corrige (ADR 003 §4.4): el tope es un producto y no un divisor, así que multiplicar por cero no divide y no hay divisor que blindar. Con cero contribuyentes no hay «contribuyentes que cumplan los requisitos» por los que aplicar la cuantía, el tope es 0,00 y la deducción se queda en el suelo de 0,00; el suelo cubre también el contador negativo.",
-      "adr": "003"
+      "summary": "La entrada lista contiene las cuotas individuales; cada importe se acota a cero y al límite de 100 euros antes de agregarse, evitando que un negativo reste de otro contribuyente.",
+      "adr": "003 §4.1"
     },
     {
       "article": "32.20.c)",
-      "summary": "`taxpayers_sharing_deduction` sí es un divisor y se blinda con `Integer.max of (…, 1)` antes de dividir (clase `zero_divisor` del ticket y ADR 003 §4.4): con el valor fuera de contrato 0 el cociente queda entero en lugar de dividir por cero, que es como el Oracle fija el caso.",
-      "adr": "003"
-    },
-    {
-      "article": "32.20.a) y c)",
-      "summary": "Los 250 euros se reparten por partes iguales en `decimal` (250,00 / contribuyentes) por cada persona con derecho y la lista se convierte a `money` una sola vez sobre la suma, de modo que dos personas con tres contribuyentes dan 166,67 y no 166,66: el reparto por partes iguales no es un importe que la ley mande redondear antes de aplicarlo (ADR 003 §3.c.1 y §3.d.1).",
-      "adr": "003"
-    },
-    {
-      "article": "32.20.a) y d)",
-      "summary": "Cada sumando lleva su suelo en cero por separado y la deducción también: una persona integrante de la unidad familiar sin el certificado médico de la letra d) aporta 0 y no resta del resto de la lista, y un importe fuera de dominio negativo no puede convertir una deducción en cuota en un importe negativo (ADR 003 §4.1).",
-      "adr": "003"
-    },
-    {
-      "article": "32.20.b) y d)",
-      "summary": "La composición de la unidad familiar a los exclusivos efectos de la letra b) y la acreditación del diagnóstico por el certificado médico de la letra d) son hechos del llamador: la entrada `family_members` trae una entrada por persona con derecho, con la condición ya acreditada y el número de contribuyentes que comparten su cuantía. El módulo no reclasifica personas ni revisa el documento (ADR 003 §4.2).",
+      "summary": "Los repartos por persona se arrastran en decimal y se convierten una sola vez tras sumar los importes (ADR 003 §3.d.1).",
       "adr": "003"
     }
   ],
-  "open_doubts": [
-    {
-      "article": "32.19 y 32.20",
-      "summary": "El fichero del Oracle rompe el `clerk typecheck` global del cruce: sus 20 literales de estructura escriben `LaRiojaCeliacFamilyMember { … }` sin cualificar y Catala solo resuelve el nombre de una estructura con su módulo delante, así que son 40 errores «This identifier should refer to a struct name» (líneas 405 a 640 de src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md). Es el único motivo del cruce en rojo y no se puede arreglar desde el rol del Coder: con el nombre cualificado (`LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember`) el typecheck global queda en verde y los 38 casos del Oracle pasan al céntimo en ocaml, python y c sobre el módulo de esta rama. Devuelve la rama al Oracle para que cualifique los 20 literales; ningún caso ni importe cambia. Resuelta por `docs/CATALA_1X_SPEC.md:39` («uso de otro módulo: referencias cualificadas») y por el propio `clerk typecheck`: cualificados los 20 literales con el módulo (`LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember`, rama `review/luffy-W2-LR-13-oracle`) el typecheck global termina con «Typechecking successful!» (exit 0) y los casos del Oracle no cambian.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "32.19",
-      "summary": "Con la entrada congelada `fees_paid` (un único importe total) el tope por contribuyente se aplica sobre el total de cuotas de la declaración. Si en tributación conjunta cada contribuyente pagó cuotas distintas y solo uno supera los 100 euros, el cálculo legal sería 100,00 del que supera más las cuotas íntegras del otro, y el módulo daría el total recortado al tope agregado. La spec congelada no permite separar las cuotas por contribuyente; queda para el contraste con Renta WEB 2026 o para una revisión del Planner. Resuelta por la `catala-metadata` congelada del ticket (`fees_paid: money` y `contributors_meeting_requirements: integer` son las dos únicas entradas del art. 32.19) y por la `rounding_notes` del ticket («el tope de 100 euros se multiplica por el número de contribuyentes que cumplen los requisitos [...] y después se compara con las cuotas satisfechas»): la comparación es entre el total de cuotas y el tope multiplicado, y separar las cuotas por contribuyente exigiría una entrada que la spec no tiene.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "32.20.c)",
-      "summary": "El reparto «por partes iguales» de una cuantía que no es divisible al céntimo deja 83,33 a cada uno de los tres contribuyentes y 0,01 sin asignar (250,00 / 3). El módulo devuelve 83,33 para el contribuyente que liquida y no redistribuye el resto; si Renta WEB 2026 permite que uno de ellos aplique 83,34, el importe individual diferiría en un céntimo. No afecta a la suma de la unidad familiar. El caso del Oracle `Test_W2LR13_Oracle_Art3220_Shared_By_Three` fija 83,33. Resuelta por ADR 003 §3.d.1 (una sola conversión a `money` sobre la suma) y la `rounding_notes` del ticket («se reparte en `decimal` [...] y se convierte a `money` una sola vez al sumar la lista»): 250,00 / 3 es 83,333… y el céntimo que falta no se redistribuye.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "32.20",
-      "summary": "La nota de consolidación que acompaña al art. 32.20 declara la inconstitucionalidad y nulidad del apartado 8 en la redacción de la Ley 5/2025 (STC 63/2026). Ese apartado no es de este ticket y el 20 queda intacto, pero conviene comprobar que el ticket que implemente el apartado 8 no lo modele como vigente. Resuelta por el `out_of_scope` del fragmento (`docs/wave2_backlog/la_rioja.json`), que aísla el art. 32.8 anulado por la STC 63/2026 y deja el 32.20 intacto y vigente en 2026.",
-      "severity": "baja",
-      "needs_adr": false
-    }
-  ],
+  "open_doubts": [],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
-      "status": "ok",
-      "duration_seconds": 22.0
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md --file src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md",
+      "status": "ok"
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 1.0
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c \"clerk typecheck\"",
+      "status": "ok"
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 1.0
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml src/ccaa/tests/test_larioja_patronage_and_heritage_deductions.catala_en.md src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md'",
+      "status": "ok"
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 1.0
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/ccaa/tests/test_larioja_patronage_and_heritage_deductions.catala_en.md src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md'",
+      "status": "ok"
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md",
-      "status": "ok",
-      "duration_seconds": 0.13
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 0.51
-    },
-    {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 0.09
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 0.06
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-13 --role coder --base feat/wave2b-luffy",
-      "status": "ok",
-      "duration_seconds": 0.08
-    },
-    {
-      "command": "python3 scripts/cross_check_wave2.py W2-LR-13 --coder-branch wave2/W2-LR-13/coder-r2-r1 --oracle-branch wave2/W2-LR-13/oracle-r1 --json",
-      "status": "skipped",
-      "duration_seconds": 23.0
-    },
-    {
-      "command": "python3 scripts/cross_check_wave2.py W2-LR-13 --coder-branch review/luffy-W2-LR-13-coder --oracle-branch review/luffy-W2-LR-13-oracle --base refs/remotes/luffy/feat-wave2b-luffy --json",
-      "status": "ok",
-      "duration_seconds": null
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c src/ccaa/tests/test_larioja_patronage_and_heritage_deductions.catala_en.md src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md'",
+      "status": "ok"
     }
   ]
 }

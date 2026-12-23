@@ -631,6 +631,22 @@ scope Test_Oracle_LaRioja_W2LR11_Heritage_Negative:
   assertion result.heritage_conservation_deduction = $0.00
 ```
 
+```catala
+#[test]
+declaration scope Test_W2LR11_Oracle_Section14_30_Percent_Does_Not_Limit_Section15:
+  output result scope LaRioja_patronage_and_heritage_deductions.LaRiojaPatronageDeductionsLimit
+scope Test_W2LR11_Oracle_Section14_30_Percent_Does_Not_Limit_Section15:
+  # ADR 009 §4: con cuota íntegra de 1.000,00, el apartado 14 se limita a 300,00 por el 30 %,
+  # mientras que los 250,00 del apartado 15 se suman después y no reciben ese tope.
+  definition result.regional_gross_tax equals $1,000.00
+  definition result.article_68_2_to_68_5_deductions equals $0.00
+  definition result.other_regional_deductions equals []
+  definition result.section_14_deductions equals [$400.00]
+  definition result.section_15_deduction equals $250.00
+  assertion result.section_14_deductions_total = $300.00
+  assertion result.patronage_and_heritage_deductions_total = $550.00
+```
+
 ### 3.5 Art. 32.14.g) y 32.16 — el 30 % de la cuota íntegra y el suelo de la cuota líquida
 
 El límite del 30 % se mide siempre sobre `regional_gross_tax`; en los casos de §3.5 con cuota
@@ -647,7 +663,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_All_Zero:
   definition result.regional_gross_tax equals $0.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals []
+  definition result.section_14_deductions equals []
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $0.00
 ```
@@ -663,7 +680,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Empty_Lists:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals []
+  definition result.section_14_deductions equals []
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -679,7 +697,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Thirty_Below_2999_99:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$2,999.99]
+  definition result.section_14_deductions equals [$2,999.99]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $2,999.99
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -694,7 +713,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Thirty_At_3000_00:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$3,000.00]
+  definition result.section_14_deductions equals [$3,000.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $3,000.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -709,7 +729,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Thirty_Above_3000_01:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$3,000.01]
+  definition result.section_14_deductions equals [$3,000.01]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $3,000.00
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -725,7 +746,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Multi_Element_Sum:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$1,000.00; $1,000.00; $999.99]
+  definition result.section_14_deductions equals [$1,000.00; $1,000.00; $999.99]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $2,999.99
   assertion result.patronage_deductions_limit = $3,000.00
 ```
@@ -741,7 +763,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Net_Liability_Zero:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals [$10,000.00]
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
 ```
 
@@ -756,7 +779,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Net_Liability_One_Cent:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals [$9,999.99]
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.01
 ```
 
@@ -771,7 +795,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Net_Liability_Negative:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals [$12,000.00]
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
 ```
 
@@ -787,7 +812,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Half_Of_Article_68:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $19,000.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$1,000.00]
+  definition result.section_14_deductions equals [$1,000.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $500.00
 ```
 
@@ -804,7 +830,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Half_Cent_Decimal_Chain:
   definition result.regional_gross_tax equals $14,000.00
   definition result.article_68_2_to_68_5_deductions equals $20,001.01
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$5,000.00]
+  definition result.section_14_deductions equals [$5,000.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $3,999.50
 ```
 
@@ -830,7 +857,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Negative_Element_Floored:
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [-$500.00; $400.00]
+  definition result.section_14_deductions equals [-$500.00; $400.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
 ```
 
@@ -846,7 +874,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Other_And_List_Both_Bind:
   definition result.regional_gross_tax equals $20,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals [$9,000.00]
-  definition result.patronage_and_heritage_deductions equals [$7,000.00]
+  definition result.section_14_deductions equals [$7,000.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $6,000.00
   assertion result.patronage_deductions_limit = $6,000.00
 ```
@@ -862,7 +891,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Thirty_Below_One_Cent:
   definition result.regional_gross_tax equals $0.01
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$0.01]
+  definition result.section_14_deductions equals [$0.01]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
   assertion result.patronage_deductions_limit = $0.00
 ```
@@ -878,7 +908,8 @@ scope Test_Oracle_LaRioja_W2LR11_Limit_Negative_Gross_Tax:
   definition result.regional_gross_tax equals -$1,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
-  definition result.patronage_and_heritage_deductions equals [$500.00]
+  definition result.section_14_deductions equals [$500.00]
+  definition result.section_15_deduction equals $0.00
   assertion result.patronage_and_heritage_deductions_total = $0.00
 ```
 

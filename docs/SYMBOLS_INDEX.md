@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 87 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8581 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8584 |
 
 ## 1. Resumen por módulo
 
@@ -4689,8 +4689,8 @@ Dependencias: `Fiscal_types`
 
 **`LaRiojaAgrarianFeesDeduction`**
 
-- entradas: `contributors_meeting_requirements` (integer), `fees_paid` (money)
-- internos: `deduction_limit` (money)
+- entradas: `fees_paid_by_contributor` (list of money)
+- internos: `deduction_amounts` (list of decimal), `deduction_limit` (money)
 - sub-scopes: —
 - salidas: `agrarian_fees_deduction` (money)
 
@@ -4864,10 +4864,10 @@ Dependencias: `Fiscal_types`
 
 **`LaRiojaPatronageDeductionsLimit`**
 
-- entradas: `article_68_2_to_68_5_deductions` (money), `other_regional_deductions` (list of money), `patronage_and_heritage_deductions` (list of money), `regional_gross_tax` (money)
-- internos: `available_net_tax_liability` (decimal), `half_of_article_68_2_to_68_5_deductions` (decimal), `thirty_percent_limit` (money), `total_before_limit` (decimal)
+- entradas: `article_68_2_to_68_5_deductions` (money), `other_regional_deductions` (list of money), `regional_gross_tax` (money), `section_14_deductions` (list of money), `section_15_deduction` (money)
+- internos: `available_net_tax_liability` (decimal), `half_of_article_68_2_to_68_5_deductions` (decimal), `section_14_total` (decimal), `thirty_percent_limit` (money), `total_before_limit` (decimal)
 - sub-scopes: —
-- salidas: `patronage_and_heritage_deductions_total` (money), `patronage_deductions_limit` (money)
+- salidas: `patronage_and_heritage_deductions_total` (money), `patronage_deductions_limit` (money), `section_14_deductions_total` (money)
 
 **`LaRiojaPatronageDonationsDeduction`**
 
