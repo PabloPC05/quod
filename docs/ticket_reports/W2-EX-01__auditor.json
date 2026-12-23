@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W2-EX-01",
+  "role": "auditor",
+  "module": "Extremadura_scale",
+  "thresholds_verified": [
+    "$0",
+    "$12,450.00",
+    "$20,200.00",
+    "$24,200.00",
+    "$35,200.00",
+    "$60,000.00",
+    "$80,200.00",
+    "$99,200.00",
+    "$120,200.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "7,75 %",
+    "9,75 %",
+    "16 %",
+    "17,5 %",
+    "21 %",
+    "23,5 %",
+    "24 %",
+    "24,5 %",
+    "25 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

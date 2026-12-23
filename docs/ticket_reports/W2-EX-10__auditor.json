@@ -1,0 +1,43 @@
+{
+  "ticket_id": "W2-EX-10",
+  "role": "auditor",
+  "module": "Extremadura_small_municipality_deduction",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$55,000.00",
+    "3.000 habitantes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_small_municipality_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

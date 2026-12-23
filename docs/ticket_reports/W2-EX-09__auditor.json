@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W2-EX-09",
+  "role": "auditor",
+  "module": "Extremadura_rural_housing_deductions",
+  "thresholds_verified": [
+    "$180,000.00",
+    "$9,040.00",
+    "$1,000.00",
+    "$30,000.00",
+    "$55,000.00",
+    "36 años",
+    "3.000 habitantes",
+    "1 de enero de 2022"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_rural_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c [all 32 Extremadura coder/oracle test files from docs/wave2_backlog/extremadura.json]",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
