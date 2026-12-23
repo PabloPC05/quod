@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W5-ISD-MD-03",
+  "role": "auditor",
+  "module": "Isd_madrid_inter_vivos_business_reductions",
+  "thresholds_verified": [
+    "$0",
+    "99 %",
+    "50 %",
+    "5 %",
+    "20 %",
+    "5 años",
+    "10 años",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "VEREDICTO: RECHAZADO. Las entradas negativas de los valores netos se recortan a cero sin respaldo legal.",
+      "adr": null
+    },
+    {
+      "article": "22.Tres y Cuatro",
+      "summary": "Se modelan por separado empresa/negocio y participaciones, con requisitos de parentesco, actividad, mantenimiento y opción; el 99 % se aplica una sola vez.",
+      "adr": "021"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "22.Tres.3 y Cuatro.3",
+      "summary": "Ambas fórmulas sustituyen business_net_value y shares_value_affected_to_business_activity negativos por cero antes de aplicar el 99 %. ADR 021 §11.3 y ADR 003 §3.d ordenan conservar el signo del valor neto porque estos preceptos no establecen ese suelo; la salida queda alterada para entradas negativas.",
+      "severity": "alta",
+      "needs_adr": false
+    },
+    {
+      "article": "22.Tres y Cuatro",
+      "summary": "Los ficheros de tests Oracle contienen solo «Pendiente» y Clerk informa que no se ejecutó ningún caso; falta el contraste ciego requerido para cerrar el ticket.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file <módulo> (ejecutado por separado para cada uno de los cuatro módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do for file in los 8 test_isd_madrid_*.catala_en.md; do clerk test --backend \"$backend\" --color=never \"$file\"; done; done' (4 suites de implementación pasaron en los tres backends; los 4 ficheros Oracle no tenían casos)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

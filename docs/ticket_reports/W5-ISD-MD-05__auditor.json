@@ -1,0 +1,60 @@
+{
+  "ticket_id": "W5-ISD-MD-05",
+  "role": "auditor",
+  "module": "Isd_madrid_donation_bonification_and_liability",
+  "thresholds_verified": [
+    "$0",
+    "$1,000.00",
+    "$10,000.00",
+    "100 %",
+    "99 %",
+    "50 %",
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "VEREDICTO: RECHAZADO. La bonificación de la letra a) no aplica el límite agregado de tres años.",
+      "adr": null
+    },
+    {
+      "article": "25.2",
+      "summary": "La bonificación del 100 % para bases de hasta 1.000 euros tiene precedencia; para los demás casos se aplica el tipo por grupo sobre la cuota tributaria y la proporción declarada, con una única conversión a money.",
+      "adr": "021"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "25.2.a",
+      "summary": "La regla usa solo taxable_base de la adquisición actual. El párrafo siguiente del artículo manda computar todos los negocios lucrativos del mismo donante al mismo donatario en los tres años anteriores y prohíbe aplicar la bonificación una vez superado el límite de 1.000 euros; el scope no recibe ni aplica ese acumulado.",
+      "severity": "alta",
+      "needs_adr": false
+    },
+    {
+      "article": "25.2.b",
+      "summary": "El fichero Oracle de W5-ISD-MD-05 contiene solo «Pendiente» y Clerk informa que no se ejecutó ningún caso; falta el contraste ciego requerido para cerrar el ticket.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file <módulo> (ejecutado por separado para cada uno de los cuatro módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do for file in los 8 test_isd_madrid_*.catala_en.md; do clerk test --backend \"$backend\" --color=never \"$file\"; done; done' (4 suites de implementación pasaron en los tres backends; los 4 ficheros Oracle no tenían casos)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

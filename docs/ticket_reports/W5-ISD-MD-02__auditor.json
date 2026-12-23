@@ -1,0 +1,64 @@
+{
+  "ticket_id": "W5-ISD-MD-02",
+  "role": "auditor",
+  "module": "Isd_madrid_cash_donation_reduction",
+  "thresholds_verified": [
+    "$0",
+    "$10,000.00",
+    "$250,000.00",
+    "100 %",
+    "3 años",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "VEREDICTO: RECHAZADO. Hay discrepancia material en el umbral acumulado de escritura pública y un suelo no respaldado por la ley/ADR.",
+      "adr": null
+    },
+    {
+      "article": "22 bis",
+      "summary": "La reducción aplica el mínimo entre la donación y el remanente del límite de 250.000 euros, con destino elegible dentro de un año y formalidades del apartado 3.",
+      "adr": "021"
+    },
+    {
+      "article": "22 bis",
+      "summary": "El módulo se rechaza: acota donation_amount a cero, aunque ADR 021 §4 formula el importe como min(donation_amount, max(0, límite − reducciones previas)) y ADR 003 §3.d conserva importes negativos salvo habilitación legal expresa.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "22 bis.1 y 3",
+      "summary": "El mismo previous_reductions_to_same_donee_amount se usa para la holgura del límite y para decidir si se supera 10.000 euros. El §4 de ADR 021 dice que el requisito de escritura pública computa todas las donaciones de tres años; el importe de reducciones previas no representa necesariamente ese total y puede permitir una reducción sin escritura obligatoria.",
+      "severity": "alta",
+      "needs_adr": false
+    },
+    {
+      "article": "22 bis",
+      "summary": "El test Oracle del ticket existe en disco pero contiene solo «Pendiente» y Clerk informa que no se ejecutó ningún caso; falta el contraste ciego requerido para cerrar el ticket.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file <módulo> (ejecutado por separado para cada uno de los cuatro módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do for file in los 8 test_isd_madrid_*.catala_en.md; do clerk test --backend \"$backend\" --color=never \"$file\"; done; done' (4 suites de implementación pasaron en los tres backends; los 4 ficheros Oracle no tenían casos)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
