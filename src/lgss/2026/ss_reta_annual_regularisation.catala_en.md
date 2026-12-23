@@ -18,6 +18,12 @@ modifica sin pasar por el Planner.
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
 cambios** (huella `2acc8b804a3f37f2e2deba15f75a943bb2d7d29d9596ffab41b7c5001314b28b`) al implementar el bloque `catala`.
 
+La entrada `months_of_the_regularised_period` debe ser estrictamente positiva: las reglas 3.ª y
+5.ª del art. 308.1.c) distribuyen rendimientos en un período existente. El llamador debe aportar
+los meses naturales que forman ese período; cero o un valor negativo no describen un período
+regularizable y se rechazan con una precondición ejecutable. En particular, el modelo no sustituye
+el divisor por uno ni publica una base definitiva ficticia (ADR 001 §6).
+
 La interfaz congelada de `SsRetaAnnualRegularisation` no recibe `applicable_bracket` ni sus bases
 mínima y máxima. Por eso este scope calcula la diferencia de cuotas, pero no puede decidir por sí
 solo el presupuesto de regularización de la regla 3.ª. El llamador solo debe aplicar sus salidas
@@ -74,8 +80,10 @@ En ningún caso serán objeto de devolución los recargos e intereses.
 
 ```catala
 scope SsRetaDefinitiveContributionBase:
+  #[error.message = "SsRetaDefinitiveContributionBase: months_of_the_regularised_period debe ser positivo (art. 308.1.c), reglas 3.ª y 5.ª; ADR 068)"]
+  assertion months_of_the_regularised_period > 0
   definition proportional_definitive_base equals
-    $1.00 * ((decimal of annual_net_computable_income) / (decimal of (Integer.max of months_of_the_regularised_period, 1)))
+    $1.00 * ((decimal of annual_net_computable_income) / (decimal of months_of_the_regularised_period))
   definition definitive_contribution_base equals
     if income_tax_return_filed_with_declared_income then
       Money.min of applicable_bracket.maximum_contribution_base,
@@ -84,12 +92,14 @@ scope SsRetaDefinitiveContributionBase:
   definition minimum_base_of_group_7_applied equals not income_tax_return_filed_with_declared_income
 
 scope SsRetaAnnualRegularisation:
+  #[error.message = "SsRetaAnnualRegularisation: months_of_the_regularised_period debe ser positivo (art. 308.1.c), regla 3.ª; ADR 068)"]
+  assertion months_of_the_regularised_period > 0
   definition definitive_monthly_quota equals
     Money.sum of (map each rate among contingency_rates to
       (rate.employer_rate * definitive_contribution_base)
       + (rate.employee_rate * definitive_contribution_base))
-  definition definitive_total_quota equals definitive_monthly_quota * (Integer.max of months_of_the_regularised_period, 1)
-  definition regularisation_difference equals definitive_total_quota - provisional_quota * (Integer.max of months_of_the_regularised_period, 1)
+  definition definitive_total_quota equals definitive_monthly_quota * months_of_the_regularised_period
+  definition regularisation_difference equals definitive_total_quota - provisional_quota * months_of_the_regularised_period
   label no_amount_due_art_308_1_c_regla_4
   definition amount_due equals $0.00
   label positive_difference_due_art_308_1_c_regla_4

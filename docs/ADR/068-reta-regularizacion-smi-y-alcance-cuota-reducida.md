@@ -14,7 +14,7 @@ El art. 38 ter.2 permite el segundo período cuando los rendimientos «sean infe
 
 La distinción se verifica con importes en `money`: SMI − $0.01 queda por debajo, SMI exacto queda en igualdad y SMI + $0.01 lo supera. No se aplica tolerancia ni redondeo adicional (ADR 003 §3.b). La cuota reducida del período inicial sigue sin regularización conforme al apartado 6.
 
-Si el segundo período abarca dos años naturales, el texto exige comparar cada año. La interfaz congelada recibe el ingreso de un año (`annual_net_computable_income`), su SMI (`annual_minimum_interprofessional_wage`) y el booleano `prior_natural_year_income_below_interprofessional_wage`. Su semántica queda fijada en el §4: `true` representa que el ingreso del año previo no superó el SMI (`<=`), y `false` acredita que lo superó estrictamente (`>`). La comparación cuantitativa del año corriente usa los importes y conserva el operador estricto correspondiente al precepto.
+Si el segundo período abarca dos años naturales, el texto exige comparar cada año. La interfaz congelada recibe el ingreso de un año (`annual_net_computable_income`), su SMI (`annual_minimum_interprofessional_wage`) y el booleano `prior_natural_year_income_below_interprofessional_wage`. Su semántica queda fijada en el §4: `true` representa que el ingreso del año previo fue estrictamente inferior al SMI (`<`); `false` incluye igualdad y superación (`>=`). La comparación cuantitativa del año corriente usa los importes y conserva el operador estricto correspondiente al precepto.
 
 ## 2. Regularización anual y límites del tramo
 
@@ -37,17 +37,16 @@ La entrada booleana agregada no autoriza a inferir una fecha ni a reutilizar `re
 La interfaz congelada de `SsRetaReducedQuota` llama
 `prior_natural_year_income_below_interprofessional_wage` al booleano que resume los rendimientos
 del año natural previo, cuando el segundo período abarca dos años. `true` significa que esos
-rendimientos **no superaron el SMI**, es decir, que fueron `<=` al SMI; `false` significa
-exclusivamente que lo **superaron estrictamente** (`>`). El booleano no significa «inferior» en el
-sentido estricto de `<` ni puede usarse para inferir otro supuesto.
+rendimientos fueron **estrictamente inferiores al SMI** (`<`); `false` incluye tanto la igualdad
+como la superación (`>=`). El llamador calcula el booleano desde el ingreso y el SMI efectivos de
+ese año previo, conforme al requisito estricto del art. 38 ter.2.
 
 La lectura se apoya en el art. 38 ter.2 LETA, que exige que los rendimientos «sean inferiores al
 salario mínimo interprofesional anual» y dispone que, cuando el segundo período abarque parte de dos
 años naturales, «el requisito relativo a los rendimientos económicos se deberá cumplir en cada uno
-de ellos». Para la comparación del año previo, el dato booleano codifica si el rendimiento no
-superó el límite; la comprobación cuantitativa del año corriente mantiene el operador estricto
-`<` establecido en el §1. El apartado 6 usa asimismo «superasen» para activar la regularización,
-por lo que `false` representa la superación estricta, no la igualdad.
+de ellos». El booleano codifica esa misma desigualdad estricta para el año previo; la comprobación
+cuantitativa del año corriente mantiene el operador `<` establecido en el §1. El apartado 6 usa
+«superasen» para activar la regularización, por lo que la igualdad tampoco la activa.
 
 > «sean inferiores al salario mínimo interprofesional anual que corresponda a este período»; «el
 > requisito relativo a los rendimientos económicos se deberá cumplir en cada uno de ellos».
@@ -55,18 +54,24 @@ por lo que `false` representa la superación estricta, no la igualdad.
 
 ## 5. Cómputo de los meses naturales completos
 
-`months_since_registration` representa el número de meses naturales completos transcurridos desde
-la fecha de efectos del alta. El art. 38 ter.1 LETA fija el inicio en esa fecha y concede la cuota
-«durante los doce meses naturales completos siguientes». Si el alta no comienza el día 1, su mes
-parcial no cuenta como mes natural completo: el llamador debe suministrar las fechas con las que el
-scope obtiene el cómputo de meses completos, excluyendo ese mes parcial antes de determinar si se ha
-alcanzado el límite del período. El mismo criterio se aplica a los períodos ampliados del apartado
-10. La interfaz congelada no se modifica; esta definición fija el contrato de interpretación de
-sus entradas temporales.
+`months_since_registration` representa meses naturales completos ya transcurridos. El art. 38 ter.1
+LETA fija el inicio en la fecha de efectos del alta y concede la cuota «durante los doce meses
+naturales completos siguientes». Si el alta no comienza el día 1, el mes parcial del alta queda
+excluido. El llamador debe suministrar `reference_date` como el primer día posterior al último mes
+natural completo cuyo transcurso se quiere contar, y conservar la fecha efectiva real en
+`registration_effective_date`. Así, para un alta efectiva el 15 de enero, el 1 de febrero representa
+cero meses completos y el 1 de marzo representa uno (enero parcial excluido; febrero completo).
+Este contrato se aplica también a los períodos ampliados del apartado 10 y hace ejecutable la
+fórmula de meses completos sin falsear la fecha de alta. La interfaz congelada no se modifica.
 
 > «a contar desde la fecha de efectos del alta y durante los doce meses naturales completos
 > siguientes».
 > — Art. 38 ter.1 LETA, `sources/aux/2026/BOE-A-2007-13409.md`, líneas 1049-1052.
+
+Para el período a regularizar, `months_of_the_regularised_period` también debe ser positivo. El
+art. 308.1.c), reglas 3.ª y 5.ª, presupone un período a regularizar al mandar distribuir en él los
+rendimientos y determinar las bases mensuales definitivas. El llamador debe excluir períodos
+inexistentes; W4-SS-05 rechaza cero y valores negativos con una aserción, sin sustituir el divisor.
 
 ## 6. Redondeo y suelos
 

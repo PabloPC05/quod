@@ -19,6 +19,10 @@ renuncia. Por tanto, `reduced_quota_applies` debe llegar ya evaluado para esos h
 desde la fecha en que el derecho se extingue o la renuncia surte efecto. La interfaz no permite
 deducir esas fechas; ADR 068 delimita este contrato. Para el segundo período, «superasen» se lee
 como comparación estricta: la igualdad exacta con el SMI no activa regularización (ADR 068).
+Cuando el segundo período abarca dos años, el llamador debe definir
+`prior_natural_year_income_below_interprofessional_wage` como `true` solo si el ingreso del año
+previo fue estrictamente inferior a su SMI; la igualdad se representa con `false` (art. 38 ter.2,
+ADR 068 §4).
 
 ```catala-metadata
 declaration enumeration SsReducedQuotaPeriod:
@@ -124,7 +128,8 @@ scope SsRetaReducedQuotaEligibility:
 
 scope SsRetaReducedQuota:
   # Contract: `months_since_registration` counts complete natural months from the effective
-  # registration date; the caller's dates must exclude a partial registration month (ADR 068 §5).
+  # registration date; for a mid-month registration the caller supplies `reference_date` on the
+  # first day after the last complete calendar month to count (ADR 068 §5; art. 38 ter.1 LETA).
   definition months_since_registration equals
     ((Date.get_year of reference_date - Date.get_year of registration_effective_date) * 12)
     + Date.get_month of reference_date - Date.get_month of registration_effective_date
@@ -135,8 +140,7 @@ scope SsRetaReducedQuota:
     else if months_since_registration < (if severe_disability_gender_violence_or_terrorism_victim then 36 else 24) then SecondPeriod
     else OutsideReducedQuotaPeriod
   definition income_below_interprofessional_wage equals
-    # `prior_natural_year_income_below_interprofessional_wage` means prior-year income <= SMI;
-    # false means it strictly exceeded SMI (ADR 068 §5).
+    # `true` means prior-year income < SMI; equality and a higher income are false (ADR 068 §4).
     if second_period_spans_two_natural_years then prior_natural_year_income_below_interprofessional_wage and annual_net_computable_income < annual_minimum_interprofessional_wage
     else annual_net_computable_income < annual_minimum_interprofessional_wage
   definition monthly_quota equals

@@ -54,6 +54,7 @@ scope Test_Reta_Prior_Year_Above_SMI:
   definition result.severe_disability_gender_violence_or_terrorism_victim equals false
   definition result.annual_net_computable_income equals $16,999.99
   definition result.annual_minimum_interprofessional_wage equals $17,000.00
+  # Ingreso del año previo exactamente igual a su SMI: el booleano estricto debe ser falso.
   definition result.prior_natural_year_income_below_interprofessional_wage equals false
   definition result.second_period_spans_two_natural_years equals true
   definition result.monthly_reduced_quota equals $80.00
@@ -226,4 +227,23 @@ scope Test_Reta_Eligibility_Without_Registration_Request:
   definition result.member_of_consecrated_life_institute equals false
   definition result.previously_enjoyed_reductions equals false
   assertion result.reduced_quota_applies = false
+
+#[test]
+declaration scope Test_Reta_Prior_Year_At_SMI_Does_Not_Grant_Second_Period:
+  output result scope Ss_reta_reduced_quota.SsRetaReducedQuota
+scope Test_Reta_Prior_Year_At_SMI_Does_Not_Grant_Second_Period:
+  definition result.registration_effective_date equals |2025-01-01|
+  definition result.reference_date equals |2026-02-01|
+  definition result.reduced_quota_applies equals true
+  definition result.severe_disability_gender_violence_or_terrorism_victim equals false
+  definition result.annual_net_computable_income equals $16,999.99
+  definition result.annual_minimum_interprofessional_wage equals $17,000.00
+  # Ingreso del año previo exactamente igual a su SMI: el booleano estricto debe ser falso.
+  definition result.prior_natural_year_income_below_interprofessional_wage equals false
+  definition result.second_period_spans_two_natural_years equals true
+  definition result.monthly_reduced_quota equals $80.00
+  definition result.monthly_reduced_quota_from_twenty_fifth_month equals $80.00
+  definition result.first_general_table_bracket_minimum_base equals $1,200.00
+  definition result.months_of_the_second_period_affected_by_reduction equals 1
+  assertion result.monthly_quota = $0.00
 ```

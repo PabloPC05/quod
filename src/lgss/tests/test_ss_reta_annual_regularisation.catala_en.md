@@ -6,15 +6,15 @@
 
 # Tests (Coder) — W4-SS-05 RETA: bases definitivas y regularización anual de la cotización
 
-Fronteras cubiertas: suelo de $0, divisor de 12 meses y divisor cero protegido, diferencia a ingresar, a devolver, neutral dentro del tramo y deuda no ingresada en período voluntario.
+Fronteras cubiertas: suelo de $0, período mínimo válido de un mes y divisor de 12 meses, diferencia a ingresar, a devolver, neutral dentro del tramo y deuda no ingresada en período voluntario.
 
 ```catala
 #[test]
-declaration scope Test_Reta_Definitive_Base_Zero_Months:
+declaration scope Test_Reta_Definitive_Base_One_Month:
   output result scope Ss_reta_annual_regularisation.SsRetaDefinitiveContributionBase
-scope Test_Reta_Definitive_Base_Zero_Months:
+scope Test_Reta_Definitive_Base_One_Month:
   definition result.annual_net_computable_income equals $0.00
-  definition result.months_of_the_regularised_period equals 0
+  definition result.months_of_the_regularised_period equals 1
   definition result.applicable_bracket equals Ss_reta_contribution.SsRetaBracket { -- bracket_floor: $0.00 -- bracket_ceiling: Absent -- minimum_contribution_base: $200.00 -- maximum_contribution_base: $500.00 }
   definition result.income_tax_return_filed_with_declared_income equals true
   definition result.general_regime_group_7_minimum_base equals $300.00
