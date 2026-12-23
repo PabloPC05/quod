@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 433/6898 (6.3%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 433 · `contrastado`: 0 · `en_curso`: 63 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 433/7343 (5.9%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓▓░░░░` | 305/499 (61.1%) | 406/499 (81.4%) | 499 | `validado_aeat`: 0 · `auditado`: 305 (84 con `__auditor.json`, 221 heredados) · `pendiente`: 101 (90 con código, 11 esqueletos) · planif. sin `src/`: 93 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓▓░░░░` | 305/499 (61.1%) | 406/499 (81.4%) | 499 | `validado_aeat`: 4 · `auditado`: 301 (84 con `__auditor.json`, 217 heredados) · `pendiente`: 101 (90 con código, 11 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -830,14 +830,14 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | IR25-03 | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` | `pendiente` |
-| IR25-04-EMP | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` | `auditado` |
+| IR25-04-EMP | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` | `validado_aeat` |
 | IR25-04-MIN | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` | `pendiente` |
 | IR25-05-RE | `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` | `auditado` |
-| IR25-05-INT | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` | `auditado` |
-| IR25-05-RED | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` | `auditado` |
+| IR25-05-INT | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` | `validado_aeat` |
+| IR25-05-RED | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` | `validado_aeat` |
 | IR25-05 | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` | `pendiente` |
 | IR25-05 | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` | `pendiente` |
-| IR25-05-JF | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` | `auditado` |
+| IR25-05-JF | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` | `validado_aeat` |
 | IR25-05 | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` | `pendiente` |
 | IR25-05 | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` | `pendiente` |
 | IR25-05 | `Capital_gains_rules_2025` | `src/lirpf/2025/capital_gains_rules_2025.catala_en.md` | `pendiente` |

@@ -2614,12 +2614,12 @@
     "1": {
       "label": "Oleada 1 — LIRPF / RIRPF estatal y Modelo 100",
       "modules_by_state": {
-        "auditado": 26,
+        "auditado": 22,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 21,
-        "validado_aeat": 0
+        "validado_aeat": 4
       },
       "modules_in_src": 47,
       "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
@@ -15079,7 +15079,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Employment_net_2025",
               "module_path": "src/lirpf/2025/employment_net_2025.catala_en.md",
               "ticket_ids": []
@@ -15129,7 +15129,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Employment_net_2025",
               "module_path": "src/lirpf/2025/employment_net_2025.catala_en.md",
               "ticket_ids": []
@@ -15741,7 +15741,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15770,7 +15770,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15799,7 +15799,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15828,7 +15828,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15857,7 +15857,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15886,7 +15886,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15915,7 +15915,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -15944,7 +15944,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -15973,7 +15973,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16002,7 +16002,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16031,7 +16031,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16060,7 +16060,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -17741,7 +17741,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Joint_filing_2025",
               "module_path": "src/lirpf/2025/joint_filing_2025.catala_en.md",
               "ticket_ids": []
@@ -17770,7 +17770,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Joint_filing_2025",
               "module_path": "src/lirpf/2025/joint_filing_2025.catala_en.md",
               "ticket_ids": []
@@ -17799,7 +17799,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Joint_filing_2025",
               "module_path": "src/lirpf/2025/joint_filing_2025.catala_en.md",
               "ticket_ids": []
@@ -31435,7 +31435,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Employment_net_2025",
@@ -31545,7 +31545,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Joint_filing_2025",
@@ -31712,7 +31712,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Tax_base_reductions_2025",
@@ -31742,7 +31742,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Tax_bases_integration_2025",
@@ -33402,14 +33402,14 @@
     "manifest_norms_total": 44,
     "modules": {
       "auditado_with_auditor_json": 84,
-      "auditado_without_auditor_json": 221,
+      "auditado_without_auditor_json": 217,
       "by_state": {
-        "auditado": 305,
+        "auditado": 301,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 101,
-        "validado_aeat": 0
+        "validado_aeat": 4
       },
       "planned_without_src_file": 93,
       "skeletons_only": 11,
