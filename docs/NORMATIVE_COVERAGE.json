@@ -75,7 +75,7 @@
       },
       "norm_precepts": {
         "auditado": 22,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 22,
         "computational": 108,
         "contrastado": 0,
         "en_curso": 0,
@@ -195,7 +195,7 @@
       },
       "norm_precepts": {
         "auditado": 34,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 34,
         "computational": 91,
         "contrastado": 0,
         "en_curso": 0,
@@ -243,7 +243,7 @@
       },
       "norm_precepts": {
         "auditado": 2,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 2,
         "computational": 31,
         "contrastado": 0,
         "en_curso": 0,
@@ -339,7 +339,7 @@
       },
       "norm_precepts": {
         "auditado": 10,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 10,
         "computational": 65,
         "contrastado": 0,
         "en_curso": 0,
@@ -844,7 +844,7 @@
       "commit": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
       "counts": {
         "auditado": 22,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 22,
         "computational": 108,
         "contrastado": 0,
         "en_curso": 0,
@@ -955,7 +955,7 @@
       "commit": "7951aeec6dd13c96af46133e271ba20e790e01e2",
       "counts": {
         "auditado": 34,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 34,
         "computational": 91,
         "contrastado": 0,
         "en_curso": 0,
@@ -999,7 +999,7 @@
       "commit": "b0a707d5bcda0b0fbd8c44276ecee5cce047b603",
       "counts": {
         "auditado": 2,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 2,
         "computational": 31,
         "contrastado": 0,
         "en_curso": 0,
@@ -1087,7 +1087,7 @@
       "commit": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
       "counts": {
         "auditado": 10,
-        "auditado_with_auditor_report": 0,
+        "auditado_with_auditor_report": 10,
         "computational": 65,
         "contrastado": 0,
         "en_curso": 0,
@@ -21854,7 +21854,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -21876,6 +21876,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -21885,7 +21886,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -21907,6 +21908,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -21916,7 +21918,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -21937,6 +21939,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -21946,7 +21949,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -21967,6 +21970,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -21976,7 +21980,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -21998,6 +22002,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22007,7 +22012,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22028,6 +22033,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22037,7 +22043,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22060,6 +22066,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22069,7 +22076,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22091,6 +22098,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22100,7 +22108,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22122,6 +22130,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22131,7 +22140,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22163,6 +22172,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22172,7 +22182,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22193,6 +22203,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22202,7 +22213,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22224,6 +22235,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22233,7 +22245,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22255,6 +22267,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22264,7 +22277,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "aragon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22287,6 +22300,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22941,7 +22955,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22963,6 +22977,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22972,7 +22987,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -22994,6 +23009,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23003,7 +23019,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23024,6 +23040,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23033,7 +23050,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23055,6 +23072,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23064,7 +23082,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23087,6 +23105,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23096,7 +23115,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23119,6 +23138,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23128,7 +23148,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23150,6 +23170,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23159,7 +23180,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23182,6 +23203,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23191,7 +23213,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23214,6 +23236,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23223,7 +23246,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23245,6 +23268,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23254,7 +23278,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23275,6 +23299,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23284,7 +23309,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23306,6 +23331,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23315,7 +23341,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23337,6 +23363,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23346,7 +23373,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23368,6 +23395,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23377,7 +23405,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23398,6 +23426,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23407,7 +23436,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23439,6 +23468,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23448,7 +23478,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23470,6 +23500,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23479,7 +23510,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "canarias",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23502,6 +23533,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23511,7 +23543,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23532,6 +23564,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23541,7 +23574,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23562,6 +23595,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23571,7 +23605,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23592,6 +23626,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23601,7 +23636,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23622,6 +23657,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23631,7 +23667,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23652,6 +23688,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23661,7 +23698,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23682,6 +23719,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23691,7 +23729,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23712,6 +23750,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23721,7 +23760,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23742,6 +23781,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23751,7 +23791,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23772,6 +23812,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23781,7 +23822,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23802,6 +23843,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23811,7 +23853,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23832,6 +23874,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23841,7 +23884,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23862,6 +23905,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23871,7 +23915,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23892,6 +23936,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23901,7 +23946,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23933,6 +23978,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23942,7 +23988,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23963,6 +24009,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23972,7 +24019,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -23994,6 +24041,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24003,7 +24051,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24024,6 +24072,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24033,7 +24082,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "cantabria",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24054,6 +24103,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24509,7 +24559,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24530,6 +24580,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24539,7 +24590,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24560,6 +24611,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24569,7 +24621,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24590,6 +24642,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24599,7 +24652,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24620,6 +24673,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24629,7 +24683,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24650,6 +24704,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24659,7 +24714,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24680,6 +24735,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24689,7 +24745,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24710,6 +24766,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24719,7 +24776,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24740,6 +24797,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24749,7 +24807,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24770,6 +24828,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24779,7 +24838,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24801,6 +24860,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24810,7 +24870,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24831,6 +24891,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24840,7 +24901,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24861,6 +24922,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24870,7 +24932,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24902,6 +24964,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24911,7 +24974,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24934,6 +24997,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -24943,7 +25007,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "castilla_y_leon",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -24964,6 +25028,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -30628,6 +30693,7 @@
         }
       ],
       "reports_present": [
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -30657,6 +30723,7 @@
         }
       ],
       "reports_present": [
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -33377,6 +33444,7 @@
         }
       ],
       "reports_present": [
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -33915,8 +33983,8 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 84,
-      "auditado_without_auditor_json": 225,
+      "auditado_with_auditor_json": 149,
+      "auditado_without_auditor_json": 160,
       "by_state": {
         "auditado": 309,
         "contrastado": 0,
@@ -33939,7 +34007,7 @@
     },
     "precepts": {
       "auditado": 450,
-      "auditado_with_auditor_report": 111,
+      "auditado_with_auditor_report": 179,
       "computational": 6898,
       "contrastado": 0,
       "en_curso": 46,

@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/6898 (6.5%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 450 · `contrastado`: 0 · `en_curso`: 46 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/7343 (6.1%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓▓░░░░` | 320/515 (62.1%) | 422/515 (81.9%) | 515 | `validado_aeat`: 11 · `auditado`: 309 (84 con `__auditor.json`, 225 heredados) · `pendiente`: 102 (95 con código, 7 esqueletos) · planif. sin `src/`: 93 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓▓░░░░` | 320/515 (62.1%) | 422/515 (81.9%) | 515 | `validado_aeat`: 11 · `auditado`: 309 (149 con `__auditor.json`, 160 heredados) · `pendiente`: 102 (95 con código, 7 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
