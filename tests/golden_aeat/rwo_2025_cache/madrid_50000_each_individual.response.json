@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_D23z4c2lpQpt2z4PHEmTKA",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "CASADO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "MADRID"
+    },
+    "familia": {
+      "conyuge": {
+        "nif": "87654321X",
+        "nombre": "CONYUGE PRUEBA",
+        "fnac": "01/01/1990",
+        "sexo": "M",
+        "ccaa": "MADRID"
+      }
+    },
+    "casillas": {
+      "0003": 50000,
+      "0013": 4225
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 10209.76,
+    "Total ingresos íntegros computables": 50000,
+    "Rendimiento neto": 43775,
+    "Rendimiento neto reducido": 43775,
+    "Base imponible general": 43775,
+    "Base liquidable general": 43775,
+    "Base liquidable general sometida a gravamen": 43775,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5956.65,
+    "Cuota íntegra estatal": 5421.88,
+    "Cuota íntegra autonómica": 4787.88,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 5421.88,
+    "Cuota líquida autonómica": 4787.88,
+    "Cuota líquida estatal incrementada": 5421.88,
+    "Cuota líquida autonómica incrementada": 4787.88,
+    "Cuota líquida incrementada total": 10209.76,
+    "Cuota resultante de la autoliquidación": 10209.76,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 10209.76,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 43775,
+    "0519": 5550,
+    "0520": 5956.65,
+    "0545": 5421.88,
+    "0546": 4787.88,
+    "0595": 0
+  },
+  "cached": false
+}

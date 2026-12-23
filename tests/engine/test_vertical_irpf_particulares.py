@@ -16,7 +16,7 @@ from vertical_support import requires_backend
 pytestmark = [pytest.mark.synthetic_non_decisional, requires_backend]
 
 
-TERRITORIES = ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC", "CV")
+TERRITORIES = ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC", "CV", "IB", "LR")
 
 
 @pytest.mark.parametrize("residence", TERRITORIES)
@@ -32,16 +32,16 @@ def test_cada_comunidad_ejecuta_su_cierre_y_tiene_paridad_python_c(synthetic_cas
     assert c_result.terms[1].evidence[0].backend == "c"
 
 
-@pytest.mark.parametrize("residence", ("PV", "NC", "LR", "IB", "", "comun"))
+@pytest.mark.parametrize("residence", ("PV", "NC", "", "comun"))
 def test_territorios_sin_cierre_publican_fuera_de_alcance(synthetic_case, residence):
     case = replace(synthetic_case, person=replace(synthetic_case.person, residence=residence))
     with pytest.raises(irpf.FactsIncomplete, match="no se emite cuota"):
         irpf.assess(case)
 
 
-def test_registro_incluye_las_trece_ccaa_auditadas():
-    assert irpf_ccaa.supported_residences() == TERRITORIES
-    assert len(irpf_ccaa.ROUTES) == 13
+def test_registro_incluye_las_quince_ccaa_auditadas():
+    assert set(irpf_ccaa.supported_residences()) == set(TERRITORIES)
+    assert len(irpf_ccaa.ROUTES) == 15
 
 
 def test_comparacion_modalidades_matrimonio_paridad_python_c(synthetic_case):

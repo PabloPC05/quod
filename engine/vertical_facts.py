@@ -18,7 +18,7 @@ from datetime import date
 # Territorios con cierre autonómico ejecutable en `vertical_irpf.assess`. Se mantiene el registro
 # detallado en `engine/irpf_ccaa.py`.
 SUPPORTED_IRPF_RESIDENCES: tuple[str, ...] = (
-    "AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC", "CV",
+    "AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC", "CV", "IB", "LR",
 )
 
 

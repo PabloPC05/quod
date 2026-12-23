@@ -47,7 +47,7 @@ def _integer(payload: dict[str, Any], name: str, *, default: int = 0) -> int:
 def _case(payload: dict[str, Any], *, actor: str = "declarante") -> facts.Case:
     territory = payload.get("territory")
     if not isinstance(territory, str) or territory.strip().upper() not in facts.SUPPORTED_IRPF_RESIDENCES:
-        raise ValueError("territorio no soportado; elija una de las 13 comunidades disponibles")
+        raise ValueError("territorio no soportado; elija una de las 15 comunidades disponibles")
     try:
         birth = date.fromisoformat(payload.get("birth_date", ""))
     except (TypeError, ValueError) as exc:
@@ -160,7 +160,7 @@ def import_modelo100(payload: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("exercise debe ser un año válido")
         territory = payload["territory"]
         if not isinstance(territory, str) or territory.upper() not in facts.SUPPORTED_IRPF_RESIDENCES:
-            raise ValueError("territorio no soportado; elija una de las 13 comunidades disponibles")
+            raise ValueError("territorio no soportado; elija una de las 15 comunidades disponibles")
         questionnaire_flags = {}
         for field in ("transitional_home_eligible", "transitional_deduction_practiced_before_2013"):
             value = payload.get(field, False)

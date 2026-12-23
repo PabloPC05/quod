@@ -50,7 +50,7 @@ def test_root_and_territories(http_server):
     assert all("auditado" in item and "validado_aeat" in item for item in data["territories"])
     status, health = request(http_server, "/api/health")
     assert status == 200 and health["solve_in_production_blocked"] is True
-    assert len(health["territories"]) == 13 and health["validado_aeat"] is False
+    assert len(health["territories"]) == 15 and health["validado_aeat"] is False
 
 
 @pytest.mark.parametrize("territory", ["GA", "MD", "CV"])

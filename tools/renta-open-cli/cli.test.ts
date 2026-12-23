@@ -11,6 +11,7 @@ import {
   findDatosResumenHtml,
   findWidgets,
   formatSpanishNumber,
+  inputChangeData,
   parseDatosResumenHtml,
   parseSpanishNumber,
   parseZkHtml,
@@ -179,6 +180,15 @@ test('parseSpanishNumber and formatSpanishNumber handle AEAT formats', () => {
   assert.equal(formatSpanishNumber(35000), '35000,00');
   assert.equal(formatSpanishNumber(-1234.5), '-1234,50');
   assert.equal(formatSpanishNumber('2200,00'), '2200,00');
+});
+
+test('datebox change data includes the raw date value required by Renta WEB', () => {
+  assert.deepEqual(inputChangeData('01/01/1990', true), {
+    value: '01/01/1990', rawValue: '01/01/1990', start: 10,
+  });
+  assert.deepEqual(inputChangeData('CONYUGE PRUEBA'), {
+    value: 'CONYUGE PRUEBA', start: 14,
+  });
 });
 
 test('parseDatosResumenHtml extracts resumen labels and casilla codes', () => {

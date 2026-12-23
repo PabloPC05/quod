@@ -1,0 +1,22 @@
+{
+  "declarante": {
+    "nif": "12345678Z",
+    "nombre": "PRUEBA QUOD",
+    "ecivil": "CASADO/A",
+    "fnac": "01/01/1990",
+    "sexo": "H",
+    "ccaa": "MADRID"
+  },
+  "individual": false,
+  "casillas": {
+    "0003": 80000,
+    "0013": 4225
+  },
+  "conyuge": {
+    "nif": "87654321X",
+    "nombre": "CONYUGE PRUEBA",
+    "fnac": "01/01/1990",
+    "sexo": "M",
+    "ccaa": "MADRID"
+  }
+}

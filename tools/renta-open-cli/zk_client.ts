@@ -171,6 +171,12 @@ export function formatSpanishNumber(value: number | string): string {
   return value.toFixed(2).replace('.', ',');
 }
 
+export function inputChangeData(value: string, rawDate = false): Record<string, string | number> {
+  return rawDate
+    ? { value, rawValue: value, start: value.length }
+    : { value, start: value.length };
+}
+
 export function padCasillaCode(code: string): string {
   const digits = code.replace(/[\[\]\s]/g, '');
   if (/^\d{1,4}$/.test(digits)) {

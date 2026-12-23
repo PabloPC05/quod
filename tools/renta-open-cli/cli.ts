@@ -17,6 +17,7 @@ import {
   findDatosResumenHtml,
   findWidgets,
   formatSpanishNumber,
+  inputChangeData,
   padCasillaCode,
   parseDatosResumenHtml,
   parseZkHtml,
@@ -590,7 +591,11 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
         logStderr(`[simulate] warning: family field widget '${id}' not found`);
         continue;
       }
-      stepBEvents.push({ uuid: widget.uuid, cmd: 'onChange', data: { value, start: value.length } });
+      stepBEvents.push({
+        uuid: widget.uuid,
+        cmd: 'onChange',
+        data: inputChangeData(value, id === 'DPFNAC_C'),
+      });
     }
     if (inputData.conyuge?.sexo) {
       const spouseSexId = inputData.conyuge.sexo === 'M' ? 'casmujer_c' : 'cashombre_c';

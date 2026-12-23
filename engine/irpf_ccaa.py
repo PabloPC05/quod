@@ -41,6 +41,8 @@ ROUTES: dict[str, Route] = {
     "CV": Route(
         "CV", "Comunitat Valenciana", "Valencia_tax_liability", "ValenciaTaxLiability", "valencia"
     ),
+    "IB": Route("IB", "Illes Balears", "BalearicIslands_tax_liability", "BalearicIslandsTaxLiability"),
+    "LR": Route("LR", "La Rioja", "LaRioja_tax_liability", "LaRiojaTaxLiability", "la_rioja"),
 }
 
 
@@ -209,6 +211,43 @@ def evaluate(
             route.module,
             route.scope,
             CCAA,
+            **_scope_inputs(backend, route.module, route.scope, candidates),
+        )
+        return route, result
+
+    if route.kind == "la_rioja":
+        allocation = backend.run(
+            "LaRioja_scale", "LaRiojaMinimumAllocation", CCAA,
+            general_taxable_base=general_taxable_base,
+            savings_taxable_base=savings_taxable_base,
+            regional_personal_and_family_allowance=regional_min,
+        )
+        general = backend.run(
+            "LaRioja_scale", "LaRiojaGeneralScale", CCAA,
+            general_taxable_base=general_taxable_base,
+            regional_personal_and_family_allowance=regional_min,
+            regional_minimum_in_general_base=allocation.regional_minimum_in_general_base,
+            food_annuities_to_children=common["food_annuities_to_children"],
+            children_entitled_to_descendants_allowance=common["children_entitled_to_descendants_allowance"],
+        )
+        savings = backend.run(
+            "LaRioja_scale", "LaRiojaSavingsScale", CCAA,
+            savings_taxable_base=savings_taxable_base,
+            regional_minimum_in_savings_base=allocation.regional_minimum_in_savings_base,
+        )
+        gross = backend.run(
+            "LaRioja_scale", "LaRiojaGrossTax", CCAA,
+            general_base_regional_gross_tax=general.regional_general_gross_tax,
+            savings_base_regional_gross_tax=savings.regional_savings_gross_tax,
+        )
+        candidates = {
+            **common,
+            "general_base_regional_gross_tax": gross.regional_general_gross_tax,
+            "savings_base_regional_gross_tax": gross.regional_savings_gross_tax,
+            "patronage_and_heritage_deductions_total": zero,
+        }
+        result = backend.run(
+            route.module, route.scope, CCAA,
             **_scope_inputs(backend, route.module, route.scope, candidates),
         )
         return route, result
