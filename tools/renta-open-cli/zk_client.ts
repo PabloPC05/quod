@@ -192,6 +192,21 @@ export interface ParsedDatosResumen {
   casillas: Record<string, number>;
 }
 
+const RESUMEN_CASILLA_LABELS: Array<[RegExp, string]> = [
+  [/^base liquidable general sometida a gravamen\b/, '0505'],
+  [/^minimo personal y familiar\. parte estatal\b/, '0519'],
+  [/^minimo personal y familiar\. parte autonomica\b/, '0520'],
+  [/^cuota integra estatal\b/, '0545'],
+  [/^cuota integra autonomica\b/, '0546'],
+  [/^cuota liquida estatal incrementada total\b/, '0570'],
+  [/^cuota liquida autonomica incrementada total\b/, '0571'],
+  [/^retenciones y demas pagos a cuenta\b/, '0595'],
+];
+
+function normalizedResumenLabel(label: string): string {
+  return label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
 function stripHtmlCell(html: string): string {
   return decodeHtmlEntities(html.replace(/<[^>]+>/g, ' '))
     .replace(/\u00a0/g, ' ')
@@ -281,6 +296,11 @@ export function parseDatosResumenHtml(html: string): ParsedDatosResumen {
     }
     for (const code of rowCasillas) {
       casillas[code] = amount;
+    }
+    if (label) {
+      const normalizedLabel = normalizedResumenLabel(label);
+      const mappedCode = RESUMEN_CASILLA_LABELS.find(([pattern]) => pattern.test(normalizedLabel))?.[1];
+      if (mappedCode) casillas[mappedCode] = amount;
     }
   }
 
@@ -866,7 +886,17 @@ export class CookieJar {
 // ---------------------------------------------------------------------------
 
 export function computeCacheKey(payload: unknown): string {
-  const canonical = JSON.stringify(payload, Object.keys(payload as object).sort());
+  const sortObjectKeys = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(sortObjectKeys);
+    if (value !== null && typeof value === 'object') {
+      const object = value as Record<string, unknown>;
+      return Object.fromEntries(
+        Object.keys(object).sort().map((key) => [key, sortObjectKeys(object[key])]),
+      );
+    }
+    return value;
+  };
+  const canonical = JSON.stringify(sortObjectKeys(payload));
   return createHash('sha256').update(canonical).digest('hex');
 }
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -19,22 +19,33 @@ import {
   writeDiskCache,
 } from './zk_client.ts';
 
-const SAMPLE_HTML_PATH = join(import.meta.dirname, '..', '..', 'tmp', 'renta_open_sample.html');
-const SAMPLE_HTML = readFileSync(SAMPLE_HTML_PATH, 'utf8');
+const SAMPLE_HTML = `<html><head><title>Renta 2025</title></head><body><script>
+zkmx(['zk.Desktop','root',{dt:'desktop-1',uu:'/wlpl/PARE-RW25/rwda/zkau',cu:'/wlpl/PARE-RW25',ru:'/OPEN/index.zul'}, {}, [
+ ['zul.wgt.Label','header',{value:'Impuesto sobre la Renta de las Personas Físicas. - Modelo 100'}, {}, []],
+ ['zul.wgt.Label','title',{value:'Datos Identificativos'}, {}, []],
+ ['zul.wgt.Label','spanish',{value:'Castellano'}, {}, []],
+ ['zul.inp.Textbox','nif',{id:'DF_NIF_D'}, {}, []],
+ ['zul.inp.Textbox','spouse',{id:'DPNIF_C'}, {}, []],
+ ['zul.inp.Textbox','child',{id:'NOMHMEN'}, {}, []],
+ ['zul.wgt.Div','summary-container',{id:'summaryContainer'}, {}, []],
+ ['zul.wgt.Button','accept',{id:'botonAceptar',label:'Aceptar'}, {}, []],
+ ['zul.wgt.Button','upload',{id:'btUpload',upload:'true,maxsize=5000'}, {}, []],
+ ['zul.wgt.Button','uploadcy',{id:'btUploadcy',upload:'true,maxsize=5000'}, {}, []]
+]])</script></body></html>`;
 
-test('parseZkHtml parses real AEAT Renta WEB Open 2025 HTML', () => {
+test('parseZkHtml parses a self-contained ZK bootstrap fixture', () => {
   const page = parseZkHtml(SAMPLE_HTML);
 
   assert.equal(page.title, 'Renta 2025');
-  assert.equal(page.dtid, 'z_kJozm-ujBXdA-drSunkPRA');
+  assert.equal(page.dtid, 'desktop-1');
   assert.equal(page.zkauPath, '/wlpl/PARE-RW25/rwda/zkau');
   assert.equal(page.contextPath, '/wlpl/PARE-RW25');
   assert.equal(page.requestPath, '/OPEN/index.zul');
-  assert.equal(page.rootUuid, 'w39P9q');
+  assert.equal(page.rootUuid, 'root');
   assert.ok(page.widgets.length === 1);
 
   const summary = summarizeWidgets(page.widgets);
-  assert.ok(summary.total > 500, `expected >500 widgets, got ${summary.total}`);
+  assert.equal(summary.total, 11);
 
   const buttons = findWidgets(page.widgets, (w) => w.type === 'zul.wgt.Button');
   assert.ok(buttons.some((b) => b.props.id === 'botonAceptar' && b.props.label === 'Aceptar'));
@@ -49,6 +60,7 @@ test('parseZkHtml parses real AEAT Renta WEB Open 2025 HTML', () => {
   const nifInput = findWidgets(page.widgets, (w) => w.props.id === 'DF_NIF_D');
   assert.equal(nifInput.length, 1);
   assert.equal(nifInput[0].type, 'zul.inp.Textbox');
+  assert.equal(findWidgets(page.widgets, (w) => w.props.id === 'DPNIF_C').length, 1);
 });
 
 test('ZkSession persists cookies, form-encodes sendEvents, and applies rs updates', async () => {
@@ -70,11 +82,11 @@ test('ZkSession persists cookies, form-encodes sendEvents, and applies rs update
 
     const resBody = JSON.stringify({
       rs: [
-        ['setAttr', ['w39Pl6', 'value', '12345678Z']],
+        ['setAttr', ['nif', 'value', '12345678Z']],
         [
           'addChd',
           [
-            'w39Pl',
+            'root',
             "['zul.wgt.Label','wNew1',{id:'cas001',value:'1234,56'},{},[]]",
           ],
         ],
@@ -90,7 +102,7 @@ test('ZkSession persists cookies, form-encodes sendEvents, and applies rs update
   const entryUrl =
     'https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025';
   const page = await session.open(entryUrl);
-  assert.equal(page.dtid, 'z_kJozm-ujBXdA-drSunkPRA');
+  assert.equal(page.dtid, 'desktop-1');
 
   const result = await session.sendEvents([
     { uuid: 'w39Pl6', cmd: 'onChange', data: { value: '12345678Z', start: 9 } },
@@ -105,7 +117,7 @@ test('ZkSession persists cookies, form-encodes sendEvents, and applies rs update
   assert.equal(calls[1].headers.get('cookie'), 'JSESSIONID=abc123; AEAT_TOKEN=xyz789');
 
   const form = new URLSearchParams(calls[1].body);
-  assert.equal(form.get('dtid'), 'z_kJozm-ujBXdA-drSunkPRA');
+  assert.equal(form.get('dtid'), 'desktop-1');
   assert.equal(form.get('cmd_0'), 'onChange');
   assert.equal(form.get('uuid_0'), 'w39Pl6');
   assert.equal(form.get('data_0'), JSON.stringify({ value: '12345678Z', start: 9 }));
@@ -113,7 +125,7 @@ test('ZkSession persists cookies, form-encodes sendEvents, and applies rs update
   assert.equal(form.get('uuid_1'), 'w39Pyf');
 
   assert.equal(result.rs.length, 2);
-  assert.equal(session.widgetMap.get('w39Pl6')?.props.value, '12345678Z');
+  assert.equal(session.widgetMap.get('nif')?.props.value, '12345678Z');
   assert.equal(session.widgetMap.get('wNew1')?.props.value, '1234,56');
 });
 
@@ -128,6 +140,14 @@ test('disk cache hits skip network requests', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('cache keys include nested values and ignore object property order at every depth', () => {
+  const first = { input: { casillas: { '0465': 1200, '0505': 30000 }, declarante: { nif: '00000000T', nombre: 'A' } } };
+  const different = { input: { casillas: { '0465': 1201, '0505': 30000 }, declarante: { nif: '00000000T', nombre: 'A' } } };
+  const reordered = { input: { declarante: { nombre: 'A', nif: '00000000T' }, casillas: { '0505': 30000, '0465': 1200 } } };
+  assert.notEqual(computeCacheKey(first), computeCacheKey(different));
+  assert.equal(computeCacheKey(first), computeCacheKey(reordered));
 });
 
 test('ZkSession aborts cleanly on HTTP 429 and AEAT error 9003', async () => {
@@ -192,6 +212,26 @@ test('parseDatosResumenHtml extracts resumen labels and casilla codes', () => {
   assert.equal(parsed.casillas['0546'], 2501.1);
 });
 
+test('parseDatosResumenHtml maps key Renta WEB summary labels when codes are omitted', () => {
+  const html = `<table><tr><td>Base liquidable general sometida a gravamen</td><td>28.500,00</td></tr>
+    <tr><td>Mínimo personal y familiar. Parte estatal</td><td>5.550,00</td></tr>
+    <tr><td>Cuota íntegra estatal</td><td>2.412,50</td></tr>
+    <tr><td>Cuota íntegra autonómica</td><td>2.501,10</td></tr>
+    <tr><td>Cuota líquida estatal incrementada total</td><td>1.800,25</td></tr>
+    <tr><td>Cuota líquida autonómica incrementada total</td><td>1.910,75</td></tr>
+    <tr><td>Retenciones y demás pagos a cuenta</td><td>3.125,00</td></tr></table>`;
+  const parsed = parseDatosResumenHtml(html);
+  assert.deepEqual(parsed.casillas, {
+    '0505': 28500,
+    '0519': 5550,
+    '0545': 2412.5,
+    '0546': 2501.1,
+    '0570': 1800.25,
+    '0571': 1910.75,
+    '0595': 3125,
+  });
+});
+
 test('applyRs unwraps {$u: uuid} targets in outer, setAttr, and preserves same-UUID outer replacement', async () => {
   let postCount = 0;
   const mockFetch: typeof fetch = async (_input, init) => {
@@ -204,11 +244,11 @@ test('applyRs unwraps {$u: uuid} targets in outer, setAttr, and preserves same-U
       return new Response(
         JSON.stringify({
           rs: [
-            ['setAttr', [{ $u: 'w39Pl6' }, 'value', '12345678Z']],
+            ['setAttr', [{ $u: 'nif' }, 'value', '12345678Z']],
             [
               'outer',
               [
-                { $u: 'w39Pyf' },
+                { $u: 'summary-container' },
                 "['zul.wgt.Div','wInclRes',{id:'inclResDf'},{},[['zul.wgt.Html','wDatosRes',{id:'datosResumen',content:'<table><tr><td>Resultado de la declaración</td><td>[0670]</td><td>5.789,00</td></tr></table>'},{},[]]]]",
               ],
             ],
@@ -240,7 +280,7 @@ test('applyRs unwraps {$u: uuid} targets in outer, setAttr, and preserves same-U
   );
 
   await session.sendEvents([{ uuid: 'w39Pyf', cmd: 'onClick', data: {} }]);
-  assert.equal(session.widgetMap.get('w39Pl6')?.props.value, '12345678Z');
+  assert.equal(session.widgetMap.get('nif')?.props.value, '12345678Z');
   assert.equal(session.widgetMap.get('wInclRes')?.props.id, 'inclResDf');
   const html1 = findDatosResumenHtml(session.widgets);
   assert.ok(html1);

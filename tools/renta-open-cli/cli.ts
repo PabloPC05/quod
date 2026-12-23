@@ -163,6 +163,10 @@ interface SimulateInput {
   language?: 'esp' | 'cat' | 'gal' | 'val';
   individual?: boolean;
   declarante?: DeclaranteInput;
+  conyuge?: { nif?: string; nombre?: string; fnac?: string; sexo?: 'H' | 'M'; ccaa?: string };
+  hijo_menor?: { nombre?: string; nif?: string; fnac?: string; discapacidad?: string };
+  descendiente_mayor?: { nombre?: string; nif?: string; fnac?: string; discapacidad?: string; volumen_rentas?: string };
+  aportacion_plan_pensiones?: number | string;
   casillas?: Record<string, number | string>;
   fields?: Record<string, string>;
   clicks?: string[];
@@ -198,6 +202,7 @@ function findModalWindows(widgets: ZkWidget[]): ZkWidget[] {
 }
 
 const RENTA_MODAL_FIELD_HINTS: Record<string, RegExp> = {
+  '0465': /0465|aportaciones?.*planes?.*pensiones|planes?.*pensiones/i,
   '0003': /TPDIN|\[0003\]|dinerarias/i,
   '0013': /TPGSS|\[0013\]|seguridad social/i,
   '0014': /TPSIN|\[0014\]|sindicatos/i,
@@ -450,6 +455,11 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
         { uuid: indv.uuid, cmd: 'onCheck', data: { '': inputData.individual } },
       ]);
     }
+  } else if (inputData.conyuge) {
+    const indv = findWidgets(session.widgets, (w) => w.props.id === 'indv')[0];
+    if (indv) {
+      await session.sendEvents([{ uuid: indv.uuid, cmd: 'onCheck', data: { '': false } }]);
+    }
   }
 
   const inputApplied: Record<string, unknown> = {};
@@ -471,7 +481,7 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
     const decl: DeclaranteInput = {
       nif: inputData.declarante?.nif ?? inputData.nif ?? '12345678Z',
       nombre: inputData.declarante?.nombre ?? inputData.nombre ?? 'PRUEBA QUOD',
-      ecivil: inputData.declarante?.ecivil ?? inputData.ecivil ?? 'SOLTERO/A',
+      ecivil: inputData.declarante?.ecivil ?? inputData.ecivil ?? (inputData.conyuge ? 'CASADO/A' : 'SOLTERO/A'),
       fnac: inputData.declarante?.fnac ?? inputData.fnac ?? '01/01/1990',
       sexo: inputData.declarante?.sexo ?? inputData.sexo ?? 'H',
       ccaa: inputData.declarante?.ccaa ?? inputData.ccaa ?? 'MADRID',
@@ -484,7 +494,7 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
       await session.sendEvents([{ uuid: btDecVacia.uuid, cmd: 'onClick', data: {} }]);
     }
 
-    // Step B: declarante fields
+    // Step B: declarante and available family fields on the initial ZK form.
     const stepBEvents: ZkEvent[] = [];
     const nifWidget = findWidgets(session.widgets, (w) => w.props.id === 'DF_NIF_D')[0];
     if (nifWidget && decl.nif) {
@@ -559,12 +569,67 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
       }
     }
 
+    const familyInputs: Array<[string | undefined, string | undefined]> = [
+      [inputData.conyuge?.nif, 'DPNIF_C'],
+      [inputData.conyuge?.nombre, 'DP_APENOM_C'],
+      [inputData.conyuge?.fnac, 'DPFNAC_C'],
+      [inputData.hijo_menor?.nombre, 'NOMHMEN'],
+      [inputData.hijo_menor?.nif, 'NIFHMEN'],
+      [inputData.hijo_menor?.fnac, 'FNACHMEN'],
+      [inputData.hijo_menor?.discapacidad, 'MINUSHMEN'],
+      [inputData.descendiente_mayor?.nombre, 'NOMHMAY'],
+      [inputData.descendiente_mayor?.nif, 'NIFHMAY'],
+      [inputData.descendiente_mayor?.fnac, 'FNACHMAY'],
+      [inputData.descendiente_mayor?.discapacidad, 'MINUSHMAY'],
+      [inputData.descendiente_mayor?.volumen_rentas, 'VOLRENHMAY'],
+    ];
+    for (const [value, id] of familyInputs) {
+      if (value === undefined) continue;
+      const widget = findWidgets(session.widgets, (w) => w.props.id === id)[0];
+      if (!widget) {
+        logStderr(`[simulate] warning: family field widget '${id}' not found`);
+        continue;
+      }
+      stepBEvents.push({ uuid: widget.uuid, cmd: 'onChange', data: { value, start: value.length } });
+    }
+    if (inputData.conyuge?.sexo) {
+      const spouseSexId = inputData.conyuge.sexo === 'M' ? 'casmujer_c' : 'cashombre_c';
+      const spouseSex = findWidgets(session.widgets, (w) => w.props.id === spouseSexId)[0];
+      if (spouseSex) stepBEvents.push({ uuid: spouseSex.uuid, cmd: 'onCheck', data: { '': true } });
+    }
+    if (inputData.conyuge?.ccaa) {
+      const spouseCcaa = findWidgets(session.widgets, (w) => w.props.id === 'cad_c')[0];
+      const item = spouseCcaa ? findComboItem(spouseCcaa, inputData.conyuge.ccaa) : undefined;
+      const itemLabel = typeof item?.props.label === 'string' ? item.props.label : inputData.conyuge.ccaa;
+      if (spouseCcaa) {
+        stepBEvents.push({
+          uuid: spouseCcaa.uuid,
+          cmd: 'onChange',
+          data: { value: itemLabel, start: itemLabel.length },
+        });
+        if (item) {
+          stepBEvents.push({
+            uuid: spouseCcaa.uuid,
+            cmd: 'onSelect',
+            data: { items: [item.uuid], reference: item.uuid },
+          });
+        }
+      }
+    }
+
     if (stepBEvents.length > 0) {
       logStderr(`[simulate] Step B: sending ${stepBEvents.length} declarante events`);
       await session.sendEvents(stepBEvents);
     }
 
     inputApplied.declarante = decl;
+    if (inputData.conyuge || inputData.hijo_menor || inputData.descendiente_mayor) {
+      inputApplied.familia = {
+        ...(inputData.conyuge ? { conyuge: inputData.conyuge } : {}),
+        ...(inputData.hijo_menor ? { hijo_menor: inputData.hijo_menor } : {}),
+        ...(inputData.descendiente_mayor ? { descendiente_mayor: inputData.descendiente_mayor } : {}),
+      };
+    }
 
     // Step C: separate onClick on botonAceptar
     const botonAceptar = findWidgets(session.widgets, (w) => w.props.id === 'botonAceptar')[0];
@@ -613,8 +678,13 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
   }
 
   // Navigate to and edit input casillas if provided
-  if (inputData.casillas && Object.keys(inputData.casillas).length > 0) {
-    inputApplied.casillas = await applyCasillas(session, inputData.casillas);
+  const requestedCasillas = { ...(inputData.casillas ?? {}) };
+  if (inputData.aportacion_plan_pensiones !== undefined) {
+    requestedCasillas['0465'] = inputData.aportacion_plan_pensiones;
+    inputApplied.aportacion_plan_pensiones = inputData.aportacion_plan_pensiones;
+  }
+  if (Object.keys(requestedCasillas).length > 0) {
+    inputApplied.casillas = await applyCasillas(session, requestedCasillas);
   }
 
   const resumenHtml = findDatosResumenHtml(session.widgets);
