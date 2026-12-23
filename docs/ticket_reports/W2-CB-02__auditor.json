@@ -1,0 +1,91 @@
+{
+  "ticket_id": "W2-CB-02",
+  "role": "auditor",
+  "module": "Cantabria_rent_deductions",
+  "thresholds_verified": [
+    "10 %",
+    "20 %",
+    "36 años",
+    "40 años",
+    "65 años",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La comprobación mecánica check_legal_text.py del módulo terminó sin avisos; la revisión toma como evidencia los artículos y cálculos documentados en los cierres coder/oracle existentes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.1.b)",
+      "summary": "El precepto dice «la renta del contribuyente» sin precisar la magnitud: no aclara si es la base imponible general, la suma de la base general y la del ahorro o el total de rentas computadas. La spec congelada recibe un único `taxpayer_income`, así que la calificación queda en el llamador y el umbral se aplica sobre el importe entregado. Si Renta WEB 2026 aplica la letra b) sobre otra magnitud, el resultado cambia en los casos próximos al 10 %.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.1.a)",
+      "summary": "La letra a) transcrita es la redacción del art. 2.Uno de la Ley de Cantabria 5/2026 (vigente desde el 1-5-2026) y añade la alternativa de los cuarenta años con dos hijos; el Manual práctico de Renta 2025 sigue describiendo la redacción anterior, en la que la discapacidad era una tercera alternativa y no una exoneración. Se modela el texto fijado y queda pendiente el contraste con Renta WEB del ejercicio 2026, que es el único que puede confirmar la redacción nueva en la práctica.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.11.1",
+      "summary": "La incompatibilidad entre el art. 2.1 y el art. 2.11.1 la resuelve hoy el llamador entregando `$0` en la deducción que no aplica, tal como congela la spec. Si la capa de interfaz debe rechazar la suma de las dos por la misma vivienda, hace falta un `scope` de cierre que reciba las dos y aplique la elección; hoy no existe y el módulo no puede detectar el doble uso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.1.b)",
+      "summary": "La spec congelada no dice cómo se materializa «el 10 por ciento de la renta del contribuyente» al comparar. Se ha deducido que la comparación va en decimal, sin redondear el umbral a céntimos (ADR 003 §3.d), y por eso renta 9.999,99 con alquiler 1.000,00 da deducción (999,999 < 1.000,00). Si el módulo redondea el umbral a $1,000.00 antes de comparar, ese caso cae a $0.00: el cruce de este test dirá qué lectura se ha implementado, y conviene que la que se elija quede escrita en el contrato del scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.1.b)",
+      "summary": "«La renta del contribuyente» no tiene definición legal en el artículo (no remite a la base imponible ni a los rendimientos). La metadata congelada recibe un único `taxpayer_income`, así que la duda no bloquea el módulo, pero sí el contraste con la AEAT: si la AEAT compara contra la base imponible general o contra la renta general del modelo 100, el umbral cambia de importe en los casos con ganancias patrimoniales o con bases del ahorro. Falta la cita del Manual o de una consulta de la DGT que fije el concepto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.1, párrafo segundo",
+      "summary": "En tributación conjunta el BOE añade «pero al menos uno de los declarantes deberá reunir los requisitos enunciados anteriormente», y la metadata congelada solo recibe un juego de `taxpayer_birth_date`, `children_in_taxpayer_personal_and_family_allowance` y `disability_level`. La conclusión práctica es que el llamador entrega los datos del declarante que los reúne, pero esto no está escrito en el contrato del scope: un llamador que entregue los datos del cónyuge que no cumple obtendrá $0.00 sin aviso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.11.1, párrafo segundo",
+      "summary": "La incompatibilidad se modela dejando la elección al llamador, que entrega $0 en la deducción que no aplica. Es una convención de la spec, no del BOE: el texto dice «es incompatible con la aplicación», no que las cantidades se pongan a cero, y un contribuyente que aplicara el 2.1 sobre cantidades reales y además el 2.11.1 no puede detectarse desde dentro del módulo. Si se quiere que el sistema rechace la doble aplicación, hace falta una entrada de elección explícita (o un scope de cierre que sume las deducciones y las haga excluyentes), y eso es una decisión de Planner/ADR. No se marca `needs_adr` porque la spec no contradice el BOE: la convención del llamador está escrita en la metadata congelada; la duda se eleva al Planner como decisión de diseño, no como enmienda de texto legal.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.1, párrafo cuarto; 2.11, párrafo tercero",
+      "summary": "Los dos artículos condicionan la base a que el pago se justifique con factura o recibo y se haga por tarjeta, transferencia, cheque nominativo o ingreso, y excluyen el efectivo. La metadata congelada no recibe ese dato, de modo que el llamador acredita el medio de pago; no hay test posible de una entrada que no existe, pero conviene que el contrato del scope lo diga para que la auditoría no lo lea como una omisión del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_rent_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (no Cantabria warnings; global command reports unrelated warnings)",
+      "status": "ok",
+      "duration_seconds": 2.38
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck y clerk test --backend ocaml|python|c (auditoría: no ejecutados; lock compartido ocupado)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

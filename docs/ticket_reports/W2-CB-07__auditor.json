@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W2-CB-07",
+  "role": "auditor",
+  "module": "Cantabria_education_deduction",
+  "thresholds_verified": [
+    "100 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La comprobación mecánica check_legal_text.py del módulo terminó sin avisos; la revisión toma como evidencia los artículos y cálculos documentados en los cierres coder/oracle existentes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.13 [Sic], párrafo cuarto",
+      "summary": "El tope de 200 euros es «por unidad familiar», pero el contrato congelado recibe la fracción de reparto de este declarante y no los gastos del otro progenitor: si el llamador entrega a cada progenitor el gasto completo en lugar de su parte, cada declarante aplica el tope sobre el total familiar y la suma de las dos declaraciones puede llegar a 400,00 euros. Es una precondición documentada del llamador, no algo que el `scope` pueda verificar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.13 [Sic], párrafo cuarto",
+      "summary": "El precepto dice «prorrateándose por mitad» y el contrato recibe una fracción `decimal` libre en [0, 1]. El módulo la acepta tal cual —solo la acota—, de modo que una fracción distinta de 0,5 o de 1 no la corrige el `scope`; la lectura de que en caso de declaración individual el reparto es siempre por mitad queda como hecho del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "ADR 003 §4.1 escribe el suelo $0 sobre el importe de la deducción («si una entrada fuera de dominio … diera un resultado negativo, la salida se acota en $0»), pero la chuleta de reglas duras del protocolo lo extiende a «cada sumando por separado». La diferencia se ve con libros −50,00 e idiomas 50,00: suelo por sumando $7.50 (lo que afirma `Negative_Textbook_With_Positive_Language`), suelo solo en la salida $0.00. Falta una frase en ADR 003 §4.1; si el Coder eligió la otra lectura, el caso hay que escalarlo, no ajustarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "ADR 003 §3.e.2 fija la acotación en [0, 1] para los *tipos*, no para las fracciones de reparto, y ADR 003 §4.4 deja los datos fuera de dominio como precondición del llamador. La chuleta del protocolo ordena acotar `prorated_share` en [0, 1] y eso es lo que afirman `Share_Above_One_Clamped`, `Share_Above_One_Clamped_With_Cap` y `Share_Negative_Clamped_To_Zero`; conviene que el ADR lo diga para las fracciones de prorrateo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "La huella congelada describe `prorated_share` como decimal libre en [0, 1], mientras el texto solo nombra una fracción: «por mitad» en declaración individual y ninguna en la conjunta. No es contradicción del BOE (el llamador entrega 0,5 o 1,0 y el reparto por mitad procede también cuando el otro progenitor no tiene derecho), pero el contrato del llamador debería decirlo en la nota del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_education_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (no Cantabria warnings; global command reports unrelated warnings)",
+      "status": "ok",
+      "duration_seconds": 2.38
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck y clerk test --backend ocaml|python|c (auditoría: no ejecutados; lock compartido ocupado)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

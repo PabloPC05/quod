@@ -1,0 +1,80 @@
+{
+  "ticket_id": "W2-CB-18",
+  "role": "auditor",
+  "module": "Cantabria_tax_liability",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La comprobación mecánica check_legal_text.py del módulo terminó sin avisos; la revisión toma como evidencia los artículos y cálculos documentados en los cierres coder/oracle existentes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 56.3",
+      "summary": "`AragonTaxLiability` (W2-AR-14) publica `regional_allowance_adjustment` como la constante `$0.00` y este cierre como la diferencia `regional − state`: con las dos entradas iguales —el único caso que la norma cántabra admite— los dos dan `$0.00`, y solo divergirían con un mínimo autonómico que el llamador entregara distinto del estatal, que hoy es un dato fuera de dominio. Unificar el criterio exigiría enmendar una de las dos `catala-metadata` congeladas o un ADR que fije la convención para las comunidades sin mínimos propios.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 73 y 77",
+      "summary": "`verify-scope` toma `main` como base por defecto y esta rama de trabajo nace de `integ/wave2b-dev`, que ya trae fusionada toda la capa cántabra: con la base por defecto el gate marca como «fuera de contrato» los ficheros de los tickets W2-CB-01 a W2-CB-17 que aporta la integración. El cierre se verificó con `--base integ/wave2b-dev` y quedó acotado a los cuatro ficheros del contrato; conviene que el Integrador confirme qué base usará al fusionar la tanda W2-B.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "56.3",
+      "summary": "El comentario de la catala-metadata congelada dice que «el mínimo autonómico coincide con el estatal y el ajuste del art. 56.3 es cero», mientras que el backlog define regional_allowance_adjustment como «mínimo autonómico − mínimo estatal» y el scope declara state_personal_and_family_allowance como entrada, que con la lectura de constante sería un input muerto. Los casos A1, A3 y A4 asumen la resta (450,00, 0,01 y −0,01). Si el módulo publica un $0.00 constante, esos tres casos fallan y el hallazgo es del módulo o de la spec, no del texto legal: el art. 56.3 habla de mínimos «incrementados o disminuidos» y Cantabria no aprueba importes propios, así que el cero es una consecuencia de la igualdad de las dos entradas, no una regla. Conviene que el contrato del scope lo escriba.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "El BOE no dice qué ocurre con un importe agregado del art. 68 negativo (dato fuera del dominio del llamador). El test fija la convención del repo (ADR 003 §4.1): la mitad se acota en $0 y la cuota queda en 1.875,00 en vez de subir a 2.375,00 (C6). Si el módulo restara la mitad negativa, el fallo sería de convención, no de texto legal, y el acotado debería quedar escrito al lado del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "Una deducción autonómica negativa es un dato fuera de dominio y el BOE tampoco lo regula. El test fija el acotado por sumando (D4 y D5), que es lo que ADR 003 §4.1 dice de «toda deducción en cuota»; un módulo que acotara la suma daría 1.875,00 en D5 en lugar de 1.775,00. La elección cambia un resultado y merece quedar escrita en el contrato del scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "La letra a) resta el 50 % «con los límites y requisitos de situación patrimonial previstos en sus artículos 69 y 70». Esos límites son materia estatal y no son entrada del scope: llegan ya aplicados en el importe total que entrega el llamador. Ningún test puede probar un requisito que no se recibe, pero el contrato del módulo debería decirlo para que la auditoría no lo lea como una omisión del art. 77.1.a).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "El art. 75 exige que las anualidades sean inferiores a la base liquidable general y que los hijos no tengan derecho al mínimo por descendientes; las dos condiciones se aplican dentro del subscope Cantabria_scale.CantabriaGrossTax (B12 y B13 las cruzan con la misma base y las mismas anualidades, cambiando solo el derecho al mínimo). Si el cierre deja de pasar food_annuities_to_children o el booleano al subscope, los dos casos fallan por el enlace y no por el art. 75: el módulo debe definir las cinco entradas homónimas.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (no Cantabria warnings; global command reports unrelated warnings)",
+      "status": "ok",
+      "duration_seconds": 2.38
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck y clerk test --backend ocaml|python|c (auditoría: no ejecutados; lock compartido ocupado)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

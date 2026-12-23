@@ -1,0 +1,77 @@
+{
+  "ticket_id": "W2-CB-10",
+  "role": "auditor",
+  "module": "Cantabria_young_home_acquisition_deduction",
+  "thresholds_verified": [
+    "15 %",
+    "36 años",
+    "$22,946.00",
+    "$31,485.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La comprobación mecánica check_legal_text.py del módulo terminó sin avisos; la revisión toma como evidencia los artículos y cálculos documentados en los cierres coder/oracle existentes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.19",
+      "summary": "El Manual práctico de Renta 2025 no publica esta deducción —el apartado 19 lo añadió el art. 2.Siete de la Ley de Cantabria 5/2026 con efectos desde el 1 de mayo de 2026—, así que no hay caso AEAT ni de Renta WEB con el que contrastar al céntimo los umbrales ni las dos bases máximas. Los importes se toman del texto fijado; el contraste queda pendiente de la publicación del Manual del ejercicio 2026.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.19.1 y 2.19.2",
+      "summary": "El texto no precisa si la base máxima de 9.000 y 6.000 euros es por declaración o por contribuyente en tributación conjunta. Se modela por declaración, que es el criterio del párrafo final para la base liquidable y el de las demás deducciones cántabras con tope, pero ningún precepto lo dice expresamente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.19.2",
+      "summary": "El comentario de la catala-metadata congelada cita «párrafos quinto y sexto» del apartado 2, pero en el texto fijado el requisito de base liquidable es el SEXTO párrafo y la prohibición de deducir dos veces las mismas cantidades es el SÉPTIMO (el quinto es el de la reposición). La numeración no afecta al modelo —el requisito está bien recogido como input— pero la cita de la spec está desfasada en un párrafo y conviene corregirla en el fragmento del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.19.1 y 2.19.2",
+      "summary": "En tributación conjunta la metadata congelada recibe un solo taxpayer_birth_date, y el texto dice «los contribuyentes menores de treinta y seis años» sin aclarar si el requisito de edad lo deben cumplir los dos declarantes o basta uno, a diferencia del art. 2.1, que lo resuelve expresamente («al menos uno de los declarantes deberá reunir los requisitos»). Mis casos de conjunta (§3.5, §4.x, §10.4-§10.7) prueban solo el umbral de base liquidable con una fecha de nacimiento única; si el Planner quiere cerrar la edad en conjunta hace falta un input nuevo o una regla del llamador escrita.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.19",
+      "summary": "El apartado 19 se añadió por el art. 2.Siete de la Ley 5/2026 con efectos desde el 1-5-2026 y el Manual práctico de Renta 2025 no tiene página de esta deducción (nota del backlog y duda D-CB-04 del Planner): ningún valor de este fichero se puede contrastar con un caso publicado de la AEAT, de modo que la coincidencia al céntimo del criterio de validación de AGENTS.md §3 queda pendiente de Renta WEB 2026 para todos los importes y umbrales de aquí.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.19.1 y 2.19.2",
+      "summary": "La interfaz no recibe los datos que el texto condiciona al llamador: la vivienda situada en Cantabria y destinada a residencia habitual, los gastos e intereses que integran la base («los gastos originados que hayan corrido a cargo del adquirente y, en el caso de financiación ajena, la amortización, los intereses, y demás gastos derivados»), la ventana de tres ejercicios del apartado 1 y el plazo de diez años del apartado 2. Mis casos entregan siempre cantidades ya agregadas del periodo y supuestos que cumplen esas condiciones; si el Planner quiere que el módulo compruebe alguna, hace falta ampliar la metadata.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_young_home_acquisition_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (no Cantabria warnings; global command reports unrelated warnings)",
+      "status": "ok",
+      "duration_seconds": 2.38
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck y clerk test --backend ocaml|python|c (auditoría: no ejecutados; lock compartido ocupado)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

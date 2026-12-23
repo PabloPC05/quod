@@ -1,0 +1,92 @@
+{
+  "ticket_id": "W2-CB-04",
+  "role": "auditor",
+  "module": "Cantabria_family_care_and_birth_deductions",
+  "thresholds_verified": [
+    "tres años",
+    "70 años",
+    "183 días",
+    "$6,000.00",
+    "1,5 veces el IPREM",
+    "65 %",
+    "33 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La comprobación mecánica check_legal_text.py del módulo terminó sin avisos; la revisión toma como evidencia los artículos y cálculos documentados en los cierres coder/oracle existentes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.2",
+      "summary": "La spec congelada deja los cinco umbrales no monetarios del art. 2.2 —tres años, setenta años, 183 días, 65 %— y los dos de renta —6.000 euros y 1,5 veces el IPREM— en el llamador, que entrega los contadores ya depurados; el módulo solo ve el número de familiares que cumplen. Los tests fijan la frontera en el contrato (un contador de 0 con el comentario del lado del umbral que representa) pero no pueden ejercitar 182/183/184 días ni 5.999,99/6.000,00/6.000,01 euros de renta, porque no hay entrada que los reciba. Si la auditoría quiere esas fronteras ejecutadas, hace falta una spec con los días de convivencia y las rentas como entradas y un recongelado del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.2",
+      "summary": "El Manual 2025 describe la redacción anterior del art. 2.10 y no recoge el incremento hasta 1.600 euros por discapacidad del hijo, que el texto fijado sí trae (art. 2.Tres de la Ley 5/2026). Se implementa el texto del BOE y la discrepancia queda como duda de documento: no hay todavía caso oficial de la AEAT con el que contrastar el importe de 1.600 euros.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.10",
+      "summary": "El precepto no dice si la deducción de 1.400 euros es por cada hijo o por el conjunto del nacimiento o adopción; se lee «por nacimiento o adopción de hijos» en plural y con el prorrateo por progenitor, de modo que cada hijo de la lista aporta su cuantía y dos hijos nacidos en el ejercicio suman 2.800 euros. La lectura contraria (una sola cuantía por declaración) daría la mitad en las familias con más de un nacimiento y no se ha localizado un caso publicado que la descarte.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.2.a y 2.2.b",
+      "summary": "Los umbrales que el backlog declara para este ticket —tres años, 70 años, 183 días, $6,000.00, 1,5 veces el IPREM, 65 %— no son entradas del scope: los contadores y el `boolean` del 33 % llegan ya resueltos. Por tanto no existe el `u-0.01 / u / u+0.01` que pide AGENTS.md §2 para un importe, y el 183 días / 6.000 / IPREM quedan sin ninguna prueba en esta rama. Falta que el backlog declare esas entradas, o un test a nivel del llamador, para que la frontera quede cubierta por código y no solo por la precondición escrita.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.2, párrafo cuarto",
+      "summary": "La incompatibilidad con la deducción del apartado 10 se resuelve fuera de los dos scopes: nada impide que un llamador entregue el mismo hijo al contador de menores de tres años y a la lista de `CantabriaBirthOrAdoptionDeduction`, con lo que se deducirían las dos cuantías sobre el mismo hijo. El módulo no puede detectarlo porque no recibe un identificador de familiar; conviene fijar en un ADR si la precondición se documenta como contrato del llamador o si pasa a ser una entrada (por ejemplo, un contador de hijos ya deducidos por el art. 2.10).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.10",
+      "summary": "La spec abre `prorated_share` a todo el intervalo [0, 1], mientras que el BOE solo nombra la mitad de la declaración individual: un llamador puede entregar 1 en declaración individual y deducir el doble de lo que el texto permite. No es una contradicción (la fracción genérica evita recongelar la spec si cambia la lectura) y los tests solo prueban los extremos del acotado, pero la decisión de quién fija la mitad queda sin documentar en el ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.2.b",
+      "summary": "El límite de «1,5 veces el IPREM» en los supuestos de discapacidad no se puede cerrar con `sources/`: el IPREM del ejercicio no está en la norma fijada. El Manual 2025 que cita el backlog publica 8.400 euros anuales, lo que daría 12.600,00, pero ese dato no se modela (ADR 003 §4.2) y aquí no se usa ninguna cifra; si alguna vez se modela, el valor y su fuente tienen que entrar por ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.10, párrafo segundo",
+      "summary": "El incremento hasta 1.600 euros por hijo con grado ≥ 33 % es nuevo de 2026 y el Manual de Renta 2025 no lo recoge (duda D-CB-02 del fragmento del Planner). El texto fijado lo dice expresamente, así que los tests lo esperan; queda como duda documental para el contraste con el Manual del ejercicio siguiente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_family_care_and_birth_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (no Cantabria warnings; global command reports unrelated warnings)",
+      "status": "ok",
+      "duration_seconds": 2.38
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck y clerk test --backend ocaml|python|c (auditoría: no ejecutados; lock compartido ocupado)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

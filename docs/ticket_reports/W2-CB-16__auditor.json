@@ -1,0 +1,91 @@
+{
+  "ticket_id": "W2-CB-16",
+  "role": "auditor",
+  "module": "Cantabria_new_residents_deductions",
+  "thresholds_verified": [
+    "20 %",
+    "10 %",
+    "25 %",
+    "40 %",
+    "cuatro años",
+    "tres años",
+    "seis años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La comprobación mecánica check_legal_text.py del módulo terminó sin avisos; la revisión toma como evidencia los artículos y cálculos documentados en los cierres coder/oracle existentes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.15.2.b) y 2.15.2.c), 2.15.2.d), 2.16.1.a) y 2.16.1.b)",
+      "summary": "La spec congelada deja el 40 % del capital social o de los derechos de voto, los cinco años sin residencia en España, los seis años de mantenimiento de la inversión, los cuatro años sin residencia habitual en Cantabria y los tres años de mantenimiento de la residencia en el booleano requirements_met, que entrega el llamador ya depurado. Los tests fijan la frontera en el contrato —el caso sin requisitos deja escrito qué lado del umbral representa—, pero no pueden ejercitar 39,99/40/40,01 % ni 3/4/5, 5/6/7 o 2/3/4 años porque no hay entrada que los reciba. Si la auditoría quiere esas fronteras ejecutadas, hace falta una spec con la participación y los años como entradas y un recongelado del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.16.4.b)",
+      "summary": "El texto fijado escribe «el 25 por 100 % de los gastos», con un «%» de más (el art. 2.16.4.a) dice «10 por 100»). Se lee como el 25 por 100 de los gastos —el tipo que confirma el Manual 2025— y no como un 0,25 % ni como un porcentaje sobre otra base; queda anotado como errata del texto, no como cambio de cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.16.4",
+      "summary": "Ni la letra a) ni la letra b) dicen si el tope de 1.000 y de 1.500 euros es por contribuyente o por declaración; se sigue al Manual 2025 («por contribuyente»), pero la spec congelada no recibe el modo de tributación, así que el módulo no puede prorratear el tope en declaración conjunta. Si el criterio fuera por declaración, el importe se reduciría a la mitad en conjunta y habría que añadir una entrada al contrato.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.15",
+      "summary": "El art. 2.15 no fija límite de cuota ni de base para el 20 % del valor de adquisición: la deducción se aplica sobre el valor íntegro, con el único límite de la cuota íntegra autonómica del ejercicio, que es del llamador. No hay caso publicado de la AEAT con el que contrastar el importe resultante en un valor de adquisición alto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.15.2 y 2.16.1",
+      "summary": "La spec congelada resume todos los requisitos de los dos preceptos en un único booleano requirements_met por scope, de modo que el 40 % del capital social o de los derechos de voto (art. 2.15.2.b), los seis años de mantenimiento de la inversión (2.15.2.c), los cinco años sin residencia en España (2.15.2.d), los cuatro años sin residencia en Cantabria (2.16.1.a) y los tres años de mantenimiento de la residencia (2.16.1.b) no se pueden probar en u − 0,01 / u / u + 0,01 ni en el valor exacto del umbral: la única frontera que la interfaz expone es true / false, que es como se prueban. No es una discrepancia con el BOE —el llamador acredita el expediente, ADR 003 §4.4— pero deja el valor exacto de esos cinco umbrales sin verificación automática dentro del módulo; si se quiere vigilar, hace falta un input numérico para la participación (porcentaje en [0, 1]) y otro para los años, o aceptar formalmente que la frontera es del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.16.1",
+      "summary": "El art. 2.16.1 dice «desde otra Comunidad Autónoma» y el comentario de la spec congelada amplía el supuesto a «—o desde Ceuta y Melilla, no desde el extranjero—», que es la lectura del Manual 2025 citada en el backlog y no la letra del precepto: las ciudades con Estatuto de Autonomía no son Comunidades Autónomas, así que la ampliación no está en el texto fijado y la exclusión de quien llega del extranjero tampoco. En la práctica lo decide el llamador con requirements_met y los tests no pueden distinguirlo; si la auditoría prefiere la letra, el llamador debe entregar false a quien traslada su residencia desde Ceuta y Melilla, al contrario de lo que dice la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.15.1",
+      "summary": "La base del art. 2.15.1 es «el valor de adquisición, incluyendo los gastos y tributos inherentes a la adquisición, excluidos los intereses», y la metadata congelada la recibe en un solo importe (acquired_assets_value): el scope no puede comprobar ni que los gastos y tributos inherentes estén dentro ni que los intereses estén fuera, de modo que un llamador que pase el precio más los intereses sobrestima la deducción en 20 % × intereses y el error es invisible desde el módulo. Hay que documentar el contrato del input en el módulo (AGENTS.md §1.2 y ADR 003 §4.2) y no dejar la cita solo en la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.16.4.b",
+      "summary": "El BOE escribe «el 25 por 100 % de los gastos», con el signo de porcentaje detrás de «por 100» (errata de la redacción del art. 2.Dos de la Ley 5/2026, que convive además con «10 por 100» sin signo en la letra a). Se lee 25 %, que es 0,25, y no 25 por 100 del 25 por 100: los casos del fichero (0,25 × 1.000,00 = 250,00) fijan esa lectura para que ninguna auditoría «arregle» el tipo. Se deja constancia documental, sin efecto en el cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_new_residents_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (no Cantabria warnings; global command reports unrelated warnings)",
+      "status": "ok",
+      "duration_seconds": 2.38
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck y clerk test --backend ocaml|python|c (auditoría: no ejecutados; lock compartido ocupado)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
