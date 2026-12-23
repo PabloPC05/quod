@@ -47,13 +47,13 @@ iteración es el cuello de botella de un agente que solo ha tocado un módulo. C
 ``--file`` se comprueban **solo** los módulos indicados y se indexa **solo** lo que puede
 citarse en ellos:
 
-- la norma de su comunidad (por la ruta ``src/ccaa/2026/<ccaa>/…`` o por el ``ccaa`` del
+- la norma de su comunidad (por la ruta ``src/ccaa/<año>/<ccaa>/…`` o por el ``ccaa`` y ``tax_year`` del
   ``MANIFEST``),
 - ``LIRPF``/``RIRPF`` —las escalas y los arts. 56.2 y 73 a 76 se transcriben de la ley
   estatal en todos los módulos autonómicos— y sus instantáneas ``pre2027``/``historical``,
 - cualquier otra norma **citada por ruta** en el propio módulo (``sources/… .md``).
 
-Si el módulo no está bajo ``src/ccaa/2026/``, si su comunidad no tiene norma en el
+Si el módulo no está bajo ``src/ccaa/<año>/`` ni ``src/lirpf/<año>/``, si no tiene sus normas en el
 ``MANIFEST`` o si no se reconoce ninguna fuente, se indexa **todo**: el modo rápido nunca
 puede dejar de comparar contra un texto fijado por no haberlo sabido clasificar. Sin
 ``--file`` el comportamiento es exactamente el de siempre.
@@ -124,14 +124,52 @@ def module_paths(root: Path) -> list[Path]:
     ]
 
 
-# Ruta de un módulo de la capa autonómica: `src/ccaa/2026/<ccaa>/<modulo>.catala_en.md`.
-CCAA_MODULE_RE = re.compile(r"^src/ccaa/2026/(?P<ccaa>[a-z0-9_]+)/")
+# Rutas de módulos anuales en las capas autonómica y estatal.
+CCAA_MODULE_RE = re.compile(r"^src/ccaa/(?P<year>20\d{2})/(?P<ccaa>[a-z0-9_]+)/")
+LIRPF_MODULE_RE = re.compile(r"^src/lirpf/(?P<year>20\d{2})/")
 # Norma citada por ruta dentro de un módulo (`sources/… .md`).
 CITED_SOURCE_RE = re.compile(r"sources/[A-Za-z0-9_./-]+\.md")
 # Las dos normas estatales que cita la capa autonómica: las escalas del ahorro, el
 # mínimo del art. 56.2 y los arts. 73 a 76 se transcriben de la LIRPF y el desarrollo
 # reglamentario de la RIRPF.
 BASE_NORM_IDS = frozenset({"LIRPF_35_2006", "RIRPF_439_2007"})
+
+
+def _is_base_norm(norm_id: str) -> bool:
+    """Reconoce los IDs estatales anuales (p. ej. ``LIRPF_35_2006_2025``)."""
+    return any(norm_id == base or norm_id.startswith(base + "_") for base in BASE_NORM_IDS)
+
+
+def _module_year_and_ccaa(rel: str) -> tuple[str | None, str | None]:
+    match = CCAA_MODULE_RE.match(rel)
+    if match is not None:
+        return match.group("year"), match.group("ccaa")
+    match = LIRPF_MODULE_RE.match(rel)
+    if match is not None:
+        return match.group("year"), None
+    return None, None
+
+
+def _year_mismatch_errors(root: Path, modules: Sequence[Path], norms: dict[str, dict]) -> list[str]:
+    """Rechaza una cita explícita a una fuente fijada para otro ejercicio."""
+    errors: list[str] = []
+    by_path = {norm.get("local_path"): norm for norm in norms.values() if norm.get("local_path")}
+    for path in modules:
+        rel = path.relative_to(root).as_posix()
+        year, _ccaa = _module_year_and_ccaa(rel)
+        if year is None:
+            continue
+        cited = set(CITED_SOURCE_RE.findall(path.read_text(encoding="utf-8")))
+        for local_path in sorted(cited):
+            norm = by_path.get(local_path)
+            if norm is None or norm.get("tax_year") is None:
+                continue
+            if str(norm["tax_year"]) != year:
+                errors.append(
+                    f"Cita de fuente de otro ejercicio en {rel}: {local_path} está fijada para "
+                    f"{norm['tax_year']}, pero el módulo es de {year}"
+                )
+    return errors
 
 
 def resolve_module_files(root: Path, files: Sequence[str | Path]) -> list[Path]:
@@ -160,9 +198,8 @@ def resolve_module_files(root: Path, files: Sequence[str | Path]) -> list[Path]:
 def reachable_norm_ids(root: Path, modules: Sequence[Path], norms: dict[str, dict]) -> set[str] | None:
     """Normas del `MANIFEST` que puede citar un conjunto de módulos, o `None` (todas).
 
-    El modo `--file` indexa solo estas normas. Devuelve `None` —indexar todo, el
-    comportamiento sin `--file`— en cuanto un módulo no se puede clasificar: fuera de
-    `src/ccaa/2026/`, con una comunidad sin norma fijada o sin ninguna fuente reconocida.
+    El modo `--file` selecciona solo las fuentes del ejercicio de la ruta anual. Si un
+    módulo no puede clasificarse o faltan sus fuentes, indexa todo por seguridad.
     """
     if not norms:
         return None
@@ -170,22 +207,29 @@ def reachable_norm_ids(root: Path, modules: Sequence[Path], norms: dict[str, dic
     recognized = False
     for path in modules:
         rel = path.relative_to(root).as_posix()
-        match = CCAA_MODULE_RE.match(rel)
-        if match is None:
+        year, slug = _module_year_and_ccaa(rel)
+        if year is None:
             return None
-        slug = match.group("ccaa")
-        of_ccaa = {nid for nid, norm in norms.items() if norm.get("ccaa") == slug}
-        if not of_ccaa:
+        annual = {
+            nid: norm for nid, norm in norms.items()
+            if norm.get("tax_year") is None or str(norm.get("tax_year")) == year
+        }
+        if not any(str(norm.get("tax_year")) == year for norm in annual.values()):
+            return None
+        of_ccaa = {
+            nid for nid, norm in annual.items()
+            if slug is not None and norm.get("ccaa") == slug
+        }
+        if slug is not None and not of_ccaa:
             return None
         recognized = True
         selected |= of_ccaa
+        selected |= {nid for nid in annual if _is_base_norm(nid)}
         cited = set(CITED_SOURCE_RE.findall(path.read_text(encoding="utf-8")))
-        selected |= {nid for nid, norm in norms.items() if norm.get("local_path") in cited}
+        selected |= {nid for nid, norm in annual.items() if norm.get("local_path") in cited}
     if not recognized:
         return None
-    selected |= {nid for nid in norms if nid in BASE_NORM_IDS}
-    # Las instantáneas de una norma seleccionada también se indexan: el texto fijado
-    # de la redacción anterior (pre2027, histórica) es el que da la referencia literal.
+    # Las instantáneas de la misma selección se indexan junto a su norma principal.
     for nid, norm in norms.items():
         if norm.get("snapshot_of") in selected or norm.get("historical_of") in selected:
             selected.add(nid)
@@ -598,7 +642,9 @@ def run(
     norm_ids: set[str] | None = None
     if files is not None:
         modules = resolve_module_files(root, files)
-        norm_ids = reachable_norm_ids(root, modules, load_manifest(root))
+        norms = load_manifest(root)
+        errors.extend(_year_mismatch_errors(root, modules, norms))
+        norm_ids = reachable_norm_ids(root, modules, norms)
 
     if literal_text:
         check_literal_text(

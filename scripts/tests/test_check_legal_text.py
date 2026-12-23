@@ -67,7 +67,9 @@ def build_repo_with(root: Path, norms: list[dict], files: dict[str, str]) -> Non
     """Repo mínimo con el MANIFEST y los ficheros de `sources/` que pida el test."""
     (root / "sources").mkdir(parents=True, exist_ok=True)
     for name, body in files.items():
-        (root / "sources" / name).write_text(body, encoding="utf-8")
+        path = root / "sources" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
     (root / "sources" / "MANIFEST.json").write_text(json.dumps({"norms": norms}), encoding="utf-8")
 
 
@@ -454,11 +456,14 @@ class FileModeTest(unittest.TestCase):
         selected = check_legal_text.reachable_norm_ids(self.root, modules, norms)
         self.assertIn("CCAA_MADRID", selected)
 
-    def test_modulo_fuera_de_la_capa_autonomica_indexa_todo(self) -> None:
+    def test_modulo_estatal_anual_se_clasifica_por_ejercicio(self) -> None:
         module = write_module(self.root, f"> Module X\n\n{LIRPF_LEGAL}\n")
         norms = check_legal_text.load_manifest(self.root)
         modules = check_legal_text.resolve_module_files(self.root, [module])
-        self.assertIsNone(check_legal_text.reachable_norm_ids(self.root, modules, norms))
+        self.assertEqual(
+            check_legal_text.reachable_norm_ids(self.root, modules, norms),
+            {"LIRPF_35_2006", "LIRPF_35_2006_PRE2027_A"},
+        )
 
     def test_ccaa_sin_norma_en_el_manifest_indexa_todo(self) -> None:
         module = write_ccaa_module(self.root, "galicia", "otro", f"> Module Otro\n\n{GALICIA_LEGAL}\n")
@@ -514,6 +519,96 @@ class FileModeTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             code = check_legal_text.main(["--root", str(self.root)])
         self.assertEqual(code, 1)
+
+
+YEAR_2025_TEXT = (
+    "El contribuyente podrá aplicar la regla fijada exclusivamente para el ejercicio fiscal "
+    "dos mil veinticinco conforme al texto normativo correspondiente."
+)
+YEAR_2026_TEXT = (
+    "El contribuyente podrá aplicar la regla fijada exclusivamente para el ejercicio fiscal "
+    "dos mil veintiséis conforme al texto normativo correspondiente."
+)
+
+
+class MultiYearSourceSelectionTest(unittest.TestCase):
+    """Cada módulo anual solo indexa y cita las fuentes del mismo ejercicio."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name).resolve()
+        build_repo_with(
+            self.root,
+            norms=[
+                {
+                    "id": "LIRPF_35_2006_2025",
+                    "local_path": "sources/lirpf/2025/ley.md",
+                    "tax_year": 2025,
+                },
+                {
+                    "id": "RIRPF_439_2007_2025",
+                    "local_path": "sources/lirpf/2025/reglamento.md",
+                    "tax_year": 2025,
+                },
+                {
+                    "id": "LIRPF_35_2006_2026",
+                    "local_path": "sources/lirpf/2026/ley.md",
+                    "tax_year": 2026,
+                },
+                {
+                    "id": "RIRPF_439_2007_2026",
+                    "local_path": "sources/lirpf/2026/reglamento.md",
+                    "tax_year": 2026,
+                },
+            ],
+            files={
+                "lirpf/2025/ley.md": f"# Ley 2025\n\n{YEAR_2025_TEXT}\n",
+                "lirpf/2025/reglamento.md": "# Reglamento 2025\n\nDisposición reglamentaria de 2025.\n",
+                "lirpf/2026/ley.md": f"# Ley 2026\n\n{YEAR_2026_TEXT}\n",
+                "lirpf/2026/reglamento.md": "# Reglamento 2026\n\nDisposición reglamentaria de 2026.\n",
+            },
+        )
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def write_annual_module(self, year: int, cited_path: str, legal_text: str) -> Path:
+        path = self.root / "src" / "lirpf" / str(year) / "module.catala_en.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            f"> Module Annual\n\nReferencia: `{cited_path}`.\n\n{legal_text}\n",
+            encoding="utf-8",
+        )
+        return path
+
+    def test_modulo_2025_se_valida_contra_la_fuente_2025(self) -> None:
+        module = self.write_annual_module(2025, "sources/lirpf/2025/ley.md", YEAR_2025_TEXT)
+        stats: dict = {}
+        errors, _warnings = check_legal_text.run(self.root, files=[module], stats=stats)
+        self.assertEqual(errors, [])
+        self.assertEqual(stats["fuentes_indexadas"], 2)
+        norms = check_legal_text.load_manifest(self.root)
+        selected = check_legal_text.reachable_norm_ids(
+            self.root, check_legal_text.resolve_module_files(self.root, [module]), norms
+        )
+        self.assertEqual(selected, {"LIRPF_35_2006_2025", "RIRPF_439_2007_2025"})
+
+    def test_modulo_2025_que_cita_fuente_2026_se_rechaza(self) -> None:
+        module = self.write_annual_module(2025, "sources/lirpf/2026/ley.md", YEAR_2026_TEXT)
+        errors, _warnings = check_legal_text.run(self.root, files=[module])
+        self.assertTrue(any("fuente de otro ejercicio" in error and "2026" in error for error in errors))
+
+    def test_modulo_2026_sigue_validandose_contra_su_fuente(self) -> None:
+        module = self.write_annual_module(2026, "sources/lirpf/2026/ley.md", YEAR_2026_TEXT)
+        stats: dict = {}
+        errors, _warnings = check_legal_text.run(self.root, files=[module], stats=stats)
+        self.assertEqual(errors, [])
+        self.assertEqual(stats["fuentes_indexadas"], 2)
+        norms = check_legal_text.load_manifest(self.root)
+        selected = check_legal_text.reachable_norm_ids(
+            self.root, check_legal_text.resolve_module_files(self.root, [module]), norms
+        )
+        self.assertEqual(selected, {"LIRPF_35_2006_2026", "RIRPF_439_2007_2026"})
 
 
 if __name__ == "__main__":

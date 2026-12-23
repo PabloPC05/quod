@@ -9,10 +9,10 @@ retocado rompe la trazabilidad que exige `AGENTS.md` (§1.1).
 
 | Directorio | Qué hay |
 | :--- | :--- |
-| `sources/lirpf_35_2006/2026/` y `…/2026/pre2027/` | LIRPF y RIRPF de la Oleada 1 y sus instantáneas de 2026 (ver más abajo) |
+| `sources/lirpf_35_2006/<año>/` | LIRPF y RIRPF fijados por ejercicio; `2026/pre2027/` contiene además instantáneas de la redacción anterior a 2027 |
 | `sources/aux/2026/` | normas auxiliares: Código Civil, mecenazgo, planes y fondos de pensiones, dietas y locomoción, vehículo particular e IPREM |
 | `sources/aux/2012/` | instantánea de la LIRPF a 31-12-2012 (art. 68.1 antes de la Ley 16/2012) |
-| `sources/ccaa/2026/<ccaa>/` | una ley de tributos cedidos por comunidad autónoma de régimen común (15); `cataluna/pre2027/` lleva la instantánea de la Oleada 2B |
+| `sources/ccaa/<año>/<ccaa>/` | leyes de tributos cedidos fijadas por ejercicio; en 2026 hay 15 comunidades y `cataluna/pre2027/` lleva la instantánea de la Oleada 2B |
 
 ## Fijación
 
@@ -75,7 +75,7 @@ ya no resuelve: devuelve 404.
 | `id` | identificador de la entrada (`LIRPF_35_2006`, `RIRPF_439_2007`, `LIRPF_35_2006_PRE2027_A`, `CODIGO_CIVIL`, `CCAA_GALICIA`, …) |
 | `boe_id` | identificador del BOE de la norma (`BOE-A-2011-18161`, `BOCM-m-2010-90068`, …) |
 | `title` | título oficial de la norma, tal como lo publica el BOE (solo en las entradas dadas de alta con `--add`) |
-| `tax_year` | ejercicio al que sirve la copia: `2026` para todo lo de esta fase, `2012` en la instantánea de la LIRPF a 31-12-2012 |
+| `tax_year` | ejercicio al que sirve la copia (`2025`, `2026`, etc.); `2012` en la instantánea de la LIRPF a 31-12-2012 |
 | `ccaa` | comunidad autónoma, solo en `sources/ccaa/` (el mismo slug que el directorio) |
 | `legalize_path` | ruta del fichero dentro de legalize-es |
 | `local_path` | ruta de la copia en este repo |

@@ -262,6 +262,14 @@ def load_manifest_universe(root: Path, errors: list[str]) -> tuple[dict[str, dic
     primary_norms: dict[str, dict[str, Any]] = {}
 
     for entry in entries:
+        # La matriz vigente de Quod cubre el ejercicio 2026. Las fuentes fijadas para
+        # 2025 habilitan la siguiente ruta anual, pero no son normas adicionales del
+        # denominador 2026; las instantáneas de cualquier ejercicio siguen enlazándose
+        # a su norma primaria cuando esta pertenece a la matriz.
+        if entry.get("tax_year") not in (None, 2026) and not (
+            entry.get("snapshot_of") or entry.get("historical_of")
+        ):
+            continue
         norm_id = str(entry.get("id") or "").strip()
         if not norm_id:
             errors.append(f"{MANIFEST_REL.as_posix()}: entrada sin 'id'")
