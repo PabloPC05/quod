@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W4-IVA-08",
+  "role": "auditor",
+  "module": "Iva_deduction_exercise",
+  "thresholds_verified": [
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "LIVA 99.tres y 100",
+      "summary": "El plazo se computa desde el devengo del derecho o desde la resolución firme cuando hay controversia; la caducidad empieza después del último día del plazo.",
+      "adr": "003"
+    },
+    {
+      "article": "LIVA 99.cinco",
+      "summary": "La opción de devolución impide la compensación posterior del exceso.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/iva/2026/iva_deduction_exercise.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md src/iva/tests/test_iva_deduction_exercise.catala_en.md src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md src/iva/tests/test_iva_prorrata_special.catala_en.md src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md src/iva/tests/test_iva_refund.catala_en.md src/iva/tests/test_iva_refund_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md src/iva/tests/test_iva_deduction_exercise.catala_en.md src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md src/iva/tests/test_iva_prorrata_special.catala_en.md src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md src/iva/tests/test_iva_refund.catala_en.md src/iva/tests/test_iva_refund_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md src/iva/tests/test_iva_deduction_exercise.catala_en.md src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md src/iva/tests/test_iva_prorrata_special.catala_en.md src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md src/iva/tests/test_iva_refund.catala_en.md src/iva/tests/test_iva_refund_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
