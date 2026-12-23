@@ -83,8 +83,23 @@
       "duration_seconds": 2.38
     },
     {
-      "command": "scripts/clerk_slot.sh clerk typecheck y clerk test --backend ocaml|python|c (auditoría: no ejecutados; lock compartido ocupado)",
-      "status": "skipped",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c \"scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_cantabria_*.catala_en.md\" (36 coder/oracle files; 1415 passed)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c \"scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_cantabria_*.catala_en.md\" (36 coder/oracle files; 1415 passed)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c \"scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_cantabria_*.catala_en.md\" (36 coder/oracle files; 1415 passed)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
