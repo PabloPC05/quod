@@ -665,10 +665,11 @@ class RepositorioActualTest(unittest.TestCase):
 
     def test_los_esqueletos_de_la_oleada_2b_no_se_fuzzean(self) -> None:
         _source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
-        # El cierre de la comunidad es el último ticket que se implementa: sigue siendo esqueleto
-        # mientras la tanda avanza (Valencia_scale ya está implementado desde W2-CV-01).
-        self.assertIn("Valencia_tax_liability", summary["esqueletos"])
-        self.assertNotIn("Valencia_tax_liability", summary["modulos"])
+        # Los esqueletos aún sin implementar en ccaa_2026 no se fuzzean; los cierres ya
+        # implementados (incluidos Valencia_scale y Valencia_tax_liability tras W2-CV-24) sí.
+        self.assertIn("Isd_madrid_tariff_and_coefficient", summary["esqueletos"])
+        self.assertNotIn("Isd_madrid_tariff_and_coefficient", summary["modulos"])
+        self.assertIn("Valencia_tax_liability", summary["modulos"])
         self.assertIn("Valencia_scale", summary["modulos"])
 
     def test_cubre_galicia_y_madrid(self) -> None:

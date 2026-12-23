@@ -180,6 +180,7 @@ SIGNED_MONEY_INPUTS = frozenset(
     {
         "additional_provision_48_deduction_imputed_to_regional_quota",
         "article_68_2_to_68_5_deductions",
+        "family_unit_tax_bases_sum",
         "food_annuities_to_children",
         "general_taxable_base",
         "housing_deductions",
