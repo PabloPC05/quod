@@ -51,7 +51,7 @@ declaration scope ItsgfJointLimit:
 declaration scope ItsgfForeignTaxDeduction:
   # Art. 3.Trece L38/2022: «resultará aplicable en este impuesto la deducción por impuestos
   # satisfechos en el extranjero en los términos establecidos en la Ley 19/1991», es decir, el art. 32
-  # LIP con su tipo medio efectivo.
+  # LIP con su tipo medio efectivo expresado con dos decimales (art. 32.2 LIP).
   input foreign_tax_paid content money
   input gross_tax content money
   input liquidable_base content money
@@ -106,14 +106,17 @@ scope ItsgfJointLimit:
   definition net_gross_tax equals Money.max of (itsgf_gross_tax - reduction_amount), $0.00
 
 scope ItsgfForeignTaxDeduction:
+  # Art. 32.2 LIP manda expresar el tipo medio efectivo con dos decimales: el porcentaje se
+  # redondea primero conforme al ADR 003 §3.e.1; el importe se calcula después en decimal (§3.c.1).
   definition effective_average_rate equals
     if liquidable_base > $0.00
-    then (decimal of gross_tax) / (decimal of liquidable_base)
+    then Decimal.round_to_decimal of
+      (100.0 * ((decimal of (Money.max of $0.00, gross_tax)) / (decimal of liquidable_base))), 2
     else 0.0
   definition deduction_amount equals
     Money.min of (Money.max of $0.00, foreign_tax_paid),
       money of
-        (effective_average_rate
+        ((effective_average_rate / 100.0)
           * (decimal of (Money.max of $0.00, foreign_taxed_liquidable_base)))
 
 scope ItsgfCeutaMelillaBonus:

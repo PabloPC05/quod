@@ -38,5 +38,13 @@ declaration scope ItsgfNetTaxableBase:
 ```catala
 scope ItsgfNetTaxableBase:
   definition net_wealth equals assets_and_rights_value - real_charges_value - deductible_debts_value
-  definition taxable_base equals money of ((decimal of net_wealth) * attributed_share)
+
+  # Art. 3.Ocho.1 L38/2022 define la base por el patrimonio neto; conforme a ADR 003 §4.1,
+  # la magnitud tributaria base imponible tiene suelo legal de cero.
+  label taxable_base_nonnegative_art_3_ocho_1_l38_2022
+  definition taxable_base equals $0.00
+  exception taxable_base_nonnegative_art_3_ocho_1_l38_2022
+  definition taxable_base
+  under condition net_wealth > $0.00
+  consequence equals money of ((decimal of net_wealth) * attributed_share)
 ```

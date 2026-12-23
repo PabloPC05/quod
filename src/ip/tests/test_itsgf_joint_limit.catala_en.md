@@ -235,7 +235,7 @@ scope Test_ItsgfForeignTaxDeduction_Capped:
   definition result.gross_tax equals $1,000.00
   definition result.liquidable_base equals $10,000.00
   definition result.foreign_taxed_liquidable_base equals $2,000.00
-  assertion result.effective_average_rate = 0.1
+  assertion result.effective_average_rate = 10.0
   assertion result.deduction_amount = $100.00
 
 #[test]
@@ -258,4 +258,15 @@ scope Test_ItsgfCeutaMelillaBonus_75Percent:
   assertion result.asset_share = 25%
   assertion result.bonus_amount = $187.50
 
+
+#[test]
+declaration scope Test_ItsgfForeignTaxDeduction_RoundsEffectiveRateBeforeApplying:
+  output result scope Itsgf_joint_limit.ItsgfForeignTaxDeduction
+scope Test_ItsgfForeignTaxDeduction_RoundsEffectiveRateBeforeApplying:
+  definition result.foreign_tax_paid equals $200,000.00
+  definition result.gross_tax equals $100,000.00
+  definition result.liquidable_base equals $810,000.00
+  definition result.foreign_taxed_liquidable_base equals $810,000.00
+  assertion result.effective_average_rate = 12.35
+  assertion result.deduction_amount = $100,035.00
 ```
