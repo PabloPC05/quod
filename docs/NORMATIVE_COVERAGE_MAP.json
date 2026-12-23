@@ -185,10 +185,45 @@
       "role": "core",
       "norms": {
         "CCAA_MADRID": [
+          "art-2",
+          "art-2-bis",
+          "art-2-ter",
+          "art-2-quater"
+        ]
+      },
+      "note": "Mínimos personales y familiares autonómicos IRPF 2025 de Madrid (IR25-MA-01, fuente CCAA_MADRID_2025)."
+    },
+    "src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md": {
+      "module_name": "Galicia_tax_liability_2025",
+      "wave": "2",
+      "ccaa": "galicia",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-76"
+        ],
+        "CCAA_GALICIA": [
+          "art-4",
+          "art-4-bis"
+        ]
+      },
+      "note": "Liquidación autonómica IRPF 2025 de Galicia: cuota general, escala del ahorro 2025 y cuota líquida autonómica."
+    },
+    "src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md": {
+      "module_name": "Madrid_regional_settlement_2025",
+      "wave": "2",
+      "ccaa": "madrid",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-76"
+        ],
+        "CCAA_MADRID": [
+          "art-1",
           "art-2"
         ]
       },
-      "note": "Mínimo del contribuyente autonómico IRPF 2025 de Madrid (IR25-MA-01, fuente CCAA_MADRID_2025)."
+      "note": "Liquidación autonómica IRPF 2025 de Madrid: cuota general, escala del ahorro 2025 y cuota líquida autonómica."
     },
     "src/lirpf/2025/employment_gross_2025.catala_en.md": {
       "module_name": "Employment_gross_2025",
