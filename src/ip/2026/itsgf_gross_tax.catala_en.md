@@ -1,15 +1,23 @@
 > Module Itsgf_gross_tax
 > Using Fiscal_math
+> Using Fiscal_types
 
-# W5-IP-23 — Devengo, base liquidable de 700.000 euros y escala del ITSGF
+# W5-IP-23 — Devengo, mínimo exento y escala estatal del ITSGF
 
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave5_backlog/ip_itsgf.json`, ticket `W5-IP-23`; artículos: L38/2022 3.9, L38/2022 3.10, L38/2022 3.11). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
+La tarifa se representa con `Fiscal_math.ProgressiveScale`. Cada tramo contiene su límite inferior, amplitud y tipo marginal; la última amplitud es ausente.
 
-La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `ae74f54ccec317946a55863b1904906cdefe17bc048f74bd43f282e63de76378`) al implementar el bloque `catala`.
+Nueve. Base liquidable. La base imponible se reducirá, en concepto de mínimo exento, en 700.000 euros.
+
+Diez. Devengo. El impuesto se devengará el 31 de diciembre de cada año y afectará al patrimonio neto del cual sea titular el sujeto pasivo en dicha fecha.
+
+Once. Cuota íntegra. La base liquidable del impuesto será gravada a los tipos de la siguiente escala:
+
+| Base liquidable – Hasta euros | Cuota – Euros | Resto Base liquidable – Hasta euros | Tipo aplicable – Porcentaje |
+| --- | --- | --- | --- |
+| 0,00 | 0,00 | 3.000.000,00 | 0,00 |
+| 3.000.000,00 | 0,00 | 2.347.998,03 | 1,7 |
+| 5.347.998,03 | 39.915,97 | 5.347.998,03 | 2,1 |
+| 10.695.996,06 | 152.223,93 | En adelante | 3,5 |
 
 ```catala-metadata
 # Art. 3, apartados Nueve a Once, de la Ley 38/2022: base liquidable del Impuesto Temporal de
@@ -40,4 +48,31 @@ declaration scope ItsgfGrossTax:
   input liquidable_base content money
   input scale_brackets content list of Fiscal_math.ScaleBracket
   output gross_tax content money
+```
+
+```catala
+scope ItsgfAccrual:
+  definition accrual_date equals
+    (output of Fiscal_types.TaxPeriod with {
+      -- tax_year: tax_year
+      -- deceased_on: Absent
+    }).accrual_date
+
+scope ItsgfLiquidableBase:
+  definition liquidable_base equals Money.max of (taxable_base - $700,000.00), $0.00
+
+scope ItsgfStateScale:
+  definition scale_brackets equals [
+    Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Present content $3,000,000.00 -- applicable_rate: 0% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $3,000,000.00 -- bracket_width: Present content $2,347,998.03 -- applicable_rate: 1.7% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $5,347,998.03 -- bracket_width: Present content $5,347,998.03 -- applicable_rate: 2.1% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $10,695,996.06 -- bracket_width: Absent -- applicable_rate: 3.5% }
+  ]
+
+scope ItsgfGrossTax:
+  definition gross_tax equals
+    (output of Fiscal_math.ProgressiveScale with {
+      -- scale_brackets: scale_brackets
+      -- base_amount: liquidable_base
+    }).scale_gross_tax
 ```

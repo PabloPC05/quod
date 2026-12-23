@@ -1,0 +1,59 @@
+{
+  "ticket_id": "IR25-05b",
+  "module": "Employment_gross_2025",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "role": "auditor",
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "18 y 19",
+      "summary": "Employment_gross_2025 mantiene los límites legales como Money.min/max sobre money y el prorrateo compuesto en decimal con una conversión final. Movable_capital_income_2025 conserva la suma de rendimientos y compensaciones conforme a la fuente 2025.",
+      "adr": "003"
+    },
+    {
+      "article": "68.1, 68.3 y 67",
+      "summary": "State_deductions_2025 aplica suelo $0 a cada base e importe de deducción antes de sumar; Differential_deductions_2025 también acota cada deducción de la lista antes de la cuota diferencial.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/employment_gross_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/movable_capital_income_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/state_deductions_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/differential_deductions_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Revisión manual frente a sources/lirpf_35_2006/2025/, sources/ccaa/2025/galicia/ y sources/ccaa/2025/madrid/, además de ADR 003 §§3.a–3.c y §4.1",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck; mapfile -t files < <(rg --files src/lirpf/tests src/ccaa/tests | rg \"test_(real_estate_income|tax_bases_integration|tax_base_reductions|joint_filing|employment_gross|movable_capital_income|state_deductions|differential_deductions|capital_gains_rules|capital_gains_exemptions|imputed_income|exemptions_and_accrual|withholdings|filing_obligation_and_modelo100)_2025[^/]*\\\\.catala_en\\\\.md$|test_(galicia|madrid)_2025_core\\\\.catala_en\\\\.md$\"); for backend in ocaml python c; do for file in \"${files[@]}\"; do clerk test --backend \"$backend\" --color=never \"$file\"; done; done'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

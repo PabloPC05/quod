@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 415/6898 (6.0%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 415 · `contrastado`: 0 · `en_curso`: 81 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 415/7343 (5.7%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 300/481 (62.4%) | 388/481 (80.7%) | 481 | `validado_aeat`: 0 · `auditado`: 300 (84 con `__auditor.json`, 216 heredados) · `pendiente`: 88 (66 con código, 22 esqueletos) · planif. sin `src/`: 93 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓▓░░░░` | 300/491 (61.1%) | 398/491 (81.1%) | 491 | `validado_aeat`: 0 · `auditado`: 300 (84 con `__auditor.json`, 216 heredados) · `pendiente`: 98 (86 con código, 12 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -28,10 +28,10 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada | Módulos (barra) | Verificados / Alcance | Preceptos del alcance (barra) | Verificados / Alcance | Desglose preceptos |
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `██████████▓▓▓▓▓▓▓▓▓▓` | 21/41 (51.2%) | `████████████▓▓▓▓▓▓▓▓` | 110/177 (62.1%) | `val`: 0 · `aud`: 110 · `con`: 0 · `cur`: 67 · `pen`: 0 |
-| Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████▓░░░░` | 246/326 (75.5%) | `███████████████▓░░░░` | 265/354 (74.9%) | `val`: 0 · `aud`: 265 · `con`: 0 · `cur`: 8 · `pen`: 81 |
-| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
-| Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓▓▓▓░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓▓▓▓░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
+| Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `█████████▓▓▓▓▓▓▓▓▓▓▓` | 21/47 (44.7%) | `████████████▓▓▓▓▓▓▓▓` | 110/177 (62.1%) | `val`: 0 · `aud`: 110 · `con`: 0 · `cur`: 67 · `pen`: 0 |
+| Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████▓░░░░` | 246/330 (74.5%) | `███████████████▓░░░░` | 265/354 (74.9%) | `val`: 0 · `aud`: 265 · `con`: 0 · `cur`: 8 · `pen`: 81 |
+| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
+| Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓▓▓▓▓▓▓░░░░░░░░` | 7/42 (16.7%) | `████▓▓▓▓▓▓▓░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
@@ -56,10 +56,10 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
 | `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) | 0/202 (0.0%) | 0/0/0/0/196 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
-| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `▓▓░░░░░░░░░░░░░░░░░░` | 0/44 (0.0%) | 0/47 (0.0%) | 0/0/0/0/44 |
+| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `▓▓▓▓░░░░░░░░░░░░░░░░` | 0/44 (0.0%) | 0/47 (0.0%) | 0/0/0/0/44 |
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `███▓░░░░░░░░░░░░░░░░` | 7/47 (14.9%) | 7/53 (13.2%) | 0/7/0/0/40 |
-| `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `░░░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/21 (0.0%) | 0/0/0/0/12 |
-| `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `░░░░░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
+| `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `▓▓░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/21 (0.0%) | 0/0/0/0/12 |
+| `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `▓░░░░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
 | `LEY_16_1985_PATRIMONIO_HISTORICO` | `es/ad/BOE-A-1985-12534.md` | 101 | 4 | 97 | `░░░░░░░░░░░░░░░░░░░░` | 0/97 (0.0%) | 0/101 (0.0%) | 0/0/0/0/97 |
 | `LEY_22_2009_FINANCIACION_CCAA` | `es/e8/BOE-A-2009-20375.md` | 91 | 6 | 85 | `█░░░░░░░░░░░░░░░░░░░` | 1/85 (1.2%) | 1/91 (1.1%) | 0/1/0/0/84 |
 | `LEY_31_2022_IPREM` | `es/55/BOE-A-2022-22128.md` | 298 | 40 | 258 | `░░░░░░░░░░░░░░░░░░░░` | 0/258 (0.0%) | 0/298 (0.0%) | 0/0/0/0/258 |
@@ -72,7 +72,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█▓░░░░░░░░░░░░░░░░░░` | 8/603 (1.3%) | 8/628 (1.3%) | 0/8/0/0/595 |
 | `ORDEN_HFP_792_2023_DIETAS` | `es/aa/BOE-A-2023-16461.md` | 2 | 1 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/2 (0.0%) | 0/0/0/0/1 |
 | `ORDEN_HFP_793_2023_VEHICULO` | `es/55/BOE-A-2023-16462.md` | 3 | 2 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/3 (0.0%) | 0/0/0/0/1 |
-| `RDL_13_2022_COTIZACION_AUTONOMOS` | `es/71/BOE-A-2022-12482.md` | 29 | 6 | 23 | `░░░░░░░░░░░░░░░░░░░░` | 0/23 (0.0%) | 0/29 (0.0%) | 0/0/0/0/23 |
+| `RDL_13_2022_COTIZACION_AUTONOMOS` | `es/71/BOE-A-2022-12482.md` | 29 | 6 | 23 | `▓░░░░░░░░░░░░░░░░░░░` | 0/23 (0.0%) | 0/29 (0.0%) | 0/0/0/0/23 |
 | `RDL_1_2002_PLANES_PENSIONES` | `es/b9/BOE-A-2002-24252.md` | 119 | 6 | 113 | `░░░░░░░░░░░░░░░░░░░░` | 0/113 (0.0%) | 0/119 (0.0%) | 0/0/0/0/113 |
 | `RGAT_1065_2007` | `es/97/BOE-A-2007-15984.md` | 264 | 7 | 257 | `░░░░░░░░░░░░░░░░░░░░` | 0/257 (0.0%) | 0/264 (0.0%) | 0/0/0/0/257 |
 | `RGR_939_2005` | `es/aa/BOE-A-2005-14803.md` | 147 | 4 | 143 | `░░░░░░░░░░░░░░░░░░░░` | 0/143 (0.0%) | 0/147 (0.0%) | 0/0/0/0/143 |
@@ -94,10 +94,10 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `cataluna` | `CCAA_CATALUNA` | `████████████████████` | 13/13 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 18/162 (11.1%) |
 | `comunitat_valenciana` | `CCAA_COMUNITAT_VALENCIANA` | `████████████████████` | 24/24 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 4/44 (9.1%) |
 | `extremadura` | `CCAA_EXTREMADURA` | `████████████████████` | 16/16 (100.0%) | `████░░░░░░░░░░░░░░░░` | 25/121 (20.7%) |
-| `galicia` | `CCAA_GALICIA` | `██████████████▓▓▓▓▓▓` | 18/25 (72.0%) | `█▓░░░░░░░░░░░░░░░░░░` | 3/49 (6.1%) |
+| `galicia` | `CCAA_GALICIA` | `█████████████▓▓▓▓▓▓▓` | 18/27 (66.7%) | `█▓░░░░░░░░░░░░░░░░░░` | 3/49 (6.1%) |
 | `illes_balears` | `CCAA_ILLES_BALEARS` | `████████████████████` | 15/15 (100.0%) | `████░░░░░░░░░░░░░░░░` | 28/149 (18.8%) |
 | `la_rioja` | `CCAA_LA_RIOJA` | `████████████████████` | 16/16 (100.0%) | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) |
-| `madrid` | `CCAA_MADRID` | `██████████████▓▓▓▓▓▓` | 18/26 (69.2%) | `██████▓▓░░░░░░░░░░░░` | 25/87 (28.7%) |
+| `madrid` | `CCAA_MADRID` | `█████████████▓▓▓▓▓▓▓` | 18/28 (64.3%) | `██████▓▓░░░░░░░░░░░░` | 25/87 (28.7%) |
 | `murcia` | `CCAA_MURCIA` | `████████████████████` | 18/18 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) |
 | `navarra` | `CCAA_NAVARRA` | `░░░░░░░░░░░░░░░░░░░░` | 0/45 (0.0%) | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) |
 <!-- END:NORMATIVE_COVERAGE_PROGRESS -->
@@ -857,9 +857,19 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
+| IR24-01 | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` | `pendiente` |
+| IR24-01 | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` | `pendiente` |
+| IR24-01 | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` | `pendiente` |
+| IR24-GA-01 | `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` | `pendiente` |
+| IR24-GA-01 | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` | `pendiente` |
+| IR24-MA-01 | `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` | `pendiente` |
+| IR24-MA-01 | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` | `pendiente` |
 | IR23-01 | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` | `pendiente` |
 | IR23-01 | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` | `pendiente` |
 | IR23-01 | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` | `pendiente` |
+| IR22-01 | `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` | `pendiente` |
+| IR22-01 | `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` | `pendiente` |
+| IR22-01 | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` | `pendiente` |
 
 ## Motor de optimización (Oleada 7) — cobertura exigida en producción
 

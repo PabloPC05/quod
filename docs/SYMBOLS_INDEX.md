@@ -10,17 +10,21 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 388 |
-| Scopes | 888 |
-| Estructuras | 89 |
+| Módulos | 398 |
+| Scopes | 927 |
+| Estructuras | 93 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8841 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9252 |
 
 ## 1. Resumen por módulo
 
 | Módulo | Archivo | Scopes | Estructuras | Enumeraciones | Dependencias (`> Using`) |
 | :--- | :--- | ---: | ---: | ---: | :--- |
+| `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
+| `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` | 4 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Galicia_scale_2025` | `src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Galicia_tax_liability_2025` | `src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Galicia_scale_2025` |
@@ -289,10 +293,10 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
-| `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
+| `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | 2 | 0 | 0 | — |
-| `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | 4 | 0 | 0 | `Fiscal_math` |
+| `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` | 3 | 0 | 0 | — |
 | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` | 2 | 0 | 0 | — |
 | `Itsgf_taxable_base` | `src/ip/2026/itsgf_taxable_base.catala_en.md` | 1 | 0 | 0 | — |
@@ -327,10 +331,10 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | 3 | 0 | 1 | — |
 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | 2 | 1 | 1 | — |
 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | 4 | 1 | 1 | — |
-| `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | 2 | 0 | 0 | `Ss_contribution_quota`, `Ss_reta_contribution` |
+| `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Ss_contribution_quota`, `Ss_reta_contribution` |
 | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` | 3 | 0 | 1 | — |
-| `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | 3 | 1 | 0 | `Ss_contribution_quota` |
-| `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | 2 | 0 | 1 | — |
+| `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | 3 | 1 | 0 | `Fiscal_math`, `Fiscal_types`, `Ss_contribution_quota` |
+| `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | 2 | 0 | 1 | `Fiscal_math`, `Fiscal_types` |
 | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | 2 | 0 | 1 | — |
 | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | 5 | 0 | 0 | — |
 | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` | 5 | 2 | 2 | — |
@@ -345,9 +349,15 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | 2 | 0 | 1 | — |
 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | 2 | 0 | 0 | — |
+| `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` | 7 | 2 | 0 | `Fiscal_types` |
+| `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` | 7 | 2 | 0 | `Fiscal_types` |
 | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` | 7 | 2 | 0 | `Fiscal_types` |
+| `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` | 6 | 0 | 1 | `Fiscal_math`, `Fiscal_types` |
 | `Capital_gains_rules_2025` | `src/lirpf/2025/capital_gains_rules_2025.catala_en.md` | 3 | 0 | 3 | `Fiscal_math`, `Fiscal_types` |
 | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` | 6 | 4 | 1 | `Fiscal_types` |
@@ -411,6 +421,107 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 
 ## 2. Símbolos por módulo
+
+### `Galicia_minimum_2024` — `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`GaliciaAscendantsAllowance2024`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `regional_ascendant_amounts` (list of money), `regional_ascendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`GaliciaDescendantsAllowance2024`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `regional_descendant_amounts` (list of money), `regional_descendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`GaliciaDisabilityAllowance2024`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Minimo_personal.Ascendant), `disability_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_ascendants_disability_allowance` (money), `regional_contributor_disability_allowance` (money), `regional_descendants_disability_allowance` (money), `regional_disability_allowance` (money)
+
+**`GaliciaPersonalAndFamilyAllowance2024`**
+
+- entradas: `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`GaliciaTaxpayerAllowance2024`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Galicia_scale_2024` — `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`GaliciaGeneralScale2024`**
+
+- entradas: `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `base_scale_tax` (money), `minimum_scale_tax` (money), `regional_general_gross_tax` (money)
+
+### `Madrid_minimum_2024` — `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`MadridAscendantsAllowance2024`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `amount_per_ascendant` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`MadridDescendantsAllowance2024`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `amount_per_descendant` (list of decimal), `entitled_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`MadridDisabilityAllowance2024`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `taxpayer_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `relative_amounts` (list of decimal), `taxpayer_amount` (decimal), `taxpayer_assistance_increase` (decimal)
+- sub-scopes: —
+- salidas: `regional_disability_allowance` (money)
+
+**`MadridTaxpayerPersonalAllowance2024`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Madrid_scale_2024` — `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`MadridGeneralScale2024`**
+
+- entradas: `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `base_scale_tax` (money), `minimum_scale_tax` (money), `regional_general_gross_tax` (money)
 
 ### `Galicia_minimum_2025` — `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md`
 
@@ -6122,7 +6233,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 ### `Ip_gross_tax` — `src/ip/2026/ip_gross_tax.catala_en.md`
 
-Dependencias: `Fiscal_math`
+Dependencias: `Fiscal_math`, `Fiscal_types`
 
 #### Scopes
 
@@ -6137,7 +6248,7 @@ Dependencias: `Fiscal_math`
 
 - entradas: `liquidable_base` (money), `scale_brackets` (list of Fiscal_math.ScaleBracket)
 - internos: —
-- sub-scopes: —
+- sub-scopes: `state_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `gross_tax` (money)
 
 **`IpStateScale`**
@@ -6182,7 +6293,7 @@ Dependencias: —
 
 ### `Itsgf_gross_tax` — `src/ip/2026/itsgf_gross_tax.catala_en.md`
 
-Dependencias: `Fiscal_math`
+Dependencias: `Fiscal_math`, `Fiscal_types`
 
 #### Scopes
 
@@ -7297,7 +7408,7 @@ Dependencias: —
 
 ### `Ss_reta_annual_regularisation` — `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md`
 
-Dependencias: `Ss_contribution_quota`, `Ss_reta_contribution`
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Ss_contribution_quota`, `Ss_reta_contribution`
 
 #### Scopes
 
@@ -7350,7 +7461,7 @@ Dependencias: —
 
 ### `Ss_reta_contribution` — `src/lgss/2026/ss_reta_contribution.catala_en.md`
 
-Dependencias: `Ss_contribution_quota`
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Ss_contribution_quota`
 
 #### Scopes
 
@@ -7383,7 +7494,7 @@ Dependencias: `Ss_contribution_quota`
 
 ### `Ss_reta_reduced_quota` — `src/lgss/2026/ss_reta_reduced_quota.catala_en.md`
 
-Dependencias: —
+Dependencias: `Fiscal_math`, `Fiscal_types`
 
 #### Scopes
 
@@ -7804,6 +7915,132 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `voluntary_period_end_date` (date)
 
+### `Employment_net_2022` — `src/lirpf/2022/employment_net_2022.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`DeductibleEmploymentExpenses2022`**
+
+- entradas: `active_worker` (boolean), `disability_level` (Fiscal_types.DisabilityLevel), `gross_employment_income` (money), `irregular_work_reduction` (money), `legal_defence_expenses` (money), `orphan_school_contributions` (money), `passive_rights_deductions` (money), `professional_college_fees` (money), `relocation_period_offset` (optional of integer), `relocation_requires_change_of_residence` (boolean), `requires_assistance_or_reduced_mobility` (boolean), `social_security_contributions` (money), `unemployed_registered_at_employment_office` (boolean), `union_fees` (money)
+- internos: `disability_at_least_65` (boolean), `disability_increment` (money), `income_computed_after_art_18_2` (money), `is_disabled` (boolean), `legal_defence_expenses_deductible` (money), `other_expenses_before_limit` (money), `other_expenses_limit` (money), `professional_college_fees_deductible` (money), `relocation_increment` (money), `relocation_period_eligible` (boolean)
+- sub-scopes: —
+- salidas: `deductible_employment_expenses` (money), `expenses_excluding_other_expenses` (money), `other_deductible_expenses` (money)
+
+**`EmploymentIncomeReduction2022`**
+
+- entradas: `expenses_excluding_other_expenses` (money), `gross_employment_income` (money), `irregular_work_reduction` (money), `non_employment_income_excluding_exempt` (money)
+- internos: `bracket_reduction` (money), `income_computed_after_art_18_2` (money), `income_limits_met` (boolean), `net_employment_income_for_reduction` (money)
+- sub-scopes: —
+- salidas: `employment_income_reduction` (money)
+
+**`NetEmploymentIncome2022`**
+
+- entradas: `deductible_employment_expenses` (money), `employment_income_reduction` (money), `gross_employment_income` (money), `irregular_work_reduction` (money)
+- internos: `income_computed_after_art_18_2` (money), `net_employment_income_before_reduction` (money), `reduction_applied` (boolean)
+- sub-scopes: —
+- salidas: `net_employment_income` (money)
+
+### `Minimo_personal_2022` — `src/lirpf/2022/minimo_personal_2022.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AllowanceGeneratingAscendants2022`**
+
+- entradas: `accrual_date` (date), `ascendants` (list of Ascendant2022), `period_start` (date)
+- internos: `ascendants_meeting_art_59_1` (list of Ascendant2022), `ascendants_with_declaration_over_threshold` (list of Ascendant2022), `has_declaration_over_threshold` (boolean)
+- sub-scopes: —
+- salidas: `allowance_generating_ascendants` (list of Ascendant2022)
+
+**`AllowanceGeneratingDescendants2022`**
+
+- entradas: `accrual_date` (date), `descendants` (list of Descendant2022)
+- internos: `descendants_meeting_art_58_1` (list of Descendant2022), `descendants_with_declaration_over_threshold` (list of Descendant2022), `has_declaration_over_threshold` (boolean)
+- sub-scopes: —
+- salidas: `allowance_generating_descendants` (list of Descendant2022)
+
+**`AscendantsAllowance2022`**
+
+- entradas: `accrual_date` (date), `ascendants` (list of Ascendant2022), `period_start` (date)
+- internos: `allowance_generating_ascendants` (list of Ascendant2022), `ascendants_prorated_allowances` (list of decimal)
+- sub-scopes: —
+- salidas: `ascendants_allowance` (money)
+
+**`DescendantsAllowance2022`**
+
+- entradas: `accrual_date` (date), `descendants` (list of Descendant2022)
+- internos: `allowance_generating_descendants` (list of Descendant2022), `first_descendant` (optional of Descendant2022), `first_descendant_allowance` (money), `first_descendant_died` (boolean), `first_descendant_prorated` (decimal), `first_descendant_share` (integer), `following_descendants` (list of Descendant2022), `following_descendants_prorated` (list of decimal), `second_descendant` (optional of Descendant2022), `second_descendant_allowance` (money), `second_descendant_died` (boolean), `second_descendant_prorated` (decimal), `second_descendant_share` (integer), `third_descendant` (optional of Descendant2022), `third_descendant_allowance` (money), `third_descendant_died` (boolean), `third_descendant_prorated` (decimal), `third_descendant_share` (integer), `under_three_increases` (list of money)
+- sub-scopes: —
+- salidas: `descendants_allowance` (money)
+
+**`DisabilityAllowance2022`**
+
+- entradas: `accrual_date` (date), `ascendants` (list of Ascendant2022), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean), `descendants` (list of Descendant2022), `period_start` (date)
+- internos: `allowance_generating_ascendants` (list of Ascendant2022), `allowance_generating_descendants` (list of Descendant2022), `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Ascendant2022), `disability_descendants` (list of Descendant2022)
+- sub-scopes: —
+- salidas: `ascendants_disability_allowance` (money), `contributor_disability_allowance` (money), `descendants_disability_allowance` (money), `disability_allowance` (money)
+
+**`TaxpayerPersonalAllowance2022`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `taxpayer_personal_allowance` (money)
+
+**`TotalPersonalAndFamilyAllowance2022`**
+
+- entradas: `ascendants_allowance` (money), `descendants_allowance` (money), `disability_allowance` (money), `regional_allowance_adjustment` (money), `taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `state_personal_and_family_allowance` (money), `total_personal_and_family_allowance` (money)
+
+#### Estructuras
+
+**`Ascendant2022`**
+
+- datos: `ascendant_birth_date` (date), `cohabitation_period` (Period), `death_date` (optional of date), `declaration_income` (money), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `non_exempt_annual_income` (money), `requires_assistance_or_reduced_mobility` (boolean), `taxpayers_sharing_minimum` (integer)
+
+**`Descendant2022`**
+
+- datos: `adoption_or_foster_care_increase_period` (boolean), `death_date` (optional of date), `declaration_income` (money), `descendant_birth_date` (date), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `lives_with_taxpayer` (boolean), `non_exempt_annual_income` (money), `requires_assistance_or_reduced_mobility` (boolean), `taxpayers_sharing_minimum` (integer)
+
+### `State_gross_tax_2022` — `src/lirpf/2022/state_gross_tax_2022.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`AbroadTaxScales2022`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `abroad_general_scale` (list of Fiscal_math.ScaleBracket), `abroad_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+**`StateGeneralScale2022`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `minimum_in_general_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `art_64_applies` (boolean), `art_64_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: `art_64_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `general_average_tax_rate` (optional of decimal), `general_base_gross_tax` (money), `state_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`StateGrossTax2022`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: `general_base_scale` (scope `StateGeneralScale2022`), `savings_base_scale` (scope `StateSavingsScale2022`)
+- salidas: `general_base_gross_tax` (money), `minimum_in_general_base` (money), `minimum_in_savings_base` (money), `savings_base_gross_tax` (money), `state_gross_tax` (money)
+
+**`StateSavingsScale2022`**
+
+- entradas: `minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `savings_base_gross_tax` (money), `state_savings_scale` (list of Fiscal_math.ScaleBracket)
+
 ### `Employment_net_2023` — `src/lirpf/2023/employment_net_2023.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -7924,6 +8161,132 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 - salidas: `general_base_gross_tax` (money), `minimum_in_general_base` (money), `minimum_in_savings_base` (money), `savings_base_gross_tax` (money), `state_gross_tax` (money)
 
 **`StateSavingsScale2023`**
+
+- entradas: `minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `savings_base_gross_tax` (money), `state_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Employment_net_2024` — `src/lirpf/2024/employment_net_2024.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`DeductibleEmploymentExpenses2024`**
+
+- entradas: `active_worker` (boolean), `disability_level` (Fiscal_types.DisabilityLevel), `gross_employment_income` (money), `irregular_work_reduction` (money), `legal_defence_expenses` (money), `orphan_school_contributions` (money), `passive_rights_deductions` (money), `professional_college_fees` (money), `relocation_period_offset` (optional of integer), `relocation_requires_change_of_residence` (boolean), `requires_assistance_or_reduced_mobility` (boolean), `social_security_contributions` (money), `unemployed_registered_at_employment_office` (boolean), `union_fees` (money)
+- internos: `disability_at_least_65` (boolean), `disability_increment` (money), `income_computed_after_art_18_2` (money), `is_disabled` (boolean), `legal_defence_expenses_deductible` (money), `other_expenses_before_limit` (money), `other_expenses_limit` (money), `professional_college_fees_deductible` (money), `relocation_increment` (money), `relocation_period_eligible` (boolean)
+- sub-scopes: —
+- salidas: `deductible_employment_expenses` (money), `expenses_excluding_other_expenses` (money), `other_deductible_expenses` (money)
+
+**`EmploymentIncomeReduction2024`**
+
+- entradas: `expenses_excluding_other_expenses` (money), `gross_employment_income` (money), `irregular_work_reduction` (money), `non_employment_income_excluding_exempt` (money)
+- internos: `bracket_reduction` (money), `income_computed_after_art_18_2` (money), `income_limits_met` (boolean), `net_employment_income_for_reduction` (money)
+- sub-scopes: —
+- salidas: `employment_income_reduction` (money)
+
+**`NetEmploymentIncome2024`**
+
+- entradas: `deductible_employment_expenses` (money), `employment_income_reduction` (money), `gross_employment_income` (money), `irregular_work_reduction` (money)
+- internos: `income_computed_after_art_18_2` (money), `net_employment_income_before_reduction` (money), `reduction_applied` (boolean)
+- sub-scopes: —
+- salidas: `net_employment_income` (money)
+
+### `Minimo_personal_2024` — `src/lirpf/2024/minimo_personal_2024.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AllowanceGeneratingAscendants2024`**
+
+- entradas: `accrual_date` (date), `ascendants` (list of Ascendant2024), `period_start` (date)
+- internos: `ascendants_meeting_art_59_1` (list of Ascendant2024), `ascendants_with_declaration_over_threshold` (list of Ascendant2024), `has_declaration_over_threshold` (boolean)
+- sub-scopes: —
+- salidas: `allowance_generating_ascendants` (list of Ascendant2024)
+
+**`AllowanceGeneratingDescendants2024`**
+
+- entradas: `accrual_date` (date), `descendants` (list of Descendant2024)
+- internos: `descendants_meeting_art_58_1` (list of Descendant2024), `descendants_with_declaration_over_threshold` (list of Descendant2024), `has_declaration_over_threshold` (boolean)
+- sub-scopes: —
+- salidas: `allowance_generating_descendants` (list of Descendant2024)
+
+**`AscendantsAllowance2024`**
+
+- entradas: `accrual_date` (date), `ascendants` (list of Ascendant2024), `period_start` (date)
+- internos: `allowance_generating_ascendants` (list of Ascendant2024), `ascendants_prorated_allowances` (list of decimal)
+- sub-scopes: —
+- salidas: `ascendants_allowance` (money)
+
+**`DescendantsAllowance2024`**
+
+- entradas: `accrual_date` (date), `descendants` (list of Descendant2024)
+- internos: `allowance_generating_descendants` (list of Descendant2024), `first_descendant` (optional of Descendant2024), `first_descendant_allowance` (money), `first_descendant_died` (boolean), `first_descendant_prorated` (decimal), `first_descendant_share` (integer), `following_descendants` (list of Descendant2024), `following_descendants_prorated` (list of decimal), `second_descendant` (optional of Descendant2024), `second_descendant_allowance` (money), `second_descendant_died` (boolean), `second_descendant_prorated` (decimal), `second_descendant_share` (integer), `third_descendant` (optional of Descendant2024), `third_descendant_allowance` (money), `third_descendant_died` (boolean), `third_descendant_prorated` (decimal), `third_descendant_share` (integer), `under_three_increases` (list of money)
+- sub-scopes: —
+- salidas: `descendants_allowance` (money)
+
+**`DisabilityAllowance2024`**
+
+- entradas: `accrual_date` (date), `ascendants` (list of Ascendant2024), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean), `descendants` (list of Descendant2024), `period_start` (date)
+- internos: `allowance_generating_ascendants` (list of Ascendant2024), `allowance_generating_descendants` (list of Descendant2024), `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Ascendant2024), `disability_descendants` (list of Descendant2024)
+- sub-scopes: —
+- salidas: `ascendants_disability_allowance` (money), `contributor_disability_allowance` (money), `descendants_disability_allowance` (money), `disability_allowance` (money)
+
+**`TaxpayerPersonalAllowance2024`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `taxpayer_personal_allowance` (money)
+
+**`TotalPersonalAndFamilyAllowance2024`**
+
+- entradas: `ascendants_allowance` (money), `descendants_allowance` (money), `disability_allowance` (money), `regional_allowance_adjustment` (money), `taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `state_personal_and_family_allowance` (money), `total_personal_and_family_allowance` (money)
+
+#### Estructuras
+
+**`Ascendant2024`**
+
+- datos: `ascendant_birth_date` (date), `cohabitation_period` (Period), `death_date` (optional of date), `declaration_income` (money), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `non_exempt_annual_income` (money), `requires_assistance_or_reduced_mobility` (boolean), `taxpayers_sharing_minimum` (integer)
+
+**`Descendant2024`**
+
+- datos: `adoption_or_foster_care_increase_period` (boolean), `death_date` (optional of date), `declaration_income` (money), `descendant_birth_date` (date), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `lives_with_taxpayer` (boolean), `non_exempt_annual_income` (money), `requires_assistance_or_reduced_mobility` (boolean), `taxpayers_sharing_minimum` (integer)
+
+### `State_gross_tax_2024` — `src/lirpf/2024/state_gross_tax_2024.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`AbroadTaxScales2024`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `abroad_general_scale` (list of Fiscal_math.ScaleBracket), `abroad_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+**`StateGeneralScale2024`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `minimum_in_general_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `art_64_applies` (boolean), `art_64_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: `art_64_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `general_average_tax_rate` (optional of decimal), `general_base_gross_tax` (money), `state_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`StateGrossTax2024`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: `general_base_scale` (scope `StateGeneralScale2024`), `savings_base_scale` (scope `StateSavingsScale2024`)
+- salidas: `general_base_gross_tax` (money), `minimum_in_general_base` (money), `minimum_in_savings_base` (money), `savings_base_gross_tax` (money), `state_gross_tax` (money)
+
+**`StateSavingsScale2024`**
 
 - entradas: `minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: —
@@ -10025,13 +10388,19 @@ Dependencias: `Fiscal_types`
 | `AbatementCoefficientsDT9` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `AbatementCoefficientsDT92025` | scope | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` |
 | `AbroadTaxScales` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
+| `AbroadTaxScales2022` | scope | `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` |
 | `AbroadTaxScales2023` | scope | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` |
+| `AbroadTaxScales2024` | scope | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` |
 | `AbroadTaxScales2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
 | `AllowanceGeneratingAscendants` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `AllowanceGeneratingAscendants2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `AllowanceGeneratingAscendants2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `AllowanceGeneratingAscendants2024` | scope | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `AllowanceGeneratingAscendants2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `AllowanceGeneratingDescendants` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `AllowanceGeneratingDescendants2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `AllowanceGeneratingDescendants2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `AllowanceGeneratingDescendants2024` | scope | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `AllowanceGeneratingDescendants2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `AndaluciaAscendantsAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
 | `AndaluciaBirthAdoptionOrFosterDeduction` | scope | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` |
@@ -10093,10 +10462,14 @@ Dependencias: `Fiscal_types`
 | `AragonThirdOrLaterChildDeduction` | scope | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` |
 | `AragonTransportPassDeduction` | scope | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` |
 | `Ascendant` | structure | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `Ascendant2022` | structure | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `Ascendant2023` | structure | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `Ascendant2024` | structure | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `Ascendant2025` | structure | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `AscendantsAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `AscendantsAllowance2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `AscendantsAllowance2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `AscendantsAllowance2024` | scope | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `AscendantsAllowance2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `AsturiasAlsSubsidyDeduction` | scope | `Asturias_subsidy_and_celiac_deductions` | `src/ccaa/2026/asturias/asturias_subsidy_and_celiac_deductions.catala_en.md` |
 | `AsturiasAscendantsMinimum` | scope | `Asturias_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md` |
@@ -10369,21 +10742,29 @@ Dependencias: `Fiscal_types`
 | `DT9AssetType` | enumeration | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `DT9AssetType2025` | enumeration | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` |
 | `DeductibleEmploymentExpenses` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
+| `DeductibleEmploymentExpenses2022` | scope | `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` |
 | `DeductibleEmploymentExpenses2023` | scope | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` |
+| `DeductibleEmploymentExpenses2024` | scope | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` |
 | `DeductibleEmploymentExpenses2025` | scope | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` |
 | `DependencySituation` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `DependencySituation2025` | enumeration | `Capital_gains_rules_2025` | `src/lirpf/2025/capital_gains_rules_2025.catala_en.md` |
 | `Descendant` | structure | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `Descendant2022` | structure | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `Descendant2023` | structure | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `Descendant2024` | structure | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `Descendant2025` | structure | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `DescendantsAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `DescendantsAllowance2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `DescendantsAllowance2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `DescendantsAllowance2024` | scope | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `DescendantsAllowance2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `DirectBusinessNetIncome` | scope | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` |
 | `DirectEstimationEligibility` | scope | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` |
 | `DirectEstimationModality` | enumeration | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` |
 | `DisabilityAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `DisabilityAllowance2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `DisabilityAllowance2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `DisabilityAllowance2024` | scope | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `DisabilityAllowance2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `DisabilityLevel` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `DisabledRelative` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
@@ -10399,7 +10780,9 @@ Dependencias: `Fiscal_types`
 | `DonationsDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `DonationsDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `EmploymentIncomeReduction` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
+| `EmploymentIncomeReduction2022` | scope | `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` |
 | `EmploymentIncomeReduction2023` | scope | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` |
+| `EmploymentIncomeReduction2024` | scope | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` |
 | `EmploymentIncomeReduction2025` | scope | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` |
 | `EmploymentWithholdingRate` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `EmploymentWithholdingRate2025` | scope | `Withholdings_2025` | `src/lirpf/2025/withholdings_2025.catala_en.md` |
@@ -10449,13 +10832,16 @@ Dependencias: `Fiscal_types`
 | `GaliciaAgrarianCompanyInvestmentDeduction` | scope | `Galicia_donations_and_agrarian_deductions` | `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md` |
 | `GaliciaAlsSubsidyDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GaliciaAscendantsAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaAscendantsAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaAscendantsAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
 | `GaliciaBirthOrAdoptionDeduction` | scope | `Galicia_birth_deduction` | `src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md` |
 | `GaliciaChildcareDeduction` | scope | `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` |
 | `GaliciaChildrenFamilyDeduction` | scope | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` |
 | `GaliciaDescendantsAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaDescendantsAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaDescendantsAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
 | `GaliciaDisabilityAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaDisabilityAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaDisabilityAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
 | `GaliciaDisabledSeniorAssistanceDeduction` | scope | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` |
 | `GaliciaEmptyDwellingLeaseDeduction` | scope | `Galicia_empty_dwelling_deductions` | `src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md` |
@@ -10465,6 +10851,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaForestFireSubsidyDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GaliciaFosterCareDeduction` | scope | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` |
 | `GaliciaGeneralScale` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
+| `GaliciaGeneralScale2024` | scope | `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` |
 | `GaliciaGeneralScale2025` | scope | `Galicia_scale_2025` | `src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md` |
 | `GaliciaGrossTax` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
 | `GaliciaHighSpeedInternetDeduction` | scope | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` |
@@ -10486,6 +10873,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaNewCompanyFinancingDeduction` | scope | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` |
 | `GaliciaNewCompanyInvestmentDeduction` | scope | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` |
 | `GaliciaPersonalAndFamilyAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaPersonalAndFamilyAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaPersonalAndFamilyAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
 | `GaliciaPrimaryResidenceRentDeduction` | scope | `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` |
 | `GaliciaRenewableClimatizationDeduction` | scope | `Galicia_energy_deductions` | `src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md` |
@@ -10497,6 +10885,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaTaxLiability` | scope | `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` |
 | `GaliciaTaxLiability2025` | scope | `Galicia_tax_liability_2025` | `src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md` |
 | `GaliciaTaxpayerAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaTaxpayerAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaTaxpayerAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
 | `GaliciaThalidomideAidDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GeneralExemptions` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
@@ -10849,6 +11238,7 @@ Dependencias: `Fiscal_types`
 | `LscShareBasedDirectorRemuneration` | scope | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` |
 | `LscSubMinimumCapitalRules` | scope | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` |
 | `MadridAscendantsAllowance` | scope | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` |
+| `MadridAscendantsAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridAscendantsAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
 | `MadridAscendantsCareDeduction` | scope | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` |
 | `MadridBirthOrAdoptionDeduction` | scope | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` |
@@ -10857,8 +11247,10 @@ Dependencias: `Fiscal_types`
 | `MadridDepopulationHousingAcquisitionDeduction` | scope | `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` |
 | `MadridDepopulationResidenceChangeDeduction` | scope | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` |
 | `MadridDescendantsAllowance` | scope | `Madrid_descendants_minimum` | `src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md` |
+| `MadridDescendantsAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridDescendantsAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
 | `MadridDisabilityAllowance` | scope | `Madrid_disability_minimum` | `src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md` |
+| `MadridDisabilityAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridDisabilityAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
 | `MadridDonationsDeduction` | scope | `Madrid_donations_deduction` | `src/ccaa/2026/madrid/madrid_donations_deduction.catala_en.md` |
 | `MadridEducationExpensesDeduction` | scope | `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` |
@@ -10867,6 +11259,7 @@ Dependencias: `Fiscal_types`
 | `MadridFosteredMinor` | structure | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
 | `MadridFosteredPerson` | structure | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
 | `MadridGeneralScale` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
+| `MadridGeneralScale2024` | scope | `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` |
 | `MadridGeneralScale2025` | scope | `Madrid_scale_2025` | `src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md` |
 | `MadridGrossTax` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
 | `MadridHouseholdEmployeeContributionsDeduction` | scope | `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` |
@@ -10887,6 +11280,7 @@ Dependencias: `Fiscal_types`
 | `MadridStudiesLoanInterestDeduction` | scope | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
 | `MadridStudyLoan` | structure | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
 | `MadridTaxpayerPersonalAllowance` | scope | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` |
+| `MadridTaxpayerPersonalAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridTaxpayerPersonalAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
 | `MadridUnpaidElderlyFosterCareDeduction` | scope | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
 | `MadridVacantHousingLeaseDeduction` | scope | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` |
@@ -10948,7 +11342,9 @@ Dependencias: `Fiscal_types`
 | `NetCapitalGainsAndLosses` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `NetCapitalGainsAndLosses2025` | scope | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` |
 | `NetEmploymentIncome` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
+| `NetEmploymentIncome2022` | scope | `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` |
 | `NetEmploymentIncome2023` | scope | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` |
+| `NetEmploymentIncome2024` | scope | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` |
 | `NetEmploymentIncome2025` | scope | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` |
 | `NetMovableCapitalIncome` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
 | `NetMovableCapitalIncome2025` | scope | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` |
@@ -11026,27 +11422,37 @@ Dependencias: `Fiscal_types`
 | `StartupReinvestmentExemption` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `StartupReinvestmentExemption2025` | scope | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` |
 | `StateGeneralScale` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
+| `StateGeneralScale2022` | scope | `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` |
 | `StateGeneralScale2023` | scope | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` |
+| `StateGeneralScale2024` | scope | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` |
 | `StateGeneralScale2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
 | `StateGrossTax` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
+| `StateGrossTax2022` | scope | `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` |
 | `StateGrossTax2023` | scope | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` |
+| `StateGrossTax2024` | scope | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` |
 | `StateGrossTax2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
 | `StateNetTaxLiability` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `StateNetTaxLiability2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `StateSavingsScale` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
+| `StateSavingsScale2022` | scope | `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` |
 | `StateSavingsScale2023` | scope | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` |
+| `StateSavingsScale2024` | scope | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` |
 | `StateSavingsScale2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
 | `TaxPeriod` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `TaxPeriodPrecondition` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `TaxableBases` | scope | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` |
 | `TaxableBases2025` | scope | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` |
 | `TaxpayerPersonalAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `TaxpayerPersonalAllowance2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `TaxpayerPersonalAllowance2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `TaxpayerPersonalAllowance2024` | scope | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `TaxpayerPersonalAllowance2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `TemporalImputation` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
 | `TemporalImputation2025` | scope | `Exemptions_and_accrual_2025` | `src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md` |
 | `TotalPersonalAndFamilyAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `TotalPersonalAndFamilyAllowance2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `TotalPersonalAndFamilyAllowance2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |
+| `TotalPersonalAndFamilyAllowance2024` | scope | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` |
 | `TotalPersonalAndFamilyAllowance2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `TransferTitle` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `TransferTitle2025` | enumeration | `Capital_gains_rules_2025` | `src/lirpf/2025/capital_gains_rules_2025.catala_en.md` |

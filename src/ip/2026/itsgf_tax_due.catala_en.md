@@ -1,14 +1,18 @@
 > Module Itsgf_tax_due
 
-# W5-IP-25 — Cuota a ingresar del ITSGF: deducción de la cuota del Impuesto sobre el Patrimonio satisfecha y obligación de declarar
+# W5-IP-25 — Cuota a ingresar y obligación de declarar del ITSGF
 
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave5_backlog/ip_itsgf.json`, ticket `W5-IP-25`; artículos: L38/2022 3.15, L38/2022 3.19, L38/2022 3.20). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
+La cuota del Impuesto sobre el Patrimonio solo se deduce hasta el importe que reste de la cuota ITSGF tras las deducciones anteriores. Las deducciones y la cuota final tienen suelo cero.
 
-La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `596ab44d93e597ace2c4fa1191832ff071def526082d76418f9d715235182569`) al implementar el bloque `catala`.
+Quince. Cuota a ingresar del Impuesto sobre el Patrimonio. De la cuota resultante de la aplicación de los apartados anteriores el sujeto pasivo podrá deducir la cuota del Impuesto sobre el Patrimonio del ejercicio efectivamente satisfecha.
+
+Diecinueve. Personas obligadas a presentar declaración. Están obligados a presentar declaración los sujetos pasivos cuya cuota tributaria, determinada de acuerdo con las normas reguladoras del impuesto y una vez aplicadas las deducciones o bonificaciones que procedieren, resulte a ingresar.
+
+No obstante, no están obligados a presentar declaración los sujetos pasivos que tributen directamente al Estado, por no estar cedido el rendimiento del Impuesto sobre el Patrimonio a ninguna Comunidad Autónoma, conforme a lo dispuesto en el artículo 31 de la Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común y Ciudades con Estatuto de Autonomía y se modifican determinadas normas tributarias, salvo que la cuota tributaria de este impuesto resulte a ingresar.
+
+Veinte. Presentación de la declaración. La declaración se efectuará en la forma, plazos y modelos que establezca la persona titular del Ministerio de Hacienda y Función Pública. La presentación de la declaración se realizará por medios telemáticos.
+
+Los sujetos pasivos deberán cumplimentar la totalidad de los datos que les afecten contenidos en las declaraciones y acompañar los documentos y justificantes que se establezcan por la persona titular del Ministerio de Hacienda y Función Pública.
 
 ```catala-metadata
 # Art. 3, apartados Quince, Diecinueve y Veinte, de la Ley 38/2022: cuota a ingresar del Impuesto
@@ -39,4 +43,20 @@ declaration scope ItsgfFilingObligation:
   input ip_revenue_ceded_to_community content boolean
   output filing_obligation content boolean
   output exempt_from_filing content boolean
+```
+
+```catala
+scope ItsgfTaxDue:
+  definition quota_after_deductions equals
+    Money.max of
+      (net_gross_tax - Money.max of (foreign_tax_deduction, $0.00)
+        - Money.max of (ceuta_melilla_bonus, $0.00)),
+      $0.00
+  definition ip_quota_deductible equals
+    Money.min of (Money.max of $0.00, ip_tax_actually_paid), quota_after_deductions
+  definition tax_due equals Money.max of (quota_after_deductions - ip_quota_deductible), $0.00
+
+scope ItsgfFilingObligation:
+  definition filing_obligation equals tax_due > $0.00
+  definition exempt_from_filing equals ip_revenue_ceded_to_community = false and tax_due <= $0.00
 ```

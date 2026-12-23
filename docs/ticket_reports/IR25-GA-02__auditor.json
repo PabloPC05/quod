@@ -1,0 +1,39 @@
+{
+  "ticket_id": "IR25-GA-02",
+  "module": "Galicia_tax_liability_2025",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "role": "auditor",
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art. 3 de la Ley 7/2002 y LIRPF 67.1",
+      "summary": "Cada valor de regional_deductions se limita mediante Money.max of $0 antes de Money.sum; la reducción general del 50 por ciento se calcula con el agregado de deducciones estatales de los apartados 2 a 5.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Revisión manual frente a sources/lirpf_35_2006/2025/, sources/ccaa/2025/galicia/ y sources/ccaa/2025/madrid/, además de ADR 003 §§3.a–3.c y §4.1",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck; mapfile -t files < <(rg --files src/lirpf/tests src/ccaa/tests | rg \"test_(real_estate_income|tax_bases_integration|tax_base_reductions|joint_filing|employment_gross|movable_capital_income|state_deductions|differential_deductions|capital_gains_rules|capital_gains_exemptions|imputed_income|exemptions_and_accrual|withholdings|filing_obligation_and_modelo100)_2025[^/]*\\\\.catala_en\\\\.md$|test_(galicia|madrid)_2025_core\\\\.catala_en\\\\.md$\"); for backend in ocaml python c; do for file in \"${files[@]}\"; do clerk test --backend \"$backend\" --color=never \"$file\"; done; done'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

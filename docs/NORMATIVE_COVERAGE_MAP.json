@@ -461,6 +461,139 @@
         ]
       },
       "note": "Mínimo personal y familiar estatal IRPF 2023 (IR23-01, fuente LIRPF_35_2006_2023)."
+    },
+    "src/lirpf/2022/state_gross_tax_2022.catala_en.md": {
+      "module_name": "State_gross_tax_2022",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-62",
+          "art-63",
+          "art-64",
+          "art-65",
+          "art-66"
+        ]
+      },
+      "note": "Cuota íntegra estatal IRPF 2022 (IR22-01, fuente LIRPF_35_2006_2022, ahorro estatal 13 % > 200.000 €)."
+    },
+    "src/lirpf/2022/employment_net_2022.catala_en.md": {
+      "module_name": "Employment_net_2022",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-19",
+          "art-20"
+        ]
+      },
+      "note": "Rendimiento neto y reducción del trabajo IRPF 2022 (IR22-01, fuente LIRPF_35_2006_2022, máx 5.565 €)."
+    },
+    "src/lirpf/2022/minimo_personal_2022.catala_en.md": {
+      "module_name": "Minimo_personal_2022",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-56",
+          "art-57",
+          "art-58",
+          "art-59",
+          "art-60",
+          "art-61"
+        ]
+      },
+      "note": "Mínimo personal y familiar estatal IRPF 2022 (IR22-01, fuente LIRPF_35_2006_2022)."
+    },
+    "src/lirpf/2024/state_gross_tax_2024.catala_en.md": {
+      "module_name": "State_gross_tax_2024",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-62",
+          "art-63",
+          "art-64",
+          "art-65",
+          "art-66"
+        ]
+      },
+      "note": "Cuota íntegra estatal IRPF 2024 (IR24-01, fuente LIRPF_35_2006_2024, ahorro estatal 14 % > 300.000 €)."
+    },
+    "src/lirpf/2024/employment_net_2024.catala_en.md": {
+      "module_name": "Employment_net_2024",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-19",
+          "art-20"
+        ]
+      },
+      "note": "Rendimiento neto y reducción del trabajo IRPF 2024 (IR24-01, fuente LIRPF_35_2006_2024, máx 7.302 €)."
+    },
+    "src/lirpf/2024/minimo_personal_2024.catala_en.md": {
+      "module_name": "Minimo_personal_2024",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-56",
+          "art-57",
+          "art-58",
+          "art-59",
+          "art-60",
+          "art-61"
+        ]
+      },
+      "note": "Mínimo personal y familiar estatal IRPF 2024 (IR24-01, fuente LIRPF_35_2006_2024)."
+    },
+    "src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md": {
+      "module_name": "Galicia_scale_2024",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-4"
+        ]
+      },
+      "note": "Escala autonómica IRPF Galicia 2024 (fuente CCAA_GALICIA_2024)."
+    },
+    "src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md": {
+      "module_name": "Galicia_minimum_2024",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-4-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Galicia 2024 (fuente CCAA_GALICIA_2024)."
+    },
+    "src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md": {
+      "module_name": "Madrid_scale_2024",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-1"
+        ]
+      },
+      "note": "Escala autonómica IRPF Madrid 2024 (fuente CCAA_MADRID_2024)."
+    },
+    "src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md": {
+      "module_name": "Madrid_minimum_2024",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-2",
+          "art-2-bis",
+          "art-2-ter",
+          "art-2-quater"
+        ]
+      },
+      "note": "Mínimos personales y familiares Madrid 2024 (fuente CCAA_MADRID_2024)."
     }
   },
   "module_overrides": {},

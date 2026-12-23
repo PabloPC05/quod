@@ -1,14 +1,20 @@
 > Module Itsgf_joint_limit
 
-# W5-IP-24 — Límite conjunto de las cuotas de IRPF, Patrimonio y Grandes Fortunas, impuestos satisfechos en el extranjero y bonificación de Ceuta y Melilla
+# W5-IP-24 — Límite conjunto de las cuotas de IRPF, Patrimonio y Grandes Fortunas
 
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave5_backlog/ip_itsgf.json`, ticket `W5-IP-24`; artículos: L38/2022 3.12, L38/2022 3.13, L38/2022 3.14). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
+El límite resta las partes excluidas por remisión al artículo 31 de la LIP. La reducción se limita al 80 % de la cuota íntegra ITSGF; en tributación familiar se acumulan las cuotas ITSGF y se reparte la reducción según la cuota individual.
 
-La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `c7b8426bd27fa330a90a291fddaa70c49fa66f6e7f5c392c3196df492c2b1eec`) al implementar el bloque `catala`.
+Doce. Límite de la cuota íntegra.
+
+1\. La cuota íntegra de este impuesto, conjuntamente con las cuotas del Impuesto sobre la Renta de las Personas Físicas y del Impuesto sobre el Patrimonio, no podrá exceder, para los sujetos pasivos sometidos al impuesto por obligación personal, del 60 por 100 de la suma de las bases imponibles del primero.
+
+A estos efectos, resultarán aplicables las reglas sobre el límite de la cuota íntegra del Impuesto sobre el Patrimonio, establecidas en la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, si bien, en el supuesto de que la suma de las cuotas de los tres impuestos supere el límite anterior, se reducirá la cuota de este impuesto hasta alcanzar el límite indicado, sin que la reducción pueda exceder del 80 por 100.
+
+2\. Cuando los componentes de una unidad familiar hayan optado por la tributación conjunta en el Impuesto sobre la Renta de las Personas Físicas, el límite de las cuotas íntegras conjuntas de dicho impuesto, de la del Impuesto sobre el Patrimonio y de la de este impuesto, se calculará acumulando las cuotas íntegras devengadas por aquellos en estos dos últimos tributos. En su caso, la reducción que proceda practicar se prorrateará entre los sujetos pasivos en proporción a sus respectivas cuotas íntegras en este impuesto, sin perjuicio de lo dispuesto en el apartado anterior.
+
+Trece. Impuestos satisfechos en el extranjero. En el caso de obligación personal de contribuir y sin perjuicio de lo que se disponga en los Tratados o Convenios Internacionales, resultará aplicable en este impuesto la deducción por impuestos satisfechos en el extranjero en los términos establecidos en la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio.
+
+Catorce. Bonificación de la cuota en Ceuta y Melilla. Si entre los bienes o derechos de contenido económico computados para la determinación de la base imponible figurase alguno situado o que debiera ejercitarse o cumplirse en Ceuta y Melilla y sus dependencias, a la parte de la cuota que proporcionalmente corresponda a los mencionados bienes o derechos le resultará aplicable la bonificación de la cuota en Ceuta y Melilla regulada en la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio.
 
 ```catala-metadata
 # Art. 3, apartados Doce a Catorce, de la Ley 38/2022: límite conjunto del 60 por 100 de la suma de las
@@ -62,4 +68,52 @@ declaration scope ItsgfCeutaMelillaBonus:
   input gross_tax content money
   output asset_share content decimal
   output bonus_amount content money
+```
+
+```catala
+scope ItsgfJointLimit:
+  definition adjusted_bases_sum equals
+    Money.max of $0.00, irpf_general_taxable_base
+    + Money.max of $0.00, (irpf_savings_taxable_base - long_term_gains_in_savings_base)
+  definition adjusted_itsgf_gross_tax equals
+    if joint_filing_in_family_unit
+    then Money.sum of family_unit_itsgf_gross_tax
+    else itsgf_gross_tax
+  definition limit_amount equals $1.00 * (60% * (decimal of adjusted_bases_sum))
+  definition excess_amount equals
+    Money.max of $0.00,
+      ((Money.max of (irpf_gross_tax - irpf_gross_tax_on_long_term_gains), $0.00)
+        + (Money.max of $0.00, ip_gross_tax)
+        + (Money.max of (adjusted_itsgf_gross_tax - itsgf_gross_tax_on_assets_not_producing_irpf_income), $0.00)
+        - limit_amount)
+  definition reduction_amount equals
+    if adjusted_itsgf_gross_tax > $0.00
+    then Money.min of
+      excess_amount,
+      money of
+        ((80% * (decimal of adjusted_itsgf_gross_tax))
+          * (decimal of itsgf_gross_tax / decimal of adjusted_itsgf_gross_tax))
+    else $0.00
+  definition net_gross_tax equals Money.max of (itsgf_gross_tax - reduction_amount), $0.00
+
+scope ItsgfForeignTaxDeduction:
+  definition effective_average_rate equals
+    if liquidable_base > $0.00
+    then (decimal of gross_tax) / (decimal of liquidable_base)
+    else 0.0
+  definition deduction_amount equals
+    Money.min of (Money.max of $0.00, foreign_tax_paid),
+      money of
+        (effective_average_rate
+          * (decimal of (Money.max of $0.00, foreign_taxed_liquidable_base)))
+
+scope ItsgfCeutaMelillaBonus:
+  definition asset_share equals
+    if total_computable_assets_value > $0.00
+    then (decimal of (Money.max of $0.00, ceuta_melilla_assets_value))
+      / (decimal of total_computable_assets_value)
+    else 0.0
+  definition bonus_amount equals
+    Money.max of $0.00,
+      money of (75% * asset_share * (decimal of (Money.max of $0.00, gross_tax)))
 ```

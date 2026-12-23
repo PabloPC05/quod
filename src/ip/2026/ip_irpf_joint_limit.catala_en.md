@@ -1,14 +1,23 @@
 > Module Ip_irpf_joint_limit
 
+
 # W5-IP-19 — Límite conjunto de las cuotas de IRPF y de Patrimonio del 60 por ciento y reducción del 80 por ciento (escudo fiscal)
 
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave5_backlog/ip_itsgf.json`, ticket `W5-IP-19`; artículos: IP 31). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
+Fuente fijada: `sources/ip_19_1991/2026/BOE-A-1991-14392.md` (IP_19_1991, ejercicio 2026).
 
-La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `f5afabd8fd73672405c9971d14984178beb804e48d71e9b35d7aac0a8099092a`) al implementar el bloque `catala`.
+### Artículo 31. Límite de la cuota íntegra.
+
+Uno. La cuota íntegra de este Impuesto conjuntamente con las cuotas del Impuesto sobre la Renta de las Personas Físicas, no podrá exceder, para los sujetos pasivos sometidos al impuesto por obligación personal, del 60 por 100 de la suma de las bases imponibles de este último. A estos efectos:
+
+a) No se tendrá en cuenta la parte de la base imponible del ahorro derivada de ganancias y pérdidas patrimoniales que corresponda al saldo positivo de las obtenidas por las transmisiones de elementos patrimoniales adquiridos o de mejoras realizadas en los mismos con más de un año de antelación a la fecha de transmisión, ni la parte de las cuotas íntegras del Impuesto sobre la Renta de las Personas Físicas correspondientes a dicha parte de la base imponible del ahorro.
+
+Se sumará a la base imponible del ahorro el importe de los dividendos y participaciones en beneficios a los que se refiere la letra a) del apartado 6 de la disposición transitoria vigésima segunda del texto refundido de la Ley del Impuesto sobre Sociedades aprobado por el Real Decreto Legislativo 4/2004, de 5 de marzo.
+
+b) No se tendrá en cuenta la parte del Impuesto sobre el Patrimonio que corresponda a elementos patrimoniales que, por su naturaleza o destino, no sean susceptibles de producir los rendimientos gravados por la Ley del Impuesto sobre la Renta de las Personas Físicas.
+
+c) En el supuesto de que la suma de ambas cuotas supere el límite anterior, se reducirá la cuota del Impuesto sobre el Patrimonio hasta alcanzar el límite indicado, sin que la reducción pueda exceder del 80 por 100.
+
+Dos. Cuando los componentes de una unidad familiar hayan optado por la tributación conjunta en el Impuesto sobre la Renta de las Personas Físicas, el límite de las cuotas íntegras conjuntas de dicho Impuesto y de la del Impuesto sobre el Patrimonio, se calculará acumulando las cuotas íntegras devengadas por aquéllos en este último tributo. En su caso, la reducción que proceda practicar se prorrateará entre los sujetos pasivos en proporción a sus respectivas cuotas íntegras en el Impuesto sobre el Patrimonio, sin perjuicio de lo dispuesto en el apartado anterior.
 
 ```catala-metadata
 # Art. 31 de la Ley 19/1991: límite de la cuota íntegra del Impuesto sobre el Patrimonio junto con las
@@ -49,4 +58,75 @@ declaration scope IpIrpfJointLimit:
   output reduction_amount content money
   output reduction_share content decimal
   output net_gross_tax content money
+```
+
+```catala
+scope IpIrpfJointLimit:
+  # Los importes de cada sumando se acotan individualmente a cero, conforme a ADR 003 §4.1.
+  definition adjusted_bases_sum equals
+    (Money.max of $0, irpf_general_taxable_base)
+      + (Money.max of $0,
+        (irpf_savings_taxable_base - Money.max of $0, long_term_gains_in_savings_base))
+
+  definition adjusted_ip_gross_tax equals
+    if joint_filing_in_family_unit
+    then
+      (Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
+        Money.max of $0, family_ip_quota))
+        - (Money.max of $0, ip_gross_tax)
+        + Money.max of $0,
+          (ip_gross_tax -
+          (if assets_not_producing_irpf_income_value > $0
+           then Money.max of $0, ip_gross_tax_on_assets_not_producing_irpf_income
+           else $0))
+    else
+      Money.max of $0,
+        (ip_gross_tax -
+          (if assets_not_producing_irpf_income_value > $0
+           then Money.max of $0, ip_gross_tax_on_assets_not_producing_irpf_income
+           else $0))
+
+  definition adjusted_quotas equals
+    adjusted_ip_gross_tax
+      + Money.max of $0,
+        (irpf_gross_tax - Money.max of $0, irpf_gross_tax_on_long_term_gains)
+
+  # La parte de cuota del IP no considerada se descuenta por art. 31.uno.b); el límite
+  # se aplica a los sumandos positivos de las bases (art. 31.uno y letra a).
+  label joint_quota_limit_art_31_1
+  definition limit_amount equals
+    $1.00 * (60% * (decimal of adjusted_bases_sum))
+
+  definition quotas_considered equals adjusted_quotas
+  definition excess_amount equals Money.max of $0, (quotas_considered - limit_amount)
+
+  label maximum_ip_reduction_art_31_1_c
+  definition reduction_amount equals
+    Money.min of excess_amount,
+      ($1.00 * (80% * (decimal of adjusted_ip_gross_tax)))
+
+  # Para tributación conjunta, la cuota de cada sujeto se prorratea según su cuota íntegra
+  # individual respecto de la suma familiar recibida (art. 31.dos).
+  definition reduction_share equals
+    if joint_filing_in_family_unit
+    then
+      if Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
+        Money.max of $0, family_ip_quota) = $0
+      then 0.0
+      else
+        (decimal of (Money.max of $0, ip_gross_tax))
+          / (decimal of (Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
+              Money.max of $0, family_ip_quota)))
+    else
+      if adjusted_ip_gross_tax = $0
+      then 0.0
+      else (decimal of reduction_amount) / (decimal of adjusted_ip_gross_tax)
+
+  definition net_gross_tax equals
+    if joint_filing_in_family_unit
+    then
+      Money.max of $0,
+        (ip_gross_tax - ($1.00 * ((decimal of reduction_amount) * reduction_share)))
+    else
+      Money.max of $0, (ip_gross_tax - reduction_amount)
 ```
