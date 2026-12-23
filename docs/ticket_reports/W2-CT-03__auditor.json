@@ -1,0 +1,44 @@
+{
+  "ticket_id": "W2-CT-03",
+  "role": "auditor",
+  "module": "Catalonia_birth_and_foster_deductions",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Revisión independiente: la literalidad pasó check_legal_text.py; no se detectaron desviaciones de la fuente, modelado anti-conflicto, doble redondeo sobre money ni un problema de ejercicio/devengo 2026.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_catalonia_scale.catala_en.md src/ccaa/tests/test_catalonia_scale_oracle.catala_en.md src/ccaa/tests/test_catalonia_minimum.catala_en.md src/ccaa/tests/test_catalonia_minimum_oracle.catala_en.md src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md src/ccaa/tests/test_catalonia_birth_and_foster_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions.catala_en.md src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md src/ccaa/tests/test_catalonia_rent_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_housing_deductions.catala_en.md src/ccaa/tests/test_catalonia_housing_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions.catala_en.md src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_language_and_research_donations_deductions.catala_en.md src/ccaa/tests/test_catalonia_language_and_research_donations_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_environment_and_forest_deductions.catala_en.md src/ccaa/tests/test_catalonia_environment_and_forest_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_angel_investor_deduction.catala_en.md src/ccaa/tests/test_catalonia_angel_investor_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_cooperative_deduction.catala_en.md src/ccaa/tests/test_catalonia_cooperative_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_thalidomide_deduction.catala_en.md src/ccaa/tests/test_catalonia_thalidomide_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_tax_liability.catala_en.md src/ccaa/tests/test_catalonia_tax_liability_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_catalonia_scale.catala_en.md src/ccaa/tests/test_catalonia_scale_oracle.catala_en.md src/ccaa/tests/test_catalonia_minimum.catala_en.md src/ccaa/tests/test_catalonia_minimum_oracle.catala_en.md src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md src/ccaa/tests/test_catalonia_birth_and_foster_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions.catala_en.md src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md src/ccaa/tests/test_catalonia_rent_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_housing_deductions.catala_en.md src/ccaa/tests/test_catalonia_housing_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions.catala_en.md src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_language_and_research_donations_deductions.catala_en.md src/ccaa/tests/test_catalonia_language_and_research_donations_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_environment_and_forest_deductions.catala_en.md src/ccaa/tests/test_catalonia_environment_and_forest_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_angel_investor_deduction.catala_en.md src/ccaa/tests/test_catalonia_angel_investor_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_cooperative_deduction.catala_en.md src/ccaa/tests/test_catalonia_cooperative_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_thalidomide_deduction.catala_en.md src/ccaa/tests/test_catalonia_thalidomide_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_tax_liability.catala_en.md src/ccaa/tests/test_catalonia_tax_liability_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_catalonia_scale.catala_en.md src/ccaa/tests/test_catalonia_scale_oracle.catala_en.md src/ccaa/tests/test_catalonia_minimum.catala_en.md src/ccaa/tests/test_catalonia_minimum_oracle.catala_en.md src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md src/ccaa/tests/test_catalonia_birth_and_foster_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions.catala_en.md src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md src/ccaa/tests/test_catalonia_rent_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_housing_deductions.catala_en.md src/ccaa/tests/test_catalonia_housing_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions.catala_en.md src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_language_and_research_donations_deductions.catala_en.md src/ccaa/tests/test_catalonia_language_and_research_donations_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_environment_and_forest_deductions.catala_en.md src/ccaa/tests/test_catalonia_environment_and_forest_deductions_oracle.catala_en.md src/ccaa/tests/test_catalonia_angel_investor_deduction.catala_en.md src/ccaa/tests/test_catalonia_angel_investor_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_cooperative_deduction.catala_en.md src/ccaa/tests/test_catalonia_cooperative_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_thalidomide_deduction.catala_en.md src/ccaa/tests/test_catalonia_thalidomide_deduction_oracle.catala_en.md src/ccaa/tests/test_catalonia_tax_liability.catala_en.md src/ccaa/tests/test_catalonia_tax_liability_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
