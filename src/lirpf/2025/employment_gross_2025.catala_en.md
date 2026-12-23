@@ -213,7 +213,8 @@ scope IrregularWorkReduction2025:
   definition reduction_base_cap
   under condition derives_from_termination_of_employment_or_mercantile_relationship and gross_amount > $700,000 and gross_amount < $1,000,000
   consequence equals
-    Money.min of $300,000, ($300,000 - (gross_amount - $700,000))
+    Money.min of $300,000,
+      money of (300000.0 - ((decimal of gross_amount) - 700000.0))
 
   # Art. 18.2, párrafo 6.º: con 1.000.000 de euros o más, la cuantía sobre la que se aplica
   # la reducción es cero.
@@ -503,8 +504,9 @@ scope InKindValuation2025:
     Money.min of amount_satisfied_by_payer, ($11 * (decimal of meal_allowance_days))
 
   definition health_insurance_exempt_limit equals
-    ($500 * (decimal of (insured_persons - insured_disabled_persons)))
-    + ($1,500 * (decimal of insured_disabled_persons))
+    money of (
+      (500.0 * (decimal of (insured_persons - insured_disabled_persons)))
+      + (1500.0 * (decimal of insured_disabled_persons)))
 
   # Art. 42.3.c) y art. 46 RIRPF: 500 euros anuales por persona cubierta y 1.500 euros por
   # cada una con discapacidad.
@@ -549,8 +551,11 @@ scope InKindValuation2025:
   # Art. 43.2: al valor se adiciona el ingreso a cuenta, salvo que se haya repercutido.
   label in_kind_income_with_withholding_art_43_2
   definition taxable_in_kind_income equals
-    (Money.max of $0, (valuation_amount - exempt_amount))
-    + (if withholding_repercutido_to_recipient then $0 else withholding_on_account)
+    money of (
+      (Decimal.max of 0.0,
+        (decimal of valuation_amount) - (decimal of exempt_amount))
+      + (if withholding_repercutido_to_recipient then 0.0
+         else decimal of withholding_on_account))
 
   # Art. 42.1, párrafo 2.º: si el pagador entrega metálico para adquirir los bienes, la renta
   # es dineraria y no hay renta en especie que valorar.
