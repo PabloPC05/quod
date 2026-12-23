@@ -1,19 +1,7 @@
 > Module Isd_madrid_tariff_and_coefficient
+> Using Fiscal_types
 > Using Fiscal_math
 > Using Isd_state_tariff_and_tax
-
-# W5-ISD-MD-04 — Tarifa madrileña de dieciséis tramos y coeficiente multiplicador con tramos de patrimonio preexistente propios
-
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave5_backlog/isd_donaciones_madrid.json`, ticket `W5-ISD-MD-04`; artículos: Madrid 23, Madrid 24). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
-
-Las 1 líneas de sub-scope de la spec van comentadas en este esqueleto: el Coder
-pega la `catala-metadata` congelada **completa y sin cambios** (huella
-`13b8c1f9ed11f156c63cb0bd98825885ae69f6f487d02cc414d9333df79ffe48`) al escribir el bloque `catala` que alimenta esos
-sub-scopes. La interfaz pública (`input`/`output`) ya está expuesta para que el Oracle
-escriba sus tests en paralelo.
 
 ```catala-metadata
 # Arts. 23 y 24 del Decreto Legislativo 1/2010 (Madrid): tarifa del impuesto y coeficiente
@@ -26,7 +14,7 @@ declaration scope IsdMadridTariff:
   # Art. 23: «La tarifa prevista en el artículo 21.1 de la Ley 29/1987 [...] será la siguiente».
   # La base liquidable llega del cierre de las reducciones del art. 20 de la Ley 29/1987.
   input taxable_base content money
-  # [sub-scope de la spec congelada; lo declara el Coder] scale_scope scope Fiscal_math.ProgressiveScale
+  scale_scope scope Fiscal_math.ProgressiveScale
   output applicable_scale content list of Fiscal_math.ScaleBracket
   output gross_tax content money
 
@@ -53,4 +41,107 @@ declaration scope IsdMadridMultiplierCoefficient:
   # del tramo [...] aquella se reducirá en el importe del exceso».
   output excess_reduction content money
   output tax_liability content money
+```
+
+## Texto legal literal
+
+###### Artículo 23. Tarifa del Impuesto.
+
+La tarifa prevista en el artículo 21.1 de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, será la siguiente:
+
+|  |  |  |  |
+| --- | --- | --- | --- |
+| Base liquidable (hasta euros) | Cuota íntegra (euros) | Resto base liquidable (hasta euros) | Tipo aplicable (porcentaje) |
+| 0,00 | 0,00 | 8.313,20 | 7,65 |
+| 8.313,20 | 635,96 | 7.688,15 | 8,50 |
+| 16.001,35 | 1.289,45 | 8.000,66 | 9,35 |
+| 24.002,01 | 2.037,51 | 8.000,69 | 10,20 |
+| 32.002,70 | 2.853,58 | 8.000,66 | 11,05 |
+| 40.003,36 | 3.737,66 | 8.000,68 | 11,90 |
+| 48.004,04 | 4.689,74 | 8.000,67 | 12,75 |
+| 56.004,71 | 5.709,82 | 8.000,68 | 13,60 |
+| 64.005,39 | 6.797,92 | 8.000,66 | 14,45 |
+| 72.006,05 | 7.954,01 | 8.000,68 | 15,30 |
+| 80.006,73 | 9.178,12 | 39.940,85 | 16,15 |
+| 119.947,58 | 15.628,56 | 39.940,87 | 18,70 |
+| 159.888,45 | 23.097,51 | 79.881,71 | 21,25 |
+| 239.770,16 | 40.072,37 | 159.638,43 | 25,50 |
+| 399.408,59 | 80.780,17 | 399.408,61 | 29,75 |
+| 798.817,20 | 199.604,23 | En adelante | 34,00 |
+
+###### Artículo 24. Cuota tributaria.
+
+1\. La cuota tributaria prevista en el artículo 22.1 de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, se obtendrá aplicando a la cuota íntegra el coeficiente multiplicador en función de la cuantía del patrimonio preexistente y de los grupos de parentesco siguientes:
+
+|  |  |  |  |
+| --- | --- | --- | --- |
+| Patrimonio Preexistente en euros | Grupos del artículo 20 | Grupos del artículo 20 | Grupos del artículo 20 |
+| Patrimonio Preexistente en euros | I y II | III | IV |
+| De 0 a 403.000 | 1,00 | 1,5882 | 2,00 |
+| De más de 403.000 a 2.008.000 | 1,05 | 1,6676 | 2,1 |
+| De más de 2.008.000 a 4.021.000 | 1,10 | 1,7471 | 2,2 |
+| De más de 4.021.000 | 1,20 | 1,9059 | 2,4 |
+
+2\. Cuando la diferencia entre la cuota tributaria obtenida por aplicación del coeficiente multiplicador que corresponda y la que resultaría de aplicar a la misma cuota íntegra el coeficiente multiplicador inmediato inferior sea mayor que la que exista entre el importe del patrimonio preexistente tenido en cuenta para la liquidación y el importe máximo del tramo del patrimonio preexistente que motivaría la aplicación del citado coeficiente multiplicador inferior, aquella se reducirá en el importe del exceso.
+
+3\. En los casos de seguros sobre la vida se aplicará el coeficiente que corresponda al patrimonio preexistente del beneficiario y al grupo en que por su parentesco con el contratante estuviese encuadrado. En los seguros colectivos o contratados por las empresas en favor de sus empleados se estará al coeficiente que corresponda al patrimonio preexistente del beneficiario y al grado de parentesco entre este y el asegurado.
+
+4\. Si no fuesen conocidos los causahabientes en una sucesión, se aplicará el coeficiente establecido para los colaterales de cuarto grado y extraños cuando el patrimonio preexistente exceda de 4.021.000 euros, sin perjuicio de la devolución que proceda una vez que aquéllos fuesen conocidos.
+
+#### Sección 3ª. Bonificaciones de la cuota
+
+```catala
+scope IsdMadridTariff:
+  definition applicable_scale equals [
+    Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Present content $8,313.20 -- applicable_rate: 7.65% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $8,313.20 -- bracket_width: Present content $7,688.15 -- applicable_rate: 8.50% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $16,001.35 -- bracket_width: Present content $8,000.66 -- applicable_rate: 9.35% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $24,002.01 -- bracket_width: Present content $8,000.69 -- applicable_rate: 10.20% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $32,002.70 -- bracket_width: Present content $8,000.66 -- applicable_rate: 11.05% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $40,003.36 -- bracket_width: Present content $8,000.68 -- applicable_rate: 11.90% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $48,004.04 -- bracket_width: Present content $8,000.67 -- applicable_rate: 12.75% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $56,004.71 -- bracket_width: Present content $8,000.68 -- applicable_rate: 13.60% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $64,005.39 -- bracket_width: Present content $8,000.66 -- applicable_rate: 14.45% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $72,006.05 -- bracket_width: Present content $8,000.68 -- applicable_rate: 15.30% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $80,006.73 -- bracket_width: Present content $39,940.85 -- applicable_rate: 16.15% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $119,947.58 -- bracket_width: Present content $39,940.87 -- applicable_rate: 18.70% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $159,888.45 -- bracket_width: Present content $79,881.71 -- applicable_rate: 21.25% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $239,770.16 -- bracket_width: Present content $159,638.43 -- applicable_rate: 25.50% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $399,408.59 -- bracket_width: Present content $399,408.61 -- applicable_rate: 29.75% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $798,817.20 -- bracket_width: Absent -- applicable_rate: 34.00% }
+  ]
+  definition scale_scope.scale_brackets equals applicable_scale
+  definition scale_scope.base_amount equals Money.max of $0.00, taxable_base
+  definition gross_tax equals scale_scope.scale_gross_tax
+
+scope IsdMadridMultiplierCoefficient:
+  definition applicable_coefficient equals
+    match relationship_group with pattern
+    -- GroupI: (if preexisting_wealth <= $403,000.00 then 1.0000 else if preexisting_wealth <= $2,008,000.00 then 1.0500 else if preexisting_wealth <= $4,021,000.00 then 1.1000 else 1.2000)
+    -- GroupII: (if preexisting_wealth <= $403,000.00 then 1.0000 else if preexisting_wealth <= $2,008,000.00 then 1.0500 else if preexisting_wealth <= $4,021,000.00 then 1.1000 else 1.2000)
+    -- GroupIII: (if preexisting_wealth <= $403,000.00 then 1.5882 else if preexisting_wealth <= $2,008,000.00 then 1.6676 else if preexisting_wealth <= $4,021,000.00 then 1.7471 else 1.9059)
+    -- GroupIV: (if preexisting_wealth <= $403,000.00 then 2.0000 else if preexisting_wealth <= $2,008,000.00 then 2.1000 else if preexisting_wealth <= $4,021,000.00 then 2.2000 else 2.4000)
+  definition lower_coefficient equals
+    match relationship_group with pattern
+    -- GroupI: (if preexisting_wealth <= $403,000.00 then 1.0000 else if preexisting_wealth <= $2,008,000.00 then 1.0000 else if preexisting_wealth <= $4,021,000.00 then 1.0500 else 1.1000)
+    -- GroupII: (if preexisting_wealth <= $403,000.00 then 1.0000 else if preexisting_wealth <= $2,008,000.00 then 1.0000 else if preexisting_wealth <= $4,021,000.00 then 1.0500 else 1.1000)
+    -- GroupIII: (if preexisting_wealth <= $403,000.00 then 1.5882 else if preexisting_wealth <= $2,008,000.00 then 1.5882 else if preexisting_wealth <= $4,021,000.00 then 1.6676 else 1.7471)
+    -- GroupIV: (if preexisting_wealth <= $403,000.00 then 2.0000 else if preexisting_wealth <= $2,008,000.00 then 2.0000 else if preexisting_wealth <= $4,021,000.00 then 2.1000 else 2.2000)
+  definition lower_band_maximum equals
+    if preexisting_wealth <= $403,000.00 then Absent
+    else if preexisting_wealth <= $2,008,000.00 then Present content $403,000.00
+    else if preexisting_wealth <= $4,021,000.00 then Present content $2,008,000.00
+    else Present content $4,021,000.00
+  definition tax_with_lower_coefficient equals $1.00 * (decimal of (Money.max of $0.00, gross_tax) * lower_coefficient)
+  definition multiplier_coefficient equals applicable_coefficient
+  definition tax_with_multiplier equals $1.00 * (decimal of (Money.max of $0.00, gross_tax) * multiplier_coefficient)
+  definition excess_reduction equals
+    match lower_band_maximum with pattern
+    -- Absent: $0.00
+    -- Present content band_maximum:
+      Money.max of $0.00,
+        ($1.00 * (Decimal.max of 0.00,
+          (decimal of (tax_with_multiplier - tax_with_lower_coefficient))
+          - (decimal of ((Money.max of $0.00, preexisting_wealth) - band_maximum))))
+  definition tax_liability equals Money.max of $0.00, (tax_with_multiplier - excess_reduction)
 ```

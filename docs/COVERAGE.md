@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 415/6898 (6.0%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 415 · `contrastado`: 0 · `en_curso`: 81 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 415/7343 (5.7%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓░░░░░` | 300/478 (62.8%) | 385/478 (80.5%) | 478 | `validado_aeat`: 0 · `auditado`: 300 (84 con `__auditor.json`, 216 heredados) · `pendiente`: 85 (57 con código, 28 esqueletos) · planif. sin `src/`: 93 |
+| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓░░░░░` | 300/478 (62.8%) | 385/478 (80.5%) | 478 | `validado_aeat`: 0 · `auditado`: 300 (84 con `__auditor.json`, 216 heredados) · `pendiente`: 85 (61 con código, 24 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -31,7 +31,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `███████████▓▓▓▓▓▓▓▓▓` | 21/38 (55.3%) | `████████████▓▓▓▓▓▓▓▓` | 110/177 (62.1%) | `val`: 0 · `aud`: 110 · `con`: 0 · `cur`: 67 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████▓░░░░` | 246/326 (75.5%) | `███████████████▓░░░░` | 265/354 (74.9%) | `val`: 0 · `aud`: 265 · `con`: 0 · `cur`: 8 · `pen`: 81 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
-| Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓░░░░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓░░░░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
+| Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓▓▓░░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓▓▓░░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
@@ -52,7 +52,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_GALICIA` | `es-ga/5e/BOE-A-2011-18161.md` | 55 | 6 | 49 | `█▓░░░░░░░░░░░░░░░░░░` | 3/49 (6.1%) | 3/55 (5.5%) | 0/3/0/3/43 |
 | `CCAA_ILLES_BALEARS` | `es-ib/ad/BOE-A-2014-6925.md` | 154 | 5 | 149 | `████░░░░░░░░░░░░░░░░` | 28/149 (18.8%) | 28/154 (18.2%) | 0/28/0/0/121 |
 | `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) | 5/99 (5.1%) | 0/5/0/0/90 |
-| `CCAA_MADRID` | `es-md/c3/BOCM-m-2010-90068.md` | 94 | 7 | 87 | `██████▓░░░░░░░░░░░░░` | 25/87 (28.7%) | 25/94 (26.6%) | 0/25/0/5/57 |
+| `CCAA_MADRID` | `es-md/c3/BOCM-m-2010-90068.md` | 94 | 7 | 87 | `██████▓▓░░░░░░░░░░░░` | 25/87 (28.7%) | 25/94 (26.6%) | 0/25/0/5/57 |
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
 | `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) | 0/202 (0.0%) | 0/0/0/0/196 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
@@ -97,7 +97,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `galicia` | `CCAA_GALICIA` | `██████████████▓▓▓▓▓▓` | 18/25 (72.0%) | `█▓░░░░░░░░░░░░░░░░░░` | 3/49 (6.1%) |
 | `illes_balears` | `CCAA_ILLES_BALEARS` | `████████████████████` | 15/15 (100.0%) | `████░░░░░░░░░░░░░░░░` | 28/149 (18.8%) |
 | `la_rioja` | `CCAA_LA_RIOJA` | `████████████████████` | 16/16 (100.0%) | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) |
-| `madrid` | `CCAA_MADRID` | `██████████████▓▓▓░░░` | 18/26 (69.2%) | `██████▓░░░░░░░░░░░░░` | 25/87 (28.7%) |
+| `madrid` | `CCAA_MADRID` | `██████████████▓▓▓▓▓▓` | 18/26 (69.2%) | `██████▓▓░░░░░░░░░░░░` | 25/87 (28.7%) |
 | `murcia` | `CCAA_MURCIA` | `████████████████████` | 18/18 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) |
 | `navarra` | `CCAA_NAVARRA` | `░░░░░░░░░░░░░░░░░░░░` | 0/45 (0.0%) | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) |
 <!-- END:NORMATIVE_COVERAGE_PROGRESS -->

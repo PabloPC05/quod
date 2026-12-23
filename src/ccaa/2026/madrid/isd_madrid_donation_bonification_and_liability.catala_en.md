@@ -1,18 +1,6 @@
 > Module Isd_madrid_donation_bonification_and_liability
+> Using Fiscal_types
 > Using Isd_state_tariff_and_tax
-
-# W5-ISD-MD-05 — Bonificaciones madrileñas de la cuota en las adquisiciones lucrativas inter vivos y cierre de la cuota tributaria de la donación
-
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave5_backlog/isd_donaciones_madrid.json`, ticket `W5-ISD-MD-05`; artículos: Madrid 25.Dos). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
-
-Las 1 líneas de sub-scope de la spec van comentadas en este esqueleto: el Coder
-pega la `catala-metadata` congelada **completa y sin cambios** (huella
-`0edaf47493591fa24d28b49a13cd345f7bb2a7b1c60ad44894901886d419e278`) al escribir el bloque `catala` que alimenta esos
-sub-scopes. La interfaz pública (`input`/`output`) ya está expuesta para que el Oracle
-escriba sus tests en paralelo.
 
 ```catala-metadata
 # Art. 25, apartado 2, del Decreto Legislativo 1/2010 (Madrid): bonificaciones de la cuota en las
@@ -72,8 +60,91 @@ declaration scope IsdMadridDonationTaxLiability:
   input donation_formalized_in_public_deed content boolean
   input public_deed_formalized_after_voluntary_period content boolean
   input proportion_of_assets_declared_in_self_assessment content decimal
-  # [sub-scope de la spec congelada; lo declara el Coder] bonification_scope scope IsdMadridInterVivosBonification
+  bonification_scope scope IsdMadridInterVivosBonification
   output bonification_rate content decimal
   output bonification_amount content money
   output tax_liability content money
+```
+
+## Texto legal literal
+
+###### Artículo 25. Bonificaciones de la cuota.
+
+Serán aplicables las siguientes bonificaciones:
+
+1\. Bonificación en adquisiciones *mortis causa.*
+
+Los sujetos pasivos incluidos en los grupos I y II de los previstos en el artículo 20.2.a) de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, aplicarán una bonificación del 99 por ciento en la cuota tributaria derivada de adquisiciones mortis causa y de cantidades percibidas por beneficiarios de seguros sobre la vida que se acumulen al resto de bienes y derechos que integren la porción hereditaria del beneficiario.
+
+Los sujetos pasivos incluidos en el grupo III de los previstos en el artículo 20.2.a) indicado en el párrafo anterior, aplicarán una bonificación del 50 por ciento, de la cuota tributaria derivada de las mismas adquisiciones a que se refiere el párrafo anterior. La bonificación a que se refiere este párrafo será aplicable, exclusivamente, sobre la parte de la cuota que proporcionalmente corresponda a los bienes y derechos declarados por el sujeto pasivo, considerándose como tales a los que se encuentren incluidos de forma completa en una autoliquidación o declaración presentada dentro del plazo voluntario o fuera de este sin que se haya efectuado un requerimiento previo de la Administración tributaria.
+
+2\. Bonificaciones en adquisiciones *inter vivos:*
+
+a) Los sujetos pasivos que realicen adquisiciones lucrativas *inter vivos* procedentes de personas físicas cuya base imponible no supere los 1.000 euros aplicarán una bonificación del 100 por cien de la cuota tributaria derivada de las mismas.
+
+A efectos de la aplicación del límite indicado en el párrafo anterior, se computarán todos los negocios lucrativos *inter vivos* efectuados por el mismo donante al mismo donatario en los tres años anteriores al momento del devengo, de forma que no podrá aplicarse la bonificación una vez superado el límite establecido por el conjunto de todas las adquisiciones lucrativas *inter vivos* computables.
+
+Los contribuyentes que apliquen esta bonificación no estarán obligados a presentar autoliquidación por el impuesto. No obstante, mantendrán la obligación de presentar la autoliquidación los adquirentes de bienes que deban ser objeto de inscripción en cualquier registro público.
+
+b) En las adquisiciones inter vivos, los sujetos pasivos incluidos en los grupos I y II de parentesco de los previstos en el artículo 20.2.a) de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, aplicarán una bonificación del 99 por ciento en la cuota tributaria derivada de las mismas.
+
+Los sujetos pasivos incluidos en el grupo III de los previstos en el artículo 20.2.a) indicado en el párrafo anterior aplicarán una bonificación del 50 por ciento en la cuota tributaria derivada de las mismas adquisiciones a que se refiere el párrafo anterior.
+
+Las bonificaciones a que se refiere este apartado 2.b) del presente artículo serán aplicables, exclusivamente, sobre la parte de la cuota que proporcionalmente corresponda a los bienes y derechos declarados por el sujeto pasivo, considerándose como tales a los que se encuentren incluidos de forma completa en una autoliquidación o declaración presentada dentro del plazo voluntario o fuera de este sin que se haya efectuado un requerimiento previo de la Administración tributaria. Cuando el negocio jurídico gratuito e inter vivos sea en metálico o en cualquiera de los bienes o derechos contemplados en el artículo 12 de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, la bonificación solo resultará aplicable cuando el origen de los fondos donados esté debidamente justificado, siempre que, además, se haya manifestado en el propio documento en que se formalice la transmisión el origen de dichos fondos.
+
+Será requisito necesario para la aplicación de estas bonificaciones previstas en el apartado 2.b), en relación a los elementos patrimoniales cuyas transmisiones a título gratuito no requieren para su eficacia el otorgamiento de documento público, que el negocio jurídico gratuito e inter vivos se formalice en documento público cuando su base imponible sea superior a 10.000 euros o su contravalor en moneda extranjera. A estos efectos, se computarán todos los negocios jurídicos gratuitos e inter vivos efectuados por el mismo donante al mismo donatario en los tres años anteriores al momento del devengo.
+
+En los supuestos de elevación a público de documentos privados que documenten la adquisición, no serán aplicables las bonificaciones previstas en este apartado 2.b) cuando la formalización en documento público se realice con posterioridad a la finalización del correspondiente periodo voluntario de declaración»
+
+
+
+
+
+#### Sección 4ª. Normas comunes
+
+```catala
+scope IsdMadridInterVivosBonification:
+  definition eligible_under_small_amount_rule equals
+    taxable_base <= $1,000.00
+
+  definition group_bonification_rate equals
+    match relationship_group with pattern
+    -- GroupI: 99%
+    -- GroupII: 99%
+    -- GroupIII: 50%
+    -- GroupIV: 0%
+
+  definition bonification_factor equals
+    if eligible_under_small_amount_rule then 100%
+    else group_bonification_rate
+
+  definition bonification_rate equals
+    if eligible_under_small_amount_rule then bonification_factor
+    else if (transaction_in_cash_or_article_12_assets
+          and not source_of_funds_justified_and_manifested_in_deed)
+      or (formalization_in_public_deed_required and not donation_formalized_in_public_deed)
+      or public_deed_formalized_after_voluntary_period
+    then 0%
+    else group_bonification_rate
+
+  definition bonification_amount equals
+    $1.00 * (decimal of (Money.max of $0.00, tax_liability_before_bonification)
+      * bonification_rate * Decimal.max of 0.00, proportion_of_assets_declared_in_self_assessment)
+
+  definition self_assessment_exempt_under_small_amount_rule equals eligible_under_small_amount_rule
+  definition self_assessment_exempt equals self_assessment_exempt_under_small_amount_rule
+
+scope IsdMadridDonationTaxLiability:
+  definition bonification_scope.taxable_base equals taxable_base
+  definition bonification_scope.tax_liability_before_bonification equals tax_liability_before_bonification
+  definition bonification_scope.relationship_group equals relationship_group
+  definition bonification_scope.transaction_in_cash_or_article_12_assets equals transaction_in_cash_or_article_12_assets
+  definition bonification_scope.source_of_funds_justified_and_manifested_in_deed equals source_of_funds_justified_and_manifested_in_deed
+  definition bonification_scope.formalization_in_public_deed_required equals formalization_in_public_deed_required
+  definition bonification_scope.donation_formalized_in_public_deed equals donation_formalized_in_public_deed
+  definition bonification_scope.public_deed_formalized_after_voluntary_period equals public_deed_formalized_after_voluntary_period
+  definition bonification_scope.proportion_of_assets_declared_in_self_assessment equals proportion_of_assets_declared_in_self_assessment
+  definition bonification_rate equals bonification_scope.bonification_rate
+  definition bonification_amount equals bonification_scope.bonification_amount
+  definition tax_liability equals Money.max of $0.00, (Money.max of $0.00, tax_liability_before_bonification - bonification_amount)
 ```

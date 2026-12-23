@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 87 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8669 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8671 |
 
 ## 1. Resumen por módulo
 
@@ -244,11 +244,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` | 2 | 2 | 1 | `Fiscal_types` |
 | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
-| `Isd_madrid_cash_donation_reduction` | `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
-| `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
-| `Isd_madrid_inter_vivos_business_reductions` | `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_madrid_cash_donation_reduction` | `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_madrid_inter_vivos_business_reductions` | `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
 | `Isd_madrid_relationship_assimilation` | `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
-| `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
+| `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
 | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Madrid_deduction_limits` | `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -5143,7 +5143,7 @@ Dependencias: `Fiscal_types`
 
 ### `Isd_madrid_cash_donation_reduction` — `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md`
 
-Dependencias: `Isd_state_tariff_and_tax`
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
 
 #### Scopes
 
@@ -5156,7 +5156,7 @@ Dependencias: `Isd_state_tariff_and_tax`
 
 ### `Isd_madrid_donation_bonification_and_liability` — `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md`
 
-Dependencias: `Isd_state_tariff_and_tax`
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
 
 #### Scopes
 
@@ -5164,7 +5164,7 @@ Dependencias: `Isd_state_tariff_and_tax`
 
 - entradas: `donation_formalized_in_public_deed` (boolean), `formalization_in_public_deed_required` (boolean), `proportion_of_assets_declared_in_self_assessment` (decimal), `public_deed_formalized_after_voluntary_period` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `source_of_funds_justified_and_manifested_in_deed` (boolean), `tax_liability_before_bonification` (money), `taxable_base` (money), `transaction_in_cash_or_article_12_assets` (boolean)
 - internos: —
-- sub-scopes: —
+- sub-scopes: `bonification_scope` (scope `IsdMadridInterVivosBonification`)
 - salidas: `bonification_amount` (money), `bonification_rate` (decimal), `tax_liability` (money)
 
 **`IsdMadridInterVivosBonification`**
@@ -5176,7 +5176,7 @@ Dependencias: `Isd_state_tariff_and_tax`
 
 ### `Isd_madrid_inter_vivos_business_reductions` — `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md`
 
-Dependencias: `Isd_state_tariff_and_tax`
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
 
 #### Scopes
 
@@ -5209,7 +5209,7 @@ Dependencias: `Isd_state_tariff_and_tax`
 
 ### `Isd_madrid_tariff_and_coefficient` — `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md`
 
-Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
 
 #### Scopes
 
@@ -5224,7 +5224,7 @@ Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
 
 - entradas: `taxable_base` (money)
 - internos: —
-- sub-scopes: —
+- sub-scopes: `scale_scope` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money)
 
 ### `Madrid_ascendants_and_selfemployment_deductions` — `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md`
