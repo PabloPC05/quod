@@ -103,30 +103,30 @@ scope StartupInvestmentDeduction2025:
   # Art. 68.1.1.º, párrafo tercero: las cantidades respecto de las que se
   # practica una deducción autonómica no forman parte de la base de deducción.
   definition deduction_base_without_limit equals
-    subscription_amounts_paid - amounts_with_regional_deduction
+    (Money.max of $0, subscription_amounts_paid) - (Money.max of $0, amounts_with_regional_deduction)
 
   # Art. 68.1.1.º, párrafo segundo: la base está formada por el valor de
   # adquisición de las acciones o participaciones suscritas, sin superar el
   # máximo anual.
   definition startup_investment_deduction_base equals
-    Money.min of deduction_base_without_limit, maximum_deduction_base
+    Money.min of (Money.max of $0, deduction_base_without_limit), (Money.max of $0, maximum_deduction_base)
 
   # Art. 70.1 y 70.2: incremento del importe comprobado del patrimonio entre el
   # comienzo y el final del período, sin computar las variaciones de valor de
   # los elementos que al final siguen formando parte del patrimonio.
   definition patrimony_increase equals
-    patrimony_at_period_end - patrimony_at_period_start
+    (Money.max of $0, patrimony_at_period_end) - (Money.max of $0, patrimony_at_period_start)
 
   # Art. 70.1: el incremento ha de exceder el valor inicial «al menos en la
   # cuantía de la inversión realizada», es decir, ha de alcanzarla.
   definition patrimony_increase_insufficient equals
-    patrimony_increase < subscription_amounts_paid
+    patrimony_increase < (Money.max of $0, subscription_amounts_paid)
 
   # Art. 68.1.1.º: «podrán deducirse el 50 por ciento de las cantidades
   # satisfechas en el período de que se trate».
   label startup_investment_deduction_rule_art_68_1
   definition startup_investment_deduction equals
-    startup_investment_deduction_base * 50%
+    Money.max of $0, (startup_investment_deduction_base * 50%)
 
   # Art. 68.1.1.º: la deducción se sujeta a «lo dispuesto en los números 2.º y
   # 3.º de este apartado» y, por el número 5.º, a la certificación de la entidad.
@@ -193,14 +193,14 @@ scope DonationsDeduction2025:
   # aportaciones previstas en la letra a) del apartado Dos del artículo 2 de la
   # Ley Orgánica 8/2007, de 4 de julio».
   definition political_party_contribution_base equals
-    Money.min of political_party_dues_and_contributions, $600
+    Money.min of (Money.max of $0, political_party_dues_and_contributions), $600
 
   # Base conjunta de las deducciones del apartado 3, que es la que el art. 69.1
   # compara con el 10 por ciento de la base liquidable: las tres letras del art.
   # 68.3, con la base de la letra c) ya acotada por su propio máximo.
   definition donations_deduction_base equals
-    ley_49_2002_deduction_base
-    + donations_to_foundations_and_public_utility_associations
+    (Money.max of $0, ley_49_2002_deduction_base)
+    + (Money.max of $0, donations_to_foundations_and_public_utility_associations)
     + political_party_contribution_base
 
   # Art. 69.1: «La base de las deducciones a que se refieren los apartados 3 y 5
@@ -222,7 +222,7 @@ scope DonationsDeduction2025:
   # privilegia ninguna de sus letras al repartir el exceso.
   definition base_scale_factor equals
     if donations_deduction_base = $0 then 1.0
-    else (decimal of applied_deduction_base) / (decimal of donations_deduction_base)
+    else Decimal.max of 0.0, ((decimal of applied_deduction_base) / (decimal of donations_deduction_base))
 
   # Art. 68.3.a): la deducción es el tipo efectivo de la Ley 49/2002 aplicado al
   # importe donado con derecho a ella. El porcentaje y el prorrateo del art. 69.1
@@ -230,18 +230,18 @@ scope DonationsDeduction2025:
   # (ADR 003 §3.c.1 y §3.c.3): encadenar dos productos sobre `money` redondearía
   # dos veces.
   definition ley_49_2002_deduction equals
-    ley_49_2002_deduction_base
-    * (ley_49_2002_effective_rate * base_scale_factor)
+    Money.max of $0, ((Money.max of $0, ley_49_2002_deduction_base)
+    * (Decimal.max of 0.0, ley_49_2002_effective_rate * base_scale_factor))
 
   # Art. 68.3.b): «El 10 por ciento de las cantidades donadas». Un solo redondeo:
   # el porcentaje y el prorrateo se multiplican antes, en `decimal`.
   definition foundations_and_associations_deduction equals
-    donations_to_foundations_and_public_utility_associations * (10% * base_scale_factor)
+    Money.max of $0, ((Money.max of $0, donations_to_foundations_and_public_utility_associations) * (10% * base_scale_factor))
 
   # Art. 68.3.c): «El 20 por ciento de las cuotas de afiliación y las
   # aportaciones». Idem: un solo redondeo.
   definition political_party_contribution_deduction equals
-    political_party_contribution_base * (20% * base_scale_factor)
+    Money.max of $0, (political_party_contribution_base * (20% * base_scale_factor))
 
   # Art. 68.3: «Los contribuyentes podrán aplicar, en este concepto: a) [...]
   # b) [...] c) [...]».
@@ -310,7 +310,7 @@ scope PrimaryResidenceTransitionalDeduction2025:
 
   # DT 18.ª.2: base de la deducción, limitada a la base máxima anual.
   definition primary_residence_transitional_deduction_base equals
-    Money.min of amounts_paid_in_the_period, maximum_annual_deduction_base
+    Money.min of (Money.max of $0, amounts_paid_in_the_period), (Money.max of $0, maximum_annual_deduction_base)
 
   # DT 18.ª.2: «La deducción por inversión en vivienda habitual se aplicará
   # conforme a lo dispuesto en los artículos 67.1, 68.1, 70.1, 77.1, y 78 de la
@@ -325,7 +325,7 @@ scope PrimaryResidenceTransitionalDeduction2025:
   definition primary_residence_transitional_deduction
   under condition any_transitional_route_available
   consequence equals
-    primary_residence_transitional_deduction_base * transitional_housing_deduction_rate
+    Money.max of $0, (primary_residence_transitional_deduction_base * (Decimal.max of 0.0, transitional_housing_deduction_rate))
 
   # DT 18.ª.1, párrafo final: el requisito de haber practicado la deducción antes
   # de 2013 se exige «en todo caso».

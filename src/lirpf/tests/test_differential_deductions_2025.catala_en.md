@@ -1113,3 +1113,56 @@ scope Test_Double_Taxation_Negative_Taxable_Base_2025:
   assertion unit.effective_average_tax_rate = Absent
   assertion unit.international_double_taxation_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_Negative_Foreign_Tax_And_Income_Produce_No_Deduction_2025:
+  output unit scope Differential_deductions_2025.InternationalDoubleTaxation2025
+
+scope Test_Negative_Foreign_Tax_And_Income_Produce_No_Deduction_2025:
+  definition unit.foreign_tax_paid equals -$500.00
+  definition unit.net_tax_liability equals $100.00
+  definition unit.total_gross_tax equals $100.00
+  definition unit.income_type_gross_tax equals $100.00
+  definition unit.taxable_base equals $1,000.00
+  definition unit.positive_income_components equals $1,000.00
+  definition unit.foreign_income equals -$1,000.00
+  assertion unit.foreign_taxed_taxable_base = $0.00
+  assertion unit.international_double_taxation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Negative_Maternity_Months_And_Custody_Inputs_Produce_No_Deduction_2025:
+  output unit scope Differential_deductions_2025.MaternityDeduction2025
+
+scope Test_Negative_Maternity_Months_And_Custody_Inputs_Produce_No_Deduction_2025:
+  definition unit.accrual_date equals |2025-12-31|
+  definition unit.children equals
+    [Differential_deductions_2025.MaternityChild2025 { -- entitlement_start_date: |2024-01-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: -2 -- custody_expenses: -$500.00 -- custody_expense_months: -2 -- taxpayers_sharing_deduction: 1 }]
+  definition unit.advance_payment_requested equals false
+  definition unit.advance_payment_received equals $0.00
+  assertion unit.maternity_deduction = $0.00
+  assertion unit.maternity_custody_increment = $0.00
+  assertion unit.total_maternity_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Negative_81bis_Contributions_And_Months_Produce_No_Deduction_2025:
+  output deduction scope Differential_deductions_2025.LargeFamilyAndDisabilityDeduction2025
+```
+
+```catala
+scope Test_Negative_81bis_Contributions_And_Months_Produce_No_Deduction_2025:
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions_2025.DisabledRelative2025 { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: -3 -- social_security_contributions: -$900.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0.00
+  assertion deduction.disabled_descendants_deduction = $0.00
+  assertion deduction.large_family_and_disability_deduction = $0.00
+```

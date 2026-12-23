@@ -1557,3 +1557,30 @@ scope Test_Total_Prevision_Social_Reduction_2025:
   assertion unit.prevision_social_reduction = $1,500.00
   assertion unit.total_prevision_social_reduction = $7,500.00
 ```
+
+```catala
+#[test]
+declaration scope Test_Negative_Net_Income_Produces_No_Pension_Reduction_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Negative_Net_Income_Produces_No_Pension_Reduction_2025:
+  definition unit.net_employment_and_business_income equals -$10,000.00
+  definition unit.business_contributions equals $0.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $10,000.00
+  definition unit.carried_forward_contributions equals $10,000.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $0.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.net_income_percentage_limit = $0.00
+  assertion unit.prevision_social_limit = $0.00
+  assertion unit.prevision_social_reduction = $0.00
+```

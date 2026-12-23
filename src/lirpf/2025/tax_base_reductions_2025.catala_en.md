@@ -293,33 +293,34 @@ declaration scope PensionPlanReductionLimit2025:
 ```catala
 scope PensionPlanReductionLimit2025:
   # Art. 52.1.a): «El 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas percibidos individualmente en el ejercicio».
-  definition net_income_percentage_limit equals net_employment_and_business_income * 30%
+  definition net_income_percentage_limit equals
+    Money.max of $0, (Money.max of $0, net_employment_and_business_income) * 30%
 
   # Art. 52.1.1.º: cuadro de la aportación máxima del trabajador en función del importe anual de la contribución empresarial.
   label employee_contribution_table_rule_art_52_1_1
   definition employee_contribution_cap equals
-    if business_contributions <= $500 then business_contributions * 2.5
-    else if business_contributions <= $1,500 then $1,250 + (business_contributions - $500) * 0.25
-    else business_contributions * 1.0
+    if (Money.max of $0, business_contributions) <= $500 then (Money.max of $0, business_contributions) * 2.5
+    else if (Money.max of $0, business_contributions) <= $1,500 then $1,250 + ((Money.max of $0, business_contributions) - $500) * 0.25
+    else (Money.max of $0, business_contributions) * 1.0
 
   # Art. 52.1.1.º, párrafo final: «No obstante, en todo caso se aplicará el multiplicador 1 cuando el trabajador obtenga en el ejercicio rendimientos íntegros del trabajo superiores a 60.000 euros».
   label multiplier_one_over_60000_rule_art_52_1_1
   exception employee_contribution_table_rule_art_52_1_1
   definition employee_contribution_cap
   under condition gross_employment_income_from_contributing_employer > $60,000
-  consequence equals business_contributions * 1.0
+  consequence equals (Money.max of $0, business_contributions) * 1.0
 
   # Art. 52.1.1.º: incremento de 8.500 euros anuales, «siempre que tal incremento provenga de contribuciones empresariales, o de aportaciones del trabajador al mismo instrumento de previsión social por importe igual o inferior a las cantidades que resulten del siguiente cuadro».
   definition business_contribution_increase equals
-    if business_contributions > $0
-      or (employee_contributions_to_same_instrument > $0
-        and employee_contributions_to_same_instrument <= employee_contribution_cap)
+    if (Money.max of $0, business_contributions) > $0
+      or ((Money.max of $0, employee_contributions_to_same_instrument) > $0
+        and (Money.max of $0, employee_contributions_to_same_instrument) <= employee_contribution_cap)
     then $8,500
     else $0
 
   # Art. 52.1.2.º: incremento de 4.250 euros anuales.
   definition self_employed_plan_increase equals
-    if sectoral_and_own_business_plan_contributions > $0 then $4,250 else $0
+    if (Money.max of $0, sectoral_and_own_business_plan_contributions) > $0 then $4,250 else $0
   # Art. 52.1: «En todo caso, la cuantía máxima de reducción por aplicación de los incrementos previstos en los números 1.º y 2.º anteriores será de 8.500 euros anuales».
   definition applicable_increases equals
     Money.min of (business_contribution_increase + self_employed_plan_increase), $8,500
@@ -336,22 +337,22 @@ scope PensionPlanReductionLimit2025:
   consequence equals (Money.min of net_income_percentage_limit, $1,500) + applicable_increases
   # Art. 51.5: las primas de dependencia «no podrán exceder de 1.500 euros anuales».
   definition dependency_insurance_premium_reduction equals
-    Money.min of dependency_insurance_premiums, $1,500
+    Money.min of (Money.max of $0, dependency_insurance_premiums), $1,500
 
   # Art. 52.1, último párrafo: «Además, 5.000 euros anuales para las primas a seguros colectivos de dependencia satisfechas por la empresa», límite propio e independiente.
   definition company_collective_dependency_premium_reduction equals
-    Money.min of company_collective_dependency_premiums, $5,000
+    Money.min of (Money.max of $0, company_collective_dependency_premiums), $5,000
 
   # Art. 52.2 y art. 51 RIRPF: las aportaciones de ejercicios anteriores se entienden reducidas «en primer lugar» y dentro del límite máximo conjunto.
   definition reduction_applied_to_carried_forward_contributions equals
-    Money.min of carried_forward_contributions, prevision_social_limit
+    Money.min of (Money.max of $0, carried_forward_contributions), prevision_social_limit
 
   definition limit_after_carried_forward equals
     prevision_social_limit - reduction_applied_to_carried_forward_contributions
 
   # Arts. 51.5 y 52.1: las primas de dependencia se reducen dentro de su propio tope y su importe conjunto con las aportaciones de los apartados 1 a 4 no puede exceder del límite máximo conjunto.
   definition current_year_eligible_contributions equals
-    pension_plan_contributions + dependency_insurance_premium_reduction
+    (Money.max of $0, pension_plan_contributions) + dependency_insurance_premium_reduction
 
   definition reduction_applied_to_current_year_contributions equals
     Money.min of current_year_eligible_contributions, limit_after_carried_forward
@@ -371,7 +372,7 @@ scope PensionPlanReductionLimit2025:
   exception no_spouse_prevision_social_reduction_rule_art_51_7
   definition spouse_prevision_social_reduction
   under condition spouse_meets_income_requirement
-  consequence equals Money.min of spouse_prevision_social_contributions, $1,000
+  consequence equals Money.min of (Money.max of $0, spouse_prevision_social_contributions), $1,000
 
   # Total del art. 51 que minora la base imponible general (input `prevision_social_reduction`
   # de `TaxableBases2025`): reducción del límite conjunto del art. 52.1 más la del cónyuge
@@ -384,17 +385,17 @@ scope PensionPlanReductionLimit2025:
 
   # Art. 53.1.b): aportaciones de la propia persona con discapacidad, «con el límite de 24.250 euros anuales».
   definition disability_plan_own_reduction equals
-    Money.min of disability_plan_contributions_by_taxpayer, $24,250
+    Money.min of (Money.max of $0, disability_plan_contributions_by_taxpayer), $24,250
 
   # Art. 53.1.b): las aportaciones de otras personas solo pueden reducirse «si las mismas no alcanzaran el límite de 24.250 euros señalado».
   definition disability_plan_available_room equals $24,250 - disability_plan_own_reduction
   # Art. 53.1.a): aportaciones de parientes o tutores, «con el límite de 10.000 euros anuales».
   definition disability_plan_related_persons_claim equals
-    Money.min of disability_plan_contributions_by_related_persons, $10,000
+    Money.min of (Money.max of $0, disability_plan_contributions_by_related_persons), $10,000
 
   # Art. 53.1.b): «El conjunto de las reducciones practicadas por todas las personas que realicen aportaciones a favor de una misma persona con discapacidad, incluidas las de la propia persona con discapacidad, no podrá exceder de 24.250 euros anuales». Las de los demás aportantes son dato de sus declaraciones.
   definition disability_plan_related_persons_total_claims equals
-    disability_plan_related_persons_claim + other_declarants_disability_plan_reductions
+    disability_plan_related_persons_claim + (Money.max of $0, other_declarants_disability_plan_reductions)
 
   # Art. 53.1.b): las aportaciones de los demás se reducen «de forma proporcional» dentro del límite conjunto.
   definition disability_plan_related_persons_share equals
@@ -417,10 +418,10 @@ scope PensionPlanReductionLimit2025:
 
   # Art. 54.1: aportaciones al patrimonio protegido, «con el límite máximo de 10.000 euros anuales».
   definition protected_patrimony_claim equals
-    Money.min of protected_patrimony_contributions, $10,000
+    Money.min of (Money.max of $0, protected_patrimony_contributions), $10,000
   # Art. 54.1: el conjunto de las reducciones de todos los aportantes «no podrá exceder de 24.250 euros anuales».
   definition protected_patrimony_total_claims equals
-    protected_patrimony_claim + other_declarants_protected_patrimony_reductions
+    protected_patrimony_claim + (Money.max of $0, other_declarants_protected_patrimony_reductions)
   # Art. 54.1: «las reducciones correspondientes a dichas aportaciones habrán de ser minoradas de forma proporcional».
   definition protected_patrimony_reduction equals
     if protected_patrimony_total_claims <= $24,250 then protected_patrimony_claim

@@ -134,8 +134,8 @@ scope InternationalDoubleTaxation2025:
     if positive_income_components <= $0 or taxable_base <= $0 then $0
     else
       $1.00 *
-        ((decimal of taxable_base) * (decimal of foreign_income)
-          / (decimal of positive_income_components))
+        ((decimal of (Money.max of $0, taxable_base)) * (decimal of (Money.max of $0, foreign_income))
+          / (decimal of (Money.max of $0, positive_income_components)))
 
   # Art. 80.2: el tipo medio efectivo es el cociente entre la cuota líquida total y
   # la base liquidable, repartida aquella entre los tipos de renta en proporción a
@@ -166,9 +166,9 @@ scope InternationalDoubleTaxation2025:
       Present content
         ((decimal of
             (integer of
-              (((decimal of net_tax_liability) * (decimal of income_type_gross_tax)
+              (((decimal of (Money.max of $0, net_tax_liability)) * (decimal of (Money.max of $0, income_type_gross_tax))
                   * 100.0)
-                / ((decimal of total_gross_tax) * (decimal of taxable_base))
+                / ((decimal of (Money.max of $0, total_gross_tax)) * (decimal of (Money.max of $0, taxable_base)))
                 * 100.0)))
           / 10000.0)
 
@@ -181,12 +181,12 @@ scope InternationalDoubleTaxation2025:
   definition effective_rate_limit equals
     match effective_average_tax_rate with pattern
     -- Absent: $0
-    -- Present content rate: foreign_taxed_taxable_base * rate
+    -- Present content rate: (Money.max of $0, foreign_taxed_taxable_base) * (Decimal.max of 0.0, rate)
 
   # Art. 80.1: «se deducirá la menor de las cantidades siguientes».
   label international_double_taxation_deduction_art_80_1
   definition international_double_taxation_deduction equals
-    Money.min of foreign_tax_paid, effective_rate_limit
+    Money.min of (Money.max of $0, foreign_tax_paid), (Money.max of $0, effective_rate_limit)
 ```
 
 `foreign_tax_paid` es el importe de la letra a) y `foreign_taxed_taxable_base`, ya calculado, el de la letra b); si el contribuyente no tiene rentas obtenidas y gravadas en el extranjero, entran a `$0` `foreign_tax_paid` y `foreign_income` y la deducción es `$0`, que es el supuesto en que el art. 80.1 no se activa. `net_tax_liability` es la cuota líquida total del art. 79 —suma de las cuotas líquidas estatal y autonómica—, `total_gross_tax` la cuota íntegra total —suma de las cuotas íntegras general y del ahorro, estatal y autonómica—, `income_type_gross_tax` la cuota íntegra del tipo de renta de que se trate y `taxable_base` su base liquidable (decisión 4). `foreign_income` son las rentas obtenidas y gravadas en el extranjero integradas en la base imponible de ese tipo de renta y `positive_income_components` los componentes positivos de esa misma base imponible (decisión 5); la precondición es que `foreign_income` no supere a `positive_income_components`, y su incumplimiento es un error de quien llama, no un supuesto regulado (ADR 003 §4.4). El art. 80.3 se cumple sin regla añadida: obtenida la renta a través de un establecimiento permanente se aplica este mismo artículo y no el art. 22 de la Ley del Impuesto sobre Sociedades, que no es materia de este módulo.
@@ -306,10 +306,10 @@ scope MaternityDeduction2025:
   definition maternity_deduction equals
     Money.sum of (map each child among children_generating_maternity_deduction to
       let amount_in_euros equals
-        (1200.0 * (decimal of child.months_with_entitlement) / 12.0
+        (1200.0 * (Decimal.max of 0.0, (decimal of child.months_with_entitlement)) / 12.0
           + (if child.social_security_registered_later_with_30_days then 150.0 else 0.0))
-        / (decimal of child.taxpayers_sharing_deduction)
-      in $1.00 * amount_in_euros)
+        / (Decimal.max of 1.0, (decimal of child.taxpayers_sharing_deduction))
+      in Money.max of $0, ($1.00 * amount_in_euros))
 
   # Art. 81.2 y 81.3, párrafo tercero, y RIRPF 60.1: incremento de hasta 1.000
   # euros anuales, proporcional a los meses en que se cumplen a la vez los
@@ -324,9 +324,9 @@ scope MaternityDeduction2025:
     Money.sum of (map each child among children_meeting_requirements_except_age to
       let amount_in_euros equals
         Decimal.min of
-          (1000.0 * (decimal of child.custody_expense_months) / 12.0),
-          (decimal of child.custody_expenses)
-      in $1.00 * (amount_in_euros / (decimal of child.taxpayers_sharing_deduction)))
+          (1000.0 * (Decimal.max of 0.0, (decimal of child.custody_expense_months)) / 12.0),
+          (decimal of (Money.max of $0, child.custody_expenses))
+      in Money.max of $0, ($1.00 * (amount_in_euros / (Decimal.max of 1.0, (decimal of child.taxpayers_sharing_deduction)))))
 
   label total_maternity_deduction_art_81
   definition total_maternity_deduction equals
@@ -343,7 +343,8 @@ scope MaternityDeduction2025:
   exception maternity_deduction_reduces_final_tax_due_art_81_4
   definition maternity_deduction_against_final_tax_due
   under condition advance_payment_requested
-  consequence equals total_maternity_deduction - advance_payment_received
+  consequence equals
+    (Money.max of $0, total_maternity_deduction) - (Money.max of $0, advance_payment_received)
 ```
 
 El párrafo tercero del art. 81.1 —fallecimiento de la madre o atribución exclusiva de la guarda y custodia al padre o a un tutor, que «tendrá derecho a la práctica de la deducción pendiente»— identifica a la persona que aplica la deducción, no la cuantía: quien llama al *scope* aporta los requisitos y los meses del contribuyente que la practica. La exclusión del complemento de ayuda para la infancia del art. 81.3, párrafo primero, se aplica al contar los meses: los meses en que alguno de los progenitores lo percibe no entran en `months_with_entitlement`.
@@ -438,9 +439,9 @@ scope DisabledRelativeDeduction2025:
   # divisiones sobre `money`, que redondean en cada paso.
   definition computed_deduction equals
     let amount_in_euros equals
-      1200.0 * (decimal of relative.months_meeting_requirements) / 12.0
-        / (decimal of relative.taxpayers_sharing_deduction)
-    in $1.00 * amount_in_euros
+      1200.0 * (Decimal.max of 0.0, (decimal of relative.months_meeting_requirements)) / 12.0
+        / (Decimal.max of 1.0, (decimal of relative.taxpayers_sharing_deduction))
+    in Money.max of $0, ($1.00 * amount_in_euros)
 
   # El límite del art. 81 bis.2 se compara con la cuantía ya redondeada una sola
   # vez por la definición anterior, de modo que no añade un tercer redondeo: las
@@ -448,7 +449,7 @@ scope DisabledRelativeDeduction2025:
   # comparación es `money` con `money`, exacta (ADR 003 §3.b).
   definition limit_shortens_deduction equals
     contributions_limit_applies
-    and computed_deduction > relative.social_security_contributions
+    and computed_deduction > (Money.max of $0, relative.social_security_contributions)
 
   label disability_relative_deduction_art_81_bis_1_a_and_b
   definition deduction equals computed_deduction
@@ -459,7 +460,7 @@ scope DisabledRelativeDeduction2025:
   exception disability_relative_deduction_art_81_bis_1_a_and_b
   definition deduction
   under condition limit_shortens_deduction
-  consequence equals relative.social_security_contributions
+  consequence equals (Money.max of $0, relative.social_security_contributions)
 
   label requirements_not_met_art_81_bis_1_a_and_b
   exception contributions_limit_art_81_bis_2
@@ -500,9 +501,9 @@ scope LargeFamilyDeduction2025:
   # (ADR 003 §3.c.1 y §3.c.3, divergencia D-3b).
   definition proportional_base_amount equals
     let amount_in_euros equals
-      1200.0 * (decimal of situation.months_meeting_requirements) / 12.0
-        / (decimal of situation.taxpayers_sharing_deduction)
-    in $1.00 * amount_in_euros
+      1200.0 * (Decimal.max of 0.0, (decimal of situation.months_meeting_requirements)) / 12.0
+        / (Decimal.max of 1.0, (decimal of situation.taxpayers_sharing_deduction))
+    in Money.max of $0, ($1.00 * amount_in_euros)
 
   # La cuantía base ya está redondeada una sola vez y las cotizaciones son un
   # importe legal en `money`: el límite del art. 81 bis.2 no añade ningún
@@ -510,7 +511,7 @@ scope LargeFamilyDeduction2025:
   # §3.c.2).
   definition limit_shortens_base_amount equals
     contributions_limit_applies
-    and proportional_base_amount > situation.social_security_contributions
+    and proportional_base_amount > (Money.max of $0, situation.social_security_contributions)
 
   label large_family_base_amount_art_81_bis_1_c
   definition limited_base_amount equals proportional_base_amount
@@ -522,7 +523,7 @@ scope LargeFamilyDeduction2025:
   exception large_family_base_amount_art_81_bis_1_c
   definition limited_base_amount
   under condition limit_shortens_base_amount
-  consequence equals situation.social_security_contributions
+  consequence equals (Money.max of $0, situation.social_security_contributions)
 
   label special_category_increase_not_applicable_art_81_bis_1_c
   definition special_category_increment equals $0
@@ -547,10 +548,10 @@ scope LargeFamilyDeduction2025:
   label children_exceeding_minimum_increase_art_81_bis_1_c
   definition children_exceeding_minimum_increment equals
     let amount_in_euros equals
-      600.0 * (decimal of situation.months_meeting_requirements) / 12.0
-        * (decimal of situation.children_exceeding_minimum_number)
-        / (decimal of situation.taxpayers_sharing_deduction)
-    in $1.00 * amount_in_euros
+      600.0 * (Decimal.max of 0.0, (decimal of situation.months_meeting_requirements)) / 12.0
+        * (Decimal.max of 0.0, (decimal of situation.children_exceeding_minimum_number))
+        / (Decimal.max of 1.0, (decimal of situation.taxpayers_sharing_deduction))
+    in Money.max of $0, ($1.00 * amount_in_euros)
 
   label large_family_deduction_art_81_bis_1_c
   definition deduction equals
@@ -600,16 +601,16 @@ scope DisabledSpouseDeduction2025:
   # divergencia D-3b).
   definition computed_deduction equals
     let amount_in_euros equals
-      1200.0 * (decimal of spouse.months_meeting_requirements) / 12.0
-        / (decimal of spouse.taxpayers_sharing_deduction)
-    in $1.00 * amount_in_euros
+      1200.0 * (Decimal.max of 0.0, (decimal of spouse.months_meeting_requirements)) / 12.0
+        / (Decimal.max of 1.0, (decimal of spouse.taxpayers_sharing_deduction))
+    in Money.max of $0, ($1.00 * amount_in_euros)
 
   # La cuantía ya está redondeada una sola vez y las cotizaciones son un importe
   # legal en `money`: el límite del art. 81 bis.2 no añade ningún redondeo
   # (ADR 003 §3.b y §3.c.2).
   definition limit_shortens_deduction equals
     contributions_limit_applies
-    and computed_deduction > spouse.social_security_contributions
+    and computed_deduction > (Money.max of $0, spouse.social_security_contributions)
 
   label disabled_spouse_deduction_art_81_bis_1_d
   definition deduction equals computed_deduction
@@ -618,7 +619,7 @@ scope DisabledSpouseDeduction2025:
   exception disabled_spouse_deduction_art_81_bis_1_d
   definition deduction
   under condition limit_shortens_deduction
-  consequence equals spouse.social_security_contributions
+  consequence equals (Money.max of $0, spouse.social_security_contributions)
 
   label requirements_not_met_art_81_bis_1_d
   exception contributions_limit_art_81_bis_2_d
@@ -709,10 +710,10 @@ scope LargeFamilyAndDisabilityDeduction2025:
 
   label large_family_and_disability_deduction_art_81_bis
   definition large_family_and_disability_deduction equals
-    disabled_descendants_deduction
-    + disabled_ascendants_deduction
-    + large_family_deduction
-    + disabled_spouse_deduction
+    (Money.max of $0, disabled_descendants_deduction)
+    + (Money.max of $0, disabled_ascendants_deduction)
+    + (Money.max of $0, large_family_deduction)
+    + (Money.max of $0, disabled_spouse_deduction)
 
   label activity_or_benefit_requirement_not_met_art_81_bis_1
   exception large_family_and_disability_deduction_art_81_bis
@@ -731,7 +732,7 @@ scope LargeFamilyAndDisabilityDeduction2025:
   definition large_family_and_disability_deduction_against_final_tax_due
   under condition advance_payment_requested
   consequence equals
-    large_family_and_disability_deduction - advance_payment_received
+    (Money.max of $0, large_family_and_disability_deduction) - (Money.max of $0, advance_payment_received)
 ```
 
 La suma por letras y el total en un solo *scope* evita repetir el prorrateo y el límite: `disabled_descendants_deduction` y `disabled_ascendants_deduction` separan las letras a) y b) porque el art. 81 bis.2 aplica el límite de forma independiente a cada persona y porque el Modelo 100 las recoge en casillas distintas. El último supuesto de la letra c) del art. 81 bis.1 —ascendiente separado legalmente o sin vínculo matrimonial— comparte cuantía con la familia numerosa y por eso es una condición más de la misma letra c), no un *scope* aparte.

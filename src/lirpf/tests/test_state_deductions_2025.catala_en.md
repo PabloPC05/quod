@@ -622,3 +622,52 @@ scope Test_W1_16_Audit_Negative_Deductions_Do_Not_Raise_The_Net_Liability_2025:
   definition unit.article_68_2_to_68_5_deductions equals -$20,000.00
   assertion unit.state_net_tax_liability = $20,200.00
 ```
+
+```catala
+#[test]
+declaration scope Test_Negative_Startup_Investment_Amounts_Produce_No_Deduction_2025:
+  output unit scope State_deductions_2025.StartupInvestmentDeduction2025
+
+scope Test_Negative_Startup_Investment_Amounts_Produce_No_Deduction_2025:
+  definition unit.subscription_amounts_paid equals -$1,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_failed equals false
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $0.00
+  assertion unit.startup_investment_deduction_base = $0.00
+  assertion unit.startup_investment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Negative_Primary_Residence_Amounts_Produce_No_Deduction_2025:
+  output unit scope State_deductions_2025.PrimaryResidenceTransitionalDeduction2025
+
+scope Test_Negative_Primary_Residence_Amounts_Produce_No_Deduction_2025:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals -$1,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction_base = $0.00
+  assertion unit.primary_residence_transitional_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Negative_Donations_Produce_No_Base_Factor_Or_Deduction_2025:
+  output unit scope State_deductions_2025.DonationsDeduction2025
+
+scope Test_Negative_Donations_Produce_No_Base_Factor_Or_Deduction_2025:
+  definition unit.ley_49_2002_deduction_base equals -$500.00
+  definition unit.ley_49_2002_effective_rate equals -0.5
+  definition unit.donations_to_foundations_and_public_utility_associations equals -$500.00
+  definition unit.political_party_dues_and_contributions equals -$700.00
+  definition unit.general_taxable_base equals $10,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $0.00
+  assertion unit.donations_deduction = $0.00
+```
