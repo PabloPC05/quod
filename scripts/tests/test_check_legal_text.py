@@ -610,6 +610,54 @@ class MultiYearSourceSelectionTest(unittest.TestCase):
         )
         self.assertEqual(selected, {"LIRPF_35_2006_2026", "RIRPF_439_2007_2026"})
 
+    def test_modulo_2026_puede_citar_instantanea_historical_of(self) -> None:
+        build_repo_with(
+            self.root,
+            norms=[
+                {"id": "LIRPF_35_2006_2026", "local_path": "sources/lirpf/2026/ley.md", "tax_year": 2026},
+                {
+                    "id": "LIRPF_35_2006_PRE2013",
+                    "local_path": "sources/aux/2012/pre2013.md",
+                    "tax_year": 2012,
+                    "historical_of": "LIRPF_35_2006_2026",
+                    "use_for": ["LIRPF art. 68.1 (redacción a 31-12-2012)"],
+                },
+                {"id": "RIRPF_439_2007_2026", "local_path": "sources/lirpf/2026/reglamento.md", "tax_year": 2026},
+            ],
+            files={
+                "lirpf/2026/ley.md": f"# Ley 2026\n\n{YEAR_2026_TEXT}\n",
+                "lirpf/2026/reglamento.md": "# Reglamento 2026\n\nDisposición reglamentaria de 2026.\n",
+                "aux/2012/pre2013.md": f"# Ley histórica\n\n{YEAR_2026_TEXT}\n",
+            },
+        )
+        module = self.write_annual_module(2026, "sources/aux/2012/pre2013.md", YEAR_2026_TEXT)
+        errors, _warnings = check_legal_text.run(self.root, files=[module])
+        self.assertEqual(errors, [])
+
+    def test_snapshot_of_de_otro_ejercicio_sigue_rechazandose(self) -> None:
+        build_repo_with(
+            self.root,
+            norms=[
+                {"id": "LIRPF_35_2006_2026", "local_path": "sources/lirpf/2026/ley.md", "tax_year": 2026},
+                {
+                    "id": "LIRPF_35_2006_2025",
+                    "local_path": "sources/lirpf/2025/ley.md",
+                    "tax_year": 2025,
+                    "snapshot_of": "LIRPF_35_2006_2026",
+                    "use_for": ["LIRPF art. 68.1"],
+                },
+                {"id": "RIRPF_439_2007_2026", "local_path": "sources/lirpf/2026/reglamento.md", "tax_year": 2026},
+            ],
+            files={
+                "lirpf/2026/ley.md": f"# Ley 2026\n\n{YEAR_2026_TEXT}\n",
+                "lirpf/2026/reglamento.md": "# Reglamento 2026\n\nDisposición reglamentaria de 2026.\n",
+                "lirpf/2025/ley.md": f"# Ley 2025\n\n{YEAR_2026_TEXT}\n",
+            },
+        )
+        module = self.write_annual_module(2026, "sources/lirpf/2025/ley.md", YEAR_2026_TEXT)
+        errors, _warnings = check_legal_text.run(self.root, files=[module])
+        self.assertTrue(any("fuente de otro ejercicio" in error and "2025" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

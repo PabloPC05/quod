@@ -164,6 +164,11 @@ def _year_mismatch_errors(root: Path, modules: Sequence[Path], norms: dict[str, 
             norm = by_path.get(local_path)
             if norm is None or norm.get("tax_year") is None:
                 continue
+            # Una instantánea `historical_of` fija a propósito la redacción de otro
+            # ejercicio (p. ej. la LIRPF a 31-12-2012 a la que remite la ley autonómica)
+            # y su procedencia está declarada en el MANIFEST; no es una cita anual cruzada.
+            if norm.get("historical_of"):
+                continue
             if str(norm["tax_year"]) != year:
                 errors.append(
                     f"Cita de fuente de otro ejercicio en {rel}: {local_path} está fijada para "
