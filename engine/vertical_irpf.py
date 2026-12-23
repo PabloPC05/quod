@@ -22,7 +22,7 @@ Límites que el módulo no resuelve y publica como tales:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 import vertical_catala as vc
@@ -71,6 +71,114 @@ class Assessment:
     def value(self, name: str) -> int | None:
         run = self.values.get(name)
         return None if run is None else run.value
+
+
+@dataclass(frozen=True)
+class FilingOptionsComparison:
+    """Comparación de la cuota líquida agregada de ambas modalidades."""
+
+    individual_total_cents: int
+    joint_total_cents: int
+    recommended_modality: str
+    savings_cents: int
+    individual_assessments: tuple[Assessment, ...]
+    joint_assessment: Assessment
+
+
+def _joint_case(primary_case: Case, spouse_case: Case | None) -> Case:
+    """Une las rentas de la unidad familiar; conserva una sola persona y su mínimo del art. 57."""
+    modality = "SpousesModality" if spouse_case is not None else "ParentAndChildrenModality"
+    if spouse_case is not None:
+        if spouse_case.exercise != primary_case.exercise:
+            raise ValueError("la unidad familiar debe comparar el mismo ejercicio")
+        if spouse_case.person.residence.strip().upper() != primary_case.person.residence.strip().upper():
+            raise ValueError("la declaración conjunta requiere la misma residencia autonómica")
+
+    updates: dict[str, object] = {
+        "filing_mode": "Joint",
+        "family_unit_modality": modality,
+        "lives_with_parent_of_a_member_child": False,
+    }
+    if spouse_case is not None:
+        additive_fields = (
+            "movable_capital_income_cents", "pending_general_capital_losses_cents",
+            "pending_movable_capital_losses_cents", "pending_savings_capital_losses_cents",
+            "rental_gross_cents", "rental_vat_cents", "rental_financing_and_repair_cents",
+            "rental_taxes_and_charges_cents", "rental_doubtful_balances_cents",
+            "rental_third_party_services_cents", "rental_other_expenses_cents",
+            "rental_amortization_cents", "rental_acquisition_cost_cents",
+            "rental_cadastral_value_excluding_land_cents", "imputed_estate_cadastral_value_cents",
+            "imputed_estate_days", "prevision_social_reduction_cents",
+            "primary_residence_transitional_amount_cents", "donations_base_cents",
+            "donations_to_foundations_cents", "political_party_contributions_cents",
+            "primary_residence_exemption_cents", "primary_residence_reinvestment_exemption_cents",
+            "startup_reinvestment_exemption_cents", "over65_annuity_reinvestment_exemption_cents",
+            "capital_gain_abatement_cents",
+        )
+        for name in additive_fields:
+            left, right = getattr(primary_case, name), getattr(spouse_case, name)
+            updates[name] = (left or 0) + (right or 0)
+        left_business, right_business = primary_case.business_income_cents, spouse_case.business_income_cents
+        if left_business is not None or right_business is not None:
+            updates["business_income_cents"] = (left_business or 0) + (right_business or 0)
+
+        left_comp, right_comp = primary_case.compensation, spouse_case.compensation
+        if left_comp is None:
+            updates["compensation"] = right_comp
+        elif right_comp is not None:
+            if left_comp.contract_kind != right_comp.contract_kind:
+                raise ValueError("no se pueden agregar compensaciones de canales distintos en esta ruta")
+            updates["compensation"] = replace(
+                left_comp,
+                gross_cents=(left_comp.gross_cents or 0) + (right_comp.gross_cents or 0),
+                withholding_cents=left_comp.withholding_cents + right_comp.withholding_cents,
+                social_security_cents=left_comp.social_security_cents + right_comp.social_security_cents,
+                invoice_recoverable_iva_cents=(
+                    left_comp.invoice_recoverable_iva_cents + right_comp.invoice_recoverable_iva_cents
+                ),
+            )
+        updates["notes"] = tuple(primary_case.notes) + tuple(spouse_case.notes)
+    return replace(primary_case, **updates)
+
+
+def compare_filing_options(
+    primary_case: Case, spouse_case: Case | None = None, *, backend: object = vc
+) -> FilingOptionsComparison:
+    """Compara la suma individual con una conjunta calculada por la cadena Catala.
+
+    `backend` puede ser `vertical_catala`, `bridge` o la cadena "c". El mínimo personal y
+    familiar conjunto se calcula una sola vez, al evaluar el caso agregado con el primer declarante.
+    """
+    if backend is vc or backend == "python":
+        individual = (
+            assess(replace(primary_case, filing_mode="Individual", family_unit_modality="NotInFamilyUnit")),
+        )
+        if spouse_case is not None:
+            individual += (
+                assess(replace(spouse_case, filing_mode="Individual", family_unit_modality="NotInFamilyUnit")),
+            )
+        joint = assess(_joint_case(primary_case, spouse_case))
+    else:
+        import bridge
+        chosen = bridge if backend == "c" else backend
+        if chosen is not bridge:
+            raise ValueError("backend debe ser vertical_catala, bridge o 'c'")
+        with bridge.as_backend():
+            individual = (
+                assess(replace(primary_case, filing_mode="Individual", family_unit_modality="NotInFamilyUnit")),
+            )
+            if spouse_case is not None:
+                individual += (
+                    assess(replace(spouse_case, filing_mode="Individual", family_unit_modality="NotInFamilyUnit")),
+                )
+            joint = assess(_joint_case(primary_case, spouse_case))
+    individual_total = sum(a.value("modelo100_total_net_tax_liability") or 0 for a in individual)
+    joint_total = joint.value("modelo100_total_net_tax_liability") or 0
+    if joint_total < individual_total:
+        recommended, savings = "joint", individual_total - joint_total
+    else:
+        recommended, savings = "individual", joint_total - individual_total
+    return FilingOptionsComparison(individual_total, joint_total, recommended, savings, individual, joint)
 
 
 # --------------------------------------------------------------------------- #

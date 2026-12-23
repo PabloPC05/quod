@@ -50,8 +50,8 @@ def _blocking(case: facts.Case, field: str) -> list[facts.FactGap]:
 # --------------------------------------------------------------------------- #
 
 
-def test_registro_incluye_las_doce_ccaa_auditadas(synthetic_case):
-    assert facts.SUPPORTED_IRPF_RESIDENCES == ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC")
+def test_registro_incluye_las_trece_ccaa_auditadas(synthetic_case):
+    assert facts.SUPPORTED_IRPF_RESIDENCES == ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC", "CV")
     assert not _blocking(synthetic_case, "person.residence")
 
 

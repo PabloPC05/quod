@@ -15,7 +15,7 @@ from vertical_support import requires_backend
 pytestmark = [pytest.mark.synthetic_non_decisional, requires_backend]
 
 
-TERRITORIES = ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC")
+TERRITORIES = ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC", "CV")
 
 
 @pytest.mark.parametrize("residence", TERRITORIES)
@@ -31,16 +31,62 @@ def test_cada_comunidad_ejecuta_su_cierre_y_tiene_paridad_python_c(synthetic_cas
     assert c_result.terms[1].evidence[0].backend == "c"
 
 
-@pytest.mark.parametrize("residence", ("PV", "NC", "CV", "LR", "IB", "", "comun"))
+@pytest.mark.parametrize("residence", ("PV", "NC", "LR", "IB", "", "comun"))
 def test_territorios_sin_cierre_publican_fuera_de_alcance(synthetic_case, residence):
     case = replace(synthetic_case, person=replace(synthetic_case.person, residence=residence))
     with pytest.raises(irpf.FactsIncomplete, match="no se emite cuota"):
         irpf.assess(case)
 
 
-def test_registro_incluye_las_doce_ccaa_auditadas():
+def test_registro_incluye_las_trece_ccaa_auditadas():
     assert irpf_ccaa.supported_residences() == TERRITORIES
-    assert len(irpf_ccaa.ROUTES) == 12
+    assert len(irpf_ccaa.ROUTES) == 13
+
+
+def test_comparacion_modalidades_matrimonio_paridad_python_c(synthetic_case):
+    primary = replace(
+        synthetic_case,
+        transmission=None,
+        collections=None,
+        person=replace(synthetic_case.person, id="declarante_a", residence="CV"),
+        compensation=replace(synthetic_case.compensation, gross_cents=8_000_000, withholding_cents=0),
+    )
+    spouse = replace(
+        primary,
+        person=replace(primary.person, id="declarante_b"),
+        compensation=replace(primary.compensation, gross_cents=0, withholding_cents=0),
+    )
+    python_result = irpf.compare_filing_options(primary, spouse)
+    c_result = irpf.compare_filing_options(primary, spouse, backend=bridge)
+
+    assert python_result.recommended_modality == "joint"
+    assert python_result.savings_cents > 0
+    assert (c_result.individual_total_cents, c_result.joint_total_cents, c_result.savings_cents) == (
+        python_result.individual_total_cents, python_result.joint_total_cents, python_result.savings_cents
+    )
+
+
+def test_comparacion_modalidades_individual_ventaja_por_progresividad_python_c(synthetic_case):
+    primary = replace(
+        synthetic_case,
+        transmission=None,
+        collections=None,
+        person=replace(synthetic_case.person, id="declarante_a", residence="CV"),
+        compensation=replace(synthetic_case.compensation, gross_cents=5_000_000, withholding_cents=0),
+    )
+    spouse = replace(
+        primary,
+        person=replace(primary.person, id="declarante_b"),
+        compensation=replace(primary.compensation, gross_cents=5_000_000, withholding_cents=0),
+    )
+    python_result = irpf.compare_filing_options(primary, spouse)
+    c_result = irpf.compare_filing_options(primary, spouse, backend=bridge)
+
+    assert python_result.recommended_modality == "individual"
+    assert python_result.savings_cents > 0
+    assert (c_result.individual_total_cents, c_result.joint_total_cents, c_result.savings_cents) == (
+        python_result.individual_total_cents, python_result.joint_total_cents, python_result.savings_cents
+    )
 
 
 def test_rentas_reducciones_y_deducciones_particulares_en_python_y_c(synthetic_case):

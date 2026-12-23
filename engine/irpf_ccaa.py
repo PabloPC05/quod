@@ -38,6 +38,9 @@ ROUTES: dict[str, Route] = {
     "GA": Route("GA", "Galicia", "Galicia_tax_liability", "GaliciaTaxLiability"),
     "MD": Route("MD", "Madrid", "Madrid_regional_settlement", "MadridRegionalSettlement", "madrid"),
     "MC": Route("MC", "Murcia", "Murcia_tax_liability", "MurciaTaxLiability"),
+    "CV": Route(
+        "CV", "Comunitat Valenciana", "Valencia_tax_liability", "ValenciaTaxLiability", "valencia"
+    ),
 }
 
 
@@ -73,6 +76,12 @@ def personal_minimum(code: str, birth_date: Any, accrual_date: Any, state_minimu
         "GA": ("Galicia_minimum", "GaliciaTaxpayerAllowance", "GaliciaPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),
         "AS": ("Asturias_taxpayer_and_ascendants_minimum", "AsturiasTaxpayerMinimum", None, "regional_taxpayer_minimum"),
         "MD": ("Madrid_taxpayer_and_ascendants_minimum", "MadridTaxpayerPersonalAllowance", None, "regional_taxpayer_personal_allowance"),
+        "CV": (
+            "Valencia_minimum",
+            "ValenciaTaxpayerAllowance",
+            "ValenciaPersonalAndFamilyAllowance",
+            "regional_taxpayer_personal_allowance",
+        ),
     }
     if key not in config:
         return state_minimum
@@ -164,6 +173,44 @@ def evaluate(
             "savings_base_regional_gross_tax": gross.regional_savings_gross_tax,
         }
         result = backend.run(route.module, route.scope, CCAA, **_scope_inputs(backend, route.module, route.scope, candidates))
+        return route, result
+
+    if route.kind == "valencia":
+        allocation = backend.run(
+            "Valencia_scale", "ValenciaMinimumAllocation", CCAA,
+            general_taxable_base=general_taxable_base,
+            savings_taxable_base=savings_taxable_base,
+            regional_personal_and_family_allowance=regional_min,
+        )
+        general = backend.run(
+            "Valencia_scale", "ValenciaGeneralScale", CCAA,
+            general_taxable_base=general_taxable_base,
+            regional_personal_and_family_allowance=regional_min,
+            regional_minimum_in_general_base=allocation.regional_minimum_in_general_base,
+            food_annuities_to_children=common["food_annuities_to_children"],
+            children_entitled_to_descendants_allowance=common["children_entitled_to_descendants_allowance"],
+        )
+        savings = backend.run(
+            "Valencia_scale", "ValenciaSavingsScale", CCAA,
+            savings_taxable_base=savings_taxable_base,
+            regional_minimum_in_savings_base=allocation.regional_minimum_in_savings_base,
+        )
+        candidates = {
+            **common,
+            "general_base_regional_gross_tax": general.regional_general_gross_tax,
+            "savings_base_regional_gross_tax": savings.regional_savings_gross_tax,
+            "family_unit_tax_bases_sum": backend.money(
+                _cents(general_taxable_base) + _cents(savings_taxable_base)
+            ),
+            "two_or_more_allowance_generating_descendants": backend.boolean(False),
+            "additional_provision_48_deduction_imputed_to_regional_quota": zero,
+        }
+        result = backend.run(
+            route.module,
+            route.scope,
+            CCAA,
+            **_scope_inputs(backend, route.module, route.scope, candidates),
+        )
         return route, result
 
     if route.kind == "external_gross":
