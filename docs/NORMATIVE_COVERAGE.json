@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 40,
-        "auditado_with_auditor_report": 5,
+        "auditado": 18,
+        "auditado_with_auditor_report": 0,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 46,
+        "en_curso": 68,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2042,18 +2042,18 @@
       "indexed": true,
       "legalize_path": "es/7f/BOE-A-2006-20764.md",
       "local_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
-      "modules_count": 71,
+      "modules_count": 77,
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 19.8,
-        "verified_of_total": 17.6,
+        "verified_of_computational": 8.9,
+        "verified_of_total": 7.9,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "████▓▓▓▓▓░░░░░░░░░░░",
-      "progress_bar_total": "████▓▓▓▓░░░░░░░░░░░░",
+      "progress_bar_computational": "██▓▓▓▓▓▓▓░░░░░░░░░░░",
+      "progress_bar_total": "██▓▓▓▓▓▓░░░░░░░░░░░░",
       "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
       "snapshots": [
         {
@@ -2618,25 +2618,25 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 11,
+        "pendiente": 17,
         "validado_aeat": 0
       },
-      "modules_in_src": 32,
-      "modules_progress_bar": "█████████████▓▓▓▓▓▓▓",
-      "modules_total_scope": 32,
-      "modules_verified_pct": 65.6,
-      "modules_with_effective_catala": 32,
+      "modules_in_src": 38,
+      "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
+      "modules_total_scope": 38,
+      "modules_verified_pct": 55.3,
+      "modules_with_effective_catala": 38,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 132,
+        "auditado": 110,
         "contrastado": 0,
-        "en_curso": 45,
+        "en_curso": 67,
         "pendiente": 0,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 177,
-      "precepts_progress_bar": "███████████████▓▓▓▓▓",
-      "precepts_verified_pct": 74.6,
+      "precepts_progress_bar": "████████████▓▓▓▓▓▓▓▓",
+      "precepts_verified_pct": 62.1,
       "wave": "1"
     },
     "2": {
@@ -14671,6 +14671,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Withholdings_2025",
+              "module_path": "src/lirpf/2025/withholdings_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Withholdings",
               "module_path": "src/lirpf/2026/withholdings.catala_en.md",
@@ -14681,7 +14688,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "694c0528c830b2ba536829d2705dd6cfb0d31898e09c0dec503f62a633472633",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Normas sobre pagos a cuenta, transmisión y obligaciones formales relativas a activos financieros y otros valores mobiliarios."
         },
         "art-101": {
@@ -14699,6 +14706,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Withholdings_2025",
+              "module_path": "src/lirpf/2025/withholdings_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Withholdings",
               "module_path": "src/lirpf/2026/withholdings.catala_en.md",
@@ -14709,7 +14723,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "e47b4c8b59bcbb4a7bd9713a84783f67173f9abe487a3c7d443f792cfff7c07e",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Importe de los pagos a cuenta."
         },
         "art-12": {
@@ -14761,6 +14775,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Exemptions_and_accrual_2025",
+              "module_path": "src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Exemptions_and_accrual",
               "module_path": "src/lirpf/2026/exemptions_and_accrual.catala_en.md",
@@ -14771,7 +14792,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ae5db24bfd5fea325d7a5bbf9897837c4ce474df25ca593d66e6d0a3df7429ef",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Imputación temporal."
         },
         "art-17": {
@@ -15191,6 +15212,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Capital_gains_rules_2025",
+              "module_path": "src/lirpf/2025/capital_gains_rules_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Capital_gains_rules",
               "module_path": "src/lirpf/2026/capital_gains_rules.catala_en.md",
@@ -15203,7 +15231,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a96e781b8c00435115063999b9de98da3f7f6a1797ca54973ebcfa88b041b1ec",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Concepto."
         },
         "art-34": {
@@ -15213,6 +15241,13 @@
           "label": "art. 34",
           "line": 1494,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Capital_gains_rules_2025",
+              "module_path": "src/lirpf/2025/capital_gains_rules_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -15227,7 +15262,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4767685211caf27102d1bcb63c2cd54377d96c581c0d1f171513a236ee173fab",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Importe de las ganancias o pérdidas patrimoniales. Norma general."
         },
         "art-35": {
@@ -15237,6 +15272,13 @@
           "label": "art. 35",
           "line": 1504,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Capital_gains_rules_2025",
+              "module_path": "src/lirpf/2025/capital_gains_rules_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -15251,7 +15293,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "610608088298c0059acfad10d4b1f5cc9b257354da5976b6a21161b7d6751ade",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Transmisiones a título oneroso."
         },
         "art-36": {
@@ -15261,6 +15303,13 @@
           "label": "art. 36",
           "line": 1520,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Capital_gains_rules_2025",
+              "module_path": "src/lirpf/2025/capital_gains_rules_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -15275,7 +15324,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c70b5d0403d98227552eb97e44f98c9aaec4bc26f7f10aaf048c0a253b3c8fe0",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Transmisiones a título lucrativo."
         },
         "art-37": {
@@ -15285,6 +15334,13 @@
           "label": "art. 37",
           "line": 1532,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Capital_gains_rules_2025",
+              "module_path": "src/lirpf/2025/capital_gains_rules_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -15299,7 +15355,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "aa5d32dbc4cbfa3d448ba402434c36d974dea9ba46fcfd4670318f45de248e5c",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Normas específicas de valoración."
         },
         "art-38": {
@@ -15309,6 +15365,13 @@
           "label": "art. 38",
           "line": 1646,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Capital_gains_exemptions_2025",
+              "module_path": "src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -15321,7 +15384,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ed2cee18b2d3ba7fc682d70f841d56547a4b9f42b421ffc0619adba5f229c5ea",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Ganancias excluidas de gravamen en supuestos de reinversión."
         },
         "art-39": {
@@ -15331,6 +15394,13 @@
           "label": "art. 39",
           "line": 1672,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Capital_gains_exemptions_2025",
+              "module_path": "src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -15343,7 +15413,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "57918f4f8587f033f67471eda132231d2e5d39d95fa278ee5542396a1581df17",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Ganancias patrimoniales no justificadas."
         },
         "art-4": {
@@ -16005,6 +16075,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Exemptions_and_accrual_2025",
+              "module_path": "src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Exemptions_and_accrual",
               "module_path": "src/lirpf/2026/exemptions_and_accrual.catala_en.md",
@@ -16015,7 +16092,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6fd2c79e2f4d8910f86663055e26261820d70f8bdc5c5fa940d8b11c817db837",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Hecho imponible."
         },
         "art-60": {
@@ -16393,6 +16470,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Exemptions_and_accrual_2025",
+              "module_path": "src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Exemptions_and_accrual",
               "module_path": "src/lirpf/2026/exemptions_and_accrual.catala_en.md",
@@ -16403,7 +16487,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "079af6c16392ca9a0a60c89fe1a3153ea59cd3388cc34a48bd91f6deef68f2da",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Rentas exentas."
         },
         "art-70": {
@@ -17267,6 +17351,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Imputed_income",
               "module_path": "src/lirpf/2026/imputed_income.catala_en.md",
@@ -17277,7 +17368,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6b8a0a7c76631a0260fcebfdc38f89e4ad61a6d12606475bb060e437d4b7f5d3",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Imputación de rentas inmobiliarias."
         },
         "art-86": {
@@ -17287,6 +17378,13 @@
           "label": "art. 86",
           "line": 2965,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17299,7 +17397,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8142daa116313cf2be3fec6d14973c95b34bc3a60fccafa0d7eeed2627fcf15a",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Régimen de atribución de rentas."
         },
         "art-87": {
@@ -17309,6 +17407,13 @@
           "label": "art. 87",
           "line": 2969,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17321,7 +17426,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "467dcbcb63716a41eb7c79d43b1c262b4a297216b795c96c5c5f820f3ead3297",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Entidades en régimen de atribución de rentas."
         },
         "art-88": {
@@ -17331,6 +17436,13 @@
           "label": "art. 88",
           "line": 2979,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17343,7 +17455,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3c0ab2668497eabd93e0c79055737265621659777d017e4d58855a32d6799ffa",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Calificación de la renta atribuida."
         },
         "art-89": {
@@ -17353,6 +17465,13 @@
           "label": "art. 89",
           "line": 2983,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17365,7 +17484,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8e0673c145187386aec77e8c13d5a31fee6827c0f9836b366659823b2b0a9e58",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Cálculo de la renta atribuible y pagos a cuenta."
         },
         "art-90": {
@@ -17375,6 +17494,13 @@
           "label": "art. 90",
           "line": 3007,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17387,7 +17513,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5c85d6e3f2e675bd45102c2f767765defc0ee0e017fe5d45d598831a003db021",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Obligaciones de información de las entidades en régimen de atribución de rentas."
         },
         "art-91": {
@@ -17397,6 +17523,13 @@
           "label": "art. 91",
           "line": 3021,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17409,7 +17542,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "bed8021cb32799c06b5c1d9b1514fece7f405f6647d4a6e1b2543162538bbadf",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Imputación de rentas en el régimen de transparencia fiscal internacional."
         },
         "art-92": {
@@ -17419,6 +17552,13 @@
           "label": "art. 92",
           "line": 3141,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Imputed_income_2025",
+              "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17431,7 +17571,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9d3a0b13511c27006ce77d06e0bde9c31c4ec4dbc797507ae1a2f1716388d892",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Imputación de rentas por la cesión de derechos de imagen."
         },
         "art-93": {
@@ -17465,6 +17605,13 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Filing_obligation_and_modelo100_2025",
+              "module_path": "src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Filing_obligation_and_modelo100",
               "module_path": "src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md",
@@ -17475,7 +17622,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "196213819991ae04516c012204e22c288624a7bc9670e75e6b3d7ce702a82c70",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Obligación de declarar."
         },
         "art-99": {
@@ -17485,6 +17632,13 @@
           "label": "art. 99",
           "line": 3688,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Withholdings_2025",
+              "module_path": "src/lirpf/2025/withholdings_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -17497,7 +17651,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "201af5257cfed4877d9d700d6f6e870f6cf00875431ad77cce969008edb220c7",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Obligación de practicar pagos a cuenta."
         },
         "da-50": {
@@ -30048,6 +30202,61 @@
       "coverage_state": "pendiente",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
+      "module_name": "Capital_gains_exemptions_2025",
+      "module_path": "src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-38",
+            "art-39"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Capital_gains_rules_2025",
+      "module_path": "src/lirpf/2025/capital_gains_rules_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-33",
+            "art-34",
+            "art-35",
+            "art-36",
+            "art-37"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
       "module_name": "Differential_deductions_2025",
       "module_path": "src/lirpf/2025/differential_deductions_2025.catala_en.md",
       "norms": [
@@ -30115,6 +30324,90 @@
           "precepts": [
             "art-19",
             "art-20"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Exemptions_and_accrual_2025",
+      "module_path": "src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-14",
+            "art-6",
+            "art-7"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Filing_obligation_and_modelo100_2025",
+      "module_path": "src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-96"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Imputed_income_2025",
+      "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-85",
+            "art-86",
+            "art-87",
+            "art-88",
+            "art-89",
+            "art-90",
+            "art-91",
+            "art-92"
           ],
           "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
         }
@@ -30342,6 +30635,33 @@
             "art-47",
             "art-48",
             "art-49"
+          ],
+          "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "1"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Withholdings_2025",
+      "module_path": "src/lirpf/2025/withholdings_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2006-20764",
+          "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+          "legalize_path": "es/7f/BOE-A-2006-20764.md",
+          "norm_id": "LIRPF_35_2006",
+          "precepts": [
+            "art-100",
+            "art-101",
+            "art-99"
           ],
           "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
         }
@@ -31963,27 +32283,27 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 79,
+        "pendiente": 85,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
       "skeletons_only": 28,
-      "total_in_src": 377,
-      "with_effective_catala": 349
+      "total_in_src": 383,
+      "with_effective_catala": 355
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 6.4,
-      "verified_of_total": 6.0,
+      "verified_of_computational": 6.1,
+      "verified_of_total": 5.7,
       "with_module_of_computational": 8.4,
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 440,
-      "auditado_with_auditor_report": 115,
+      "auditado": 418,
+      "auditado_with_auditor_report": 110,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 56,
+      "en_curso": 78,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,

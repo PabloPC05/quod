@@ -301,6 +301,88 @@
         ]
       },
       "note": "Deducciones en cuota diferencial IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/capital_gains_rules_2025.catala_en.md": {
+      "module_name": "Capital_gains_rules_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-33",
+          "art-34",
+          "art-35",
+          "art-36",
+          "art-37"
+        ]
+      },
+      "note": "Ganancias y pérdidas patrimoniales IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md": {
+      "module_name": "Capital_gains_exemptions_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-38",
+          "art-39"
+        ]
+      },
+      "note": "Exenciones por reinversión y DT 9.ª IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/imputed_income_2025.catala_en.md": {
+      "module_name": "Imputed_income_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-85",
+          "art-86",
+          "art-87",
+          "art-88",
+          "art-89",
+          "art-90",
+          "art-91",
+          "art-92"
+        ]
+      },
+      "note": "Imputación de rentas inmobiliarias y transparencia IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md": {
+      "module_name": "Exemptions_and_accrual_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-6",
+          "art-7",
+          "art-14"
+        ]
+      },
+      "note": "Rentas exentas e imputación temporal IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/withholdings_2025.catala_en.md": {
+      "module_name": "Withholdings_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-99",
+          "art-100",
+          "art-101"
+        ]
+      },
+      "note": "Retenciones y pagos a cuenta IRPF 2025 (fuente LIRPF_35_2006_2025 y RIRPF_439_2007_2025)."
+    },
+    "src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md": {
+      "module_name": "Filing_obligation_and_modelo100_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-96"
+        ]
+      },
+      "note": "Obligación de declarar e integrador estatal Modelo 100 IRPF 2025 (fuente LIRPF_35_2006_2025)."
     }
   },
   "module_overrides": {},
