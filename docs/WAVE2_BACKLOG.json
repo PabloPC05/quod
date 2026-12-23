@@ -24323,6 +24323,1306 @@
       ],
       "catala_metadata": "declaration scope ValenciaTaxLiability:\n  # Arts. 73 y 74.1 LIRPF: cuota íntegra autonómica de cada tipo de renta, que calcula\n  # Valencia_scale.\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  # Art. 56.3 LIRPF: mínimo personal y familiar autonómico y estatal, para el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los\n  # apartados 2, 3, 4 y 5 del artículo 68».\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del art. 4 de la Ley 13/1997 que el contribuyente\n  # aplica, cada una ya con sus límites y con las incompatibilidades resueltas por quien llama.\n  # La deducción de la letra t) no entra en esta lista: se calcula sobre el resultado.\n  input regional_deductions content list of money\n  # Art. 4.Uno.t): «Por contribuyentes con dos o más descendientes: el 10 % del importe de la cuota\n  # íntegra autonómica, en tributación individual o conjunta, una vez deducidas de la misma las\n  # minoraciones para determinar la cuota líquida autonómica, excluida la presente deducción».\n  input two_or_more_allowance_generating_descendants content boolean\n  # Art. 4.Uno.t).2: «Que la suma de las siguientes bases imponibles no sea superior a 30.000\n  # euros»: la del contribuyente, la de los descendientes con derecho al mínimo y la de los demás\n  # miembros de la unidad familiar que tributen conjuntamente.\n  input family_unit_tax_bases_sum content money\n  # Disposición adicional 48.ª LIRPF: la deducción «aplicable a las unidades familiares\n  # formadas por residentes fiscales en Estados miembros de la Unión Europea o del Espacio\n  # Económico Europeo» (casilla 0566), en la parte imputada a la cuota autonómica, minora\n  # también la base de la letra t). Es lo que el Manual de Renta 2025 resta además de las\n  # demás deducciones autonómicas, «una vez deducidas de la misma las minoraciones para\n  # determinar la cuota líquida autonómica, excluida la presente deducción» (ADR 005 §15).\n  input additional_provision_48_deduction_imputed_to_regional_quota content money\n  internal half_of_article_68_2_to_68_5_deductions content decimal\n  internal regional_deductions_total content decimal\n  # Cuota íntegra autonómica menos el 50 % del art. 68, las deducciones autonómicas y la\n  # DA 48.ª, en `decimal` y con suelo en $0 antes de aplicar el 10 %.\n  internal multi_descendant_deduction_base content decimal\n  internal regional_net_tax_liability_before_floor content decimal\n  # Art. 4.Uno.t): se publica aparte para que el Integrador la reste como una deducción más del\n  # art. 77.1.b) sin volver a calcular su base.\n  output regional_multi_descendant_deduction content money\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n  output regional_net_tax_liability content money\n",
       "catala_metadata_sha256": "a8dddb63cf3e39b57298101a8f186e7a7846571b0a748e47ca587d0d62fbec89"
+    },
+    {
+      "id": "W2-LR-01",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "LaRioja_scale",
+      "title": "Escala autonómica del IRPF: base liquidable general, base del ahorro y cuota íntegra (art. 31)",
+      "articles": [
+        "La Rioja 31",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module LaRioja_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_31": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:388-405",
+        "cuota_integra_73_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2470-2530",
+        "escala_ahorro_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2560-2600"
+      },
+      "scopes": [
+        "LaRiojaMinimumAllocation",
+        "LaRiojaGeneralScale",
+        "LaRiojaSavingsScale",
+        "LaRiojaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,450.00",
+        "$20,200.00",
+        "$35,200.00",
+        "$40,000.00",
+        "$50,000.00",
+        "$60,000.00",
+        "$120,000.00",
+        "8 %",
+        "10,60 %",
+        "13,60 %",
+        "17,80 %",
+        "18,30 %",
+        "19 %",
+        "24,50 %",
+        "27 %",
+        "$6,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "9,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %",
+        "15 %"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/la_rioja/larioja_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_scale_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "LaRiojaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "LaRiojaSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "LaRiojaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "LaRiojaMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "LaRiojaMinimumAllocation",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-LR-02",
+          "from_scope": "LaRiojaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "LaRiojaGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "LaRiojaGeneralScale",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-LR-02",
+          "from_scope": "LaRiojaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "LaRiojaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "LaRiojaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 58, 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "LaRiojaSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "rounding_notes": [
+        "La escala se aplica con `Fiscal_math.ProgressiveScale`: la cuota de cada tramo se arrastra en la aritmética del módulo de escala y el único redondeo a céntimos es el de la cuota íntegra que la ley publica en la columna «Cuota íntegra» (AGENTS.md §5.4).",
+        "`regional_general_average_tax_rate` (art. 74.2 LIRPF) es una fracción en [0, 1] con dos decimales de porcentaje (cuatro de fracción) y devuelve `Absent` cuando la base liquidable es cero (ADR 003 §3.e.4)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 31 (redacción del art. 1.1 de la Ley 13/2023, de 28 de diciembre): ocho filas del 8 % al 27 %, con la columna «Resto base liquidable – Hasta euros» y «En adelante» en la última.",
+        "El límite de cada tramo pertenece al tramo inferior (ADR 003 §1.2): la columna «Cuota íntegra» cierra al céntimo y es la prueba aritmética de la tabla. 12.450 × 8 % = 996,00; 996,00 + 7.750 × 10,6 % = 1.817,50; 1.817,50 + 15.000 × 13,6 % = 3.857,50; 3.857,50 + 4.800 × 17,8 % = 4.711,90; 4.711,90 + 10.000 × 18,3 % = 6.541,90; 6.541,90 + 10.000 × 19 % = 8.441,90; 8.441,90 + 60.000 × 24,5 % = 23.141,90; en adelante, 27 %.",
+        "La Ley 10/2017 no aprueba escala autonómica para la base liquidable del ahorro: se aplica la del art. 76.1.º LIRPF (0 a 6.000 al 9,5 %; hasta 50.000 al 10,5 %; hasta 200.000 al 11,5 %; hasta 300.000 al 13,5 %; en adelante al 15 %) con la minoración del número 2.º, y el módulo la declara como escala propia (`regional_savings_scale`) para que el Coder no la reimplemente.",
+        "Art. 31 ter (deflactación automática cuando el IPC de La Rioja de diciembre supere el 3 %): no hay escala ni mínimos deflactados aprobados para 2026 —el art. 31 conserva la tabla de 2023 y el art. 31 bis las cuantías de 2026—, así que no se modela; ver `out_of_scope`.",
+        "El art. 31 no incluye ninguna nota «Téngase en cuenta» con efectos 2027: las notas del fichero fijado son las de las leyes 1/2019, 2/2020 y 13/2023 y todas están ya en el cuerpo."
+      ],
+      "catala_metadata": "declaration scope LaRiojaMinimumAllocation:\n  # Art. 31 de la Ley 10/2017 y art. 74.1.2.º LIRPF: la escala autonómica se aplica a la base\n  # liquidable general y la cuota resultante se minora en el importe derivado de aplicar la\n  # misma escala a la parte de la base liquidable general correspondiente al mínimo personal y\n  # familiar (art. 56.2 LIRPF, cuyo párrafo tercero es el caso de base general cero).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 31 bis y arts. 56.3, 57 a 60 LIRPF: mínimo personal y familiar autonómico del ejercicio.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope LaRiojaGeneralScale:\n  # Art. 31: tabla de ocho filas, del 8 % al 27 % (redacción del art. 1.1 de la Ley 13/2023).\n  input general_taxable_base content money\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k LIRPF) y derecho de\n  # los hijos a la aplicación del mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal scale_base content money\n  internal full_scale_gross_tax content money\n  internal minimum_scale_gross_tax content money\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, expresado con dos decimales.\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope LaRiojaSavingsScale:\n  # Art. 76.1.º LIRPF: la Ley 10/2017 no ha aprobado escala propia para la base liquidable del\n  # ahorro, así que se aplica la estatal del número 1.º con la minoración del número 2.º.\n  input savings_taxable_base content money\n  input regional_minimum_in_savings_base content money\n  internal art_76_scale content list of Fiscal_math.ScaleBracket\n  internal full_scale_gross_tax content money\n  internal minimum_scale_gross_tax content money\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope LaRiojaGrossTax:\n  # Art. 73 LIRPF: la cuota íntegra autonómica es la suma de las cuotas de la base liquidable\n  # general y de la del ahorro.\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "catala_metadata_sha256": "bda2d98d2c4d0f72b7ebcfcaea05390f0d327699def76f3ac7b7c314a11826fe",
+      "scope_count": 4
+    },
+    {
+      "id": "W2-LR-04",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "LaRioja_birth_and_adoption_deduction",
+      "title": "Deducción por nacimiento y adopción de hijos (art. 32.1)",
+      "articles": [
+        "La Rioja 32.1"
+      ],
+      "additional_articles": [
+        "LIRPF 58"
+      ],
+      "module_header": "> Module LaRioja_birth_and_adoption_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_adopcion": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:449-462"
+      },
+      "scopes": [
+        "LaRiojaBirthOrAdoptionDeduction"
+      ],
+      "boundary_thresholds": [
+        "tercero y sucesivos"
+      ],
+      "fixed_amounts": [
+        "$600.00",
+        "$750.00",
+        "$900.00",
+        "$60.00"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "target_file": "src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_birth_and_adoption_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_birth_and_adoption_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaBirthOrAdoptionDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
+        }
+      ],
+      "rounding_notes": [
+        "La mitad del importe en declaración individual se arrastra en `decimal` (`importe / decimal of taxpayers_sharing_deduction`) y se convierte a `money` una sola vez al sumar la lista de hijos (ADR 003 §3.c.1): 600 / 2 = 300,00 y 750 / 2 = 375,00, la suma del ejemplo del Manual."
+      ],
+      "notes": [
+        "Copia literal del art. 32.1: 600 euros el primer hijo, 750 el segundo y 900 el tercero y sucesivos; «En caso de nacimientos o adopciones múltiples, la deducción que corresponde a cada hijo se incrementará en 60 euros».",
+        "Reparto entre declarantes: «Cuando los hijos nacidos o adoptados en el periodo impositivo convivan con ambos progenitores o adoptantes, el importe de la deducción se practicará por mitad en la declaración de cada uno de los progenitores o adoptantes, salvo que estos tributen presentando una única declaración conjunta, en cuyo caso se aplicará en la misma la totalidad del importe que corresponda por esta deducción».",
+        "El número de orden puede ser distinto para cada progenitor: «En el caso de que el número de hijos de cada progenitor dé lugar a la aplicación de un importe diferente, ambos se aplicarán la deducción que corresponda en función del número de hijos preexistente. Si dándose esta circunstancia la declaración fuere conjunta, la deducción será la suma de lo que a cada uno correspondería si la declaración fuera individual». El Manual de Renta 2025 lo resuelve con un ejemplo publicado: un matrimonio con un hijo previo de él y un nacimiento común da 600 ÷ 2 = 300 euros a ella, 750 ÷ 2 = 375 a él y 675 euros en la declaración conjunta. Por eso la estructura lleva el orden del mismo hijo para el otro progenitor y la conjunta suma las dos mitades.",
+        "«Precisión: para determinar número de orden de los hijos nacidos o adoptados en el año, deben computarse todos los hijos del contribuyente, convivan o no con él, independientemente de su edad, estado civil, lugar de residencia o cualquier otra circunstancia» (Manual de Renta 2025): el orden llega como dato del llamador y el scope no lo deduce de `Descendant`.",
+        "Requisito de convivencia a la fecha de devengo y hecho del nacimiento o la adopción en el periodo: datos del llamador (art. 61.3.ª LIRPF y `TaxPeriod.accrual_date`)."
+      ],
+      "catala_metadata": "declaration structure LaRiojaBornOrAdoptedChild:\n  # Art. 32.1: «Por cada hijo nacido o adoptado en el periodo impositivo, que conviva con el\n  # contribuyente en la fecha de devengo del impuesto». El número de orden se cuenta como precisa el\n  # Manual de Renta 2025: «para determinar número de orden de los hijos nacidos o adoptados en el año,\n  # deben computarse todos los hijos del contribuyente, convivan o no con él, independientemente\n  # de su edad, estado civil, lugar de residencia o cualquier otra circunstancia». Precondición:\n  # >= 1.\n  data child_order content integer\n  # Art. 32.1, párrafo cuarto: «En caso de nacimientos o adopciones múltiples, la deducción que\n  # corresponde a cada hijo se incrementará en 60 euros».\n  data multiple_birth content boolean\n  # Art. 32.1, párrafo tercero: «En el caso de que el número de hijos de cada progenitor dé\n  # lugar a la aplicación de un importe diferente, ambos se aplicarán la deducción que\n  # corresponda en función del número de hijos preexistente»: número de orden del mismo hijo\n  # para el otro progenitor o adoptante. `Absent` cuando no convive con un segundo progenitor.\n  data other_parent_child_order content optional of integer\n\ndeclaration scope LaRiojaBirthOrAdoptionDeduction:\n  # Art. 32.1.a), b) y c): 600 euros el primero, 750 el segundo y 900 el tercero y sucesivos.\n  input born_or_adopted_children content list of LaRiojaBornOrAdoptedChild\n  # Art. 32.1, párrafo segundo: «el importe de la deducción se practicará por mitad en la\n  # declaración de cada uno de los progenitores o adoptantes, salvo que estos tributen\n  # presentando una única declaración conjunta, en cuyo caso se aplicará en la misma la\n  # totalidad del importe que corresponda por esta deducción».\n  input filing_mode content Fiscal_types.FilingMode\n  # Contribuyentes con derecho a la deducción que comparten al hijo: 2 en las declaraciones\n  # individuales de los dos progenitores y 1 en la conjunta. Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  # Importe por hijo en `decimal`: la mitad corresponde a cada progenitor en la declaración\n  # individual y, en la conjunta, se suman «lo que a cada uno correspondería si la declaración\n  # fuera individual». Un único redondeo al convertir la lista a `money`.\n  internal child_deduction_amounts content list of decimal\n  output birth_or_adoption_deduction content money",
+      "catala_metadata_sha256": "41371515364c97a0dd360ca5baadf165a1d0c7a1516a23135fbcd2630ae1bdb7",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-LR-06",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [
+        "W2-LR-03"
+      ],
+      "module_name": "LaRioja_childcare_deductions",
+      "title": "Deducciones por hijos de 0 a 3 años: escuelas infantiles en pequeños municipios, 100 euros mensuales y escuelas infantiles de cualquier municipio (art. 32.3, 32.5 y 32.6)",
+      "articles": [
+        "La Rioja 32.3",
+        "La Rioja 32.5",
+        "La Rioja 32.6"
+      ],
+      "additional_articles": [
+        "La Rioja 32.3 último párrafo",
+        "LIRPF 58"
+      ],
+      "module_header": "> Module LaRioja_childcare_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "escuelas_pequenos_municipios": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:475-488",
+        "cien_euros_mensuales": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:499-508",
+        "escuelas_cualquier_municipio": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:509-520"
+      },
+      "scopes": [
+        "LaRiojaSmallMunicipalityChildcareDeduction",
+        "LaRiojaUnderThreeMonthlyDeduction",
+        "LaRiojaChildcareDeduction"
+      ],
+      "boundary_thresholds": [
+        "tres años"
+      ],
+      "fixed_amounts": [
+        "$600.00",
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "target_file": "src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_childcare_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaSmallMunicipalityChildcareDeduction",
+          "name": "small_municipality_childcare_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaUnderThreeMonthlyDeduction",
+          "name": "under_three_monthly_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaSmallMunicipalityChildcareDeduction",
+          "name": "income_limit_met",
+          "type": "boolean",
+          "from": "W2-LR-03",
+          "from_scope": "LaRiojaDeductionsIncomeLimits",
+          "from_name": "income_limit_met"
+        },
+        {
+          "scope": "LaRiojaChildcareDeduction",
+          "name": "income_limit_met",
+          "type": "boolean",
+          "from": "W2-LR-03",
+          "from_scope": "LaRiojaDeductionsIncomeLimits",
+          "from_name": "income_limit_met"
+        }
+      ],
+      "rounding_notes": [
+        "El límite de 600 euros es **por menor**: el scope recorre la lista de hijos y aplica `min(porcentaje × gasto; 600)` a cada uno, con un solo redondeo por sumando y el suelo en `$0` de toda deducción en cuota (ADR 003 §4.1 y ADR 004 §8).",
+        "El prorrateo entre los progenitores con derecho se arrastra en `decimal` sobre el importe y sobre el límite a la vez (son el mismo cociente), y el resultado se convierte a `money` una sola vez.",
+        "La deducción del art. 32.5 son 100 euros por mes y por hijo: la suma de meses se hace en `decimal` y se convierte una sola vez, sin dividir por 12 (el importe es mensual, no anual)."
+      ],
+      "notes": [
+        "Los tres apartados son el mismo bloque de cuidado de hijos de 0 a 3 años: el 32.3 y el 32.6 son porcentajes del gasto de escolarización con el mismo tope de 600 euros por menor y el 32.5 es la cuantía mensual por hijo en pequeños municipios.",
+        "Art. 32.3: «podrán deducir un 30 % de las cantidades abonadas en escuelas infantiles, centros de educación infantil o personal contratado para el cuidado de hijos de 0 a 3 años, con el límite máximo de 600 euros por menor. En caso de declaraciones individuales, el importe de las cantidades abonadas y el límite máximo a deducir se prorratearán por partes iguales entre los progenitores con derecho a su aplicación». El Manual de Renta 2025 precisa que el prorrateo solo procede «cuando ambos progenitores puedan aplicar el mínimo por descendientes por el hijo que origina el gasto» y que, si solo uno tiene derecho, «este aplicará la deducción por la totalidad de las cantidades satisfechas con el límite máximo de 600 euros»: el número de declarantes lo aporta el llamador.",
+        "Art. 32.6: «podrán deducir un 20 % de los gastos de escolarización no subvencionados por cada hijo de 0 a 3 años matriculado en una escuela o centro de educación infantil de cualquier municipio de La Rioja, con el límite máximo de 600 euros por hijo» y prorrateo en individual. El Manual añade dos reglas de cómputo que el llamador aplica en el gasto: «Si el hijo cumple tres años durante el ejercicio, se podrá aplicar la deducción por los gastos de escolarización satisfechos hasta el mes anterior al cumplimiento de esa edad» y se puede deducir por los hijos fallecidos en el año.",
+        "Art. 32.5: «podrán deducir 100 euros mensuales por cada hijo de 0 a 3 años» con residencia en un pequeño municipio mantenida tres años; «Para aplicar la presente deducción, el último día de cada mes deberán concurrir estas dos circunstancias: residir en uno de los municipios mencionados y tener un hijo de 0 a 3 años con derecho a mínimo por descendientes» y «En el caso de presentación de declaraciones individuales, el importe de 100 euros mensuales se prorrateará por partes iguales entre los progenitores que cumplan los requisitos». El Manual precisa que «En caso de fallecimiento del hijo o del progenitor, la deducción no resulta aplicable por el mes en el que haya tenido lugar el fallecimiento, incluso si se ha producido el último día del mes»: los meses computables llegan ya depurados.",
+        "El art. 32.5 no lleva el límite de base liquidable del art. 32.3 y 32.6: la deducción mensual no depende de la renta y por eso no consume `income_limit_met`.",
+        "Ninguno de los tres apartados declara incompatibilidad con los otros dos ni con el art. 32.1: se publican por separado y el llamador entrega el importe que corresponda a cada uno (ADR 004 §2). El art. 32.3 y el art. 32.6 gravan los mismos gastos y son compatibles: el Manual no publica incompatibilidad en ninguna de las dos páginas (ADR 006 §13)."
+      ],
+      "catala_metadata": "declaration structure LaRiojaChildcareExpense:\n  # Art. 32.3 y 32.6: «La base de esta deducción tendrá como límite para cada hijo el importe\n  # total del gasto efectivo no subvencionado satisfecho en el ejercicio a la escuela o centro de\n  # educación infantil»: cantidad ya acotada, no subvencionada y sin rendimientos en especie\n  # exentos del art. 42.3.b) o d) LIRPF.\n  data deductible_childcare_expenses content money\n\ndeclaration structure LaRiojaUnderThreeChildMonths:\n  # Art. 32.5: «el último día de cada mes deberán concurrir estas dos circunstancias: residir en\n  # uno de los municipios mencionados y tener un hijo de 0 a 3 años con derecho a mínimo por\n  # descendientes». Meses del período en que se cumplen ambas. Precondición: de 0 a 12.\n  data qualifying_months content integer\n\ndeclaration scope LaRiojaSmallMunicipalityChildcareDeduction:\n  # Art. 32.3: «podrán deducir un 30 % de las cantidades abonadas en escuelas infantiles, centros\n  # de educación infantil o personal contratado para el cuidado de hijos de 0 a 3 años, con el\n  # límite máximo de 600 euros por menor».\n  input children content list of LaRiojaChildcareExpense\n  # «En caso de declaraciones individuales, el importe de las cantidades abonadas y el límite\n  # máximo a deducir se prorratearán por partes iguales entre los progenitores con derecho a su\n  # aplicación». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  # Art. 32.3, último párrafo: «Solo podrán aplicarse esta deducción los contribuyentes cuya base\n  # liquidable general ... no exceda de 18.030 euros en tributación individual o de 30.050 euros\n  # en tributación conjunta, siempre que la base liquidable del ahorro ... no supere los 1.800\n  # euros» (W2-LR-03).\n  input income_limit_met content boolean\n  # Un importe por menor en `decimal`, con el suelo en $0 y un único redondeo por sumando.\n  internal child_amounts content list of decimal\n  output small_municipality_childcare_deduction content money\n\ndeclaration scope LaRiojaUnderThreeMonthlyDeduction:\n  # Art. 32.5: «podrán deducir 100 euros mensuales por cada hijo de 0 a 3 años».\n  input children content list of LaRiojaUnderThreeChildMonths\n  # «En el caso de presentación de declaraciones individuales, el importe de 100 euros mensuales\n  # se prorrateará por partes iguales entre los progenitores que cumplan los requisitos para\n  # tener derecho a ello». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal child_amounts content list of decimal\n  output under_three_monthly_deduction content money\n\ndeclaration scope LaRiojaChildcareDeduction:\n  # Art. 32.6: «podrán deducir un 20 % de los gastos de escolarización no subvencionados por cada\n  # hijo de 0 a 3 años matriculado en una escuela o centro de educación infantil de cualquier\n  # municipio de La Rioja, con el límite máximo de 600 euros por hijo».\n  input children content list of LaRiojaChildcareExpense\n  # «En el caso de progenitores con derecho a deducción por el mismo descendiente y que presenten\n  # declaraciones individuales, el importe se prorrateará por partes iguales entre ambos».\n  # Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  # Art. 32.6, párrafo quinto: el mismo límite de base liquidable de la letra común (W2-LR-03).\n  input income_limit_met content boolean\n  internal child_amounts content list of decimal\n  output childcare_deduction content money",
+      "catala_metadata_sha256": "ddabfa9945cebd26e63e29bd9bee6c27fcc58295827d5d3893f65471a569636e",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-LR-09",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [
+        "W2-LR-03"
+      ],
+      "module_name": "LaRioja_emancipated_young_deductions",
+      "title": "Deducciones por acceso a Internet y por suministro de luz y gas de los jóvenes emancipados (art. 32.9 y 32.10)",
+      "articles": [
+        "La Rioja 32.9",
+        "La Rioja 32.10"
+      ],
+      "additional_articles": [
+        "LIRPF 82.1.2.º",
+        "LIRPF 68.1.3.º (redacción a 31-12-2012)"
+      ],
+      "module_header": "> Module LaRioja_emancipated_young_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "internet": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:569-594",
+        "luz_gas": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:595-622"
+      },
+      "scopes": [
+        "LaRiojaInternetAccessDeduction",
+        "LaRiojaUtilitiesDeduction"
+      ],
+      "boundary_thresholds": [
+        "36 años",
+        "6 meses"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "target_file": "src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_emancipated_young_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_emancipated_young_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaInternetAccessDeduction",
+          "name": "internet_access_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaUtilitiesDeduction",
+          "name": "utilities_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaInternetAccessDeduction",
+          "name": "income_limit_met",
+          "type": "boolean",
+          "from": "W2-LR-03",
+          "from_scope": "LaRiojaDeductionsIncomeLimits",
+          "from_name": "income_limit_met"
+        },
+        {
+          "scope": "LaRiojaUtilitiesDeduction",
+          "name": "income_limit_met",
+          "type": "boolean",
+          "from": "W2-LR-03",
+          "from_scope": "LaRiojaDeductionsIncomeLimits",
+          "from_name": "income_limit_met"
+        },
+        {
+          "scope": "LaRiojaInternetAccessDeduction",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
+        },
+        {
+          "scope": "LaRiojaUtilitiesDeduction",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje aplicable y el prorrateo entre los convivientes con derecho se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.c.1): el porcentaje no se redondea antes de multiplicar."
+      ],
+      "notes": [
+        "Art. 32.9: «podrán practicar una deducción del 30 % del importe de los gastos anuales facturados y pagados a las empresas suministradoras»; «La deducción se ampliará hasta el 40 % para aquellos contribuyentes jóvenes que constituyan unidades familiares monoparentales o tengan su residencia habitual en un municipio de los relacionados en el anexo I».",
+        "Art. 32.10: «podrán practicar una deducción del 15 % del importe de los gastos anuales facturados y pagados a las empresas suministradoras»; «La deducción se ampliará al 20 % para aquellos contribuyentes jóvenes que tengan su residencia habitual en un municipio de los relacionados en el anexo I»; «La deducción se ampliará al 25 % para contribuyentes jóvenes que constituyan unidades familiares monoparentales».",
+        "En el art. 32.9 el 40 % se aplica cuando concurre «alguna de las siguientes circunstancias» (monoparental o pequeño municipio), de modo que las dos circunstancias no se suman: hay un solo porcentaje. En el art. 32.10 las dos ampliaciones se enuncian en párrafos separados y sin cláusula de alternatividad; se congela la lectura de que tampoco se acumulan y de que, cuando concurren las dos, se aplica el 25 % (la mayor), que confirma el Manual con su disyunción «el 20 o el 25 por 100» (ADR 006 §10).",
+        "«Cuando las circunstancias exigidas en el punto anterior no se den durante todo el período impositivo, el porcentaje del 40 por 100 será aplicable a las cantidades satisfechas durante la parte del mismo en la que se dé alguna de ellas» (art. 32.9) y la misma regla para el 20 % y el 25 % del art. 32.10: el llamador reparte el gasto por tramos y el scope aplica el porcentaje al importe que recibe.",
+        "«tendrá la consideración de joven aquel contribuyente que no haya cumplido los 36 años de edad a la finalización del periodo impositivo»: `completed_age < 36` con la edad a 31 de diciembre (ADR 002 y ADR 003 §1.3). En tributación conjunta el requisito de la edad se exige al contribuyente titular del contrato.",
+        "«En el caso de que convivan en la misma vivienda habitual más de un contribuyente con derecho a la deducción, la misma será prorrateada entre todos ellos»: el número de convivientes con derecho llega como dato.",
+        "Datos del llamador: residencia en La Rioja y en un municipio del anexo I, contrato suscrito «El contrato deberá suscribirse con una antelación mínima de 6 meses a la fecha de devengo del impuesto y deberá mantenerse, al menos, hasta dicha fecha», contrato de alta (no cambio de titularidad) a nombre del contribuyente, vivienda habitual en propiedad o arrendamiento (el plazo de tres años de permanencia «solo se exige en caso de vivienda en propiedad») y no vinculación a actividad económica. «Esta deducción podrá aplicarse una única vez por vivienda y por contribuyente»: también del llamador."
+      ],
+      "catala_metadata": "declaration scope LaRiojaInternetAccessDeduction:\n  # Art. 32.9 de la Ley 10/2017: «podrán practicar una deducción del 30 % del importe de los\n  # gastos anuales facturados y pagados a las empresas suministradoras»; «La deducción se\n  # ampliará hasta el 40 % para aquellos contribuyentes jóvenes que constituyan unidades\n  # familiares monoparentales o tengan su residencia habitual en un municipio de los relacionados\n  # en el anexo I de la presente ley».\n  input annual_expenses content money\n  # «tendrá la consideración de joven aquel contribuyente que no haya cumplido los 36 años de edad\n  # a la finalización del periodo impositivo». Art. 61.3.ª LIRPF: la edad se determina a la fecha\n  # de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Unidad familiar monoparental del art. 82.1.2.º LIRPF y residencia en un municipio del anexo I.\n  input single_parent_family_unit content boolean\n  input resident_in_small_municipality content boolean\n  # «En el caso de que convivan en la misma vivienda habitual más de un contribuyente con derecho\n  # a la deducción, la misma será prorrateada entre todos ellos». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  # Art. 32.9, párrafo penúltimo: el límite de base liquidable de la letra común (W2-LR-03).\n  input income_limit_met content boolean\n  internal young_taxpayer content boolean\n  internal applicable_rate content decimal\n  # Porcentaje y prorrateo en `decimal`, con un único redondeo al final.\n  internal deduction_before_proration content decimal\n  output internet_access_deduction content money\n\ndeclaration scope LaRiojaUtilitiesDeduction:\n  # Art. 32.10: «podrán practicar una deducción del 15 % del importe de los gastos anuales\n  # facturados y pagados a las empresas suministradoras»; «La deducción se ampliará al 20 % para\n  # aquellos contribuyentes jóvenes que tengan su residencia habitual en un municipio de los\n  # relacionados en el anexo I de la presente ley»; «La deducción se ampliará al 25 % para\n  # contribuyentes jóvenes que constituyan unidades familiares monoparentales».\n  input annual_expenses content money\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input single_parent_family_unit content boolean\n  input resident_in_small_municipality content boolean\n  # «En el caso de que convivan en la misma vivienda habitual más de un contribuyente con derecho\n  # a la deducción, la misma será prorrateada entre todos ellos». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  # Art. 32.10, párrafo penúltimo: el mismo límite de base liquidable (W2-LR-03).\n  input income_limit_met content boolean\n  internal young_taxpayer content boolean\n  # ADR 006 §10: las ampliaciones al 20 % y al 25 % sustituyen al 15 % y no se acumulan; si\n  # concurren las dos circunstancias, el tipo aplicable es el 25 %.\n  internal applicable_rate content decimal\n  internal deduction_before_proration content decimal\n  output utilities_deduction content money",
+      "catala_metadata_sha256": "4c4a295748efe5cf37149fb2f0f7e142c95197f030560abb89630e9545daf4a4",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-LR-12",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "LaRioja_sport_and_ela_deductions",
+      "title": "Deducciones para fomentar el ejercicio físico y la práctica deportiva y para los enfermos de ELA (art. 32.17 y 32.18)",
+      "articles": [
+        "La Rioja 32.17",
+        "La Rioja 32.18"
+      ],
+      "additional_articles": [
+        "LIRPF 56.3",
+        "LIRPF 57 a 60"
+      ],
+      "module_header": "> Module LaRioja_sport_and_ela_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "deporte": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:743-762",
+        "ela": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:763-778"
+      },
+      "scopes": [
+        "LaRiojaSportDeduction",
+        "LaRiojaElaDeduction"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "33 %"
+      ],
+      "fixed_amounts": [
+        "$300.00",
+        "$2,000.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "target_file": "src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_sport_and_ela_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_sport_and_ela_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaSportDeduction",
+          "name": "sport_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaElaDeduction",
+          "name": "ela_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaSportDeduction",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje de cada gasto y el prorrateo del importe y del límite entre los contribuyentes con derecho se arrastran en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1).",
+        "El tope de 300 euros y el de 2.000 euros son importes legales en `money` y se aplican después del reparto, con `Money.min`."
+      ],
+      "notes": [
+        "Art. 32.17: «los gastos del contribuyente, del cónyuge y de aquellas personas que den derecho a la aplicación del mínimo personal y familiar en servicios relativos al ejercicio físico y la práctica deportiva darán derecho a una deducción del 30 % o del 100 % en el caso de mayores de 65 años y de quienes acrediten un grado de discapacidad igual o superior al 33 %. El límite máximo de esta deducción será 300 euros anuales»; «Cuando varios contribuyentes tengan derecho a la aplicación de esta deducción, las cantidades satisfechas y el límite de la misma se prorratearán por partes iguales».",
+        "El 30 % o el 100 % se predica de los gastos de cada persona: «los gastos del contribuyente, del cónyuge y de aquellas personas que den derecho a la aplicación del mínimo personal y familiar» son una lista y el Manual de Renta 2025 reproduce el porcentaje sin agregarlo. Por eso la estructura lleva, por cada persona, su importe y la condición de mayor de 65 años o de discapacidad del 33 %, y el tope de 300 euros es único por declaración.",
+        "«Exclusivamente darán derecho a esta deducción las cantidades desembolsadas por los siguientes servicios»: los prestados en gimnasios e instalaciones deportivas, los de entidades inscritas en el Registro del Deporte de La Rioja, las clases para la práctica del deporte o la educación física y las licencias federativas emitidas por una federación riojana, «realizados en el ámbito territorial de La Rioja» y justificados con factura completa u ordinaria (no simplificada): datos del llamador.",
+        "Art. 32.18: «Los gastos del contribuyente, del cónyuge, y de aquellas personas que den derecho a la aplicación del mínimo personal y familiar relacionados con el diagnóstico y tratamiento de la esclerosis lateral amiotrófica darán derecho a una deducción del 50 %. El límite máximo de esta deducción será 2.000 euros anuales»; prorrateo entre contribuyentes con derecho.",
+        "Art. 32.18: solo dan derecho «Los servicios prestados por profesionales sanitarios», «Los tratamientos sanitarios prescritos por profesionales sanitarios» y «Los destinados a paliar los síntomas de la enfermedad», con factura completa u ordinaria: el importe llega ya depurado."
+      ],
+      "catala_metadata": "declaration structure LaRiojaSportExpense:\n  # Art. 32.17: «los gastos del contribuyente, del cónyuge y de aquellas personas que den derecho a\n  # la aplicación del mínimo personal y familiar en servicios relativos al ejercicio físico y la\n  # práctica deportiva»: un importe por cada una de esas personas.\n  data amounts_paid content money\n  # Art. 32.17: «una deducción del 30 % o del 100 % en el caso de mayores de 65 años y de quienes\n  # acrediten un grado de discapacidad igual o superior al 33 %».\n  data beneficiary_over_65 content boolean\n  data beneficiary_disability_level content Fiscal_types.DisabilityLevel\n\ndeclaration scope LaRiojaSportDeduction:\n  # Art. 32.17: «El límite máximo de esta deducción será 300 euros anuales. Cuando varios\n  # contribuyentes tengan derecho a la aplicación de esta deducción, las cantidades satisfechas y\n  # el límite de la misma se prorratearán por partes iguales».\n  input expenses content list of LaRiojaSportExpense\n  input accrual_date content date\n  # Contribuyentes con derecho a la deducción. Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal expense_amounts content list of decimal\n  output sport_deduction content money\n\ndeclaration scope LaRiojaElaDeduction:\n  # Art. 32.18: «Los gastos del contribuyente, del cónyuge, y de aquellas personas que den derecho\n  # a la aplicación del mínimo personal y familiar relacionados con el diagnóstico y tratamiento\n  # de la esclerosis lateral amiotrófica darán derecho a una deducción del 50 %. El límite máximo\n  # de esta deducción será 2.000 euros anuales»; «las cantidades satisfechas y el límite de la\n  # misma se prorratearán por partes iguales».\n  input amounts_paid content money\n  # Contribuyentes con derecho a la deducción. Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal deduction_before_proration content decimal\n  output ela_deduction content money",
+      "catala_metadata_sha256": "ad7d47586da417dd3d6d469be2cb9d30ddf65f718bd7754e3990fe9d003139be",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-IB-03",
+      "module_name": "BalearicIslands_home_sustainability_and_mortgage_deductions",
+      "title": "Deducción por inversiones de mejora de la sostenibilidad de la vivienda habitual y por el incremento del coste de préstamos hipotecarios a tipo variable",
+      "articles": [
+        "Illes Balears 3",
+        "Illes Balears 3 quater"
+      ],
+      "source_lines": {
+        "sostenibilidad": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:242-277",
+        "intereses_hipotecarios": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:318-337"
+      },
+      "scopes": [
+        "BalearicIslandsSustainabilityInvestmentDeduction",
+        "BalearicIslandsVariableMortgageInterestDeduction"
+      ],
+      "boundary_thresholds": [
+        "$10,000.00",
+        "$33,000.00",
+        "$52,800.00",
+        "$0",
+        "$400.00",
+        "50 %"
+      ],
+      "threshold_articles": {
+        "$10,000.00": "art. 3.2: «con un límite máximo de 10.000 euros por periodo impositivo» (base de la deducción)",
+        "$33,000.00": "art. 3.4: «la base imponible total del contribuyente no podrá superar el importe de 33.000 euros en el caso de tributación individual»; art. 3 quater.4 repite el límite",
+        "$52,800.00": "art. 3.4: «ni el importe de 52.800 euros en el caso de tributación conjunta»; art. 3 quater.4 lo repite",
+        "$0": "suelo de la diferencia de intereses del art. 3 quater.1, condición 2.ª: una minoración no puede ser negativa (ADR 003 §4.1)",
+        "$400.00": "art. 3 quater.1, condición 2.ª: «con el límite máximo de 400 euros por contribuyente»",
+        "50 %": "art. 3.1: «una deducción del 50% del importe de las inversiones»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "BalearicIslandsSustainabilityInvestmentDeduction",
+          "name": "sustainability_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsVariableMortgageInterestDeduction",
+          "name": "variable_mortgage_interest_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsSustainabilityInvestmentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsSustainabilityInvestmentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "rounding_notes": [
+        "Art. 3: el 50 % y el tope de 10.000 euros se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1): `$1.00 * (Decimal.min of 50 % × Decimal.max of $0, inversión, 10.000)`. El tope es un importe legal entero, sin fracción de céntimo.",
+        "Art. 3 quater: la diferencia de intereses y su tope de 400 euros también se arrastran en `decimal`; el resultado se acota en `$0` porque una minoración nunca es negativa (ADR 003 §4.1) y porque el texto solo prevé la deducción cuando los intereses de 2026 superan los de 2025."
+      ],
+      "notes": [
+        "Art. 3: 50 % de las inversiones que mejoren la calidad y la sostenibilidad de la vivienda habitual, con base máxima de 10.000 euros por periodo impositivo, exigiendo mejora de al menos un nivel de la calificación energética (art. 3.3) y, si el contribuyente es el arrendador, los cuatro requisitos del art. 3.4.",
+        "El Manual práctico de Renta 2025 («Por determinadas inversiones de mejora de la sostenibilidad en la vivienda habitual», https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/determinadas-inversiones-mejora-sostenibilidad-vivienda-habitual.html) añade una precisión que el texto fijado no contiene: «La base de la deducción del contribuyente no podrá exceder del resultado de aplicar el porcentaje de su titularidad en la vivienda al importe total de las cantidades satisfechas». Se modela como dato del llamador (`investment_amount` ya atribuido), no como regla del scope: el modelo sigue el texto legal (AGENTS.md §1.1).",
+        "Art. 3 quater: deducción temporal solo para 2026 por el incremento del coste de préstamos hipotecarios a tipo variable sobre vivienda habitual: diferencia entre los intereses de 2026 y los de 2025, con el límite de 400 euros por contribuyente y el límite de renta de 33.000 / 52.800 euros. El art. 3 quater.2 la declara incompatible con la deducción estatal por inversión en vivienda habitual de la DT 18.ª LIRPF: la elección es del contribuyente y el llamador entrega $0 en la que no aplique (ADR 004 §2); la incompatibilidad se declara en `incompatibilities` del fragmento.",
+        "El Manual práctico de Renta 2025 no publica esta deducción (la página del capítulo de Illes Balears está actualizada a 17/marzo/2026 y la lista de deducciones no la incluye): ver D-IB-11 en `open_doubts`, «sin cita».",
+        "El art. 3 exige que las inversiones se hagan en un inmueble situado en las Illes Balears y el art. 3 quater que el inmueble sea la vivienda habitual: hechos acreditados del llamador (ADR 003 §4.2)."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsSustainabilityInvestmentDeduction:\n  # Art. 3.1: «una deducción del 50% del importe de las inversiones que mejoren la calidad y la\n  # sostenibilidad de las viviendas», en el inmueble situado en las Illes Balears que\n  # constituya o vaya a constituir la vivienda habitual del contribuyente o de un arrendatario\n  # con contrato suscrito con él.\n  # Art. 3.2: la base es «el importe realmente satisfecho por el contribuyente», con «un límite\n  # máximo de 10.000 euros por periodo impositivo». El llamador entrega el importe ya\n  # atribuido a su porcentaje de titularidad (la precisión del Manual de la AEAT, que no está\n  # en el texto fijado).\n  input investment_amount content money\n  # Art. 3.3: «se mejorará como mínimo en un nivel la calificación de la eficiencia\n  # energética de la vivienda habitual», con el registro previo y posterior de los\n  # certificados: hecho acreditado del llamador (ADR 003 §4.2).\n  input energy_rating_improved content boolean\n  # Art. 3.4, párrafos segundo y siguientes: cuando el contribuyente es el arrendador, contrato\n  # de un año o más, fianza depositada en el Instituto Balear de la Vivienda, rendimiento\n  # declarado como capital inmobiliario y coste no repercutido al arrendatario.\n  input landlord_requirements_met content boolean\n  # Art. 3.4, párrafo primero: «la base imponible total del contribuyente no podrá superar el\n  # importe de 33.000 euros en el caso de tributación individual, ni el importe de 52.800\n  # euros en el caso de tributación conjunta».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deductible_base content decimal\n  output sustainability_investment_deduction content money\n\ndeclaration scope BalearicIslandsVariableMortgageInterestDeduction:\n  # Art. 3 quater.1, párrafo primero: «Para el ejercicio fiscal de 2026, se establece una\n  # deducción por el coste de los intereses abonados por los contribuyentes en contratos de\n  # préstamos o créditos con garantía hipotecaria y con tipo de interés variable suscritos para\n  # financiar la adquisición de vivienda», con el inmueble como vivienda habitual del\n  # contribuyente (condición 1.ª, acreditada por el llamador).\n  input interest_paid_in_tax_year content money\n  input interest_paid_in_previous_year content money\n  # Art. 3 quater.1, condición 2.ª: «la diferencia entre los intereses abonados el año 2026 y\n  # los intereses abonados el 2025, con el límite máximo de 400 euros por contribuyente».\n  # Art. 3 quater.4: el mismo límite de renta de 33.000 / 52.800 euros que el art. 3.4.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 3 quater.3: el incremento del coste se justifica con certificado bancario (hecho del\n  # llamador).\n  input bank_certificate_available content boolean\n  internal income_limit_met content boolean\n  internal interest_cost_increase content decimal\n  output variable_mortgage_interest_deduction content money\n",
+      "catala_metadata_sha256": "ca656a410cd3049fc6e44b5f13ca44256ce44b7c149c8fe78bf178c797df76c7",
+      "scope_count": 2,
+      "module_header": "> Module BalearicIslands_home_sustainability_and_mortgage_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_home_sustainability_and_mortgage_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-IB-06",
+      "module_name": "BalearicIslands_subsidy_average_rate_deductions",
+      "title": "Deducciones por subvenciones y ayudas integradas en la base imponible general que se neutralizan con el tipo medio de gravamen autonómico",
+      "articles": [
+        "Illes Balears 3 ter",
+        "Illes Balears 3 quinquies",
+        "Illes Balears 3 sexties"
+      ],
+      "source_lines": {
+        "emergencia_proteccion_civil": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:310-317",
+        "guerra_oriente_medio": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:338-349",
+        "talidomida": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:350-355"
+      },
+      "scopes": [
+        "BalearicIslandsCivilProtectionEmergencyAidDeduction",
+        "BalearicIslandsMiddleEastWarAidDeduction",
+        "BalearicIslandsThalidomideAidDeduction"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "100 %"
+      ],
+      "threshold_articles": {
+        "$0": "suelo de la deducción: una minoración no puede ser negativa (ADR 003 §4.1) y una base liquidable general cero da un tipo medio `Absent` (ADR 003 §3.e.4)",
+        "100 %": "art. 3 quinquies.2 y art. 3 sexties: la parte proporcional del rendimiento neto reducido y el importe íntegro de la ayuda se deducen al tipo medio, es decir, sin coeficiente reductor distinto del propio tipo"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [
+        "total_gross_income"
+      ],
+      "produces": [
+        {
+          "scope": "BalearicIslandsCivilProtectionEmergencyAidDeduction",
+          "name": "civil_protection_emergency_aid_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsMiddleEastWarAidDeduction",
+          "name": "middle_east_war_aid_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsThalidomideAidDeduction",
+          "name": "thalidomide_aid_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsCivilProtectionEmergencyAidDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-IB-01",
+          "from_scope": "BalearicIslandsGeneralScale",
+          "from_name": "regional_general_average_tax_rate",
+          "note": "La tanda W2-A es paralela: el Coder lo recibe como `input` documentado y el Integrador lo cablea desde la escala."
+        },
+        {
+          "scope": "BalearicIslandsMiddleEastWarAidDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-IB-01",
+          "from_scope": "BalearicIslandsGeneralScale",
+          "from_name": "regional_general_average_tax_rate"
+        },
+        {
+          "scope": "BalearicIslandsThalidomideAidDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-IB-01",
+          "from_scope": "BalearicIslandsGeneralScale",
+          "from_name": "regional_general_average_tax_rate"
+        }
+      ],
+      "rounding_notes": [
+        "El tipo medio entra ya redondeado a dos decimales de porcentaje por `BalearicIslandsGeneralScale` (ADR 003 §3.e.2): el scope no lo vuelve a redondear.",
+        "El producto `tipo medio × importe de la ayuda` se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1).",
+        "La parte proporcional del art. 3 quinquies.2 se calcula como cociente de `decimal` entre el rendimiento neto reducido y el total de ingresos íntegros, con el denominador protegido y un solo redondeo final; el tipo medio se aplica después sobre ese importe.",
+        "Si el tipo medio es `Absent` (base liquidable general cero) la deducción es `$0`: una ayuda que no se integra en ninguna base no puede deducirse al tipo medio (ADR 003 §3.e.4)."
+      ],
+      "notes": [
+        "Los tres artículos comparten la misma estructura: integran en la base imponible general una subvención o ayuda y devuelven, en la cuota íntegra autonómica, el resultado de aplicarle el tipo medio de gravamen autonómico. Por eso van en un mismo ticket (AGENTS.md §5.3: un bloque homogéneo).",
+        "Art. 3 ter: subvenciones y ayudas de la comunidad autónoma por daños de emergencias declaradas por el Consejo de Ministros como zonas afectadas gravemente por una emergencia de protección civil (art. 23 de la Ley 17/2015). El texto fijado dice «el tipo mediano de gravamen»; el Manual de la AEAT (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/subvenciones-ayudas-declaracion-zona-afectada-emergencia.html) lee «el resultado de aplicar el tipo medio de gravamen al importe de la subvención en la base liquidable». Se congela la lectura del Manual (D-IB-12): el tipo mediano no es calculable con los datos del modelo y ninguna fuente lo define.",
+        "Art. 3 quinquies, en la redacción de la disposición final 1.2 del Decreto-ley 1/2026: ayudas de la comunidad autónoma para paliar el impacto de la guerra en Oriente Medio durante 2026, con el tipo medio de gravamen autonómico; el apartado 2 resuelve el caso de ayudas que forman parte de rendimientos de actividades económicas aplicando la parte proporcional del rendimiento neto reducido. Sin página en el Manual de Renta 2025 (ver D-IB-13).",
+        "Art. 3 sexties, añadido por la disposición final 67.2 de la Ley 4/2026: ayudas a las personas afectadas por la talidomida en España durante el periodo 1950-1985, al tipo medio de gravamen. Sin página en el Manual de Renta 2025, que es de 2025 y la deducción entra en vigor el 14-6-2026 (ver D-IB-13).",
+        "Ninguno de los tres artículos fija límite de renta ni tope en euros: el único límite es el propio tipo medio, por eso no hay entradas en `global_caps`."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsCivilProtectionEmergencyAidDeduction:\n  # Art. 3 ter, párrafo primero: contribuyentes «que integren en la base imponible general\n  # rendimientos correspondientes a subvenciones o ayudas públicas otorgadas por la comunidad\n  # autónoma de las Illes Balears por razón de daños que lleven causa de emergencias ... hayan\n  # sido declaradas por el Consejo de Ministros como zonas afectadas gravemente por una\n  # emergencia de protección civil».\n  input subsidy_included_in_regional_general_base content money\n  # Art. 3 ter, párrafo segundo: «El importe de esta deducción será el resultado de aplicar el\n  # tipo mediano de gravamen al importe de la subvención en la base liquidable». El Manual de\n  # la AEAT lee «el tipo medio de gravamen»; entra como `optional of decimal` la salida\n  # `regional_general_average_tax_rate` de BalearicIslandsGeneralScale (W2-IB-01), con\n  # `Absent` cuando la base liquidable general es cero (ADR 003 §3.e.4).\n  input regional_general_average_tax_rate content optional of decimal\n  internal applicable_average_tax_rate content decimal\n  output civil_protection_emergency_aid_deduction content money\n\ndeclaration scope BalearicIslandsMiddleEastWarAidDeduction:\n  # Art. 3 quinquies.1: «Los contribuyentes que integren en la base imponible general ... el\n  # importe correspondiente a subvenciones o ayudas otorgadas por la Comunidad Autónoma de las\n  # Illes Balears que tengan por objeto paliar el impacto provocado por la guerra en Oriente\n  # Medio durante el año 2026 pueden aplicar una deducción en la cuota íntegra autonómica».\n  input subsidy_included_in_regional_general_base content money\n  # Art. 3 quinquies.1, párrafo segundo: «el resultado de aplicar el tipo medio de gravamen\n  # autonómico sobre el importe de la subvención o ayuda integrado en la base liquidable\n  # autonómica».\n  input regional_general_average_tax_rate content optional of decimal\n  # Art. 3 quinquies.2: si la ayuda forma parte de los rendimientos de actividades económicas,\n  # la base es «la parte proporcional del rendimiento neto reducido que corresponda a la ayuda\n  # o subvención respecto del total de ingresos íntegros».\n  input includes_business_income content boolean\n  input business_net_income content money\n  input subsidy_share_of_gross_income content decimal\n  # Total de ingresos íntegros de la actividad: denominador de la parte proporcional\n  # (`zero_divisor_fields`).\n  input total_gross_income content money\n  internal applicable_average_tax_rate content decimal\n  internal proportional_business_income content decimal\n  internal deduction_base content decimal\n  output middle_east_war_aid_deduction content money\n\ndeclaration scope BalearicIslandsThalidomideAidDeduction:\n  # Art. 3 sexties: «cuando el contribuyente integre en la base imponible general del impuesto\n  # el importe correspondiente a la ayuda pública destinada a las personas afectadas por la\n  # talidomida en España durante el periodo 1950-1985, podrá aplicar una deducción en la cuota\n  # íntegra autonómica, consistente en el importe resultante de aplicar el tipo medio de\n  # gravamen al importe de la ayuda pública a la base liquidable».\n  input aid_included_in_regional_general_base content money\n  input regional_general_average_tax_rate content optional of decimal\n  internal applicable_average_tax_rate content decimal\n  output thalidomide_aid_deduction content money\n",
+      "catala_metadata_sha256": "f983817baa1f108040ca2992ba0598942fd5742b13dc3198678d7341eb06d43f",
+      "scope_count": 3,
+      "module_header": "> Module BalearicIslands_subsidy_average_rate_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-IB-07",
+      "module_name": "BalearicIslands_education_deductions",
+      "title": "Deducciones por libros de texto, aprendizaje extraescolar de idiomas y estudios superiores fuera de la isla de residencia",
+      "articles": [
+        "Illes Balears 4",
+        "Illes Balears 4 bis",
+        "Illes Balears 4 ter"
+      ],
+      "source_lines": {
+        "libros_texto": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:356-381",
+        "idiomas": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:382-397",
+        "estudios_superiores": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:398-423"
+      },
+      "scopes": [
+        "BalearicIslandsTextbooksDeduction",
+        "BalearicIslandsForeignLanguageLearningDeduction",
+        "BalearicIslandsHigherEducationAwayFromIslandDeduction"
+      ],
+      "boundary_thresholds": [
+        "$220.00",
+        "$350.00",
+        "$110.00",
+        "$33,000.00",
+        "$39,600.00",
+        "$42,900.00",
+        "$52,800.00",
+        "$63,360.00",
+        "$68,640.00",
+        "$8,000.00",
+        "100 %",
+        "15 %",
+        "50 %",
+        "30 años",
+        "30 créditos"
+      ],
+      "threshold_articles": {
+        "$220.00": "art. 4.1: «hasta el límite máximo de 220 euros por hijo»",
+        "$350.00": "art. 4.4: «el límite máximo a que hace referencia el apartado 1 de este artículo será de 350 euros por hijo»",
+        "$110.00": "art. 4 bis.1: «con el límite de 110 euros por hijo»",
+        "$33,000.00": "art. 4.3, 4 bis.3 y 4 ter.3.b): «33.000 euros en el caso de tributación individual»",
+        "$39,600.00": "art. 4.4, párrafo segundo: límite incrementado en un 20 % para familias numerosas o monoparentales (33.000 × 1,2), confirmado por el Manual de la AEAT",
+        "$42,900.00": "art. 4.4, párrafo segundo: límite incrementado en un 30 % para familias numerosas de categoría especial (33.000 × 1,3)",
+        "$52,800.00": "art. 4.3, 4 bis.3 y 4 ter.3.b): «52.800 euros en el caso de tributación conjunta»",
+        "$63,360.00": "art. 4.4, párrafo segundo: 52.800 × 1,2",
+        "$68,640.00": "art. 4.4, párrafo segundo: 52.800 × 1,3",
+        "$8,000.00": "art. 4 ter.3.c): «el descendiente ... no obtenga durante el ejercicio rentas superiores a 8.000 euros»",
+        "100 %": "art. 4.1: «se deducirá el 100% de los importes destinados a estos gastos»",
+        "15 %": "art. 4 bis.1: «se deducirá el 15 % de los importes destinados a dicho aprendizaje»",
+        "50 %": "art. 4 ter.1: «con el límite del 50 % de la cuota íntegra autonómica»",
+        "30 años": "art. 4.4: «Cuando el contribuyente sea menor de 30 años» habilita el límite de 350 euros (ADR 002)",
+        "30 créditos": "art. 4 ter.3.a): los estudios deben completar «un curso académico o un mínimo de treinta créditos»"
+      },
+      "fixed_amounts": [
+        "$1,800.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "produces": [
+        {
+          "scope": "BalearicIslandsTextbooksDeduction",
+          "name": "textbooks_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsForeignLanguageLearningDeduction",
+          "name": "foreign_language_learning_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsHigherEducationAwayFromIslandDeduction",
+          "name": "higher_education_away_from_island_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsTextbooksDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsTextbooksDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsHigherEducationAwayFromIslandDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-IB-01",
+          "from_scope": "BalearicIslandsGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "El tope del 50 % de la cuota íntegra autonómica del art. 4 ter.1 se mide sobre esa salida; en la tanda paralela entra como dato del llamador."
+        }
+      ],
+      "rounding_notes": [
+        "Art. 4: cada sumando —el 100 % del gasto del hijo, acotado a 220 o 350 euros y prorrateado por `taxpayers_sharing_deduction`— se compone en `decimal` y se redondea una sola vez; la suma de sumandos ya redondeados es la salida (ADR 004 §8: el tope es por descendiente).",
+        "Art. 4 bis: la lectura global del límite se calcula en `decimal` como `Decimal.min of 15 % × gastos, 110 × número de hijos / contribuyentes que comparten`, con un único redondeo final (ADR 003 §3.d.1).",
+        "Art. 4 ter: los 1.800 euros por descendiente se componen en `decimal`, se dividen por `taxpayers_sharing_deduction` y se acotan con el 50 % de la cuota íntegra autonómica antes de convertir a `money` una sola vez.",
+        "Todos los divisores se protegen con `Integer.max of 1, …` (ADR 003 §4.4)."
+      ],
+      "notes": [
+        "Art. 4: 100 % de los gastos en libros de texto por cada hijo que curse segundo ciclo de educación infantil, primaria, ESO, bachillerato o ciclos formativos, con el límite de 220 euros por hijo y de 350 si concurren las circunstancias del apartado 4; solo cuentan los hijos con derecho al mínimo por descendientes y, si conviven con ambos padres y tributan individualmente, se prorratean «tanto las cantidades satisfechas como el límite máximo» (Manual de la AEAT, https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/gastos-adquisicion-libros-texto.html).",
+        "Art. 4.4, párrafo segundo: los incrementos del 20 % y del 30 % recaen sobre «los límites de renta a que se refiere el apartado 3», no sobre el tope de 220/350 euros por hijo. El Manual publica las cuatro cifras (39.600 / 63.360 y 42.900 / 68.640), que confirman que el incremento alcanza a los límites individual y conjunto.",
+        "Art. 4 bis: 15 % del aprendizaje extraescolar de idiomas extranjeros, «con el límite de 110 euros por hijo». El Manual de la AEAT (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/gastos-aprendizaje-extraescolar-idiomas-extranjeros.html) añade: «El límite puede aplicarse de forma global para el conjunto de hijos que den derecho a la aplicación del mínimo por descendientes». Se congela la lectura global (D-IB-05), que nunca da menos que la suma de topes individuales.",
+        "Art. 4 ter: 1.800 euros por cada descendiente que curse estudios superiores fuera de la isla de residencia, con el límite del 50 % de la cuota íntegra autonómica. El Manual (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/cursar-estudios-educacion-superior-fuera-habitual.html) identifica esa cuota con «casilla [0546] de la declaración» y precisa que «Procederá el prorrateo de la deducción respecto de un descendiente siempre que haya dos ascendientes (o más) con derecho a aplicar el mínimo por descendientes por él, aunque uno de ellos tuviera una base imponible total superior a 33.000 euros».",
+        "El art. 4 ter.3.a) y c) (curso completo o 30 créditos y rentas del descendiente no superiores a 8.000 euros) y el art. 4.2 y 4 bis.2 (solo hijos con derecho al mínimo por descendientes) son hechos del llamador: entrega la lista ya depurada.",
+        "El límite del 50 % de la cuota íntegra autonómica del art. 4 ter se declara como `boundary_threshold`, no como `global_caps`: afecta a una sola deducción y no a varias."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsTextbooksDeduction:\n  # Art. 4.1: «se deducirá el 100% de los importes destinados a estos gastos por cada hijo que\n  # curse estos estudios, hasta el límite máximo de 220 euros por hijo».\n  # Art. 4.4: el límite «será de 350 euros por hijo» cuando el contribuyente sea menor de 30\n  # años, tenga un grado de discapacidad igual o superior al 33 %, tenga derecho al mínimo por\n  # discapacidad de ascendientes o descendientes, integre una familia numerosa o una familia\n  # monoparental de las previstas en el art. 7.7 de la Ley 8/2018 o sea un trabajador autónomo\n  # dado de alta 183 días o más.\n  input textbook_expenses content list of money\n  input enhanced_cap_circumstances_met content boolean\n  # Art. 4.3: «la base imponible total no supere el importe de 52.800 euros en el caso de\n  # tributación conjunta y de 33.000 euros en el caso de tributación individual». Art. 4.4,\n  # párrafo segundo: +20 % para familias numerosas o monoparentales y +30 % para las familias\n  # numerosas de categoría especial.\n  input large_family_general_or_single_parent_category content boolean\n  input large_family_special_category content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 4.2, párrafo segundo: si los hijos conviven con ambos padres y estos tributan\n  # individualmente, se prorratean por partes iguales tanto las cantidades satisfechas como el\n  # límite máximo.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit content decimal\n  internal income_limit_met content boolean\n  internal cap_per_child content decimal\n  internal deductible_expenses content list of decimal\n  internal deduction_per_child content list of decimal\n  output textbooks_deduction content money\n\ndeclaration scope BalearicIslandsForeignLanguageLearningDeduction:\n  # Art. 4 bis.1: «se deducirá el 15 % de los importes destinados a dicho aprendizaje, con el\n  # límite de 110 euros por hijo». El Manual de la AEAT precisa que «el límite puede aplicarse\n  # de forma global para el conjunto de hijos que den derecho a la aplicación del mínimo por\n  # descendientes», y esa lectura global es la que se congela.\n  input language_expenses content list of money\n  # Art. 4 bis.3: límite de renta de 33.000 / 52.800 euros, sin incrementos por familia\n  # numerosa.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 4 bis.2: prorrateo por partes iguales entre los dos padres en declaración individual.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal aggregate_cap content decimal\n  internal deductible_expenses content decimal\n  output foreign_language_learning_deduction content money\n\ndeclaration scope BalearicIslandsHigherEducationAwayFromIslandDeduction:\n  # Art. 4 ter.1: «una deducción de 1.800 euros por cada descendente que dependa económicamente\n  # del contribuyente y curse, fuera de la isla del archipiélago balear en que se encuentre la\n  # residencia habitual del contribuyente, estudios ... de educación superior, con el límite\n  # del 50 % de la cuota íntegra autonómica».\n  input qualifying_descendants_count content integer\n  # Art. 4 ter.3 a): los estudios deben completar un curso académico o un mínimo de 30\n  # créditos; c): el descendiente no puede obtener rentas superiores a 8.000 euros. Hechos del\n  # llamador, que entrega solo los descendientes que cumplen.\n  # Art. 4 ter.3 b): límite de renta de 33.000 / 52.800 euros.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Cuota íntegra autonómica del ejercicio (casilla [0546] del Manual): el tope del 50 % se\n  # aplica sobre ella. La publica `BalearicIslandsGrossTax.regional_gross_tax` (W2-IB-01) y en\n  # la tanda paralela entra como dato del llamador.\n  input regional_gross_tax content money\n  # Art. 4 ter.2: cuando los descendientes conviven con dos o más ascendientes que tributan\n  # individualmente, la deducción se prorratea por partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal deduction_before_cap content decimal\n  internal gross_tax_cap content decimal\n  output higher_education_away_from_island_deduction content money\n",
+      "catala_metadata_sha256": "1d0a6dadec617415793c6b6728555395d782ab1a36ff3d5d4a72c24d80add76d",
+      "scope_count": 3,
+      "module_header": "> Module BalearicIslands_education_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_education_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_education_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-IB-08",
+      "module_name": "BalearicIslands_cultural_and_research_donations_deductions",
+      "title": "Deducciones por donaciones a la investigación, al mecenazgo cultural y al mecenazgo deportivo",
+      "articles": [
+        "Illes Balears 5",
+        "Illes Balears 5 bis",
+        "Illes Balears 5 ter"
+      ],
+      "source_lines": {
+        "investigacion": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:504-525",
+        "mecenazgo_cultural": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:526-545",
+        "mecenazgo_deportivo": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:546-559"
+      },
+      "scopes": [
+        "BalearicIslandsResearchDonationsDeduction",
+        "BalearicIslandsCulturalPatronageDeduction",
+        "BalearicIslandsSportsPatronageDeduction"
+      ],
+      "boundary_thresholds": [
+        "$660.00",
+        "$1,200.00",
+        "$33,000.00",
+        "$52,800.00",
+        "15 %",
+        "25 %",
+        "365 días"
+      ],
+      "threshold_articles": {
+        "$660.00": "art. 5 bis.2 y art. 5 ter.2: «El límite de la deducción aplicable es de 660 euros por ejercicio», que el Manual de la AEAT declara «único y global para el conjunto»",
+        "$1,200.00": "art. 5 bis.4: «el límite máximo de la deducción aplicable será de 1.200 euros por ejercicio»",
+        "$33,000.00": "art. 5 bis.3 y art. 5 ter.3: «33.000 euros en el caso de tributación individual»",
+        "$52,800.00": "art. 5 bis.3 y art. 5 ter.3: «52.800 euros en el caso de tributación conjunta»",
+        "15 %": "art. 5 bis.1 y art. 5 ter.1: porcentaje de la deducción por mecenazgo; art. 5.1: «hasta el límite del 15% de la cuota íntegra autonómica»",
+        "25 %": "art. 5.1 y art. 5 bis.4: porcentaje de la deducción por donaciones a la investigación y por los proyectos propios de la Administración",
+        "365 días": "art. 5 bis.2 y art. 5 ter.2: «se debe prorratear en función del número de días del periodo anual» si la cesión de uso o el comodato dura menos de un año"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [
+        "contract_days"
+      ],
+      "produces": [
+        {
+          "scope": "BalearicIslandsResearchDonationsDeduction",
+          "name": "research_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsCulturalPatronageDeduction",
+          "name": "cultural_patronage_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsCulturalPatronageDeduction",
+          "name": "cultural_patronage_own_project_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsSportsPatronageDeduction",
+          "name": "sports_patronage_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsResearchDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-IB-01",
+          "from_scope": "BalearicIslandsGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "El límite del 15 % de la cuota íntegra autonómica del art. 5.1 se mide sobre esa salida; en la tanda paralela entra como dato del llamador."
+        },
+        {
+          "scope": "BalearicIslandsCulturalPatronageDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsSportsPatronageDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "rounding_notes": [
+        "Cada porcentaje y su tope se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1); los topes de 660 y 1.200 euros son importes legales enteros.",
+        "El prorrateo por días de las cesiones de uso y comodatos inferiores a un año se hace con el cociente en `decimal` de `contract_days` entre 365, con el denominador protegido, y un solo redondeo final (ADR 003 §2.1: el plazo se cuenta de fecha a fecha sobre 365 días).",
+        "Las dos ramas del art. 5 bis (15 % con 660 euros y 25 % con 1.200 euros) son sumandos independientes de la misma salida, cada uno con su tope; el límite de renta solo condiciona la rama del 15 % (art. 5 bis.3 y Manual de la AEAT: «en los casos en que sea de aplicación la deducción del 25 por 100 no resultarán aplicables los límites relativos a la base imponible»)."
+      ],
+      "notes": [
+        "Art. 5: 25 % de las donaciones dinerarias destinadas a financiar investigación, desarrollo científico o tecnológico o innovación a favor de la Administración autonómica y sus entidades instrumentales, la Universidad de las Illes Balears, las entidades sin finalidad lucrativa de los arts. 2 y 3 de la Ley 49/2002 y las entidades parcialmente exentas del art. 9.3 de la LIS, con el límite del 15 % de la cuota íntegra autonómica. Sin límite de renta.",
+        "Art. 5 bis: 15 % de donaciones, cesiones de uso, comodatos y convenios de colaboración empresarial de la Ley 3/2015 con el límite de 660 euros, más el 25 % de las mismas modalidades cuando el beneficiario es la Administración autonómica o sus entidades instrumentales y el proyecto es propio, con el límite de 1.200 euros y sin los límites de renta del apartado 3. El Manual de la AEAT («Por donaciones, cesiones de uso o contratos de comodato y convenios de colaboración empresarial...», https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/donaciones-cesiones-comodato-cv-colaboracion-cultural.html) declara los dos topes «único[s] y global[es] para el conjunto» de las modalidades que dan derecho: se aplican una sola vez por ejercicio y no por donación.",
+        "Art. 5 ter: 15 % de las donaciones y demás modalidades de la Ley 6/2015 de mecenazgo deportivo, con el límite de 660 euros por ejercicio «único y global para el conjunto» (Manual de la AEAT, https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/donaciones-cesiones-comodato-cv-colaboracion-deportivo.html), y límite de renta de 33.000 / 52.800 euros.",
+        "Art. 5 quater.3 declara incompatible la deducción por donaciones a entidades de fomento del catalán con la del art. 5 bis: esa incompatibilidad se declara en `incompatibilities` del fragmento y afecta a este ticket (art. 5 bis) y a W2-IB-09 (art. 5 quater). El Manual la particulariza «respecto de las mismas cantidades invertidas».",
+        "El art. 5 sexties (donaciones para paliar los efectos del conflicto de Ucrania) solo se aplica «durante el ejercicio fiscal de 2022» y queda fuera del alcance del fragmento (`out_of_scope`)."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsResearchDonationsDeduction:\n  # Art. 5.1: «una deducción del 25% de las donaciones dinerarias que se realicen durante el\n  # periodo impositivo, hasta el límite del 15% de la cuota íntegra autonómica, destinadas a\n  # financiar la investigación, el desarrollo científico o tecnológico, o la innovación», a\n  # favor de la Administración de la comunidad autónoma y sus entidades instrumentales, la\n  # Universidad de las Illes Balears, las entidades sin finalidad lucrativa de los arts. 2 y 3\n  # de la Ley 49/2002 y las entidades parcialmente exentas del art. 9.3 de la LIS.\n  input research_donations_amount content money\n  # Cuota íntegra autonómica (salida `regional_gross_tax` de BalearicIslandsGrossTax,\n  # W2-IB-01); en la tanda paralela entra como dato del llamador.\n  input regional_gross_tax content money\n  # Art. 5.2: certificado de la entidad donataria y, para la letra c), resolución de la\n  # consejería competente: hechos del llamador.\n  input requirements_met content boolean\n  internal donation_deduction content decimal\n  internal gross_tax_cap content decimal\n  output research_donations_deduction content money\n\ndeclaration scope BalearicIslandsCulturalPatronageDeduction:\n  # Art. 5 bis.1: «una deducción del 15 % de las cuantías en que se valoren las donaciones, las\n  # cesiones de uso o los contratos de comodato, y de las cuantías satisfechas en virtud de\n  # convenios de colaboración empresarial», con el límite de 660 euros por ejercicio: «El\n  # límite de 660 euros anuales es único y global para el conjunto de donaciones, las cesiones\n  # de uso o los contratos de comodato, y cuantías satisfechas en virtud de convenios»\n  # (Manual de la AEAT).\n  input cultural_patronage_amount content money\n  # Art. 5 bis.2: si la cesión de uso o el comodato dura menos de un año, la deducción se\n  # prorratea «en función del número de días del periodo anual».\n  input contract_days content integer\n  # Art. 5 bis.3: «la base imponible total del contribuyente no exceda de la cuantía de 33.000\n  # euros en el caso de tributación individual y de 52.800 euros en el caso de tributación\n  # conjunta». No se aplica a la rama del 25 % del apartado 4.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5 bis.4: «una deducción del 25% ... cuando el beneficiario del mecenazgo sea la\n  # Administración de la comunidad autónoma ... y el proyecto o la actividad cultural objeto del\n  # mecenazgo constituya un proyecto propio de la Administración»; «no serán aplicables los\n  # límites relativos a la base imponible» y «el límite máximo de la deducción aplicable será de\n  # 1.200 euros por ejercicio».\n  input own_project_of_the_administration content boolean\n  internal income_limit_met content boolean\n  internal generic_deduction content decimal\n  internal own_project_deduction content decimal\n  output cultural_patronage_deduction content money\n  output cultural_patronage_own_project_deduction content money\n\ndeclaration scope BalearicIslandsSportsPatronageDeduction:\n  # Art. 5 ter.1: «una deducción del 15% de las cuantías en que se valoren las donaciones, las\n  # cesiones de uso o los contratos de comodato, y de las cuantías satisfechas en virtud de\n  # convenios de colaboración» de la Ley 6/2015, con el límite de 660 euros por ejercicio, que\n  # es «único y global para el conjunto» (Manual de la AEAT).\n  input sports_patronage_amount content money\n  # Art. 5 ter.2: prorrateo «en función del número de días del periodo anual» si la cesión de\n  # uso o el comodato dura menos de un año.\n  input contract_days content integer\n  # Art. 5 ter.3: límite de renta de 33.000 / 52.800 euros.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deduction_amount content decimal\n  output sports_patronage_deduction content money\n",
+      "catala_metadata_sha256": "aa193c8a85c6db3526a395608a484e4ccdbc4eaab68433ee075601b2c1e8599d",
+      "scope_count": 3,
+      "module_header": "> Module BalearicIslands_cultural_and_research_donations_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_cultural_and_research_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_cultural_and_research_donations_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-IB-09",
+      "module_name": "BalearicIslands_language_and_third_sector_donations_deductions",
+      "title": "Deducciones por donaciones al fomento de la lengua catalana y a entidades del tercer sector",
+      "articles": [
+        "Illes Balears 5 quater",
+        "Illes Balears 5 quinquies"
+      ],
+      "source_lines": {
+        "lengua_catalana": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:560-581",
+        "tercer_sector": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:582-591"
+      },
+      "scopes": [
+        "BalearicIslandsCatalanLanguageDonationsDeduction",
+        "BalearicIslandsThirdSectorDonationsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$165.00",
+        "15 %",
+        "25 %",
+        "10 %"
+      ],
+      "threshold_articles": {
+        "$165.00": "art. 5 quinquies.1: «aplicable sobre una base máxima de 165 euros»",
+        "15 %": "art. 5 quater.1: «una deducción del 15 % de las donaciones dinerarias»",
+        "25 %": "art. 5 quinquies.1: «una deducción del 25 %»",
+        "10 %": "art. 5 quater.1: «hasta el límite del 10 % de la cuota íntegra autonómica»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "BalearicIslandsCatalanLanguageDonationsDeduction",
+          "name": "catalan_language_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsThirdSectorDonationsDeduction",
+          "name": "third_sector_donations_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsCatalanLanguageDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-IB-01",
+          "from_scope": "BalearicIslandsGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "El límite del 10 % de la cuota íntegra autonómica del art. 5 quater.1 se mide sobre esa salida; en la tanda paralela entra como dato del llamador."
+        }
+      ],
+      "rounding_notes": [
+        "Art. 5 quater: el 15 % y el tope del 10 % de la cuota íntegra autonómica se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1 y §3.a: la comparación con el porcentaje se hace en `decimal`).",
+        "Art. 5 quinquies: la base se acota primero en 165 euros y después se aplica el 25 %, todo en `decimal` con un único redondeo final: 41,25 euros como máximo.",
+        "Las dos deducciones se acotan en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 5 quater: 15 % de las donaciones dinerarias a entidades cuyo objeto sea el fomento de la lengua catalana (Administración autonómica y entidades instrumentales, Universidad de las Illes Balears, centros de investigación y centros superiores de enseñanzas artísticas, entidades sin finalidad lucrativa de la Ley 49/2002 y entidades parcialmente exentas del art. 9.3 de la LIS), «hasta el límite del 10 % de la cuota íntegra autonómica». Sin límite de renta. El Manual de la AEAT (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/donaciones-entidades-objeto-fomento-lengua-catalana.html) confirma: «El importe de esta deducción no podrá exceder del 10 por 100 de la cuota íntegra autonómica».",
+        "Art. 5 quinquies: 25 % de las donaciones dinerarias a entidades del tercer sector de la Ley 3/2018 inscritas en el registro de la consejería competente que además cumplan los arts. 2 y 3 de la Ley 49/2002 o estén parcialmente exentas del art. 9.3 de la LIS, «aplicable sobre una base máxima de 165 euros»; la deducción máxima es por tanto de 41,25 euros. Sin límite de renta. El Manual (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/donaciones-entidades-tercer-sector.html) confirma la base máxima de 165 euros anuales.",
+        "Art. 5 quater.3: «Esta deducción es incompatible con la deducción regulada en el artículo 5 bis del presente texto refundido». La incompatibilidad se declara en `incompatibilities` del fragmento, con la elección del contribuyente, y el Manual de la AEAT la particulariza «respecto de las mismas cantidades invertidas».",
+        "El art. 5 quinquies y el art. 5 quater no se declaran incompatibles entre sí ni con la deducción estatal por donativos (art. 68.3 LIRPF): son bases y beneficiarios distintos y esa deducción estatal se resta en la cuota estatal (W1-16)."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsCatalanLanguageDonationsDeduction:\n  # Art. 5 quater.1: «una deducción del 15 % de las donaciones dinerarias ..., hasta el límite\n  # del 10 % de la cuota íntegra autonómica, a entidades que tengan por objeto el fomento de la\n  # lengua catalana».\n  input donations_amount content money\n  # Cuota íntegra autonómica (salida `regional_gross_tax` de BalearicIslandsGrossTax,\n  # W2-IB-01); en la tanda paralela entra como dato del llamador.\n  input regional_gross_tax content money\n  # Art. 5 quater.2: certificado de la entidad donataria y, para la letra c), resolución de la\n  # consejería competente en materia de política lingüística: hechos del llamador.\n  input requirements_met content boolean\n  internal donation_deduction content decimal\n  internal gross_tax_cap content decimal\n  output catalan_language_donations_deduction content money\n\ndeclaration scope BalearicIslandsThirdSectorDonationsDeduction:\n  # Art. 5 quinquies.1: «una deducción del 25 %, aplicable sobre una base máxima de 165 euros, de\n  # las donaciones dinerarias que se hagan durante el periodo impositivo, a favor de las\n  # entidades sin ánimo de lucro a las que se refiere la Ley 3/2018 ... que, además, cumplan los\n  # requisitos de los artículos 2 y 3 de la Ley 49/2002 ... o estén parcialmente exentas del\n  # impuesto sobre sociedades de acuerdo con el artículo 9.3 de la Ley 27/2014».\n  input donations_amount content money\n  # Art. 5 quinquies.2: certificado de la entidad beneficiaria (hecho del llamador).\n  input certificate_available content boolean\n  internal deductible_base content decimal\n  output third_sector_donations_deduction content money\n",
+      "catala_metadata_sha256": "83d029968391fb3e65b4be39833bc3318caf2195638a4d3cbe68ff3af87c9018",
+      "scope_count": 2,
+      "module_header": "> Module BalearicIslands_language_and_third_sector_donations_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_language_and_third_sector_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_language_and_third_sector_donations_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-IB-10",
+      "module_name": "BalearicIslands_disability_and_ela_deductions",
+      "title": "Deducción por discapacidad del contribuyente y de los miembros de la unidad familiar y por gastos derivados de la ELA",
+      "articles": [
+        "Illes Balears 6",
+        "Illes Balears 6 sexties"
+      ],
+      "source_lines": {
+        "discapacidad": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:600-621",
+        "ela": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:792-807"
+      },
+      "scopes": [
+        "BalearicIslandsDisabilityDeduction",
+        "BalearicIslandsElaExpensesDeduction"
+      ],
+      "boundary_thresholds": [
+        "$33,000.00",
+        "$52,800.00",
+        "$84,480.00",
+        "$3,500.00",
+        "33 %",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "$33,000.00": "art. 6.3: «33.000 euros en caso de tributación individual»",
+        "$52,800.00": "art. 6.3: «52.800 euros en caso de tributación conjunta»; art. 6 sexties.2: 52.800 en individual",
+        "$84,480.00": "art. 6 sexties.2: «84.480 euros en el caso de tributación conjunta»",
+        "$3,500.00": "art. 6 sexties.1: «con un límite máximo de 3.500 euros»",
+        "33 %": "art. 6.1.a) y c): «grado igual o superior al 33 %» (y «e inferior al 65 %» en la letra a)",
+        "65 %": "art. 6.1.a) y b): «inferior al 65 %» y «igual o superior al 65 %»"
+      },
+      "fixed_amounts": [
+        "$88.00",
+        "$165.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "BalearicIslandsDisabilityDeduction",
+          "name": "disability_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsElaExpensesDeduction",
+          "name": "ela_expenses_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsDisabilityDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsElaExpensesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Art. 6: las cuantías de 88 y 165 euros son importes legales fijos en `money`; la suma por miembro no redondea nada (ADR 003 §3.c.2).",
+        "Art. 6 sexties: el 100 % de los gastos con el tope de 3.500 euros se arrastra en `decimal` y se convierte a `money` una sola vez; el tope es un importe legal entero.",
+        "Las dos deducciones se acotan en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 6.1: «Por cada contribuyente y, en su caso, por cada miembro de la unidad familiar residente en las Illes Balears que tenga la consideración legal de persona con discapacidad física, psíquica o sensorial»: 88 euros por discapacidad física o sensorial del 33 % al 65 %, 165 euros por la del 65 % o más y 165 euros por discapacidad psíquica del 33 % o más. El Manual de la AEAT (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/declarantes-discapacidad-descendientes-condicion.html) confirma las tres cuantías.",
+        "El Manual precisa dos cosas que el texto fijado deja abiertas: «En el caso de que los cónyuges tributen de forma individual y tengan derecho a la aplicación del mínimo familiar por descendientes, cada uno tendrá derecho a aplicarse íntegramente la deducción» y «También resulta aplicable la deducción por la discapacidad del cónyuge, al formar parte de la unidad familiar, con independencia de que este último la aplique en su propia declaración». Se congela la lectura del art. 6.2 y del Manual: no hay prorrateo por persona (D-IB-16).",
+        "Art. 6 sexties: 100 % de los gastos derivados de la ELA del contribuyente o de los descendientes o ascendientes a cargo, con el límite de 3.500 euros, compatible con la deducción del art. 6 quinquies. El Manual de la AEAT (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/gastos-derivados-esclerosis-lateral-amiotrofica.html) precisa que el tope «se trata de un límite conjunto para todos los contribuyentes que puedan aplicarse el mínimo por descendientes o ascendientes respecto de un mismo sujeto» (D-IB-07): el llamador entrega la parte imputable a este contribuyente.",
+        "El art. 6 sexties.4 excluye de la base las primas de seguros de salud y cualquier gasto que no lleve causa de la ELA: el llamador entrega solo los gastos con esa causa.",
+        "La deducción del art. 6 y la del art. 6 sexties son compatibles: el art. 6 sexties.4 lo declara expresamente respecto de la del art. 6 quinquies, y el art. 6 no establece incompatibilidad alguna."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration enumeration BalearicIslandsDisabilityType:\n  -- PhysicalOrSensory\n  -- Intellectual\n\ndeclaration structure BalearicIslandsDisabledFamilyMember:\n  data disability_type content BalearicIslandsDisabilityType\n  data disability_level content Fiscal_types.DisabilityLevel\n\ndeclaration scope BalearicIslandsDisabilityDeduction:\n  # Art. 6.1: «Por cada contribuyente y, en su caso, por cada miembro de la unidad familiar\n  # residente en las Illes Balears que tenga la consideración legal de persona con discapacidad\n  # física, psíquica o sensorial»: 88 euros por discapacidad física o sensorial del 33 % al 65\n  # %, 165 euros por discapacidad física o sensorial del 65 % o más y 165 euros por\n  # discapacidad psíquica del 33 % o más. Un elemento por persona, con su naturaleza y grado.\n  input disabled_family_members content list of BalearicIslandsDisabledFamilyMember\n  # Art. 6.2: si los cónyuges tributan individualmente y tienen derecho al mínimo por\n  # descendientes, «cada uno tiene derecho a aplicarse íntegramente la deducción»: no hay\n  # prorrateo.\n  # Art. 6.3: «la cuantía resultante de la suma de su base imponible total no supere el importe\n  # de 33.000 euros en caso de tributación individual y de 52.800 euros en caso de tributación\n  # conjunta».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal amount_per_member content list of money\n  output disability_deduction content money\n\ndeclaration scope BalearicIslandsElaExpensesDeduction:\n  # Art. 6 sexties.1: «la cuantía correspondiente al cien por cien de los gastos satisfechos\n  # durante el ejercicio derivados de la esclerosis lateral amiotrófica del contribuyente, o de\n  # los descendientes o de los ascendientes del contribuyente a cargo de este, con un límite\n  # máximo de 3.500 euros».\n  # Art. 6 sexties.4: no se integran las primas de seguros de salud ni el resto de gastos que no\n  # lleven causa de la ELA: el llamador entrega solo los gastos con esa causa.\n  input ela_expenses content money\n  # Art. 6 sexties.2: «la base imponible total no supere el importe de 84.480 euros en el caso de\n  # tributación conjunta y de 52.800 euros en el caso de tributación individual».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # El tope de 3.500 euros es un límite conjunto para todos los contribuyentes que puedan\n  # aplicarse el mínimo por descendientes o ascendientes respecto de un mismo sujeto (Manual de\n  # la AEAT): el llamador entrega la parte que corresponde a este contribuyente.\n  internal income_limit_met content boolean\n  internal deductible_expenses content decimal\n  output ela_expenses_deduction content money\n",
+      "catala_metadata_sha256": "02e20c1d3a06ba3e18703a539b8e0471d3ed389ed5b076e98cf73f6934397aa4",
+      "scope_count": 2,
+      "module_header": "> Module BalearicIslands_disability_and_ela_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_disability_and_ela_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_disability_and_ela_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-IB-12",
+      "module_name": "BalearicIslands_birth_and_adoption_deductions",
+      "title": "Deducción por nacimiento y deducción por adopción",
+      "articles": [
+        "Illes Balears 6 ter",
+        "Illes Balears 6 quater"
+      ],
+      "source_lines": {
+        "nacimiento": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:660-715",
+        "adopcion": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:716-759"
+      },
+      "scopes": [
+        "BalearicIslandsBirthDeduction",
+        "BalearicIslandsAdoptionDeduction"
+      ],
+      "boundary_thresholds": [
+        "$33,000.00",
+        "$39,600.00",
+        "$52,800.00",
+        "$63,360.00",
+        "$84,480.00",
+        "$101,376.00",
+        "50 %"
+      ],
+      "threshold_articles": {
+        "$33,000.00": "art. 6 quater.5: «33.000 euros en el caso de tributación individual»",
+        "$39,600.00": "art. 6 quater.5, párrafo segundo: límite incrementado en un 20 % para familias numerosas o monoparentales (33.000 × 1,2), confirmado por el Manual de la AEAT",
+        "$52,800.00": "art. 6 ter.3.b): «52.800 euros en el caso de tributación individual»; art. 6 quater.5: 52.800 en conjunta",
+        "$63,360.00": "art. 6 ter.3.b), párrafo segundo: 52.800 × 1,2 para familias numerosas o monoparentales; art. 6 quater.5: 52.800 × 1,2",
+        "$84,480.00": "art. 6 ter.3.b): «84.480 euros en el de tributación conjunta»",
+        "$101,376.00": "art. 6 ter.3.b), párrafo segundo: 84.480 × 1,2 para familias numerosas o monoparentales, confirmado por el Manual de la AEAT",
+        "50 %": "art. 6 ter.3.b), párrafo tercero: «tendrán derecho a aplicar el 50 % de la deducción correspondiente»; art. 6 ter.4: «será del 50% de este importe»"
+      },
+      "fixed_amounts": [
+        "$900.00",
+        "$1,200.00",
+        "$1,500.00",
+        "$1,800.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "produces": [
+        {
+          "scope": "BalearicIslandsBirthDeduction",
+          "name": "birth_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsAdoptionDeduction",
+          "name": "adoption_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsBirthDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsBirthDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Las cuantías de 900, 1.200, 1.500 y 1.800 euros son importes legales fijos en `money`: la reducción del 50 % del art. 6 ter.4 y el prorrateo del art. 6 quater.3 son fracciones exactas que no generan fracción de céntimo, y la reducción del 50 % por superar el límite de renta se compone en `decimal` con un único redondeo final.",
+        "El divisor `taxpayers_sharing_deduction` se protege con `Integer.max of 1, …` (ADR 003 §4.4).",
+        "La deducción se acota en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 6 ter.1, en la redacción de la disposición final 67.11 de la Ley 4/2026: 900 euros por el primer hijo o hija, 1.200 por el segundo, 1.500 por el tercero y 1.800 por el cuarto y siguientes. El Manual práctico de Renta 2025 (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/nacimiento.html) publica 800 / 1.000 / 1.200 / 1.400 euros, que es la redacción anterior a la Ley 4/2026 (página actualizada a 17/marzo/2026, en vigor la reforma el 14-6-2026): manda el texto fijado y la diferencia queda en D-IB-01.",
+        "Art. 6 ter.3.b): límite de renta de 52.800 euros individual y 84.480 conjunta, incrementados en un 20 % para familias numerosas o monoparentales del art. 7.7 de la Ley 8/2018. El Manual confirma las cuatro cifras (52.800 / 84.480 y 63.360 / 101.376) y precisa que «los contribuyentes que superen los anteriores límites de renta tendrán derecho a aplicar el 50% de la deducción correspondiente»: la deducción no se anula por encima del límite, se reduce a la mitad.",
+        "Art. 6 ter.4 y 5: cuando concurran dos progenitores con derecho y no opten por la conjunta, «el importe de la deducción que corresponda a cada uno de los que tienen derecho a la deducción será del 50% de este importe»; si el número de hijos de cada progenitor da importes distintos, «cada uno se aplicará la mitad de la deducción que le corresponda en función del número de hijos preexistente», y en conjunta «la deducción será la suma de la que correspondería a cada progenitor si la declaración fuera individual». Es una fracción legal fija del 50 %, no un prorrateo por número de declarantes.",
+        "Art. 6 ter.7: «En el caso de que esta deducción concurra con otras deducciones autonómicas, esta se aplicará en primer lugar», y art. 6 ter.1: «La aplicación de estas deducciones no puede dar como resultado una cuota líquida negativa». El orden de aplicación se documenta en el ticket de cierre (W2-IB-15): la lista `regional_deductions` llega con las deducciones por nacimiento y adopción en primer lugar.",
+        "Art. 6 quater.1, en la redacción de la disposición final 67.12 de la Ley 4/2026: 900 / 1.200 / 1.500 / 1.800 euros por cada adopción; el Manual (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/adopcion.html) publica la redacción anterior (800 / 1.000 / 1.200 / 1.400), misma diferencia que en el nacimiento (D-IB-01).",
+        "Art. 6 quater.3, 5, 7 y 8: prorrateo «a partes iguales» entre los dos contribuyentes con derecho, límite de renta de 33.000 / 52.800 euros incrementado en un 20 % para familias numerosas o monoparentales (39.600 / 63.360, confirmado por el Manual), aplicación en el periodo en que se inscribe la adopción en el Registro Civil y exclusión de la adopción del hijo del cónyuge o de la pareja de hecho.",
+        "Los arts. 6 ter.8 y 6 quater.8 declaran ambas deducciones incompatibles con la percepción de ayudas y prestaciones públicas de la Comunidad Autónoma por causa de nacimiento: no es una incompatibilidad entre deducciones del fragmento sino un requisito del llamador, que llega como `regional_birth_public_aid_received`."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsBirthDeduction:\n  # Art. 6 ter.1, en la redacción de la disposición final 67.11 de la Ley 4/2026: 900 euros por\n  # el primer hijo o hija, 1.200 por el segundo, 1.500 por el tercero y 1.800 por el cuarto y\n  # siguientes. El número de orden se determina con los hijos que convivan con el contribuyente\n  # y den derecho al mínimo por descendientes en la fecha de devengo (apartado 2).\n  input newborn_child_order content integer\n  # Art. 6 ter.4 y 5: «el importe de la deducción que corresponda a cada uno de los que tienen\n  # derecho a la deducción será del 50% de este importe» cuando concurran dos progenitores y no\n  # opten por la conjunta. Es una fracción legal fija, no un prorrateo por número de\n  # declarantes.\n  input both_parents_entitled_and_separate_filing content boolean\n  # Art. 6 ter.3.a): residencia fiscal en las Illes Balears el ejercicio anterior al del\n  # nacimiento (hecho del llamador).\n  # Art. 6 ter.3.b): «la base imponible total no supere el importe de 52.800 euros en el caso de\n  # tributación individual y de 84.480 euros en el de tributación conjunta», incrementados en un\n  # 20 % para familias numerosas o monoparentales del art. 7.7 de la Ley 8/2018. Por encima de\n  # esos límites «tendrán derecho a aplicar el 50 % de la deducción correspondiente».\n  input large_family_or_single_parent_category content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 6 ter.8: la deducción es incompatible con la percepción de ayudas y prestaciones\n  # públicas de la comunidad autónoma por causa de nacimiento (hecho del llamador).\n  input regional_birth_public_aid_received content boolean\n  internal income_limit content decimal\n  internal income_limit_met content boolean\n  internal full_deduction content decimal\n  internal applicable_deduction content decimal\n  output birth_deduction content money\n\ndeclaration scope BalearicIslandsAdoptionDeduction:\n  # Art. 6 quater.1, en la redacción de la disposición final 67.12 de la Ley 4/2026: 900 euros\n  # por el primer hijo o hija, 1.200 por el segundo, 1.500 por el tercero y 1.800 por el cuarto\n  # y siguientes, por cada adopción del periodo impositivo que dé derecho al mínimo por\n  # descendientes.\n  input adopted_child_order content integer\n  # Art. 6 quater.3: «cuando concurran dos contribuyentes con derecho a la deducción y no opten\n  # por la tributación conjunta, el importe se prorrateará entre estos a partes iguales».\n  input taxpayers_sharing_deduction content integer\n  # Art. 6 quater.5: límite de renta de 33.000 / 52.800 euros, incrementado en un 20 % para\n  # familias numerosas o monoparentales del art. 7.7 de la Ley 8/2018.\n  input large_family_or_single_parent_category content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 6 quater.7 y 8: la deducción se aplica en el periodo en que se inscribe la adopción en\n  # el Registro Civil, no alcanza al hijo del cónyuge o de la pareja de hecho y es incompatible\n  # con las ayudas autonómicas por causa de nacimiento (hechos del llamador).\n  input regional_birth_public_aid_received content boolean\n  internal income_limit content decimal\n  internal income_limit_met content boolean\n  internal full_deduction content decimal\n  output adoption_deduction content money\n",
+      "catala_metadata_sha256": "a3eb9ebb90ef4c896c2c74ad6efb48d1b7ed9536e916b046504c4762d8651676",
+      "scope_count": 2,
+      "module_header": "> Module BalearicIslands_birth_and_adoption_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions_oracle.catala_en.md"
     }
   ]
 }

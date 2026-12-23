@@ -558,37 +558,37 @@
       "indexed": true,
       "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
       "modules_by_state": {
-        "auditado": 5,
+        "auditado": 13,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 10,
+        "pendiente": 2,
         "validado_aeat": 0
       },
       "modules_in_src": 15,
-      "modules_progress_bar": "███████▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "modules_progress_bar": "█████████████████▓▓▓",
       "modules_total_scope": 15,
-      "modules_verified_pct": 33.3,
+      "modules_verified_pct": 86.7,
       "norm_id": "CCAA_ILLES_BALEARS",
       "norm_percentages": {
         "non_computational_of_total": 3.2,
-        "verified_of_computational": 4.0,
-        "verified_of_total": 3.9,
+        "verified_of_computational": 16.8,
+        "verified_of_total": 16.2,
         "with_module_of_computational": 18.8,
         "with_module_of_total": 18.2
       },
       "norm_precepts": {
-        "auditado": 6,
-        "auditado_with_auditor_report": 6,
+        "auditado": 25,
+        "auditado_with_auditor_report": 25,
         "computational": 149,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
-        "pendiente": 143,
-        "pendiente_with_code": 22,
-        "pendiente_with_module": 22,
+        "pendiente": 124,
+        "pendiente_with_code": 3,
+        "pendiente_with_module": 3,
         "pendiente_without_module": 121,
         "planned_only": 0,
         "total": 154,
@@ -596,7 +596,7 @@
         "with_effective_catala": 28,
         "with_module": 28
       },
-      "norm_progress_bar_computational": "█▓▓▓░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "███▓░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -606,37 +606,37 @@
       "indexed": true,
       "legalize_path": "es-ri/f9/BOE-A-2017-13750.md",
       "modules_by_state": {
-        "auditado": 8,
+        "auditado": 13,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 8,
+        "pendiente": 3,
         "validado_aeat": 0
       },
       "modules_in_src": 16,
-      "modules_progress_bar": "██████████▓▓▓▓▓▓▓▓▓▓",
+      "modules_progress_bar": "████████████████▓▓▓▓",
       "modules_total_scope": 16,
-      "modules_verified_pct": 50.0,
+      "modules_verified_pct": 81.2,
       "norm_id": "CCAA_LA_RIOJA",
       "norm_percentages": {
         "non_computational_of_total": 4.0,
-        "verified_of_computational": 1.1,
-        "verified_of_total": 1.0,
+        "verified_of_computational": 2.1,
+        "verified_of_total": 2.0,
         "with_module_of_computational": 5.3,
         "with_module_of_total": 5.1
       },
       "norm_precepts": {
-        "auditado": 1,
-        "auditado_with_auditor_report": 1,
+        "auditado": 2,
+        "auditado_with_auditor_report": 2,
         "computational": 95,
         "contrastado": 0,
         "en_curso": 3,
         "no_computacional": 4,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
-        "pendiente": 91,
-        "pendiente_with_code": 1,
-        "pendiente_with_module": 1,
+        "pendiente": 90,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 90,
         "planned_only": 0,
         "total": 99,
@@ -1317,17 +1317,17 @@
       "ccaa": "illes_balears",
       "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
       "counts": {
-        "auditado": 6,
-        "auditado_with_auditor_report": 6,
+        "auditado": 25,
+        "auditado_with_auditor_report": 25,
         "computational": 149,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
-        "pendiente": 143,
-        "pendiente_with_code": 22,
-        "pendiente_with_module": 22,
+        "pendiente": 124,
+        "pendiente_with_code": 3,
+        "pendiente_with_module": 3,
         "pendiente_without_module": 121,
         "planned_only": 0,
         "total": 154,
@@ -1342,14 +1342,14 @@
       "norm_id": "CCAA_ILLES_BALEARS",
       "percentages": {
         "non_computational_of_total": 3.2,
-        "verified_of_computational": 4.0,
-        "verified_of_total": 3.9,
+        "verified_of_computational": 16.8,
+        "verified_of_total": 16.2,
         "with_module_of_computational": 18.8,
         "with_module_of_total": 18.2
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓▓▓░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓▓▓░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "███▓░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "███▓░░░░░░░░░░░░░░░░",
       "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1361,17 +1361,17 @@
       "ccaa": "la_rioja",
       "commit": "6342b51e829deabc0e0147bf848b84ec08e7c152",
       "counts": {
-        "auditado": 1,
-        "auditado_with_auditor_report": 1,
+        "auditado": 2,
+        "auditado_with_auditor_report": 2,
         "computational": 95,
         "contrastado": 0,
         "en_curso": 3,
         "no_computacional": 4,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
-        "pendiente": 91,
-        "pendiente_with_code": 1,
-        "pendiente_with_module": 1,
+        "pendiente": 90,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 90,
         "planned_only": 0,
         "total": 99,
@@ -1386,8 +1386,8 @@
       "norm_id": "CCAA_LA_RIOJA",
       "percentages": {
         "non_computational_of_total": 4.0,
-        "verified_of_computational": 1.1,
-        "verified_of_total": 1.0,
+        "verified_of_computational": 2.1,
+        "verified_of_total": 2.0,
         "with_module_of_computational": 5.3,
         "with_module_of_total": 5.1
       },
@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 83,
+        "auditado": 85,
         "auditado_with_auditor_report": 5,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 3,
+        "en_curso": 1,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2046,8 +2046,8 @@
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 41.1,
-        "verified_of_total": 36.6,
+        "verified_of_computational": 42.1,
+        "verified_of_total": 37.4,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
@@ -2642,29 +2642,29 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 228,
+        "auditado": 241,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 18,
+        "pendiente": 5,
         "validado_aeat": 0
       },
       "modules_in_src": 246,
-      "modules_progress_bar": "██████████████▓░░░░░",
+      "modules_progress_bar": "███████████████▓░░░░",
       "modules_total_scope": 320,
-      "modules_verified_pct": 71.2,
+      "modules_verified_pct": 75.3,
       "modules_with_effective_catala": 246,
       "planned_without_src_file": 74,
       "precepts_by_state": {
-        "auditado": 245,
+        "auditado": 267,
         "contrastado": 0,
-        "en_curso": 5,
-        "pendiente": 104,
+        "en_curso": 3,
+        "pendiente": 84,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
-      "precepts_progress_bar": "██████████████▓░░░░░",
-      "precepts_verified_pct": 69.2,
+      "precepts_progress_bar": "███████████████▓░░░░",
+      "precepts_verified_pct": 75.4,
       "wave": "2"
     },
     "4": {
@@ -7521,7 +7521,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_home_sustainability_and_mortgage_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md",
               "ticket_ids": [
@@ -7531,7 +7531,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "0902d2b872a67f0c733ecd51ef7ea45505ab20d092ee2e13d484d8d16be154b2",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica por determinadas inversiones de mejora de la sostenibilidad de la vivienda habitual."
         },
         "art-3-bis": {
@@ -7565,7 +7565,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_home_sustainability_and_mortgage_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md",
               "ticket_ids": [
@@ -7575,7 +7575,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c0a5b8763452001a0867731def53c67fd123303bbbc6b4224111ce439c894d7d",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción temporal para compensar el incremento del coste de los préstamos o créditos hipotecarios con tipo de interés variable."
         },
         "art-3-quinquies": {
@@ -7587,7 +7587,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_subsidy_average_rate_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md",
               "ticket_ids": [
@@ -7597,7 +7597,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "230b9c8e6b27742086b9c402fc88417c4270c8a07cef75ead6d939e095806ece",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por obtención de subvenciones o ayudas para paliar el impacto provocado por la guerra en Oriente Medio durante el año 2026."
         },
         "art-3-sexties": {
@@ -7609,7 +7609,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_subsidy_average_rate_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md",
               "ticket_ids": [
@@ -7619,7 +7619,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4e90b5a054512fb3600b6a129019b8c24365f9e559be9b2d114549d7ccae6dfd",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por las ayudas recibidas por las personas afectadas por la talidomida en España durante el periodo 1950-1985."
         },
         "art-3-ter": {
@@ -7631,7 +7631,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_subsidy_average_rate_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md",
               "ticket_ids": [
@@ -7641,7 +7641,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f259b57c9866f1788e73577cb6197c5529ce11af31a85b080c099288fba3221b",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por determinadas subvenciones y ayudas otorgadas por razón de una declaración de zona afectada gravemente por una emergencia de protección civil."
         },
         "art-4": {
@@ -7653,7 +7653,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_education_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md",
               "ticket_ids": [
@@ -7663,7 +7663,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a04577406fa0ef7d75d20cca1186112675ef7d96668608c2ec09e98fefc66fdb",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por gastos de adquisición de libros de texto."
         },
         "art-4-bis": {
@@ -7675,7 +7675,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_education_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md",
               "ticket_ids": [
@@ -7685,7 +7685,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2e93fbf6f119f97f6349530b5ff5bbfc6280ba5ca7cb39e324e424712cb992d8",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica por gastos de aprendizaje extraescolar de idiomas extranjeros."
         },
         "art-4-quater": {
@@ -7697,7 +7697,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_landlord_and_occupied_home_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
               "ticket_ids": [
@@ -7707,7 +7707,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b6fcb0573dab3b6b90d2b1bddf288123debf52db8c2429aedd262caa5c6ec743",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducciones para el arrendador de bienes inmuebles destinados a vivienda permanente en el territorio de las Illes Balears."
         },
         "art-4-quinquies": {
@@ -7741,7 +7741,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_landlord_and_occupied_home_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
               "ticket_ids": [
@@ -7751,7 +7751,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "49619606cdd4dfda892e12ada22a8461995fca7986ea0557f870f56a5b32d259",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica para compensar los gastos derivados de una vivienda ocupada ilegalmente o por razón de suspensión del lanzamiento."
         },
         "art-4-ter": {
@@ -7763,7 +7763,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_education_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md",
               "ticket_ids": [
@@ -7773,7 +7773,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "829c6a5dba69762a89ec1e3e9d168e808765339781f54c68fd4a16e3eecf038f",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica para cursar estudios de educación superior fuera de la isla de residencia habitual."
         },
         "art-5": {
@@ -7785,7 +7785,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_cultural_and_research_donations_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md",
               "ticket_ids": [
@@ -7795,7 +7795,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ebcf137e906a2c2e6ccc45d54f30bef91d879a839f6e51b38e44d6905d5007b0",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica por donaciones a determinadas entidades destinadas a la investigación, el desarrollo científico o tecnológico, o la innovación."
         },
         "art-5-bis": {
@@ -7807,7 +7807,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_cultural_and_research_donations_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md",
               "ticket_ids": [
@@ -7817,7 +7817,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4f1c48dec93a321a035de36289a006a0289b7de3f454000caf7aefc2251dc195",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica por donaciones, cesiones de uso o contratos de comodato y convenios de colaboración empresarial, relativos al mecenazgo cultural, científico y de desarrollo tecnológico y al consumo cultural."
         },
         "art-5-quater": {
@@ -7829,7 +7829,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_language_and_third_sector_donations_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md",
               "ticket_ids": [
@@ -7839,7 +7839,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8c190edf546e8c94f09e54283ec51e294bfdded26e654e72bfa675c95eaef1d9",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica por donaciones a determinadas entidades que tengan por objeto el fomento de la lengua catalana."
         },
         "art-5-quinquies": {
@@ -7851,7 +7851,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_language_and_third_sector_donations_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md",
               "ticket_ids": [
@@ -7861,7 +7861,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "622d475b4bb92619a48375a38d7c114cc3e1152e90b4c3015fb7b5428e7ece6d",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por donaciones a entidades del tercer sector."
         },
         "art-5-ter": {
@@ -7873,7 +7873,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_cultural_and_research_donations_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md",
               "ticket_ids": [
@@ -7883,7 +7883,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f108a56637a65147d8d77ea3f4d491e3113d4cc0759e51274f0cbf3cde82458b",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica por donaciones, cesiones de uso o contratos de comodato y convenios de colaboración, relativos al mecenazgo deportivo."
         },
         "art-6": {
@@ -7895,7 +7895,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_disability_and_ela_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md",
               "ticket_ids": [
@@ -7905,7 +7905,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "899130d86d4954a232fb77dc154422ccca49355585024391004138a092ba55e6",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica para los declarantes con discapacidad física, psíquica o sensorial o con descendientes con esta condición."
         },
         "art-6-bis": {
@@ -7939,7 +7939,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_birth_and_adoption_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md",
               "ticket_ids": [
@@ -7949,7 +7949,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7bc8f9d8f19df3c6b145c3484778eeb53f3cfbb33d7d6526622721ef95f96f05",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por adopción."
         },
         "art-6-quinquies": {
@@ -7983,7 +7983,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_disability_and_ela_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md",
               "ticket_ids": [
@@ -7993,7 +7993,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "bc460d3690246d074a8df1db7165612d135514d0aca35b4ad0928e837aade0be",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por gastos derivados de la esclerosis lateral amiotrófica (ELA)."
         },
         "art-6-ter": {
@@ -8005,7 +8005,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_birth_and_adoption_deductions",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md",
               "ticket_ids": [
@@ -8015,7 +8015,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6a7f28ef784966c71487f1e430782223ae2a48a5d547c4dea72b33715b1c81b9",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción por nacimiento."
         },
         "art-7": {
@@ -10601,7 +10601,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_scale",
               "module_path": "src/ccaa/2026/la_rioja/larioja_scale.catala_en.md",
               "ticket_ids": [
@@ -10611,7 +10611,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "286c6115bc2e6416d562338547ad35a272642b8038b51b726daafc6bee0cd624",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Escala autonómica."
         },
         "art-31-bis": {
@@ -10654,7 +10654,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_birth_and_adoption_deduction",
               "module_path": "src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md",
               "ticket_ids": [
@@ -10663,7 +10663,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_childcare_deductions",
               "module_path": "src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md",
               "ticket_ids": [
@@ -10681,7 +10681,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_emancipated_young_deductions",
               "module_path": "src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md",
               "ticket_ids": [
@@ -10717,7 +10717,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_sport_and_ela_deductions",
               "module_path": "src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md",
               "ticket_ids": [
@@ -16406,7 +16406,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_scale",
               "module_path": "src/ccaa/2026/la_rioja/larioja_scale.catala_en.md",
               "ticket_ids": [
@@ -16434,7 +16434,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8b5f2b09d854d8db3079afc8ba5f43e2f73943f6b8bda49a07d1d9186e2d9882",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Escala autonómica del Impuesto."
         },
         "art-76": {
@@ -16554,7 +16554,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_scale",
               "module_path": "src/ccaa/2026/la_rioja/larioja_scale.catala_en.md",
               "ticket_ids": [
@@ -16582,7 +16582,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "52354a9a1824aaac0da0a53693ce6d9ac9299ac24ce785e09e717a442bdd9749",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Tipo de gravamen del ahorro."
         },
         "art-77": {
@@ -25371,7 +25371,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_birth_and_adoption_deductions",
@@ -25464,7 +25464,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_cultural_and_research_donations_deductions",
@@ -25497,7 +25497,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_disability_and_ela_deductions",
@@ -25529,7 +25529,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_education_deductions",
@@ -25562,7 +25562,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_home_sustainability_and_mortgage_deductions",
@@ -25594,7 +25594,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_landlord_and_occupied_home_deductions",
@@ -25626,7 +25626,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_language_and_third_sector_donations_deductions",
@@ -25806,7 +25806,7 @@
       "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_subsidy_average_rate_deductions",
@@ -25901,7 +25901,7 @@
       "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_birth_and_adoption_deduction",
@@ -25932,7 +25932,7 @@
       "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_childcare_deductions",
@@ -25994,7 +25994,7 @@
       "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_emancipated_young_deductions",
@@ -26160,7 +26160,7 @@
       "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_scale",
@@ -26233,7 +26233,7 @@
       "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_sport_and_ela_deductions",
@@ -31201,14 +31201,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 66,
+      "auditado_with_auditor_json": 79,
       "auditado_without_auditor_json": 216,
       "by_state": {
-        "auditado": 282,
+        "auditado": 295,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 80,
+        "pendiente": 67,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
@@ -31218,23 +31218,23 @@
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 6.7,
-      "verified_of_total": 6.3,
+      "verified_of_computational": 7.0,
+      "verified_of_total": 6.6,
       "with_module_of_computational": 8.4,
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 462,
-      "auditado_with_auditor_report": 90,
+      "auditado": 484,
+      "auditado_with_auditor_report": 110,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 11,
+      "en_curso": 9,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6425,
-      "pendiente_with_code": 68,
-      "pendiente_with_module": 107,
+      "pendiente": 6405,
+      "pendiente_with_code": 48,
+      "pendiente_with_module": 87,
       "pendiente_without_module": 6318,
       "planned_only": 107,
       "total": 7343,

@@ -17,9 +17,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 462/6898 (6.7%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 462 · `contrastado`: 0 · `en_curso`: 11 · `pendiente`: 6425 (107 en `src/`, 107 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 462/7343 (6.3%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 282/455 (62.0%) | 362/455 (79.6%) | 455 | `validado_aeat`: 0 · `auditado`: 282 (66 con `__auditor.json`, 216 heredados) · `pendiente`: 80 (52 con código, 28 esqueletos) · planif. sin `src/`: 93 |
+| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 484/6898 (7.0%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 484 · `contrastado`: 0 · `en_curso`: 9 · `pendiente`: 6405 (87 en `src/`, 107 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 484/7343 (6.6%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓░░░░░` | 295/455 (64.8%) | 362/455 (79.6%) | 455 | `validado_aeat`: 0 · `auditado`: 295 (79 con `__auditor.json`, 216 heredados) · `pendiente`: 67 (39 con código, 28 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -29,7 +29,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 21/21 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 2 — Capa autonómica y foral (17 CCAA) | `██████████████▓░░░░░` | 228/320 (71.2%) | `██████████████▓░░░░░` | 245/354 (69.2%) | `val`: 0 · `aud`: 245 · `con`: 0 · `cur`: 5 · `pen`: 104 |
+| Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████▓░░░░` | 241/320 (75.3%) | `███████████████▓░░░░` | 267/354 (75.4%) | `val`: 0 · `aud`: 267 · `con`: 0 · `cur`: 3 · `pen`: 84 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓░░░░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓░░░░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
@@ -50,8 +50,8 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_COMUNITAT_VALENCIANA` | `es-vc/d1/BOE-A-1998-8202.md` | 52 | 8 | 44 | `██░░░░░░░░░░░░░░░░░░` | 4/44 (9.1%) | 4/52 (7.7%) | 0/4/0/0/40 |
 | `CCAA_EXTREMADURA` | `es-ex/a1/BOE-A-2018-8159.md` | 133 | 12 | 121 | `████░░░░░░░░░░░░░░░░` | 25/121 (20.7%) | 25/133 (18.8%) | 0/25/0/0/96 |
 | `CCAA_GALICIA` | `es-ga/5e/BOE-A-2011-18161.md` | 55 | 6 | 49 | `██▓░░░░░░░░░░░░░░░░░` | 5/49 (10.2%) | 5/55 (9.1%) | 0/5/0/1/43 |
-| `CCAA_ILLES_BALEARS` | `es-ib/ad/BOE-A-2014-6925.md` | 154 | 5 | 149 | `█▓▓▓░░░░░░░░░░░░░░░░` | 6/149 (4.0%) | 6/154 (3.9%) | 0/6/0/0/143 |
-| `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `█▓░░░░░░░░░░░░░░░░░░` | 1/95 (1.1%) | 1/99 (1.0%) | 0/1/0/3/91 |
+| `CCAA_ILLES_BALEARS` | `es-ib/ad/BOE-A-2014-6925.md` | 154 | 5 | 149 | `███▓░░░░░░░░░░░░░░░░` | 25/149 (16.8%) | 25/154 (16.2%) | 0/25/0/0/124 |
+| `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `█▓░░░░░░░░░░░░░░░░░░` | 2/95 (2.1%) | 2/99 (2.0%) | 0/2/0/3/90 |
 | `CCAA_MADRID` | `es-md/c3/BOCM-m-2010-90068.md` | 94 | 7 | 87 | `███████▓░░░░░░░░░░░░` | 30/87 (34.5%) | 30/94 (31.9%) | 0/30/0/0/57 |
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
 | `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) | 0/202 (0.0%) | 0/0/0/0/196 |
@@ -66,7 +66,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `LEY_49_2002_MECENAZGO` | `es/e7/BOE-A-2002-25039.md` | 54 | 4 | 50 | `░░░░░░░░░░░░░░░░░░░░` | 0/50 (0.0%) | 0/54 (0.0%) | 0/0/0/0/50 |
 | `LGSS_8_2015` | `es/e8/BOE-A-2015-11724.md` | 513 | 18 | 495 | `█▓░░░░░░░░░░░░░░░░░░` | 4/495 (0.8%) | 4/513 (0.8%) | 0/4/0/0/491 |
 | `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█▓░░░░░░░░░░░░░░░░░░` | 11/317 (3.5%) | 11/335 (3.3%) | 0/11/0/0/306 |
-| `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `████████▓░░░░░░░░░░░` | 83/202 (41.1%) | 83/227 (36.6%) | 0/83/0/3/116 |
+| `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `████████▓░░░░░░░░░░░` | 85/202 (42.1%) | 85/227 (37.4%) | 0/85/0/1/116 |
 | `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█▓░░░░░░░░░░░░░░░░░░` | 2/197 (1.0%) | 2/213 (0.9%) | 0/2/0/0/195 |
 | `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `█▓░░░░░░░░░░░░░░░░░░` | 11/230 (4.8%) | 11/242 (4.5%) | 0/11/0/0/219 |
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█▓░░░░░░░░░░░░░░░░░░` | 8/603 (1.3%) | 8/628 (1.3%) | 0/8/0/0/595 |
@@ -95,8 +95,8 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `comunitat_valenciana` | `CCAA_COMUNITAT_VALENCIANA` | `████████████████████` | 24/24 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 4/44 (9.1%) |
 | `extremadura` | `CCAA_EXTREMADURA` | `████████████████████` | 16/16 (100.0%) | `████░░░░░░░░░░░░░░░░` | 25/121 (20.7%) |
 | `galicia` | `CCAA_GALICIA` | `████████████████▓▓▓▓` | 18/22 (81.8%) | `██▓░░░░░░░░░░░░░░░░░` | 5/49 (10.2%) |
-| `illes_balears` | `CCAA_ILLES_BALEARS` | `███████▓▓▓▓▓▓▓▓▓▓▓▓▓` | 5/15 (33.3%) | `█▓▓▓░░░░░░░░░░░░░░░░` | 6/149 (4.0%) |
-| `la_rioja` | `CCAA_LA_RIOJA` | `██████████▓▓▓▓▓▓▓▓▓▓` | 8/16 (50.0%) | `█▓░░░░░░░░░░░░░░░░░░` | 1/95 (1.1%) |
+| `illes_balears` | `CCAA_ILLES_BALEARS` | `█████████████████▓▓▓` | 13/15 (86.7%) | `███▓░░░░░░░░░░░░░░░░` | 25/149 (16.8%) |
+| `la_rioja` | `CCAA_LA_RIOJA` | `████████████████▓▓▓▓` | 13/16 (81.2%) | `█▓░░░░░░░░░░░░░░░░░░` | 2/95 (2.1%) |
 | `madrid` | `CCAA_MADRID` | `████████████████▓░░░` | 18/23 (78.3%) | `███████▓░░░░░░░░░░░░` | 30/87 (34.5%) |
 | `murcia` | `CCAA_MURCIA` | `████████████████████` | 18/18 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) |
 | `navarra` | `CCAA_NAVARRA` | `░░░░░░░░░░░░░░░░░░░░` | 0/45 (0.0%) | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) |
@@ -307,16 +307,16 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | :--- | :--- | :--- | :--- |
 | W2-IB-01 | `BalearicIslands_scale` | `src/ccaa/2026/illes_balears/balearicislands_scale.catala_en.md` | `auditado` |
 | W2-IB-02 | `BalearicIslands_minimum` | `src/ccaa/2026/illes_balears/balearicislands_minimum.catala_en.md` | `auditado` |
-| W2-IB-03 | `BalearicIslands_home_sustainability_and_mortgage_deductions` | `src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md` | `pendiente` |
+| W2-IB-03 | `BalearicIslands_home_sustainability_and_mortgage_deductions` | `src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md` | `auditado` |
 | W2-IB-04 | `BalearicIslands_rent_deductions` | `src/ccaa/2026/illes_balears/balearicislands_rent_deductions.catala_en.md` | `auditado` |
-| W2-IB-05 | `BalearicIslands_landlord_and_occupied_home_deductions` | `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md` | `pendiente` |
-| W2-IB-06 | `BalearicIslands_subsidy_average_rate_deductions` | `src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md` | `pendiente` |
-| W2-IB-07 | `BalearicIslands_education_deductions` | `src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md` | `pendiente` |
-| W2-IB-08 | `BalearicIslands_cultural_and_research_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md` | `pendiente` |
-| W2-IB-09 | `BalearicIslands_language_and_third_sector_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md` | `pendiente` |
-| W2-IB-10 | `BalearicIslands_disability_and_ela_deductions` | `src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md` | `pendiente` |
+| W2-IB-05 | `BalearicIslands_landlord_and_occupied_home_deductions` | `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md` | `auditado` |
+| W2-IB-06 | `BalearicIslands_subsidy_average_rate_deductions` | `src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md` | `auditado` |
+| W2-IB-07 | `BalearicIslands_education_deductions` | `src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md` | `auditado` |
+| W2-IB-08 | `BalearicIslands_cultural_and_research_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md` | `auditado` |
+| W2-IB-09 | `BalearicIslands_language_and_third_sector_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md` | `auditado` |
+| W2-IB-10 | `BalearicIslands_disability_and_ela_deductions` | `src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md` | `auditado` |
 | W2-IB-11 | `BalearicIslands_care_deductions` | `src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md` | `pendiente` |
-| W2-IB-12 | `BalearicIslands_birth_and_adoption_deductions` | `src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md` | `pendiente` |
+| W2-IB-12 | `BalearicIslands_birth_and_adoption_deductions` | `src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md` | `auditado` |
 | W2-IB-13 | `BalearicIslands_company_investment_deduction` | `src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md` | `pendiente` |
 | W2-IB-14 | `BalearicIslands_selfemployment_and_hard_to_fill_deductions` | `src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md` | `auditado` |
 | W2-IB-15 | `BalearicIslands_tax_liability` | `src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md` | `auditado` |
@@ -454,18 +454,18 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W2-LR-01 | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` | `pendiente` |
+| W2-LR-01 | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` | `auditado` |
 | W2-LR-02 | `LaRioja_minimum` | `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md` | `auditado` |
 | W2-LR-03 | `LaRioja_deduction_limits` | `src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md` | `auditado` |
-| W2-LR-04 | `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` | `pendiente` |
+| W2-LR-04 | `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` | `auditado` |
 | W2-LR-05 | `LaRioja_small_municipality_home_deduction` | `src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md` | `auditado` |
-| W2-LR-06 | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` | `pendiente` |
+| W2-LR-06 | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` | `auditado` |
 | W2-LR-07 | `LaRioja_foster_care_deduction` | `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md` | `auditado` |
 | W2-LR-08 | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` | `auditado` |
-| W2-LR-09 | `LaRioja_emancipated_young_deductions` | `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md` | `pendiente` |
+| W2-LR-09 | `LaRioja_emancipated_young_deductions` | `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md` | `auditado` |
 | W2-LR-10 | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` | `auditado` |
 | W2-LR-11 | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` | `pendiente` |
-| W2-LR-12 | `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` | `pendiente` |
+| W2-LR-12 | `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` | `auditado` |
 | W2-LR-13 | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` | `pendiente` |
 | W2-LR-14 | `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` | `pendiente` |
 | W2-LR-15 | `LaRioja_rural_and_disability_works_deductions` | `src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md` | `auditado` |
