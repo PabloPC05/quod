@@ -27975,7 +27975,7 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "madrid",
       "composes_only": false,
       "coverage_state": "pendiente",
@@ -27997,6 +27997,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "planner"
       ],
       "ticket_ids": [

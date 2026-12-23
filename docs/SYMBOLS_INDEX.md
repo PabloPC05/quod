@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 406 |
-| Scopes | 952 |
+| Scopes | 953 |
 | Estructuras | 93 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9412 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9425 |
 
 ## 1. Resumen por módulo
 
@@ -378,7 +378,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` | 7 | 2 | 0 | `Fiscal_types` |
 | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
-| `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` | 7 | 0 | 0 | `Fiscal_types` |
+| `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` | 8 | 0 | 0 | `Fiscal_types` |
 | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Joint_filing` |
 | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` | 3 | 0 | 0 | `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income` |
@@ -9010,6 +9010,13 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `startup_investment_deduction` (money), `startup_investment_deduction_base` (money)
 
+**`StartupInvestmentWithReinvestmentDeduction2025`**
+
+- entradas: `amounts_with_regional_deduction` (money), `applies_article_38_2_reinvestment_exemption` (boolean), `entity_and_holding_requirements_failed` (boolean), `exempt_transfer_proceeds` (money), `new_shares_reinvestment` (money), `patrimony_at_period_end` (money), `patrimony_at_period_start` (money), `subscription_amounts_paid` (money)
+- internos: —
+- sub-scopes: `reinvestment_adjustment` (scope `StartupReinvestmentAdjustment2025`), `startup_investment` (scope `StartupInvestmentDeduction2025`)
+- salidas: `eligible_reinvestment_deduction_base` (money), `startup_investment_deduction` (money), `startup_investment_deduction_base` (money)
+
 **`StartupReinvestmentAdjustment2025`**
 
 - entradas: `exempt_transfer_proceeds` (money), `new_shares_reinvestment` (money)
@@ -11674,6 +11681,7 @@ Dependencias: `Fiscal_types`
 | `SsSocialSecurityContingency` | enumeration | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` |
 | `StartupInvestmentDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `StartupInvestmentDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
+| `StartupInvestmentWithReinvestmentDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `StartupReinvestmentAdjustment2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `StartupReinvestmentExemption` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `StartupReinvestmentExemption2025` | scope | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` |

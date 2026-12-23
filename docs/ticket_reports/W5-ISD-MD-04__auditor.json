@@ -1,0 +1,95 @@
+{
+  "ticket_id": "W5-ISD-MD-04",
+  "role": "auditor",
+  "module": "Isd_madrid_tariff_and_coefficient",
+  "thresholds_verified": [
+    "$0",
+    "$8,313.20",
+    "$16,001.35",
+    "$24,002.01",
+    "$32,002.70",
+    "$40,003.36",
+    "$48,004.04",
+    "$56,004.71",
+    "$64,005.39",
+    "$72,006.05",
+    "$80,006.73",
+    "$119,947.58",
+    "$159,888.45",
+    "$239,770.16",
+    "$399,408.59",
+    "$798,817.20",
+    "$403,000.00",
+    "$2,008,000.00",
+    "$4,021,000.00",
+    "7,65 %",
+    "8,50 %",
+    "9,35 %",
+    "10,20 %",
+    "11,05 %",
+    "11,90 %",
+    "12,75 %",
+    "13,60 %",
+    "14,45 %",
+    "15,30 %",
+    "16,15 %",
+    "18,70 %",
+    "21,25 %",
+    "25,50 %",
+    "29,75 %",
+    "34 %",
+    "1",
+    "1,05",
+    "1,10",
+    "1,20",
+    "1,5882",
+    "1,6676",
+    "1,7471",
+    "1,9059",
+    "2",
+    "2,1",
+    "2,2",
+    "2,4"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "VEREDICTO: APROBADO EN AUDITORÍA. Las tablas y el cálculo de exceso coinciden con la spec y los casos de implementación pasan; cierre general pendiente del Oracle.",
+      "adr": null
+    },
+    {
+      "article": "23 y 24",
+      "summary": "La escala de dieciséis tramos, los coeficientes por grupo y los tramos patrimoniales coinciden con la tabla literal fijada; la corrección por exceso sigue el apartado 24.2. Literalidad, typecheck y 75 casos por backend pasan.",
+      "adr": "021"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "23 y 24",
+      "summary": "El fichero Oracle de W5-ISD-MD-04 contiene solo «Pendiente» y Clerk informa que no se ejecutó ningún caso; falta el contraste ciego requerido para cerrar el ticket.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file <módulo> (ejecutado por separado para cada uno de los cuatro módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do for file in los 8 test_isd_madrid_*.catala_en.md; do clerk test --backend \"$backend\" --color=never \"$file\"; done; done' (4 suites de implementación pasaron en los tres backends; los 4 ficheros Oracle no tenían casos)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
