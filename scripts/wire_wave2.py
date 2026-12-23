@@ -36,7 +36,7 @@ escala estatal del IRPF, …): `clerk` resuelve los `> Using` contra los `includ
 no contra el target, así que un módulo de `lis_2026` ve `Fiscal_types` sin declararlo.
 
 Antes de escribir nada comprueba también que el fragmento esté **completo al congelar** (red de
-seguridad de la 2B, `HANDOFF_2C.md` §4.5 y §4.8; `freeze_interface_problems`): cada
+seguridad de la 2B, `docs/archive/HANDOFF_2C.md` §4.5 y §4.8; `freeze_interface_problems`): cada
 `produces[].scope` declarado en la `catala-metadata` del ticket, cada `zero_divisor_fields` un
 campo de su interfaz y ningún `consumes` `via: subscope` con `from_name`; y que, en los fragmentos
 de la Oleada 2, cada `id` lleve la sigla de su territorio (`W2-<sigla>-NN`,
@@ -138,7 +138,7 @@ META_SUBSCOPE_RE = re.compile(r"^\s*([a-z][A-Za-z0-9_]*)\s+scope\s+([A-Za-z0-9_.
 # (`freeze_interface_problems`). Se listan por (ticket, regla, nombre) para no amparar entradas
 # nuevas del mismo ticket, y no se corrigen aquí: el fragmento lo recongela el Planner. Un
 # `zero_divisor_fields` que nombra una estructura, un elemento de lista o un `internal` en vez de
-# la entrada que el llamador protege es exactamente el hueco de W2-LR-14 (`HANDOFF_2C.md` §4.5).
+# la entrada que el llamador protege es exactamente el hueco de W2-LR-14 (`docs/archive/HANDOFF_2C.md` §4.5).
 FREEZE_INTERFACE_EXCEPTIONS: frozenset[tuple[str, str, str]] = frozenset(
     {
         ("W2-CA-05", "zero_divisor_fields", "recipient"),
@@ -304,7 +304,7 @@ def metadata_interface(metadata: str) -> dict[str, dict]:
 def freeze_interface_findings(ticket: dict, fragment: dict) -> list[tuple[tuple[str, str, str], str]]:
     """Huecos del contrato del ticket frente a su `catala-metadata`, con su clave de excepción.
 
-    Tres reglas de la red de seguridad de la 2B (`HANDOFF_2C.md` §4.5 y §4.8):
+    Tres reglas de la red de seguridad de la 2B (`docs/archive/HANDOFF_2C.md` §4.5 y §4.8):
 
     - `produces_scope`: cada `produces[].scope` está declarado en la metadata del propio ticket
       (W2-IB-11 publicaba la salida de un scope que su metadata no declaraba);

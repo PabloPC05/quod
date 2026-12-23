@@ -211,7 +211,7 @@ def ticket_prefix(ccaa: str) -> str:
 
 ROLES = ("planner", "coder", "oracle", "auditor")
 
-# Máximo de artículos por ticket (`docs/PLAN.md` §3.B: 1 a 3 artículos relacionados).
+# Máximo de artículos por ticket (`AGENTS.md` §5.3: 1 a 3 artículos relacionados).
 MAX_ARTICLES_PER_TICKET = 3
 
 # Trampas de lectura por comunidad, copiadas de `sources/README.md` (§ «Riesgos por comunidad para
@@ -420,7 +420,7 @@ def freeze_problems(ticket: dict, backlog: dict) -> list[str]:
     elif len(articles) > MAX_ARTICLES_PER_TICKET:
         problems.append(
             f"el ticket cubre {len(articles)} artículos y el máximo es {MAX_ARTICLES_PER_TICKET} "
-            "(docs/PLAN.md §3.B)"
+            "(AGENTS.md §5.3)"
         )
     if not ticket.get("edge_classes_strict"):
         problems.append("el ticket no declara `edge_classes_strict: true` (estándar de la Oleada 2)")
@@ -744,7 +744,7 @@ REPAIR_LOOP = (
 
 
 # --------------------------------------------------------------------------------------------
-# Red de seguridad de la 2B (HANDOFF_2C.md §4)
+# Red de seguridad de la 2B (docs/archive/HANDOFF_2C.md §4)
 # --------------------------------------------------------------------------------------------
 
 # Los diez errores que se repitieron en la Oleada 2B, redactados como checklist accionable. Es el
@@ -814,7 +814,7 @@ SAFETY_NET_RULES: tuple[dict, ...] = (
             " `scripts/check_repo.py` y `scripts/wire_wave2.py` (también con `--check`)."
         ),
         "precedents": "W2-IB-11 (`produces` sin scope), W2-LR-14 (`zero_divisor_fields` sin campo)",
-        "adr": "HANDOFF_2C.md §4.5",
+        "adr": "docs/archive/HANDOFF_2C.md §4.5",
         "roles": ("planner", "auditor"),
     },
     {
@@ -850,7 +850,7 @@ SAFETY_NET_RULES: tuple[dict, ...] = (
             " `catala-metadata` del ticket."
         ),
         "precedents": "W2-CL-15, W2-AN-12, W2-CA-18",
-        "adr": "HANDOFF_2C.md §4.8",
+        "adr": "docs/archive/HANDOFF_2C.md §4.8",
         "roles": ("planner", "auditor"),
     },
     {
@@ -862,21 +862,20 @@ SAFETY_NET_RULES: tuple[dict, ...] = (
             " arrancaste>`: con la base por defecto da falsos positivos."
         ),
         "precedents": "ramas de Luffy contra `main`",
-        "adr": "HANDOFF_2C.md §4.9",
+        "adr": "docs/archive/HANDOFF_2C.md §4.9",
         "roles": ("planner", "auditor"),
     },
     {
         "id": 10,
         "title": "Integrar tras fusionar",
         "check": (
-            "Después de un `--auto-merge` siempre se integra: el ticket entra en"
-            " `docs/WAVE2_BACKLOG.json`, su fila de `docs/COVERAGE.md` se actualiza y se corre"
-            " `python3 scripts/generate_symbol_index.py` (el `integrate.py` que cita el handoff aún"
-            " no existe en el repo: es el paso manual del Integrador). Un ticket fusionado sin"
-            " integrar deja los tres ficheros atrás."
+            "Tras fusionar, usa `python3 scripts/integrate_wave2.py <ticket>` para registrar el ticket"
+            " en `docs/WAVE2_BACKLOG.json` y actualizar su fila de `docs/COVERAGE.md`. Regenera el"
+            " índice de símbolos con `python3 scripts/generate_symbol_index.py` y la sección de progreso"
+            " con `python3 scripts/build_coverage.py`."
         ),
         "precedents": "cola de la 2B (f7375d9)",
-        "adr": "HANDOFF_2C.md §4.10",
+        "adr": "docs/archive/HANDOFF_2C.md §4.10",
         "roles": ("planner", "auditor"),
     },
 )
@@ -902,7 +901,8 @@ def render_safety_net(role: str) -> str:
     lines = [
         "## Red de seguridad de la Oleada 2B (checklist obligatoria)",
         "",
-        f"Errores que se repitieron en la 2B (`HANDOFF_2C.md` §4; texto completo en `{SAFETY_NET_DOC}`):",
+        f"El handoff archivado (`docs/archive/HANDOFF_2C.md` §4) recoge los errores de la 2B."
+        f" Consulta la lista completa en `{SAFETY_NET_DOC}`.",
         f"{scope}. Marca cada casilla antes de entregar.",
         "",
     ]
@@ -921,8 +921,9 @@ def render_safety_net_doc() -> str:
         "<!-- Generado por `python3 scripts/orchestrate_wave2.py safety-net > docs/WAVE2C_SAFETY_NET.md`"
         " desde `SAFETY_NET_RULES`; no se edita a mano. -->",
         "",
-        "Los diez errores recurrentes de la Oleada 2B (`HANDOFF_2C.md` §4), como checklist. Se",
-        "inyectan en los prompts de `scripts/orchestrate_wave2.py`: el Planner (común y foral) y el",
+        "Los diez errores recurrentes de la Oleada 2B quedaron registrados en el §4 del",
+        "[handoff archivado](archive/HANDOFF_2C.md). En los prompts de `scripts/orchestrate_wave2.py`,",
+        "el Planner (común y foral) y el",
         "Auditor reciben las diez; el Coder y el Oracle, solo las que les tocan.",
         "",
         "| # | Regla | Roles | Respaldo |",
@@ -1341,8 +1342,8 @@ def build_planner_prompt(root: Path, ccaa: str) -> str:
     return f"""Proyecto Quod: Oleada 2 (capa territorial del IRPF), rol **Legal Planner**.
 Comunidad autónoma: `{ccaa}` (valor de `CommonRegimeAutonomousCommunity`: `{identifier}`).
 
-Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2 y §5 de Oleada 2), `docs/PLAN.md` (§3.B y
-§3.E), `docs/GLOSSARY.md`, `docs/CATALA_1X_SPEC.md`, `docs/wave2_backlog/schema.json`,
+Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2, §3 y §5), `docs/PLAN.md`,
+`docs/GLOSSARY.md`, `docs/CATALA_1X_SPEC.md`, `docs/wave2_backlog/schema.json`,
 `sources/README.md` y todos los ADR: {adr_reading_list(root)}.
 
 Texto legal fijado de esta comunidad (el único admisible):
@@ -1522,7 +1523,7 @@ económico en vigor, respectivamente, en los Territorios Históricos del País V
 Comunidad Foral de Navarra»: la escala, los mínimos, las reducciones y las deducciones son los de
 la norma foral, y nada se hereda de `src/lirpf/2026/` ni de otro territorio ({siblings}).
 
-Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2 y §5), `docs/PLAN.md` (§3.B y §3.E),
+Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2, §3 y §5), `docs/PLAN.md`,
 `docs/GLOSSARY.md` (§ Territorios forales), `docs/CATALA_1X_SPEC.md`,
 `docs/wave2_backlog/schema.json`, `sources/README.md`, `{SAFETY_NET_DOC}` y todos los ADR:
 {adr_reading_list(root)}.

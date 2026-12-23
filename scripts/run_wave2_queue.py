@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Demonio de cola continua de la Oleada 2B (`docs/PLAN.md` §Oleada 2, mejoras del flujo, punto 2).
+"""Demonio de cola continua de la Oleada 2B (`docs/reports/pipe_continuous_queue.md`).
 
 En la 2A el Integrador lanzaba a mano tandas de dos agentes por ticket y esperaba a que cerraran.
 Con 13 comunidades en la 2B eso deja la flota parada entre tanda y tanda. Este script mantiene la
@@ -28,7 +28,7 @@ o en cuanto un ticket reintenta; `--cache-nix-env` evalúa el devShell **una vez
 
 Reparto entre máquinas (`--ccaa` / `--exclude-ccaa`): la Oleada 2B se puede partir entre
 `dev-machine` (x86_64-linux) y Luffy (aarch64-darwin, macOS nativo). Cada comunidad la lleva
-exactamente una máquina; los comandos están en `docs/LUFFY.md`. Un slug que no esté en
+exactamente una máquina; los comandos están en `docs/archive/LUFFY.md`. Un slug que no esté en
 `docs/wave2_backlog/*.json` o un solape entre las dos listas es un error de argumentos (código 2).
 Las opciones van **después** del subcomando (`status --ccaa …`).
 
@@ -90,7 +90,7 @@ Scheduler de tareas (`tasks`, Oleada 2C en `dev-machine`): el modo por tickets c
 semántica (`--max-workers 18` = 9 tickets de Coder + Oracle). `tasks` cuenta **agentes**:
 `tasks run --confirm --watch --max-workers 9` mantiene 9 agentes vivos, cada rol es una tarea
 propia, sin barreras de lote, con un pool de 14 worktrees persistentes y un `merge_worker`
-secuencial. Todo está en `scripts/wave2c_scheduler.py` y en `docs/WAVE2C_DUAL_OPUS.md` §4 bis:
+secuencial. Todo está en `scripts/wave2c_scheduler.py` y en `docs/archive/WAVE2C_DUAL_OPUS.md` §4 bis:
 
     python3 scripts/run_wave2_queue.py tasks pool init       # una vez: pool + `t3 project add`
     python3 scripts/run_wave2_queue.py tasks add --planner navarra

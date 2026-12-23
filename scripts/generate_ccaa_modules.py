@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generador determinista de módulos autonómicos de la Oleada 2 (`docs/PLAN.md` §Oleada 2, mejora 3).
+"""Generador determinista de módulos autonómicos de la Oleada 2.
 
 El Planner deja en `docs/wave2_backlog/<ccaa>.json` una `catala-metadata` congelada por ticket y las
 líneas exactas de `sources/` de las que sale cada módulo. Todo lo que sea una tabla de escala, un

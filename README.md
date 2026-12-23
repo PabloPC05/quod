@@ -1,72 +1,44 @@
 # Quod
 
-Motor fiscal determinista para la legislación española escrito en **Catala 1.x** (programación literaria + *prioritized default logic*), diseñado para trazabilidad artículo por artículo contra el BOE, validación al céntimo frente a la AEAT y optimización fiscal sobre código compilado (Python/C).
+Quod combina un motor fiscal determinista para la legislación española, escrito en **Catala 1.3.2**, con un optimizador de la carga total en [`engine/`](engine/). El objetivo es revisar y optimizar tributaciones de ejercicios no prescritos y planificar las de ejercicios futuros. Catala calcula con trazabilidad al texto fijado en [`sources/`](sources/). El optimizador usa esos resultados para evaluar opciones y su coste de caja.
 
-## Principios de arquitectura
+## Estado a 2026-12-23
 
-1. **El BOE es la única fuente de verdad:** los textos legales en `sources/` se fijan a un commit concreto de [`legalize-es`](https://github.com/legalize-dev/legalize-es) con manifiesto de huellas SHA-256 (`sources/MANIFEST.json`).
-2. **Cero duplicación de tipos:** los tipos compartidos viven exclusivamente en `src/core/fiscal_types.catala_en.md` y el vocabulario canónico en `docs/GLOSSARY.md`.
-3. **Cero módulos huérfanos:** todo archivo `.catala_en.md` en `src/` debe estar registrado en `clerk.toml` y cubierto en `docs/COVERAGE.md`.
-4. **Verificación en 4 capas:** tests unitarios de frontera en Catala (`clerk test`), *golden tests* con casillas intermedias de la AEAT (`tests/golden_aeat/`), *fuzzing* de conflictos e invariantes (`tests/fuzzing/`) y auditoría ciega independiente.
+| Área | Estado |
+| :--- | :--- |
+| IRPF estatal | 21/21 módulos planificados del núcleo estatal (LIRPF, RIRPF y Modelo 100) en `auditado`. |
+| IRPF autonómico de régimen común | 10/15 CCAA tienen el 100 % de sus módulos IRPF planificados auditados. Con la Comunitat Valenciana, Galicia y Madrid, 13/15 tienen el IRPF completo o casi completo. |
+| Cobertura global | 281/455 módulos planificados en `auditado` y 362/455 presentes en `src/`, incluidos los esqueletos que distingue la matriz. [Cobertura normativa](docs/COVERAGE.md). |
+| Barrido simbólico | 798/798 *scopes* analizados sobre `6d00fddd`, con 0 conflictos reproducidos. Hubo 106 *scopes* con diagnósticos, condiciones fuera del fragmento decidible o una hipótesis de conflicto. [Resultados del barrido](https://github.com/PabloPC05/quod/blob/f2824b7e/paper/artifact/public_bundle/results/symbolic_scan_unified.json). |
+| Optimización | Puente a Catala compilado en C, solver de niveles 1 y 2 y catálogo de ocho palancas para particulares. El cableado integral de las palancas queda en la [hoja de ruta](docs/PLAN.md). |
 
-## Refuerzo de verificación (14-12-2026)
+**`validado_aeat = 0`**. La auditoría y el barrido simbólico acreditan comprobaciones distintas del contraste oficial al céntimo. `solve_in_production` exige módulos aplicables en `validado_aeat` y evidencia oficial. El IRPF 2026 espera Renta WEB Open 2026. Las prioridades inmediatas son contrastar el IRPF 2025 contra Renta WEB Open 2025 con `quod-bench` y cablear el Modelo 303 de IVA 2026.
 
-Catala es la única formalización ejecutable del proyecto. No se requiere Lean. Los seis pilotos de la
-tanda de auditoría (contratos ejecutables, trazabilidad, mutaciones, registro normativo, golden
-ejecutables y verificación simbólica) están **revisados e integrados, y ninguno validado**: la Wave
-Gate 3 sigue pendiente y sus cifras (76 aserciones ejecutadas de 16 casos, 44 casillas sin ejecutar)
-no acreditan exactitud fiscal. Estado, límites, comandos reproducibles y defectos abiertos en
-[`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md). El bloqueo de facturación de GitHub Actions
-no constituye un fallo de las pruebas: las puertas se ejecutan localmente con Nix, sin desactivar
-ningún check obligatorio, mientras siga así.
+## Repositorios y ramas
 
-La segunda pasada de la misma fecha revisó y corrigió las cuatro entregas de seguimiento (código y
-Oracle de `W1-07`, barrido reanudable y orden parcial del verificador simbólico). El resultado que
-conviene retener: el defecto de `W1-07` que abortaba la estimación objetiva con dos motivos de
-exclusión está corregido, sus límites son los transitorios de 2026 (250.000, 125.000 y 250.000
-euros) y el barrido completo del motor —776 `scope`, árbol limpio, `main` `969dcfdb`— no publica
-**ningún** conflicto reproducido; lo que queda son diagnósticos del compilador, condiciones fuera del
-fragmento decidible y un solape de variables internas. Nada de eso es una validación AEAT: la Wave
-Gate 3 sigue pendiente. Detalle en [`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md) §7.
+- **Activos.** [`PabloPC05/quod`](https://github.com/PabloPC05/quod) (`main`) contiene el motor y el optimizador. [`PabloPC05/quod-bench`](https://github.com/PabloPC05/quod-bench/tree/f36666db) (`f36666db`) contiene la validación reproducible contra Renta WEB Open 2025 y EUROMOD.
+- **Ramas de referencia.** [`informes/formalizacion-2026`](https://github.com/PabloPC05/quod/blob/4d0af9e0/docs/ensayos-2026/README.md) (`4d0af9e0`) indexa los ensayos de diciembre. [`paper/quod-2026-artifact`](https://github.com/PabloPC05/quod/pull/122) contiene el preprint reproducible y el protocolo `P40` en la PR #122, abierta.
+- **Archivo de solo lectura y respaldo.** [`boe-dsl`](https://github.com/PabloPC05/boe-dsl) y [`quod-loop`](https://github.com/PabloPC05/quod-loop) están archivados en GitHub. `quod-pipeline` se archivó localmente tras detener el servicio. Los 47 tags [`archive/2026-12/*`](https://github.com/PabloPC05/quod/tags) preservan ramas retiradas, entre ellas `lab*/*`, `pilot/*`, `prototype/luna-d20` y `wave-2c/*`. [Índice del archivo local](docs/archive/README.md).
 
-## Comandos rápidos
+## Uso y verificación
+
+Desde la raíz, el entorno de Nix fija Catala, Clerk y las dependencias de los backends OCaml, Python y C.
 
 ```bash
-python3 scripts/check_legal_text.py   # texto literal del BOE, sin redacción con efectos 2027
-python3 scripts/check_boundaries.py   # fronteras de los umbrales del backlog
-python3 scripts/check_contracts.py    # produces/consumes entre tickets
-python3 scripts/check_repo.py         # Comprobaciones estructurales (sin Catala)
-python3 -m unittest discover -s scripts/tests -v
-scripts/clerk_slot.sh clerk typecheck && scripts/clerk_slot.sh clerk test --backend ocaml
-pytest tests/                    # incluye los pilotos; los que necesitan Catala se saltan sin devShell
+nix develop
+python3 scripts/check_repo.py
+python3 scripts/check_contracts.py
+python3 scripts/check_boundaries.py
+python3 scripts/build_coverage.py --check
+python3 -m unittest discover -s scripts/tests
+scripts/clerk_slot.sh clerk typecheck
+scripts/clerk_slot.sh clerk test --backend ocaml
+scripts/clerk_slot.sh clerk test --backend python
+scripts/clerk_slot.sh clerk test --backend c
+scripts/clerk_slot.sh clerk build
+python3 -m pytest tests/engine -q
+python3 engine/vertical_cli.py summary
+python3 engine/vertical_cli.py gate
 ```
 
-Los cinco primeros son, en ese orden, el job `repo-integrity` de la CI: la puerta de la que cuelgan
-`catala-verify` y `fuzzing`. Su reproducción exacta —Python 3.12 y clon `--depth 1`— y el diagnóstico
-de un run que no llega a arrancar están en [`docs/CI_REPO_INTEGRITY.md`](docs/CI_REPO_INTEGRITY.md).
-
-Los pilotos de la tanda de auditoría tienen además sus propios comandos, con el estado esperado de
-cada uno, en [`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md) §4.
-
-## Entorno de desarrollo reproducible (Catala 1.3.2)
-
-El *toolchain* se instala con Nix; no requiere `opam` ni paquetes del sistema:
-
-```bash
-nix develop                        # devShell con clerk, catala, ocaml, python3, gcc y gmp
-clerk typecheck && clerk test --backend ocaml
-clerk test --backend python
-clerk test --backend c
-clerk build
-```
-
-- `flake.nix` + `flake.lock` fijan `nixpkgs`. nixpkgs no empaqueta Catala, así que
-  `nix/catala.nix` lo compila desde el tag oficial con versión y hash verificados.
-- `nix/ocaml-libdir.nix` compone el directorio de librerías OCaml que `clerk`
-  espera (`$(ocamlc -where)`, con `zarith`) para poder compilar los tests del
-  backend OCaml.
-- Backends cubiertos: `ocaml`, `python` y `c` (los declarados en `clerk.toml`).
-  El backend `java` no está incluido en el devShell.
-- CI usa exactamente el mismo entorno (`nix develop`), sin pasos de instalación
-  propios.
-
+La CLI ejecuta la [ruta vertical de prueba](docs/vertical/README.md), con un caso sintético y un informe de cálculo y evidencia. El flujo de trabajo está en [`AGENTS.md`](AGENTS.md). La reproducción de las puertas de CI y los límites de los pilotos están en la [guía de integridad](docs/CI_REPO_INTEGRITY.md) y el [registro de auditoría](docs/AUDIT_2026-12-14.md).

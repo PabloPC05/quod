@@ -1,4 +1,4 @@
-"""Tests de `scripts/generate_symbol_index.py` (índice de símbolos Catala, `docs/PLAN.md` §3.E punto 10)."""
+"""Tests de `scripts/generate_symbol_index.py` (índice de símbolos Catala, `AGENTS.md` §5)."""
 
 from __future__ import annotations
 

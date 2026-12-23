@@ -2,8 +2,9 @@
 
 <!-- Generado por `python3 scripts/orchestrate_wave2.py safety-net > docs/WAVE2C_SAFETY_NET.md` desde `SAFETY_NET_RULES`; no se edita a mano. -->
 
-Los diez errores recurrentes de la Oleada 2B (`HANDOFF_2C.md` §4), como checklist. Se
-inyectan en los prompts de `scripts/orchestrate_wave2.py`: el Planner (común y foral) y el
+Los diez errores recurrentes de la Oleada 2B quedaron registrados en el §4 del
+[handoff archivado](archive/HANDOFF_2C.md). En los prompts de `scripts/orchestrate_wave2.py`,
+el Planner (común y foral) y el
 Auditor reciben las diez; el Coder y el Oracle, solo las que les tocan.
 
 | # | Regla | Roles | Respaldo |
@@ -12,12 +13,12 @@ Auditor reciben las diez; el Coder y el Oracle, solo las que les tocan.
 | 2 | Primero acotar, después prorratear | Planner, Auditor | ADR 007 §6; ADR 006 §18 |
 | 3 | Alcance literal de topes y prorrateos | Planner, Auditor | ADR 005 §21; ADR 007 §18 |
 | 4 | Discapacidad «intelectual o mental permanente ≥ 33 %» | Planner, Auditor | ADR 005 §19 y §20 |
-| 5 | Fragmento completo al congelar | Planner, Auditor | HANDOFF_2C.md §4.5 |
+| 5 | Fragmento completo al congelar | Planner, Auditor | docs/archive/HANDOFF_2C.md §4.5 |
 | 6 | Tests que corren | Planner, Coder, Oracle, Auditor | ADR 007 §17 |
 | 7 | Fronteras con sus tres literales | Planner, Coder, Oracle, Auditor | AGENTS.md §2 (Test & Oracle) y §3 |
-| 8 | Contratos de sub-scope sin `from_name` | Planner, Auditor | HANDOFF_2C.md §4.8 |
-| 9 | `verify-scope` con `--base` | Planner, Auditor | HANDOFF_2C.md §4.9 |
-| 10 | Integrar tras fusionar | Planner, Auditor | HANDOFF_2C.md §4.10 |
+| 8 | Contratos de sub-scope sin `from_name` | Planner, Auditor | docs/archive/HANDOFF_2C.md §4.8 |
+| 9 | `verify-scope` con `--base` | Planner, Auditor | docs/archive/HANDOFF_2C.md §4.9 |
+| 10 | Integrar tras fusionar | Planner, Auditor | docs/archive/HANDOFF_2C.md §4.10 |
 
 ## 1. Redondeo único
 
@@ -47,7 +48,7 @@ Auditor reciben las diez; el Coder y el Oracle, solo las que les tocan.
 
 - [ ] Cada `produces[].scope` tiene que estar declarado en la `catala-metadata` del ticket y cada `zero_divisor_fields` tiene que ser un campo de su interfaz (`input`/`context` de un scope o `data` de una estructura de esa metadata). Lo comprueban `scripts/check_repo.py` y `scripts/wire_wave2.py` (también con `--check`).
 - Precedente: W2-IB-11 (`produces` sin scope), W2-LR-14 (`zero_divisor_fields` sin campo).
-- Respaldo: HANDOFF_2C.md §4.5.
+- Respaldo: docs/archive/HANDOFF_2C.md §4.5.
 
 ## 6. Tests que corren
 
@@ -65,16 +66,16 @@ Auditor reciben las diez; el Coder y el Oracle, solo las que les tocan.
 
 - [ ] Un `consumes` con `via: subscope` enlaza el sub-scope entero: va sin `from_name` (o con `from_name: null`), y el sub-scope tiene que estar declarado en la `catala-metadata` del ticket.
 - Precedente: W2-CL-15, W2-AN-12, W2-CA-18.
-- Respaldo: HANDOFF_2C.md §4.8.
+- Respaldo: docs/archive/HANDOFF_2C.md §4.8.
 
 ## 9. `verify-scope` con `--base`
 
 - [ ] En una rama que no nace de `main` (integración, rama de otra máquina, rama del Coder en la auditoría *streaming*), `verify-scope` se corre con `--base <commit del que arrancaste>`: con la base por defecto da falsos positivos.
 - Precedente: ramas de Luffy contra `main`.
-- Respaldo: HANDOFF_2C.md §4.9.
+- Respaldo: docs/archive/HANDOFF_2C.md §4.9.
 
 ## 10. Integrar tras fusionar
 
-- [ ] Después de un `--auto-merge` siempre se integra: el ticket entra en `docs/WAVE2_BACKLOG.json`, su fila de `docs/COVERAGE.md` se actualiza y se corre `python3 scripts/generate_symbol_index.py` (el `integrate.py` que cita el handoff aún no existe en el repo: es el paso manual del Integrador). Un ticket fusionado sin integrar deja los tres ficheros atrás.
+- [ ] Tras fusionar, usa `python3 scripts/integrate_wave2.py <ticket>` para registrar el ticket en `docs/WAVE2_BACKLOG.json` y actualizar su fila de `docs/COVERAGE.md`. Regenera el índice de símbolos con `python3 scripts/generate_symbol_index.py` y la sección de progreso con `python3 scripts/build_coverage.py`.
 - Precedente: cola de la 2B (f7375d9).
-- Respaldo: HANDOFF_2C.md §4.10.
+- Respaldo: docs/archive/HANDOFF_2C.md §4.10.

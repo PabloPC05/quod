@@ -5,7 +5,7 @@
 - **Ámbito:** `docs/wave2_backlog/navarra.json` (45 tickets, `W2-NA-01`…`W2-NA-45`) y `docs/wave2_backlog/bizkaia.json` (29 tickets, `W2-BI-01`…`W2-BI-29`).
 - **Fuentes:** `sources/ccaa/2026/navarra/BON-n-2008-90013.md` (Decreto Foral Legislativo 4/2008, Texto Refundido de la Ley Foral del IRPF, `sources/MANIFEST.json#CCAA_NAVARRA`) y `sources/ccaa/2026/bizkaia/NF-13-2013.md` (Norma Foral 13/2013, consolidada «a fecha de 01/01/2026», `sources/MANIFEST.json#CCAA_BIZKAIA`).
 - **Origen:** el campo `open_doubts` de los dos fragmentos congelados. Cada duda apunta aquí en su campo `adr`; este fichero es el destino que el Planner dejó escrito al congelar.
-- **Territorio:** este ADR es el de `dev-machine` (`docs/WAVE2C_DUAL_OPUS.md` §2.3). Gipuzkoa y Álava, cuando se fijen sus fuentes, van a `docs/ADR/ADR_2C_gipuzkoa_alava.md`; no se abren aquí.
+- **Territorio:** este ADR es el de `dev-machine` ([guía histórica de la 2C](../archive/WAVE2C_DUAL_OPUS.md) §2.3). Gipuzkoa y Álava, cuando se fijen sus fuentes, van a `docs/ADR/ADR_2C_gipuzkoa_alava.md`; no se abren aquí.
 - **Respaldo:** `AGENTS.md` §5.1 (la `catala-metadata` la congela el Planner), `docs/ADR/003` §3.d (redondeo único) y `scripts/orchestrate_wave2.py` (`verify-scope`, red de seguridad de la 2C).
 
 ## Contexto

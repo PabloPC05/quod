@@ -8,7 +8,7 @@ fragmentos del Planner de todas las oleadas (``docs/wave2_backlog/``, ``docs/wav
 comprueba dos cosas independientes. Un ticket que vive a la vez en su fragmento y en la fusión se
 diagnostica una sola vez (índice por ``id``).
 
-**1. Fronteras de los umbrales en dinero** (``docs/PLAN.md`` §3.E, punto 6). Por cada ticket
+**1. Fronteras de los umbrales en dinero** (``AGENTS.md`` §3). Por cada ticket
 con umbrales en dinero (``$…``), comprueba que sus ficheros de tests contienen los tres puntos
 de frontera de ``AGENTS.md`` §3: ``u - 0.01``, ``u`` y ``u + 0.01``. Los importes se normalizan
 a céntimos, de modo que ``$12,450``, ``$12,450.00``, ``$12450`` y ``$12,450,00`` cuentan igual.
@@ -17,7 +17,7 @@ legales (edades, porcentajes, importes de referencia) y la cobertura exacta la d
 Test & Oracle al cerrar la oleada. ``$0`` se prueba en ``$0`` y ``$0.01``: el punto inferior
 sería un importe negativo, que no es una base liquidable.
 
-**2. Clases de entrada obligatorias** (``docs/PLAN.md`` §3.E, punto 12). Un ticket puede
+**2. Clases de entrada obligatorias** (``AGENTS.md`` §5). Un ticket puede
 declarar ``edge_classes`` con las clases cerradas de esta lista; cualquier otro nombre es un
 **ERROR** (la lista es cerrada, para que el Planner de la Oleada 2 no invente categorías):
 

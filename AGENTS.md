@@ -1,6 +1,6 @@
 # AGENTS.md — Reglas operativas de Quod
 
-Este archivo rige el trabajo de todos los agentes en `quod` (`CLAUDE.md` es un enlace simbólico a este archivo).
+Este archivo rige el trabajo de todos los agentes en `quod`. `CLAUDE.md` es un enlace simbólico a este archivo.
 
 ## 1. Principios innegociables
 
@@ -10,8 +10,27 @@ Este archivo rige el trabajo de todos los agentes en `quod` (`CLAUDE.md` es un e
 4. **Vocabulario canónico obligatorio:** consultar `docs/GLOSSARY.md` antes de nombrar cualquier `scope`, campo o variable.
 5. **Cero módulos huérfanos:** todo `.catala_en.md` en `src/` debe estar registrado en `clerk.toml` y en `docs/COVERAGE.md`.
 6. **Aislamiento en paralelo:** cada tarea atómica corre en su propio `git worktree`; los pipelines compartidos se protegen con `flock`.
+7. **Catala es la única formalización.** Lean queda excluido como oráculo y como requisito.
+8. **Auditoría y validación oficial tienen requisitos propios.** `auditado` acredita la auditoría
+   registrada en la matriz. `validado_aeat` exige el contraste oficial al céntimo del §3.
+9. **Oracle ciego.** El Oracle recibe la spec congelada y el texto literal fijado. Calcula sus
+   resultados esperados desde la fuente y trabaja sin acceso al código ni a los tests del Coder.
+10. **Redondeo único obligatorio (ADR 003 §3.d).** Toda magnitud compuesta de más de una operación
+    se arrastra en `decimal` y se convierte a `money` una sola vez, en el último paso. Prohibido
+    encadenar dos productos o divisiones sobre `money`.
+11. **Reparar sin debilitar.** Cuando una puerta falla se corrige el módulo, nunca la puerta. Prohibido
+    borrar, comentar o relajar un caso, un umbral o una aserción o cambiar un valor esperado para
+    que cuadre con el código. Si el BOE contradice la spec o un caso, el cierre JSON registra la
+    duda en `open_doubts` (con `needs_adr` cuando corresponde) y el ticket se escala.
 
-## 2. Flujo de trabajo en 4 roles
+## 2. Trabajo por cadenas verticales
+
+Los perfiles y su prioridad están en [`docs/PLAN.md`](docs/PLAN.md). Cada cambio identifica el
+perfil, el ejercicio, los módulos de la cadena y las salidas que debe contrastar. Trabajar en ramas
+cortas desde `main`. Para integrar, serializar los cambios compartidos en el glosario, tipos,
+backlogs, registro de módulos e índices generados.
+
+### Roles de un cambio de formalización
 
 | Fase | Rol | Entrada | Salida | Regla de bloqueo |
 | :--- | :--- | :--- | :--- | :--- |
@@ -20,7 +39,9 @@ Este archivo rige el trabajo de todos los agentes en `quod` (`CLAUDE.md` es un e
 | 3 | **Blind Auditor** | Diff + `sources/` (sin historial del Coder) | Revisión literal, hacks anti-conflicto, redondeos y devengo. | Rechaza la PR ante divergencias o atajos prohibidos. |
 | 4 | **Test & Oracle** | Spec congelada + texto literal (sin el código del Coder) | `test_<modulo>_oracle.catala_en.md` y `tests/golden_aeat/`/`tests/fuzzing/`. | 4 puntos de frontera por umbral (`0`, `u-0.01`, `u`, `u+0.01`) y las `edge_classes` del ticket. |
 
-## 3. Definition of Done (`validado_aeat` en `docs/COVERAGE.md`)
+## 3. Verificación y cierre
+
+Solo se marca `validado_aeat` en `docs/COVERAGE.md` cuando el cierre cumple todos los puntos:
 
 - [ ] Texto literal verificado contra `sources/` y huella en `sources/MANIFEST.json`.
 - [ ] `python3 scripts/check_repo.py` en verde.
@@ -29,16 +50,46 @@ Este archivo rige el trabajo de todos los agentes en `quod` (`CLAUDE.md` es un e
 - [ ] Cierre JSON de cada rol en `docs/ticket_reports/` y `python3 scripts/collect_reports.py --strict` en verde (lo ejecuta también `check_repo.py`).
 - [ ] Coincidencia al céntimo (casillas intermedias y final) contra ≥2 casos del Manual Práctico AEAT o Renta WEB Open.
 
+### Verificación local reproducible
+
+```bash
+nix develop
+python3 scripts/check_repo.py
+python3 scripts/check_contracts.py
+python3 scripts/check_boundaries.py
+python3 scripts/build_coverage.py --check
+python3 -m unittest discover -s scripts/tests
+scripts/clerk_slot.sh clerk typecheck
+scripts/clerk_slot.sh clerk test --backend ocaml
+scripts/clerk_slot.sh clerk test --backend python
+scripts/clerk_slot.sh clerk test --backend c
+```
+
+Durante el desarrollo del módulo, ejecutar sus tests selectivos con `scripts/clerk_slot.sh` y el
+`typecheck` global. Las tres suites de Catala se ejecutan para el cierre de formalización. Ejecutar
+también `python3 -m pytest tests/engine -q` al cambiar una ruta vertical o el optimizador. Regenerar
+la sección de progreso de la matriz y su artefacto con `python3 scripts/build_coverage.py` cuando
+cambian sus entradas. Si GitHub Actions no puede ejecutar una puerta, ejecutarla en local y
+registrar el resultado. Está prohibido desactivar checks obligatorios o saltárselos con permisos de
+administrador.
+
+Los seis pilotos del [refuerzo de verificación del 2026-12-14](docs/AUDIT_2026-12-14.md) están
+integrados, ninguno en estado validado y ninguno como puerta bloqueante. Para presentar un nuevo
+piloto como disponible, una revisión en rama aislada debe ejecutar sus tests, contrastar con
+`origin/main` y documentar sus límites. Una discrepancia fiscal se resuelve con evidencia oficial.
+Archivar los hilos tras integración o descarte confirmado.
+
 ## 4. Fuentes autorizadas
+
 1. BOE consolidado (`legalize-es`, fijado en `sources/MANIFEST.json`).
 2. Manual Práctico de Renta de la AEAT.
 3. Consultas Vinculantes de la DGT (documentar en `docs/ADR/NNN-titulo.md`).
 4. Territorios forales sin BOE consolidado (Bizkaia, Gipuzkoa, Álava): texto consolidado oficial de la Diputación Foral o de su boletín (BOB, BOG, BOTHA), con el original y su SHA-256 fijados en `sources/` (`source_kind: foral_official_pdf`, ADR 008).
 
-## 5. Oleada 2 — reglas del protocolo territorial
+## 5. Protocolo territorial de IRPF
 
-La capa autonómica no se puede orquestar como la Oleada 1: el backlog **lo escribe el Planner
-leyendo cada ley**, y cada ticket lo implementan en paralelo dos agentes que no se ven. Reglas:
+Para los tickets territoriales que requiere una cadena vertical, el Planner lee la ley fijada de
+cada comunidad y congela la spec. Coder y Oracle trabajan en paralelo con acceso separado.
 
 1. **La `catala-metadata` la congela el Planner, y sin ella no se arranca.** El Planner lee
    `sources/ccaa/2026/<ccaa>/` y deja en `docs/wave2_backlog/<ccaa>.json` los `scopes`, los
@@ -67,25 +118,21 @@ leyendo cada ley**, y cada ticket lo implementan en paralelo dos agentes que no 
    caso falla, se escala con el cierre JSON, no se ajusta el caso.
 3. **Un ticket son 1 a 3 artículos de un bloque homogéneo** (una escala, un mínimo, un bloque de
    deducciones con la misma estructura). `orchestrate_wave2.py` rechaza un ticket con más de 3.
-4. **Redondeo único obligatorio (ADR 003 §3.d).** Toda magnitud compuesta de más de una operación
-   se arrastra en `decimal` y se convierte a `money` una sola vez, en el último paso. Prohibido
-   encadenar dos productos o divisiones sobre `money`; la AEAT redondea una vez al final y esa es
-   la regla que la Oleada 2 hereda de la Oleada 1.
+4. **Redondeo único.** Aplicar el ADR 003 §3.d y el principio del §1 en todos los tickets territoriales.
 5. **Tests selectivos.** El `clerk typecheck` es del proyecto entero (siempre), pero el Coder corre
    `clerk test` **solo de su módulo**: los tests de los demás tickets no bloquean su entrega.
 6. **Cierre JSON obligatorio.** Cada rol deposita `docs/ticket_reports/<ticket_id>__<role>.json`
    con el esquema de `docs/ticket_reports/schema.json` (`planner`, `coder`, `oracle`, `auditor`).
    `collect_reports.py --strict` es la puerta de la tanda: una duda con `needs_adr`, una duda de
    severidad `alta` o un `check` en `fail` impiden el cierre.
-7. **Auditoría *streaming* por rama.** El auditor lee el diff de la rama mientras el agente sigue
-   vivo y devuelve el hallazgo a la misma rama (con el contexto del Coder cargado), en lugar de
-   esperar a la PR. Un hallazgo de redondeo o de texto literal vuelve al Coder en el acto.
+7. **Auditoría por rama.** El auditor revisa el diff contra `sources/` sin ver el historial del Coder
+   y devuelve los hallazgos de literalidad o redondeo a la rama del ticket antes de integrar.
 8. **Contrato de archivos por rol.** `python3 scripts/orchestrate_wave2.py verify-scope <ticket>
    --role planner|coder|oracle|auditor` es la puerta: Planner solo su fragmento, Coder su módulo y
    su test, Oracle solo su test y su cierre, Auditor solo su cierre (`prompt-auditor <ticket>
    [--base]`). Cualquier otro cambio rechaza la entrega.
 9. **Fuzzing siempre `QUOD_FUZZ_PROFILE=fast` y `-n auto` en los worktrees.** El perfil `default`
-   (10.000 ejemplos, 18 min) es solo del cierre de la Wave Gate; `ci` es el de GitHub Actions.
+   (10.000 ejemplos) se usa para el cierre completo. `ci` es el perfil de GitHub Actions.
 10. **Redacción 2027 en las notas autonómicas.** Las leyes de Cataluña y de la Comunitat Valenciana
     traen la redacción con efectos 1 de enero de 2027 en notas «Téngase en cuenta»: se transcribe
     solo la vigente en 2026 y la nota se excluye citándola; en la Comunitat Valenciana la escala de
@@ -98,13 +145,6 @@ leyendo cada ley**, y cada ticket lo implementan en paralelo dos agentes que no 
     se propone en `docs/glossary_proposals/<ticket>.md`.
 12. **Cableado automático en cuanto el Planner congela.** `python3 scripts/wire_wave2.py <ccaa>` (idempotente; `--check` no escribe y falla si falta algo) crea los esqueletos de los tickets del fragmento con la `catala-metadata` congelada y los sub-scopes comentados, comprueba que el nombre de fichero casa con su módulo y que los tests no chocan con los de otra comunidad, registra los módulos en el target `ccaa_2026` de `clerk.toml`, añade las filas `pendiente` a `docs/COVERAGE.md` y regenera `docs/SYMBOLS_INDEX.md`; nunca toca `docs/WAVE2_BACKLOG.json`.
 13. **Cruce ciego antes de la auditoría.** `python3 scripts/cross_check_wave2.py <ticket> --coder-branch <b1> --oracle-branch <b2> [--json]` fusiona las dos ramas en un worktree de `mktemp -d`, comprueba el `> Using` del Oracle y la marca propia de sus scopes, corre `clerk typecheck` y `clerk test --backend ocaml|python|c` de los dos ficheros, resume pasados/fallidos y aserciones fallidas, y borra siempre el worktree; nunca abre el código del Coder al Oracle (solo ejecuta y reporta).
-14. **Reparar sin debilitar.** Cuando una puerta falla se corrige el módulo, nunca la puerta. Prohibido
-    borrar, comentar o relajar un caso, un umbral o una aserción —o cambiar un valor esperado para que
-    cuadre con el código— para obtener verde. Si el BOE no sostiene la spec o un caso, el cierre JSON
-    lleva la duda (`open_doubts`, con `needs_adr` si pide ADR) y el ticket se escala. La guía operativa
-    vive en `REPAIR_LOOP` (`scripts/orchestrate_wave2.py`) y en `coder_feedback` (`scripts/run_wave2_queue.py`).
-
-
-## Política de verificación vigente (2026-12-14)
-
-Catala es la única formalización de Quod; no usar Lean como oráculo ni requisito. Consultar [refuerzo de verificación](docs/AUDIT_2026-12-14.md), que es la fuente de verdad del estado de cada piloto. Los seis pilotos de la tanda del 14-12-2026 están **integrados y ninguno validado**: integrar no es validar, y ninguno es puerta bloqueante todavía. Un piloto nuevo se desarrolla en rama aislada y no se declara disponible sin revisión que ejecute sus tests, contraste contra `origin/main` y límites explícitos. Mantener separación coder/oracle, pruebas locales reproducibles con `scripts/clerk_slot.sh`, evidencia oficial para discrepancias y archivo de hilos solo tras integración o descarte confirmado. Las puertas que no se pueden ejecutar (GitHub Actions bloqueado por facturación) se ejecutan en local; ningún check obligatorio se desactiva ni se salta con permisos de administrador.
+14. **Reparar sin debilitar.** Aplicar el principio del §1 y escalar con el cierre del rol si se
+    necesita un ADR. La [lista de comprobación territorial](docs/WAVE2C_SAFETY_NET.md) recoge los
+    errores recurrentes y las referencias normativas.

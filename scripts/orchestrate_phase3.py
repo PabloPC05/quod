@@ -65,7 +65,7 @@ def build_prompt(data: dict, ticket: dict) -> str:
     return f"""Proyecto Quod: Fase III (preparación de infraestructura y pipeline para Oleada 2).
 Eres el agente asignado al ticket {ticket['id']} ({ticket['batch']}, puntos {', '.join(ticket.get('plan_items', []))}): {ticket['title']}.
 
-Lee ANTES de escribir nada: `AGENTS.md`, `docs/PLAN.md` (§3.E Fase III), `docs/ADR/003-convenciones-de-modelado.md` y tu entrada en `docs/PHASE3_BACKLOG.json`.
+Lee ANTES de escribir nada: `AGENTS.md`, `docs/PLAN.md` (histórico de oleadas), `docs/ADR/003-convenciones-de-modelado.md` y tu entrada en `docs/PHASE3_BACKLOG.json`.
 
 Decisiones cerradas de Pablo:
 {decisions}

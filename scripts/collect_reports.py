@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Colector y validador de los informes de cierre de ticket (`docs/PLAN.md` §3.E, punto 10).
+"""Colector y validador de los informes de cierre de ticket (`AGENTS.md` §3 y §5).
 
 Cada rol del flujo de `AGENTS.md` §2 deposita un JSON en `docs/ticket_reports/` con el
 esquema de `docs/ticket_reports/schema.json`. Este script:

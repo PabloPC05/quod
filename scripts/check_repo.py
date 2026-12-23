@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Comprobaciones estructurales deterministas de Quod (CI Layer 0).
 
-Incluye las comprobaciones mecánicas de docs/PLAN.md §3.E punto 6: texto literal del BOE,
+Incluye las comprobaciones mecánicas de AGENTS.md §3: texto literal del BOE,
 ausencia de redacción con efectos 2027, fronteras de los umbrales del backlog y aviso de
 las condiciones `not`. Los ERROR bloquean; los WARNING solo informan.
 
@@ -1226,7 +1226,7 @@ def check_planner_fragments(root: Path, errors: list[str], warnings: list[str]) 
 def check_fragment_freeze_interface(
     rel: str, fragment: dict, errors: list[str], warnings: list[str]
 ) -> None:
-    """Fragmento completo al congelar (red de seguridad de la 2B, `HANDOFF_2C.md` §4.5 y §4.8).
+    """Fragmento completo al congelar (red de seguridad de la 2B, `docs/archive/HANDOFF_2C.md` §4.5 y §4.8).
 
     Reutiliza `wire_wave2.freeze_interface_problems` —la misma comprobación que corre el cableado,
     también con `--check`— para que un fragmento incompleto se vea en la CI al congelar y no al

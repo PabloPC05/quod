@@ -203,7 +203,7 @@ STATES = (
 )
 ACTIVE_STATES = ("RUNNING", "VERIFYING", "MERGING")
 
-# Reparto de territorios de la 2C (`docs/WAVE2C_DUAL_OPUS.md` §1): dev-machine lleva Navarra y
+# Reparto de territorios de la 2C (`docs/archive/WAVE2C_DUAL_OPUS.md` §1): dev-machine lleva Navarra y
 # Bizkaia; Gipuzkoa y Álava son de `luffy` y aquí no entran nunca (salvo `--allow-slugs`).
 FOREIGN_CCAA = {"gipuzkoa": "luffy", "alava": "luffy"}
 FOREIGN_TICKET_PREFIXES = ("W2-SS-", "W2-VI-")

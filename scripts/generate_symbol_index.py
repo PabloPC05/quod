@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generador determinista del índice de símbolos Catala de Quod (`docs/PLAN.md` §3.E, punto 10).
+"""Generador determinista del índice de símbolos Catala de Quod (`AGENTS.md` §5).
 
 Recorre los módulos de `src/` (`*.catala_en.md`, excluyendo los directorios `tests/`) y
 extrae de los bloques `catala-metadata` (y, por robustez, de los bloques `catala`):

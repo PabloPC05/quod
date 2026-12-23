@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprobaciones mecánicas del texto legal de Quod (docs/PLAN.md §3.E, punto 6).
+"""Comprobaciones mecánicas del texto legal de Quod (AGENTS.md §1).
 
 Reglas que producen ERROR:
 

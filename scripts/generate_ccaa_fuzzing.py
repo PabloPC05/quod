@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generador automático del fuzzing de la capa autonómica (`docs/PLAN.md` §3.E).
+"""Generador automático del fuzzing de la capa autonómica (`AGENTS.md` §5).
 
 Escribir a mano las estrategias y los invariantes de `Hypothesis` de los ~150 módulos de
 la Oleada 2B no escala: cada ticket nuevo añade un `test_*` y una estrategia por *scope* en

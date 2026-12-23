@@ -853,7 +853,7 @@ class Wave2ContractNamesTest(unittest.TestCase):
 
 
 class Wave2FreezeInterfaceTest(unittest.TestCase):
-    """Fragmento completo al congelar (HANDOFF_2C.md §4.5 y §4.8), en la CI y no al cablear."""
+    """Fragmento completo al congelar (docs/archive/HANDOFF_2C.md §4.5 y §4.8), en la CI y no al cablear."""
 
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()

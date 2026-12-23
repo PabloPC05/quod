@@ -522,7 +522,7 @@ class CheckTest(TemporaryRepoTest):
 
 
 class InterfazAlCongelarTest(TemporaryRepoTest):
-    """Red de seguridad de la 2B (HANDOFF_2C.md §4.5 y §4.8): el fragmento, completo al congelar."""
+    """Red de seguridad de la 2B (docs/archive/HANDOFF_2C.md §4.5 y §4.8): el fragmento, completo al congelar."""
 
     METADATA = (
         "declaration structure GaliciaOwner:\n"

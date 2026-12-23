@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Registra tickets cruzados de la Oleada 2 en la fusión del backlog y en `docs/COVERAGE.md`.
 
-Era el paso manual del Integrador tras cada fusión (`HANDOFF_2C.md` §4.10: «después de
+Era el paso manual del Integrador tras cada fusión (`docs/archive/HANDOFF_2C.md` §4.10: «después de
 `--auto-merge` siempre hay que integrar»). El historial de `main` dice exactamente qué hacía
 (commits «integra W2-…», p. ej. `4a4ad0bb` y `753a9fa6`):
 
