@@ -484,6 +484,19 @@ scope Test_DT9_Zero_Gain_2025:
   assertion result.taxable_pre_2006_gain = $0
 
 #[test]
+declaration scope Test_DT9_Negative_Gain_Preserves_Loss_2025:
+  output result scope Capital_gains_exemptions_2025.AbatementCoefficientsDT92025
+
+scope Test_DT9_Negative_Gain_Preserves_Loss_2025:
+  definition result.transmission_value equals $400,000.00
+  definition result.pre_2006_gain equals -$10,000.00
+  definition result.previous_transmissions_value_from_2015 equals $0
+  definition result.years_of_prior_holding equals 5
+  definition result.asset_type equals RealEstate
+  assertion result.abatement_amount = $0
+  assertion result.taxable_pre_2006_gain = -$10,000.00
+
+#[test]
 declaration scope Test_DT9_Accumulated_Below_Limit_2025:
   output result scope Capital_gains_exemptions_2025.AbatementCoefficientsDT92025
 

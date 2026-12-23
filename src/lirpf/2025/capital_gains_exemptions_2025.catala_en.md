@@ -422,14 +422,26 @@ scope AbatementCoefficientsDT92025:
            else (decimal of protected_transmission_value)
              / (decimal of transmission_value)))
 
+  # DT 9.ª, regla 1.ª: los coeficientes reducen únicamente una ganancia
+  # patrimonial positiva, sobre la parte protegida por el límite de transmisión.
+  # ADR-070 resuelve expresamente los casos en que no existe importe reducible.
+  label positive_pre_2006_gain_dt9_1_1_rule
   definition abatement_amount equals
-    Money.max of $0,
-      (money of
-        ((decimal of pre_2006_gain
-          * (if transmission_value = $0 then 1.0
-             else (decimal of protected_transmission_value)
-               / (decimal of transmission_value)))
-          * applied_abatement_percentage))
+    money of
+      ((decimal of pre_2006_gain
+        * (if transmission_value = $0 then 1.0
+           else (decimal of protected_transmission_value)
+             / (decimal of transmission_value)))
+        * applied_abatement_percentage)
+
+  label no_abatement_without_positive_gain_dt9_1_1_adr_070
+  exception positive_pre_2006_gain_dt9_1_1_rule
+  definition abatement_amount
+  under condition
+    pre_2006_gain <= $0
+    or protected_transmission_value <= $0
+    or applied_abatement_percentage <= 0%
+  consequence equals $0
 
   definition taxable_pre_2006_gain equals pre_2006_gain - abatement_amount
 ```
