@@ -57,6 +57,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 C_DIR = REPO_ROOT / "_target" / "c"
 BACKEND = "c"
 PACKAGES = (
+    "lirpf_2022", "ccaa_2022", "lirpf_2023", "ccaa_2023", "lirpf_2024", "ccaa_2024",
     "lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026", "lgss_2026"
 )
 LIRPF_PACKAGES = {2025: "lirpf_2025", 2026: "lirpf_2026"}

@@ -234,3 +234,389 @@ scope MealVoucherExemptionOracle_2025:
   assertion result.exempt_amount = $220.00
   assertion result.taxable_in_kind_income = $0.00
 ```
+
+```catala
+#[test]
+declaration scope InKindExemptionCapOracle_2025:
+  output health_at content Employment_gross_2025.InKindValuation2025
+  output health_above content Employment_gross_2025.InKindValuation2025
+  output transit_at content Employment_gross_2025.InKindValuation2025
+  output transit_above content Employment_gross_2025.InKindValuation2025
+
+scope InKindExemptionCapOracle_2025:
+  definition health_at equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.HealthInsurance
+    -- amount_satisfied_by_payer: $500.00
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 1
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion health_at.exempt_amount = $500.00
+  assertion health_at.taxable_in_kind_income = $0.00
+
+  definition health_above equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.HealthInsurance
+    -- amount_satisfied_by_payer: $500.01
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 1
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion health_above.exempt_amount = $500.00
+  assertion health_above.taxable_in_kind_income = $0.01
+
+  definition transit_at equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.PublicTransportCard
+    -- amount_satisfied_by_payer: $1,500.00
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 1
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion transit_at.exempt_amount = $1,500.00
+  assertion transit_at.taxable_in_kind_income = $0.00
+
+  definition transit_above equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.PublicTransportCard
+    -- amount_satisfied_by_payer: $1,500.01
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 1
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion transit_above.exempt_amount = $1,500.00
+  assertion transit_above.taxable_in_kind_income = $0.01
+
+```
+
+```catala
+#[test]
+declaration scope CompanySharesExemptionCapsOracle_2025:
+  output shares_regular_zero content Employment_gross_2025.InKindValuation2025
+  output shares_regular_below content Employment_gross_2025.InKindValuation2025
+  output shares_regular_at content Employment_gross_2025.InKindValuation2025
+  output shares_regular_above content Employment_gross_2025.InKindValuation2025
+  output shares_startup_zero content Employment_gross_2025.InKindValuation2025
+  output shares_startup_below content Employment_gross_2025.InKindValuation2025
+  output shares_startup_at content Employment_gross_2025.InKindValuation2025
+  output shares_startup_above content Employment_gross_2025.InKindValuation2025
+
+scope CompanySharesExemptionCapsOracle_2025:
+  definition shares_regular_zero equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $0.00
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: true
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_regular_zero.exempt_amount = $0.00
+  assertion shares_regular_zero.taxable_in_kind_income = $0.00
+
+  definition shares_regular_below equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $11,999.99
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: true
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_regular_below.exempt_amount = $11,999.99
+  assertion shares_regular_below.taxable_in_kind_income = $0.00
+
+  definition shares_regular_at equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $12,000.00
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: true
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_regular_at.exempt_amount = $12,000.00
+  assertion shares_regular_at.taxable_in_kind_income = $0.00
+
+  definition shares_regular_above equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $12,000.01
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: false
+    -- offer_extended_to_all_employees: true
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_regular_above.exempt_amount = $12,000.00
+  assertion shares_regular_above.taxable_in_kind_income = $0.01
+
+  definition shares_startup_zero equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $0.00
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: true
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_startup_zero.exempt_amount = $0.00
+  assertion shares_startup_zero.taxable_in_kind_income = $0.00
+
+  definition shares_startup_below equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $49,999.99
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: true
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_startup_below.exempt_amount = $49,999.99
+  assertion shares_startup_below.taxable_in_kind_income = $0.00
+
+  definition shares_startup_at equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $50,000.00
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: true
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_startup_at.exempt_amount = $50,000.00
+  assertion shares_startup_at.taxable_in_kind_income = $0.00
+
+  definition shares_startup_above equals output of Employment_gross_2025.InKindValuation2025 with {
+    -- income_class: Employment_gross_2025.InKindEmploymentIncomeClass2025.CompanyShares
+    -- amount_satisfied_by_payer: $50,000.01
+    -- payer_is_usual_provider: false
+    -- public_offer_price: $0.00
+    -- catastral_value: $0.00
+    -- catastral_value_available: false
+    -- catastral_value_revised_last_ten_years: false
+    -- administration_checked_value: $0.00
+    -- acquisition_value: $0.00
+    -- remaining_employment_compensations: $0.00
+    -- vehicle_acquisition_cost: $0.00
+    -- vehicle_owned_by_payer: false
+    -- vehicle_market_value_as_new: $0.00
+    -- vehicle_valuation_reduction_rate: 0.00
+    -- interest_paid: $0.00
+    -- legal_interest_amount: $0.00
+    -- meal_allowance_days: 0
+    -- insured_persons: 0
+    -- insured_disabled_persons: 0
+    -- company_is_emerging_startup: true
+    -- offer_extended_to_all_employees: false
+    -- owns_over_five_percent_of_company: false
+    -- payer_delivers_cash_to_acquire_the_goods: false
+    -- withholding_on_account: $0.00
+    -- withholding_repercutido_to_recipient: false
+  }
+  assertion shares_startup_above.exempt_amount = $50,000.00
+  assertion shares_startup_above.taxable_in_kind_income = $0.01
+
+```

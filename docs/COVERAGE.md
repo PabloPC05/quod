@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 434/6898 (6.3%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 434 · `contrastado`: 0 · `en_curso`: 62 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 434/7343 (5.9%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓▓░░░░` | 312/499 (62.5%) | 406/499 (81.4%) | 499 | `validado_aeat`: 5 · `auditado`: 307 (84 con `__auditor.json`, 223 heredados) · `pendiente`: 94 (83 con código, 11 esqueletos) · planif. sin `src/`: 93 |
+| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓▓░░░░` | 312/499 (62.5%) | 406/499 (81.4%) | 499 | `validado_aeat`: 9 · `auditado`: 303 (84 con `__auditor.json`, 219 heredados) · `pendiente`: 94 (83 con código, 11 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -846,11 +846,11 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | IR25-06 | `Exemptions_and_accrual_2025` | `src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md` | `pendiente` |
 | IR25-06 | `Withholdings_2025` | `src/lirpf/2025/withholdings_2025.catala_en.md` | `pendiente` |
 | IR25-06 | `Filing_obligation_and_modelo100_2025` | `src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md` | `pendiente` |
-| IR25-GA-01-SC | `Galicia_scale_2025` | `src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md` | `auditado` |
-| IR25-GA-01 | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` | `auditado` |
+| IR25-GA-01-SC | `Galicia_scale_2025` | `src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md` | `validado_aeat` |
+| IR25-GA-01 | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` | `validado_aeat` |
 | IR25-GA-02 | `Galicia_tax_liability_2025` | `src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md` | `auditado` |
-| IR25-MA-01-SC | `Madrid_scale_2025` | `src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md` | `auditado` |
-| IR25-MA-01 | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` | `auditado` |
+| IR25-MA-01-SC | `Madrid_scale_2025` | `src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md` | `validado_aeat` |
+| IR25-MA-01 | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` | `validado_aeat` |
 | IR25-MA-02 | `Madrid_regional_settlement_2025` | `src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md` | `auditado` |
 
 ## Ejercicios pasados no prescritos (2022–2024)

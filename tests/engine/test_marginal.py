@@ -538,7 +538,7 @@ def test_vertical_componente_desconocido_es_un_error_de_programacion():
         mg.analyze_vertical_case(synthetic_case(), component="patrimonio", assess=FakeChain())
 
 
-@pytest.mark.parametrize("residence", ["NA", "BI", "IB"])
+@pytest.mark.parametrize("residence", ["NA", "BI", "GI"])
 def test_vertical_residencia_no_cableada_no_ejecuta_la_cadena_ni_emite_cifras(residence):
     chain = FakeChain()
     case = dataclasses.replace(

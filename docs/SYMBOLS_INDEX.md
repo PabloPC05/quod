@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 406 |
-| Scopes | 949 |
+| Scopes | 952 |
 | Estructuras | 93 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9392 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9412 |
 
 ## 1. Resumen por módulo
 
@@ -378,7 +378,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` | 7 | 2 | 0 | `Fiscal_types` |
 | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
-| `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
+| `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` | 7 | 0 | 0 | `Fiscal_types` |
 | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Joint_filing` |
 | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` | 3 | 0 | 0 | `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income` |
@@ -8982,6 +8982,20 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `applied_deduction_base` (money), `donations_deduction` (money), `ley_49_2002_deduction` (money)
 
+**`ElectricVehicleDeduction2025`**
+
+- entradas: `eligible_charging_point_installation_basis` (money), `eligible_electric_vehicle_acquisition_basis` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `charging_point_installation_deduction` (money), `electric_vehicle_acquisition_deduction` (money), `limited_charging_point_installation_basis` (money), `limited_electric_vehicle_acquisition_basis` (money)
+
+**`EnergyEfficiencyDeduction2025`**
+
+- entradas: `amounts_paid_for_20_percent_improvement` (money), `amounts_paid_for_40_percent_improvement` (money), `amounts_paid_for_60_percent_rehabilitation` (money), `unused_60_percent_basis_from_previous_years` (money)
+- internos: `remaining_accumulated_60_percent_basis_limit` (money)
+- sub-scopes: —
+- salidas: `energy_efficiency_20_percent_deduction` (money), `energy_efficiency_40_percent_deduction` (money), `energy_efficiency_60_percent_deduction` (money), `limited_20_percent_basis` (money), `limited_40_percent_basis` (money), `limited_60_percent_basis` (money)
+
 **`PrimaryResidenceTransitionalDeduction2025`**
 
 - entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `maximum_annual_deduction_base` (money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
@@ -8995,6 +9009,13 @@ Dependencias: `Fiscal_types`
 - internos: `deduction_base_without_limit` (money), `maximum_deduction_base` (money), `patrimony_increase` (money), `patrimony_increase_insufficient` (boolean)
 - sub-scopes: —
 - salidas: `startup_investment_deduction` (money), `startup_investment_deduction_base` (money)
+
+**`StartupReinvestmentAdjustment2025`**
+
+- entradas: `exempt_transfer_proceeds` (money), `new_shares_reinvestment` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `eligible_reinvestment_deduction_base` (money)
 
 **`StateNetTaxLiability2025`**
 
@@ -10989,6 +11010,7 @@ Dependencias: `Fiscal_types`
 | `DisabledSpouseDeduction2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `DonationsDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `DonationsDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
+| `ElectricVehicleDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `EmploymentIncomeReduction` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
 | `EmploymentIncomeReduction2022` | scope | `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` |
 | `EmploymentIncomeReduction2023` | scope | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` |
@@ -10996,6 +11018,7 @@ Dependencias: `Fiscal_types`
 | `EmploymentIncomeReduction2025` | scope | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` |
 | `EmploymentWithholdingRate` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `EmploymentWithholdingRate2025` | scope | `Withholdings_2025` | `src/lirpf/2025/withholdings_2025.catala_en.md` |
+| `EnergyEfficiencyDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `EstimationMethod` | enumeration | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` |
 | `ExtremaduraAlsPatientAndFamilyDeduction` | scope | `Extremadura_als_deductions` | `src/ccaa/2026/extremadura/extremadura_als_deductions.catala_en.md` |
 | `ExtremaduraAlsSubsidyDeduction` | scope | `Extremadura_als_deductions` | `src/ccaa/2026/extremadura/extremadura_als_deductions.catala_en.md` |
@@ -11651,6 +11674,7 @@ Dependencias: `Fiscal_types`
 | `SsSocialSecurityContingency` | enumeration | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` |
 | `StartupInvestmentDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `StartupInvestmentDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
+| `StartupReinvestmentAdjustment2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `StartupReinvestmentExemption` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `StartupReinvestmentExemption2025` | scope | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` |
 | `StateGeneralScale` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |

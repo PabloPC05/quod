@@ -6,6 +6,8 @@
 
 # IR25-MA-01 — Madrid 2025
 
+Cobertura de fronteras por umbral `u` (`$0`, `u - $0.01`, `u`, `u + $0.01`, p. ej. `$13,362.21`, `$13,362.22`, `$13,362.23`, `$57,320.39`, `$57,320.40`, `$57,320.41`) y mínimos personales/familiares junto con su Oracle ciego independiente.
+
 ## Casos Renta WEB Open 2025
 
 ```catala

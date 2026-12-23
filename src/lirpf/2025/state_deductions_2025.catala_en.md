@@ -5,7 +5,7 @@
 
 Texto literal copiado de `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md` (texto consolidado de la Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas, fijado en `sources/MANIFEST.json`).
 
-Este módulo modela cuatro *scopes*: `StartupInvestmentDeduction` (art. 68.1.1.º y art. 70), `DonationsDeduction` (art. 68.3 y el límite del art. 69.1), `PrimaryResidenceTransitionalDeduction` (disposición transitoria 18.ª) y `StateNetTaxLiability` (art. 67).
+Este módulo modela siete *scopes*: `StartupInvestmentDeduction2025` (art. 68.1.1.º y art. 70), `DonationsDeduction2025` (art. 68.3 y el límite del art. 69.1), `PrimaryResidenceTransitionalDeduction2025` (disposición transitoria 18.ª), `StateNetTaxLiability2025` (art. 67), `StartupReinvestmentAdjustment2025` (art. 68.1.4.º), `EnergyEfficiencyDeduction2025` (DA 50.ª) y `ElectricVehicleDeduction2025` (DA 58.ª).
 
 ### Artículo 67. Cuota líquida estatal.
 
@@ -66,6 +66,122 @@ En todo caso, resultará necesario que el contribuyente hubiera practicado la de
 3\. Los contribuyentes que por aplicación de lo establecido en esta disposición ejerciten el derecho a la deducción estarán obligados, en todo caso, a presentar declaración por este Impuesto y el importe de la deducción así calculada minorará el importe de la suma de la cuota íntegra estatal y autonómica del Impuesto a los efectos previstos en el apartado 2 del artículo 69 de esta Ley.
 
 4\. Los contribuyentes que con anterioridad a 1 de enero de 2013 hubieran depositado cantidades en cuentas vivienda destinadas a la primera adquisición o rehabilitación de la vivienda habitual, siempre que en dicha fecha no hubiera transcurrido el plazo de cuatro años desde la apertura de la cuenta, podrán sumar a la cuota líquida estatal y a la cuota líquida autonómica devengadas en el ejercicio 2012 las deducciones practicadas hasta el ejercicio 2011, sin intereses de demora.
+
+### Artículo 68. Deducciones.
+
+4.º Cuando el contribuyente transmita acciones o participaciones y opte por la aplicación de la exención prevista en el apartado 2 del artículo 38 de esta ley, únicamente formará parte de la base de la deducción correspondiente a las nuevas acciones o participaciones suscritas la parte de la reinversión que exceda del importe total obtenido en la transmisión de aquellas. En ningún caso se podrá practicar deducción por las nuevas acciones o participaciones mientras las cantidades invertidas no superen la citada cuantía.
+
+###### Disposición adicional quincuagésima. Deducción por obras de mejora de la eficiencia energética de viviendas.
+
+1\. Los contribuyentes podrán deducirse el 20 por ciento de las cantidades satisfechas desde la entrada en vigor del Real Decreto-ley 19/2021, de 5 de octubre, de medidas urgentes para impulsar la actividad de rehabilitación edificatoria en el contexto del Plan de Recuperación, Transformación y Resiliencia, hasta el 31 de diciembre de 2026 por las obras realizadas durante dicho período para la reducción de la demanda de calefacción y refrigeración de su vivienda habitual o de cualquier otra de su titularidad que tuviera arrendada para su uso como vivienda en ese momento o en expectativa de alquiler, siempre que en este último caso, la vivienda se alquile antes de 31 de diciembre de 2027.
+
+A estos efectos, únicamente se entenderá que se ha reducido la demanda de calefacción y refrigeración de la vivienda cuando se reduzca en al menos un 7 por ciento la suma de los indicadores de demanda de calefacción y refrigeración del certificado de eficiencia energética de la vivienda expedido por el técnico competente después de la realización de las obras, respecto del expedido antes del inicio de las mismas.
+
+La deducción se practicará en el período impositivo en el que se expida el certificado de eficiencia energética emitido después de la realización de las obras. Cuando el certificado se expida en un período impositivo posterior a aquél en el que se abonaron cantidades por tales obras, la deducción se practicará en este último tomando en consideración las cantidades satisfechas desde la entrada en vigor del Real Decreto-ley 19/2021, de 5 de octubre, de medidas urgentes para impulsar la actividad de rehabilitación edificatoria en el contexto del Plan de Recuperación, Transformación y Resiliencia, hasta el 31 de diciembre de dicho período impositivo. En todo caso, dicho certificado deberá ser expedido antes de 1 de enero de 2027.
+
+La base máxima anual de esta deducción será de 5.000 euros anuales.
+
+2\. Los contribuyentes podrán deducirse el 40 por ciento de las cantidades satisfechas desde la entrada en vigor del Real Decreto-ley 19/2021, de 5 de octubre, de medidas urgentes para impulsar la actividad de rehabilitación edificatoria en el contexto del Plan de Recuperación, Transformación y Resiliencia, hasta el 31 de diciembre de 2026 por las obras realizadas durante dicho período para la mejora en el consumo de energía primaria no renovable de su vivienda habitual o de cualquier otra de su titularidad que tuviera arrendada para su uso como vivienda en ese momento o en expectativa de alquiler, siempre que, en este último caso, la vivienda se alquile antes de 31 de diciembre de 2027.
+
+A estos efectos, únicamente se entenderá que se ha mejorado el consumo de energía primaria no renovable en la vivienda en la que se hubieran realizado tales obras cuando se reduzca en al menos un 30 por ciento el indicador de consumo de energía primaria no renovable, o bien, se consiga una mejora de la calificación energética de la vivienda para obtener una clase energética «A» o «B», en la misma escala de calificación, acreditado mediante certificado de eficiencia energética expedido por el técnico competente después de la realización de aquéllas, respecto del expedido antes del inicio de las mismas.
+
+La deducción se practicará en el período impositivo en el que se expida el certificado de eficiencia energética emitido después de la realización de las obras. Cuando el certificado se expida en un período impositivo posterior a aquél en el que se abonaron cantidades por tales obras, la deducción se practicará en este último tomando en consideración las cantidades satisfechas desde la entrada en vigor del Real Decreto-ley 19/2021, de 5 de octubre, de medidas urgentes para impulsar la actividad de rehabilitación edificatoria en el contexto del Plan de Recuperación, Transformación y Resiliencia, hasta el 31 de diciembre de dicho período impositivo. En todo caso, dicho certificado deberá ser expedido antes de 1 de enero de 2027.
+
+La base máxima anual de esta deducción será de 7.500 euros anuales.
+
+3\. Los contribuyentes propietarios de viviendas ubicadas en edificios de uso predominante residencial en el que se hayan llevado a cabo desde la entrada en vigor del Real Decreto-ley 19/2021, de 5 de octubre, de medidas urgentes para impulsar la actividad de rehabilitación edificatoria en el contexto del Plan de Recuperación, Transformación y Resiliencia, hasta el 31 de diciembre de 2027 obras de rehabilitación energética, podrán deducirse el 60 por ciento de las cantidades satisfechas durante dicho período por tales obras. A estos efectos, tendrán la consideración de obras de rehabilitación energética del edificio aquéllas en las que se obtenga una mejora de la eficiencia energética del edificio en el que se ubica la vivienda, debiendo acreditarse con el certificado de eficiencia energética del edificio expedido por el técnico competente después de la realización de aquéllas una reducción del consumo de energía primaria no renovable, referida a la certificación energética, de un treinta por ciento como mínimo, o bien, la mejora de la calificación energética del edificio para obtener una clase energética «A» o «B», en la misma escala de calificación, respecto del expedido antes del inicio de las mismas.
+
+Se asimilarán a viviendas las plazas de garaje y trasteros que se hubieran adquirido con estas.
+
+No darán derecho a practicar esta deducción por las obras realizadas en la parte de la vivienda que se encuentre afecta a una actividad económica.
+
+La deducción se practicará en los períodos impositivos 2021, 2022, 2023, 2024, 2025, 2026 y 2027 en relación con las cantidades satisfechas en cada uno de ellos, siempre que se hubiera expedido, antes de la finalización del período impositivo en el que se vaya a practicar la deducción, el citado certificado de eficiencia energética. Cuando el certificado se expida en un período impositivo posterior a aquél en el que se abonaron cantidades por tales obras, la deducción se practicará en este último tomando en consideración las cantidades satisfechas desde la entrada en vigor del Real Decreto-ley 19/2021, de 5 de octubre, de medidas urgentes para impulsar la actividad de rehabilitación edificatoria en el contexto del Plan de Recuperación, Transformación y Resiliencia, hasta el 31 de diciembre de dicho período impositivo. En todo caso, dicho certificado deberá ser expedido antes de 1 de enero de 2028.
+
+La base máxima anual de esta deducción será de 5.000 euros anuales.
+
+Las cantidades satisfechas no deducidas por exceder de la base máxima anual de deducción podrán deducirse, con el mismo límite, en los cuatro ejercicios siguientes, sin que en ningún caso la base acumulada de la deducción pueda exceder de 15.000 euros.
+
+4\. No darán derecho a practicar las deducciones previstas en los apartados 1 y 2 anteriores, cuando la obra se realice en las partes de las viviendas afectas a una actividad económica, plazas de garaje, trasteros, jardines, parques, piscinas e instalaciones deportivas y otros elementos análogos.
+
+En ningún caso, una misma obra realizada en una vivienda dará derecho a las deducciones previstas en los apartados 1 y 2 anteriores. Tampoco tales deducciones resultarán de aplicación en aquellos casos en los que la mejora acreditada y las cuantías satisfechas correspondan a actuaciones realizadas en el conjunto del edificio y proceda la aplicación de la deducción recogida en el apartado 3 de esta disposición.
+
+La base de las deducciones previstas en los apartados 1, 2 y 3 anteriores estará constituida por las cantidades satisfechas, mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito, a las personas o entidades que realicen tales obras, así como a las personas o entidades que expidan los citados certificados, debiendo descontar aquellas cuantías que, en su caso, hubieran sido subvencionadas a través de un programa de ayudas públicas o fueran a serlo en virtud de resolución definitiva de la concesión de tales ayudas. En ningún caso, darán derecho a practicar deducción las cantidades satisfechas mediante entregas de dinero de curso legal.
+
+A estos efectos, se considerarán como cantidades satisfechas por las obras realizadas aquellas necesarias para su ejecución, incluyendo los honorarios profesionales, costes de redacción de proyectos técnicos, dirección de obras, coste de ejecución de obras o instalaciones, inversión en equipos y materiales y otros gastos necesarios para su desarrollo, así como la emisión de los correspondientes certificados de eficiencia energética. En todo caso, no se considerarán en dichas cantidades los costes relativos a la instalación o sustitución de equipos que utilicen combustibles de origen fósil.
+
+Tratándose de obras llevadas a cabo por una comunidad de propietarios la cuantía susceptible de formar la base de la deducción de cada contribuyente a que se refiere el apartado 3 anterior vendrá determinada por el resultado de aplicar a las cantidades satisfechas por la comunidad de propietarios, a las que se refiere el párrafo anterior, el coeficiente de participación que tuviese en la misma.
+
+5\. Los certificados de eficiencia energética previstos en los apartados anteriores deberán haber sido expedidos y registrados con arreglo a lo dispuesto en el Real Decreto 390/2021, de 1 de junio, por el que se aprueba el procedimiento básico para la certificación de la eficiencia energética de los edificios.
+
+A los efectos de acreditar el cumplimiento de los requisitos exigidos para la práctica de estas deducciones serán válidos los certificados expedidos antes del inicio de las obras siempre que no hubiera transcurrido un plazo de dos años entre la fecha de su expedición y la del inicio de estas.
+
+6\. El importe de estas deducciones se restará de la cuota íntegra estatal después de las deducciones previstas en los apartados 1, 2, 3, 4, y 5 del artículo 68 de esta ley.
+
+###### Disposición adicional quincuagésima octava. Deducción por la adquisición de vehículos eléctricos «enchufables» y de pila de combustible y puntos de recarga.
+
+1\. Los contribuyentes podrán deducir el 15 por ciento del valor de adquisición de un vehículo eléctrico nuevo, en cualquiera de las siguientes circunstancias:
+
+a) Cuando el vehículo se adquiera desde la entrada en vigor del Real Decreto-ley 5/2023, de 28 de junio, por el que se adoptan y prorrogan determinadas medidas de respuesta a las consecuencias económicas y sociales de la Guerra de Ucrania, de apoyo a la reconstrucción de la isla de La Palma y a otras situaciones de vulnerabilidad; de transposición de Directivas de la Unión Europea en materia de modificaciones estructurales de sociedades mercantiles y conciliación de la vida familiar y la vida profesional de los progenitores y los cuidadores; y de ejecución y cumplimiento del Derecho de la Unión Europea, hasta el 31 de diciembre de 2026. En este caso, la deducción se practicará en el periodo impositivo en el que el vehículo sea matriculado.
+
+b) Cuando se abone al vendedor desde la entrada en vigor del Real Decreto-ley 5/2023, de 28 de junio, por el que se adoptan y prorrogan determinadas medidas de respuesta a las consecuencias económicas y sociales de la Guerra de Ucrania, de apoyo a la reconstrucción de la isla de La Palma y a otras situaciones de vulnerabilidad; de transposición de Directivas de la Unión Europea en materia de modificaciones estructurales de sociedades mercantiles y conciliación de la vida familiar y la vida profesional de los progenitores y los cuidadores; y de ejecución y cumplimiento del Derecho de la Unión Europea, hasta el 31 de diciembre de 2026, una cantidad a cuenta para la futura adquisición del vehículo que represente, al menos, el 25 por ciento del valor de adquisición del mismo. En este caso, la deducción se practicará en el periodo impositivo en el que se abone tal cantidad, debiendo abonarse el resto y adquirirse el vehículo antes de que finalice el segundo período impositivo inmediato posterior a aquel en el que se produjo el pago de tal cantidad.
+
+En ambos casos, la base máxima de la deducción será 20.000 euros y estará constituida por el valor de adquisición del vehículo, incluidos los gastos y tributos inherentes a la adquisición, debiendo descontar aquellas cuantías que, en su caso, hubieran sido subvencionadas o fueran a serlo a través de un programa de ayudas públicas.
+
+El contribuyente podrá aplicar la deducción prevista en este apartado por una única compra de alguno de los vehículos referidos en el apartado 2, debiendo optar en relación a la misma por la aplicación de lo dispuesto en la letra a) o b) anterior.
+
+2\. Solamente darán derecho a la práctica de esta deducción los vehículos que cumplan los siguientes requisitos:
+
+a) Los vehículos deberán pertenecer a alguna de las categorías siguientes:
+
+1.º Turismos M1: Vehículos de motor con al menos cuatro ruedas diseñados y fabricados para el transporte de pasajeros, que tengan, además del asiento del conductor, ocho plazas como máximo.
+
+2.º Cuadriciclos ligeros L6e: Cuadriciclos ligeros cuya masa en vacío sea inferior o igual a 425 kg, no incluida la masa de las baterías, cuya velocidad máxima por construcción sea inferior o igual a 45 km/h, y potencia máxima inferior o igual a 6 kW.
+
+3.º Cuadriciclos pesados L7e: Vehículos de cuatro ruedas, con una masa en orden de marcha (no incluido el peso de las baterías) inferior o igual a 450 kg en el caso de transporte de pasajeros y a 600 kg en el caso de transporte de mercancías, y que no puedan clasificarse como cuadriciclos ligeros.
+
+4.º Motocicletas L3e, L4e, L5e: Vehículos con dos ruedas, o con tres ruedas simétricas o asimétricas con respecto al eje medio longitudinal del vehículo, de más de 50 cm3 o velocidad mayor a 50 km/h y cuyo peso bruto vehicular no exceda de una tonelada.
+
+b) Los modelos de los vehículos deberán ser elegibles conforme a la normativa estatal reguladora del programa de ayudas públicas a la movilidad eléctrica vigente en el momento de la adquisición en el caso de la letra a) del apartado 1 anterior, o en el que momento en el que se produjo el pago de la cantidad a cuenta, en el caso de la letra b) del apartado 1 anterior, y cumplir los siguientes requisitos:
+
+1.º Para los vehículos pertenecientes a la categoría M se exige la pertenencia a alguno de los siguientes tipos:
+
+i. Vehículos eléctricos puros (BEV), propulsados total y exclusivamente mediante motores eléctricos cuya energía procede, parcial o totalmente, de la electricidad de sus baterías, utilizando para su recarga la energía de una fuente exterior al vehículo, por ejemplo, la red eléctrica.
+
+ii. Vehículos eléctricos de autonomía extendida (EREV), propulsados total y exclusivamente mediante motores eléctricos cuya energía procede, parcial o totalmente, de la electricidad de sus baterías, utilizando para su recarga la energía de una fuente exterior al vehículo y que incorporan motor de combustión interna de gasolina o gasóleo para la recarga de las mismas.
+
+iii. Vehículos híbridos «enchufables» (PHEV), propulsados total o parcialmente mediante motores de combustión interna de gasolina o gasóleo y eléctricos cuya energía procede, parcial o totalmente, de la electricidad de sus baterías, utilizando para su recarga la energía de una fuente exterior al vehículo, por ejemplo, la red eléctrica. El motor eléctrico deberá estar alimentado con baterías cargadas desde una fuente de energía externa.
+
+iv. Vehículo eléctrico de células de combustible (FCV): Vehículo eléctrico que utiliza exclusivamente energía eléctrica procedente de una pila de combustible de hidrógeno embarcado.
+
+v. Vehículo eléctrico híbrido de células de combustible (FCHV): Vehículo eléctrico de células de combustible que equipa, además, baterías eléctricas recargables.
+
+2.º Para los vehículos pertenecientes a la categoría L se exige:
+
+i. Estar propulsados exclusivamente por motores eléctricos y estar homologados como vehículos eléctricos.
+
+ii. Las motocicletas eléctricas nuevas (categorías L3e, L4e y L5e) susceptibles de ayuda han de tener baterías de litio, motor eléctrico con una potencia del motor igual o superior a 3 kW, y una autonomía mínima de 70 km.
+
+c) Los vehículos no podrán estar afectos a una actividad económica.
+
+d) Deberán estar matriculados por primera vez en España a nombre del contribuyente antes de 31 de diciembre de 2026, en el caso de la letra a) del apartado 1 anterior, o antes de que finalice el segundo período impositivo inmediato posterior a aquel en el que se produjo el pago de la cantidad a cuenta, en el caso de la letra b) del apartado 1 anterior.
+
+e) El precio de venta del vehículo adquirido no podrá superar el importe máximo establecido, en su caso, para cada tipo de vehículo por la normativa estatal reguladora de los programas de ayudas públicas a la movilidad eléctrica vigente en el momento de la adquisición, en el caso de la letra a) del apartado 1 anterior, o en el momento en el que se produjo el pago de la cantidad a cuenta, en el caso de la letra b) del apartado 1 anterior, calculado en ambos supuestos en los términos establecidos en dicha normativa.
+
+3\. Los contribuyentes podrán deducir el 15 por ciento de las cantidades satisfechas desde la entrada en vigor del Real Decreto-ley 5/2023, de 28 de junio, por el que se adoptan y prorrogan determinadas medidas de respuesta a las consecuencias económicas y sociales de la Guerra de Ucrania, de apoyo a la reconstrucción de la isla de La Palma y a otras situaciones de vulnerabilidad; de transposición de Directivas de la Unión Europea en materia de modificaciones estructurales de sociedades mercantiles y conciliación de la vida familiar y la vida profesional de los progenitores y los cuidadores; y de ejecución y cumplimiento del Derecho de la Unión Europea, hasta el 31 de diciembre de 2026, para la instalación durante dicho período en un inmueble de su propiedad de sistemas de recarga de baterías para vehículos eléctricos no afectas a una actividad económica.
+
+La base máxima anual de esta deducción será de 4.000 euros anuales y estará constituida por las cantidades satisfechas, mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas en entidades de crédito, a las personas o entidades que realicen la instalación, debiendo descontar aquellas cuantías que, en su caso, hubieran sido subvencionadas a través de un programa de ayudas públicas. En ningún caso, darán derecho a practicar deducción las cantidades satisfechas mediante entregas de dinero de curso legal.
+
+A estos efectos, se considerarán como cantidades satisfechas para la instalación de los sistemas de recarga las necesarias para llevarla a cabo, tales como, la inversión en equipos y materiales, gastos de instalación de los mismos y las obras necesarias para su desarrollo.
+
+La deducción se practicará en el periodo impositivo en el que finalice la instalación, que no podrá ser posterior a 2026. Cuando la instalación finalice en un período impositivo posterior a aquél en el que se abonaron cantidades por tal instalación, la deducción se practicará en este último tomando en consideración las cantidades satisfechas desde la entrada en vigor del Real Decreto-ley 5/2023, de 28 de junio, por el que se adoptan y prorrogan determinadas medidas de respuesta a las consecuencias económicas y sociales de la Guerra de Ucrania, de apoyo a la reconstrucción de la isla de La Palma y a otras situaciones de vulnerabilidad; de transposición de Directivas de la Unión Europea en materia de modificaciones estructurales de sociedades mercantiles y conciliación de la vida familiar y la vida profesional de los progenitores y los cuidadores; y de ejecución y cumplimiento del Derecho de la Unión Europea, hasta el 31 de diciembre de dicho período impositivo.
+
+Para la aplicación de la deducción deberá contarse con las autorizaciones y permisos establecidos en la legislación vigente.
+
+4\. En caso de que con posterioridad a su adquisición o instalación se afectaran a una actividad económica los vehículos o los sistemas de recarga de baterías a que se refieren los apartados anteriores, se perderá el derecho a la deducción practicada.
+
+5\. El importe de estas deducciones se restará de la cuota íntegra estatal después de las deducciones previstas en los apartados 1, 2, 3, 4, y 5 del artículo 68 de esta ley.
+
+6\. Reglamentariamente se regularán las obligaciones de información a cumplir por los concesionarios o vendedores de los vehículos.
 
 ## 1. `StartupInvestmentDeduction` — art. 68.1.1.º y art. 70
 
@@ -384,3 +500,106 @@ scope StateNetTaxLiability2025:
 5. **Art. 69.1 — límite sobre base.** El límite recae sobre la base de las deducciones de los apartados 3 y 5, no sobre la cuota. Dentro del apartado 3, el límite del 10 por ciento se aplica al conjunto de las letras a), b) y c); cuando recorta la base, las tres cantidades se prorratean en la misma proporción.
 6. **Art. 70.2 — depuración previa.** Los valores de patrimonio de inicio y final entran ya depurados de las variaciones de valor de elementos que siguen en el patrimonio al cierre, porque el apartado 2 no aporta el detalle de valoración necesario para calcularlas aquí.
 7. **Art. 68.3 — redondeo único.** Los factores de porcentaje y prorrateo se multiplican en `decimal` antes de convertir la cuantía de cada letra a `money`, conforme al ADR 003 §3.d.
+
+
+## 6. `StartupReinvestmentAdjustment2025` — art. 68.1.4.º
+
+```catala-metadata
+declaration scope StartupReinvestmentAdjustment2025:
+  # Art. 68.1.4.º: reinversión realizada en las nuevas acciones o participaciones.
+  input new_shares_reinvestment content money
+  # Art. 68.1.4.º: importe total obtenido en la transmisión exenta del art. 38.2.
+  input exempt_transfer_proceeds content money
+  output eligible_reinvestment_deduction_base content money
+```
+
+```catala
+scope StartupReinvestmentAdjustment2025:
+  # Art. 68.1.4.º: solo integra la base el importe reinvertido que exceda lo
+  # obtenido en la transmisión. Cada partida externa se acota en cero (ADR 003 §4.1).
+  definition eligible_reinvestment_deduction_base equals
+    Money.max of $0, ((Money.max of $0, new_shares_reinvestment) - (Money.max of $0, exempt_transfer_proceeds))
+```
+
+## 7. `EnergyEfficiencyDeduction2025` — DA 50.ª
+
+Las bases que entran son las cantidades satisfechas que cumplen los requisitos legales y ya descuentan, cuando proceda, las ayudas públicas. El importe del apartado 3 pendiente de ejercicios anteriores entra como base no deducida.
+
+```catala-metadata
+declaration scope EnergyEfficiencyDeduction2025:
+  input amounts_paid_for_20_percent_improvement content money
+  input amounts_paid_for_40_percent_improvement content money
+  input amounts_paid_for_60_percent_rehabilitation content money
+  input unused_60_percent_basis_from_previous_years content money
+  output limited_20_percent_basis content money
+  output limited_40_percent_basis content money
+  internal remaining_accumulated_60_percent_basis_limit content money
+  output limited_60_percent_basis content money
+  output energy_efficiency_20_percent_deduction content money
+  output energy_efficiency_40_percent_deduction content money
+  output energy_efficiency_60_percent_deduction content money
+```
+
+```catala
+scope EnergyEfficiencyDeduction2025:
+  # DA 50.ª.1: base máxima anual de 5.000 euros.
+  definition limited_20_percent_basis equals
+    Money.min of (Money.max of $0, amounts_paid_for_20_percent_improvement), $5,000
+
+  # DA 50.ª.2: base máxima anual de 7.500 euros.
+  definition limited_40_percent_basis equals
+    Money.min of (Money.max of $0, amounts_paid_for_40_percent_improvement), $7,500
+
+  # DA 50.ª.3: el límite acumulado de 15.000 euros incluye la base pendiente
+  # arrastrada y la base del período actual; el límite anual actual es 5.000.
+  definition remaining_accumulated_60_percent_basis_limit equals
+    Money.max of $0, ($15,000 - (Money.max of $0, unused_60_percent_basis_from_previous_years))
+
+  definition limited_60_percent_basis equals
+    Money.min of (Money.max of $0, amounts_paid_for_60_percent_rehabilitation),
+      (Money.min of $5,000, remaining_accumulated_60_percent_basis_limit)
+
+  # Cada deducción aplica un único porcentaje a su base ya limitada: un solo
+  # redondeo a money, conforme al ADR 003 §3.d.
+  definition energy_efficiency_20_percent_deduction equals
+    Money.max of $0, (limited_20_percent_basis * 20%)
+
+  definition energy_efficiency_40_percent_deduction equals
+    Money.max of $0, (limited_40_percent_basis * 40%)
+
+  definition energy_efficiency_60_percent_deduction equals
+    Money.max of $0, (limited_60_percent_basis * 60%)
+```
+
+## 8. `ElectricVehicleDeduction2025` — DA 58.ª
+
+Las bases que entran son las cantidades satisfechas que cumplen los requisitos legales y ya descuentan, cuando proceda, las ayudas públicas.
+
+```catala-metadata
+declaration scope ElectricVehicleDeduction2025:
+  input eligible_electric_vehicle_acquisition_basis content money
+  input eligible_charging_point_installation_basis content money
+  output limited_electric_vehicle_acquisition_basis content money
+  output limited_charging_point_installation_basis content money
+  output electric_vehicle_acquisition_deduction content money
+  output charging_point_installation_deduction content money
+```
+
+```catala
+scope ElectricVehicleDeduction2025:
+  # DA 58.ª.1 y 2: base máxima de adquisición de vehículo de 20.000 euros.
+  definition limited_electric_vehicle_acquisition_basis equals
+    Money.min of (Money.max of $0, eligible_electric_vehicle_acquisition_basis), $20,000
+
+  # DA 58.ª.3: base máxima anual de instalación de punto de recarga de 4.000 euros.
+  definition limited_charging_point_installation_basis equals
+    Money.min of (Money.max of $0, eligible_charging_point_installation_basis), $4,000
+
+  # DA 58.ª.1 y 3: deducción del 15 por ciento, aplicada tras limitar la base.
+  # Cada producto tiene una sola operación antes del redondeo a money (ADR 003 §3.d).
+  definition electric_vehicle_acquisition_deduction equals
+    Money.max of $0, (limited_electric_vehicle_acquisition_basis * 15%)
+
+  definition charging_point_installation_deduction equals
+    Money.max of $0, (limited_charging_point_installation_basis * 15%)
+```

@@ -2,7 +2,7 @@
 
 # Tests de frontera — `State_deductions_2025` (W1-16, arts. 67, 68, 69 y 70, DT 18.ª LIRPF)
 
-Cubre los cuatro *scopes* del módulo y cada umbral que fija el texto legal, en los cuatro puntos `0`, `u - 0.01`, `u` y `u + 0.01`:
+Cubre los siete *scopes* del módulo y cada umbral que fija el texto legal, en los cuatro puntos `0`, `u - 0.01`, `u` y `u + 0.01`:
 
 | Umbral | Importe | Precepto |
 | :--- | :--- | :--- |
@@ -12,6 +12,9 @@ Cubre los cuatro *scopes* del módulo y cada umbral que fija el texto legal, en 
 | Base máxima anual de la deducción por inversión en vivienda habitual | `$9,040.00` | DT 18.ª.2, por remisión al art. 68.1 de 2012 |
 | Suelo no negativo de la cuota líquida estatal | `$0.00` | Art. 67.2 |
 | Incremento del patrimonio igual a la inversión realizada | Cuantía de la inversión | Art. 70.1 |
+| Importe reinvertido superior al obtenido en la transmisión exenta | Importe obtenido en la transmisión | Art. 68.1.4.º |
+| Bases máximas de mejora energética | `$5,000.00`, `$7,500.00`, `$5,000.00` por ejercicio y `$15,000.00` acumulados | DA 50.ª.1, 2 y 3 |
+| Bases máximas de adquisición de vehículo y punto de recarga | `$20,000.00` y `$4,000.00` | DA 58.ª.1 y 3 |
 
 La base máxima de $9,040.00 de la DT 18.ª.2 se recibe como entrada histórica, que debe obtenerse de la redacción del artículo 68.1 vigente a 31-12-2012; los tests prueban sus cuatro fronteras como valor de `maximum_annual_deduction_base`. La escala de la Ley 49/2002 no está fijada en `sources/`, por lo que su letra a) entra mediante su base y tipo efectivo, sin inventar sus tramos.
 
@@ -670,4 +673,365 @@ scope Test_Negative_Donations_Produce_No_Base_Factor_Or_Deduction_2025:
   definition unit.savings_taxable_base equals $0.00
   assertion unit.applied_deduction_base = $0.00
   assertion unit.donations_deduction = $0.00
+```
+
+
+
+## 5. Supuestos añadidos en 2025
+
+Cada test tiene nombre propio terminado en `_2025` y verifica el umbral de base (`0`, `u - $0.01`, `u`, `u + $0.01`) o la entrada negativa de su precepto.
+
+```catala
+#[test]
+declaration scope Test_Startup_Reinvestment_Boundary_Zero_2025:
+  output unit scope State_deductions_2025.StartupReinvestmentAdjustment2025
+
+
+scope Test_Startup_Reinvestment_Boundary_Zero_2025:
+  definition unit.new_shares_reinvestment equals $0.00
+  definition unit.exempt_transfer_proceeds equals $0.00
+  assertion unit.eligible_reinvestment_deduction_base = $0.00
+
+#[test]
+declaration scope Test_Startup_Reinvestment_Boundary_Below_Proceeds_2025:
+  output unit scope State_deductions_2025.StartupReinvestmentAdjustment2025
+
+
+scope Test_Startup_Reinvestment_Boundary_Below_Proceeds_2025:
+  definition unit.new_shares_reinvestment equals $999.99
+  definition unit.exempt_transfer_proceeds equals $1,000.00
+  assertion unit.eligible_reinvestment_deduction_base = $0.00
+
+#[test]
+declaration scope Test_Startup_Reinvestment_Boundary_At_Proceeds_2025:
+  output unit scope State_deductions_2025.StartupReinvestmentAdjustment2025
+
+
+scope Test_Startup_Reinvestment_Boundary_At_Proceeds_2025:
+  definition unit.new_shares_reinvestment equals $1,000.00
+  definition unit.exempt_transfer_proceeds equals $1,000.00
+  assertion unit.eligible_reinvestment_deduction_base = $0.00
+
+#[test]
+declaration scope Test_Startup_Reinvestment_Boundary_Above_Proceeds_2025:
+  output unit scope State_deductions_2025.StartupReinvestmentAdjustment2025
+
+
+scope Test_Startup_Reinvestment_Boundary_Above_Proceeds_2025:
+  definition unit.new_shares_reinvestment equals $1,000.01
+  definition unit.exempt_transfer_proceeds equals $1,000.00
+  assertion unit.eligible_reinvestment_deduction_base = $0.01
+
+#[test]
+declaration scope Test_Startup_Reinvestment_Negative_Inputs_2025:
+  output unit scope State_deductions_2025.StartupReinvestmentAdjustment2025
+
+
+scope Test_Startup_Reinvestment_Negative_Inputs_2025:
+  definition unit.new_shares_reinvestment equals -$1.00
+  definition unit.exempt_transfer_proceeds equals -$2.00
+  assertion unit.eligible_reinvestment_deduction_base = $0.00
+
+#[test]
+declaration scope Test_Energy_20_Percent_Annual_Basis_Zero_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_20_Percent_Annual_Basis_Zero_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_20_percent_basis = $0.00
+
+#[test]
+declaration scope Test_Energy_20_Percent_Annual_Basis_Below_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_20_Percent_Annual_Basis_Below_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $4,999.99
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_20_percent_basis = $4,999.99
+
+#[test]
+declaration scope Test_Energy_20_Percent_Annual_Basis_At_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_20_Percent_Annual_Basis_At_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $5,000.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_20_percent_basis = $5,000.00
+
+#[test]
+declaration scope Test_Energy_20_Percent_Annual_Basis_Above_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_20_Percent_Annual_Basis_Above_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $5,000.01
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_20_percent_basis = $5,000.00
+
+#[test]
+declaration scope Test_Energy_40_Percent_Annual_Basis_Zero_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_40_Percent_Annual_Basis_Zero_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_40_percent_basis = $0.00
+
+#[test]
+declaration scope Test_Energy_40_Percent_Annual_Basis_Below_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_40_Percent_Annual_Basis_Below_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $7,499.99
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_40_percent_basis = $7,499.99
+
+#[test]
+declaration scope Test_Energy_40_Percent_Annual_Basis_At_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_40_Percent_Annual_Basis_At_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $7,500.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_40_percent_basis = $7,500.00
+
+#[test]
+declaration scope Test_Energy_40_Percent_Annual_Basis_Above_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_40_Percent_Annual_Basis_Above_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $7,500.01
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_40_percent_basis = $7,500.00
+
+#[test]
+declaration scope Test_Energy_60_Percent_Annual_Basis_Zero_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Annual_Basis_Zero_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $0.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_60_percent_basis = $0.00
+
+#[test]
+declaration scope Test_Energy_60_Percent_Annual_Basis_Below_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Annual_Basis_Below_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $4,999.99
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_60_percent_basis = $4,999.99
+
+#[test]
+declaration scope Test_Energy_60_Percent_Annual_Basis_At_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Annual_Basis_At_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $5,000.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_60_percent_basis = $5,000.00
+
+#[test]
+declaration scope Test_Energy_60_Percent_Annual_Basis_Above_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Annual_Basis_Above_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $5,000.01
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_60_percent_basis = $5,000.00
+
+#[test]
+declaration scope Test_Energy_60_Percent_Accumulated_Basis_Zero_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Accumulated_Basis_Zero_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $5,000.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $0.00
+  assertion unit.limited_60_percent_basis = $5,000.00
+
+#[test]
+declaration scope Test_Energy_60_Percent_Accumulated_Basis_Below_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Accumulated_Basis_Below_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $5,000.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $14,999.99
+  assertion unit.limited_60_percent_basis = $0.01
+
+#[test]
+declaration scope Test_Energy_60_Percent_Accumulated_Basis_At_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Accumulated_Basis_At_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $5,000.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $15,000.00
+  assertion unit.limited_60_percent_basis = $0.00
+
+#[test]
+declaration scope Test_Energy_60_Percent_Accumulated_Basis_Above_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_60_Percent_Accumulated_Basis_Above_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_40_percent_improvement equals $0.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals $5,000.00
+  definition unit.unused_60_percent_basis_from_previous_years equals $15,000.01
+  assertion unit.limited_60_percent_basis = $0.00
+
+#[test]
+declaration scope Test_Energy_Negative_Inputs_2025:
+  output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
+
+
+scope Test_Energy_Negative_Inputs_2025:
+  definition unit.amounts_paid_for_20_percent_improvement equals -$1.00
+  definition unit.amounts_paid_for_40_percent_improvement equals -$2.00
+  definition unit.amounts_paid_for_60_percent_rehabilitation equals -$3.00
+  definition unit.unused_60_percent_basis_from_previous_years equals -$4.00
+  assertion unit.limited_20_percent_basis = $0.00
+  assertion unit.limited_40_percent_basis = $0.00
+  assertion unit.limited_60_percent_basis = $0.00
+  assertion unit.energy_efficiency_20_percent_deduction = $0.00
+  assertion unit.energy_efficiency_40_percent_deduction = $0.00
+  assertion unit.energy_efficiency_60_percent_deduction = $0.00
+
+#[test]
+declaration scope Test_Electric_Vehicle_Acquisition_Basis_Zero_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Electric_Vehicle_Acquisition_Basis_Zero_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $0.00
+  definition unit.eligible_charging_point_installation_basis equals $0.00
+  assertion unit.limited_electric_vehicle_acquisition_basis = $0.00
+
+#[test]
+declaration scope Test_Electric_Vehicle_Acquisition_Basis_Below_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Electric_Vehicle_Acquisition_Basis_Below_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $19,999.99
+  definition unit.eligible_charging_point_installation_basis equals $0.00
+  assertion unit.limited_electric_vehicle_acquisition_basis = $19,999.99
+
+#[test]
+declaration scope Test_Electric_Vehicle_Acquisition_Basis_At_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Electric_Vehicle_Acquisition_Basis_At_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $20,000.00
+  definition unit.eligible_charging_point_installation_basis equals $0.00
+  assertion unit.limited_electric_vehicle_acquisition_basis = $20,000.00
+
+#[test]
+declaration scope Test_Electric_Vehicle_Acquisition_Basis_Above_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Electric_Vehicle_Acquisition_Basis_Above_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $20,000.01
+  definition unit.eligible_charging_point_installation_basis equals $0.00
+  assertion unit.limited_electric_vehicle_acquisition_basis = $20,000.00
+
+#[test]
+declaration scope Test_Charging_Point_Basis_Zero_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Charging_Point_Basis_Zero_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $0.00
+  definition unit.eligible_charging_point_installation_basis equals $0.00
+  assertion unit.limited_charging_point_installation_basis = $0.00
+
+#[test]
+declaration scope Test_Charging_Point_Basis_Below_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Charging_Point_Basis_Below_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $0.00
+  definition unit.eligible_charging_point_installation_basis equals $3,999.99
+  assertion unit.limited_charging_point_installation_basis = $3,999.99
+
+#[test]
+declaration scope Test_Charging_Point_Basis_At_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Charging_Point_Basis_At_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $0.00
+  definition unit.eligible_charging_point_installation_basis equals $4,000.00
+  assertion unit.limited_charging_point_installation_basis = $4,000.00
+
+#[test]
+declaration scope Test_Charging_Point_Basis_Above_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Charging_Point_Basis_Above_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals $0.00
+  definition unit.eligible_charging_point_installation_basis equals $4,000.01
+  assertion unit.limited_charging_point_installation_basis = $4,000.00
+
+#[test]
+declaration scope Test_Electric_Vehicle_Negative_Inputs_2025:
+  output unit scope State_deductions_2025.ElectricVehicleDeduction2025
+
+
+scope Test_Electric_Vehicle_Negative_Inputs_2025:
+  definition unit.eligible_electric_vehicle_acquisition_basis equals -$1.00
+  definition unit.eligible_charging_point_installation_basis equals -$2.00
+  assertion unit.limited_electric_vehicle_acquisition_basis = $0.00
+  assertion unit.limited_charging_point_installation_basis = $0.00
+  assertion unit.electric_vehicle_acquisition_deduction = $0.00
+  assertion unit.charging_point_installation_deduction = $0.00
+
 ```

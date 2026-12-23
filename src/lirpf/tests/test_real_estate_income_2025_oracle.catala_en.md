@@ -194,4 +194,64 @@ scope Test_RealEstateOracle_2025:
   }
   assertion negative_net.residential_lease_reduction = $0
   assertion negative_net.net_income_after_reduction = -$100
+
+#[test]
+declaration scope RealEstateReductionBoundaryOracle_2025:
+  output rate_50 content Real_estate_income_2025.ResidentialLeaseReduction_2025
+  output rate_60 content Real_estate_income_2025.ResidentialLeaseReduction_2025
+  output rate_70 content Real_estate_income_2025.ResidentialLeaseReduction_2025
+  output rate_90 content Real_estate_income_2025.ResidentialLeaseReduction_2025
+
+scope RealEstateReductionBoundaryOracle_2025:
+  definition rate_50 equals output of Real_estate_income_2025.ResidentialLeaseReduction_2025 with {
+    -- net_income_before_reduction: $100.00
+    -- dwelling_lease: true
+    -- net_income_self_assessed_before_verification: true
+    -- contract_signed_before_2023_05_26: false
+    -- new_contract_by_same_lessor: false
+    -- rent_reduction_percentage: 0%
+    -- first_lease_in_tensioned_zone_with_young_tenant: false
+    -- qualifying_social_housing_arrangement: false
+    -- rehabilitated_in_previous_two_years: false
+  }
+  assertion rate_50.residential_lease_reduction = $50.00
+
+  definition rate_60 equals output of Real_estate_income_2025.ResidentialLeaseReduction_2025 with {
+    -- net_income_before_reduction: $100.00
+    -- dwelling_lease: true
+    -- net_income_self_assessed_before_verification: true
+    -- contract_signed_before_2023_05_26: true
+    -- new_contract_by_same_lessor: false
+    -- rent_reduction_percentage: 0%
+    -- first_lease_in_tensioned_zone_with_young_tenant: false
+    -- qualifying_social_housing_arrangement: false
+    -- rehabilitated_in_previous_two_years: false
+  }
+  assertion rate_60.residential_lease_reduction = $60.00
+
+  definition rate_70 equals output of Real_estate_income_2025.ResidentialLeaseReduction_2025 with {
+    -- net_income_before_reduction: $100.00
+    -- dwelling_lease: true
+    -- net_income_self_assessed_before_verification: true
+    -- contract_signed_before_2023_05_26: false
+    -- new_contract_by_same_lessor: false
+    -- rent_reduction_percentage: 0%
+    -- first_lease_in_tensioned_zone_with_young_tenant: true
+    -- qualifying_social_housing_arrangement: false
+    -- rehabilitated_in_previous_two_years: false
+  }
+  assertion rate_70.residential_lease_reduction = $70.00
+
+  definition rate_90 equals output of Real_estate_income_2025.ResidentialLeaseReduction_2025 with {
+    -- net_income_before_reduction: $100.00
+    -- dwelling_lease: true
+    -- net_income_self_assessed_before_verification: true
+    -- contract_signed_before_2023_05_26: false
+    -- new_contract_by_same_lessor: true
+    -- rent_reduction_percentage: 5.01%
+    -- first_lease_in_tensioned_zone_with_young_tenant: false
+    -- qualifying_social_housing_arrangement: false
+    -- rehabilitated_in_previous_two_years: false
+  }
+  assertion rate_90.residential_lease_reduction = $90.00
 ```

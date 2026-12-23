@@ -6,6 +6,8 @@
 
 # IR25-GA-01 — Galicia 2025
 
+Cobertura de fronteras por umbral `u` (`$0`, `u - $0.01`, `u`, `u + $0.01`, p. ej. `$12,985.34`, `$12,985.35`, `$12,985.36`, `$60,000.00`, `$60,000.01`) y mínimos personales/familiares junto con su Oracle ciego independiente.
+
 ## Casos Renta WEB Open 2025
 
 ```catala

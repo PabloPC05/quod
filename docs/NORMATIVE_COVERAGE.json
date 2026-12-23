@@ -510,12 +510,12 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
-        "auditado": 21,
+        "auditado": 19,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 10,
-        "validado_aeat": 0
+        "validado_aeat": 2
       },
       "modules_in_src": 31,
       "modules_progress_bar": "██████████████▓▓▓▓▓▓",
@@ -654,12 +654,12 @@
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "modules_by_state": {
-        "auditado": 21,
+        "auditado": 19,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 11,
-        "validado_aeat": 0
+        "validado_aeat": 2
       },
       "modules_in_src": 32,
       "modules_progress_bar": "█████████████▓▓▓▓▓▓▓",
@@ -2642,12 +2642,12 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 252,
+        "auditado": 248,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 12,
-        "validado_aeat": 0
+        "validado_aeat": 4
       },
       "modules_in_src": 264,
       "modules_progress_bar": "███████████████▓░░░░",
@@ -7246,7 +7246,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Galicia_scale_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -7303,7 +7303,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Galicia_minimum_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -8401,7 +8401,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_scale_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -8803,7 +8803,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -8860,7 +8860,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -8910,7 +8910,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -8960,7 +8960,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -20789,7 +20789,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_minimum_2025",
@@ -20814,7 +20814,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_scale_2025",
@@ -20875,7 +20875,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_minimum_2025",
@@ -20939,7 +20939,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_scale_2025",
@@ -33402,14 +33402,14 @@
     "manifest_norms_total": 44,
     "modules": {
       "auditado_with_auditor_json": 84,
-      "auditado_without_auditor_json": 223,
+      "auditado_without_auditor_json": 219,
       "by_state": {
-        "auditado": 307,
+        "auditado": 303,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 94,
-        "validado_aeat": 5
+        "validado_aeat": 9
       },
       "planned_without_src_file": 93,
       "skeletons_only": 11,
