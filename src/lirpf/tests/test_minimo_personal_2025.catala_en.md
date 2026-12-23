@@ -818,15 +818,57 @@ scope Test_Art61_Single_Rounding_Two_Ascendants_Shared_By_Three_2025:
 ```
 ```catala
 #[test]
-declaration scope Test_Art61_Sharing_Zero_Clamped_To_One_2025:
+declaration scope Test_Art61_Sharing_Zero_Returns_Zero_2025:
   output result scope Minimo_personal_2025.DescendantsAllowance2025
-scope Test_Art61_Sharing_Zero_Clamped_To_One_2025:
-  # Un 0 está fuera de la precondición del scope (entero ≥ 1) y se acota a 1: no
-  # hay división por cero ni un importe negativo.
+scope Test_Art61_Sharing_Zero_Returns_Zero_2025:
+  # ADR 065: cero contribuyentes con derecho produce aportación cero, sin
+  # división por cero ni fabricación del mínimo completo.
   definition result.accrual_date equals |2025-12-31|
   definition result.descendants equals
       [Minimo_personal_2025.Descendant2025 { -- descendant_birth_date: |2016-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 0 }]
-  assertion result.descendants_allowance = $2,400
+  assertion result.descendants_allowance = $0
+```
+```catala
+#[test]
+declaration scope Test_Art61_Sharing_One_Two_And_Three_2025:
+  output uno scope Minimo_personal_2025.DescendantsAllowance2025
+  output dos scope Minimo_personal_2025.DescendantsAllowance2025
+  output tres scope Minimo_personal_2025.DescendantsAllowance2025
+scope Test_Art61_Sharing_One_Two_And_Three_2025:
+  # El importe fijo de 2.400 euros se prorratea exactamente en decimal:
+  # divisores 1, 2 y 3 producen 2.400, 1.200 y 800 euros.
+  definition uno.accrual_date equals |2025-12-31|
+  definition uno.descendants equals
+      [Minimo_personal_2025.Descendant2025 { -- descendant_birth_date: |2016-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }]
+  definition dos.accrual_date equals |2025-12-31|
+  definition dos.descendants equals
+      [Minimo_personal_2025.Descendant2025 { -- descendant_birth_date: |2016-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 2 }]
+  definition tres.accrual_date equals |2025-12-31|
+  definition tres.descendants equals
+      [Minimo_personal_2025.Descendant2025 { -- descendant_birth_date: |2016-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 3 }]
+  assertion uno.descendants_allowance = $2,400
+  assertion dos.descendants_allowance = $1,200
+  assertion tres.descendants_allowance = $800
+```
+```catala
+#[test]
+declaration scope Test_Art61_Sharing_Zero_Ascendant_And_Disability_2025:
+  output ascendiente scope Minimo_personal_2025.AscendantsAllowance2025
+  output discapacidad scope Minimo_personal_2025.DisabilityAllowance2025
+scope Test_Art61_Sharing_Zero_Ascendant_And_Disability_2025:
+  definition ascendiente.period_start equals |2025-01-01|
+  definition ascendiente.accrual_date equals |2025-12-31|
+  definition ascendiente.ascendants equals
+      [Minimo_personal_2025.Ascendant2025 { -- ascendant_birth_date: |1955-01-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- cohabitation_period: Period { -- begin: |2025-01-01| -- end: |2025-12-31| } -- death_date: Absent -- taxpayers_sharing_minimum: 0 }]
+  definition discapacidad.period_start equals |2025-01-01|
+  definition discapacidad.accrual_date equals |2025-12-31|
+  definition discapacidad.contributor_disability_level equals None
+  definition discapacidad.contributor_requires_assistance_or_reduced_mobility equals false
+  definition discapacidad.descendants equals
+      [Minimo_personal_2025.Descendant2025 { -- descendant_birth_date: |2016-06-01| -- disability_level: Between33And65 -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 0 }]
+  definition discapacidad.ascendants equals []
+  assertion ascendiente.ascendants_allowance = $0
+  assertion discapacidad.descendants_disability_allowance = $0
 ```
 ```catala
 #[test]
