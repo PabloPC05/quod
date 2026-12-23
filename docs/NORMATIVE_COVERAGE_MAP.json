@@ -98,6 +98,97 @@
         ]
       },
       "note": "Adaptador de liquidación ordinaria de donaciones en Galicia que encadena la calificación estatal y la tarifa/coeficiente autonómicos sin transcribir preceptos nuevos."
+    },
+    "src/lirpf/2025/state_gross_tax_2025.catala_en.md": {
+      "module_name": "State_gross_tax_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-62",
+          "art-63",
+          "art-64",
+          "art-65",
+          "art-66"
+        ]
+      },
+      "note": "Cuota íntegra estatal IRPF 2025 (IR25-03, fuente LIRPF_35_2006_2025, escalas general y ahorro con tramo superior 15 % > 300.000 €)."
+    },
+    "src/lirpf/2025/employment_net_2025.catala_en.md": {
+      "module_name": "Employment_net_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-19",
+          "art-20"
+        ]
+      },
+      "note": "Rendimiento neto y reducción de rendimientos del trabajo IRPF 2025 (IR25-04, fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/minimo_personal_2025.catala_en.md": {
+      "module_name": "Minimo_personal_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-56",
+          "art-57",
+          "art-58",
+          "art-59",
+          "art-60",
+          "art-61"
+        ]
+      },
+      "note": "Mínimo personal y familiar estatal IRPF 2025 (IR25-04, fuente LIRPF_35_2006_2025)."
+    },
+    "src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md": {
+      "module_name": "Galicia_scale_2025",
+      "wave": "2",
+      "ccaa": "galicia",
+      "role": "core",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-4"
+        ]
+      },
+      "note": "Escala autonómica IRPF 2025 de Galicia (IR25-GA-01, fuente CCAA_GALICIA_2025)."
+    },
+    "src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md": {
+      "module_name": "Galicia_minimum_2025",
+      "wave": "2",
+      "ccaa": "galicia",
+      "role": "core",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-4-bis"
+        ]
+      },
+      "note": "Mínimo personal y familiar autonómico IRPF 2025 de Galicia (IR25-GA-01, fuente CCAA_GALICIA_2025)."
+    },
+    "src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md": {
+      "module_name": "Madrid_scale_2025",
+      "wave": "2",
+      "ccaa": "madrid",
+      "role": "core",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-1"
+        ]
+      },
+      "note": "Escala autonómica IRPF 2025 de Madrid (IR25-MA-01, fuente CCAA_MADRID_2025)."
+    },
+    "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md": {
+      "module_name": "Madrid_minimum_2025",
+      "wave": "2",
+      "ccaa": "madrid",
+      "role": "core",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-2"
+        ]
+      },
+      "note": "Mínimo del contribuyente autonómico IRPF 2025 de Madrid (IR25-MA-01, fuente CCAA_MADRID_2025)."
     }
   },
   "module_overrides": {},

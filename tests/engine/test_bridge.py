@@ -241,6 +241,35 @@ def test_enum_output_is_read_by_label() -> None:
     assert result.simplified_modality_applies.value is False
 
 
+def test_lirpf_package_for_year_fails_closed() -> None:
+    assert bridge.lirpf_package_for_year(2025) == "lirpf_2025"
+    assert bridge.lirpf_package_for_year(2026) == "lirpf_2026"
+    assert vc.lirpf_package_for_year(2025) == "lirpf_2025"
+    assert vc.lirpf_package_for_year(2026) == "lirpf_2026"
+    with pytest.raises(ValueError, match="ejercicio IRPF no soportado"):
+        bridge.lirpf_package_for_year(2024)
+    with pytest.raises(ValueError, match="ejercicio IRPF no soportado"):
+        vc.lirpf_package_for_year(2027)
+
+
+@requires_c
+@requires_backend
+def test_2025_savings_scale_runs_in_python_and_c() -> None:
+    package = vc.lirpf_package_for_year(2025)
+    inputs_python = {
+        "savings_taxable_base": vc.money(30_000_000),
+        "minimum_in_savings_base": vc.money(0),
+    }
+    inputs_c = {
+        "savings_taxable_base": bridge.money(30_000_000),
+        "minimum_in_savings_base": bridge.money(0),
+    }
+    python_result = vc.run("State_gross_tax_2025", "StateSavingsScale2025", package, **inputs_python)
+    c_result = bridge.run("State_gross_tax_2025", "StateSavingsScale2025", package, **inputs_c)
+    assert int(python_result.savings_base_gross_tax) == 3_594_000
+    assert int(c_result.savings_base_gross_tax) == 3_594_000
+
+
 @requires_c
 @requires_backend
 def test_enum_input_gives_the_same_result_in_both_backends() -> None:

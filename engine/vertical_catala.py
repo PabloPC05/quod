@@ -36,8 +36,19 @@ SRC_DIR = REPO_ROOT / "src"
 FUZZING_DIR = REPO_ROOT / "tests" / "fuzzing"
 TARGET_DIR = REPO_ROOT / "_target" / "python"
 
-PACKAGES = ("lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026")
+PACKAGES = ("lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026")
+LIRPF_PACKAGES = {2025: "lirpf_2025", 2026: "lirpf_2026"}
+CCAA_PACKAGES = {2025: "ccaa_2025", 2026: "ccaa_2026"}
 BACKEND = "python"
+
+
+def lirpf_package_for_year(year: int) -> str:
+    """Paquete LIRPF anual; un ejercicio no soportado falla cerrado."""
+    try:
+        return LIRPF_PACKAGES[int(year)]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"ejercicio IRPF no soportado: {year!r}") from exc
+
 
 
 class BridgeUnavailable(RuntimeError):

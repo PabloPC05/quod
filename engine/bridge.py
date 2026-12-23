@@ -56,9 +56,20 @@ import vertical_coverage as coverage
 REPO_ROOT = Path(__file__).resolve().parents[1]
 C_DIR = REPO_ROOT / "_target" / "c"
 BACKEND = "c"
-PACKAGES = ("lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026")
+PACKAGES = ("lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026")
+LIRPF_PACKAGES = {2025: "lirpf_2025", 2026: "lirpf_2026"}
+CCAA_PACKAGES = {2025: "ccaa_2025", 2026: "ccaa_2026"}
 LIRPF = "lirpf_2026"
 CCAA = "ccaa_2026"
+
+
+def lirpf_package_for_year(year: int) -> str:
+    """Paquete LIRPF anual; no hay degradación a otro ejercicio."""
+    try:
+        return LIRPF_PACKAGES[int(year)]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"ejercicio IRPF no soportado: {year!r}") from exc
+
 
 # Todos los campos de las estructuras generadas son punteros (`CATALA_MONEY`, `CATALA_BOOL`,
 # `const CATALA_ARRAY(...)`, `const Módulo__Tipo*`), de modo que una estructura es un vector de
