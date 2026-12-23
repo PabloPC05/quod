@@ -1,0 +1,73 @@
+{
+  "ticket_id": "W5-IP-17",
+  "role": "auditor",
+  "module": "Ip_gross_tax",
+  "thresholds_verified": [
+    "$0",
+    "$167,129.45",
+    "$334,252.88",
+    "$668,499.75",
+    "$1,336,999.51",
+    "$2,673,999.01",
+    "$5,347,998.03",
+    "$10,695,996.06",
+    "0,2 %",
+    "0,3 %",
+    "0,5 %",
+    "0,9 %",
+    "1,3 %",
+    "1,7 %",
+    "2,1 %",
+    "3,5 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Verdicto: APROBADO EN AUDITORÍA. La literalidad de src/ip/2026/ip_gross_tax.catala_en.md pasa el comparador oficial; los tests de implementación y Oracle pasan en OCaml, Python y C. Las condiciones de exclusión son requisitos legales expresos y las excepciones están modeladas con label/exception donde hay concurrencia.",
+      "adr": "067"
+    },
+    {
+      "article": null,
+      "summary": "Las magnitudes compuestas mantienen las operaciones en decimal y convierten a money una vez al final, conforme a ADR 003 §3.d. No se detectaron cadenas de productos/divisiones redondeadas prematuramente.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Se aplica ADR 067: hechos excluidos de la interfaz se exigen como precondiciones explícitas del llamador; los cálculos del scope se limitan a magnitudes que su contrato recibe.",
+      "adr": "067"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file <target_file> (por separado en cada uno de los 12 módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never <los 24 test_file y oracle_test_file>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never <los 24 test_file y oracle_test_file>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never <los 24 test_file y oracle_test_file>",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "ticket_id": "W5-ISD-MD-03",
+  "role": "auditor",
+  "module": "Isd_madrid_inter_vivos_business_reductions",
+  "thresholds_verified": [
+    "$0",
+    "99 %",
+    "50 %",
+    "5 %",
+    "20 %",
+    "5 años",
+    "10 años",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Verdicto: APROBADO EN AUDITORÍA. La literalidad de src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md pasa el comparador oficial; los tests de implementación y Oracle pasan en OCaml, Python y C. Las condiciones de exclusión son requisitos legales expresos y las excepciones están modeladas con label/exception donde hay concurrencia.",
+      "adr": "069"
+    },
+    {
+      "article": null,
+      "summary": "Las magnitudes compuestas mantienen las operaciones en decimal y convierten a money una vez al final, conforme a ADR 003 §3.d. No se detectaron cadenas de productos/divisiones redondeadas prematuramente.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file <target_file> (por separado en cada uno de los 12 módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never <los 24 test_file y oracle_test_file>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never <los 24 test_file y oracle_test_file>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never <los 24 test_file y oracle_test_file>",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
