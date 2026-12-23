@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 17,
+        "auditado": 35,
         "auditado_with_auditor_report": 0,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 69,
+        "en_curso": 51,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2046,14 +2046,14 @@
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 8.4,
-        "verified_of_total": 7.5,
+        "verified_of_computational": 17.3,
+        "verified_of_total": 15.4,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██▓▓▓▓▓▓▓░░░░░░░░░░░",
-      "progress_bar_total": "█▓▓▓▓▓▓▓░░░░░░░░░░░░",
+      "progress_bar_computational": "███▓▓▓▓▓▓░░░░░░░░░░░",
+      "progress_bar_total": "███▓▓▓▓▓░░░░░░░░░░░░",
       "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
       "snapshots": [
         {
@@ -2551,13 +2551,13 @@
         "no_computacional_auto": 11,
         "no_computacional_explicit": 0,
         "pendiente": 134,
-        "pendiente_with_code": 0,
+        "pendiente_with_code": 1,
         "pendiente_with_module": 1,
         "pendiente_without_module": 133,
         "planned_only": 0,
         "total": 145,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
+        "with_effective_catala": 1,
         "with_module": 1
       },
       "indexed": true,
@@ -2573,8 +2573,8 @@
         "with_module_of_total": 0.7
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "▓░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "▓░░░░░░░░░░░░░░░░░░░",
       "sha256": "169fb7ce1ed9a621dd5633f6496075ea297e7830618b97db16355ea5b55b443f",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2614,29 +2614,29 @@
     "1": {
       "label": "Oleada 1 — LIRPF / RIRPF estatal y Modelo 100",
       "modules_by_state": {
-        "auditado": 21,
+        "auditado": 26,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 26,
+        "pendiente": 21,
         "validado_aeat": 0
       },
       "modules_in_src": 47,
-      "modules_progress_bar": "█████████▓▓▓▓▓▓▓▓▓▓▓",
+      "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
       "modules_total_scope": 47,
-      "modules_verified_pct": 44.7,
+      "modules_verified_pct": 55.3,
       "modules_with_effective_catala": 47,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 110,
+        "auditado": 128,
         "contrastado": 0,
-        "en_curso": 67,
+        "en_curso": 49,
         "pendiente": 0,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 177,
-      "precepts_progress_bar": "████████████▓▓▓▓▓▓▓▓",
-      "precepts_verified_pct": 62.1,
+      "precepts_progress_bar": "██████████████▓▓▓▓▓▓",
+      "precepts_verified_pct": 72.3,
       "wave": "1"
     },
     "2": {
@@ -2681,7 +2681,7 @@
       "modules_progress_bar": "██████▓▓▓▓▓▓▓▓▓░░░░░",
       "modules_total_scope": 57,
       "modules_verified_pct": 29.8,
-      "modules_with_effective_catala": 42,
+      "modules_with_effective_catala": 43,
       "planned_without_src_file": 3,
       "precepts_by_state": {
         "auditado": 29,
@@ -15079,7 +15079,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_net_2025",
               "module_path": "src/lirpf/2025/employment_net_2025.catala_en.md",
               "ticket_ids": []
@@ -15129,7 +15129,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_net_2025",
               "module_path": "src/lirpf/2025/employment_net_2025.catala_en.md",
               "ticket_ids": []
@@ -15158,7 +15158,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Real_estate_income_2025",
               "module_path": "src/lirpf/2025/real_estate_income_2025.catala_en.md",
               "ticket_ids": []
@@ -15175,7 +15175,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ca255abc5dc0452f203f797c7e52523fd0557a94805fef4a83537799d3c8ce47",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Rendimientos íntegros del capital inmobiliario."
         },
         "art-23": {
@@ -15187,7 +15187,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Real_estate_income_2025",
               "module_path": "src/lirpf/2025/real_estate_income_2025.catala_en.md",
               "ticket_ids": []
@@ -15204,7 +15204,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7bb47f1e23022f73e0f16c52048853bdfa4d375e18b34b5cfe755a00c6688885",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Gastos deducibles y reducciones."
         },
         "art-24": {
@@ -15222,7 +15222,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Real_estate_income_2025",
               "module_path": "src/lirpf/2025/real_estate_income_2025.catala_en.md",
               "ticket_ids": []
@@ -15239,7 +15239,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5522f09391d621182c2a87e6107a1c9150223b593d723aaee507c87bd28b4c1d",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Rendimiento en caso de parentesco."
         },
         "art-25": {
@@ -15741,7 +15741,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15758,7 +15758,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "126de7a829d841908a46e613be10bd6ec1cba4b519c32254af526ec37ffcf47d",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Clases de renta."
         },
         "art-45": {
@@ -15770,7 +15770,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15787,7 +15787,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f7b4405a1b70ed03d0694398e350557391f05e78a186d9b1b129bd2a59161a6e",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Renta general."
         },
         "art-46": {
@@ -15799,7 +15799,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15816,7 +15816,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2a6f92ae122287cdfacaa69aa6201ffaec7e17a2ab8081ab8e328e10c9ebd78a",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Renta del ahorro."
         },
         "art-47": {
@@ -15828,7 +15828,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15845,7 +15845,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "dd66ff0c539df367450dbbaa0c0c2a1cf6a77cb01acd8ade99866c0c06e23507",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Integración y compensación de rentas."
         },
         "art-48": {
@@ -15857,7 +15857,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15874,7 +15874,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "00ad6a68d418e9cdcfcb399588a17d4b45245282f69f3af192fcbff1851888d2",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Integración y compensación de rentas en la base imponible general."
         },
         "art-49": {
@@ -15886,7 +15886,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_bases_integration_2025",
               "module_path": "src/lirpf/2025/tax_bases_integration_2025.catala_en.md",
               "ticket_ids": []
@@ -15903,7 +15903,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4568ca8bc16da6b3cf16f61e2ad930569fbc01100ed43e8fd2d226614682e6e3",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Integración y compensación de rentas en la base imponible del ahorro."
         },
         "art-50": {
@@ -15915,7 +15915,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -15932,7 +15932,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3c20e2ebea5607cdc7b09097efe336abfa70ba17fed4432073edec90f7ab867b",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Base liquidable general y del ahorro."
         },
         "art-51": {
@@ -15944,7 +15944,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -15961,7 +15961,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "eac516c3f7dcb00e430bef3ea9e043cc75a3f819347a2760856e7e5eda339bae",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Reducciones por aportaciones y contribuciones a sistemas de previsión social."
         },
         "art-52": {
@@ -15973,7 +15973,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -15990,7 +15990,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6e727ddefadcaf3b795195ffd98bf6024a38f89093ed5e105c90082b4c5e3381",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Límite de reducción."
         },
         "art-53": {
@@ -16002,7 +16002,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16019,7 +16019,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4a8bc2925ab135f1db17714353ceaf244669a1b0f48bbf7336a9175865c9a25d",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Reducciones por aportaciones y contribuciones a sistemas de previsión social constituidos a favor de personas con discapacidad."
         },
         "art-54": {
@@ -16031,7 +16031,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16048,7 +16048,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4dce30ce3e6f2d1b2d9a14574dabb2f71668ecb8c191e5810c6fe1a57be31b05",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Reducciones por aportaciones a patrimonios protegidos de las personas con discapacidad."
         },
         "art-55": {
@@ -16060,7 +16060,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Tax_base_reductions_2025",
               "module_path": "src/lirpf/2025/tax_base_reductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16077,7 +16077,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "01f86a5521f38441ada1a262217099478980fca571779eec9a0896c5dcc25dfb",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Reducciones por pensiones compensatorias."
         },
         "art-56": {
@@ -17741,7 +17741,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Joint_filing_2025",
               "module_path": "src/lirpf/2025/joint_filing_2025.catala_en.md",
               "ticket_ids": []
@@ -17758,7 +17758,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "37b8e9cb45d1822e3325054bcab3349f03041d60978deb4cb0abb08b270c69f2",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Tributación conjunta."
         },
         "art-83": {
@@ -17770,7 +17770,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Joint_filing_2025",
               "module_path": "src/lirpf/2025/joint_filing_2025.catala_en.md",
               "ticket_ids": []
@@ -17787,7 +17787,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "dabd5f40fbf48ba4a1fc56a1c6d7cb16c78b61b2489849489847e788c8f84826",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Opción por la tributación conjunta."
         },
         "art-84": {
@@ -17799,7 +17799,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Joint_filing_2025",
               "module_path": "src/lirpf/2025/joint_filing_2025.catala_en.md",
               "ticket_ids": []
@@ -17816,7 +17816,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3bc331f46242c34be56bd6e547c5bbfdbf9eaa26a26a11e72cf97b9a0165f0e8",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Normas aplicables en la tributación conjunta."
         },
         "art-85": {
@@ -30033,7 +30033,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_period_settlement",
       "module_path": "src/iva/2026/iva_period_settlement.catala_en.md",
@@ -30050,6 +30050,7 @@
         }
       ],
       "reports_present": [
+        "coder",
         "planner"
       ],
       "ticket_ids": [
@@ -31434,7 +31435,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Employment_net_2025",
@@ -31544,7 +31545,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Joint_filing_2025",
@@ -31627,7 +31628,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Real_estate_income_2025",
@@ -31711,7 +31712,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Tax_base_reductions_2025",
@@ -31741,7 +31742,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Tax_bases_integration_2025",
@@ -33401,44 +33402,44 @@
     "manifest_norms_total": 44,
     "modules": {
       "auditado_with_auditor_json": 84,
-      "auditado_without_auditor_json": 216,
+      "auditado_without_auditor_json": 221,
       "by_state": {
-        "auditado": 300,
+        "auditado": 305,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 106,
+        "pendiente": 101,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 12,
+      "skeletons_only": 11,
       "total_in_src": 406,
-      "with_effective_catala": 394
+      "with_effective_catala": 395
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 6.0,
-      "verified_of_total": 5.7,
+      "verified_of_computational": 6.3,
+      "verified_of_total": 5.9,
       "with_module_of_computational": 8.4,
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 415,
+      "auditado": 433,
       "auditado_with_auditor_report": 111,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 81,
+      "en_curso": 63,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6402,
-      "pendiente_with_code": 61,
+      "pendiente_with_code": 62,
       "pendiente_with_module": 84,
       "pendiente_without_module": 6318,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 557,
+      "with_effective_catala": 558,
       "with_module": 580
     },
     "primary_norms_total": 40,

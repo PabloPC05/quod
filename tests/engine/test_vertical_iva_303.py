@@ -26,13 +26,14 @@ def test_fixture_es_copia_exacta_de_la_referencia_oficial():
 
 @pytest.mark.parametrize("backend", [vc, bridge], ids=["python", "c"])
 @pytest.mark.parametrize("row", _rows(), ids=lambda row: row["row"]["id"])
-def test_salidas_catala_y_huecos_se_reportan_sin_inventar_cifras(backend, row):
+def test_ejecuta_cuotas_y_liquidacion_catala_sin_alterar_fixture(backend, row):
     result = assess(row, backend=backend)
     expected = row["row"]["boxes"]
 
     assert result.case_id == row["row"]["id"]
     if result.regime == "simplified":
         assert result.executed == {}
+        assert result.official_boxes == {}
         assert set(result.gaps) == {
             "module-based accrued quota",
             "minimum quota",
@@ -41,50 +42,65 @@ def test_salidas_catala_y_huecos_se_reportan_sin_inventar_cifras(backend, row):
         }
         return
 
-    # La ruta publica exclusivamente resultados producidos por scopes Catala.
     assert set(result.scope_outputs) == {
         "Iva_tax_rate.IvaTaxAmount",
         "Iva_retail_surcharge_rate.IvaRetailSurchargeAmount",
+        "Iva_period_settlement.IvaPeriodSettlement",
+        "Iva_period_settlement.IvaSettlementFilingDeadline",
     }
-    assert set(result.executed) == {
-        "domestic_output", "intra_eu_output", "surcharge", "domestic_input", "import_input",
-    }
+    assert result.executed["accrued"] == expected["accrued"]
+    assert result.executed["deductible"] == expected["deductible"]
+    assert result.executed["result"] == expected["result"]
+    assert result.executed["before_credit"] == expected["accrued"] - expected["deductible"]
+    assert result.executed["filing_deadline_day"] == (30 if row["row"]["inputs"]["quarter"] == 4 else 20)
     assert "sales/output corrections" in result.gaps
     assert "purchase/input corrections" in result.gaps
-    assert "period settlement" in result.gaps
-    assert "box-level form mapping" in result.gaps
+    assert "boxes [01]-[09] by rate" in result.gaps
 
     matches = result.matching_boxes(expected)
     expected_count = {
-        "vat-1-2026": 5,
-        "vat-2-2026": 5,
-        "vat-3-2026": 4,
-        "vat-4-2026": 2,
+        "vat-1-2026": 9,
+        "vat-2-2026": 8,
+        "vat-3-2026": 7,
+        "vat-4-2026": 5,
     }[result.case_id]
     assert len(matches) == expected_count
     assert all(result.executed[name] == expected[name] for name in matches)
 
 
 @pytest.mark.parametrize("backend", [vc, bridge], ids=["python", "c"])
-def test_resumen_de_contraste_identifica_el_alcance_real_de_las_45_casillas(backend):
+def test_mapeo_explicito_a_casillas_303_y_paridad_de_salida(backend):
     results = [assess(row, backend=backend) for row in _rows()]
-    executable_outputs = sum(len(result.executed) for result in results)
-    comparable_values = sum(
-        len(set(result.executed) & set(row["row"]["boxes"]))
-        for result, row in zip(results, _rows(), strict=True)
-    )
-    matching_fixture_values = sum(
-        len(result.matching_boxes(row["row"]["boxes"]))
-        for result, row in zip(results, _rows(), strict=True)
-    )
-
-    # Se ejecutan 20 salidas por backend (5 en cada uno de los cuatro casos generales).
-    # De ellas, 17 tienen una casilla con el mismo nombre en el fixture: 16 coinciden
-    # al céntimo y una discrepa. Tres salidas carecen de casilla de comparación.
-    # No se acredita cobertura de 45/45: el fixture no aporta una tabla de número de casilla
-    # y los scopes Catala no implementan las correcciones, el cierre ni los módulos del café.
-    assert executable_outputs == 20
-    assert comparable_values == 17
-    assert matching_fixture_values == 16
     assert results[-1].regime == "simplified"
-    assert results[-1].executed == {}
+    assert results[-1].official_boxes == {}
+
+    for row, result in zip(_rows()[:4], results[:4], strict=True):
+        boxes = result.official_boxes
+        fixture_boxes = row["row"]["boxes"]
+        assert set(boxes) == {
+            *(f"{number:02d}" for number in range(1, 10)),
+            "27", "28", "29", "45", "46", "64", "65", "66", "67", "68", "69", "70", "71",
+        }
+        assert boxes["27"] == fixture_boxes["accrued"]
+        assert boxes["45"] == fixture_boxes["deductible"]
+        assert boxes["46"] == fixture_boxes["accrued"] - fixture_boxes["deductible"]
+        assert boxes["64"] == boxes["66"] == boxes["46"]
+        assert boxes["65"] == 100
+        assert boxes["67"] is None
+        assert boxes["68"] is None
+        assert boxes["70"] is None
+        assert boxes["69"] == boxes["71"] == fixture_boxes["result"]
+
+    # 2026 form instructions assign 21% to boxes 07-09 and 4% to 01-03.
+    assert results[0].official_boxes["07"] == sum(_rows()[0]["row"]["inputs"]["sales"])
+    assert results[0].official_boxes["08"] == 21
+    assert results[0].official_boxes["09"] == results[0].executed["domestic_output"]
+    assert all(results[0].official_boxes[box] is None for box in ("01", "02", "03", "04", "05", "06"))
+
+
+@pytest.mark.parametrize("row", _rows()[:4], ids=lambda row: row["row"]["id"])
+def test_python_y_c_producen_la_misma_liquidacion_y_casillas(row):
+    python_result = assess(row, backend=vc)
+    c_result = assess(row, backend=bridge)
+    assert c_result.executed == python_result.executed
+    assert c_result.official_boxes == python_result.official_boxes

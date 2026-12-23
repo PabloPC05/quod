@@ -1,0 +1,36 @@
+{
+  "ticket_id": "IR25-05-INT",
+  "role": "auditor",
+  "module": "Tax_bases_integration_2025",
+  "thresholds_verified": [
+    "25%",
+    "tres veces la participación",
+    "cuatro ejercicios"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "46.a, 48 y 49",
+      "summary": "La base general conserva los saldos negativos que la ley permite compensar; el límite del 25% opera sobre la base en money y la parte proporcional de rentas vinculadas se calcula en decimal con conversión final.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/employment_net_2025.catala_en.md --file src/lirpf/2025/minimo_personal_2025.catala_en.md --file src/lirpf/2025/real_estate_income_2025.catala_en.md --file src/lirpf/2025/tax_bases_integration_2025.catala_en.md --file src/lirpf/2025/tax_base_reductions_2025.catala_en.md --file src/lirpf/2025/joint_filing_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/lirpf/tests/test_employment_net_2025.catala_en.md src/lirpf/tests/test_employment_net_2025_oracle.catala_en.md src/lirpf/tests/test_minimo_personal_2025.catala_en.md src/lirpf/tests/test_real_estate_income_2025.catala_en.md src/lirpf/tests/test_real_estate_income_2025_oracle.catala_en.md src/lirpf/tests/test_tax_bases_integration_2025.catala_en.md src/lirpf/tests/test_tax_bases_integration_2025_oracle.catala_en.md src/lirpf/tests/test_tax_base_reductions_2025.catala_en.md src/lirpf/tests/test_tax_base_reductions_2025_oracle.catala_en.md src/lirpf/tests/test_joint_filing_2025.catala_en.md src/lirpf/tests/test_joint_filing_2025_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": 96.8
+    },
+    {
+      "command": "Revisión manual independiente de Tax_bases_integration_2025 frente a sources/lirpf_35_2006/2025/BOE-A-2006-20764.md, sources/lirpf_35_2006/2025/BOE-A-2007-6820.md y ADR 002/003",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
