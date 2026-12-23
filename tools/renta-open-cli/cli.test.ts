@@ -1,0 +1,253 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import {
+  ZkError,
+  ZkSession,
+  computeCacheKey,
+  extractTextNodes,
+  findDatosResumenHtml,
+  findWidgets,
+  formatSpanishNumber,
+  parseDatosResumenHtml,
+  parseSpanishNumber,
+  parseZkHtml,
+  readDiskCache,
+  summarizeWidgets,
+  writeDiskCache,
+} from './zk_client.ts';
+
+const SAMPLE_HTML_PATH = join(import.meta.dirname, '..', '..', 'tmp', 'renta_open_sample.html');
+const SAMPLE_HTML = readFileSync(SAMPLE_HTML_PATH, 'utf8');
+
+test('parseZkHtml parses real AEAT Renta WEB Open 2025 HTML', () => {
+  const page = parseZkHtml(SAMPLE_HTML);
+
+  assert.equal(page.title, 'Renta 2025');
+  assert.equal(page.dtid, 'z_kJozm-ujBXdA-drSunkPRA');
+  assert.equal(page.zkauPath, '/wlpl/PARE-RW25/rwda/zkau');
+  assert.equal(page.contextPath, '/wlpl/PARE-RW25');
+  assert.equal(page.requestPath, '/OPEN/index.zul');
+  assert.equal(page.rootUuid, 'w39P9q');
+  assert.ok(page.widgets.length === 1);
+
+  const summary = summarizeWidgets(page.widgets);
+  assert.ok(summary.total > 500, `expected >500 widgets, got ${summary.total}`);
+
+  const buttons = findWidgets(page.widgets, (w) => w.type === 'zul.wgt.Button');
+  assert.ok(buttons.some((b) => b.props.id === 'botonAceptar' && b.props.label === 'Aceptar'));
+  assert.ok(buttons.some((b) => b.props.id === 'btUpload' && String(b.props.upload).startsWith('true')));
+  assert.ok(buttons.some((b) => b.props.id === 'btUploadcy' && String(b.props.upload).startsWith('true')));
+
+  const textNodes = extractTextNodes(page.widgets);
+  assert.ok(textNodes.some((n) => n.text.includes('Modelo 100')));
+  assert.ok(textNodes.some((n) => n.text === 'Castellano'));
+  assert.ok(textNodes.some((n) => n.text === 'Datos Identificativos'));
+
+  const nifInput = findWidgets(page.widgets, (w) => w.props.id === 'DF_NIF_D');
+  assert.equal(nifInput.length, 1);
+  assert.equal(nifInput[0].type, 'zul.inp.Textbox');
+});
+
+test('ZkSession persists cookies, form-encodes sendEvents, and applies rs updates', async () => {
+  const calls: Array<{ url: string; method: string; headers: Headers; body?: string }> = [];
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const method = init?.method ?? 'GET';
+    const headers = new Headers(init?.headers);
+    const body = typeof init?.body === 'string' ? init.body : undefined;
+    calls.push({ url, method, headers, body });
+
+    if (method === 'GET') {
+      const resHeaders = new Headers({ 'content-type': 'text/html; charset=UTF-8' });
+      resHeaders.append('set-cookie', 'JSESSIONID=abc123; Path=/wlpl/PARE-RW25; HttpOnly');
+      resHeaders.append('set-cookie', 'AEAT_TOKEN=xyz789; Path=/');
+      return new Response(SAMPLE_HTML, { status: 200, headers: resHeaders });
+    }
+
+    const resBody = JSON.stringify({
+      rs: [
+        ['setAttr', ['w39Pl6', 'value', '12345678Z']],
+        [
+          'addChd',
+          [
+            'w39Pl',
+            "['zul.wgt.Label','wNew1',{id:'cas001',value:'1234,56'},{},[]]",
+          ],
+        ],
+      ],
+    });
+    return new Response(resBody, {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+
+  const session = new ZkSession({ minDelayMs: 0, fetchImpl: mockFetch });
+  const entryUrl =
+    'https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025';
+  const page = await session.open(entryUrl);
+  assert.equal(page.dtid, 'z_kJozm-ujBXdA-drSunkPRA');
+
+  const result = await session.sendEvents([
+    { uuid: 'w39Pl6', cmd: 'onChange', data: { value: '12345678Z', start: 9 } },
+    { uuid: 'w39Pyf', cmd: 'onClick', data: {} },
+  ]);
+
+  assert.equal(calls.length, 2);
+  assert.equal(
+    calls[1].url,
+    'https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/rwda/zkau',
+  );
+  assert.equal(calls[1].headers.get('cookie'), 'JSESSIONID=abc123; AEAT_TOKEN=xyz789');
+
+  const form = new URLSearchParams(calls[1].body);
+  assert.equal(form.get('dtid'), 'z_kJozm-ujBXdA-drSunkPRA');
+  assert.equal(form.get('cmd_0'), 'onChange');
+  assert.equal(form.get('uuid_0'), 'w39Pl6');
+  assert.equal(form.get('data_0'), JSON.stringify({ value: '12345678Z', start: 9 }));
+  assert.equal(form.get('cmd_1'), 'onClick');
+  assert.equal(form.get('uuid_1'), 'w39Pyf');
+
+  assert.equal(result.rs.length, 2);
+  assert.equal(session.widgetMap.get('w39Pl6')?.props.value, '12345678Z');
+  assert.equal(session.widgetMap.get('wNew1')?.props.value, '1234,56');
+});
+
+test('disk cache hits skip network requests', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'renta-open-cache-'));
+  try {
+    const key = computeCacheKey({ exercise: 2025, nif: '00000000T' });
+    assert.equal(readDiskCache(dir, key), null);
+    writeDiskCache(dir, key, { ok: true, casillas: { cas001: '100,00' } });
+    const cached = readDiskCache<{ ok: boolean; casillas: Record<string, string> }>(dir, key);
+    assert.deepEqual(cached, { ok: true, casillas: { cas001: '100,00' } });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('ZkSession aborts cleanly on HTTP 429 and AEAT error 9003', async () => {
+  const fetch429: typeof fetch = async () => new Response('Too Many Requests', { status: 429 });
+  const s429 = new ZkSession({ minDelayMs: 0, fetchImpl: fetch429 });
+  await assert.rejects(
+    () => s429.open('https://example.invalid/open'),
+    (err: unknown) => err instanceof ZkError && err.code === 'RATE_LIMIT' && err.status === 429,
+  );
+
+  const fetch9003: typeof fetch = async () =>
+    new Response('<html><body>Error en el acceso. Código: 9003</body></html>', { status: 200 });
+  const s9003 = new ZkSession({ minDelayMs: 0, fetchImpl: fetch9003 });
+  await assert.rejects(
+    () => s9003.open('https://example.invalid/open'),
+    (err: unknown) => err instanceof ZkError && err.code === 'AEAT_9003',
+  );
+});
+
+test('parseSpanishNumber and formatSpanishNumber handle AEAT formats', () => {
+  assert.equal(parseSpanishNumber('5.789,00'), 5789);
+  assert.equal(parseSpanishNumber('-1.234,56'), -1234.56);
+  assert.equal(parseSpanishNumber('0,00'), 0);
+  assert.equal(parseSpanishNumber('1.234.567,89 €'), 1234567.89);
+  assert.equal(parseSpanishNumber('&nbsp;35.000,50&nbsp;'), 35000.5);
+  assert.equal(parseSpanishNumber(''), null);
+  assert.equal(parseSpanishNumber('Total'), null);
+
+  assert.equal(formatSpanishNumber(35000), '35000,00');
+  assert.equal(formatSpanishNumber(-1234.5), '-1234,50');
+  assert.equal(formatSpanishNumber('2200,00'), '2200,00');
+});
+
+test('parseDatosResumenHtml extracts resumen labels and casilla codes', () => {
+  const html = `
+    <table class="tablaResumen">
+      <tr><th>Concepto</th><th>Casilla</th><th>Importe</th></tr>
+      <tr><td>Base imponible general&nbsp;</td><td>[0435]</td><td class="num">28.500,00</td></tr>
+      <tr><td>Base liquidable general sometida a gravamen</td><td>[0505]</td><td class="num">28.500,00</td></tr>
+      <tr><td>M&iacute;nimo personal y familiar. Parte estatal</td><td>[0519]</td><td class="num">5.550,00</td></tr>
+      <tr><td>Mínimo personal y familiar. Parte autonómica</td><td>0520</td><td class="num">5.789,00</td></tr>
+      <tr><td>Cuota íntegra estatal</td><td>[0545]</td><td class="num">2.412,50</td></tr>
+      <tr><td>Cuota íntegra autonómica</td><td>[0546]</td><td class="num">2.501,10</td></tr>
+      <tr><td>Resultado de la declaración</td><td></td><td class="num">-1.234,56</td></tr>
+    </table>
+  `;
+
+  const parsed = parseDatosResumenHtml(html);
+  assert.equal(parsed.resumen['Base imponible general'], 28500);
+  assert.equal(parsed.resumen['Base liquidable general sometida a gravamen'], 28500);
+  assert.equal(parsed.resumen['Mínimo personal y familiar. Parte estatal'], 5550);
+  assert.equal(parsed.resumen['Mínimo personal y familiar. Parte autonómica'], 5789);
+  assert.equal(parsed.resumen['Cuota íntegra estatal'], 2412.5);
+  assert.equal(parsed.resumen['Cuota íntegra autonómica'], 2501.1);
+  assert.equal(parsed.resumen['Resultado de la declaración'], -1234.56);
+
+  assert.equal(parsed.casillas['0435'], 28500);
+  assert.equal(parsed.casillas['0505'], 28500);
+  assert.equal(parsed.casillas['0519'], 5550);
+  assert.equal(parsed.casillas['0520'], 5789);
+  assert.equal(parsed.casillas['0545'], 2412.5);
+  assert.equal(parsed.casillas['0546'], 2501.1);
+});
+
+test('applyRs unwraps {$u: uuid} targets in outer, setAttr, and preserves same-UUID outer replacement', async () => {
+  let postCount = 0;
+  const mockFetch: typeof fetch = async (_input, init) => {
+    const method = init?.method ?? 'GET';
+    if (method === 'GET') {
+      return new Response(SAMPLE_HTML, { status: 200 });
+    }
+    postCount++;
+    if (postCount === 1) {
+      return new Response(
+        JSON.stringify({
+          rs: [
+            ['setAttr', [{ $u: 'w39Pl6' }, 'value', '12345678Z']],
+            [
+              'outer',
+              [
+                { $u: 'w39Pyf' },
+                "['zul.wgt.Div','wInclRes',{id:'inclResDf'},{},[['zul.wgt.Html','wDatosRes',{id:'datosResumen',content:'<table><tr><td>Resultado de la declaración</td><td>[0670]</td><td>5.789,00</td></tr></table>'},{},[]]]]",
+              ],
+            ],
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }
+    // Same-UUID in-place outer replacement must NOT remove the widget from parent.children
+    return new Response(
+      JSON.stringify({
+        rs: [
+          [
+            'outer',
+            [
+              { $u: 'wInclRes' },
+              "['zul.wgt.Div','wInclRes',{id:'inclResDf'},{},[['zul.wgt.Html','wDatosRes',{id:'datosResumen',content:'<table><tr><td>Resultado de la declaración</td><td>[0670]</td><td>1.234,56</td></tr></table>'},{},[]]]]",
+            ],
+          ],
+        ],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  };
+
+  const session = new ZkSession({ minDelayMs: 0, fetchImpl: mockFetch });
+  await session.open(
+    'https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025',
+  );
+
+  await session.sendEvents([{ uuid: 'w39Pyf', cmd: 'onClick', data: {} }]);
+  assert.equal(session.widgetMap.get('w39Pl6')?.props.value, '12345678Z');
+  assert.equal(session.widgetMap.get('wInclRes')?.props.id, 'inclResDf');
+  const html1 = findDatosResumenHtml(session.widgets);
+  assert.ok(html1);
+  assert.equal(parseDatosResumenHtml(html1).casillas['0670'], 5789);
+
+  await session.sendEvents([{ uuid: 'wInclRes', cmd: 'onClick', data: {} }]);
+  const html2 = findDatosResumenHtml(session.widgets);
+  assert.ok(html2);
+  assert.equal(parseDatosResumenHtml(html2).casillas['0670'], 1234.56);
+});
