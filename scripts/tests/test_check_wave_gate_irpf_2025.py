@@ -38,8 +38,8 @@ class WaveGateFixture(unittest.TestCase):
         self._write_repo_indexes()
         self.coder = self.root / "src/lirpf/tests/test_alpha_2025.catala_en.md"
         self.oracle = self.root / "src/lirpf/tests/test_alpha_2025_oracle.catala_en.md"
-        self.coder.write_text("Test Coder; frontera $0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
-        self.oracle.write_text("Blind Oracle; frontera $0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
+        self.coder.write_text("> Using Alpha_2025\nTest Coder; frontera $0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
+        self.oracle.write_text("> Using Alpha_2025\nBlind Oracle; frontera $0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
         self._write_auditor()
         self._write_evidence([("capture_a", "complete"), ("capture_b", "complete")])
         self._write_json("tests/golden_aeat/alpha_official.json", {
@@ -119,6 +119,42 @@ class WaveGateFixture(unittest.TestCase):
         self.assertTrue(result.passed, [g.detail for g in result.gates if not g.passed])
         with patch.object(gate, "inspect", return_value=[result]):
             self.assertEqual(gate.main(["--strict", "--modules", self.module, "--root", str(self.root)]), 0)
+
+    def test_2026_import_does_not_match_2025_module(self) -> None:
+        tests = self.root / "src/ccaa/tests"
+        tests.mkdir(parents=True, exist_ok=True)
+        (tests / "test_galicia_scale.catala_en.md").write_text(
+            "> Using Galicia_scale\n$0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
+        (tests / "test_galicia_scale_oracle.catala_en.md").write_text(
+            "> Using Galicia_scale\n$0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
+
+        coder, oracle = gate._find_tests(self.root, "Galicia_scale_2025")
+
+        self.assertEqual(coder, [])
+        self.assertEqual(oracle, [])
+        boundary = gate._boundary_gate(self.root, "Galicia_scale_2025")
+        self.assertFalse(boundary.passed)
+        self.assertIn("falta test Coder", boundary.detail)
+
+    def test_combined_2025_coder_and_oracle_are_matched_by_exact_import(self) -> None:
+        tests = self.root / "src/ccaa/tests"
+        tests.mkdir(parents=True, exist_ok=True)
+        coder_path = tests / "test_madrid_2025_core.catala_en.md"
+        oracle_path = tests / "test_madrid_2025_oracle.catala_en.md"
+        coder_path.write_text(
+            "> Using Madrid_scale_2025\n> Using Madrid_minimum_2025\n"
+            "frontera u: $0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
+        oracle_path.write_text(
+            "> Using Madrid_scale_2025\nBlind Oracle; frontera u; $0.00; u-0.01; u; u+0.01\n", encoding="utf-8")
+
+        coder, oracle = gate._find_tests(self.root, "Madrid_scale_2025")
+
+        self.assertEqual(coder, [coder_path])
+        self.assertEqual(oracle, [oracle_path])
+        boundary = gate._boundary_gate(self.root, "Madrid_scale_2025")
+        self.assertTrue(boundary.passed, boundary.detail)
+        self.assertIn("test_madrid_2025_core.catala_en.md", boundary.detail)
+        self.assertIn("test_madrid_2025_oracle.catala_en.md", boundary.detail)
 
 
 class RealRepositoryInspection(unittest.TestCase):

@@ -167,24 +167,25 @@ def _load_golden_registry(root_name: str):
     return golden_registry.load_registry(root / "tests/golden_aeat", root / "src")
 
 
-def _find_tests(root: Path, module: str) -> tuple[Path | None, Path | None]:
+def _find_tests(root: Path, module: str) -> tuple[list[Path], list[Path]]:
+    """Return Coder and Oracle files that explicitly import this exact module."""
     tests = [p for base in (root / "src/lirpf/tests", root / "src/ccaa/tests") if base.exists()
              for p in base.glob("*.catala_en.md")]
-    stem = module.lower()
-    coder = next((p for p in tests if p.name.lower() in {f"test_{stem}.catala_en.md", f"test_{stem}_2025.catala_en.md"}), None)
-    if coder is None:
-        coder = next((p for p in tests if stem.removesuffix("_2025") in p.name.lower() and "oracle" not in p.name.lower()), None)
-    oracle = next((p for p in tests if "oracle" in p.name.lower() and stem.removesuffix("_2025") in p.name.lower()), None)
+    using_module = re.compile(r"^> Using " + re.escape(module) + r"\b", re.M)
+    matched = [p for p in tests if using_module.search(p.read_text(encoding="utf-8"))]
+    coder = sorted((p for p in matched if "oracle" not in p.name.lower()),
+                   key=lambda p: (p.name.lower() != f"test_{module.lower()}.catala_en.md", p.name.lower()))
+    oracle = sorted((p for p in matched if "oracle" in p.name.lower()), key=lambda p: p.name.lower())
     return coder, oracle
 
 
 def _boundary_gate(root: Path, module: str) -> Gate:
     coder, oracle = _find_tests(root, module)
-    if coder is None:
-        return Gate("oracle_fronteras", False, "falta el test del Coder")
-    if oracle is None:
-        return Gate("oracle_fronteras", False, f"falta Blind Oracle (*_oracle.catala_en.md) para {module}")
-    contents = coder.read_text(encoding="utf-8") + "\n" + oracle.read_text(encoding="utf-8")
+    if not coder:
+        return Gate("oracle_fronteras", False, f"falta test Coder que importe exactamente {module}")
+    if not oracle:
+        return Gate("oracle_fronteras", False, f"falta Blind Oracle que importe exactamente {module} (*_oracle.catala_en.md)")
+    contents = "\n".join(p.read_text(encoding="utf-8") for p in (*coder, *oracle))
     patterns = {
         "0": r"(?:\$\s*0(?:[.,]00)?\b|\b0\s*(?:euros?|€))",
         "u-0.01": r"u\s*[-−]\s*0[.,]01|(?:u|umbral).{0,80}(?:-\s*0[.,]01|0[.,]01\s*(?:por debajo|inferior))",
@@ -192,7 +193,10 @@ def _boundary_gate(root: Path, module: str) -> Gate:
         "u+0.01": r"u\s*\+\s*0[.,]01|(?:u|umbral).{0,80}(?:\+\s*0[.,]01|0[.,]01\s*(?:por encima|superior))",
     }
     missing = [label for label, pattern in patterns.items() if not re.search(pattern, contents, re.I | re.S)]
-    return Gate("oracle_fronteras", not missing, f"Coder={coder.relative_to(root)}; Oracle={oracle.relative_to(root)}; fronteras faltantes: {', '.join(missing) if missing else 'ninguna'}")
+    coder_files = ", ".join(str(p.relative_to(root)) for p in coder)
+    oracle_files = ", ".join(str(p.relative_to(root)) for p in oracle)
+    return Gate("oracle_fronteras", not missing,
+                f"Coder=[{coder_files}]; Oracle=[{oracle_files}]; fronteras faltantes: {', '.join(missing) if missing else 'ninguna'}")
 
 
 @lru_cache(maxsize=32)
