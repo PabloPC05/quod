@@ -199,6 +199,24 @@ scope Test_ItsgfJointLimit_NegativeMoney:
   assertion result.net_gross_tax = $0.00
 
 #[test]
+declaration scope Test_ItsgfJointLimit_FamilyReductionProratesAfterFamilyCap:
+  output result scope Itsgf_joint_limit.ItsgfJointLimit
+scope Test_ItsgfJointLimit_FamilyReductionProratesAfterFamilyCap:
+  definition result.itsgf_gross_tax equals $50,000.00
+  definition result.ip_gross_tax equals $10,000.00
+  definition result.irpf_gross_tax equals $20,000.00
+  definition result.irpf_general_taxable_base equals $100,000.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals true
+  definition result.family_unit_itsgf_gross_tax equals [$50,000.00; $50,000.00]
+  assertion result.excess_amount = $70,000.00
+  assertion result.reduction_amount = $35,000.00
+  assertion result.net_gross_tax = $15,000.00
+
+#[test]
 declaration scope Test_ItsgfForeignTaxDeduction_ZeroDivisor:
   output result scope Itsgf_joint_limit.ItsgfForeignTaxDeduction
 scope Test_ItsgfForeignTaxDeduction_ZeroDivisor:

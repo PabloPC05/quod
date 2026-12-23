@@ -88,11 +88,20 @@ scope ItsgfJointLimit:
         - limit_amount)
   definition reduction_amount equals
     if adjusted_itsgf_gross_tax > $0.00
-    then Money.min of
-      excess_amount,
-      money of
-        ((80% * (decimal of adjusted_itsgf_gross_tax))
-          * (decimal of itsgf_gross_tax / decimal of adjusted_itsgf_gross_tax))
+    then
+      if joint_filing_in_family_unit
+      then
+        money of
+          ((Decimal.min of
+              (decimal of excess_amount),
+              (80% * (decimal of adjusted_itsgf_gross_tax)))
+            * (decimal of (Money.max of $0.00, itsgf_gross_tax)
+              / decimal of adjusted_itsgf_gross_tax))
+      else
+        money of
+          (Decimal.min of
+            (decimal of excess_amount),
+            (80% * (decimal of adjusted_itsgf_gross_tax)))
     else $0.00
   definition net_gross_tax equals Money.max of (itsgf_gross_tax - reduction_amount), $0.00
 
