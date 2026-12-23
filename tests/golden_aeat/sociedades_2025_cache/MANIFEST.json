@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "simulator": "AEAT Sociedades WEB Open 2025 (Modelo 200)",
+  "simulator_id": "sociedades-web-open",
+  "source_exercise": 2025,
+  "capture_date_utc": "2026-12-23",
+  "minimum_delay_ms": 2500,
+  "cache_directory": "tests/golden_aeat/sociedades_2025_cache/.cache",
+  "probe": {
+    "command": "node tools/sociedades-open-cli/cli.ts probe --json --min-delay-ms 2500",
+    "ok": true,
+    "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/FWSO-FW25/OPEN/index.zul",
+    "title": "Modelo 200. Sociedades 2025",
+    "source_exercise": 2025,
+    "detected": {
+      "importar": true,
+      "cargar": true,
+      "aceptar": true,
+      "nueva_declaracion": false
+    },
+    "captured_at_utc": "2026-12-23"
+  },
+  "case_count": 0,
+  "cases": [],
+  "blocked_attempts": [
+    {
+      "case_id": "general_100000",
+      "scenario": "Entidad general, INCN >= 10 M€, resultado contable 100.000 €",
+      "error": "INPUT_NOT_APPLIED_OR_FORM_NOT_ENTERED",
+      "requested": {
+        "00255": 100000
+      },
+      "requested_caracteres": [
+        "INCN_3"
+      ],
+      "missing_caracteres": [],
+      "input_applied": {
+        "NIF": "B12345674",
+        "NOMBRE": "SOCIEDAD PRUEBA QUOD SL",
+        "casfecha_inicio": "01/01/2025",
+        "casfecha_final": "31/12/2025",
+        "INCN_3": true,
+        "T00051": true,
+        "T00054": true
+      },
+      "entered_modelo_200": true,
+      "captured_at_utc": "2026-12-23T15:00:55+00:00",
+      "input_file": "general_100000.json",
+      "input_sha256": "9a59bbc2368e1a1f0728b3ffc1712edbd751d6d303140d563bcbf2fbfb1b9eb6",
+      "response_file": "general_100000.response.json",
+      "response_sha256": "2cf92d879bb3f9814aea8f0d979f21c19e302e889c473a6f3347a717519e5853",
+      "cache_key": "282b1aededf06e8ea8a31e3bfa279b23f2613fab20176024303b28fb7421d18b",
+      "casillas_cents": {
+        "00621": 0
+      },
+      "casillas_other": {
+        "00558": {
+          "value": 25,
+          "unit": "tax_rate_percent"
+        }
+      }
+    }
+  ],
+  "cash_amount_representation": "casillas_cents contains monetary casilla values as exact integer cents derived via Decimal(str(value)). Casilla 00558 is recorded separately as a percentage value, not misreported as money.",
+  "response_sha256": "SHA-256 of the UTF-8 bytes of each pretty-printed normalized CLI response file, including its final newline.",
+  "scenario_limitations": [
+    "The CLI exposes input casillas and character checkboxes; a case is included only when the simulator reports the requested fields in input_applied.",
+    "A successful probe establishes availability of the simulator landing page only; it does not establish that each Modelo 200 field is editable or that a special tax regime was selected.",
+    "The first intended profit input, casilla 00255 (100.000 €), was not accepted: input_applied omitted it. No scenario was promoted to a golden case and no additional simulator execution was made."
+  ]
+}

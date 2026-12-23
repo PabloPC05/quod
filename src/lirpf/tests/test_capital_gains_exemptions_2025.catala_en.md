@@ -615,6 +615,39 @@ scope Test_DT9_RealEstate_Ten_Years_2025:
   assertion result.taxable_pre_2006_gain = $11,120.00
 
 #[test]
+declaration scope Test_DT9_One_Rounding_Protected_Gain_Thirteen_Cents_2025:
+  output result scope Capital_gains_exemptions_2025.AbatementCoefficientsDT92025
+
+# The 50% protected-transmission share and 22.22% abatement compose in decimal:
+# 0.13 × 0.5 × 22.22% = 0.014443, rounded once to 0.01. Rounding the
+# protected gain first gives 0.07 × 22.22% = 0.02.
+scope Test_DT9_One_Rounding_Protected_Gain_Thirteen_Cents_2025:
+  definition result.transmission_value equals $2.00
+  definition result.pre_2006_gain equals $0.13
+  definition result.previous_transmissions_value_from_2015 equals $399,999.00
+  definition result.years_of_prior_holding equals 4
+  definition result.asset_type equals RealEstate
+  assertion result.protected_transmission_value = $1.00
+  assertion result.applied_abatement_percentage = 22.22%
+  assertion result.abatement_amount = $0.01
+
+#[test]
+declaration scope Test_DT9_One_Rounding_Protected_Gain_Five_Cents_2025:
+  output result scope Capital_gains_exemptions_2025.AbatementCoefficientsDT92025
+
+# 0.05 × 1/3 × 28.56% = 0.00476, rounded once to 0.00; rounding the
+# protected gain first gives 0.02 × 28.56% = 0.01.
+scope Test_DT9_One_Rounding_Protected_Gain_Five_Cents_2025:
+  definition result.transmission_value equals $3.00
+  definition result.pre_2006_gain equals $0.05
+  definition result.previous_transmissions_value_from_2015 equals $399,999.00
+  definition result.years_of_prior_holding equals 4
+  definition result.asset_type equals OtherAssets
+  assertion result.protected_transmission_value = $1.00
+  assertion result.applied_abatement_percentage = 28.56%
+  assertion result.abatement_amount = $0.00
+
+#[test]
 declaration scope Test_DT9_Two_Years_2025:
   output result scope Capital_gains_exemptions_2025.AbatementCoefficientsDT92025
 

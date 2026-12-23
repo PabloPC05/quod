@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 385 |
-| Scopes | 873 |
+| Scopes | 874 |
 | Estructuras | 87 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8664 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8669 |
 
 ## 1. Resumen por módulo
 
@@ -350,7 +350,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` | 6 | 4 | 1 | `Fiscal_types` |
 | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
-| `Exemptions_and_accrual_2025` | `src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
+| `Exemptions_and_accrual_2025` | `src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md` | 5 | 0 | 0 | `Fiscal_types` |
 | `Filing_obligation_and_modelo100_2025` | `src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Imputed_income_2025` | `src/lirpf/2025/imputed_income_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
@@ -8048,6 +8048,13 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `exempt_burial_income` (money), `exempt_damages_income` (money), `exempt_minimum_income_support_income` (money), `exempt_protected_assets_income` (money), `general_exempt_income` (money), `income_subject_to_irpf` (boolean)
 
+**`LibertyAndDependencyExemptions2025`**
+
+- entradas: `dependency_care_public_benefits_income` (money), `liberty_deprivation_compensation_income` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `exempt_dependency_care_public_benefits_income` (money), `exempt_liberty_deprivation_compensation_income` (money), `liberty_and_dependency_exempt_income` (money)
+
 **`SeveranceExemption2025`**
 
 - entradas: `improper_dismissal_mandatory_amount` (money), `is_collective_or_objective_dismissal` (boolean), `mandatory_severance_amount` (money), `resumed_service_with_same_or_linked_employer` (boolean), `severance_paid` (money)
@@ -10617,6 +10624,7 @@ Dependencias: `Fiscal_types`
 | `LgtSelfAssessmentDeadline` | scope | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` |
 | `LgtSimulation` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
 | `LgtTaxationRegime` | enumeration | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
+| `LibertyAndDependencyExemptions2025` | scope | `Exemptions_and_accrual_2025` | `src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md` |
 | `LisAccountingImputation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationDetermination` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |

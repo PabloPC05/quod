@@ -1095,3 +1095,40 @@ scope Test_Imputacion_Sin_Rentas_Pendientes_2025:
   definition result.last_installment_due_date equals |2025-06-30|
   assertion result.pending_income_imputed_to_final_period = false
 ```
+
+```catala
+#[test]
+declaration scope Test_Liberty_Dependency_Exemptions_Positive_2025:
+  output result scope Exemptions_and_accrual_2025.LibertyAndDependencyExemptions2025
+
+#[test]
+declaration scope Test_Liberty_Dependency_Exemptions_Zero_2025:
+  output result scope Exemptions_and_accrual_2025.LibertyAndDependencyExemptions2025
+
+#[test]
+declaration scope Test_Liberty_Dependency_Exemptions_Negative_2025:
+  output result scope Exemptions_and_accrual_2025.LibertyAndDependencyExemptions2025
+```
+
+```catala
+scope Test_Liberty_Dependency_Exemptions_Positive_2025:
+  definition result.liberty_deprivation_compensation_income equals $12,345.67
+  definition result.dependency_care_public_benefits_income equals $890.12
+  assertion result.exempt_liberty_deprivation_compensation_income = $12,345.67
+  assertion result.exempt_dependency_care_public_benefits_income = $890.12
+  assertion result.liberty_and_dependency_exempt_income = $13,235.79
+
+scope Test_Liberty_Dependency_Exemptions_Zero_2025:
+  definition result.liberty_deprivation_compensation_income equals $0
+  definition result.dependency_care_public_benefits_income equals $0
+  assertion result.exempt_liberty_deprivation_compensation_income = $0
+  assertion result.exempt_dependency_care_public_benefits_income = $0
+  assertion result.liberty_and_dependency_exempt_income = $0
+
+scope Test_Liberty_Dependency_Exemptions_Negative_2025:
+  definition result.liberty_deprivation_compensation_income equals -$1.00
+  definition result.dependency_care_public_benefits_income equals -$0.01
+  assertion result.exempt_liberty_deprivation_compensation_income = $0
+  assertion result.exempt_dependency_care_public_benefits_income = $0
+  assertion result.liberty_and_dependency_exempt_income = $0
+```

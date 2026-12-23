@@ -416,11 +416,20 @@ scope AbatementCoefficientsDT92025:
   # Proporción de la ganancia anterior a 2006 protegida por el límite de
   # 400.000 euros (letra d); sin valor de transmisión no hay ganancia imputable.
   definition protected_pre_2006_gain equals
-    if transmission_value = $0 then pre_2006_gain
-    else pre_2006_gain * (protected_transmission_value / transmission_value)
+    money of
+      ((decimal of pre_2006_gain)
+        * (if transmission_value = $0 then 1.0
+           else (decimal of protected_transmission_value)
+             / (decimal of transmission_value)))
 
   definition abatement_amount equals
-    protected_pre_2006_gain * applied_abatement_percentage
+    Money.max of $0,
+      (money of
+        ((decimal of pre_2006_gain
+          * (if transmission_value = $0 then 1.0
+             else (decimal of protected_transmission_value)
+               / (decimal of transmission_value)))
+          * applied_abatement_percentage))
 
   definition taxable_pre_2006_gain equals pre_2006_gain - abatement_amount
 ```

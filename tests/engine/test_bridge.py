@@ -101,12 +101,21 @@ def test_kind_maps_the_types_of_the_compiler() -> None:
     assert bridge._kind("CATALA_INT") == "integer"
     assert bridge._kind("CATALA_DEC") == "decimal"
     assert bridge._kind("CATALA_DATE") == "date"
-    assert bridge._kind("const CATALA_ARRAY(CATALA_MONEY)") == "array"
-    assert bridge._kind("const CATALA_OPTION(CATALA_INT)") == "option"
+    assert bridge._kind("const CATALA_ARRAY(CATALA_MONEY)") == "array:money"
+    assert bridge._kind("const CATALA_OPTION(CATALA_INT)") == "option:integer"
     assert bridge._kind("const FiscalTypes__ForalTerritory*") == (
         "enum:FiscalTypes__ForalTerritory"
     )
     assert bridge._kind("void*").startswith("unsupported:")
+
+
+def test_lgss_headers_expose_recursive_struct_array_kinds() -> None:
+    assert bridge._kind(
+        "const CATALA_ARRAY(SsRetaContribution__SsRetaBracket*)", "lgss_2026"
+    ) == "array:struct:SsRetaContribution__SsRetaBracket"
+    assert bridge._kind(
+        "const CATALA_ARRAY(SsContributionQuota__SsContingencyRate*)", "lgss_2026"
+    ) == "array:struct:SsContributionQuota__SsContingencyRate"
 
 
 def test_is_pointer_rejects_a_struct_by_value() -> None:
@@ -319,6 +328,36 @@ def test_enum_input_gives_the_same_result_in_both_backends() -> None:
         "expenses_excluding_other_expenses",
     ):
         assert int(getattr(c_result, output)) == int(getattr(python_result, output)), output
+
+
+@requires_c
+@requires_backend
+def test_struct_arrays_and_nested_struct_inputs_match_python() -> None:
+    """Implemented Catala quota scope consumes an array of nested rate structures and enums."""
+    py_rate_type = vc.module("Ss_contribution_quota", "lgss_2026").SsContingencyRate
+    py_rates = [py_rate_type(
+        contingency=vc.enum(vc.module("Ss_contribution_quota", "lgss_2026").SsSocialSecurityContingency, "CommonContingencies"),
+        employer_rate=vc.decimal("0.15"), employee_rate=vc.decimal("0.15"),
+        applies_to_overtime_remuneration=vc.boolean(False),
+    )]
+    py_result = vc.run(
+        "Ss_contribution_quota", "SsGeneralRegimeContributionQuota", "lgss_2026",
+        contribution_base=vc.money(1_000_00), overtime_remuneration=vc.money(100_00),
+        contingency_rates=vc.array(py_rates),
+    )
+    c_rate = bridge.structure(
+        "Ss_contribution_quota", "SsContingencyRate", "lgss_2026",
+        contingency=bridge.enum(bridge.module("Ss_contribution_quota", "lgss_2026").SsSocialSecurityContingency, "CommonContingencies"),
+        employer_rate=bridge.decimal("0.15"), employee_rate=bridge.decimal("0.15"),
+        applies_to_overtime_remuneration=bridge.boolean(False),
+    )
+    c_result = bridge.run(
+        "Ss_contribution_quota", "SsGeneralRegimeContributionQuota", "lgss_2026",
+        contribution_base=bridge.money(1_000_00), overtime_remuneration=bridge.money(100_00),
+        contingency_rates=bridge.array([c_rate]),
+    )
+    for output in ("employer_contribution", "employee_contribution", "total_contribution"):
+        assert int(getattr(c_result, output)) == int(getattr(py_result, output)), output
 
 
 # --------------------------------------------------------------------------- #

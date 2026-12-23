@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "simulator": "sociedades-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_C8HZLGKuelJXabi1NBAT5A",
+  "entered_modelo_200": true,
+  "input_applied": {
+    "NIF": "B12345674",
+    "NOMBRE": "SOCIEDAD PRUEBA QUOD SL",
+    "casfecha_inicio": "01/01/2025",
+    "casfecha_final": "31/12/2025",
+    "INCN_3": true,
+    "T00051": true,
+    "T00054": true
+  },
+  "casillas": {
+    "00558": 25,
+    "00621": 0
+  },
+  "cached": false
+}

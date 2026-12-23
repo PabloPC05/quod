@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   ZkError,
@@ -16,11 +16,23 @@ import {
   writeDiskCache,
 } from './zk_client.ts';
 
-const SAMPLE_HTML_PATH = resolve(import.meta.dirname, '../../tmp/sociedades_open_sample.html');
-const SAMPLE_HTML = readFileSync(SAMPLE_HTML_PATH, 'utf8');
+const SAMPLE_HTML = `<html><head><title>Modelo 200. Sociedades 2025</title></head><body><script>
+zkmx(['zk.Desktop','root',{dt:'z_CanfhRjVZ0h7eFsyRf8gNg',uu:'/wlpl/FWSO-FW25/soda/zkau',cu:'/wlpl/FWSO-FW25',ru:'/OPEN/index.zul'}, {}, [
+ ['zul.wgt.Label','header',{value:'Impuesto de Sociedades. Autoliquidación. Modelo 200'}, {}, []],
+ ['zul.wgt.Label','open',{value:'Datos Identificativos OPEN'}, {}, []],
+ ['zul.inp.Textbox','nif',{id:'NIF'}, {}, []],
+ ['zul.inp.Textbox','nombre',{id:'NOMBRE'}, {}, []],
+ ['zul.inp.Textbox','ejercicio',{id:'T1_EJERCICIO',_value:'2025'}, {}, []],
+ ['zul.wgt.Button','cargar',{label:'Cargar',upload:'true,accept=.ses'}, {}, []],
+ ['zul.wgt.Button','importar',{label:'Importar',upload:'true'}, {}, []],
+ ['zul.wgt.Button','aceptar',{label:'Aceptar'}, {}, []],
+ ['zul.wgt.Button','aplicar',{label:'Aplicar'}, {}, []],
+ ['zul.inp.Textbox','j0IE3q',{id:'TEST_INPUT'}, {}, []],
+ ['zul.wgt.Button','j0IEkq',{id:'TEST_BUTTON'}, {}, []]
+]])</script></body></html>`;
 
-describe('parseZkHtml (real AEAT Sociedades WEB Open 2025 HTML)', () => {
-  it('extrae title, dtid, zkauPath y el árbol de widgets reales', () => {
+describe('parseZkHtml (self-contained Sociedades WEB Open 2025 fixture)', () => {
+  it('extrae title, dtid, zkauPath y widgets representativos del bootstrap ZK', () => {
     const page = parseZkHtml(SAMPLE_HTML);
 
     assert.equal(page.title, 'Modelo 200. Sociedades 2025');

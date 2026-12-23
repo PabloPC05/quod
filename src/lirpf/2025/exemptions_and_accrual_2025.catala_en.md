@@ -6,10 +6,10 @@
 - Fuentes: `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md` (LIRPF, arts. 6, 7 y 14) y `sources/lirpf_35_2006/2025/BOE-A-2007-6820.md` (RIRPF, arts. 1 y 6), fijados en `sources/MANIFEST.json`.
 - Todo el texto en español de este módulo es copia literal del BOE: no se resume ni se parafrasea (`AGENTS.md` §1.1). Las explicaciones propias van como viñetas.
 - Se transcriben solo los apartados que el módulo convierte en cálculo. La letra e) solo aporta su cuantía obligatoria, que entra como `input`; el art. 14.1.b) remite al Impuesto sobre Sociedades y el art. 7 del RIRPF desarrolla esa remisión, así que ambos quedan fuera de alcance.
-- Las letras del art. 7 sin regla cuantitativa propia (a, b, c, f, g, h, i, j, k, l, m, n, ñ, o, q, s, t, u, v, x y z) entran por el `input` `other_article_7_exempt_income`, ya calificadas como exentas por su letra; su desarrollo reglamentario (RIRPF arts. 2, 3, 4 y 5) queda fuera del alcance del ticket.
+- Las letras del art. 7 sin regla cuantitativa propia (a, b, c, f, g, h, i, j, k, l, m, n, ñ, o, q, s, t, v y z) entran por el `input` `other_article_7_exempt_income`, ya calificadas como exentas por su letra; u) y x) se modelan aparte en `LibertyAndDependencyExemptions2025`.
 - Período impositivo y devengo (arts. 12 y 13 LIRPF) viven en `Fiscal_types.TaxPeriod`: aquí solo se consumen, nunca se redeclaran.
 - `> Using` solo de `Fiscal_types`: los datos de otros tickets de la tanda entran como `input` con el nombre del glosario.
-- Scopes: `SeveranceExemption` (art. 7.e y art. 1 RIRPF), `ForeignWorkExemption` (art. 7.p y art. 6 RIRPF), `GeneralExemptions` (art. 6 y art. 7.d, r, w e y) y `TemporalImputation` (art. 14). El último no figura en la lista del backlog: el art. 14 no tiene encaje en los otros tres y se modela aquí para no quedar fuera del ticket (ver informe de W1-01).
+- Scopes: `SeveranceExemption` (art. 7.e y art. 1 RIRPF), `ForeignWorkExemption` (art. 7.p y art. 6 RIRPF), `GeneralExemptions` (art. 6 y art. 7.d, r, w e y), `LibertyAndDependencyExemptions2025` (art. 7.u y x) y `TemporalImputation` (art. 14). El último no figura en la lista del backlog: el art. 14 no tiene encaje en los otros tres y se modela aquí para no quedar fuera del ticket (ver informe de W1-01).
 - Umbrales con test de frontera: `$0`, `$60,100.00`, `$180,000.00`, `3` y `1,5` veces el indicador público de renta de efectos múltiples y la fecha `|2025-12-31|`.
 
 ## 1. Hecho imponible (art. 6 LIRPF)
@@ -79,9 +79,13 @@ Esta exención será incompatible, para los contribuyentes destinados en el extr
 
 r) Las prestaciones percibidas por entierro o sepelio, con el límite del importe total de los gastos incurridos.
 
+u) Las indemnizaciones previstas en la legislación del Estado y de las Comunidades Autónomas para compensar la privación de libertad en establecimientos penitenciarios como consecuencia de los supuestos contemplados en la Ley 46/1977, de 15 de octubre, de Amnistía.
+
 w) Los rendimientos del trabajo derivados de las prestaciones obtenidas en forma de renta por las personas con discapacidad correspondientes a las aportaciones a las que se refiere el artículo 53 de esta Ley, hasta un importe máximo anual de tres veces el indicador público de renta de efectos múltiples.
 
 Igualmente estarán exentos, con el mismo límite que el señalado en el párrafo anterior, los rendimientos del trabajo derivados de las aportaciones a patrimonios protegidos a que se refiere la disposición adicional decimoctava de esta Ley.
+
+x) Las prestaciones económicas públicas vinculadas al servicio, para cuidados en el entorno familiar y de asistencia personalizada que se derivan de la Ley de promoción de la autonomía personal y atención a las personas en situación de dependencia.
 
 y) La prestación de la Seguridad Social del Ingreso Mínimo Vital, las prestaciones económicas establecidas por las Comunidades Autónomas en concepto de renta mínima de inserción para garantizar recursos económicos de subsistencia a las personas que carezcan de ellos, así como las demás ayudas establecidas por estas o por entidades locales para atender, con arreglo a su normativa, a colectivos en riesgo de exclusión social, situaciones de emergencia social, necesidades habitacionales de personas sin recursos o necesidades de alimentación, escolarización y demás necesidades básicas de menores o personas con discapacidad cuando ellos y las personas a su cargo, carezcan de medios económicos suficientes, hasta un importe máximo anual conjunto de 1,5 veces el indicador público de rentas de efectos múltiples.
 
@@ -247,6 +251,13 @@ declaration scope GeneralExemptions2025:
   output exempt_protected_assets_income content money
   output exempt_minimum_income_support_income content money
   output general_exempt_income content money
+
+declaration scope LibertyAndDependencyExemptions2025:
+  input liberty_deprivation_compensation_income content money
+  input dependency_care_public_benefits_income content money
+  output exempt_liberty_deprivation_compensation_income content money
+  output exempt_dependency_care_public_benefits_income content money
+  output liberty_and_dependency_exempt_income content money
 ```
 
 ```catala
@@ -309,6 +320,33 @@ scope GeneralExemptions2025:
     exempt_damages_income + exempt_burial_income +
       exempt_protected_assets_income + exempt_minimum_income_support_income +
       other_article_7_exempt_income
+
+scope LibertyAndDependencyExemptions2025:
+  # Art. 7.u): indemnizaciones por privación de libertad.
+  label article_7_u_liberty_deprivation_compensation_rule
+  definition exempt_liberty_deprivation_compensation_income equals
+    liberty_deprivation_compensation_income
+
+  label article_7_u_nonnegative_floor_rule
+  exception article_7_u_liberty_deprivation_compensation_rule
+  definition exempt_liberty_deprivation_compensation_income
+  under condition liberty_deprivation_compensation_income <= $0
+  consequence equals $0
+
+  # Art. 7.x): prestaciones públicas para cuidados y asistencia por dependencia.
+  label article_7_x_dependency_care_public_benefits_rule
+  definition exempt_dependency_care_public_benefits_income equals
+    dependency_care_public_benefits_income
+
+  label article_7_x_nonnegative_floor_rule
+  exception article_7_x_dependency_care_public_benefits_rule
+  definition exempt_dependency_care_public_benefits_income
+  under condition dependency_care_public_benefits_income <= $0
+  consequence equals $0
+
+  definition liberty_and_dependency_exempt_income equals
+    exempt_liberty_deprivation_compensation_income +
+      exempt_dependency_care_public_benefits_income
 ```
 
 ## 3. Imputación temporal (art. 14 LIRPF)

@@ -56,7 +56,9 @@ import vertical_coverage as coverage
 REPO_ROOT = Path(__file__).resolve().parents[1]
 C_DIR = REPO_ROOT / "_target" / "c"
 BACKEND = "c"
-PACKAGES = ("lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026")
+PACKAGES = (
+    "lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026", "lgss_2026"
+)
 LIRPF_PACKAGES = {2025: "lirpf_2025", 2026: "lirpf_2026"}
 CCAA_PACKAGES = {2025: "ccaa_2025", 2026: "ccaa_2026"}
 LIRPF = "lirpf_2026"
@@ -265,6 +267,35 @@ def array(items: list[Value]) -> Value:
     return Value(ctypes.addressof(struct), (struct, elements, tuple(items)))
 
 
+def structure(module_name: str, type_name: str, package: str = LIRPF, **fields: Any) -> Value:
+    """Construye una estructura Catala usando el orden de campos del header generado."""
+    header = _header(package, module_name).read_text(encoding="utf-8")
+    token = f"{_mangle(module_name)}__{type_name}"
+    declarations = _struct_body(header, token)
+    expected: list[tuple[str, str]] = []
+    prefix = token.split("__", 1)[0] + "__"
+    for declaration in declarations:
+        field_name, field_type = _classify(declaration)
+        if field_name.startswith(prefix):
+            field_name = field_name[len(prefix):]
+        expected.append((field_name, _kind(field_type, package)))
+    if any(field_name == "code" for field_name, _ in expected):
+        raise ScopeError(f"{module_name}.{type_name} es una enumeración, no una estructura")
+    missing, unknown = set(n for n, _ in expected) - set(fields), set(fields) - set(n for n, _ in expected)
+    if missing or unknown:
+        raise ScopeError(f"{module_name}.{type_name}: campos ausentes {sorted(missing)}, desconocidos {sorted(unknown)}")
+    keepalive: list[Any] = []
+    slots = (ctypes.c_void_p * len(expected))()
+    for index, (field_name, kind) in enumerate(expected):
+        value = fields[field_name]
+        if not hasattr(value, "pointer"):
+            raise ScopeError(f"{module_name}.{type_name}.{field_name}: se esperaba un valor Catala")
+        slots[index] = value.pointer
+        keepalive.extend(getattr(value, "keepalive", ()))
+        keepalive.append(value)
+    return Value(ctypes.addressof(slots), (slots, *keepalive))
+
+
 def option(value: Value | None) -> Value:
     """`optional of X`: `Absent` es el global `catala_none`, `Present` un `catala_some`."""
     lib = runtime_library()
@@ -422,8 +453,8 @@ def _classify(statement: str) -> tuple[str, str]:
     return match.group(2), " ".join(match.group(1).split())
 
 
-def _kind(type_text: str) -> str:
-    """Tipo del puente para un tipo C: los de `_POINTER_KINDS`, `array`, `option` o `enum`."""
+def _kind(type_text: str, package: str = LIRPF) -> str:
+    """Tipo del puente para escalares, enums, estructuras y contenedores Catala recursivos."""
     text = type_text.strip()
     while text.endswith("*"):
         text = text[:-1].strip()
@@ -431,13 +462,35 @@ def _kind(type_text: str) -> str:
         text = text[len("const ") :].strip()
     if text in _POINTER_KINDS:
         return _POINTER_KINDS[text]
-    if text.startswith("CATALA_ARRAY("):
-        return "array"
-    if text.startswith("CATALA_OPTION("):
-        return "option"
+    for macro, prefix in (("CATALA_ARRAY(", "array:"), ("CATALA_OPTION(", "option:")):
+        if text.startswith(macro) and text.endswith(")"):
+            inner = text[len(macro):-1].strip()
+            if inner.endswith("*"):
+                inner = inner[:-1].strip()
+                return prefix + _named_kind(inner, package)
+            return prefix + _kind(inner, package)
     if re.fullmatch(r"[A-Za-z0-9_]+__[A-Za-z0-9_]+", text):
-        return f"enum:{text}"
+        return _named_kind(text, package)
     return f"unsupported:{text}"
+
+
+def _find_type_body(token: str, package: str) -> str:
+    directory = C_DIR / package
+    if directory.is_dir():
+        for header in directory.glob("*.h"):
+            text = header.read_text(encoding="utf-8")
+            if f"typedef struct {token} " in text:
+                return " ".join(_struct_body(text, token))
+    raise ScopeError(f"no se encuentra el tipo Catala {token} en {package}")
+
+
+def _named_kind(token: str, package: str) -> str:
+    """Generated enum and structure pointers share syntax; their declarations disambiguate them."""
+    try:
+        body = _find_type_body(token, package)
+    except ScopeError:
+        return f"struct:{token}"
+    return f"enum:{token}" if re.search(r"\benum\s+\w+__code\s+code\b", " ".join(body.split())) else f"struct:{token}"
 
 
 def _is_pointer(type_text: str) -> bool:
@@ -483,7 +536,7 @@ def scope_spec(module_name: str, scope: str, package: str = LIRPF) -> Spec:
             name = name[len(prefix) + 2 :]
         if name.endswith("_in"):
             name = name[: -len("_in")]
-        inputs.append((name, _kind(type_text)))
+        inputs.append((name, _kind(type_text, package)))
     outputs: list[tuple[str, str]] = []
     for statement in _struct_body(text, output_struct):
         name, type_text = _classify(statement)
@@ -492,7 +545,7 @@ def scope_spec(module_name: str, scope: str, package: str = LIRPF) -> Spec:
                 f"{module_name}.{scope}: la salida {name} no es un puntero ({type_text}); "
                 "el puente no sabe leer estructuras por valor"
             )
-        outputs.append((name[len(prefix) + 2 :], _kind(type_text)))
+        outputs.append((name[len(prefix) + 2 :], _kind(type_text, package)))
     spec = Spec(f"{prefix}__{_snake(scope)}", tuple(inputs), tuple(outputs))
     _specs[key] = spec
     return spec
@@ -541,6 +594,34 @@ class Rational:
 
     def __str__(self) -> str:
         return self.text
+
+
+@dataclass(frozen=True)
+class StructValue:
+    """Vista perezosa y reenviable de una estructura generada por Catala."""
+
+    package: str
+    token: str
+    pointer: int
+
+    @property
+    def keepalive(self) -> tuple[()]:
+        return ()
+
+    def __getattr__(self, attribute: str) -> Any:
+        if attribute.startswith("_"):
+            raise AttributeError(attribute)
+        body = _find_type_body(self.token, self.package)
+        prefix = self.token.split("__", 1)[0] + "__"
+        for index, declaration in enumerate(body.split(";")):
+            if not declaration.strip():
+                continue
+            name, type_text = _classify(declaration.strip())
+            name = name[len(prefix):] if name.startswith(prefix) else name
+            if name == attribute:
+                ptr = ctypes.c_void_p.from_address(self.pointer + index * POINTER_SIZE).value
+                return _read(_kind(type_text, self.package), ptr, self.package)
+        raise AttributeError(attribute)
 
 
 def _mpz_text(pointer: int) -> str:
@@ -595,6 +676,18 @@ def _read(kind: str, pointer: int, package: str) -> Any:
         if not 0 <= code < len(labels):  # pragma: no cover - comprobador de regresión
             raise ScopeError(f"{enum_type.name}: código {code} fuera de la enumeración")
         return labels[code]
+    if kind.startswith("struct:"):
+        return StructValue(package, kind[len("struct:"):], pointer)
+    if kind.startswith("array:"):
+        inner = kind[len("array:"):]
+        raw = _Array.from_address(pointer)
+        return [_read(inner, int(raw.elements[i]), package) for i in range(raw.size)]
+    if kind.startswith("option:"):
+        # Catala 1.3.2 represents an option as a pointer to { is_present, value }.
+        class _Option(ctypes.Structure):
+            _fields_ = [("is_present", ctypes.c_int), ("value", ctypes.c_void_p)]
+        raw = _Option.from_address(pointer)
+        return None if not raw.is_present or not raw.value else _read(kind[len("option:"):], int(raw.value), package)
     raise ScopeError(f"el puente no sabe leer una salida de tipo {kind}")
 
 
