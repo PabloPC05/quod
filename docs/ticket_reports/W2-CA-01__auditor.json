@@ -1,0 +1,69 @@
+{
+  "ticket_id": "W2-CA-01",
+  "role": "auditor",
+  "module": "Canarias_scale",
+  "thresholds_verified": [
+    "$0",
+    "$13,748.00",
+    "$19,422.00",
+    "$35,924.00",
+    "$57,566.00",
+    "$93,268.00",
+    "$123,745.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "9 %",
+    "11,5 %",
+    "14 %",
+    "18,5 %",
+    "23,5 %",
+    "25 %",
+    "26 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Canarias 18 bis, LIRPF 74, LIRPF 76",
+      "summary": "Comparación del texto reproducido en el módulo con la fuente canaria fijada y revisión de devengo, condiciones y redondeo conforme al ADR 003 §3.d. La comprobación de literalidad pasó; los tests coder y oracle del ticket pasaron en OCaml, Python y C (1.825 aserciones por backend para los 18 tickets); el typecheck global pasó. No se hallaron divergencias con la spec congelada.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file <18 módulos canarios>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml <36 tests coder/oracle de Canarias>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python <36 tests coder/oracle de Canarias>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c <36 tests coder/oracle de Canarias>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

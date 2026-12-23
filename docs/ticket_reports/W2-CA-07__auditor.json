@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W2-CA-07",
+  "role": "auditor",
+  "module": "Canarias_home_works_deductions",
+  "thresholds_verified": [
+    "$7,000.00",
+    "$15,000.00",
+    "$35,735.00",
+    "10 %",
+    "12 %",
+    "14 %",
+    "15 %",
+    "18 %",
+    "65 años",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Canarias 14 bis, Canarias 14 ter, Canarias 14 quater",
+      "summary": "Comparación del texto reproducido en el módulo con la fuente canaria fijada y revisión de devengo, condiciones y redondeo conforme al ADR 003 §3.d. La comprobación de literalidad pasó; los tests coder y oracle del ticket pasaron en OCaml, Python y C (1.825 aserciones por backend para los 18 tickets); el typecheck global pasó. No se hallaron divergencias con la spec congelada.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file <18 módulos canarios>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml <36 tests coder/oracle de Canarias>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python <36 tests coder/oracle de Canarias>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c <36 tests coder/oracle de Canarias>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
