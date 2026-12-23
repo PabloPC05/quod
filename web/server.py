@@ -23,6 +23,11 @@ import solver  # noqa: E402
 import vertical_coverage  # noqa: E402
 import vertical_facts as facts  # noqa: E402
 import vertical_irpf  # noqa: E402
+import vertical_irpf_historical  # noqa: E402
+import vertical_autonomos  # noqa: E402
+import vertical_iva_303  # noqa: E402
+import vertical_socios_sl  # noqa: E402
+import vertical_patrimonio_isd  # noqa: E402
 
 INDEX = Path(__file__).with_name("index.html")
 EURO = 100
@@ -123,6 +128,118 @@ def _euros(cents: int | None) -> str | None:
     sign = "-" if cents < 0 else ""
     absolute = abs(cents)
     return f"{sign}{absolute // EURO}.{absolute % EURO:02d}"
+
+
+VALIDATION_NOTICE = "Simulación de laboratorio: validado_aeat = 0. No constituye validación oficial ni asesoramiento fiscal."
+
+
+def _coverage_validated() -> list[str]:
+    text = (ROOT / "docs" / "COVERAGE.md").read_text(encoding="utf-8")
+    modules = []
+    for line in text.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) >= 4 and cells[0].startswith("IR") and cells[-1] == "`validado_aeat`":
+            modules.append(cells[2].strip("`").removesuffix(".catala_en.md"))
+    return modules
+
+
+def _backend_for(*packages: str) -> tuple[str, Any]:
+    try:
+        for package in packages:
+            bridge.ensure(package)
+        return "c", bridge
+    except (bridge.BridgeUnavailable, OSError):
+        return "python", "python"
+
+
+def _assessment_json(value: Any) -> dict[str, Any]:
+    if hasattr(value, "__dataclass_fields__"):
+        from dataclasses import asdict
+        return asdict(value)
+    return dict(value) if isinstance(value, dict) else value
+
+
+def historical_irpf(payload: dict[str, Any]) -> dict[str, Any]:
+    year = payload.get("tax_year", payload.get("exercise", 2022))
+    if isinstance(year, bool) or year not in range(2022, 2026):
+        raise ValueError("tax_year debe estar entre 2022 y 2025")
+    case = {k: v for k, v in payload.items() if k not in {"tax_year", "exercise"}}
+    region = str(case.get("region", case.get("residence", "STATE"))).upper()
+    packages = [f"lirpf_{year}"]
+    if region in {"MD", "MA", "MADRID"}: packages.append(f"ccaa_{year}")
+    if region in {"GA", "GALICIA"}: packages.append(f"ccaa_{year}")
+    requested_years = payload.get("years", [2022, 2023, 2024, 2025])
+    if not isinstance(requested_years, list) or not requested_years or any(
+        isinstance(y, bool) or not isinstance(y, int) or y not in range(2022, 2026) for y in requested_years
+    ):
+        raise ValueError("years debe ser una lista no vacía de ejercicios entre 2022 y 2025")
+    for selected_year in requested_years:
+        packages.append(f"lirpf_{selected_year}")
+        if region in {"MD", "MA", "MADRID", "GA", "GALICIA"}:
+            packages.append(f"ccaa_{selected_year}")
+    backend_name, _ = _backend_for(*dict.fromkeys(packages))
+    result = vertical_irpf_historical.evaluate_historical_irpf(year, case, backend=backend_name)
+    comparison = vertical_irpf_historical.compare_historical_years(case, tuple(requested_years), backend=backend_name)
+    return {"backend": backend_name, "result": result, "years": comparison,
+            "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def autonomos(payload: dict[str, Any]) -> dict[str, Any]:
+    from dataclasses import fields
+    allowed = {f.name for f in fields(vertical_autonomos.AutonomousCase)}
+    data = {k: v for k, v in payload.items() if k in allowed}
+    data.setdefault("case_id", "web")
+    for key in ("general_table", "reduced_table"):
+        if key in data: data[key] = tuple(vertical_autonomos.RetaBracket(*row) for row in data[key])
+    if "contribution_rates" in data:
+        data["contribution_rates"] = tuple(vertical_autonomos.ContributionRate(*row) for row in data["contribution_rates"])
+    case = vertical_autonomos.AutonomousCase(**data)
+    backend_name, _ = _backend_for(vertical_autonomos.LGSS)
+    assessment = vertical_autonomos.evaluate_autonomo(case, backend=backend_name)
+    return {"backend": backend_name, "assessment": _assessment_json(assessment), "comparison": vertical_autonomos.compare_reta_base_min_vs_max(case, backend=backend_name), "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def iva303(payload: dict[str, Any]) -> dict[str, Any]:
+    backend_name, backend = _backend_for(vertical_iva_303.PACKAGE)
+    row = payload.get("row", payload)
+    if "row" not in row:
+        row = {"row": row}
+    result = vertical_iva_303.assess(row, backend=backend)
+    return {"backend": backend_name, "result": _assessment_json(result), "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def socios_sl(payload: dict[str, Any]) -> dict[str, Any]:
+    case_data = dict(payload.get("case", payload))
+    salary = int(case_data.pop("salary_cents", payload.get("salary_cents", 0)))
+    irpf_data = case_data.pop("irpf_case", payload.get("irpf", {}))
+    if not isinstance(irpf_data, dict): raise ValueError("irpf debe ser un objeto")
+    irpf_case = _case({"territory": irpf_data.get("territory", "MD"), "birth_date": irpf_data.get("birth_date", "1985-06-15"), "salary": 0, "social_security": 0})
+    case_data["irpf_case"] = irpf_case
+    case = vertical_socios_sl.SocioSLCase(**case_data)
+    backend_name, _ = _backend("lirpf_2026", "ccaa_2026", "lgss_2026", "lis_2026", "lsc_2026")
+    result = vertical_socios_sl.assess(case, salary, backend=backend_name)
+    return {"backend": backend_name, "result": _assessment_json(result), "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def patrimonio(payload: dict[str, Any]) -> dict[str, Any]:
+    from dataclasses import fields
+    allowed = {f.name for f in fields(vertical_patrimonio_isd.WealthCase)}
+    data = {k: v for k, v in payload.items() if k in allowed}
+    data.setdefault("assets_cents", 0)
+    backend_name, backend = _backend_for("ip_2026")
+    result = vertical_patrimonio_isd.evaluate_wealth_and_itsgf(vertical_patrimonio_isd.WealthCase(**data), backend=backend)
+    return {"backend": backend_name, "result": _assessment_json(result), "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def donaciones(payload: dict[str, Any]) -> dict[str, Any]:
+    from dataclasses import fields
+    allowed = {f.name for f in fields(vertical_patrimonio_isd.DonationCase)}
+    data = {k: v for k, v in payload.items() if k in allowed}
+    data.setdefault("amount_cents", 0)
+    backend_name, backend = _backend_for("ccaa_2026" if data.get("region") in {"galicia", "madrid"} else "isd_2026",
+                                         "isd_2026")
+    result = vertical_patrimonio_isd.evaluate_donation_isd(vertical_patrimonio_isd.DonationCase(**data), backend=backend)
+    return {"backend": backend_name, "result": _assessment_json(result), "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
 
 
 def compare_filing(payload: dict[str, Any]) -> dict[str, Any]:
@@ -355,7 +472,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/territories":
             self._json(200, {"territories": territories(), "out_of_scope": ["territorios forales", "La Rioja", "Illes Balears"]})
         elif path == "/api/health":
+            validated = _coverage_validated()
             self._json(200, {"status": "ok", "territories": territories(), "validado_aeat": False,
+                             "validado_aeat_count": len(validated), "validado_aeat_modules": validated,
                              "solve_in_production_blocked": True})
         else:
             self._json(404, {"error": "ruta no encontrada"})
@@ -364,7 +483,9 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         routes = {"/api/evaluate": evaluate_profile, "/api/optimize": optimize_profile,
                   "/api/compare-filing": compare_filing, "/api/import-modelo100": import_modelo100,
-                  "/api/review-past-return": review_return}
+                  "/api/review-past-return": review_return, "/api/historical-irpf": historical_irpf,
+                  "/api/autonomos": autonomos, "/api/iva303": iva303, "/api/socios-sl": socios_sl,
+                  "/api/patrimonio": patrimonio, "/api/donaciones": donaciones}
         if path not in routes:
             self._json(404, {"error": "ruta no encontrada"})
             return

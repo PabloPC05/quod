@@ -51,6 +51,7 @@ def test_root_and_territories(http_server):
     status, health = request(http_server, "/api/health")
     assert status == 200 and health["solve_in_production_blocked"] is True
     assert len(health["territories"]) == 15 and health["validado_aeat"] is False
+    assert health["validado_aeat_count"] >= 9 and len(health["validado_aeat_modules"]) == health["validado_aeat_count"]
 
 
 @pytest.mark.parametrize("territory", ["GA", "MD", "CV"])
@@ -181,3 +182,41 @@ def test_review_past_return_rechaza_flags_no_booleanos(http_server):
         "tax_paid_within_voluntary_period": "sí",
     })
     assert status == 400 and "booleano" in data["error"]
+
+
+def test_new_vertical_endpoints_return_catala_results(http_server):
+    historical = request(http_server, "/api/historical-irpf", {"tax_year": 2022, "region": "MD", "gross_employment_cents": 4_200_000, "social_security_cents": 270_000})
+    assert historical[0] == 200 and historical[1]["backend"] in ("c", "python")
+    assert historical[1]["validado_aeat"] is False and "validation_notice" in historical[1]
+
+    autonomous = request(http_server, "/api/autonomos", {})
+    assert autonomous[0] == 200 and autonomous[1]["backend"] in ("c", "python")
+    assert "assessment" in autonomous[1] and autonomous[1]["validado_aeat"] is False
+
+    vat = request(http_server, "/api/iva303", {"row": {"id": "web", "inputs": {"scope": "vat_quarter", "quarter": 1, "rate_bps": 2100, "sales": [100000], "intra_eu": [], "domestic_purchases": [50000], "imports": 0, "surcharge_subset": 0, "carry": 0, "apply_credit": False}, "boxes": {"accrued": 21000, "deductible": 10500}}})
+    assert vat[0] == 200 and vat[1]["backend"] in ("c", "python")
+    assert "official_boxes" in vat[1]["result"] and vat[1]["validado_aeat"] is False
+
+    socios_payload = {"salary_cents": 100000, "case": {
+        "annual_profit_before_salary_cents": 1000000, "share_capital_cents": 300000,
+        "legal_reserve_balance_cents": 0, "net_assets_cents": 1000000,
+        "prior_year_losses_cents": 0, "freely_disposable_reserves_cents": 0,
+        "research_and_development_assets_cents": 0, "participation_share": "1",
+        "effective_control_family_holds_half": False, "effective_control_presumptions_rebutted": False,
+        "effective_control_admin_proves": False, "is_director": False,
+        "remuneration_system_set_in_bylaws": True, "annual_director_remuneration_maximum_cents": 1000000,
+        "net_turnover_previous_period_cents": 1000000,
+        "reta_general_table": [[0, None, 100000, 495000]], "general_regime_minimum_base_cents": 100000,
+        "reta_chosen_base_cents": 100000, "reta_contingency_rates": [["CommonContingencies", "0.28", "0"]],
+    }}
+    socios = request(http_server, "/api/socios-sl", socios_payload)
+    assert socios[0] == 200 and socios[1]["backend"] in ("c", "python")
+    assert "lsc_blocked" in socios[1]["result"] and socios[1]["validado_aeat"] is False
+
+    patrimonio = request(http_server, "/api/patrimonio", {"assets_cents": 0})
+    assert patrimonio[0] == 200 and patrimonio[1]["backend"] in ("c", "python")
+    assert "ip_tax_due_cents" in patrimonio[1]["result"] and patrimonio[1]["validado_aeat"] is False
+
+    donation = request(http_server, "/api/donaciones", {"amount_cents": 1_000_000, "region": "state"})
+    assert donation[0] == 200 and donation[1]["backend"] in ("c", "python")
+    assert "tax_due_cents" in donation[1]["result"] and donation[1]["validado_aeat"] is False

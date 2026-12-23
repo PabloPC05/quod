@@ -20,8 +20,9 @@ no calcula una ganancia a partir de un importe aislado. El objeto opcional `spou
 `POST /api/optimize` admite el mismo perfil y `liquidity` (euros enteros). Responde con baseline,
 óptimo, ahorro y coste de caja cuando el certificado de la recomendación es verificable.
 
-`GET /api/health` publica el estado de cobertura y las 13 CCAA soportadas. `validado_aeat` permanece
-en falso mientras no cierre la Wave Gate; `solve_in_production` conserva su bloqueo de cobertura.
+`GET /api/health` publica el estado de cobertura y las 15 CCAA soportadas. `validado_aeat` permanece
+en falso para la ruta 2026; `validado_aeat_count` y `validado_aeat_modules` se leen de `docs/COVERAGE.md`.
+`solve_in_production` conserva su bloqueo de cobertura.
 
 `POST /api/compare-filing` compara cónyuges A y B con perfil individual y CCAA por persona:
 
@@ -50,6 +51,20 @@ los scopes Catala LGT disponibles:
 curl -s http://127.0.0.1:8765/api/review-past-return -H 'Content-Type: application/json' -d '{"exercise":2022,"voluntary_deadline":"2023-06-30","review_date":"2024-01-15","declared_tax_cents":1000000,"recomputed_tax_cents":1100000,"interest_rate":"0.040625"}'
 ```
 
+Las verticales integradas admiten JSON con importes en céntimos (salvo los endpoints particulares
+existentes, cuyos perfiles usan euros enteros). El campo `backend` identifica `c` o `python`; las
+respuestas nuevas incluyen `validado_aeat: false` y `validation_notice`.
+
+```bash
+curl -s http://127.0.0.1:8765/api/historical-irpf -H 'Content-Type: application/json' -d '{"tax_year":2022,"region":"MD","gross_employment_cents":4200000,"social_security_cents":270000}'
+curl -s http://127.0.0.1:8765/api/autonomos -H 'Content-Type: application/json' -d '{"case_id":"ejemplo","gross_business_income_cents":3600000,"net_income_before_provisions_cents":6000000,"quarter_net_income_cents":1000000}'
+curl -s http://127.0.0.1:8765/api/iva303 -H 'Content-Type: application/json' -d '{"row":{"id":"ejemplo","inputs":{"scope":"vat_quarter","quarter":1,"rate_bps":2100,"sales":[100000],"intra_eu":[],"domestic_purchases":[50000],"imports":0,"surcharge_subset":0,"carry":0,"apply_credit":false},"boxes":{"accrued":21000,"deductible":10500}}}'
+curl -s http://127.0.0.1:8765/api/socios-sl -H 'Content-Type: application/json' -d '{"salary_cents":3000000,"case":{"annual_profit_before_salary_cents":8000000,"share_capital_cents":300000,"legal_reserve_balance_cents":60000,"net_assets_cents":8000000,"prior_year_losses_cents":0,"freely_disposable_reserves_cents":0,"research_and_development_assets_cents":0,"participation_share":"1","effective_control_family_holds_half":false,"effective_control_presumptions_rebutted":false,"effective_control_admin_proves":false,"is_director":false,"remuneration_system_set_in_bylaws":true,"annual_director_remuneration_maximum_cents":8000000,"net_turnover_previous_period_cents":10000000}}'
+curl -s http://127.0.0.1:8765/api/patrimonio -H 'Content-Type: application/json' -d '{"assets_cents":800000000}'
+curl -s http://127.0.0.1:8765/api/donaciones -H 'Content-Type: application/json' -d '{"amount_cents":1000000,"region":"state"}'
+```
+
 Endpoints: `GET /`, `GET /api/health`, `GET /api/territories`, `POST /api/evaluate`,
-`POST /api/optimize`, `POST /api/compare-filing`, `POST /api/import-modelo100` y
-`POST /api/review-past-return`.
+`POST /api/optimize`, `POST /api/compare-filing`, `POST /api/import-modelo100`,
+`POST /api/review-past-return`, `POST /api/historical-irpf`, `POST /api/autonomos`,
+`POST /api/iva303`, `POST /api/socios-sl`, `POST /api/patrimonio` y `POST /api/donaciones`.
