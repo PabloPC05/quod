@@ -1,0 +1,65 @@
+{
+  "ticket_id": "W2-MU-01",
+  "role": "auditor",
+  "module": "Murcia_scale",
+  "thresholds_verified": [
+    "$0",
+    "$12,450.00",
+    "$20,200.00",
+    "$34,000.00",
+    "$60,000.00",
+    "9,50 %",
+    "11,20 %",
+    "13,30 %",
+    "17,90 %",
+    "22,50 %",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Revisión del texto fijado y del modelado: sin desviaciones literales; sin doble redondeo sobre money; sin referencias historical_of. Las condiciones negativas identificadas reproducen requisitos/exclusiones expresos y no se usan como atajo anti-Conflict.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_murcia_scale.catala_en.md src/ccaa/tests/test_murcia_scale_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_murcia_scale.catala_en.md src/ccaa/tests/test_murcia_scale_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_murcia_scale.catala_en.md src/ccaa/tests/test_murcia_scale_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

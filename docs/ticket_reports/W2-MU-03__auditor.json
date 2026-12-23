@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W2-MU-03",
+  "role": "auditor",
+  "module": "Murcia_transitional_housing_deductions",
+  "thresholds_verified": [
+    "$24,200.00",
+    "$1,800.00",
+    "$9,040.00",
+    "2 %",
+    "3 %",
+    "7,5 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Revisión del texto fijado y del modelado: sin desviaciones literales; sin doble redondeo sobre money; sin referencias historical_of. Las condiciones negativas identificadas reproducen requisitos/exclusiones expresos y no se usan como atajo anti-Conflict.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_murcia_transitional_housing_deductions.catala_en.md src/ccaa/tests/test_murcia_transitional_housing_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_murcia_transitional_housing_deductions.catala_en.md src/ccaa/tests/test_murcia_transitional_housing_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_murcia_transitional_housing_deductions.catala_en.md src/ccaa/tests/test_murcia_transitional_housing_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
