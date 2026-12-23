@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W2-AR-08",
+  "role": "auditor",
+  "module": "Aragon_school_materials_deduction",
+  "thresholds_verified": [
+    "$12,000.00",
+    "$20,000.00",
+    "$25,000.00",
+    "$6,500.00",
+    "$10,000.00",
+    "$12,500.00",
+    "$30,000.00",
+    "$40,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Aragón 110-11",
+      "summary": "Comparación de la transcripción del módulo con la fuente fijada y revisión de aritmética/redondeo según ADR 003 §3.d. Las suites coder y oracle del ticket pasaron localmente en OCaml, Python y C (1.255 aserciones por backend para los 14 tickets); el typecheck global pasó. La verificación de literalidad individual de este módulo pasó.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command bash -lc scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command bash -lc scripts/clerk_slot.sh clerk test --backend ocaml python c <14 tickets coder/oracle>",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
