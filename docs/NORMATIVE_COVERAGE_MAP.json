@@ -688,6 +688,150 @@
         ]
       },
       "note": "Mínimos personales y familiares Madrid 2022 (fuente CCAA_MADRID_2022, deflactación 4,1 %)."
+    },
+    "src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md": {
+      "module_name": "Andalucia_scale_2024",
+      "wave": "2",
+      "ccaa": "andalucia",
+      "role": "core",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-23"
+        ]
+      },
+      "note": "Escala autonómica IRPF Andalucía 2024 (fuente CCAA_ANDALUCIA_2024)."
+    },
+    "src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md": {
+      "module_name": "Andalucia_minimum_2024",
+      "wave": "2",
+      "ccaa": "andalucia",
+      "role": "core",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-23-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Andalucía 2024 (fuente CCAA_ANDALUCIA_2024)."
+    },
+    "src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md": {
+      "module_name": "Catalonia_scale_2024",
+      "wave": "2",
+      "ccaa": "cataluna",
+      "role": "core",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-611-1"
+        ]
+      },
+      "note": "Escala autonómica IRPF Cataluña 2024 (fuente CCAA_CATALUNA_2024)."
+    },
+    "src/ccaa/2024/cataluna/catalonia_minimum_2024.catala_en.md": {
+      "module_name": "Catalonia_minimum_2024",
+      "wave": "2",
+      "ccaa": "cataluna",
+      "role": "core",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-611-2"
+        ]
+      },
+      "note": "Mínimo del contribuyente Cataluña 2024 (fuente CCAA_CATALUNA_2024)."
+    },
+    "src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md": {
+      "module_name": "Valencia_scale_2024",
+      "wave": "2",
+      "ccaa": "comunitat_valenciana",
+      "role": "core",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-2"
+        ]
+      },
+      "note": "Escala autonómica IRPF Comunitat Valenciana 2024 (fuente CCAA_COMUNITAT_VALENCIANA_2024)."
+    },
+    "src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md": {
+      "module_name": "Valencia_minimum_2024",
+      "wave": "2",
+      "ccaa": "comunitat_valenciana",
+      "role": "core",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-2-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Comunitat Valenciana 2024 (fuente CCAA_COMUNITAT_VALENCIANA_2024)."
+    },
+    "src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md": {
+      "module_name": "Andalucia_scale_2025",
+      "wave": "2",
+      "ccaa": "andalucia",
+      "role": "core",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-23"
+        ]
+      },
+      "note": "Escala autonómica IRPF Andalucía 2025 (fuente CCAA_ANDALUCIA_2025)."
+    },
+    "src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md": {
+      "module_name": "Andalucia_minimum_2025",
+      "wave": "2",
+      "ccaa": "andalucia",
+      "role": "core",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-23-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Andalucía 2025 (fuente CCAA_ANDALUCIA_2025)."
+    },
+    "src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md": {
+      "module_name": "Catalonia_scale_2025",
+      "wave": "2",
+      "ccaa": "cataluna",
+      "role": "core",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-611-1"
+        ]
+      },
+      "note": "Escala autonómica IRPF Cataluña 2025 (fuente CCAA_CATALUNA_2025)."
+    },
+    "src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md": {
+      "module_name": "Catalonia_minimum_2025",
+      "wave": "2",
+      "ccaa": "cataluna",
+      "role": "core",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-611-2"
+        ]
+      },
+      "note": "Mínimo del contribuyente Cataluña 2025 (fuente CCAA_CATALUNA_2025)."
+    },
+    "src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md": {
+      "module_name": "Valencia_scale_2025",
+      "wave": "2",
+      "ccaa": "comunitat_valenciana",
+      "role": "core",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-2"
+        ]
+      },
+      "note": "Escala autonómica IRPF Comunitat Valenciana 2025 (fuente CCAA_COMUNITAT_VALENCIANA_2025)."
+    },
+    "src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md": {
+      "module_name": "Valencia_minimum_2025",
+      "wave": "2",
+      "ccaa": "comunitat_valenciana",
+      "role": "core",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-2-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Comunitat Valenciana 2025 (fuente CCAA_COMUNITAT_VALENCIANA_2025)."
     }
   },
   "module_overrides": {},

@@ -10,27 +10,27 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 0,
+        "pendiente": 4,
         "validado_aeat": 0
       },
-      "modules_in_src": 12,
-      "modules_progress_bar": "████████████████████",
-      "modules_total_scope": 12,
-      "modules_verified_pct": 100.0,
+      "modules_in_src": 16,
+      "modules_progress_bar": "███████████████▓▓▓▓▓",
+      "modules_total_scope": 16,
+      "modules_verified_pct": 75.0,
       "norm_id": "CCAA_ANDALUCIA",
       "norm_percentages": {
         "non_computational_of_total": 3.2,
-        "verified_of_computational": 20.9,
-        "verified_of_total": 20.2,
+        "verified_of_computational": 18.7,
+        "verified_of_total": 18.1,
         "with_module_of_computational": 20.9,
         "with_module_of_total": 20.2
       },
       "norm_precepts": {
-        "auditado": 19,
+        "auditado": 17,
         "auditado_with_auditor_report": 0,
         "computational": 91,
         "contrastado": 0,
-        "en_curso": 0,
+        "en_curso": 2,
         "no_computacional": 3,
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
@@ -44,7 +44,7 @@
         "with_effective_catala": 19,
         "with_module": 19
       },
-      "norm_progress_bar_computational": "████░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "████▓░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -370,27 +370,27 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 0,
+        "pendiente": 4,
         "validado_aeat": 0
       },
-      "modules_in_src": 13,
-      "modules_progress_bar": "████████████████████",
-      "modules_total_scope": 13,
-      "modules_verified_pct": 100.0,
+      "modules_in_src": 17,
+      "modules_progress_bar": "███████████████▓▓▓▓▓",
+      "modules_total_scope": 17,
+      "modules_verified_pct": 76.5,
       "norm_id": "CCAA_CATALUNA",
       "norm_percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 11.1,
-        "verified_of_total": 10.8,
+        "verified_of_computational": 9.9,
+        "verified_of_total": 9.6,
         "with_module_of_computational": 11.1,
         "with_module_of_total": 10.8
       },
       "norm_precepts": {
-        "auditado": 18,
+        "auditado": 16,
         "auditado_with_auditor_report": 0,
         "computational": 162,
         "contrastado": 0,
-        "en_curso": 0,
+        "en_curso": 2,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
@@ -404,7 +404,7 @@
         "with_effective_catala": 18,
         "with_module": 18
       },
-      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -418,27 +418,27 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 0,
+        "pendiente": 4,
         "validado_aeat": 0
       },
-      "modules_in_src": 24,
-      "modules_progress_bar": "████████████████████",
-      "modules_total_scope": 24,
-      "modules_verified_pct": 100.0,
+      "modules_in_src": 28,
+      "modules_progress_bar": "█████████████████▓▓▓",
+      "modules_total_scope": 28,
+      "modules_verified_pct": 85.7,
       "norm_id": "CCAA_COMUNITAT_VALENCIANA",
       "norm_percentages": {
         "non_computational_of_total": 15.4,
-        "verified_of_computational": 9.1,
-        "verified_of_total": 7.7,
+        "verified_of_computational": 4.5,
+        "verified_of_total": 3.8,
         "with_module_of_computational": 9.1,
         "with_module_of_total": 7.7
       },
       "norm_precepts": {
-        "auditado": 4,
+        "auditado": 2,
         "auditado_with_auditor_report": 0,
         "computational": 44,
         "contrastado": 0,
-        "en_curso": 0,
+        "en_curso": 2,
         "no_computacional": 8,
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
@@ -452,7 +452,7 @@
         "with_effective_catala": 4,
         "with_module": 4
       },
-      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -799,11 +799,11 @@
       "ccaa": "andalucia",
       "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
       "counts": {
-        "auditado": 19,
+        "auditado": 17,
         "auditado_with_auditor_report": 0,
         "computational": 91,
         "contrastado": 0,
-        "en_curso": 0,
+        "en_curso": 2,
         "no_computacional": 3,
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
@@ -820,18 +820,18 @@
       "indexed": true,
       "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
       "local_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
-      "modules_count": 11,
+      "modules_count": 15,
       "norm_id": "CCAA_ANDALUCIA",
       "percentages": {
         "non_computational_of_total": 3.2,
-        "verified_of_computational": 20.9,
-        "verified_of_total": 20.2,
+        "verified_of_computational": 18.7,
+        "verified_of_total": 18.1,
         "with_module_of_computational": 20.9,
         "with_module_of_total": 20.2
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "████░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "████▓░░░░░░░░░░░░░░░",
+      "progress_bar_total": "████▓░░░░░░░░░░░░░░░",
       "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1130,11 +1130,11 @@
       "ccaa": "cataluna",
       "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
       "counts": {
-        "auditado": 18,
+        "auditado": 16,
         "auditado_with_auditor_report": 0,
         "computational": 162,
         "contrastado": 0,
-        "en_curso": 0,
+        "en_curso": 2,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
@@ -1151,18 +1151,18 @@
       "indexed": true,
       "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
       "local_path": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
-      "modules_count": 12,
+      "modules_count": 16,
       "norm_id": "CCAA_CATALUNA",
       "percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 11.1,
-        "verified_of_total": 10.8,
+        "verified_of_computational": 9.9,
+        "verified_of_total": 9.6,
         "with_module_of_computational": 11.1,
         "with_module_of_total": 10.8
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
       "snapshots": [
         {
@@ -1185,11 +1185,11 @@
       "ccaa": "comunitat_valenciana",
       "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
       "counts": {
-        "auditado": 4,
+        "auditado": 2,
         "auditado_with_auditor_report": 0,
         "computational": 44,
         "contrastado": 0,
-        "en_curso": 0,
+        "en_curso": 2,
         "no_computacional": 8,
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
@@ -1206,18 +1206,18 @@
       "indexed": true,
       "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
       "local_path": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
-      "modules_count": 24,
+      "modules_count": 28,
       "norm_id": "CCAA_COMUNITAT_VALENCIANA",
       "percentages": {
         "non_computational_of_total": 15.4,
-        "verified_of_computational": 9.1,
-        "verified_of_total": 7.7,
+        "verified_of_computational": 4.5,
+        "verified_of_total": 3.8,
         "with_module_of_computational": 9.1,
         "with_module_of_total": 7.7
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
       "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2646,25 +2646,25 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 12,
+        "pendiente": 24,
         "validado_aeat": 4
       },
-      "modules_in_src": 264,
-      "modules_progress_bar": "███████████████▓░░░░",
-      "modules_total_scope": 338,
-      "modules_verified_pct": 74.6,
-      "modules_with_effective_catala": 264,
+      "modules_in_src": 276,
+      "modules_progress_bar": "██████████████▓▓░░░░",
+      "modules_total_scope": 350,
+      "modules_verified_pct": 72.0,
+      "modules_with_effective_catala": 276,
       "planned_without_src_file": 74,
       "precepts_by_state": {
-        "auditado": 266,
+        "auditado": 260,
         "contrastado": 0,
-        "en_curso": 7,
+        "en_curso": 13,
         "pendiente": 81,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
       "precepts_progress_bar": "███████████████▓░░░░",
-      "precepts_verified_pct": 75.1,
+      "precepts_verified_pct": 73.4,
       "wave": "2"
     },
     "4": {
@@ -3120,6 +3120,20 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Andalucia_scale_2024",
+              "module_path": "src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Andalucia_scale_2025",
+              "module_path": "src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Andalucia_scale",
               "module_path": "src/ccaa/2026/andalucia/andalucia_scale.catala_en.md",
@@ -3130,7 +3144,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "405704c4728a06d7c1ce80bf8ef63439a266f93c3112a9d0dbb90857bbac5213",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Escala autonómica."
         },
         "art-23-bis": {
@@ -3140,6 +3154,20 @@
           "label": "art. 23-bis",
           "line": 539,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Andalucia_minimum_2024",
+              "module_path": "src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Andalucia_minimum_2025",
+              "module_path": "src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -3152,7 +3180,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c442a214edd70f41b05b091690e464498c9d4b67afa7e85e2580d90948ae6eda",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Mínimo personal y familiar."
         },
         "art-9": {
@@ -6223,6 +6251,20 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Catalonia_scale_2024",
+              "module_path": "src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Catalonia_scale_2025",
+              "module_path": "src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Catalonia_scale",
               "module_path": "src/ccaa/2026/cataluna/catalonia_scale.catala_en.md",
@@ -6233,7 +6275,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6e9a3a183aa8196f52c5bad1f6031a0adc486311172a1c1cce78484cdcd05421",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Escala autonómica."
         },
         "art-611-2": {
@@ -6243,6 +6285,20 @@
           "label": "art. 611-2",
           "line": 246,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Catalonia_minimum_2024",
+              "module_path": "src/ccaa/2024/cataluna/catalonia_minimum_2024.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Catalonia_minimum_2025",
+              "module_path": "src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -6255,7 +6311,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2f6c52a6d40b4e690265868669f1354c6f50f8c4c4087ac860137365691c0cf0",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Mínimo del contribuyente."
         },
         "art-612-1": {
@@ -11052,6 +11108,20 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Valencia_scale_2024",
+              "module_path": "src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Valencia_scale_2025",
+              "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Valencia_scale",
               "module_path": "src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md",
@@ -11062,7 +11132,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5a9fbffa588516cd62f0d03409d4f44d9d8e86ba99b5106f5c47c89654a0eb8a",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Escala autonómica."
         },
         "art-2-bis": {
@@ -11072,6 +11142,20 @@
           "label": "art. 2-bis",
           "line": 194,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Valencia_minimum_2024",
+              "module_path": "src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Valencia_minimum_2025",
+              "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "auditado",
@@ -11084,7 +11168,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c2699ced2391e455c417b933dac3a580ef8a234907e61d82ba2b152f80f47e02",
-          "status": "auditado",
+          "status": "en_curso",
           "title": "Mínimo personal y familiar."
         },
         "art-4": {
@@ -20684,6 +20768,156 @@
     },
     {
       "auditor_report_present": false,
+      "ccaa": "andalucia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Andalucia_minimum_2024",
+      "module_path": "src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2021-17915",
+          "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+          "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+          "norm_id": "CCAA_ANDALUCIA",
+          "precepts": [
+            "art-23-bis"
+          ],
+          "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "andalucia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Andalucia_scale_2024",
+      "module_path": "src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2021-17915",
+          "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+          "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+          "norm_id": "CCAA_ANDALUCIA",
+          "precepts": [
+            "art-23"
+          ],
+          "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "cataluna",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Catalonia_minimum_2024",
+      "module_path": "src/ccaa/2024/cataluna/catalonia_minimum_2024.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-611-2"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "cataluna",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Catalonia_scale_2024",
+      "module_path": "src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-611-1"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "comunitat_valenciana",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Valencia_minimum_2024",
+      "module_path": "src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1998-8202",
+          "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
+          "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+          "norm_id": "CCAA_COMUNITAT_VALENCIANA",
+          "precepts": [
+            "art-2-bis"
+          ],
+          "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "comunitat_valenciana",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Valencia_scale_2024",
+      "module_path": "src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1998-8202",
+          "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
+          "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+          "norm_id": "CCAA_COMUNITAT_VALENCIANA",
+          "precepts": [
+            "art-2"
+          ],
+          "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
       "coverage_state": "pendiente",
@@ -20779,6 +21013,156 @@
             "art-1"
           ],
           "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "andalucia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Andalucia_minimum_2025",
+      "module_path": "src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2021-17915",
+          "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+          "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+          "norm_id": "CCAA_ANDALUCIA",
+          "precepts": [
+            "art-23-bis"
+          ],
+          "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "andalucia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Andalucia_scale_2025",
+      "module_path": "src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2021-17915",
+          "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+          "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+          "norm_id": "CCAA_ANDALUCIA",
+          "precepts": [
+            "art-23"
+          ],
+          "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "cataluna",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Catalonia_minimum_2025",
+      "module_path": "src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-611-2"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "cataluna",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Catalonia_scale_2025",
+      "module_path": "src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2024-6951",
+          "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+          "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+          "norm_id": "CCAA_CATALUNA",
+          "precepts": [
+            "art-611-1"
+          ],
+          "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "comunitat_valenciana",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Valencia_minimum_2025",
+      "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1998-8202",
+          "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
+          "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+          "norm_id": "CCAA_COMUNITAT_VALENCIANA",
+          "precepts": [
+            "art-2-bis"
+          ],
+          "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "comunitat_valenciana",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Valencia_scale_2025",
+      "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1998-8202",
+          "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
+          "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+          "norm_id": "CCAA_COMUNITAT_VALENCIANA",
+          "precepts": [
+            "art-2"
+          ],
+          "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
         }
       ],
       "reports_present": [],
@@ -33410,27 +33794,27 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 87,
+        "pendiente": 99,
         "validado_aeat": 10
       },
       "planned_without_src_file": 93,
       "skeletons_only": 11,
-      "total_in_src": 406,
-      "with_effective_catala": 395
+      "total_in_src": 418,
+      "with_effective_catala": 407
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 6.6,
-      "verified_of_total": 6.2,
+      "verified_of_computational": 6.5,
+      "verified_of_total": 6.1,
       "with_module_of_computational": 8.4,
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 452,
+      "auditado": 446,
       "auditado_with_auditor_report": 111,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 44,
+      "en_curso": 50,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
