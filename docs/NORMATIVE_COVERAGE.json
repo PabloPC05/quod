@@ -2098,13 +2098,13 @@
         "no_computacional_auto": 13,
         "no_computacional_explicit": 3,
         "pendiente": 195,
-        "pendiente_with_code": 10,
+        "pendiente_with_code": 11,
         "pendiente_with_module": 11,
         "pendiente_without_module": 184,
         "planned_only": 0,
         "total": 213,
         "validado_aeat": 0,
-        "with_effective_catala": 12,
+        "with_effective_catala": 13,
         "with_module": 13
       },
       "indexed": true,
@@ -2681,7 +2681,7 @@
       "modules_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓░░░░",
       "modules_total_scope": 57,
       "modules_verified_pct": 29.8,
-      "modules_with_effective_catala": 46,
+      "modules_with_effective_catala": 47,
       "planned_without_src_file": 3,
       "precepts_by_state": {
         "auditado": 29,
@@ -2691,7 +2691,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓░░░░",
+      "precepts_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓▓░░░",
       "precepts_verified_pct": 31.5,
       "wave": "4"
     },
@@ -33360,7 +33360,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_instalment_payment",
       "module_path": "src/lis/2026/lis_instalment_payment.catala_en.md",
@@ -33926,9 +33926,9 @@
         "validado_aeat": 11
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 8,
+      "skeletons_only": 7,
       "total_in_src": 422,
-      "with_effective_catala": 414
+      "with_effective_catala": 415
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -33947,13 +33947,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6402,
-      "pendiente_with_code": 67,
+      "pendiente_with_code": 68,
       "pendiente_with_module": 84,
       "pendiente_without_module": 6318,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 563,
+      "with_effective_catala": 564,
       "with_module": 580
     },
     "primary_norms_total": 40,
