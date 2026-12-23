@@ -538,7 +538,7 @@ def test_vertical_componente_desconocido_es_un_error_de_programacion():
         mg.analyze_vertical_case(synthetic_case(), component="patrimonio", assess=FakeChain())
 
 
-@pytest.mark.parametrize("residence", ["MD", "comun", "CT"])
+@pytest.mark.parametrize("residence", ["NA", "BI", "IB"])
 def test_vertical_residencia_no_cableada_no_ejecuta_la_cadena_ni_emite_cifras(residence):
     chain = FakeChain()
     case = dataclasses.replace(
@@ -549,17 +549,20 @@ def test_vertical_residencia_no_cableada_no_ejecuta_la_cadena_ni_emite_cifras(re
     assert result.state is states.State.UNAVAILABLE
     assert result.blocked_by == ("person.residence",)
     assert residence in result.reason and "no se emite ninguna cifra" in result.reason
-    assert chain.calls == 0, "ni se llama a la cadena gallega para otra residencia"
+    assert chain.calls == 0, "ni se llama a la cadena para una residencia no soportada"
     document = json.loads(result.to_json())
     assert document["state"] == "unavailable"
     assert set(document) == {"schema", "state", "component", "reason", "blocked_by"}, "ninguna cifra, ningún tramo"
 
 
-def test_vertical_madrid_con_la_cadena_real_no_publica_cuota_gallega():
-    case = dataclasses.replace(synthetic_case(), person=dataclasses.replace(synthetic_case().person, residence="MD"))
-    result = mg.analyze_vertical_case(case)  # `assess` por defecto = vertical_irpf.assess
-    assert isinstance(result, mg.MarginalUnavailable)
-    assert "irpf_autonomico" not in result.to_json().replace("blocked_by", "")
+@pytest.mark.parametrize(("residence", "module"), [("MD", "Madrid_regional_settlement"), ("CT", "Catalonia_tax_liability")])
+def test_vertical_madrid_y_cataluna_ejecutan_su_normativa(residence, module):
+    case = dataclasses.replace(synthetic_case(), person=dataclasses.replace(synthetic_case().person, residence=residence))
+    result = mg.analyze_vertical_case(case)
+    assert not isinstance(result, mg.MarginalUnavailable)
+    assessment = irpf.assess(case)
+    assert assessment.values["regional_net_tax_liability"].module == module
+    assert not any(run.module == "Galicia_tax_liability" for run in assessment.values.values())
 
 
 def test_vertical_sociedad_cotizada_es_unavailable():

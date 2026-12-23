@@ -163,6 +163,59 @@ class Case:
     pending_general_capital_losses_cents: int = 0
     pending_movable_capital_losses_cents: int = 0
     pending_savings_capital_losses_cents: int = 0
+    # Rentas inmobiliarias del art. 23. `None` conserva el caso sintético legado (sin alquiler).
+    rental_gross_cents: int = 0
+    rental_vat_cents: int = 0
+    rental_financing_and_repair_cents: int = 0
+    rental_taxes_and_charges_cents: int = 0
+    rental_doubtful_balances_cents: int = 0
+    rental_doubtful_balances_qualify: bool = False
+    rental_third_party_services_cents: int = 0
+    rental_other_expenses_cents: int = 0
+    rental_amortization_cents: int = 0
+    rental_acquisition_cost_cents: int = 0
+    rental_cadastral_value_excluding_land_cents: int = 0
+    rental_is_dwelling: bool = False
+    rental_net_income_self_assessed_before_verification: bool = False
+    rental_initial_rent_cents: int = 0
+    rental_previous_contract_rent_cents: int = 0
+    rental_new_contract_by_same_lessor: bool = False
+    rental_new_contract_with_different_tenant: bool = False
+    rental_first_lease: bool = False
+    rental_landlord_is_gran_tenedor: bool = False
+    rental_minimum_term_completed: bool = False
+    rental_maximum_price_index_cents: int = 0
+    rental_in_tensioned_market: bool = False
+    rental_tenant_age: int = 0
+    rental_age_qualifying_tenant_share: str = "0"
+    rental_social_housing_arrangement: bool = False
+    rental_rehabilitated_previous_two_years: bool = False
+    rental_tacit_extension: bool = False
+    rental_related_party: bool = False
+    # Imputación del art. 85: ausencia de inmueble imputable se expresa con los defaults.
+    imputed_estate_is_urban: bool = False
+    imputed_estate_is_habitual_dwelling: bool = False
+    imputed_estate_cadastral_value_cents: int | None = None
+    imputed_estate_cadastral_value_notified: bool = False
+    imputed_estate_days: int = 0
+    # Reducciones y deducciones: importes declarados/documentados, nunca calculados en Python.
+    prevision_social_reduction_cents: int = 0
+    primary_residence_transitional_amount_cents: int = 0
+    primary_residence_transitional_rate: str = "0"
+    donations_base_cents: int = 0
+    donations_effective_rate: str = "0"
+    donations_to_foundations_cents: int = 0
+    political_party_contributions_cents: int = 0
+    primary_residence_exemption_cents: int = 0
+    primary_residence_reinvestment_exemption_cents: int = 0
+    startup_reinvestment_exemption_cents: int = 0
+    over65_annuity_reinvestment_exemption_cents: int = 0
+    capital_gain_abatement_cents: int = 0
+    transitional_home_eligible: bool = False
+    transitional_deduction_practiced_before_2013: bool = False
+    filing_mode: str = "Individual"
+    family_unit_modality: str = "NotInFamilyUnit"
+    lives_with_parent_of_a_member_child: bool = False
     notes: tuple[str, ...] = field(default=())
 
     # ------------------------------------------------------------------ #

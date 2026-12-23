@@ -473,6 +473,76 @@ def assess(case: Case) -> Assessment:
         "Movable_capital_income", "NetMovableCapitalIncome", movable, "net_movable_capital_income"
     )
 
+    # Capital inmobiliario (arts. 22-24): Catala calcula gastos, amortización y reducción.
+    real_estate = vc.run(
+        "Real_estate_income", "NetRealEstateIncome", LIRPF,
+        amount_paid_for_all_concepts=vc.money(case.rental_gross_cents),
+        value_added_tax_or_igic=vc.money(case.rental_vat_cents),
+        financing_and_repair_expenses=vc.money(case.rental_financing_and_repair_cents),
+        non_state_taxes_and_charges=vc.money(case.rental_taxes_and_charges_cents),
+        doubtful_balances=vc.money(case.rental_doubtful_balances_cents),
+        doubtful_balances_meet_requirements=vc.boolean(case.rental_doubtful_balances_qualify),
+        third_party_personal_services=vc.money(case.rental_third_party_services_cents),
+        other_necessary_expenses=vc.money(case.rental_other_expenses_cents),
+        claimed_amortization=vc.money(case.rental_amortization_cents),
+        asset=_enum("Real_estate_income", "RealEstateIncomeAsset", "Property"),
+        acquisition_cost_satisfied=vc.money(case.rental_acquisition_cost_cents),
+        cadastral_value_excluding_land=vc.money(case.rental_cadastral_value_excluding_land_cents),
+        simplified_amortization_coefficient=vc.decimal("0"), use_right_term_years=vc.integer(1),
+        use_right_is_lifelong=vc.boolean(False), dwelling_lease=vc.boolean(case.rental_is_dwelling),
+        net_income_self_assessed_before_verification=vc.boolean(case.rental_net_income_self_assessed_before_verification),
+        initial_rent=vc.money(case.rental_initial_rent_cents),
+        previous_contract_rent=vc.money(case.rental_previous_contract_rent_cents),
+        new_contract_by_same_lessor=vc.boolean(case.rental_new_contract_by_same_lessor),
+        new_contract_with_a_different_tenant=vc.boolean(case.rental_new_contract_with_different_tenant),
+        first_lease_of_the_dwelling=vc.boolean(case.rental_first_lease),
+        landlord_is_gran_tenedor=vc.boolean(case.rental_landlord_is_gran_tenedor),
+        minimum_term_or_last_extension_completed_with_same_tenant=vc.boolean(case.rental_minimum_term_completed),
+        maximum_applicable_price_index_limit=vc.money(case.rental_maximum_price_index_cents),
+        dwelling_in_tensioned_residential_market_zone=vc.boolean(case.rental_in_tensioned_market),
+        tenant_age=vc.integer(case.rental_tenant_age),
+        age_qualifying_tenant_share=vc.decimal(case.rental_age_qualifying_tenant_share),
+        qualifying_social_housing_arrangement=vc.boolean(case.rental_social_housing_arrangement),
+        dwelling_rehabilitated_in_previous_two_years=vc.boolean(case.rental_rehabilitated_previous_two_years),
+        tacit_extension_of_lease=vc.boolean(case.rental_tacit_extension),
+        lessee_is_related_party=vc.boolean(case.rental_related_party),
+        imputed_income=_zero(),
+    )
+    net_real_estate = vc.reading("Real_estate_income", "NetRealEstateIncome", real_estate, "net_real_estate_income")
+    values["net_real_estate_income"] = net_real_estate
+
+    # Imputación inmobiliaria (art. 85), también resuelta por el scope auditado.
+    imputed = vc.run(
+        "Imputed_income", "ImputedRealEstateIncome", LIRPF,
+        is_urban_estate=vc.boolean(case.imputed_estate_is_urban),
+        is_rustic_estate_with_non_essential_constructions=vc.boolean(False),
+        affected_to_economic_activity=vc.boolean(False), generates_capital_income=vc.boolean(False),
+        is_habitual_dwelling=vc.boolean(case.imputed_estate_is_habitual_dwelling),
+        is_non_built_land=vc.boolean(False), under_construction_or_not_susceptible_of_use=vc.boolean(False),
+        cadastral_value=vc.option(None if case.imputed_estate_cadastral_value_cents is None else vc.money(case.imputed_estate_cadastral_value_cents)),
+        cadastral_value_notified=vc.boolean(case.imputed_estate_cadastral_value_notified),
+        value_verified_by_administration=_zero(), acquisition_or_consideration_value=_zero(),
+        periods_since_collective_valuation_in_force=vc.option(None),
+        imputed_days=vc.integer(case.imputed_estate_days), tax_period_days=vc.integer(366 if case.exercise % 4 == 0 else 365),
+        is_shared_use_right=vc.boolean(False), shared_use_right_annual_days=vc.integer(0),
+        shared_use_right_acquisition_price=_zero(),
+    )
+    imputed_real_estate = vc.reading("Imputed_income", "ImputedRealEstateIncome", imputed, "imputed_real_estate_income")
+    values["imputed_real_estate_income"] = imputed_real_estate
+
+    net_capital_gains = vc.run(
+        "Capital_gains_exemptions", "NetCapitalGainsAndLosses", LIRPF,
+        computed_capital_gain_or_loss=vc.money(gain_cents), unjustified_capital_gain=_zero(),
+        primary_residence_exemption=vc.money(case.primary_residence_exemption_cents),
+        primary_residence_reinvestment_exemption=vc.money(case.primary_residence_reinvestment_exemption_cents),
+        startup_reinvestment_exemption=vc.money(case.startup_reinvestment_exemption_cents),
+        over65_annuity_reinvestment_exemption=vc.money(case.over65_annuity_reinvestment_exemption_cents),
+        abatement_amount=vc.money(case.capital_gain_abatement_cents),
+    )
+    values["savings_capital_gain_or_loss"] = vc.reading(
+        "Capital_gains_exemptions", "NetCapitalGainsAndLosses", net_capital_gains, "savings_capital_gain_or_loss"
+    )
+
     # ------------------------------------------------------------------ #
     # 4. Bases imponibles (arts. 44-49)
     # ------------------------------------------------------------------ #
@@ -481,16 +551,16 @@ def assess(case: Case) -> Assessment:
         "GeneralTaxBase",
         LIRPF,
         net_employment_income=net_employment.net_employment_income,
-        net_real_estate_income=_zero(),
+        net_real_estate_income=net_real_estate.value,
         net_general_movable_capital_income=_zero(),
         business_net_income_after_reductions=vc.money(business_net_cents),
-        imputed_real_estate_income=_zero(),
+        imputed_real_estate_income=imputed_real_estate.value,
         cfc_imputed_income=_zero(),
         image_rights_imputed_income=_zero(),
         tax_haven_iic_imputed_income=_zero(),
         corporate_transparency_imputed_income=_zero(),
         excess_related_party_income=_zero(),
-        general_capital_gain_or_loss=_zero(),
+        general_capital_gain_or_loss=net_capital_gains.general_capital_gain_or_loss,
         pending_capital_losses_from_prior_years=vc.money(case.pending_general_capital_losses_cents),
     )
     values["general_tax_base"] = vc.reading(
@@ -502,7 +572,7 @@ def assess(case: Case) -> Assessment:
         LIRPF,
         net_movable_capital_income=movable.net_movable_capital_income,
         excess_related_party_income=_zero(),
-        savings_capital_gain_or_loss=vc.money(gain_cents),
+        savings_capital_gain_or_loss=net_capital_gains.savings_capital_gain_or_loss,
         pending_movable_capital_income_loss_from_prior_years=vc.money(
             case.pending_movable_capital_losses_cents
         ),
@@ -514,6 +584,15 @@ def assess(case: Case) -> Assessment:
         "Tax_bases_integration", "SavingsTaxBase", savings_base, "savings_tax_base"
     )
 
+    joint = vc.run(
+        "Joint_filing", "JointFilingReduction", LIRPF,
+        filing_mode=_enum("Fiscal_types", "FilingMode", case.filing_mode),
+        family_unit_modality=_enum("Joint_filing", "FamilyUnitModality", case.family_unit_modality),
+        general_tax_base=general_base.general_tax_base, savings_tax_base=savings_base.savings_tax_base,
+        lives_with_parent_of_a_member_child=vc.boolean(case.lives_with_parent_of_a_member_child),
+    )
+    values["joint_filing_reduction"] = vc.reading("Joint_filing", "JointFilingReduction", joint, "joint_filing_reduction")
+
     # ------------------------------------------------------------------ #
     # 5. Base liquidable (arts. 50-55) y mínimos (arts. 56-61)
     # ------------------------------------------------------------------ #
@@ -523,10 +602,10 @@ def assess(case: Case) -> Assessment:
         LIRPF,
         general_tax_base=general_base.general_tax_base,
         savings_tax_base=savings_base.savings_tax_base,
-        filing_mode=_enum("Fiscal_types", "FilingMode", "Individual"),
-        family_unit_modality=_enum("Joint_filing", "FamilyUnitModality", "NotInFamilyUnit"),
-        lives_with_parent_of_a_member_child=vc.boolean(False),
-        prevision_social_reduction=_zero(),
+        filing_mode=_enum("Fiscal_types", "FilingMode", case.filing_mode),
+        family_unit_modality=_enum("Joint_filing", "FamilyUnitModality", case.family_unit_modality),
+        lives_with_parent_of_a_member_child=vc.boolean(case.lives_with_parent_of_a_member_child),
+        prevision_social_reduction=vc.money(case.prevision_social_reduction_cents),
         disability_plan_reduction=_zero(),
         protected_patrimony_reduction=_zero(),
         compensatory_pension_and_alimony_reduction=_zero(),
@@ -663,13 +742,37 @@ def assess(case: Case) -> Assessment:
     for name in ("general_base_gross_tax", "savings_base_gross_tax", "state_gross_tax"):
         values[name] = vc.reading("State_gross_tax", "StateGrossTax", state_gross, name)
 
+    donations = vc.run(
+        "State_deductions", "DonationsDeduction", LIRPF,
+        ley_49_2002_deduction_base=vc.money(case.donations_base_cents),
+        ley_49_2002_effective_rate=vc.decimal(case.donations_effective_rate),
+        donations_to_foundations_and_public_utility_associations=vc.money(case.donations_to_foundations_cents),
+        political_party_dues_and_contributions=vc.money(case.political_party_contributions_cents),
+        general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
+    )
+    transitional_home = vc.run(
+        "State_deductions", "PrimaryResidenceTransitionalDeduction", LIRPF,
+        housing_acquired_or_construction_amounts_paid_before_2013=vc.boolean(case.transitional_home_eligible),
+        rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017=vc.boolean(False),
+        disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017=vc.boolean(False),
+        deduction_practiced_before_2013=vc.boolean(case.transitional_deduction_practiced_before_2013), article_68_1_2_2012_wording_applied=vc.boolean(False),
+        amounts_paid_in_the_period=vc.money(case.primary_residence_transitional_amount_cents),
+        transitional_housing_deduction_rate=vc.decimal(case.primary_residence_transitional_rate),
+        maximum_annual_deduction_base=vc.money(case.primary_residence_transitional_amount_cents),
+    )
+    article_68_1_and_68_6 = transitional_home.primary_residence_transitional_deduction
+    article_68_2_to_68_5 = donations.donations_deduction
+    values["donations_deduction"] = vc.reading("State_deductions", "DonationsDeduction", donations, "donations_deduction")
+    values["primary_residence_transitional_deduction"] = vc.reading(
+        "State_deductions", "PrimaryResidenceTransitionalDeduction", transitional_home, "primary_residence_transitional_deduction"
+    )
     state_net = vc.run(
         "State_deductions",
         "StateNetTaxLiability",
         LIRPF,
         state_gross_tax=state_gross.state_gross_tax,
-        article_68_1_and_68_6_deductions=_zero(),
-        article_68_2_to_68_5_deductions=_zero(),
+        article_68_1_and_68_6_deductions=article_68_1_and_68_6,
+        article_68_2_to_68_5_deductions=article_68_2_to_68_5,
         energy_efficiency_housing_deduction=_zero(),
         electric_vehicle_and_charging_point_deduction=_zero(),
     )
@@ -684,27 +787,27 @@ def assess(case: Case) -> Assessment:
         "Modelo100StateReturn",
         LIRPF,
         net_employment_income=net_employment.net_employment_income,
-        net_real_estate_income=_zero(),
+        net_real_estate_income=net_real_estate.value,
         net_general_movable_capital_income=_zero(),
         business_net_income_after_reductions=vc.money(business_net_cents),
-        imputed_real_estate_income=_zero(),
+        imputed_real_estate_income=imputed_real_estate.value,
         cfc_imputed_income=_zero(),
         image_rights_imputed_income=_zero(),
         tax_haven_iic_imputed_income=_zero(),
         corporate_transparency_imputed_income=_zero(),
         excess_related_party_income=_zero(),
-        general_capital_gain_or_loss=_zero(),
+        general_capital_gain_or_loss=net_capital_gains.general_capital_gain_or_loss,
         pending_capital_losses_from_prior_years=vc.money(case.pending_general_capital_losses_cents),
         net_movable_capital_income=movable.net_movable_capital_income,
-        savings_capital_gain_or_loss=vc.money(gain_cents),
+        savings_capital_gain_or_loss=net_capital_gains.savings_capital_gain_or_loss,
         pending_movable_capital_income_loss_from_prior_years=vc.money(
             case.pending_movable_capital_losses_cents
         ),
         pending_savings_capital_loss_from_prior_years=vc.money(case.pending_savings_capital_losses_cents),
-        filing_mode=_enum("Fiscal_types", "FilingMode", "Individual"),
-        family_unit_modality=_enum("Joint_filing", "FamilyUnitModality", "NotInFamilyUnit"),
-        lives_with_parent_of_a_member_child=vc.boolean(False),
-        prevision_social_reduction=_zero(),
+            filing_mode=_enum("Fiscal_types", "FilingMode", case.filing_mode),
+            family_unit_modality=_enum("Joint_filing", "FamilyUnitModality", case.family_unit_modality),
+            lives_with_parent_of_a_member_child=vc.boolean(case.lives_with_parent_of_a_member_child),
+        prevision_social_reduction=vc.money(case.prevision_social_reduction_cents),
         disability_plan_reduction=_zero(),
         protected_patrimony_reduction=_zero(),
         compensatory_pension_and_alimony_reduction=_zero(),
@@ -712,8 +815,8 @@ def assess(case: Case) -> Assessment:
         state_personal_and_family_allowance=total_minimum.state_personal_and_family_allowance,
         food_annuities_to_children=_zero(),
         children_entitled_to_descendants_allowance=vc.boolean(False),
-        article_68_1_and_68_6_deductions=_zero(),
-        article_68_2_to_68_5_deductions=_zero(),
+        article_68_1_and_68_6_deductions=article_68_1_and_68_6,
+        article_68_2_to_68_5_deductions=article_68_2_to_68_5,
         energy_efficiency_housing_deduction=_zero(),
         electric_vehicle_and_charging_point_deduction=_zero(),
         regional_general_gross_tax=vc.money(_cents(regional.regional_general_gross_tax)),
