@@ -606,31 +606,31 @@
       "indexed": true,
       "legalize_path": "es-ri/f9/BOE-A-2017-13750.md",
       "modules_by_state": {
-        "auditado": 13,
+        "auditado": 14,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 3,
+        "pendiente": 2,
         "validado_aeat": 0
       },
       "modules_in_src": 16,
-      "modules_progress_bar": "████████████████▓▓▓▓",
+      "modules_progress_bar": "██████████████████▓▓",
       "modules_total_scope": 16,
-      "modules_verified_pct": 81.2,
+      "modules_verified_pct": 87.5,
       "norm_id": "CCAA_LA_RIOJA",
       "norm_percentages": {
         "non_computational_of_total": 4.0,
-        "verified_of_computational": 2.1,
-        "verified_of_total": 2.0,
+        "verified_of_computational": 4.2,
+        "verified_of_total": 4.0,
         "with_module_of_computational": 5.3,
         "with_module_of_total": 5.1
       },
       "norm_precepts": {
-        "auditado": 2,
-        "auditado_with_auditor_report": 2,
+        "auditado": 4,
+        "auditado_with_auditor_report": 4,
         "computational": 95,
         "contrastado": 0,
-        "en_curso": 3,
+        "en_curso": 1,
         "no_computacional": 4,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
@@ -1361,11 +1361,11 @@
       "ccaa": "la_rioja",
       "commit": "6342b51e829deabc0e0147bf848b84ec08e7c152",
       "counts": {
-        "auditado": 2,
-        "auditado_with_auditor_report": 2,
+        "auditado": 4,
+        "auditado_with_auditor_report": 4,
         "computational": 95,
         "contrastado": 0,
-        "en_curso": 3,
+        "en_curso": 1,
         "no_computacional": 4,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 0,
@@ -1386,8 +1386,8 @@
       "norm_id": "CCAA_LA_RIOJA",
       "percentages": {
         "non_computational_of_total": 4.0,
-        "verified_of_computational": 2.1,
-        "verified_of_total": 2.0,
+        "verified_of_computational": 4.2,
+        "verified_of_total": 4.0,
         "with_module_of_computational": 5.3,
         "with_module_of_total": 5.1
       },
@@ -2642,29 +2642,29 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 242,
+        "auditado": 243,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 4,
+        "pendiente": 3,
         "validado_aeat": 0
       },
       "modules_in_src": 246,
       "modules_progress_bar": "███████████████▓░░░░",
       "modules_total_scope": 320,
-      "modules_verified_pct": 75.6,
+      "modules_verified_pct": 75.9,
       "modules_with_effective_catala": 246,
       "planned_without_src_file": 74,
       "precepts_by_state": {
-        "auditado": 268,
+        "auditado": 270,
         "contrastado": 0,
-        "en_curso": 3,
+        "en_curso": 1,
         "pendiente": 83,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
       "precepts_progress_bar": "███████████████▓░░░░",
-      "precepts_verified_pct": 75.7,
+      "precepts_verified_pct": 76.3,
       "wave": "2"
     },
     "4": {
@@ -10766,7 +10766,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_transitional_home_deductions",
               "module_path": "src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md",
               "ticket_ids": [
@@ -10776,7 +10776,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "cea7a2eec75c05f7df4c784544da5a28b08a102ebe22a5f5d9c3257a19e8edc7",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Deducciones autonómicas a aplicar sobre la cuota íntegra autonómica del impuesto sobre la renta de las personas físicas, que se mantienen para quienes las hubieran consolidado."
         },
         "dt-2": {
@@ -10797,7 +10797,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "LaRioja_transitional_home_deductions",
               "module_path": "src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md",
               "ticket_ids": [
@@ -10807,7 +10807,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c57418e9668dbd8436923840b30c61c23120ebc1cac28c1808d37c1788308d76",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Requisitos de aplicación de las deducciones autonómicas a aplicar sobre la cuota íntegra autonómica del impuesto sobre la renta de las personas físicas, reguladas en la disposición transitoria primera."
         }
       },
@@ -26295,10 +26295,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "la_rioja",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "LaRioja_transitional_home_deductions",
@@ -26317,6 +26317,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31202,14 +31203,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 80,
+      "auditado_with_auditor_json": 81,
       "auditado_without_auditor_json": 216,
       "by_state": {
-        "auditado": 296,
+        "auditado": 297,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 66,
+        "pendiente": 65,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
@@ -31219,17 +31220,17 @@
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 7.0,
+      "verified_of_computational": 7.1,
       "verified_of_total": 6.6,
       "with_module_of_computational": 8.4,
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 485,
-      "auditado_with_auditor_report": 111,
+      "auditado": 487,
+      "auditado_with_auditor_report": 113,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 9,
+      "en_curso": 7,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,

@@ -25694,6 +25694,132 @@
       "target_file": "src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md",
       "test_file": "src/ccaa/tests/test_balearicislands_company_investment_deduction.catala_en.md",
       "oracle_test_file": "src/ccaa/tests/test_balearicislands_company_investment_deduction_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-LR-14",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-LR-03"
+      ],
+      "module_name": "LaRioja_transitional_home_deductions",
+      "title": "Deducciones transitorias por rehabilitación y por adquisición o construcción de vivienda habitual (DT 1.ª a y b, DT 2.ª)",
+      "articles": [
+        "La Rioja DT 1.ª a)",
+        "La Rioja DT 1.ª b)",
+        "La Rioja DT 2.ª"
+      ],
+      "additional_articles": [
+        "LIRPF DT 18.ª",
+        "LIRPF 68.1.2.º (redacción a 31-12-2012)",
+        "RIRPF 54 y 55 (redacción a 31-12-2012)"
+      ],
+      "module_header": "> Module LaRioja_transitional_home_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "rehabilitacion_dt1a": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:1823-1838",
+        "adquisicion_dt1b": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:1839-1849",
+        "requisitos_dt2": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:1873-1882"
+      },
+      "scopes": [
+        "LaRiojaTransitionalRehabilitationDeduction",
+        "LaRiojaTransitionalAcquisitionDeduction"
+      ],
+      "boundary_thresholds": [
+        "$9,040.00",
+        "$1,800.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_transitional_home_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_transitional_home_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaTransitionalRehabilitationDeduction",
+          "name": "transitional_rehabilitation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaTransitionalRehabilitationDeduction",
+          "name": "transitional_rehabilitation_deduction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaTransitionalAcquisitionDeduction",
+          "name": "transitional_acquisition_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaTransitionalRehabilitationDeduction",
+          "name": "income_limit_met",
+          "type": "boolean",
+          "from": "W2-LR-03",
+          "from_scope": "LaRiojaDeductionsIncomeLimits",
+          "from_name": "income_limit_met"
+        },
+        {
+          "scope": "LaRiojaTransitionalAcquisitionDeduction",
+          "name": "income_limit_met",
+          "type": "boolean",
+          "from": "W2-LR-03",
+          "from_scope": "LaRiojaDeductionsIncomeLimits",
+          "from_name": "income_limit_met"
+        },
+        {
+          "scope": "LaRiojaTransitionalAcquisitionDeduction",
+          "name": "state_home_investment_deduction_base",
+          "type": "money",
+          "from": "W1-16",
+          "from_scope": "PrimaryResidenceTransitionalDeduction",
+          "from_name": "primary_residence_transitional_deduction_base",
+          "note": "Misma base estatal del régimen transitorio (DT 2.ª.2 de la Ley 10/2017)."
+        },
+        {
+          "scope": "LaRiojaTransitionalRehabilitationDeduction",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
+        },
+        {
+          "scope": "LaRiojaTransitionalAcquisitionDeduction",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
+        }
+      ],
+      "rounding_notes": [
+        "La base de la letra b) se obtiene restando de 9.040 euros la base estatal de la DT 18.ª LIRPF y acotándola en `$0` (una diferencia negativa no genera base); la de la letra a) es directamente la base conjunta de 9.040 euros de la DT 2.ª 3, sin minoración (ADR 009 §7). Las dos son restas y comparaciones de importes legales en `money` y el porcentaje se aplica una sola vez (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "La disposición transitoria primera mantiene en 2026 las deducciones por inversión en vivienda del régimen anterior: «De conformidad con lo dispuesto en el artículo 46.1.c) de la Ley 22/2009 ... se mantienen las siguientes deducciones a aplicar sobre la cuota íntegra autonómica». No tiene plazo de caducidad y el Manual de Renta 2025 la publica como deducción vigente, así que entra en el fragmento y no en `out_of_scope`.",
+        "DT 1.ª a): «Los jóvenes ... podrán deducir el 5 % de las cantidades satisfechas en el ejercicio en la rehabilitación de aquella vivienda ...»; «Los jóvenes ... cuya base liquidable general ... no exceda de 18.030 euros en tributación individual o de 30.050 euros en tributación conjunta ... podrán aplicar un porcentaje de deducción del 7 %»; «El resto de contribuyentes ... podrán deducirse el 2 %». El Manual de Renta 2025 precisa que «los diferentes porcentajes son incompatibles entre sí»: se modela con `label`/`exception` dentro del scope (AGENTS §1.2), no con condiciones negativas del llamador, y por eso no hay entrada de `incompatibilities` (el conflicto es entre tramos de la misma deducción).",
+        "DT 1.ª b): 3 % de las cantidades satisfechas en la adquisición o construcción de la vivienda habitual y 5 % cuando el contribuyente cumple el límite de renta. En tributación conjunta «En caso de tributación conjunta, solo podrán beneficiarse de esta deducción los contribuyentes integrados en la unidad familiar que tengan la consideración de \"joven\" en los términos anteriormente comentados, por las cantidades efectivamente invertidas por ellos». La DT 1.ª a) añade que el otro contribuyente puede aplicar el 2 % general.",
+        "DT 2.ª.2: «La base máxima anual de las deducciones autonómicas para adquisición de vivienda y de segunda vivienda en el medio rural, reguladas en las letras b) y c) de la disposición transitoria primera, vendrá constituida por el importe resultante de minorar la cantidad de 9.040 euros en aquellas cantidades que constituyan para el contribuyente la base de la deducción por inversión en vivienda habitual contemplada en la disposición transitoria decimoctava de la Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas y de modificación parcial de las leyes de los Impuestos sobre Sociedades, sobre la Renta de no Residentes y sobre el Patrimonio. A estos efectos, en la consideración de la base de la deducción no se tendrá en cuenta lo que corresponda, en su caso, por las obras e instalaciones de adecuación efectuadas por las personas con discapacidad a que se refiere la normativa estatal reguladora del impuesto sobre la renta de las personas físicas». La base estatal llega de `PrimaryResidenceTransitionalDeduction` (W1-16) y el Manual de Renta 2025 lo resume como «excluidas, en su caso, las cantidades destinadas a obras de adecuación de la vivienda habitual por razón de discapacidad», que es paráfrasis suya y no del BOE.",
+        "DT 2.ª.4: «tendrá la consideración de «joven» aquel contribuyente que no haya cumplido los 36 años de edad a la finalización del periodo impositivo», con el mismo criterio que el art. 32.11 y 32.12.",
+        "Requisitos que entran como hechos del llamador: haber satisfecho cantidades antes del 1 de enero de 2013 (obras terminadas antes del 1 de enero de 2017) y haber practicado la deducción estatal en un periodo devengado antes de esa fecha, con la salvedad del art. 68.1.2.º en su redacción a 31-12-2012; el aumento del patrimonio comprobado del último párrafo de la DT 1.ª a) y la base ya minorada por las reglas de viviendas anteriores y de la ganancia exenta por reinversión.",
+        "La DT 1.ª y su DT 2.ª no traen ninguna nota «Téngase en cuenta» con efectos 2027: sus únicas notas son las de entrada en vigor de las Leyes 2/2018, 2/2020 y 2/2021, ya consolidadas en el cuerpo.",
+        "Recongelado por ADR 009 §7: la minoración de los 9.040 euros de la disposición transitoria segunda 2 solo alcanza a las deducciones de «las letras b) y c) de la disposición transitoria primera» —adquisición y segunda vivienda en el medio rural—, no a la rehabilitación de la letra a), cuyo tope es el de la disposición transitoria segunda 3 sin minoración y cuya base consumida descuenta ya W2-LR-15. `LaRiojaTransitionalRehabilitationDeduction` deja de recibir `state_home_investment_deduction_base`; `LaRiojaTransitionalAcquisitionDeduction` la conserva. Caso de control: 20.000,00 satisfechos con una base estatal de 193,00 → base 9.040,00 y, al 5 %, 452,00.",
+        "Se retira el `zero_divisor_fields` de la spec: la disposición transitoria primera a) y b) no prorratean la deducción entre contribuyentes y ningún scope del ticket divide por `taxpayers_sharing_deduction`, de modo que el llamador no tenía campo que proteger (red de seguridad de la 2B, HANDOFF_2C.md §4.5). La clase `zero_divisor` sigue en `edge_classes` como mínimo exigible."
+      ],
+      "catala_metadata": "declaration scope LaRiojaTransitionalRehabilitationDeduction:\n  # Disposición transitoria primera a) de la Ley 10/2017: «Los jóvenes ... podrán deducir el 5 %\n  # de las cantidades satisfechas en el ejercicio en la rehabilitación de aquella vivienda que,\n  # radicando en la Comunidad Autónoma de La Rioja, constituya o vaya a constituir su residencia\n  # habitual»; «Los jóvenes ... cuya base liquidable general ... no exceda de 18.030 euros en\n  # tributación individual o de 30.050 euros en tributación conjunta ... podrán aplicar un\n  # porcentaje de deducción del 7 %»; «El resto de contribuyentes ... podrán deducirse el 2 %».\n  # «los diferentes porcentajes son incompatibles entre sí» (Manual de Renta 2025): se resuelven\n  # con `label`/`exception` en este scope.\n  input amounts_satisfied content money\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input filing_mode content Fiscal_types.FilingMode\n  # Disposición transitoria segunda 3: «La base máxima anual conjunta de las deducciones por\n  # rehabilitación de vivienda habitual y por obras de adecuación de vivienda habitual para\n  # personas con discapacidad, reguladas en las letras a) y d) de la disposición transitoria\n  # primera, se establece en 9.040 euros».\n  # La minoración de la disposición transitoria segunda 2 no alcanza a esta letra a): el precepto\n  # la ciñe a las deducciones de «las letras b) y c) de la disposición transitoria primera», de\n  # modo que el scope no recibe la base estatal y su base máxima son los 9.040 euros íntegros\n  # (ADR 009 §7).\n  # El 7 % exige el límite de base liquidable de la letra común (W2-LR-03).\n  input income_limit_met content boolean\n  internal young_taxpayer content boolean\n  internal maximum_base content money\n  internal deduction_base content money\n  internal applicable_rate content decimal\n  output transitional_rehabilitation_deduction content money\n  # Base consumida, que la disposición transitoria segunda 3 descuenta de la base conjunta de la\n  # deducción por obras de adecuación para personas con discapacidad (W2-LR-15).\n  output transitional_rehabilitation_deduction_base content money\n\ndeclaration scope LaRiojaTransitionalAcquisitionDeduction:\n  # Disposición transitoria primera b): «Los jóvenes ... podrán deducir el 3 % de las cantidades\n  # satisfechas en el ejercicio en la adquisición de aquella vivienda que, radicando en la\n  # Comunidad Autónoma de La Rioja, constituya o vaya a constituir su residencia habitual»;\n  # «Los jóvenes ... cuya base liquidable general ... no exceda de 18.030 euros en tributación\n  # individual o de 30.050 euros en tributación conjunta ... podrán aplicar un porcentaje de\n  # deducción del 5 %».\n  input amounts_satisfied content money\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Disposición transitoria segunda 2: la misma base máxima de 9.040 euros minorada en la base\n  # estatal de la disposición transitoria decimoctava de la Ley 35/2006.\n  input state_home_investment_deduction_base content money\n  input income_limit_met content boolean\n  internal young_taxpayer content boolean\n  internal maximum_base content money\n  internal deduction_base content money\n  internal applicable_rate content decimal\n  output transitional_acquisition_deduction content money",
+      "catala_metadata_sha256": "0b3a744fd03f461d8e3b7983d40166cca232a0c1d0193e06d1c395fbf7917074",
+      "scope_count": 2
     }
   ]
 }
