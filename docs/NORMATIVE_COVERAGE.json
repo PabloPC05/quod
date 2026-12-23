@@ -414,31 +414,31 @@
       "indexed": true,
       "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
       "modules_by_state": {
-        "auditado": 23,
+        "auditado": 24,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 1,
+        "pendiente": 0,
         "validado_aeat": 0
       },
       "modules_in_src": 24,
-      "modules_progress_bar": "███████████████████░",
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 24,
-      "modules_verified_pct": 95.8,
+      "modules_verified_pct": 100.0,
       "norm_id": "CCAA_COMUNITAT_VALENCIANA",
       "norm_percentages": {
         "non_computational_of_total": 15.4,
-        "verified_of_computational": 6.8,
-        "verified_of_total": 5.8,
+        "verified_of_computational": 9.1,
+        "verified_of_total": 7.7,
         "with_module_of_computational": 9.1,
         "with_module_of_total": 7.7
       },
       "norm_precepts": {
-        "auditado": 3,
+        "auditado": 4,
         "auditado_with_auditor_report": 0,
         "computational": 44,
         "contrastado": 0,
-        "en_curso": 1,
+        "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
@@ -452,7 +452,7 @@
         "with_effective_catala": 4,
         "with_module": 4
       },
-      "norm_progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -1185,11 +1185,11 @@
       "ccaa": "comunitat_valenciana",
       "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
       "counts": {
-        "auditado": 3,
+        "auditado": 4,
         "auditado_with_auditor_report": 0,
         "computational": 44,
         "contrastado": 0,
-        "en_curso": 1,
+        "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
@@ -1210,14 +1210,14 @@
       "norm_id": "CCAA_COMUNITAT_VALENCIANA",
       "percentages": {
         "non_computational_of_total": 15.4,
-        "verified_of_computational": 6.8,
-        "verified_of_total": 5.8,
+        "verified_of_computational": 9.1,
+        "verified_of_total": 7.7,
         "with_module_of_computational": 9.1,
         "with_module_of_total": 7.7
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
       "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 81,
+        "auditado": 83,
         "auditado_with_auditor_report": 5,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 5,
+        "en_curso": 3,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2046,8 +2046,8 @@
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 40.1,
-        "verified_of_total": 35.7,
+        "verified_of_computational": 41.1,
+        "verified_of_total": 36.6,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
@@ -2642,29 +2642,29 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 227,
+        "auditado": 228,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 19,
+        "pendiente": 18,
         "validado_aeat": 0
       },
       "modules_in_src": 246,
       "modules_progress_bar": "██████████████▓░░░░░",
       "modules_total_scope": 320,
-      "modules_verified_pct": 70.9,
-      "modules_with_effective_catala": 245,
+      "modules_verified_pct": 71.2,
+      "modules_with_effective_catala": 246,
       "planned_without_src_file": 74,
       "precepts_by_state": {
-        "auditado": 242,
+        "auditado": 245,
         "contrastado": 0,
-        "en_curso": 8,
+        "en_curso": 5,
         "pendiente": 104,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
       "precepts_progress_bar": "██████████████▓░░░░░",
-      "precepts_verified_pct": 68.4,
+      "precepts_verified_pct": 69.2,
       "wave": "2"
     },
     "4": {
@@ -11061,7 +11061,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Valencia_tax_liability",
               "module_path": "src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md",
               "ticket_ids": [
@@ -11071,7 +11071,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a421efe6ce065adec6a7c92e7844695b600d96403831229748f385724d115825",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Deducciones autonómicas."
         },
         "art-7": {
@@ -16222,7 +16222,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Valencia_tax_liability",
               "module_path": "src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md",
               "ticket_ids": [
@@ -16286,7 +16286,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "875f18cfb06086ca8c25d873c76cbf5d9159c301fa522d7f3a0e03d68bc5eee6",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Cuota íntegra autonómica."
         },
         "art-74": {
@@ -16666,7 +16666,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Valencia_tax_liability",
               "module_path": "src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md",
               "ticket_ids": [
@@ -16730,7 +16730,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f2072385c8d8d131019fc5d80f01dc7973fcd6b9ad5e1a237521ef69666e60d2",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Cuota líquida autonómica."
         },
         "art-78": {
@@ -24117,11 +24117,11 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
-      "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "coverage_state": "auditado",
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Valencia_tax_liability",
       "module_path": "src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md",
@@ -24148,7 +24148,11 @@
           "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
         }
       ],
-      "reports_present": [],
+      "reports_present": [
+        "auditor",
+        "coder",
+        "oracle"
+      ],
       "ticket_ids": [
         "W2-CV-24"
       ],
@@ -31197,20 +31201,20 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 65,
+      "auditado_with_auditor_json": 66,
       "auditado_without_auditor_json": 216,
       "by_state": {
-        "auditado": 281,
+        "auditado": 282,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 81,
+        "pendiente": 80,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 29,
+      "skeletons_only": 28,
       "total_in_src": 362,
-      "with_effective_catala": 333
+      "with_effective_catala": 334
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -31220,11 +31224,11 @@
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 459,
+      "auditado": 462,
       "auditado_with_auditor_report": 90,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 14,
+      "en_curso": 11,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
