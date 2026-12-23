@@ -47,6 +47,27 @@ scope BusinessReductionNoOption:
 
 ```catala
 #[test]
+declaration scope ShareholdingReductionPreservesNegativeNetValue:
+  output result scope Isd_madrid_inter_vivos_business_reductions.IsdMadridInterVivosShareholdingReduction
+
+scope ShareholdingReductionPreservesNegativeNetValue:
+  definition result.shares_value_affected_to_business_activity equals -$1.00
+  definition result.relationship_group equals GroupI
+  definition result.donee_is_fourth_degree_collateral_by_consanguinity_or_affinity equals false
+  definition result.donee_has_labour_contract_with_ten_years_seniority equals false
+  definition result.donee_exercised_director_functions_four_years equals false
+  definition result.donor_participation_at_least_five_percent_or_twenty_percent_with_family_group equals true
+  definition result.donor_or_family_member_exercises_director_functions_with_majority_income equals true
+  definition result.entity_main_activity_is_not_asset_management equals true
+  definition result.donee_keeps_shares_five_years_and_entity_keeps_economic_activity equals true
+  definition result.no_disposals_reducing_acquired_value_substantially equals true
+  definition result.taxpayer_opted_for_regional_reduction equals true
+  assertion result.shareholding_reduction_applies = true
+  assertion result.shareholding_reduction = -$0.99
+```
+
+```catala
+#[test]
 declaration scope Shareholding99Percent:
   output result scope Isd_madrid_inter_vivos_business_reductions.IsdMadridInterVivosShareholdingReduction
 
@@ -103,5 +124,5 @@ scope BusinessReductionNegativeAmount:
   definition result.donee_has_labour_contract_with_ten_years_seniority equals false
   definition result.donee_exercised_director_functions_four_years equals false
   definition result.taxpayer_opted_for_regional_reduction equals true
-  assertion result.business_reduction = $0.00
+  assertion result.business_reduction = -$0.99
 ```

@@ -277,3 +277,41 @@ scope SmallDonationRuleIsIndependentOfGroupBonificationFormalities:
   definition result.proportion_of_assets_declared_in_self_assessment equals 1.00
   assertion result.bonification_rate = 100%
 ```
+
+```catala
+#[test]
+declaration scope ThreeYearAggregateAtSmallDonationLimit:
+  output result scope Isd_madrid_donation_bonification_and_liability.IsdMadridInterVivosBonification
+
+scope ThreeYearAggregateAtSmallDonationLimit:
+  definition result.taxable_base equals $1,000.00
+  definition result.tax_liability_before_bonification equals $100.00
+  definition result.relationship_group equals GroupIV
+  definition result.transaction_in_cash_or_article_12_assets equals false
+  definition result.source_of_funds_justified_and_manifested_in_deed equals true
+  definition result.formalization_in_public_deed_required equals false
+  definition result.donation_formalized_in_public_deed equals false
+  definition result.public_deed_formalized_after_voluntary_period equals false
+  definition result.proportion_of_assets_declared_in_self_assessment equals 1.00
+  assertion result.bonification_rate = 100%
+  assertion result.bonification_amount = $100.00
+```
+
+```catala
+#[test]
+declaration scope ThreeYearAggregateOverSmallDonationLimit:
+  output result scope Isd_madrid_donation_bonification_and_liability.IsdMadridInterVivosBonification
+
+scope ThreeYearAggregateOverSmallDonationLimit:
+  definition result.taxable_base equals $1,000.01
+  definition result.tax_liability_before_bonification equals $100.00
+  definition result.relationship_group equals GroupI
+  definition result.transaction_in_cash_or_article_12_assets equals false
+  definition result.source_of_funds_justified_and_manifested_in_deed equals true
+  definition result.formalization_in_public_deed_required equals false
+  definition result.donation_formalized_in_public_deed equals false
+  definition result.public_deed_formalized_after_voluntary_period equals false
+  definition result.proportion_of_assets_declared_in_self_assessment equals 1.00
+  assertion result.bonification_rate = 99%
+  assertion result.bonification_amount = $99.00
+```

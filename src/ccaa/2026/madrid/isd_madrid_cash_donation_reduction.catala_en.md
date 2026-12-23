@@ -83,13 +83,12 @@ scope IsdMadridCashDonationReduction:
 
   definition formal_requirements_met equals
     destination_manifested_in_donation_deed
-    and (((Money.max of $0.00, donation_amount)
-        + (Money.max of $0.00, previous_reductions_to_same_donee_amount)) <= $10,000.00
+    and ((donation_amount + previous_reductions_to_same_donee_amount) <= $10,000.00
       or (donation_formalized_in_public_deed
         and not public_deed_formalized_after_voluntary_period))
 
   definition reduction_headroom equals
-    Money.max of $0.00, ($250,000.00 - (Money.max of $0.00, previous_reductions_to_same_donee_amount))
+    Money.max of $0.00, ($250,000.00 - previous_reductions_to_same_donee_amount)
 
   definition cash_donation_reduction_applies equals
     eligible_donee
@@ -98,6 +97,6 @@ scope IsdMadridCashDonationReduction:
 
   definition cash_donation_reduction equals
     if cash_donation_reduction_applies then
-      Money.min of (Money.max of $0.00, donation_amount), reduction_headroom
+      Money.min of donation_amount, reduction_headroom
     else $0.00
 ```

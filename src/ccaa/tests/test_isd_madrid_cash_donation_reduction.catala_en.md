@@ -17,7 +17,7 @@ scope CashReductionZeroAndNegative:
   definition result.destination_manifested_in_donation_deed equals true
   definition result.donation_formalized_in_public_deed equals false
   definition result.public_deed_formalized_after_voluntary_period equals false
-  assertion result.cash_donation_reduction = $0.00
+  assertion result.cash_donation_reduction = -$1.00
   assertion result.cash_donation_reduction_applies = true
 ```
 
@@ -36,6 +36,24 @@ scope CashReductionCumulativeCap:
   definition result.donation_formalized_in_public_deed equals true
   definition result.public_deed_formalized_after_voluntary_period equals false
   assertion result.cash_donation_reduction = $0.01
+```
+
+```catala
+#[test]
+declaration scope CashReductionPublicDeedUsesAllThreeYearDonations:
+  output result scope Isd_madrid_cash_donation_reduction.IsdMadridCashDonationReduction
+
+scope CashReductionPublicDeedUsesAllThreeYearDonations:
+  definition result.donation_amount equals $6,000.00
+  definition result.relationship_group equals GroupI
+  definition result.donee_is_second_degree_collateral_by_consanguinity equals false
+  definition result.previous_reductions_to_same_donee_amount equals $5,000.00
+  definition result.donation_destined_to_eligible_purpose_within_one_year equals true
+  definition result.destination_manifested_in_donation_deed equals true
+  definition result.donation_formalized_in_public_deed equals false
+  definition result.public_deed_formalized_after_voluntary_period equals false
+  assertion result.cash_donation_reduction_applies = false
+  assertion result.cash_donation_reduction = $0.00
 ```
 
 ```catala

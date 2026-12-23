@@ -104,6 +104,8 @@ En los supuestos de elevación a público de documentos privados que documenten 
 
 ```catala
 scope IsdMadridInterVivosBonification:
+  # For the three-year rule in art. 25.2.a), taxable_base is the aggregate base of all
+  # computable acquisitions from this donor to this donee, including the current acquisition.
   definition eligible_under_small_amount_rule equals
     taxable_base <= $1,000.00
 

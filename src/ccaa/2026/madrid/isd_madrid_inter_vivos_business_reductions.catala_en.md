@@ -216,7 +216,7 @@ scope IsdMadridInterVivosBusinessReduction:
 
   definition business_reduction equals
     if business_reduction_applies then
-      $1.00 * (decimal of (Money.max of $0.00, business_net_value) * 99%)
+      $1.00 * (decimal of business_net_value * 99%)
     else $0.00
 
 scope IsdMadridInterVivosShareholdingReduction:
@@ -241,6 +241,6 @@ scope IsdMadridInterVivosShareholdingReduction:
 
   definition shareholding_reduction equals
     if shareholding_reduction_applies then
-      $1.00 * (decimal of (Money.max of $0.00, shares_value_affected_to_business_activity) * 99%)
+      $1.00 * (decimal of shares_value_affected_to_business_activity * 99%)
     else $0.00
 ```
