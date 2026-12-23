@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W4-IVA-10",
+  "role": "oracle",
+  "module": "Iva_prorrata_special",
+  "thresholds_verified": ["0 %", "100 %", "3 años"],
+  "edge_classes_verified": ["negative_money", "zero_divisor"],
+  "decisions": [
+    {
+      "article": "105.uno–tres",
+      "summary": "El porcentaje provisional es el definitivo precedente salvo solicitud por circunstancias significativas; en el año de inicio prevalece el porcentaje aportado conforme al art. 111.dos.",
+      "adr": "026"
+    },
+    {
+      "article": "105.cuatro y seis",
+      "summary": "La deducción definitiva aplica el porcentaje a las cuotas soportadas menos las no deducibles de los arts. 95 y 96; la regularización conserva el signo de definitiva menos provisional.",
+      "adr": "003"
+    },
+    {
+      "article": "105.cinco",
+      "summary": "La spec recibe los agregados de los tres últimos años naturales con operaciones; si el total divisor es cero devuelve Absent conforme a la congelación.",
+      "adr": "003"
+    },
+    {
+      "article": "106.uno y dos",
+      "summary": "Las cuotas de uso exclusivo con derecho son íntegramente deducibles, las de uso exclusivo sin derecho no se deducen y las de uso parcial reciben el porcentaje general; las cuotas no deducibles de los arts. 95 y 96 se restan una vez.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "fail",
+      "duration_seconds": 300
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md",
+      "status": "fail",
+      "duration_seconds": 70
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
