@@ -1,0 +1,62 @@
+{
+  "ticket_id": "W4-IVA-08",
+  "role": "oracle",
+  "module": "Iva_deduction_exercise",
+  "thresholds_verified": [
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "99.cuatro",
+      "summary": "La cuota se entiende soportada en la fecha de recepción de factura, salvo que el devengo sea posterior o concurra el supuesto del art. 98.cuatro, que usa la fecha de nacimiento del derecho.",
+      "adr": null
+    },
+    {
+      "article": "99.dos",
+      "summary": "El cambio del destino previsible exige rectificar; la destrucción o pérdida no imputable al sujeto pasivo, debidamente justificada, exceptúa esa obligación.",
+      "adr": null
+    },
+    {
+      "article": "99.tres y 100",
+      "summary": "Los cuatro años vencen de fecha a fecha y el último día aniversario se considera dentro de plazo; la fecha límite se ajusta al último día del mes cuando el día no existe. En controversia, el cómputo especial empieza en la firmeza.",
+      "adr": "003"
+    },
+    {
+      "article": "99.cinco",
+      "summary": "El plazo de compensación se cuenta desde la presentación de la liquidación de origen. La opción por devolución impide aplicar compensación, aunque la fecha de compensación esté dentro del plazo.",
+      "adr": null
+    },
+    {
+      "article": "99.cinco",
+      "summary": "El importe negativo de compensación es una entrada fuera de dominio; al no ordenar la Ley un suelo, no se inventa una cota y no se aplica una compensación negativa.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
