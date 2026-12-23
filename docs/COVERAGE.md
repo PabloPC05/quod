@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/6898 (6.5%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 450 · `contrastado`: 0 · `en_curso`: 46 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/7343 (6.1%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓▓░░░░` | 320/515 (62.1%) | 422/515 (81.9%) | 515 | `validado_aeat`: 11 · `auditado`: 309 (84 con `__auditor.json`, 225 heredados) · `pendiente`: 102 (91 con código, 11 esqueletos) · planif. sin `src/`: 93 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓▓░░░░` | 320/515 (62.1%) | 422/515 (81.9%) | 515 | `validado_aeat`: 11 · `auditado`: 309 (84 con `__auditor.json`, 225 heredados) · `pendiente`: 102 (94 con código, 8 esqueletos) · planif. sin `src/`: 93 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -30,7 +30,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `███████████████▓▓▓▓▓` | 35/47 (74.5%) | `█████████████████▓▓▓` | 150/177 (84.7%) | `val`: 0 · `aud`: 150 · `con`: 0 · `cur`: 27 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `██████████████▓▓░░░░` | 252/354 (71.2%) | `███████████████▓░░░░` | 260/354 (73.4%) | `val`: 0 · `aud`: 260 · `con`: 0 · `cur`: 13 · `pen`: 81 |
-| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
+| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓▓▓░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓▓░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓▓▓▓▓▓▓░░░░░░░░` | 7/42 (16.7%) | `████▓▓▓▓▓▓▓░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
 
@@ -68,7 +68,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█▓░░░░░░░░░░░░░░░░░░` | 11/317 (3.5%) | 11/335 (3.3%) | 0/11/0/0/306 |
 | `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `██████▓▓▓░░░░░░░░░░░` | 58/202 (28.7%) | 58/227 (25.6%) | 0/58/0/28/116 |
 | `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█▓░░░░░░░░░░░░░░░░░░` | 2/197 (1.0%) | 2/213 (0.9%) | 0/2/0/0/195 |
-| `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `█▓░░░░░░░░░░░░░░░░░░` | 11/230 (4.8%) | 11/242 (4.5%) | 0/11/0/0/219 |
+| `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `█▓▓░░░░░░░░░░░░░░░░░` | 11/230 (4.8%) | 11/242 (4.5%) | 0/11/0/0/219 |
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█▓░░░░░░░░░░░░░░░░░░` | 8/603 (1.3%) | 8/628 (1.3%) | 0/8/0/0/595 |
 | `ORDEN_HFP_792_2023_DIETAS` | `es/aa/BOE-A-2023-16461.md` | 2 | 1 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/2 (0.0%) | 0/0/0/0/1 |
 | `ORDEN_HFP_793_2023_VEHICULO` | `es/55/BOE-A-2023-16462.md` | 3 | 2 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/3 (0.0%) | 0/0/0/0/1 |

@@ -2142,13 +2142,13 @@
         "no_computacional_auto": 10,
         "no_computacional_explicit": 2,
         "pendiente": 219,
-        "pendiente_with_code": 13,
+        "pendiente_with_code": 18,
         "pendiente_with_module": 34,
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
         "validado_aeat": 0,
-        "with_effective_catala": 24,
+        "with_effective_catala": 29,
         "with_module": 45
       },
       "indexed": true,
@@ -2164,7 +2164,7 @@
         "with_module_of_total": 18.6
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█▓▓░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
       "sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
       "snapshots": [],
@@ -2678,10 +2678,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 54,
-      "modules_progress_bar": "██████▓▓▓▓▓▓▓▓▓░░░░░",
+      "modules_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓░░░░",
       "modules_total_scope": 57,
       "modules_verified_pct": 29.8,
-      "modules_with_effective_catala": 43,
+      "modules_with_effective_catala": 46,
       "planned_without_src_file": 3,
       "precepts_by_state": {
         "auditado": 29,
@@ -2691,7 +2691,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "██████▓▓▓▓▓▓▓▓▓░░░░░",
+      "precepts_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓░░░░",
       "precepts_verified_pct": 31.5,
       "wave": "4"
     },
@@ -30359,7 +30359,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_deduction_exercise",
       "module_path": "src/iva/2026/iva_deduction_exercise.catala_en.md",
@@ -30610,7 +30610,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_prorrata_special",
       "module_path": "src/iva/2026/iva_prorrata_special.catala_en.md",
@@ -30640,7 +30640,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_refund",
       "module_path": "src/iva/2026/iva_refund.catala_en.md",
@@ -33926,9 +33926,9 @@
         "validado_aeat": 11
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 11,
+      "skeletons_only": 8,
       "total_in_src": 422,
-      "with_effective_catala": 411
+      "with_effective_catala": 414
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -33947,13 +33947,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6402,
-      "pendiente_with_code": 62,
+      "pendiente_with_code": 67,
       "pendiente_with_module": 84,
       "pendiente_without_module": 6318,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 558,
+      "with_effective_catala": 563,
       "with_module": 580
     },
     "primary_norms_total": 40,
