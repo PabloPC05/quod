@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 87 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8665 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8664 |
 
 ## 1. Resumen por módulo
 
@@ -471,7 +471,7 @@ Dependencias: `Fiscal_math`, `Galicia_scale_2025`
 
 **`GaliciaTaxLiability2025`**
 
-- entradas: `article_68_2_to_68_5_deductions` (money), `general_taxable_base` (money), `regional_deductions` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- entradas: `article_68_2_to_68_5_deductions` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 - sub-scopes: `general_scale` (scope `Galicia_scale_2025.GaliciaGeneralScale2025`), `savings_base_scale` (scope `Fiscal_math.ProgressiveScale`), `savings_minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `minimum_in_general_base` (money), `minimum_in_savings_base` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
@@ -485,7 +485,7 @@ Dependencias: `Fiscal_types`, `Minimo_personal`
 **`MadridAscendantsAllowance2025`**
 
 - entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
-- internos: `amount_per_ascendant` (list of decimal), `ascendant_ages` (list of integer)
+- internos: `amount_per_ascendant` (list of decimal)
 - sub-scopes: —
 - salidas: `regional_ascendants_allowance` (money)
 
@@ -518,7 +518,7 @@ Dependencias: `Fiscal_math`, `Madrid_scale_2025`
 
 **`MadridRegionalSettlement2025`**
 
-- entradas: `article_68_2_to_68_5_deductions` (money), `general_taxable_base` (money), `regional_deductions` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- entradas: `article_68_2_to_68_5_deductions` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 - sub-scopes: `general_scale` (scope `Madrid_scale_2025.MadridGeneralScale2025`), `savings_base_scale` (scope `Fiscal_math.ProgressiveScale`), `savings_minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `minimum_in_general_base` (money), `minimum_in_savings_base` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)

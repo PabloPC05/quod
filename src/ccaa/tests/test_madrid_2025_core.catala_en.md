@@ -235,7 +235,7 @@ scope Test_Madrid2025_Savings_300000:
   definition result.savings_taxable_base equals $300,000
   definition result.regional_personal_and_family_allowance equals $0
   definition result.article_68_2_to_68_5_deductions equals $0
-  definition result.regional_deductions equals $0
+  definition result.regional_deductions equals []
   assertion result.regional_savings_gross_tax = $35,940.00
 
 #[test]
@@ -246,7 +246,7 @@ scope Test_Madrid2025_Savings_300000_01:
   definition result.savings_taxable_base equals $300,000.01
   definition result.regional_personal_and_family_allowance equals $0
   definition result.article_68_2_to_68_5_deductions equals $0
-  definition result.regional_deductions equals $0
+  definition result.regional_deductions equals []
   assertion result.regional_savings_gross_tax = $35,940.00
 
 #[test]
@@ -257,10 +257,32 @@ scope Test_Madrid2025_Minimum_Remains_For_Savings:
   definition result.savings_taxable_base equals $10,000
   definition result.regional_personal_and_family_allowance equals $10,000
   definition result.article_68_2_to_68_5_deductions equals $0
-  definition result.regional_deductions equals $0
+  definition result.regional_deductions equals []
   assertion result.minimum_in_general_base = $0
   assertion result.minimum_in_savings_base = $10,000
   assertion result.regional_savings_gross_tax = $0
+
+#[test]
+declaration scope Test_Madrid2025_Regional_Deduction_Negative_Item_Does_Not_Offset_Positive:
+  output result scope Madrid_regional_settlement_2025.MadridRegionalSettlement2025
+scope Test_Madrid2025_Regional_Deduction_Negative_Item_Does_Not_Offset_Positive:
+  definition result.general_taxable_base equals $0
+  definition result.savings_taxable_base equals $6,000
+  definition result.regional_personal_and_family_allowance equals $0
+  definition result.article_68_2_to_68_5_deductions equals $0
+  definition result.regional_deductions equals [-$500.00; $200.00]
+  assertion result.regional_net_tax_liability = $370.00
+
+#[test]
+declaration scope Test_Madrid2025_Regional_Negative_Deduction_Is_Zero:
+  output result scope Madrid_regional_settlement_2025.MadridRegionalSettlement2025
+scope Test_Madrid2025_Regional_Negative_Deduction_Is_Zero:
+  definition result.general_taxable_base equals $0
+  definition result.savings_taxable_base equals $6,000
+  definition result.regional_personal_and_family_allowance equals $0
+  definition result.article_68_2_to_68_5_deductions equals $0
+  definition result.regional_deductions equals [-$500.00]
+  assertion result.regional_net_tax_liability = $570.00
 ```
 
 ## Mínimo por descendientes: ordinales y menor de tres años

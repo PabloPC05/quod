@@ -100,39 +100,18 @@ derecho al mínimo —convivencia, rentas y declaración de los arts. 59.1, 61.2
 depuran la lista de entrada (decisión 5); sí aplica el prorrateo del art. 61.1.ª y la cuantía del
 art. 61.4.ª para el ascendiente fallecido (decisiones 2 y 4).
 
-La `catala-metadata` congelada declara el interno `ascendant_ages`, que se calcula aquí con la misma
-fecha de referencia que los importes. Catala 1.3.2 no permite recorrer dos listas paralelas a la vez,
-así que el importe de cada ascendiente vuelve a calcular la edad de su propio registro en lugar de
-leerla de esa lista, y el compilador informa `ascendant_ages` como variable que no contribuye a las
-salidas: es un efecto de la interfaz congelada, no una omisión del cálculo.
-
 ```catala-metadata
 declaration scope MadridAscendantsAllowance2025:
   # Art. 2 ter: 1.234,26 euros anuales por ascendiente, con un aumento de
   # 1.502,58 euros cuando es mayor de 75 años.
   input accrual_date content date
   input allowance_generating_ascendants content list of Minimo_personal.Ascendant
-  internal ascendant_ages content list of integer
   internal amount_per_ascendant content list of decimal
   output regional_ascendants_allowance content money
 ```
 
 ```catala
 scope MadridAscendantsAllowance2025:
-  # Art. 61.3.ª LIRPF: la edad se computa a la fecha de devengo y, si el ascendiente
-  # ha fallecido, a la fecha de fallecimiento (`Minimo_personal`, nota 4).
-  definition ascendant_ages equals
-    map each a among allowance_generating_ascendants to
-      (let age_reference equals
-         match a.death_date with pattern
-         -- Absent: accrual_date
-         -- Present content death_day: death_day
-       in
-       (output of Fiscal_types.CompletedAge with {
-         -- birth_date: a.ascendant_birth_date
-         -- reference_date: age_reference
-       }).completed_age)
-
   # Art. 2 ter a) y b): 1.234,26 euros anuales por ascendiente, más 1.502,58 euros
   # cuando es mayor de 75 años (ADR 002). El aumento de la letra b) modifica el
   # importe de cada elemento de la lista y Catala 1.3.2 no admite una etiqueta por

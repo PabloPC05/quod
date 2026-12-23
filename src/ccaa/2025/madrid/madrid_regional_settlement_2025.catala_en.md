@@ -26,7 +26,7 @@ declaration scope MadridRegionalSettlement2025:
   input savings_taxable_base content money
   input regional_personal_and_family_allowance content money
   input article_68_2_to_68_5_deductions content money
-  input regional_deductions content money
+  input regional_deductions content list of money
   internal regional_savings_scale content list of Fiscal_math.ScaleBracket
   general_scale scope Madrid_scale_2025.MadridGeneralScale2025
   savings_base_scale scope Fiscal_math.ProgressiveScale
@@ -66,5 +66,6 @@ scope MadridRegionalSettlement2025:
   definition regional_net_tax_liability equals Money.max of $0,
     ($1.00 * ((decimal of regional_gross_tax)
       - ((decimal of (Money.max of $0, article_68_2_to_68_5_deductions)) * 50%)
-      - (decimal of (Money.max of $0, regional_deductions))))
+      - (decimal of (Money.sum of (map each amount among regional_deductions to
+          (Money.max of $0, amount))))))
 ```
