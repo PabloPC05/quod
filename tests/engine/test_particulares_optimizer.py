@@ -1,0 +1,99 @@
+"""Optimización de particulares con la ruta vertical Catala y el verificador de certificados."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+import particulares_optimizer as po
+import solver
+import total_burden as tb
+import vertical_facts
+from vertical_support import requires_backend
+
+pytestmark = [pytest.mark.synthetic_non_decisional, requires_backend]
+
+
+def eligible_case(residence: str = "GA"):
+    base = vertical_facts.synthetic_case()
+    return replace(
+        base,
+        person=replace(base.person, residence=residence),
+        transitional_home_eligible=True,
+        transitional_deduction_practiced_before_2013=True,
+        primary_residence_transitional_amount_cents=0,
+        primary_residence_transitional_rate="0.15",
+    )
+
+
+@pytest.mark.parametrize("residence", ("GA", "MD"))
+def test_evaluador_catala_python_y_c_tiene_paridad_exacta(residence):
+    case = eligible_case(residence)
+    python_eval = po.make_irpf_lever_evaluator(case, backend="python")
+    c_eval = po.make_irpf_lever_evaluator(case, backend="c")
+    assignment = {"pension_plan_contribution": 73_219, "pre2013_mortgage_amortization": 41_137}
+    assert python_eval(assignment) == c_eval(assignment)
+    assert set(c_eval(assignment)) == {tb.Tax.IRPF_ESTATAL, tb.Tax.IRPF_AUTONOMICO}
+
+
+def test_solver_recomienda_aportacion_a_pensiones_y_certifica_caja_en_c():
+    result = po.optimize_particular(eligible_case("GA"), liquidity_cents=150_000,
+                                    enabled_levers=("pension_plan_contribution",), backend="c")
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    assert result.outcome.verification.ok
+    assert result.outcome.saving_cents > 0
+    assert result.cash_cost_cents <= 150_000
+    assert result.active_levers[0]["name"] == "pension_plan_contribution"
+
+
+def test_hipoteca_transitoria_reduce_cuota_en_madrid_con_python():
+    case = eligible_case("MD")
+    result = po.optimize_particular(case, liquidity_cents=90_400,
+                                    enabled_levers=("pre2013_mortgage_amortization",), backend="python")
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    assert result.outcome.saving_cents > 0
+    assert result.outcome.verification.ok
+    assert "DT 18.ª" in result.legal_citations[0]
+
+
+def test_combinacion_respeta_liquidez_y_verifica_cada_cuota_al_centimo():
+    result = po.optimize_particular(
+        eligible_case("GA"), liquidity_cents=150_000,
+        enabled_levers=("pension_plan_contribution", "pre2013_mortgage_amortization"), backend="c",
+    )
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    recommendation = result.outcome
+    assert recommendation.cash_cost_cents <= recommendation.available_liquidity_cents
+    assert recommendation.verification.ok
+    assert recommendation.verification.verified is not None
+    assert recommendation.verification.verified.baseline_total_cents == sum(result.baseline_by_tax_cents.values())
+    assert recommendation.verification.verified.candidate_total_cents == sum(result.optimum_by_tax_cents.values())
+    assert recommendation.saving_cents == result.saving_cents
+
+
+def test_produccion_bloquea_hasta_validacion_aeat_de_la_matriz():
+    result = po.optimize_particular(eligible_case("GA"), liquidity_cents=150_000,
+                                    enabled_levers=("pension_plan_contribution",), production=True)
+    assert isinstance(result.outcome, solver.NoRecommendation)
+    assert solver.SIMULATION_INCOMPLETE in result.outcome.codes
+    assert result.baseline_by_tax_cents is None
+    assert result.optimum_by_tax_cents is None
+
+
+def test_default_no_ofrece_hipoteca_sin_hechos_transitorios():
+    result = po.optimize_particular(vertical_facts.synthetic_case(), liquidity_cents=50_000, backend="python")
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    assert {action["name"] for action in result.active_levers} <= {"pension_plan_contribution"}
+
+
+def test_palancas_sin_hechos_en_case_fallan_cerradamente():
+    with pytest.raises(po.MissingLeverFacts, match="unidad familiar"):
+        po.optimize_particular(eligible_case(), liquidity_cents=100_000, enabled_levers=("joint_filing",))
+
+
+def test_evaluador_no_inventa_elegibilidad_transitoria():
+    case = replace(eligible_case(), transitional_home_eligible=False)
+    evaluator = po.make_irpf_lever_evaluator(case, backend="python")
+    with pytest.raises(po.MissingLeverFacts, match="no acredita vivienda habitual"):
+        evaluator({"pre2013_mortgage_amortization": 1})
