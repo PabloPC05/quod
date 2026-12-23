@@ -1,0 +1,38 @@
+{
+  "ticket_id": "IR25-06-EX",
+  "role": "auditor",
+  "module": "Exemptions_and_accrual_2025",
+  "thresholds_verified": [
+    "$60,100",
+    "$180,000",
+    "2025-12-31",
+    "3",
+    "1.5"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "7.e), 7.p) y 14",
+      "summary": "La indemnización exenta se limita al importe obligatorio y al máximo de 180.000 euros; el trabajo en el extranjero se limita a 60.100 euros y respeta los requisitos e incompatibilidad legal; las reglas temporales del art. 14 se priorizan con excepciones etiquetadas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/movable_capital_income_2025.catala_en.md --file src/lirpf/2025/differential_deductions_2025.catala_en.md --file src/lirpf/2025/capital_gains_rules_2025.catala_en.md --file src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md --file src/lirpf/2025/withholdings_2025.catala_en.md --file src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/lirpf/tests/test_movable_capital_income_2025.catala_en.md src/lirpf/tests/test_differential_deductions_2025.catala_en.md src/lirpf/tests/test_capital_gains_rules_2025.catala_en.md src/lirpf/tests/test_exemptions_and_accrual_2025.catala_en.md src/lirpf/tests/test_withholdings_2025.catala_en.md src/lirpf/tests/test_filing_obligation_and_modelo100_2025.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": 90.0
+    },
+    {
+      "command": "Revisión manual independiente de Exemptions_and_accrual_2025 frente a sources/lirpf_35_2006/2025/BOE-A-2006-20764.md, sources/lirpf_35_2006/2025/BOE-A-2007-6820.md y ADR 002/003",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

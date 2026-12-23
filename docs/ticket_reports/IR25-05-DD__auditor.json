@@ -1,0 +1,41 @@
+{
+  "ticket_id": "IR25-05-DD",
+  "role": "auditor",
+  "module": "Differential_deductions_2025",
+  "thresholds_verified": [
+    "30 días",
+    "1.200 euros",
+    "150 euros",
+    "1.000 euros",
+    "600 euros",
+    "8.000 euros",
+    "30%",
+    "100%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "80, 81 y 81 bis",
+      "summary": "El tipo medio del art. 80.2 se trunca con la regla específica documentada en ADR 003 §3.e y el cálculo de la parte de base extranjera y de las deducciones prorrateadas se arrastra en decimal con una conversión final a money conforme a §3.d. Los topes por cotizaciones y gastos efectivos se aplican en los supuestos expresos de la ley.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/movable_capital_income_2025.catala_en.md --file src/lirpf/2025/differential_deductions_2025.catala_en.md --file src/lirpf/2025/capital_gains_rules_2025.catala_en.md --file src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md --file src/lirpf/2025/withholdings_2025.catala_en.md --file src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/lirpf/tests/test_movable_capital_income_2025.catala_en.md src/lirpf/tests/test_differential_deductions_2025.catala_en.md src/lirpf/tests/test_capital_gains_rules_2025.catala_en.md src/lirpf/tests/test_exemptions_and_accrual_2025.catala_en.md src/lirpf/tests/test_withholdings_2025.catala_en.md src/lirpf/tests/test_filing_obligation_and_modelo100_2025.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": 90.0
+    },
+    {
+      "command": "Revisión manual independiente de Differential_deductions_2025 frente a sources/lirpf_35_2006/2025/BOE-A-2006-20764.md, sources/lirpf_35_2006/2025/BOE-A-2007-6820.md y ADR 002/003",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

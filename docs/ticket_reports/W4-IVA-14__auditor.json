@@ -1,0 +1,59 @@
+{
+  "ticket_id": "W4-IVA-14",
+  "role": "auditor",
+  "module": "Iva_period_settlement",
+  "thresholds_verified": [
+    "$6,010,121.04",
+    "20 días",
+    "30 días"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "RIVA 71.3",
+      "summary": "La clasificación mensual aplica los cinco supuestos del apartado y compara estrictamente con $6,010,121.04; en la adquisición de patrimonio suma el volumen propio y el del transmitente.",
+      "adr": null
+    },
+    {
+      "article": "RIVA 71.4 en relación con 62.6",
+      "summary": "Los plazos trimestrales, mensuales y del último periodo anual coinciden con el texto fijado. Para enero mensual se calcula el último día de febrero según ADR 064, que resuelve el alcance de 62.6 para la clase mensual de la spec congelada.",
+      "adr": "064"
+    },
+    {
+      "article": "LIVA 99.uno y 99.cinco; LIVA 115",
+      "summary": "La cuota deducible se resta de la cuota devengada una vez. Los saldos previos se aplican contra un resultado positivo, y la opción de devolución y su disponibilidad entran explícitamente del llamador; ingreso, compensación y devolución se publican por separado conforme a la spec.",
+      "adr": "014"
+    },
+    {
+      "article": "RIVA 71.1, 71.2, 71.5 y 71.7; LIVA 164.uno.6.º y 167.uno",
+      "summary": "La obligación periódica y el resumen anual respetan la exención para operaciones exclusivamente exentas; la información suficiente se recibe como dato del llamador para la exoneración anual. Se modelan presentación electrónica, dos declaraciones en concurso y disponibilidad de compensar el saldo favorable anterior al concurso.",
+      "adr": null
+    },
+    {
+      "article": "RIVA 71.4",
+      "summary": "La fecha límite se construye como fecha de calendario con ajuste de fin de mes. La comparación literal confirmó el texto español incluido y la exclusión de la redacción con efectos desde 2027.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_period_settlement.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.44
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/iva/tests/test_iva_period_settlement.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

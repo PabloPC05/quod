@@ -1,0 +1,54 @@
+{
+  "ticket_id": "IR25-04-MIN",
+  "role": "auditor",
+  "module": "Minimo_personal_2025",
+  "thresholds_verified": [
+    "3 años",
+    "25 años",
+    "65 años",
+    "75 años",
+    "$1,800",
+    "$2,400",
+    "$2,800",
+    "$3,000",
+    "$8,000",
+    "$9,000",
+    "$1,150"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "56 a 61",
+      "summary": "La revisión literal confirma que los párrafos articulados copiados coinciden con la fuente fijada. Los importes de los mínimos por persona se prorratean en decimal y se convierten una sola vez a money al final, conforme a ADR 003 §3.c y §4.4.",
+      "adr": "003"
+    },
+    {
+      "article": "57.2, 58.1, 59.1 y 59.2",
+      "summary": "Los umbrales de edad se aplican con años cumplidos a la fecha de devengo; para descendientes y ascendientes fallecidos, la elegibilidad se comprueba a la fecha de fallecimiento. Las edades 65 y 75 siguen el criterio de ADR 002.",
+      "adr": "002"
+    },
+    {
+      "article": "61.4.ª y 61.1.ª",
+      "summary": "La cuantía del mínimo por la persona fallecida se fija en 2.400 euros por descendiente o 1.150 euros por ascendiente, sin los incrementos por edad o menor de tres años; el mínimo por discapacidad se calcula separadamente. Un divisor menor o igual a cero produce aportación cero sin dividir.",
+      "adr": "065"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/minimo_personal_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/lirpf/tests/test_minimo_personal_2025.catala_en.md src/lirpf/tests/test_minimo_personal_2025_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.7
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "ticket_id": "IR25-06-WH",
+  "role": "auditor",
+  "module": "Withholdings_2025",
+  "thresholds_verified": [
+    "$12,450",
+    "$20,200",
+    "$35,200",
+    "$60,000",
+    "$300,000",
+    "19%",
+    "24%",
+    "30%",
+    "37%",
+    "45%",
+    "47%",
+    "70%",
+    "$33,007.20",
+    "$660.14"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "81 y 82 a 86 RIRPF; 80, 95, 101 y 109 a 111 LIRPF/RIRPF",
+      "summary": "La escala y las tarifas de retención se aplican conforme a los tramos legales; las anualidades judiciales, la reducción de Ceuta/Melilla, los mínimos especiales y la exclusión cuantitativa del art. 81 se representan como casos etiquetados con excepciones. El cálculo del porcentaje en el art. 86 mantiene la fracción de tipo y los decimales exigidos por ADR 003.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2025/movable_capital_income_2025.catala_en.md --file src/lirpf/2025/differential_deductions_2025.catala_en.md --file src/lirpf/2025/capital_gains_rules_2025.catala_en.md --file src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md --file src/lirpf/2025/withholdings_2025.catala_en.md --file src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/lirpf/tests/test_movable_capital_income_2025.catala_en.md src/lirpf/tests/test_differential_deductions_2025.catala_en.md src/lirpf/tests/test_capital_gains_rules_2025.catala_en.md src/lirpf/tests/test_exemptions_and_accrual_2025.catala_en.md src/lirpf/tests/test_withholdings_2025.catala_en.md src/lirpf/tests/test_filing_obligation_and_modelo100_2025.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": 90.0
+    },
+    {
+      "command": "Revisión manual independiente de Withholdings_2025 frente a sources/lirpf_35_2006/2025/BOE-A-2006-20764.md, sources/lirpf_35_2006/2025/BOE-A-2007-6820.md y ADR 002/003",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
