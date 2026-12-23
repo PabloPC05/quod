@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "simulator": "AEAT Renta WEB Open 2025 (PARE-RW25)",
+  "capture_date_utc": "2026-12-23",
+  "minimum_delay_ms": 2000,
+  "cache_directory": "tests/golden_aeat/rwo_2025_cache",
+  "case_count": 7,
+  "cases": [
+    {
+      "case_id": "galicia_30000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "GALICIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "input_file": "galicia_30000.json",
+      "cache_key": "fe5adc19345625702cddf47f2e1421b468fc2f83932cc11f219615d753caa1aa",
+      "response_file": "galicia_30000.response.json",
+      "response_sha256": "48328afd5a298b917d1e466d271e908c429d66c634c5f20cd9bb08317ff59e9e",
+      "captured_at_utc": "2026-12-23T13:44:48+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0545": 246300,
+        "0546": 233160,
+        "0570": 246300,
+        "0571": 233160,
+        "0595": 479460
+      }
+    },
+    {
+      "case_id": "madrid_30000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "input_file": "madrid_30000.json",
+      "cache_key": "fe5adc19345625702cddf47f2e1421b468fc2f83932cc11f219615d753caa1aa",
+      "response_file": "madrid_30000.response.json",
+      "response_sha256": "d066289d7f42254f71ee63b7c36d9792aee2a1ca67c8ae47be8fa520a98729a3",
+      "captured_at_utc": "2026-12-23T13:45:18+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0545": 246300,
+        "0546": 213502,
+        "0570": 246300,
+        "0571": 213502,
+        "0595": 459802
+      }
+    },
+    {
+      "case_id": "madrid_65000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 65000,
+          "0013": 4225
+        }
+      },
+      "input_file": "madrid_65000.json",
+      "cache_key": "fe5adc19345625702cddf47f2e1421b468fc2f83932cc11f219615d753caa1aa",
+      "response_file": "madrid_65000.response.json",
+      "response_sha256": "22d9a192c06fb5d74b1daaaee4bec9a8107baafa97b83e0421c2d62005bae3a6",
+      "captured_at_utc": "2026-12-23T13:45:49+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 5877500,
+        "0519": 555000,
+        "0545": 819688,
+        "0546": 744297,
+        "0570": 819688,
+        "0571": 744297,
+        "0595": 1563985
+      }
+    },
+    {
+      "case_id": "madrid_16000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "input_file": "madrid_16000.json",
+      "cache_key": "fe5adc19345625702cddf47f2e1421b468fc2f83932cc11f219615d753caa1aa",
+      "response_file": "madrid_16000.response.json",
+      "response_sha256": "416792aa0ab049bc383597ede2a97a16731fddfb852eb0db06ee6bab9cfd2fcc",
+      "captured_at_utc": "2026-12-23T13:46:19+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 584700,
+        "0519": 555000,
+        "0545": 2822,
+        "0546": 0,
+        "0570": 2822,
+        "0571": 0,
+        "0595": 2822
+      }
+    },
+    {
+      "case_id": "madrid_160001",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000.01,
+          "0013": 1040
+        }
+      },
+      "input_file": "madrid_160001.json",
+      "cache_key": "fe5adc19345625702cddf47f2e1421b468fc2f83932cc11f219615d753caa1aa",
+      "response_file": "madrid_160001.response.json",
+      "response_sha256": "fc20bca7230d5a382c602d193ec329f1f507c746544a6e4089f361067d45f3f6",
+      "captured_at_utc": "2026-12-23T13:46:49+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 584703,
+        "0519": 555000,
+        "0545": 2822,
+        "0546": 0,
+        "0570": 2822,
+        "0571": 0,
+        "0595": 2822
+      }
+    },
+    {
+      "case_id": "madrid_30000_no_ss",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 0
+        }
+      },
+      "input_file": "madrid_30000_no_ss.json",
+      "cache_key": "fe5adc19345625702cddf47f2e1421b468fc2f83932cc11f219615d753caa1aa",
+      "response_file": "madrid_30000_no_ss.response.json",
+      "response_sha256": "c581078cce2d2d942de3cc456bad5d1f216f79dd36634b3e42bd6fdeab34adc6",
+      "captured_at_utc": "2026-12-23T13:47:19+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2800000,
+        "0519": 555000,
+        "0545": 275550,
+        "0546": 238462,
+        "0570": 275550,
+        "0571": 238462,
+        "0595": 514012
+      }
+    },
+    {
+      "case_id": "galicia_16000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "GALICIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "input_file": "galicia_16000.json",
+      "cache_key": "fe5adc19345625702cddf47f2e1421b468fc2f83932cc11f219615d753caa1aa",
+      "response_file": "galicia_16000.response.json",
+      "response_sha256": "d19201eea31443c5639be83b07b57d68156f0e5bb7f2fc60fba46aa678e903bd",
+      "captured_at_utc": "2026-12-23T13:47:49+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 584700,
+        "0519": 555000,
+        "0545": 2822,
+        "0546": 522,
+        "0570": 2822,
+        "0571": 522,
+        "0595": 3344
+      }
+    }
+  ],
+  "casilla_extraction": {
+    "method": "Values are read from the official response's named resumen fields and mapped to Modelo 100 2025 casilla codes; response.casillas is empty in the current CLI parser.",
+    "official_form": "https://www.hacienda.gob.es/sgt/normativadoctrina/proyectos/26012026-anexo-i-y-ii-renta-2025.pdf",
+    "labels": {
+      "0505": "Base liquidable general sometida a gravamen",
+      "0519": "Mínimo personal y familiar. Parte estatal",
+      "0545": "Cuota íntegra estatal",
+      "0546": "Cuota íntegra autonómica",
+      "0570": "Cuota líquida estatal",
+      "0571": "Cuota líquida autonómica",
+      "0595": "Cuota resultante de la autoliquidación"
+    }
+  },
+  "cache_key_limitation": "The current computeCacheKey uses JSON.stringify(payload, Object.keys(payload).sort()), which omits nested input fields. All cases therefore have the same CLI cache_key. This harness deletes that one cache entry immediately before each sequential request saves each fresh response as <case_id>.response.json, then removes the transient colliding cache file. Rerun this harness to reproduce.",
+  "lever_coverage": {
+    "palancas_fiscales": {
+      "covered": [],
+      "reason": "Este lote solo activa escenarios de rendimientos del trabajo, gastos de Seguridad Social, territorio y frontera de la reducción del art. 20. No se afirma evidencia de ninguna de las ocho palancas enumeradas en engine/levers.py.",
+      "covered_facts": [
+        "Galicia/Madrid",
+        "16.000/16.000,01/30.000/65.000 euros de retribuciones",
+        "gastos de Seguridad Social de 0 y 1.950 euros a 30.000 euros en Madrid"
+      ],
+      "not_covered": {
+        "joint_filing": "individual flag exists, but no spouse/unit-family input workflow in cli.ts",
+        "minimum_allocation": "no descendant/ascendant input workflow; individual checkbox alone cannot express allocation",
+        "loss_compensation_choice": "no loss carryforward or asset sale inputs",
+        "reinvestment_exemption": "no transfer/reinvestment inputs",
+        "pension_plan_contribution": "casillas generic route exists, but the client has no dedicated pension popup mapping/validation; no pension case was claimed",
+        "flexible_compensation": "no benefit-in-kind / employer compensation input workflow",
+        "pre2013_mortgage_amortization": "no mortgage/transitional entitlement workflow",
+        "tax_loss_harvesting": "no asset transfer/reacquisition inputs"
+      },
+      "additional_zk_client_workflows_needed": [
+        "joint filing: spouse/second declarant fields and complete unit-family submission flow",
+        "descendants/minimum allocation: family-member and custody/dependency popup fields, including allocation indicators",
+        "pension: pension contribution and reduction popup fields with explicit casilla IDs",
+        "loss/reinvestment/mortgage: asset transaction, reinvestment, mortgage and pre-2013 eligibility popups",
+        "flexible compensation: in-kind compensation / exempt benefit widgets and required employer facts"
+      ]
+    }
+  }
+}
