@@ -1,0 +1,42 @@
+{
+  "ticket_id": "W4-IS-08",
+  "role": "oracle",
+  "module": "Lis_instalment_payment",
+  "thresholds_verified": ["$0", "$6,000,000.00", "18 %", "5/7"],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "40.3",
+      "summary": "El umbral de cifra de negocios es estricto: 6.000.000,00 euros no lo supera y 6.000.000,01 euros sí.",
+      "adr": null
+    },
+    {
+      "article": "40.2 y 40.3",
+      "summary": "El porcentaje se aplica una vez a la base y se redondea una vez a céntimos; cinco séptimos del 25 % aplicado a 1.000,00 euros da 178,57 euros.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
