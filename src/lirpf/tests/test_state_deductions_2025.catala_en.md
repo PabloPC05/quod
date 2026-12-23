@@ -733,6 +733,74 @@ scope Test_Startup_Reinvestment_Negative_Inputs_2025:
   assertion unit.eligible_reinvestment_deduction_base = $0.00
 
 #[test]
+declaration scope Test_Startup_Investment_With_Reinvestment_No_Article_38_2_Exemption_2025:
+  output unit scope State_deductions_2025.StartupInvestmentWithReinvestmentDeduction2025
+
+scope Test_Startup_Investment_With_Reinvestment_No_Article_38_2_Exemption_2025:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.applies_article_38_2_reinvestment_exemption equals false
+  definition unit.new_shares_reinvestment equals $12,000.00
+  definition unit.exempt_transfer_proceeds equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_failed equals false
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $20,000.00
+  assertion unit.eligible_reinvestment_deduction_base = $2,000.00
+  assertion unit.startup_investment_deduction_base = $10,000.00
+  assertion unit.startup_investment_deduction = $5,000.00
+
+#[test]
+declaration scope Test_Startup_Investment_With_Reinvestment_Partial_Not_Above_Proceeds_2025:
+  output unit scope State_deductions_2025.StartupInvestmentWithReinvestmentDeduction2025
+
+scope Test_Startup_Investment_With_Reinvestment_Partial_Not_Above_Proceeds_2025:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.applies_article_38_2_reinvestment_exemption equals true
+  definition unit.new_shares_reinvestment equals $8,000.00
+  definition unit.exempt_transfer_proceeds equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_failed equals false
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $10,000.00
+  assertion unit.eligible_reinvestment_deduction_base = $0.00
+  assertion unit.startup_investment_deduction_base = $0.00
+  assertion unit.startup_investment_deduction = $0.00
+
+#[test]
+declaration scope Test_Startup_Investment_With_Reinvestment_Excess_Above_Proceeds_2025:
+  output unit scope State_deductions_2025.StartupInvestmentWithReinvestmentDeduction2025
+
+scope Test_Startup_Investment_With_Reinvestment_Excess_Above_Proceeds_2025:
+  definition unit.subscription_amounts_paid equals $12,000.00
+  definition unit.applies_article_38_2_reinvestment_exemption equals true
+  definition unit.new_shares_reinvestment equals $12,000.00
+  definition unit.exempt_transfer_proceeds equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_failed equals false
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $2,000.00
+  assertion unit.eligible_reinvestment_deduction_base = $2,000.00
+  assertion unit.startup_investment_deduction_base = $2,000.00
+  assertion unit.startup_investment_deduction = $1,000.00
+
+#[test]
+declaration scope Test_Startup_Investment_With_Reinvestment_Cap_And_Patrimony_Check_2025:
+  output unit scope State_deductions_2025.StartupInvestmentWithReinvestmentDeduction2025
+
+scope Test_Startup_Investment_With_Reinvestment_Cap_And_Patrimony_Check_2025:
+  definition unit.subscription_amounts_paid equals $150,000.00
+  definition unit.applies_article_38_2_reinvestment_exemption equals true
+  definition unit.new_shares_reinvestment equals $200,000.00
+  definition unit.exempt_transfer_proceeds equals $0.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_failed equals false
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $149,999.99
+  assertion unit.eligible_reinvestment_deduction_base = $200,000.00
+  assertion unit.startup_investment_deduction_base = $100,000.00
+  assertion unit.startup_investment_deduction = $0.00
+
+#[test]
 declaration scope Test_Energy_20_Percent_Annual_Basis_Zero_2025:
   output unit scope State_deductions_2025.EnergyEfficiencyDeduction2025
 

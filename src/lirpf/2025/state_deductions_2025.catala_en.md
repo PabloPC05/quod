@@ -5,7 +5,7 @@
 
 Texto literal copiado de `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md` (texto consolidado de la Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas, fijado en `sources/MANIFEST.json`).
 
-Este módulo modela siete *scopes*: `StartupInvestmentDeduction2025` (art. 68.1.1.º y art. 70), `DonationsDeduction2025` (art. 68.3 y el límite del art. 69.1), `PrimaryResidenceTransitionalDeduction2025` (disposición transitoria 18.ª), `StateNetTaxLiability2025` (art. 67), `StartupReinvestmentAdjustment2025` (art. 68.1.4.º), `EnergyEfficiencyDeduction2025` (DA 50.ª) y `ElectricVehicleDeduction2025` (DA 58.ª).
+Este módulo modela ocho *scopes*: `StartupInvestmentDeduction2025` (art. 68.1.1.º y art. 70), `StartupInvestmentWithReinvestmentDeduction2025` (arts. 38.2 y 68.1.4.º), `DonationsDeduction2025` (art. 68.3 y el límite del art. 69.1), `PrimaryResidenceTransitionalDeduction2025` (disposición transitoria 18.ª), `StateNetTaxLiability2025` (art. 67), `StartupReinvestmentAdjustment2025` (art. 68.1.4.º), `EnergyEfficiencyDeduction2025` (DA 50.ª) y `ElectricVehicleDeduction2025` (DA 58.ª).
 
 ### Artículo 67. Cuota líquida estatal.
 
@@ -192,6 +192,11 @@ declaration scope StartupInvestmentDeduction2025:
   # Art. 68.1.1.º: «las cantidades satisfechas en el período de que se trate por
   # la suscripción de acciones o participaciones en empresas de nueva o reciente
   # creación».
+  # Art. 68.1.4.º: si se opta por la exención por reinversión del art. 38.2,
+  # esta entrada debe ser el importe depurado de
+  # StartupReinvestmentAdjustment2025.eligible_reinvestment_deduction_base; se
+  # puede usar StartupInvestmentWithReinvestmentDeduction2025 para que el
+  # módulo aplique la depuración de principio a fin.
   input subscription_amounts_paid content money
   # Art. 68.1.1.º, párrafo tercero: cantidades respecto de las que el
   # contribuyente practica una deducción establecida por la Comunidad Autónoma.
@@ -384,8 +389,11 @@ declaration scope PrimaryResidenceTransitionalDeduction2025:
   # instalaciones de adecuación para personas con discapacidad, concluidas antes
   # de 1-1-2017.
   input disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 content boolean
-  # DT 18.ª.1, párrafo final, primera parte: deducción practicada en un período
-  # devengado con anterioridad a 1-1-2013.
+  # DT 18.ª.1, párrafo final, primera parte: únicamente acredita que se practicó
+  # la deducción por inversión en vivienda habitual «en relación con las
+  # cantidades satisfechas para la adquisición o construcción de dicha
+  # vivienda» en un período impositivo devengado antes de 1-1-2013; no acredita
+  # ninguna deducción distinta.
   input deduction_practiced_before_2013 content boolean
   # DT 18.ª.1, párrafo final, salvedad: «salvo que hubiera resultado de
   # aplicación lo dispuesto en el artículo 68.1.2.ª [...] en su redacción
@@ -501,9 +509,71 @@ scope StateNetTaxLiability2025:
 5. **Art. 69.1 — límite sobre base.** El límite recae sobre la base de las deducciones de los apartados 3 y 5, no sobre la cuota. Dentro del apartado 3, el límite del 10 por ciento se aplica al conjunto de las letras a), b) y c); cuando recorta la base, las tres cantidades se prorratean en la misma proporción.
 6. **Art. 70.2 — depuración previa.** Los valores de patrimonio de inicio y final entran ya depurados de las variaciones de valor de elementos que siguen en el patrimonio al cierre, porque el apartado 2 no aporta el detalle de valoración necesario para calcularlas aquí.
 7. **Art. 68.3 — redondeo único.** Los factores de porcentaje y prorrateo se multiplican en `decimal` antes de convertir la cuantía de cada letra a `money`, conforme al ADR 003 §3.d.
+8. **Arts. 38.2 y 68.1.4.º — base de inversión en empresas de nueva o reciente creación.** Cuando el contribuyente opta por la exención por reinversión del art. 38.2, `StartupInvestmentDeduction2025.subscription_amounts_paid` debe recibir el importe depurado que publica `StartupReinvestmentAdjustment2025.eligible_reinvestment_deduction_base`; el llamador puede calcularlo previamente o usar `StartupInvestmentWithReinvestmentDeduction2025`, que encadena ambos *scopes*. Si no se aplica esa exención, el *scope* compuesto pasa la inversión bruta. El ajuste y la deducción se calculan con una sola conversión final a `money`, conforme al ADR 003 §3.d; la comprobación patrimonial conserva el signo del incremento conforme al §4.1.
+9. **DT 18.ª.1, párrafo final — deducción anterior por la misma vivienda.** `deduction_practiced_before_2013` acredita exclusivamente haber practicado la deducción por inversión en vivienda habitual «en relación con las cantidades satisfechas para la adquisición o construcción de dicha vivienda» en un período impositivo devengado con anterioridad a 1 de enero de 2013. No acredita una deducción distinta, aunque se hubiese practicado antes de esa fecha.
 
 
 ## 6. `StartupReinvestmentAdjustment2025` — art. 68.1.4.º
+
+## 6a. `StartupInvestmentWithReinvestmentDeduction2025` — arts. 38.2 y 68.1.4.º
+
+El *scope* compuesto aplica primero el ajuste de reinversión y pasa su base elegible al cálculo de la deducción cuando se aplica la exención del art. 38.2. Cuando no se aplica, pasa la inversión bruta. Las demás entradas y salidas mantienen la semántica de `StartupInvestmentDeduction2025`.
+
+```catala-metadata
+declaration scope StartupInvestmentWithReinvestmentDeduction2025:
+  # Art. 68.1.4.º: importe bruto satisfecho por la suscripción de acciones o participaciones.
+  input subscription_amounts_paid content money
+  # Art. 68.1.4.º: indica la opción por la exención por reinversión del art. 38.2.
+  input applies_article_38_2_reinvestment_exemption content boolean
+  input new_shares_reinvestment content money
+  input exempt_transfer_proceeds content money
+  input amounts_with_regional_deduction content money
+  input entity_and_holding_requirements_failed content boolean
+  input patrimony_at_period_start content money
+  input patrimony_at_period_end content money
+  reinvestment_adjustment scope StartupReinvestmentAdjustment2025
+  startup_investment scope StartupInvestmentDeduction2025
+  output eligible_reinvestment_deduction_base content money
+  output startup_investment_deduction_base content money
+  output startup_investment_deduction content money
+```
+
+```catala
+scope StartupInvestmentWithReinvestmentDeduction2025:
+  definition reinvestment_adjustment.new_shares_reinvestment equals
+    new_shares_reinvestment
+  definition reinvestment_adjustment.exempt_transfer_proceeds equals
+    exempt_transfer_proceeds
+
+  definition startup_investment.amounts_with_regional_deduction equals
+    amounts_with_regional_deduction
+  definition startup_investment.entity_and_holding_requirements_failed equals
+    entity_and_holding_requirements_failed
+  definition startup_investment.patrimony_at_period_start equals
+    patrimony_at_period_start
+  definition startup_investment.patrimony_at_period_end equals
+    patrimony_at_period_end
+
+  # Sin exención del art. 38.2, la base recibe la inversión bruta.
+  label gross_startup_investment_when_no_article_38_2_exemption
+  definition startup_investment.subscription_amounts_paid equals
+    subscription_amounts_paid
+
+  # Con exención del art. 38.2, se excluye la parte de la reinversión que no
+  # excede lo obtenido en la transmisión exenta (art. 68.1.4.º).
+  label eligible_reinvestment_base_when_article_38_2_exemption_applies
+  exception gross_startup_investment_when_no_article_38_2_exemption
+  definition startup_investment.subscription_amounts_paid
+  under condition applies_article_38_2_reinvestment_exemption
+  consequence equals reinvestment_adjustment.eligible_reinvestment_deduction_base
+
+  definition eligible_reinvestment_deduction_base equals
+    reinvestment_adjustment.eligible_reinvestment_deduction_base
+  definition startup_investment_deduction_base equals
+    startup_investment.startup_investment_deduction_base
+  definition startup_investment_deduction equals
+    startup_investment.startup_investment_deduction
+```
 
 ```catala-metadata
 declaration scope StartupReinvestmentAdjustment2025:
