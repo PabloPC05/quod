@@ -1,8 +1,8 @@
 """Optimizador de producción para la ruta IRPF 2025 validada de particulares.
 
-La evaluación ejecuta únicamente scopes de los nueve módulos IRPF 2025 que la matriz
+La evaluación ejecuta únicamente scopes de los diez módulos IRPF 2025 que la matriz
 ``docs/COVERAGE.md`` acredita como ``validado_aeat``. Los hechos no incluidos en esos scopes
-(deducciones estatales, mínimos estatales/familiares, etc.) se mantienen fuera del alcance.
+(deducciones estatales, etc.) se mantienen fuera del alcance.
 """
 
 from __future__ import annotations
@@ -21,9 +21,10 @@ import vertical_irpf_2025 as v25
 LIRPF = "lirpf_2025"
 CCAA = "ccaa_2025"
 VALIDATED_MODULES = (
-    "Employment_net_2025", "Tax_bases_integration_2025", "Tax_base_reductions_2025",
-    "Joint_filing_2025", "State_gross_tax_2025", "Galicia_scale_2025",
-    "Galicia_minimum_2025", "Madrid_scale_2025", "Madrid_minimum_2025",
+    "Employment_net_2025", "Minimo_personal_2025", "Tax_bases_integration_2025",
+    "Tax_base_reductions_2025", "Joint_filing_2025", "State_gross_tax_2025",
+    "Galicia_scale_2025", "Galicia_minimum_2025", "Madrid_scale_2025",
+    "Madrid_minimum_2025",
 )
 REGIONS = {
     "GA": ("Galicia_scale_2025", "GaliciaGeneralScale2025", "Galicia_minimum_2025", "GaliciaTaxpayerAllowance2025"),
@@ -165,14 +166,19 @@ def evaluate_irpf_2025_validated(case: Any, *, backend: str = "c") -> Mapping[tb
             taxpayer_birth_date=chosen.date(birth.year, birth.month, birth.day),
             accrual_date=chosen.date(accrual.year, accrual.month, accrual.day),
         )
-        # 5.550 € es un dato legal de entrada de la ruta estatal, no se presenta como módulo validado.
-        # El modo full-chain cita explícitamente el módulo estatal de mínimos y por eso falla cerrado.
-        state_allowance = int(data.get("state_personal_allowance_cents", 555_000))
+        state_minimum = chosen.run(
+            "Minimo_personal_2025", "TaxpayerPersonalAllowance2025", LIRPF,
+            taxpayer_birth_date=chosen.date(birth.year, birth.month, birth.day),
+            accrual_date=chosen.date(accrual.year, accrual.month, accrual.day),
+            deceased_during_tax_year=chosen.boolean(False),
+            death_date=chosen.option(None),
+        )
+        state_allowance = state_minimum.taxpayer_personal_allowance
         regional_allowance = regional_minimum.regional_taxpayer_personal_allowance
         state_gross = chosen.run(
             "State_gross_tax_2025", "StateGrossTax2025", LIRPF,
             general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
-            state_personal_and_family_allowance=money(state_allowance), food_annuities_to_children=zero,
+            state_personal_and_family_allowance=state_allowance, food_annuities_to_children=zero,
             children_entitled_to_descendants_allowance=chosen.boolean(False),
         )
         regional_split = chosen.run(

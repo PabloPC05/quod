@@ -75,14 +75,14 @@ def test_real_coverage_and_rwo_goldens_produce_verified_savings_in_python_and_c(
             assert any(any(ref.startswith("rwo_2025_") for ref in refs) for refs in citations)
 
 
-def test_full_chain_fails_closed_until_personal_minimum_and_state_deductions_are_validated():
+def test_full_chain_fails_closed_until_state_deductions_is_validated():
     case = _official_case("MD")
     result = optimizer.optimize_irpf_2025_full_chain_in_production(case, backend="python")
     assert isinstance(result, solver.NoRecommendation)
     assert solver.SIMULATION_INCOMPLETE in result.codes
     message = " ".join(result.messages)
-    assert "Minimo_personal_2025" in message
     assert "State_deductions_2025" in message
+    assert "Minimo_personal_2025" not in message
 
 
 def test_certified_saving_matches_exactly_between_python_and_c():
