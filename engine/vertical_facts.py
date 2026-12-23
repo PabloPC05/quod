@@ -15,9 +15,11 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 
 
-# Territorios con cadena autonómica **ejecutable** en la ruta (`vertical_irpf.assess`): hoy solo
-# Galicia. Ampliarlo exige cablear antes los *scope* de esa comunidad.
-SUPPORTED_IRPF_RESIDENCES: tuple[str, ...] = ("GA",)
+# Territorios con cierre autonómico ejecutable en `vertical_irpf.assess`. Se mantiene el registro
+# detallado en `engine/irpf_ccaa.py`.
+SUPPORTED_IRPF_RESIDENCES: tuple[str, ...] = (
+    "AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD", "MC",
+)
 
 
 @dataclass(frozen=True)
@@ -36,7 +38,7 @@ class FactGap:
 class Person:
     id: str
     birth_date: date | None
-    residence: str  # "GA" (Galicia) | "comun" | …
+    residence: str  # Código territorial del registro de `engine/irpf_ccaa.py`.
     residence_evidence: str
     exercise: int
 
@@ -180,9 +182,9 @@ class Case:
     def route_scope_gaps(self) -> list[FactGap]:
         """Supuestos que la cadena ejecutable **no sabe calcular** (no son datos que falten).
 
-        Son los dos límites del perímetro de la ruta: el territorio (solo está cableada la cadena
-        gallega) y la transmisión (solo participaciones no cotizadas, art. 37.1.b LIRPF, con un
-        reparto de unidades coherente). `vertical_irpf.assess` los vuelve a exigir, de modo que ni
+        Son los dos límites del perímetro de la ruta: el territorio (solo se ejecutan cierres
+        inscritos en el registro autonómico) y la transmisión (solo participaciones no cotizadas,
+        art. 37.1.b LIRPF, con un reparto de unidades coherente). `vertical_irpf.assess` los vuelve a exigir, de modo que ni
         `gaps()` ni una llamada directa a la cadena emiten una cifra para un supuesto fuera de ellos.
         """
         out: list[FactGap] = []
@@ -193,9 +195,8 @@ class Case:
                     "person.residence",
                     (
                         f"art. 4.2 LIRPF: la residencia {residence!r} no es un territorio cableado; la "
-                        f"cadena ejecutable solo aplica la normativa de {', '.join(SUPPORTED_IRPF_RESIDENCES)} "
-                        "(Galicia) y no se aproxima la de otra comunidad ni se emite cuota gallega para "
-                        "quien no reside en Galicia"
+                        f"cadena ejecutable solo aplica las normativas de {', '.join(SUPPORTED_IRPF_RESIDENCES)}; "
+                        "no se aproxima la de otro territorio ni se emite cuota autonómica fuera del registro"
                     ),
                     ("irpf_estatal", "irpf_autonomico"),
                 )

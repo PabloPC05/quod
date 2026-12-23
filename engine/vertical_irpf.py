@@ -1,10 +1,10 @@
-"""Cadena real de IRPF estatal y gallego: de las rentas del caso a la cuota líquida.
+"""Cadena real de IRPF estatal y autonómico: de las rentas del caso a la cuota líquida.
 
 Todo importe de este módulo lo produce un *scope* de Catala ya auditado (`docs/COVERAGE.md`):
 rentas del trabajo (arts. 17-20), capital mobiliario (arts. 25-26), ganancia patrimonial con el
 mínimo del art. 37.1.b) (arts. 33-37), integración y compensación (arts. 44-49), base liquidable
 (arts. 50-55), mínimo personal (arts. 56-61), cuota íntegra estatal (arts. 62-66), cuota líquida
-estatal (arts. 67-70), cadena gallega (arts. 73-77 y Decreto Legislativo 1/2011) y el integrador del
+estatal (arts. 67-70), cierre autonómico seleccionado desde `irpf_ccaa` (arts. 73-77) y el integrador del
 Modelo 100 (art. 96).
 
 Aquí **no hay ninguna regla de impuesto**: ni un tipo, ni un tramo, ni un mínimo, ni un redondeo. El
@@ -27,6 +27,7 @@ from datetime import date
 
 import vertical_catala as vc
 import vertical_states as states
+import irpf_ccaa
 from vertical_facts import Case
 
 LIRPF = "lirpf_2026"
@@ -43,6 +44,11 @@ class FactsIncomplete(RuntimeError):
 
 def _zero() -> object:
     return vc.money(0)
+
+
+def _cents(value: object) -> int:
+    """Lee una salida monetaria en ambos runtimes (Money en Python, Value en C)."""
+    return int(getattr(value, "value", value))
 
 
 def _enum(module_name: str, cls_name: str, label: str, package: str = LIRPF) -> object:
@@ -251,18 +257,17 @@ def professional_withholding(case: Case) -> ProfessionalWithholding:
 
 
 def assess(case: Case) -> Assessment:
-    """Ejecuta la cadena estatal y la gallega para el socio del caso en `case.exercise`."""
+    """Ejecuta la cadena estatal y el cierre territorial del ejercicio de `case`."""
     person = case.person
     if person.birth_date is None:
         raise ValueError("la cadena del IRPF necesita la fecha de nacimiento (art. 57 LIRPF)")
 
-    # Perímetro de la ruta: la cadena de abajo ejecuta SIEMPRE los módulos de Galicia y solo calcula
-    # la transmisión de participaciones no cotizadas. Para otra residencia, una sociedad cotizada o
-    # unas participaciones incoherentes no se aproxima ni se publica una cifra gallega: se niega.
+    # La ruta exige residencia territorial y solo calcula la transmisión de participaciones no
+    # cotizadas. Para territorios fuera del registro, sociedades cotizadas o participaciones
+    # incoherentes no se aproxima ni se publica una cuota autonómica.
     if not person.residence.strip():
         raise FactsIncomplete(
-            "art. 4.2 LIRPF: sin residencia no hay normativa autonómica aplicable y la cadena "
-            "ejecutable es la gallega: no se emite cuota"
+            "art. 4.2 LIRPF: sin residencia no hay normativa autonómica aplicable; no se emite cuota"
         )
     out_of_scope = case.route_scope_gaps()
     if out_of_scope:
@@ -510,7 +515,7 @@ def assess(case: Case) -> Assessment:
     )
 
     # ------------------------------------------------------------------ #
-    # 5. Base liquidable (arts. 50-55) y mínimos (arts. 56-61 y Galicia)
+    # 5. Base liquidable (arts. 50-55) y mínimos (arts. 56-61)
     # ------------------------------------------------------------------ #
     taxable = vc.run(
         "Tax_base_reductions",
@@ -575,32 +580,8 @@ def assess(case: Case) -> Assessment:
         ascendants=vc.array([]),
     )
 
-    galicia_taxpayer = vc.run(
-        "Galicia_minimum",
-        "GaliciaTaxpayerAllowance",
-        CCAA,
-        taxpayer_birth_date=vc.date(birth.year, birth.month, birth.day),
-        accrual_date=vc.date(case.accrual_date.year, case.accrual_date.month, case.accrual_date.day),
-    )
-    galicia_minimum = vc.run(
-        "Galicia_minimum",
-        "GaliciaPersonalAndFamilyAllowance",
-        CCAA,
-        regional_taxpayer_personal_allowance=galicia_taxpayer.regional_taxpayer_personal_allowance,
-        regional_descendants_allowance=_zero(),
-        regional_ascendants_allowance=_zero(),
-        regional_disability_allowance=_zero(),
-    )
-    values["regional_personal_and_family_allowance"] = vc.reading(
-        "Galicia_minimum",
-        "GaliciaPersonalAndFamilyAllowance",
-        galicia_minimum,
-        "regional_personal_and_family_allowance",
-    )
-
     # ------------------------------------------------------------------ #
-    # 6. Cuota gallega (arts. 73-77). Se le pasa el mínimo estatal SIN el ajuste del art. 56.3,
-    #    porque el ajuste es justo la diferencia que el propio *scope* publica.
+    # 6. Cuota autonómica: el registro territorial despacha al cierre Catala auditado.
     # ------------------------------------------------------------------ #
     state_minimum_before_adjustment = vc.money(
         int(taxpayer_minimum.taxpayer_personal_allowance)
@@ -608,30 +589,45 @@ def assess(case: Case) -> Assessment:
         + int(ascendants.ascendants_allowance)
         + int(disability.disability_allowance)
     )
-    galicia = vc.run(
-        "Galicia_tax_liability",
-        "GaliciaTaxLiability",
-        CCAA,
-        regional_personal_and_family_allowance=galicia_minimum.regional_personal_and_family_allowance,
-        state_personal_and_family_allowance=state_minimum_before_adjustment,
+    regional_minimum_value = irpf_ccaa.personal_minimum(
+        person.residence, birth, case.accrual_date, state_minimum_before_adjustment, backend=vc
+    )
+    region, regional = irpf_ccaa.evaluate(
+        person.residence,
         general_taxable_base=taxable.general_taxable_base,
         savings_taxable_base=taxable.savings_taxable_base,
-        food_annuities_to_children=_zero(),
-        children_entitled_to_descendants_allowance=vc.boolean(False),
-        article_68_2_to_68_5_deductions=_zero(),
-        regional_deductions=vc.array([]),
+        state_personal_and_family_allowance=state_minimum_before_adjustment,
+        regional_personal_and_family_allowance=regional_minimum_value,
+        backend=vc,
     )
-    values["regional_allowance_adjustment"] = vc.reading(
-        "Galicia_tax_liability", "GaliciaTaxLiability", galicia, "regional_allowance_adjustment"
+    has_regional_minimum = irpf_ccaa.has_output(region, "regional_personal_and_family_allowance", vc)
+    regional_allowance_value = (
+        regional.regional_personal_and_family_allowance if has_regional_minimum else state_minimum_before_adjustment
     )
+    notes.append(f"normativa autonómica: {region.name} ({person.residence.strip().upper()})")
+    if has_regional_minimum:
+        values["regional_personal_and_family_allowance"] = vc.reading(
+            region.module, region.scope, regional, "regional_personal_and_family_allowance"
+        )
+    if irpf_ccaa.has_output(region, "regional_allowance_adjustment", vc):
+        regional_adjustment = regional.regional_allowance_adjustment
+        values["regional_allowance_adjustment"] = vc.reading(
+            region.module, region.scope, regional, "regional_allowance_adjustment"
+        )
+    else:
+        # Extremadura no publica ajuste del art. 56.3 en este cierre: el módulo del estado
+        # regional ya aplica el mismo mínimo estatal y el consumidor recibe el cero nativo.
+        regional_adjustment = _zero()
+    gross_module = "Extremadura_scale" if region.code == "EX" else region.module
+    gross_scope = "ExtremaduraGrossTax" if region.code == "EX" else region.scope
     values["regional_general_gross_tax"] = vc.reading(
-        "Galicia_tax_liability", "GaliciaTaxLiability", galicia, "regional_general_gross_tax"
+        gross_module, gross_scope, regional, "regional_general_gross_tax"
     )
     values["regional_savings_gross_tax"] = vc.reading(
-        "Galicia_tax_liability", "GaliciaTaxLiability", galicia, "regional_savings_gross_tax"
+        gross_module, gross_scope, regional, "regional_savings_gross_tax"
     )
     values["regional_net_tax_liability"] = vc.reading(
-        "Galicia_tax_liability", "GaliciaTaxLiability", galicia, "regional_net_tax_liability"
+        region.module, region.scope, regional, "regional_net_tax_liability"
     )
 
     total_minimum = vc.run(
@@ -642,7 +638,7 @@ def assess(case: Case) -> Assessment:
         descendants_allowance=descendants.descendants_allowance,
         ascendants_allowance=ascendants.ascendants_allowance,
         disability_allowance=disability.disability_allowance,
-        regional_allowance_adjustment=galicia.regional_allowance_adjustment,
+        regional_allowance_adjustment=regional_adjustment,
     )
     values["state_personal_and_family_allowance"] = vc.reading(
         "Minimo_personal",
@@ -720,9 +716,9 @@ def assess(case: Case) -> Assessment:
         article_68_2_to_68_5_deductions=_zero(),
         energy_efficiency_housing_deduction=_zero(),
         electric_vehicle_and_charging_point_deduction=_zero(),
-        regional_general_gross_tax=galicia.regional_general_gross_tax,
-        regional_savings_gross_tax=galicia.regional_savings_gross_tax,
-        regional_net_tax_liability=galicia.regional_net_tax_liability,
+        regional_general_gross_tax=vc.money(_cents(regional.regional_general_gross_tax)),
+        regional_savings_gross_tax=vc.money(_cents(regional.regional_savings_gross_tax)),
+        regional_net_tax_liability=vc.money(_cents(regional.regional_net_tax_liability)),
         foreign_tax_paid_general=_zero(),
         foreign_tax_paid_savings=_zero(),
         foreign_income_general=_zero(),
@@ -763,7 +759,7 @@ def assess(case: Case) -> Assessment:
         )
     invariants.append("art. 62: cuota íntegra estatal = cuota general + cuota del ahorro")
 
-    total_net = int(state_net.state_net_tax_liability) + int(galicia.regional_net_tax_liability)
+    total_net = int(state_net.state_net_tax_liability) + _cents(regional.regional_net_tax_liability)
     if total_net != int(declaration.total_net_tax_liability):
         raise ValueError(
             "art. 79: la cuota líquida total no coincide con la del integrador "
@@ -771,8 +767,8 @@ def assess(case: Case) -> Assessment:
         )
     invariants.append("art. 79: cuota líquida total = estatal + autonómica (Modelo 100)")
 
-    if int(declaration.total_gross_tax) != state_total + int(galicia.regional_general_gross_tax) + int(
-        galicia.regional_savings_gross_tax
+    if int(declaration.total_gross_tax) != state_total + _cents(regional.regional_general_gross_tax) + _cents(
+        regional.regional_savings_gross_tax
     ):
         raise ValueError("art. 62/73: la cuota íntegra total no coincide con las dos cadenas")
     invariants.append("arts. 62 y 73: cuota íntegra total = estatal + autonómica")
@@ -796,8 +792,8 @@ def assess(case: Case) -> Assessment:
     basis = (
         f"base general {int(taxable.general_taxable_base) / 100:.2f} y base del ahorro "
         f"{int(taxable.savings_taxable_base) / 100:.2f}; mínimo estatal "
-        f"{int(total_minimum.state_personal_and_family_allowance) / 100:.2f} y gallego "
-        f"{int(galicia_minimum.regional_personal_and_family_allowance) / 100:.2f}"
+        f"{int(total_minimum.state_personal_and_family_allowance) / 100:.2f} y autonómico "
+        f"{(values['regional_personal_and_family_allowance'].value if has_regional_minimum else values['state_personal_and_family_allowance'].value) / 100:.2f}"
     )
     terms = (
         states.Term(
@@ -817,12 +813,12 @@ def assess(case: Case) -> Assessment:
             actor=person.id,
             exercise=case.exercise,
             state=states.State.DETERMINED,
-            amount_cents=int(galicia.regional_net_tax_liability),
+            amount_cents=_cents(regional.regional_net_tax_liability),
             evidence=(
-                values["regional_general_gross_tax"].evidence(f"art. 73-77 LIRPF y art. 4 del Decreto Legislativo 1/2011. {basis}"),
-                values["regional_net_tax_liability"].evidence("art. 77: cuota líquida autonómica gallega"),
+                values["regional_general_gross_tax"].evidence(f"arts. 73-77 LIRPF y normativa de {region.name}. {basis}"),
+                values["regional_net_tax_liability"].evidence(f"art. 77: cuota líquida autonómica de {region.name}"),
             ),
-            label="cuota líquida autonómica de Galicia (arts. 73-77 LIRPF)",
+            label=f"cuota líquida autonómica de {region.name} (arts. 73-77 LIRPF)",
         ),
     )
 
