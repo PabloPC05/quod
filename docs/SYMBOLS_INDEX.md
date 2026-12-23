@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 418 |
-| Scopes | 982 |
+| Módulos | 422 |
+| Scopes | 986 |
 | Estructuras | 93 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9617 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9641 |
 
 ## 1. Resumen por módulo
 
@@ -25,6 +25,10 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_scale_2022` | `src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` | 4 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Madrid_scale_2022` | `src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
+| `Andalucia_minimum_2023` | `src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Andalucia_scale_2023` | `src/ccaa/2023/andalucia/andalucia_scale_2023.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
+| `Valencia_minimum_2023` | `src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Valencia_scale_2023` | `src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Galicia_scale_2023` | `src/ccaa/2023/galicia/galicia_scale_2023.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Madrid_minimum_2023` | `src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md` | 4 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
@@ -537,6 +541,58 @@ Dependencias: `Fiscal_math`
 #### Scopes
 
 **`MadridGeneralScale2022`**
+
+- entradas: `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `base_scale_tax` (money), `minimum_scale_tax` (money), `regional_general_gross_tax` (money)
+
+### `Andalucia_minimum_2023` — `src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`AndaluciaTaxpayerMinimum2023`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Andalucia_scale_2023` — `src/ccaa/2023/andalucia/andalucia_scale_2023.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`AndaluciaGeneralScale2023`**
+
+- entradas: `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `base_scale_tax` (money), `minimum_scale_tax` (money), `regional_general_gross_tax` (money)
+
+### `Valencia_minimum_2023` — `src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`ValenciaTaxpayerMinimum2023`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Valencia_scale_2023` — `src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`ValenciaGeneralScale2023`**
 
 - entradas: `general_taxable_base` (money), `minimum_in_general_base` (money)
 - internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
@@ -10944,6 +11000,7 @@ Dependencias: `Fiscal_types`
 | `AndaluciaEcologicalDonationsDeduction` | scope | `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` |
 | `AndaluciaEducationExpensesDeduction` | scope | `Andalucia_education_deduction` | `src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md` |
 | `AndaluciaGeneralScale` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
+| `AndaluciaGeneralScale2023` | scope | `Andalucia_scale_2023` | `src/ccaa/2023/andalucia/andalucia_scale_2023.catala_en.md` |
 | `AndaluciaGeneralScale2024` | scope | `Andalucia_scale_2024` | `src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md` |
 | `AndaluciaGeneralScale2025` | scope | `Andalucia_scale_2025` | `src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md` |
 | `AndaluciaGrossTax` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
@@ -10966,6 +11023,7 @@ Dependencias: `Fiscal_types`
 | `AndaluciaTaxpayerAllowance2024` | scope | `Andalucia_minimum_2024` | `src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md` |
 | `AndaluciaTaxpayerAllowance2025` | scope | `Andalucia_minimum_2025` | `src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md` |
 | `AndaluciaTaxpayerDisabilityDeduction` | scope | `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` |
+| `AndaluciaTaxpayerMinimum2023` | scope | `Andalucia_minimum_2023` | `src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md` |
 | `AndaluciaVeterinaryExpensesDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
 | `AragonAutonomyTrainingDeduction` | scope | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` |
 | `AragonBirthOrAdoptionChild` | structure | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
@@ -12057,6 +12115,7 @@ Dependencias: `Fiscal_types`
 | `ValenciaFosterCareDeduction` | scope | `Valencia_birth_and_foster_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md` |
 | `ValenciaFosteredMinor` | structure | `Valencia_birth_and_foster_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md` |
 | `ValenciaGeneralScale` | scope | `Valencia_scale` | `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md` |
+| `ValenciaGeneralScale2023` | scope | `Valencia_scale_2023` | `src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md` |
 | `ValenciaGeneralScale2024` | scope | `Valencia_scale_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md` |
 | `ValenciaGeneralScale2025` | scope | `Valencia_scale_2025` | `src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md` |
 | `ValenciaGrossTax` | scope | `Valencia_scale` | `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md` |
@@ -12083,6 +12142,7 @@ Dependencias: `Fiscal_types`
 | `ValenciaTaxpayerAllowance` | scope | `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` |
 | `ValenciaTaxpayerAllowance2024` | scope | `Valencia_minimum_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md` |
 | `ValenciaTaxpayerAllowance2025` | scope | `Valencia_minimum_2025` | `src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md` |
+| `ValenciaTaxpayerMinimum2023` | scope | `Valencia_minimum_2023` | `src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md` |
 | `ValenciaValencianLanguageDonationsDeduction` | scope | `Valencia_cultural_patronage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md` |
 | `ValenciaWorkFamilyReconciliationDeduction` | scope | `Valencia_childcare_and_reconciliation_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md` |
 | `ValenciaWorkRelocationLeaseDeduction` | scope | `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` |

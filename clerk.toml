@@ -25,7 +25,7 @@ backends = ["ocaml", "python", "c"]
 
 [[target]]
 name = "ccaa_2023"
-modules = ["Fiscal_types", "Fiscal_math", "Galicia_scale_2023", "Galicia_minimum_2023", "Madrid_scale_2023", "Madrid_minimum_2023"]
+modules = ["Fiscal_types", "Fiscal_math", "Galicia_scale_2023", "Galicia_minimum_2023", "Madrid_scale_2023", "Madrid_minimum_2023", "Andalucia_scale_2023", "Andalucia_minimum_2023", "Valencia_scale_2023", "Valencia_minimum_2023"]
 tests = ["src/core/tests/"]
 backends = ["ocaml", "python", "c"]
 

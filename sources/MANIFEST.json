@@ -942,6 +942,36 @@
       "source_updated_at": "2026-12-23T18:25:00Z",
       "source_effective_date": "2025-12-31",
       "notes": "Instantánea histórica auténtica de legalize-es al cierre del ejercicio 2025 (31-12-2025)."
+    },
+    {
+      "id": "CCAA_ANDALUCIA_2023",
+      "boe_id": "BOE-A-2021-17915",
+      "ccaa": "andalucia",
+      "title": "Ley 5/2021, de 20 de octubre, de Tributos Cedidos de la Comunidad Autónoma de Andalucía",
+      "tax_year": 2023,
+      "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+      "local_path": "sources/ccaa/2023/andalucia/BOE-A-2021-17915.md",
+      "commit": "56f5dea9cd49f145365820ee1b7cb0079fa5b087",
+      "sha256": "15db6863292dffcde18211d897e8fe9e8737821a5760f7e9e58a3fc08fda4247",
+      "bytes": 187168,
+      "source_updated_at": "2026-12-23T18:40:00Z",
+      "source_effective_date": "2023-12-31",
+      "notes": "Instantánea histórica auténtica de legalize-es al cierre del ejercicio 2023 (31-12-2023)."
+    },
+    {
+      "id": "CCAA_COMUNITAT_VALENCIANA_2023",
+      "boe_id": "BOE-A-1998-8202",
+      "ccaa": "comunitat_valenciana",
+      "title": "Ley 13/1997, de 23 de diciembre, por la que se regula el tramo autonómico del Impuesto sobre la Renta de las Personas Físicas y restantes tributos cedidos",
+      "tax_year": 2023,
+      "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+      "local_path": "sources/ccaa/2023/comunitat_valenciana/BOE-A-1998-8202.md",
+      "commit": "70ddcb1c81fdbf24d191b0b89731c8bdf34e175e",
+      "sha256": "533d1833257e866621875342cdee19eadfde4827a9f13f4b550a43bc3cd6d4aa",
+      "bytes": 387333,
+      "source_updated_at": "2026-12-23T18:40:00Z",
+      "source_effective_date": "2023-12-31",
+      "notes": "Instantánea histórica auténtica de legalize-es al cierre del ejercicio 2023 (31-12-2023)."
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."

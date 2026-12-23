@@ -832,6 +832,54 @@
         ]
       },
       "note": "Mínimos personales y familiares Comunitat Valenciana 2025 (fuente CCAA_COMUNITAT_VALENCIANA_2025)."
+    },
+    "src/ccaa/2023/andalucia/andalucia_scale_2023.catala_en.md": {
+      "module_name": "Andalucia_scale_2023",
+      "wave": "2",
+      "ccaa": "andalucia",
+      "role": "core",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-23"
+        ]
+      },
+      "note": "Escala autonómica IRPF Andalucía 2023 (fuente CCAA_ANDALUCIA_2023)."
+    },
+    "src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md": {
+      "module_name": "Andalucia_minimum_2023",
+      "wave": "2",
+      "ccaa": "andalucia",
+      "role": "core",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-23-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Andalucía 2023 (fuente CCAA_ANDALUCIA_2023)."
+    },
+    "src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md": {
+      "module_name": "Valencia_scale_2023",
+      "wave": "2",
+      "ccaa": "comunitat_valenciana",
+      "role": "core",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-2"
+        ]
+      },
+      "note": "Escala autonómica IRPF Comunitat Valenciana 2023 (fuente CCAA_COMUNITAT_VALENCIANA_2023)."
+    },
+    "src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md": {
+      "module_name": "Valencia_minimum_2023",
+      "wave": "2",
+      "ccaa": "comunitat_valenciana",
+      "role": "core",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-2-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Comunitat Valenciana 2023 (fuente CCAA_COMUNITAT_VALENCIANA_2023)."
     }
   },
   "module_overrides": {},

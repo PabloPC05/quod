@@ -10,13 +10,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 4,
+        "pendiente": 6,
         "validado_aeat": 0
       },
-      "modules_in_src": 16,
-      "modules_progress_bar": "███████████████▓▓▓▓▓",
-      "modules_total_scope": 16,
-      "modules_verified_pct": 75.0,
+      "modules_in_src": 18,
+      "modules_progress_bar": "█████████████▓▓▓▓▓▓▓",
+      "modules_total_scope": 18,
+      "modules_verified_pct": 66.7,
       "norm_id": "CCAA_ANDALUCIA",
       "norm_percentages": {
         "non_computational_of_total": 3.2,
@@ -418,13 +418,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 4,
+        "pendiente": 6,
         "validado_aeat": 0
       },
-      "modules_in_src": 28,
-      "modules_progress_bar": "█████████████████▓▓▓",
-      "modules_total_scope": 28,
-      "modules_verified_pct": 85.7,
+      "modules_in_src": 30,
+      "modules_progress_bar": "████████████████▓▓▓▓",
+      "modules_total_scope": 30,
+      "modules_verified_pct": 80.0,
       "norm_id": "CCAA_COMUNITAT_VALENCIANA",
       "norm_percentages": {
         "non_computational_of_total": 15.4,
@@ -820,7 +820,7 @@
       "indexed": true,
       "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
       "local_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
-      "modules_count": 15,
+      "modules_count": 17,
       "norm_id": "CCAA_ANDALUCIA",
       "percentages": {
         "non_computational_of_total": 3.2,
@@ -1206,7 +1206,7 @@
       "indexed": true,
       "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
       "local_path": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
-      "modules_count": 28,
+      "modules_count": 30,
       "norm_id": "CCAA_COMUNITAT_VALENCIANA",
       "percentages": {
         "non_computational_of_total": 15.4,
@@ -2646,14 +2646,14 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 24,
+        "pendiente": 28,
         "validado_aeat": 4
       },
-      "modules_in_src": 276,
+      "modules_in_src": 280,
       "modules_progress_bar": "██████████████▓▓░░░░",
-      "modules_total_scope": 350,
-      "modules_verified_pct": 72.0,
-      "modules_with_effective_catala": 276,
+      "modules_total_scope": 354,
+      "modules_verified_pct": 71.2,
+      "modules_with_effective_catala": 280,
       "planned_without_src_file": 74,
       "precepts_by_state": {
         "auditado": 260,
@@ -3121,6 +3121,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Andalucia_scale_2023",
+              "module_path": "src/ccaa/2023/andalucia/andalucia_scale_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Andalucia_scale_2024",
               "module_path": "src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md",
               "ticket_ids": []
@@ -3154,6 +3161,13 @@
           "label": "art. 23-bis",
           "line": 539,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Andalucia_minimum_2023",
+              "module_path": "src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -11109,6 +11123,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Valencia_scale_2023",
+              "module_path": "src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Valencia_scale_2024",
               "module_path": "src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md",
               "ticket_ids": []
@@ -11142,6 +11163,13 @@
           "label": "art. 2-bis",
           "line": 194,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Valencia_minimum_2023",
+              "module_path": "src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -20657,6 +20685,106 @@
             "art-1"
           ],
           "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "andalucia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Andalucia_minimum_2023",
+      "module_path": "src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2021-17915",
+          "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+          "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+          "norm_id": "CCAA_ANDALUCIA",
+          "precepts": [
+            "art-23-bis"
+          ],
+          "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "andalucia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Andalucia_scale_2023",
+      "module_path": "src/ccaa/2023/andalucia/andalucia_scale_2023.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2021-17915",
+          "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+          "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
+          "norm_id": "CCAA_ANDALUCIA",
+          "precepts": [
+            "art-23"
+          ],
+          "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "comunitat_valenciana",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Valencia_minimum_2023",
+      "module_path": "src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1998-8202",
+          "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
+          "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+          "norm_id": "CCAA_COMUNITAT_VALENCIANA",
+          "precepts": [
+            "art-2-bis"
+          ],
+          "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "comunitat_valenciana",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Valencia_scale_2023",
+      "module_path": "src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1998-8202",
+          "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
+          "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+          "norm_id": "CCAA_COMUNITAT_VALENCIANA",
+          "precepts": [
+            "art-2"
+          ],
+          "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
         }
       ],
       "reports_present": [],
@@ -33794,13 +33922,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 98,
+        "pendiente": 102,
         "validado_aeat": 11
       },
       "planned_without_src_file": 93,
       "skeletons_only": 11,
-      "total_in_src": 418,
-      "with_effective_catala": 407
+      "total_in_src": 422,
+      "with_effective_catala": 411
     },
     "percentages": {
       "non_computational_of_total": 6.1,
