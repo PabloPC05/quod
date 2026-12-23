@@ -170,8 +170,6 @@ def evaluate_irpf_2025_validated(case: Any, *, backend: str = "c") -> Mapping[tb
             "Minimo_personal_2025", "TaxpayerPersonalAllowance2025", LIRPF,
             taxpayer_birth_date=chosen.date(birth.year, birth.month, birth.day),
             accrual_date=chosen.date(accrual.year, accrual.month, accrual.day),
-            deceased_during_tax_year=chosen.boolean(False),
-            death_date=chosen.option(None),
         )
         state_allowance = state_minimum.taxpayer_personal_allowance
         regional_allowance = regional_minimum.regional_taxpayer_personal_allowance
