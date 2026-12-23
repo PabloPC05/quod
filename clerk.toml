@@ -7,7 +7,7 @@ default_targets = ["lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "lis_20
 
 [[target]]
 name = "lirpf_2025"
-modules = ["Fiscal_types", "Fiscal_math", "Employment_net_2025", "Minimo_personal_2025", "State_gross_tax_2025"]
+modules = ["Fiscal_types", "Fiscal_math", "Employment_gross_2025", "Employment_net_2025", "Real_estate_income_2025", "Movable_capital_income_2025", "Minimo_personal_2025", "Joint_filing_2025", "Tax_bases_integration_2025", "Tax_base_reductions_2025", "State_gross_tax_2025", "State_deductions_2025", "Differential_deductions_2025"]
 tests = ["src/core/tests/", "src/lirpf/tests/"]
 backends = ["ocaml", "python", "c"]
 

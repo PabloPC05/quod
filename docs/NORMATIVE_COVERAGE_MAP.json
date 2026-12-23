@@ -189,6 +189,118 @@
         ]
       },
       "note": "Mínimo del contribuyente autonómico IRPF 2025 de Madrid (IR25-MA-01, fuente CCAA_MADRID_2025)."
+    },
+    "src/lirpf/2025/employment_gross_2025.catala_en.md": {
+      "module_name": "Employment_gross_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-17",
+          "art-18",
+          "art-42",
+          "art-43"
+        ]
+      },
+      "note": "Rendimientos íntegros del trabajo y retribución en especie IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/movable_capital_income_2025.catala_en.md": {
+      "module_name": "Movable_capital_income_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-25",
+          "art-26"
+        ]
+      },
+      "note": "Rendimientos del capital mobiliario IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/real_estate_income_2025.catala_en.md": {
+      "module_name": "Real_estate_income_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-22",
+          "art-23",
+          "art-24"
+        ]
+      },
+      "note": "Rendimientos del capital inmobiliario y reducciones de alquiler IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/tax_bases_integration_2025.catala_en.md": {
+      "module_name": "Tax_bases_integration_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-44",
+          "art-45",
+          "art-46",
+          "art-47",
+          "art-48",
+          "art-49"
+        ]
+      },
+      "note": "Integración y compensación de rentas IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/tax_base_reductions_2025.catala_en.md": {
+      "module_name": "Tax_base_reductions_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-50",
+          "art-51",
+          "art-52",
+          "art-53",
+          "art-54",
+          "art-55"
+        ]
+      },
+      "note": "Reducciones de la base imponible y planes de pensiones IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/joint_filing_2025.catala_en.md": {
+      "module_name": "Joint_filing_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-82",
+          "art-83",
+          "art-84"
+        ]
+      },
+      "note": "Tributación conjunta IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/state_deductions_2025.catala_en.md": {
+      "module_name": "State_deductions_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-67",
+          "art-68",
+          "art-69",
+          "art-70"
+        ]
+      },
+      "note": "Deducciones y cuota líquida estatal IRPF 2025 (fuente LIRPF_35_2006_2025)."
+    },
+    "src/lirpf/2025/differential_deductions_2025.catala_en.md": {
+      "module_name": "Differential_deductions_2025",
+      "wave": "1",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-79",
+          "art-80",
+          "art-81",
+          "art-81-bis"
+        ]
+      },
+      "note": "Deducciones en cuota diferencial IRPF 2025 (fuente LIRPF_35_2006_2025)."
     }
   },
   "module_overrides": {},

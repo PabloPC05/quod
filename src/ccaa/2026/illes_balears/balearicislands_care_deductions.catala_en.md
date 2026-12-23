@@ -139,9 +139,10 @@ Cuando, de acuerdo con el mencionado precepto legal, dos o más contribuyentes t
    incremento se compone en `decimal` y la categoría especial prevalece sobre la general, porque la
    especial es la más específica de las dos y no se acumulan.
 8. **Prorrateo del tope por días (art. 6 bis.5).** El límite máximo se multiplica por la fracción
-   `días menores de seis años / días del año natural`, acotada en `[0, 1]` (ADR 003 §3.e.2) para que
-   un contador fuera de dominio no amplíe el tope; 0 días dejan la deducción en `$0` y el año entero
-   la deja íntegra. El llamador cuenta los días con `completed_age < 6` a cada fecha (ADR 003 §1.3).
+   `suma de días menores de seis años de todos los descendientes o acogidos / días del año natural`,
+   sin techo en 1 (ADR 006 §18): dos menores durante todo un año duplican el tope. 0 días dejan la
+   deducción en `$0`; el divisor se blinda con `Integer.max of (…, 1)`. El llamador suma los días con
+   `completed_age < 6` de cada menor a cada fecha (ADR 003 §1.3).
 9. **Requisitos personales (art. 6 bis.2.a, 2.c y 3).** Que el contribuyente desarrolle actividades
    por cuenta ajena o propia, que el pago no sea en efectivo y que la persona contratada esté dada
    de alta en la Seguridad Social son hechos acreditados del llamador y llegan como booleanos; el
@@ -343,14 +344,14 @@ scope BalearicIslandsChildcareDeduction:
 
   # Art. 6 bis.5: «el límite máximo de la deducción se tiene que prorratear por la suma del número de
   # días en qué los descendientes o acogidos hayan sido menores de seis años durante el año natural».
-  # La fracción de días se acota en `[0, 1]` (ADR 003 §3.e.2) y el divisor se blinda con
-  # `Integer.max of (…, 1)` (ADR 003 §4.4).
+  # Se aplica la suma de días de todos los descendientes o acogidos; por ello la fracción puede
+  # superar 1 cuando los días acumulados exceden los días del año (ADR 006 §18). El suelo en cero
+  # y el divisor seguro se conservan (ADR 003 §4.4).
   definition maximum_deduction equals
     (if enhanced_rate_applies then 900.0 else 660.0)
     * (Decimal.max of (0.0,
-        (Decimal.min of (1.0,
-          ((decimal of days_under_six)
-           / (decimal of (Integer.max of (period_days, 1))))))))
+        ((decimal of days_under_six)
+         / (decimal of (Integer.max of (period_days, 1))))))
 
   # Art. 6 bis.2.a) y c) y art. 6 bis.3: actividades por cuenta ajena o propia generadoras de
   # rendimientos del trabajo o de actividades económicas, pago por medios distintos del efectivo y

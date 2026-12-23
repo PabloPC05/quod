@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 369 |
-| Scopes | 816 |
-| Estructuras | 82 |
-| Enumeraciones | 100 |
-| Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7784 |
+| Módulos | 377 |
+| Scopes | 842 |
+| Estructuras | 87 |
+| Enumeraciones | 103 |
+| Variantes de enumeración | 486 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8208 |
 
 ## 1. Resumen por módulo
 
@@ -343,9 +343,17 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | 2 | 0 | 1 | — |
 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | 2 | 0 | 0 | — |
+| `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` | 6 | 4 | 1 | `Fiscal_types` |
+| `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` | 7 | 2 | 0 | `Fiscal_types` |
+| `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
 | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Joint_filing` |
+| `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` | 3 | 0 | 0 | `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income` |
 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | 4 | 0 | 2 | `Differential_deductions`, `Fiscal_math`, `Fiscal_types` |
 | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` | 3 | 0 | 2 | `Fiscal_types` |
 | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` | 2 | 0 | 0 | `Business_direct_estimation`, `Fiscal_types` |
@@ -7710,6 +7718,111 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `voluntary_period_end_date` (date)
 
+### `Differential_deductions_2025` — `src/lirpf/2025/differential_deductions_2025.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`DisabledRelativeDeduction2025`**
+
+- entradas: `contributions_limit_applies` (boolean), `relative` (DisabledRelative2025)
+- internos: `computed_deduction` (money), `limit_shortens_deduction` (boolean), `requirements_met` (boolean), `requirements_not_met` (boolean)
+- sub-scopes: —
+- salidas: `deduction` (money)
+
+**`DisabledSpouseDeduction2025`**
+
+- entradas: `contributions_limit_applies` (boolean), `spouse` (DisabledSpouse2025)
+- internos: `computed_deduction` (money), `income_within_limit` (boolean), `limit_shortens_deduction` (boolean), `requirements_met` (boolean), `requirements_not_met` (boolean)
+- sub-scopes: —
+- salidas: `deduction` (money)
+
+**`InternationalDoubleTaxation2025`**
+
+- entradas: `foreign_income` (money), `foreign_tax_paid` (money), `income_type_gross_tax` (money), `net_tax_liability` (money), `positive_income_components` (money), `taxable_base` (money), `total_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_average_tax_rate` (optional of decimal), `effective_rate_limit` (money), `foreign_taxed_taxable_base` (money), `international_double_taxation_deduction` (money)
+
+**`LargeFamilyAndDisabilityDeduction2025`**
+
+- entradas: `advance_payment_received` (money), `advance_payment_requested` (boolean), `disabled_relatives` (list of DisabledRelative2025), `disabled_spouse` (optional of DisabledSpouse2025), `large_family_situations` (list of LargeFamilySituation2025), `performs_registered_activity` (boolean), `receives_seventh_paragraph_benefits` (boolean)
+- internos: `activity_or_benefit_requirement_met` (boolean), `activity_or_benefit_requirement_not_met` (boolean), `contributions_limit_applies` (boolean)
+- sub-scopes: —
+- salidas: `disabled_ascendants_deduction` (money), `disabled_descendants_deduction` (money), `disabled_spouse_deduction` (money), `large_family_and_disability_deduction` (money), `large_family_and_disability_deduction_against_final_tax_due` (money), `large_family_deduction` (money)
+
+**`LargeFamilyDeduction2025`**
+
+- entradas: `contributions_limit_applies` (boolean), `situation` (LargeFamilySituation2025)
+- internos: `children_exceeding_minimum_increment` (money), `limit_shortens_base_amount` (boolean), `limited_base_amount` (money), `proportional_base_amount` (money), `requirements_met` (boolean), `requirements_not_met` (boolean), `special_category_increment` (money)
+- sub-scopes: —
+- salidas: `deduction` (money)
+
+**`MaternityDeduction2025`**
+
+- entradas: `accrual_date` (date), `advance_payment_received` (money), `advance_payment_requested` (boolean), `children` (list of MaternityChild2025)
+- internos: `children_generating_maternity_deduction` (list of MaternityChild2025), `children_meeting_requirements_except_age` (list of MaternityChild2025)
+- sub-scopes: —
+- salidas: `maternity_custody_increment` (money), `maternity_deduction` (money), `maternity_deduction_against_final_tax_due` (money), `total_maternity_deduction` (money)
+
+#### Estructuras
+
+**`DisabledRelative2025`**
+
+- datos: `disability_level` (Fiscal_types.DisabilityLevel), `entitled_to_family_minimum` (boolean), `months_meeting_requirements` (integer), `relative_kind` (DisabledRelativeKind2025), `social_security_contributions` (money), `taxpayers_sharing_deduction` (integer)
+
+**`DisabledSpouse2025`**
+
+- datos: `months_meeting_requirements` (integer), `social_security_contributions` (money), `spouse_disability_level` (Fiscal_types.DisabilityLevel), `spouse_generates_disability_relative_deduction` (boolean), `spouse_legally_separated` (boolean), `spouse_non_exempt_annual_income` (money), `taxpayers_sharing_deduction` (integer)
+
+**`LargeFamilySituation2025`**
+
+- datos: `children_exceeding_minimum_number` (integer), `large_family_member` (boolean), `months_meeting_requirements` (integer), `separated_or_unmarried_ascendant_with_two_children` (boolean), `social_security_contributions` (money), `special_category` (boolean), `taxpayers_sharing_deduction` (integer)
+
+**`MaternityChild2025`**
+
+- datos: `custody_expense_months` (integer), `custody_expenses` (money), `entitled_to_descendants_minimum` (boolean), `entitlement_start_date` (date), `months_with_entitlement` (integer), `social_security_registered_at_birth` (boolean), `social_security_registered_later_with_30_days` (boolean), `taxpayers_sharing_deduction` (integer), `unemployment_benefit_at_birth` (boolean)
+
+#### Enumeraciones
+
+**`DisabledRelativeKind2025`**
+
+- variantes: `Descendant`, `Ascendant`
+
+### `Employment_gross_2025` — `src/lirpf/2025/employment_gross_2025.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`GrossEmploymentIncome2025`**
+
+- entradas: `in_kind_income` (money), `monetary_compensations` (money), `reclassified_as_business_income` (boolean), `taxable_travel_and_subsistence_allowances` (money)
+- internos: `total_compensations` (money)
+- sub-scopes: —
+- salidas: `gross_employment_income` (money)
+
+**`InKindValuation2025`**
+
+- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass2025), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
+- internos: `catastral_base_amount` (money), `catastral_value_percentage` (decimal), `company_shares_exempt_limit` (money), `health_insurance_exempt_limit` (money), `housing_valuation` (money), `statutory_exempt_amount` (money), `vehicle_use_base` (money), `vehicle_valuation` (money)
+- sub-scopes: —
+- salidas: `exempt_amount` (money), `gross_value` (money), `taxable_in_kind_income` (money), `valuation_amount` (money)
+
+**`IrregularWorkReduction2025`**
+
+- entradas: `article_17_2_a_benefit` (boolean), `derives_from_termination_of_employment_or_mercantile_relationship` (boolean), `employer_contributions_imputed_reducing_tax_base` (boolean), `generation_period_over_two_years` (boolean), `gross_amount` (money), `imputed_in_single_tax_period` (boolean), `invalidity_benefit` (boolean), `is_article_17_2_a_1_or_2_benefit` (boolean), `more_than_two_years_since_first_contribution` (boolean), `notoriously_irregular_in_time` (boolean), `paid_as_income_stream` (boolean), `received_in_capital_form` (boolean), `reduction_applied_in_previous_five_tax_periods` (boolean)
+- internos: `eligible_capital_benefit_art_18_3` (boolean), `eligible_irregular_income_art_18_2` (boolean), `generation_period_allows_reduction` (boolean), `qualifies_as_irregular_income` (boolean), `reduction_base_cap` (money)
+- sub-scopes: —
+- salidas: `irregular_work_reduction` (money)
+
+#### Enumeraciones
+
+**`InKindEmploymentIncomeClass2025`**
+
+- variantes: `PayerOwnedHousing`, `RentedHousing`, `VehicleDelivery`, `VehicleUse`, `SubsidisedLoan`, `PayerCost`, `CompanyCanteen`, `HealthInsurance`, `PublicTransportCard`, `CompanyShares`, `TrainingNotInKind`, `AccidentInsuranceNotInKind`
+
 ### `Employment_net_2025` — `src/lirpf/2025/employment_net_2025.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -7736,6 +7849,38 @@ Dependencias: `Fiscal_types`
 - internos: `income_computed_after_art_18_2` (money), `net_employment_income_before_reduction` (money), `reduction_applied` (boolean)
 - sub-scopes: —
 - salidas: `net_employment_income` (money)
+
+### `Joint_filing_2025` — `src/lirpf/2025/joint_filing_2025.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`FamilyUnitEligibility2025`**
+
+- entradas: `all_members_are_taxpayers` (boolean), `belongs_to_another_family_unit` (boolean), `children` (list of FamilyUnitChild2025), `joint_filing_option_expressed` (boolean), `legally_separated` (boolean), `marital_bond` (boolean), `no_declaration_filed` (boolean), `option_not_manifested_within_10_days_of_requirement` (boolean), `some_member_files_individually` (boolean)
+- internos: `children_of_parent_and_children_modality` (list of FamilyUnitChild2025), `parent_and_children_modality_available` (boolean), `single_family_unit_membership` (boolean), `spouses_modality_available` (boolean)
+- sub-scopes: —
+- salidas: `children_meeting_rule_1_requirements` (list of FamilyUnitChild2025), `family_unit_modality` (FamilyUnitModality2025), `filing_mode` (Fiscal_types.FilingMode), `may_file_jointly` (boolean)
+
+**`JointFilingReduction2025`**
+
+- entradas: `family_unit_modality` (FamilyUnitModality2025), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `lives_with_parent_of_a_member_child` (boolean), `savings_tax_base` (money)
+- internos: `reduction_remaining` (money)
+- sub-scopes: —
+- salidas: `general_tax_base_after_joint_filing_reduction` (money), `joint_filing_reduction` (money), `reduction_applied_to_general_base` (money), `reduction_applied_to_savings_base` (money), `savings_tax_base_after_joint_filing_reduction` (money)
+
+#### Estructuras
+
+**`FamilyUnitChild2025`**
+
+- datos: `cohabits_with_taxpayer` (boolean), `is_minor` (boolean), `judicially_incapacitated` (boolean), `lives_independently_with_parental_consent` (boolean), `subject_to_prorogued_or_rehabilitated_parental_authority` (boolean)
+
+#### Enumeraciones
+
+**`FamilyUnitModality2025`**
+
+- variantes: `SpousesModality`, `ParentAndChildrenModality`, `NotInFamilyUnit`
 
 ### `Minimo_personal_2025` — `src/lirpf/2025/minimo_personal_2025.catala_en.md`
 
@@ -7802,6 +7947,94 @@ Dependencias: `Fiscal_types`
 
 - datos: `adoption_or_foster_care_increase_period` (boolean), `death_date` (optional of date), `declaration_income` (money), `descendant_birth_date` (date), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `lives_with_taxpayer` (boolean), `non_exempt_annual_income` (money), `requires_assistance_or_reduced_mobility` (boolean), `taxpayers_sharing_minimum` (integer)
 
+### `Movable_capital_income_2025` — `src/lirpf/2025/movable_capital_income_2025.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`GeneralMovableCapital2025`**
+
+- entradas: `image_rights_in_economic_activity` (boolean), `image_rights_income` (money), `intellectual_property_affected_to_economic_activity` (boolean), `intellectual_property_author_is_taxpayer` (boolean), `intellectual_property_income` (money), `movable_property_lease_income` (money), `movable_property_lease_is_economic_activity` (boolean), `technical_assistance_in_economic_activity` (boolean), `technical_assistance_income` (money)
+- internos: `qualifying_image_rights_income` (money), `qualifying_intellectual_property_income` (money), `qualifying_movable_property_lease_income` (money), `qualifying_technical_assistance_income` (money)
+- sub-scopes: —
+- salidas: `gross_general_movable_capital_income` (money)
+
+**`NetMovableCapitalIncome2025`**
+
+- entradas: `accrued_in_single_tax_period` (boolean), `administration_and_deposit_expenses` (money), `assistance_technical_and_lease_expenses` (money), `generation_period_exceeds_two_years` (boolean), `gross_general_movable_capital_income` (money), `gross_movable_capital_income` (money), `irregularly_obtained_in_time` (boolean)
+- internos: `deductible_expenses` (money), `net_income_before_reduction` (money), `reduction_base` (money), `reduction_qualifies` (boolean)
+- sub-scopes: —
+- salidas: `movable_capital_income_reduction` (money), `net_general_movable_capital_income` (money), `net_movable_capital_income` (money)
+
+**`SavingsMovableCapital2025`**
+
+- entradas: `benefits_distributed_from_equity_reserves` (money), `capitalization_insurance_and_annuity_income` (money), `debt_securities_accessory_expenses` (money), `debt_securities_acquisition_value` (money), `debt_securities_transfer_value` (money), `deferred_price_in_habitual_economic_activity` (boolean), `equity_value_of_last_closed_year` (money), `gratuitous_inter_vivos_transmission` (boolean), `interest_income` (money), `price_deferral_consideration` (money), `profit_participation_income` (money), `share_acquisition_value` (money), `share_premium_distribution_amount` (money), `share_premium_from_unlisted_securities` (boolean), `transmission_by_reason_of_death` (boolean), `unavailable_reserves_generated_after_acquisition` (money)
+- internos: `applicable_equity_value` (money), `debt_securities_difference` (money), `debt_securities_income` (money), `equity_value_difference` (money), `price_deferral_income` (money), `share_premium_income` (money)
+- sub-scopes: —
+- salidas: `gross_savings_movable_capital_income` (money)
+
+### `Real_estate_income_2025` — `src/lirpf/2025/real_estate_income_2025.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`NetRealEstateIncome_2025`**
+
+- entradas: `amount_paid_for_all_concepts` (money), `imputed_income` (money), `residential_lease_reduction` (money), `tenant_is_relative_up_to_third_degree` (boolean), `total_deductible_expenses` (money), `value_added_tax_or_igic` (money)
+- internos: `net_income_before_lease_reduction` (money)
+- sub-scopes: —
+- salidas: `gross_real_estate_income` (money), `net_real_estate_income` (money)
+
+**`RealEstateDeductibleExpenses_2025`**
+
+- entradas: `acquisition_cost_satisfied` (money), `cadastral_value_excluding_land` (money), `claimed_amortization` (money), `doubtful_balances` (money), `doubtful_balances_meet_requirements` (boolean), `financing_and_repair_expenses` (money), `gross_real_estate_income` (money), `non_state_taxes_and_charges` (money), `other_necessary_expenses` (money), `third_party_personal_services` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_amortization` (money), `deductible_doubtful_balances` (money), `deductible_financing_and_repair_expenses` (money), `financing_and_repair_carryforward` (money), `total_deductible_expenses` (money)
+
+**`ResidentialLeaseReduction_2025`**
+
+- entradas: `contract_signed_before_2023_05_26` (boolean), `dwelling_lease` (boolean), `first_lease_in_tensioned_zone_with_young_tenant` (boolean), `net_income_before_reduction` (money), `net_income_self_assessed_before_verification` (boolean), `new_contract_by_same_lessor` (boolean), `qualifying_social_housing_arrangement` (boolean), `rehabilitated_in_previous_two_years` (boolean), `rent_reduction_percentage` (decimal)
+- internos: `reduction_premises_met` (boolean), `reduction_rate` (decimal), `rent_reduced_more_than_five_percent` (boolean)
+- sub-scopes: —
+- salidas: `net_income_after_reduction` (money), `residential_lease_reduction` (money)
+
+### `State_deductions_2025` — `src/lirpf/2025/state_deductions_2025.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`DonationsDeduction2025`**
+
+- entradas: `donations_to_foundations_and_public_utility_associations` (money), `general_taxable_base` (money), `ley_49_2002_deduction_base` (money), `ley_49_2002_effective_rate` (decimal), `political_party_dues_and_contributions` (money), `savings_taxable_base` (money)
+- internos: `base_scale_factor` (decimal), `contributor_taxable_base` (money), `deduction_base_limit` (money), `donations_deduction_base` (money), `foundations_and_associations_deduction` (money), `political_party_contribution_base` (money), `political_party_contribution_deduction` (money)
+- sub-scopes: —
+- salidas: `applied_deduction_base` (money), `donations_deduction` (money), `ley_49_2002_deduction` (money)
+
+**`PrimaryResidenceTransitionalDeduction2025`**
+
+- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `maximum_annual_deduction_base` (money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
+- internos: `any_transitional_route_available` (boolean), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
+- sub-scopes: —
+- salidas: `primary_residence_transitional_deduction` (money), `primary_residence_transitional_deduction_base` (money)
+
+**`StartupInvestmentDeduction2025`**
+
+- entradas: `amounts_with_regional_deduction` (money), `entity_and_holding_requirements_failed` (boolean), `patrimony_at_period_end` (money), `patrimony_at_period_start` (money), `subscription_amounts_paid` (money)
+- internos: `deduction_base_without_limit` (money), `maximum_deduction_base` (money), `patrimony_increase` (money), `patrimony_increase_insufficient` (boolean)
+- sub-scopes: —
+- salidas: `startup_investment_deduction` (money), `startup_investment_deduction_base` (money)
+
+**`StateNetTaxLiability2025`**
+
+- entradas: `article_68_1_deduction` (money), `article_68_2_to_68_5_deductions` (money), `state_gross_tax` (money)
+- internos: `article_67_deduction_sum` (money), `half_of_article_68_2_to_68_5_deductions` (money), `state_net_tax_liability_before_floor` (money)
+- sub-scopes: —
+- salidas: `state_net_tax_liability` (money)
+
 ### `State_gross_tax_2025` — `src/lirpf/2025/state_gross_tax_2025.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Fiscal_types`
@@ -7835,6 +8068,53 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 - internos: —
 - sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `savings_base_gross_tax` (money), `state_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Tax_base_reductions_2025` — `src/lirpf/2025/tax_base_reductions_2025.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Joint_filing`
+
+#### Scopes
+
+**`PensionPlanReductionLimit2025`**
+
+- entradas: `business_contributions` (money), `carried_forward_contributions` (money), `company_collective_dependency_premiums` (money), `dependency_insurance_premiums` (money), `disability_plan_contributions_by_related_persons` (money), `disability_plan_contributions_by_taxpayer` (money), `employee_contributions_to_same_instrument` (money), `gross_employment_income_from_contributing_employer` (money), `net_employment_and_business_income` (money), `other_declarants_disability_plan_reductions` (money), `other_declarants_protected_patrimony_reductions` (money), `pension_plan_contributions` (money), `protected_patrimony_contributions` (money), `sectoral_and_own_business_plan_contributions` (money), `spouse_net_employment_and_business_income` (money), `spouse_prevision_social_contributions` (money)
+- internos: `business_contribution_increase` (money), `current_year_eligible_contributions` (money), `disability_plan_available_room` (money), `disability_plan_own_reduction` (money), `disability_plan_related_persons_claim` (money), `disability_plan_related_persons_share` (money), `disability_plan_related_persons_total_claims` (money), `limit_after_carried_forward` (money), `protected_patrimony_claim` (money), `protected_patrimony_total_claims` (money), `self_employed_plan_increase` (money), `spouse_meets_income_requirement` (boolean)
+- sub-scopes: —
+- salidas: `applicable_increases` (money), `company_collective_dependency_premium_reduction` (money), `dependency_insurance_premium_reduction` (money), `disability_plan_reduction` (money), `employee_contribution_cap` (money), `net_income_percentage_limit` (money), `prevision_social_limit` (money), `prevision_social_reduction` (money), `protected_patrimony_reduction` (money), `reduction_applied_to_carried_forward_contributions` (money), `reduction_applied_to_current_year_contributions` (money), `spouse_prevision_social_reduction` (money), `total_prevision_social_reduction` (money)
+
+**`TaxableBases2025`**
+
+- entradas: `compensatory_pension_and_alimony_reduction` (money), `disability_plan_reduction` (money), `family_unit_modality` (Joint_filing.FamilyUnitModality), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `lives_with_parent_of_a_member_child` (boolean), `prevision_social_reduction` (money), `professional_athletes_mutuality_reduction` (money), `protected_patrimony_reduction` (money), `savings_tax_base` (money)
+- internos: `compensatory_pension_applied_to_general_base` (money), `compensatory_pension_remaining` (money), `general_base_after_art_51` (money), `general_base_after_art_53` (money), `general_base_after_art_54` (money), `general_base_after_art_55` (money), `general_tax_base_after_joint_filing` (money), `savings_tax_base_after_joint_filing` (money)
+- sub-scopes: —
+- salidas: `general_reductions_applied` (money), `general_taxable_base` (money), `reduction_applied_to_savings_base` (money), `savings_taxable_base` (money)
+
+### `Tax_bases_integration_2025` — `src/lirpf/2025/tax_bases_integration_2025.catala_en.md`
+
+Dependencias: `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income`
+
+#### Scopes
+
+**`GeneralTaxBase2025`**
+
+- entradas: `business_net_income_after_reductions` (money), `cfc_imputed_income` (money), `corporate_transparency_imputed_income` (money), `excess_related_party_income` (money), `general_capital_gain_or_loss` (money), `image_rights_imputed_income` (money), `imputed_real_estate_income` (money), `net_employment_income` (money), `net_general_movable_capital_income` (money), `net_real_estate_income` (money), `pending_capital_losses_from_prior_years` (money), `tax_haven_iic_imputed_income` (money)
+- internos: `capital_gain_or_loss_balance` (money), `compensated_capital_loss` (money), `compensation_limit` (money), `income_and_imputation_balance` (money)
+- sub-scopes: —
+- salidas: `general_tax_base` (money), `pending_capital_loss_carried_forward` (money)
+
+**`RelatedEntityCapitalIncomeSplit2025`**
+
+- entradas: `participation_percentage` (decimal), `related_party_capital_ceded` (money), `related_party_equity_value` (money), `related_party_movable_capital_income` (money), `shareholding_relationship` (boolean)
+- internos: `excess_capital` (money), `excess_capital_share` (decimal), `relevant_participation_percentage` (decimal)
+- sub-scopes: —
+- salidas: `excess_related_party_income` (money)
+
+**`SavingsTaxBase2025`**
+
+- entradas: `excess_related_party_income` (money), `net_movable_capital_income` (money), `pending_movable_capital_income_loss_from_prior_years` (money), `pending_savings_capital_loss_from_prior_years` (money), `savings_capital_gain_or_loss` (money)
+- internos: `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `movable_capital_income_balance` (money), `savings_capital_balance` (money)
+- sub-scopes: —
+- salidas: `pending_movable_capital_income_loss_carried_forward` (money), `pending_savings_capital_loss_carried_forward` (money), `savings_tax_base` (money)
 
 ### `Beckham_regime` — `src/lirpf/2026/beckham_regime.catala_en.md`
 
@@ -9650,11 +9930,17 @@ Dependencias: `Fiscal_types`
 | `DisabilityAllowance2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `DisabilityLevel` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `DisabledRelative` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `DisabledRelative2025` | structure | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `DisabledRelativeDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `DisabledRelativeDeduction2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `DisabledRelativeKind` | enumeration | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `DisabledRelativeKind2025` | enumeration | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `DisabledSpouse` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `DisabledSpouse2025` | structure | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `DisabledSpouseDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `DisabledSpouseDeduction2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `DonationsDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
+| `DonationsDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `EmploymentIncomeReduction` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
 | `EmploymentIncomeReduction2025` | scope | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` |
 | `EmploymentWithholdingRate` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
@@ -9688,8 +9974,11 @@ Dependencias: `Fiscal_types`
 | `ExtremaduraYoungMortgageInterestDeduction` | scope | `Extremadura_rural_housing_deductions` | `src/ccaa/2026/extremadura/extremadura_rural_housing_deductions.catala_en.md` |
 | `ExtremaduraYoungOrTerrorismVictimHousingDeduction` | scope | `Extremadura_primary_housing_deductions` | `src/ccaa/2026/extremadura/extremadura_primary_housing_deductions.catala_en.md` |
 | `FamilyUnitChild` | structure | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
+| `FamilyUnitChild2025` | structure | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` |
 | `FamilyUnitEligibility` | scope | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
+| `FamilyUnitEligibility2025` | scope | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` |
 | `FamilyUnitModality` | enumeration | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
+| `FamilyUnitModality2025` | enumeration | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` |
 | `FilingMode` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `FilingObligation` | scope | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` |
 | `FixedWithholdings` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
@@ -9745,14 +10034,20 @@ Dependencias: `Fiscal_types`
 | `GaliciaThalidomideAidDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GeneralExemptions` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
 | `GeneralMovableCapital` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
+| `GeneralMovableCapital2025` | scope | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` |
 | `GeneralTaxBase` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
+| `GeneralTaxBase2025` | scope | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` |
 | `GrossEmploymentIncome` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
+| `GrossEmploymentIncome2025` | scope | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
 | `ImageRightsAndCFC` | scope | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` |
 | `ImputedRealEstateIncome` | scope | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` |
 | `InKindEmploymentIncomeClass` | enumeration | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
+| `InKindEmploymentIncomeClass2025` | enumeration | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
 | `InKindValuation` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
+| `InKindValuation2025` | scope | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
 | `IncomeAttributionRegime` | scope | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` |
 | `InternationalDoubleTaxation` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `InternationalDoubleTaxation2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `IpAccrual` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IpCeutaMelillaBonus` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
 | `IpExemptMinimum` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
@@ -9763,6 +10058,7 @@ Dependencias: `Fiscal_types`
 | `IpLiquidableBase` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
 | `IpStateScale` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
+| `IrregularWorkReduction2025` | scope | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
 | `IsdDonationAssetValue` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
 | `IsdDonationDeductibleAmounts` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
 | `IsdDonationReduction` | structure | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
@@ -9898,6 +10194,7 @@ Dependencias: `Fiscal_types`
 | `IvaUncollectibleCreditTerm` | enumeration | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
 | `IvaVehicleClass` | enumeration | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
 | `JointFilingReduction` | scope | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
+| `JointFilingReduction2025` | scope | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` |
 | `LaRiojaAgrarianFeesDeduction` | scope | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` |
 | `LaRiojaAuthorsCulturalGoodsDonationDeduction` | scope | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` |
 | `LaRiojaBicycleDeduction` | scope | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` |
@@ -9942,8 +10239,11 @@ Dependencias: `Fiscal_types`
 | `LaRiojaYoungHomeInvestmentDeduction` | scope | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` |
 | `LaRiojaYoungHomeRentDeduction` | scope | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` |
 | `LargeFamilyAndDisabilityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `LargeFamilyAndDisabilityDeduction2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `LargeFamilyDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `LargeFamilyDeduction2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `LargeFamilySituation` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `LargeFamilySituation2025` | structure | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `LgtAdministrationDelay` | structure | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
 | `LgtAdministrationDelayKind` | enumeration | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
 | `LgtAssessmentLiquidationDeadline` | scope | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` |
@@ -10118,7 +10418,9 @@ Dependencias: `Fiscal_types`
 | `MadridYoungSelfEmploymentDeduction` | scope | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` |
 | `MadridYoungStudiesDeduction` | scope | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
 | `MaternityChild` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `MaternityChild2025` | structure | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `MaternityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `MaternityDeduction2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `MinimumWithholdingRateCase` | enumeration | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `Modelo100StateReturn` | scope | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` |
 | `MurciaAscendantCareReconciliationDeduction` | scope | `Murcia_household_care_deductions` | `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md` |
@@ -10169,11 +10471,14 @@ Dependencias: `Fiscal_types`
 | `NetEmploymentIncome` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
 | `NetEmploymentIncome2025` | scope | `Employment_net_2025` | `src/lirpf/2025/employment_net_2025.catala_en.md` |
 | `NetMovableCapitalIncome` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
+| `NetMovableCapitalIncome2025` | scope | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` |
 | `NetRealEstateIncome` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
+| `NetRealEstateIncome_2025` | scope | `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` |
 | `ObjectiveEstimationLimits` | scope | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` |
 | `Over65AnnuityReinvestment` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `Over65PrimaryResidenceExemption` | scope | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `PensionPlanReductionLimit` | scope | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` |
+| `PensionPlanReductionLimit2025` | scope | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` |
 | `PfEconomicActivityClass` | enumeration | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` |
 | `PfEmploymentPaymentInKindOnAccount` | scope | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` |
 | `PfFarmingForestryAndObjectiveWithholding` | scope | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` |
@@ -10186,15 +10491,21 @@ Dependencias: `Fiscal_types`
 | `PfUrbanLeaseWithholding` | scope | `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` |
 | `PrimaryResidenceReinvestment` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `PrimaryResidenceTransitionalDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
+| `PrimaryResidenceTransitionalDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `ProgressiveScale` | scope | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
 | `QuarterlyInstallmentsMod130` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `RealEstateDeductibleExpenses` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
+| `RealEstateDeductibleExpenses_2025` | scope | `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` |
 | `RealEstateIncomeAsset` | enumeration | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
 | `RelatedEntityCapitalIncomeSplit` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
+| `RelatedEntityCapitalIncomeSplit2025` | scope | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` |
 | `ResidenceTerritory` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `ResidentialLeaseReduction` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
+| `ResidentialLeaseReduction_2025` | scope | `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` |
 | `SavingsMovableCapital` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
+| `SavingsMovableCapital2025` | scope | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` |
 | `SavingsTaxBase` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
+| `SavingsTaxBase2025` | scope | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` |
 | `ScaleBracket` | structure | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
 | `SeveranceExemption` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
 | `SimplifiedDirectExpenses` | scope | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` |
@@ -10226,17 +10537,20 @@ Dependencias: `Fiscal_types`
 | `SsRetaReducedQuotaEligibility` | scope | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` |
 | `SsSocialSecurityContingency` | enumeration | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` |
 | `StartupInvestmentDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
+| `StartupInvestmentDeduction2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `StartupReinvestmentExemption` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `StateGeneralScale` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
 | `StateGeneralScale2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
 | `StateGrossTax` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
 | `StateGrossTax2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
 | `StateNetTaxLiability` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
+| `StateNetTaxLiability2025` | scope | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` |
 | `StateSavingsScale` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
 | `StateSavingsScale2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
 | `TaxPeriod` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `TaxPeriodPrecondition` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `TaxableBases` | scope | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` |
+| `TaxableBases2025` | scope | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` |
 | `TaxpayerPersonalAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `TaxpayerPersonalAllowance2025` | scope | `Minimo_personal_2025` | `src/lirpf/2025/minimo_personal_2025.catala_en.md` |
 | `TemporalImputation` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |

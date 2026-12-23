@@ -2303,3 +2303,57 @@ que no tiene entrada que la exprese y por tanto no se puede probar; (iii) el sig
 del art. 6 bis.5 cuando solo **alguno** de los descendientes deja de ser menor de seis años, que el
 texto regula con matices y la interfaz resuelve con un único recuento de días; y (v) el grado de
 discapacidad y los 65 años del art. 6 quinquies, que la interfaz deja en el llamador.
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_W2IB11_Bis_Dos_Menores_730_Dias:
+  output result scope BalearicIslands_care_deductions.BalearicIslandsChildcareDeduction
+scope Test_Oracle_BalearicIslands_W2IB11_Bis_Dos_Menores_730_Dias:
+  # Cálculo literal independiente: 660,00 x (365 + 365) / 365 = 1.320,00; gasto al 40 % =
+  # 1.600,00, así que el límite acumulado da la deducción de 1.320,00.
+  definition result.childcare_expenses equals $4,000.00
+  definition result.days_under_six equals 730
+  definition result.period_days equals 365
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.taxpayer_birth_date equals |1980-01-01|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.disability_level equals None
+  definition result.entitled_to_disability_allowance equals false
+  definition result.large_family_general_or_single_parent_category equals false
+  definition result.large_family_special_category equals false
+  definition result.self_employment_days_in_period equals 0
+  definition result.taxpayer_works_for_third_parties_or_self_employed equals true
+  definition result.paid_by_means_other_than_cash equals true
+  definition result.care_employee_registered_with_social_security equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.childcare_deduction = $1,320.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_W2IB11_Bis_Dos_Menores_732_Dias_Bisiesto:
+  output result scope BalearicIslands_care_deductions.BalearicIslandsChildcareDeduction
+scope Test_Oracle_BalearicIslands_W2IB11_Bis_Dos_Menores_732_Dias_Bisiesto:
+  # Cálculo literal independiente para el año bisiesto: 660,00 x (366 + 366) / 366 =
+  # 1.320,00; 40 % x 4.000,00 = 1.600,00, por lo que se aplica el límite acumulado.
+  definition result.childcare_expenses equals $4,000.00
+  definition result.days_under_six equals 732
+  definition result.period_days equals 366
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.taxpayer_birth_date equals |1980-01-01|
+  definition result.accrual_date equals |2024-12-31|
+  definition result.disability_level equals None
+  definition result.entitled_to_disability_allowance equals false
+  definition result.large_family_general_or_single_parent_category equals false
+  definition result.large_family_special_category equals false
+  definition result.self_employment_days_in_period equals 0
+  definition result.taxpayer_works_for_third_parties_or_self_employed equals true
+  definition result.paid_by_means_other_than_cash equals true
+  definition result.care_employee_registered_with_social_security equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.childcare_deduction = $1,320.00
+```

@@ -57,8 +57,8 @@
     },
     {
       "article": "6 bis.5",
-      "summary": "El tope se multiplica por la fracción `días menores de seis años / días del año natural`, acotada en `[0, 1]`, con el divisor blindado con `Integer.max of (…, 1)`: 0 días anulan la deducción, el año entero la dejan íntegra y un contador fuera de dominio no amplía el límite.",
-      "adr": "003"
+      "summary": "El límite máximo se multiplica por la suma de días de todos los descendientes o acogidos menores de seis años dividida por los días del año, sin techo en 1, conforme al texto del art. 6 bis.5 y ADR 006 §18. Se conserva el suelo 0 y el divisor seguro Integer.max of (period_days, 1); la cadena permanece en decimal hasta la conversión final a money.",
+      "adr": "006"
     },
     {
       "article": "6 bis.1 y 6 bis.6",
@@ -109,16 +109,6 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_care_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 145.0
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_care_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 66.0
-    },
-    {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md",
       "status": "ok",
       "duration_seconds": 1.0
@@ -142,6 +132,31 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-11 --role coder",
       "status": "ok",
       "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml src/ccaa/tests/test_balearicislands_care_deductions.catala_en.md src/ccaa/tests/test_balearicislands_care_deductions_oracle.catala_en.md && clerk test --backend python src/ccaa/tests/test_balearicislands_care_deductions.catala_en.md src/ccaa/tests/test_balearicislands_care_deductions_oracle.catala_en.md && clerk test --backend c src/ccaa/tests/test_balearicislands_care_deductions.catala_en.md src/ccaa/tests/test_balearicislands_care_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/build_coverage.py",
+      "status": "ok",
+      "duration_seconds": 1.7
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

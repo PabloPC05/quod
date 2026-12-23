@@ -1033,9 +1033,8 @@ scope Test_W2IB11_Art6Bis_Periodo_Cero_Dias_Cero:
 declaration scope Test_W2IB11_Art6Bis_Periodo_Cero_Dias_De_Mas:
   output result scope BalearicIslands_care_deductions.BalearicIslandsChildcareDeduction
 scope Test_W2IB11_Art6Bis_Periodo_Cero_Dias_De_Mas:
-  # Clase `zero_divisor`: con el período a 0 y 400 días contados, la fracción se blinda con
-  # `Integer.max of (…, 1)` y se acota en 1 (ADR 003 §3.e.2 y §4.4), de modo que el tope no se
-  # amplía: 660,00.
+  # Clase `zero_divisor`: el período 0 se sustituye por 1 para evitar división por cero
+  # (ADR 003 §4.4). La suma de 400 días se conserva: 40 % x 2.000,00 = 800,00.
   definition result.childcare_expenses equals $2,000.00
   definition result.days_under_six equals 400
   definition result.period_days equals 0
@@ -1053,7 +1052,7 @@ scope Test_W2IB11_Art6Bis_Periodo_Cero_Dias_De_Mas:
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
-  assertion result.childcare_deduction = $660.00
+  assertion result.childcare_deduction = $800.00
 ```
 ```catala
 #[test]
@@ -1963,4 +1962,58 @@ scope Test_W2IB11_Art6Bis_Base_Negativa:
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
   assertion result.childcare_deduction = $400.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB11_Art6Bis_Dos_Menores_730_Dias:
+  output result scope BalearicIslands_care_deductions.BalearicIslandsChildcareDeduction
+scope Test_W2IB11_Art6Bis_Dos_Menores_730_Dias:
+  # Art. 6 bis.5 y ADR 006 §18: dos menores durante los 365 días suman 730 días; el tope es
+  # 660,00 x 730 / 365 = 1.320,00. El porcentaje del gasto supera ese tope.
+  definition result.childcare_expenses equals $4,000.00
+  definition result.days_under_six equals 730
+  definition result.period_days equals 365
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.taxpayer_birth_date equals |1980-01-01|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.disability_level equals None
+  definition result.entitled_to_disability_allowance equals false
+  definition result.large_family_general_or_single_parent_category equals false
+  definition result.large_family_special_category equals false
+  definition result.self_employment_days_in_period equals 0
+  definition result.taxpayer_works_for_third_parties_or_self_employed equals true
+  definition result.paid_by_means_other_than_cash equals true
+  definition result.care_employee_registered_with_social_security equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.childcare_deduction = $1,320.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB11_Art6Bis_Dos_Menores_732_Dias_Bisiesto:
+  output result scope BalearicIslands_care_deductions.BalearicIslandsChildcareDeduction
+scope Test_W2IB11_Art6Bis_Dos_Menores_732_Dias_Bisiesto:
+  # Art. 6 bis.5 y ADR 006 §18: dos menores durante los 366 días del año bisiesto suman 732;
+  # 660,00 x 732 / 366 = 1.320,00, sin recortar la proporción a 1.
+  definition result.childcare_expenses equals $4,000.00
+  definition result.days_under_six equals 732
+  definition result.period_days equals 366
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.taxpayer_birth_date equals |1980-01-01|
+  definition result.accrual_date equals |2024-12-31|
+  definition result.disability_level equals None
+  definition result.entitled_to_disability_allowance equals false
+  definition result.large_family_general_or_single_parent_category equals false
+  definition result.large_family_special_category equals false
+  definition result.self_employment_days_in_period equals 0
+  definition result.taxpayer_works_for_third_parties_or_self_employed equals true
+  definition result.paid_by_means_other_than_cash equals true
+  definition result.care_employee_registered_with_social_security equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.childcare_deduction = $1,320.00
 ```
