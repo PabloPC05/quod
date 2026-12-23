@@ -417,7 +417,7 @@ declaration scope InKindValuation2025:
   input withholding_on_account content money
   input withholding_repercutido_to_recipient content boolean
   internal catastral_value_percentage content decimal
-  internal catastral_base_amount content money
+  internal catastral_base_amount content decimal
   internal housing_valuation content money
   internal vehicle_use_base content money
   internal vehicle_valuation content money
@@ -440,16 +440,17 @@ scope InKindValuation2025:
     else 5%
 
   definition catastral_base_amount equals
-    if catastral_value_available then catastral_value
-    else (Money.max of administration_checked_value, acquisition_value) * 50%
+    if catastral_value_available then decimal of catastral_value
+    else (Decimal.max of (decimal of administration_checked_value),
+      (decimal of acquisition_value)) * 50%
 
   # Art. 43.1.1.º a), párrafo 4.º: la valoración no puede exceder del 10 por ciento de las
   # restantes contraprestaciones del trabajo.
   label housing_valuation_art_43_1_1_a
   definition housing_valuation equals
-    Money.min of
+    money of (Decimal.min of
       (catastral_base_amount * catastral_value_percentage),
-      (remaining_employment_compensations * 10%)
+      ((decimal of remaining_employment_compensations) * 10%))
 
   # Art. 43.1.1.º b): en el uso, el 20 por ciento anual del coste de adquisición, o de su
   # valor de mercado como nuevo si el vehículo no es del pagador; la valoración se puede
