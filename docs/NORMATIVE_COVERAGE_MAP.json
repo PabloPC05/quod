@@ -641,6 +641,53 @@
         ]
       },
       "note": "Mínimos personales y familiares Madrid 2023 (fuente CCAA_MADRID_2023)."
+    },
+    "src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md": {
+      "module_name": "Galicia_scale_2022",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-4"
+        ]
+      },
+      "note": "Escala autonómica IRPF Galicia 2022 (fuente CCAA_GALICIA_2022)."
+    },
+    "src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md": {
+      "module_name": "Galicia_minimum_2022",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-4-bis"
+        ]
+      },
+      "note": "Mínimos personales y familiares Galicia 2022 (fuente CCAA_GALICIA_2022)."
+    },
+    "src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md": {
+      "module_name": "Madrid_scale_2022",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-1"
+        ]
+      },
+      "note": "Escala autonómica IRPF Madrid 2022 (fuente CCAA_MADRID_2022, deflactación 4,1 %)."
+    },
+    "src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md": {
+      "module_name": "Madrid_minimum_2022",
+      "wave": "2",
+      "role": "ccaa",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-2",
+          "art-2-bis",
+          "art-2-ter",
+          "art-2-quater"
+        ]
+      },
+      "note": "Mínimos personales y familiares Madrid 2022 (fuente CCAA_MADRID_2022, deflactación 4,1 %)."
     }
   },
   "module_overrides": {},

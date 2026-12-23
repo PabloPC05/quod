@@ -514,13 +514,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 11,
+        "pendiente": 13,
         "validado_aeat": 0
       },
-      "modules_in_src": 29,
+      "modules_in_src": 31,
       "modules_progress_bar": "████████████▓▓▓▓▓▓▓▓",
-      "modules_total_scope": 29,
-      "modules_verified_pct": 62.1,
+      "modules_total_scope": 31,
+      "modules_verified_pct": 58.1,
       "norm_id": "CCAA_GALICIA",
       "norm_percentages": {
         "non_computational_of_total": 10.9,
@@ -658,13 +658,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 12,
+        "pendiente": 14,
         "validado_aeat": 0
       },
-      "modules_in_src": 30,
-      "modules_progress_bar": "████████████▓▓▓▓▓▓▓▓",
-      "modules_total_scope": 30,
-      "modules_verified_pct": 60.0,
+      "modules_in_src": 32,
+      "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
+      "modules_total_scope": 32,
+      "modules_verified_pct": 56.2,
       "norm_id": "CCAA_MADRID",
       "norm_percentages": {
         "non_computational_of_total": 7.4,
@@ -1294,7 +1294,7 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "local_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
-      "modules_count": 28,
+      "modules_count": 30,
       "norm_id": "CCAA_GALICIA",
       "percentages": {
         "non_computational_of_total": 10.9,
@@ -1426,7 +1426,7 @@
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "local_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
-      "modules_count": 29,
+      "modules_count": 31,
       "norm_id": "CCAA_MADRID",
       "percentages": {
         "non_computational_of_total": 7.4,
@@ -2646,14 +2646,14 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 14,
+        "pendiente": 18,
         "validado_aeat": 0
       },
-      "modules_in_src": 260,
+      "modules_in_src": 264,
       "modules_progress_bar": "███████████████▓░░░░",
-      "modules_total_scope": 334,
-      "modules_verified_pct": 73.7,
-      "modules_with_effective_catala": 260,
+      "modules_total_scope": 338,
+      "modules_verified_pct": 72.8,
+      "modules_with_effective_catala": 264,
       "planned_without_src_file": 74,
       "precepts_by_state": {
         "auditado": 265,
@@ -7226,6 +7226,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Galicia_scale_2022",
+              "module_path": "src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Galicia_scale_2023",
               "module_path": "src/ccaa/2023/galicia/galicia_scale_2023.catala_en.md",
               "ticket_ids": []
@@ -7273,6 +7280,13 @@
           "label": "art. 4-bis",
           "line": 237,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Galicia_minimum_2022",
+              "module_path": "src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -8360,6 +8374,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Madrid_scale_2022",
+              "module_path": "src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Madrid_scale_2023",
               "module_path": "src/ccaa/2023/madrid/madrid_scale_2023.catala_en.md",
               "ticket_ids": []
@@ -8762,6 +8783,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Madrid_minimum_2022",
+              "module_path": "src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Madrid_minimum_2023",
               "module_path": "src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md",
               "ticket_ids": []
@@ -8812,6 +8840,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Madrid_minimum_2022",
+              "module_path": "src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Madrid_minimum_2023",
               "module_path": "src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md",
               "ticket_ids": []
@@ -8855,6 +8890,13 @@
             {
               "composes_only": false,
               "coverage_state": "pendiente",
+              "module_name": "Madrid_minimum_2022",
+              "module_path": "src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md",
+              "ticket_ids": []
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
               "module_name": "Madrid_minimum_2023",
               "module_path": "src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md",
               "ticket_ids": []
@@ -8895,6 +8937,13 @@
           "label": "art. 2-ter",
           "line": 207,
           "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Madrid_minimum_2022",
+              "module_path": "src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md",
+              "ticket_ids": []
+            },
             {
               "composes_only": false,
               "coverage_state": "pendiente",
@@ -20427,6 +20476,109 @@
     }
   },
   "modules": [
+    {
+      "auditor_report_present": false,
+      "ccaa": "galicia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Galicia_minimum_2022",
+      "module_path": "src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2011-18161",
+          "commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
+          "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
+          "norm_id": "CCAA_GALICIA",
+          "precepts": [
+            "art-4-bis"
+          ],
+          "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "galicia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Galicia_scale_2022",
+      "module_path": "src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2011-18161",
+          "commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
+          "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
+          "norm_id": "CCAA_GALICIA",
+          "precepts": [
+            "art-4"
+          ],
+          "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "madrid",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Madrid_minimum_2022",
+      "module_path": "src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOCM-m-2010-90068",
+          "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
+          "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
+          "norm_id": "CCAA_MADRID",
+          "precepts": [
+            "art-2",
+            "art-2-bis",
+            "art-2-quater",
+            "art-2-ter"
+          ],
+          "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "madrid",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "module_mappings",
+      "module_name": "Madrid_scale_2022",
+      "module_path": "src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOCM-m-2010-90068",
+          "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
+          "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
+          "norm_id": "CCAA_MADRID",
+          "precepts": [
+            "art-1"
+          ],
+          "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "2"
+    },
     {
       "auditor_report_present": false,
       "ccaa": "galicia",
@@ -33255,13 +33407,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 102,
+        "pendiente": 106,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
       "skeletons_only": 12,
-      "total_in_src": 402,
-      "with_effective_catala": 390
+      "total_in_src": 406,
+      "with_effective_catala": 394
     },
     "percentages": {
       "non_computational_of_total": 6.1,

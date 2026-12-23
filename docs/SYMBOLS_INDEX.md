@@ -10,17 +10,21 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 402 |
-| Scopes | 938 |
+| Módulos | 406 |
+| Scopes | 949 |
 | Estructuras | 93 |
 | Enumeraciones | 110 |
 | Variantes de enumeración | 521 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9322 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9392 |
 
 ## 1. Resumen por módulo
 
 | Módulo | Archivo | Scopes | Estructuras | Enumeraciones | Dependencias (`> Using`) |
 | :--- | :--- | ---: | ---: | ---: | :--- |
+| `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Galicia_scale_2022` | `src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
+| `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` | 4 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Madrid_scale_2022` | `src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Galicia_scale_2023` | `src/ccaa/2023/galicia/galicia_scale_2023.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Madrid_minimum_2023` | `src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md` | 4 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
@@ -425,6 +429,107 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 
 ## 2. Símbolos por módulo
+
+### `Galicia_minimum_2022` — `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`GaliciaAscendantsAllowance2022`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `regional_ascendant_amounts` (list of money), `regional_ascendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`GaliciaDescendantsAllowance2022`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `regional_descendant_amounts` (list of money), `regional_descendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`GaliciaDisabilityAllowance2022`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Minimo_personal.Ascendant), `disability_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_ascendants_disability_allowance` (money), `regional_contributor_disability_allowance` (money), `regional_descendants_disability_allowance` (money), `regional_disability_allowance` (money)
+
+**`GaliciaPersonalAndFamilyAllowance2022`**
+
+- entradas: `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`GaliciaTaxpayerAllowance2022`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Galicia_scale_2022` — `src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`GaliciaGeneralScale2022`**
+
+- entradas: `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `base_scale_tax` (money), `minimum_scale_tax` (money), `regional_general_gross_tax` (money)
+
+### `Madrid_minimum_2022` — `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`MadridAscendantsAllowance2022`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `amount_per_ascendant` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`MadridDescendantsAllowance2022`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `amount_per_descendant` (list of decimal), `entitled_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`MadridDisabilityAllowance2022`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `taxpayer_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `relative_amounts` (list of decimal), `taxpayer_amount` (decimal), `taxpayer_assistance_increase` (decimal)
+- sub-scopes: —
+- salidas: `regional_disability_allowance` (money)
+
+**`MadridTaxpayerPersonalAllowance2022`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Madrid_scale_2022` — `src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`MadridGeneralScale2022`**
+
+- entradas: `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `base_scale_tax` (money), `minimum_scale_tax` (money), `regional_general_gross_tax` (money)
 
 ### `Galicia_minimum_2023` — `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md`
 
@@ -10937,6 +11042,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaAgrarianCompanyInvestmentDeduction` | scope | `Galicia_donations_and_agrarian_deductions` | `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md` |
 | `GaliciaAlsSubsidyDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GaliciaAscendantsAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaAscendantsAllowance2022` | scope | `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` |
 | `GaliciaAscendantsAllowance2023` | scope | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` |
 | `GaliciaAscendantsAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaAscendantsAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
@@ -10944,10 +11050,12 @@ Dependencias: `Fiscal_types`
 | `GaliciaChildcareDeduction` | scope | `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` |
 | `GaliciaChildrenFamilyDeduction` | scope | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` |
 | `GaliciaDescendantsAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaDescendantsAllowance2022` | scope | `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` |
 | `GaliciaDescendantsAllowance2023` | scope | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` |
 | `GaliciaDescendantsAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaDescendantsAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
 | `GaliciaDisabilityAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaDisabilityAllowance2022` | scope | `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` |
 | `GaliciaDisabilityAllowance2023` | scope | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` |
 | `GaliciaDisabilityAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaDisabilityAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
@@ -10959,6 +11067,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaForestFireSubsidyDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GaliciaFosterCareDeduction` | scope | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` |
 | `GaliciaGeneralScale` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
+| `GaliciaGeneralScale2022` | scope | `Galicia_scale_2022` | `src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md` |
 | `GaliciaGeneralScale2023` | scope | `Galicia_scale_2023` | `src/ccaa/2023/galicia/galicia_scale_2023.catala_en.md` |
 | `GaliciaGeneralScale2024` | scope | `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` |
 | `GaliciaGeneralScale2025` | scope | `Galicia_scale_2025` | `src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md` |
@@ -10982,6 +11091,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaNewCompanyFinancingDeduction` | scope | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` |
 | `GaliciaNewCompanyInvestmentDeduction` | scope | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` |
 | `GaliciaPersonalAndFamilyAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaPersonalAndFamilyAllowance2022` | scope | `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` |
 | `GaliciaPersonalAndFamilyAllowance2023` | scope | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` |
 | `GaliciaPersonalAndFamilyAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaPersonalAndFamilyAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
@@ -10995,6 +11105,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaTaxLiability` | scope | `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` |
 | `GaliciaTaxLiability2025` | scope | `Galicia_tax_liability_2025` | `src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md` |
 | `GaliciaTaxpayerAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaTaxpayerAllowance2022` | scope | `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` |
 | `GaliciaTaxpayerAllowance2023` | scope | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` |
 | `GaliciaTaxpayerAllowance2024` | scope | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` |
 | `GaliciaTaxpayerAllowance2025` | scope | `Galicia_minimum_2025` | `src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md` |
@@ -11349,6 +11460,7 @@ Dependencias: `Fiscal_types`
 | `LscShareBasedDirectorRemuneration` | scope | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` |
 | `LscSubMinimumCapitalRules` | scope | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` |
 | `MadridAscendantsAllowance` | scope | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` |
+| `MadridAscendantsAllowance2022` | scope | `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` |
 | `MadridAscendantsAllowance2023` | scope | `Madrid_minimum_2023` | `src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md` |
 | `MadridAscendantsAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridAscendantsAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
@@ -11359,10 +11471,12 @@ Dependencias: `Fiscal_types`
 | `MadridDepopulationHousingAcquisitionDeduction` | scope | `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` |
 | `MadridDepopulationResidenceChangeDeduction` | scope | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` |
 | `MadridDescendantsAllowance` | scope | `Madrid_descendants_minimum` | `src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md` |
+| `MadridDescendantsAllowance2022` | scope | `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` |
 | `MadridDescendantsAllowance2023` | scope | `Madrid_minimum_2023` | `src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md` |
 | `MadridDescendantsAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridDescendantsAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
 | `MadridDisabilityAllowance` | scope | `Madrid_disability_minimum` | `src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md` |
+| `MadridDisabilityAllowance2022` | scope | `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` |
 | `MadridDisabilityAllowance2023` | scope | `Madrid_minimum_2023` | `src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md` |
 | `MadridDisabilityAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridDisabilityAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
@@ -11373,6 +11487,7 @@ Dependencias: `Fiscal_types`
 | `MadridFosteredMinor` | structure | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
 | `MadridFosteredPerson` | structure | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
 | `MadridGeneralScale` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
+| `MadridGeneralScale2022` | scope | `Madrid_scale_2022` | `src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md` |
 | `MadridGeneralScale2023` | scope | `Madrid_scale_2023` | `src/ccaa/2023/madrid/madrid_scale_2023.catala_en.md` |
 | `MadridGeneralScale2024` | scope | `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` |
 | `MadridGeneralScale2025` | scope | `Madrid_scale_2025` | `src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md` |
@@ -11395,6 +11510,7 @@ Dependencias: `Fiscal_types`
 | `MadridStudiesLoanInterestDeduction` | scope | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
 | `MadridStudyLoan` | structure | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
 | `MadridTaxpayerPersonalAllowance` | scope | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` |
+| `MadridTaxpayerPersonalAllowance2022` | scope | `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` |
 | `MadridTaxpayerPersonalAllowance2023` | scope | `Madrid_minimum_2023` | `src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md` |
 | `MadridTaxpayerPersonalAllowance2024` | scope | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` |
 | `MadridTaxpayerPersonalAllowance2025` | scope | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` |
