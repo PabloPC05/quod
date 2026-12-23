@@ -1,0 +1,93 @@
+{
+  "id": "rwo_2025_madrid_30000_no_ss",
+  "tax_year": 2025,
+  "source_exercise": 2025,
+  "source": "Consulta oficial Renta WEB Open 2025 (PARE-RW25), captura 2026-12-23T13:47:19+00:00; respuesta cacheada `rwo_2025_cache/madrid_30000_no_ss.response.json` SHA-256 c581078cce2d2d942de3cc456bad5d1f216f79dd36634b3e42bd6fdeab34adc6.",
+  "source_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "inputs": {
+    "Employment_net_2025.NetEmploymentIncome2025.gross_employment_income": 30000,
+    "Employment_net_2025.NetEmploymentIncome2025.irregular_work_reduction": 0,
+    "Employment_net_2025.NetEmploymentIncome2025.deductible_employment_expenses": 2000,
+    "Employment_net_2025.NetEmploymentIncome2025.employment_income_reduction": 0,
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_employment_income": 28000,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_general_movable_capital_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.business_net_income_after_reductions": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.imputed_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.cfc_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.image_rights_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.tax_haven_iic_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.corporate_transparency_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.excess_related_party_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_capital_gain_or_loss": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.pending_capital_losses_from_prior_years": 0,
+    "Joint_filing_2025.JointFilingReduction2025.filing_mode": "Individual",
+    "Joint_filing_2025.JointFilingReduction2025.family_unit_modality": "NotInFamilyUnit",
+    "Joint_filing_2025.JointFilingReduction2025.general_tax_base": 28000,
+    "Joint_filing_2025.JointFilingReduction2025.savings_tax_base": 0,
+    "Joint_filing_2025.JointFilingReduction2025.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions_2025.TaxableBases2025.general_tax_base": 28000,
+    "Tax_base_reductions_2025.TaxableBases2025.savings_tax_base": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.filing_mode": "Individual",
+    "Tax_base_reductions_2025.TaxableBases2025.family_unit_modality": "NotInFamilyUnit",
+    "Tax_base_reductions_2025.TaxableBases2025.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions_2025.TaxableBases2025.prevision_social_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.disability_plan_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.protected_patrimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.compensatory_pension_and_alimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.professional_athletes_mutuality_reduction": 0,
+    "State_gross_tax_2025.StateGrossTax2025.general_taxable_base": 28000,
+    "State_gross_tax_2025.StateGrossTax2025.savings_taxable_base": 0,
+    "State_gross_tax_2025.StateGrossTax2025.state_personal_and_family_allowance": 5550,
+    "State_gross_tax_2025.StateGrossTax2025.food_annuities_to_children": 0,
+    "State_gross_tax_2025.StateGrossTax2025.children_entitled_to_descendants_allowance": false,
+    "State_deductions_2025.StateNetTaxLiability2025.state_gross_tax": 2755.5,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_1_deduction": 0,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_2_to_68_5_deductions": 0,
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
+    "Madrid_scale_2025.MadridGeneralScale2025.general_taxable_base": 28000,
+    "Madrid_scale_2025.MadridGeneralScale2025.minimum_in_general_base": 5956.65
+  },
+  "expected_boxes": {
+    "Employment_net_2025.NetEmploymentIncome2025.net_employment_income": {
+      "value": 28000.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Rendimiento neto reducido (antes de la reducción por tributación conjunta)."
+    },
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.taxpayer_personal_allowance": {
+      "value": 5550.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0519: Mínimo personal y familiar. Parte estatal."
+    },
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_tax_base": {
+      "value": 28000.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Base imponible general antes de la reducción por tributación conjunta."
+    },
+    "Tax_base_reductions_2025.TaxableBases2025.general_taxable_base": {
+      "value": 28000.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0505: Base liquidable general sometida a gravamen."
+    },
+    "Joint_filing_2025.JointFilingReduction2025.joint_filing_reduction": {
+      "value": 0.0,
+      "aeat_line": "Renta WEB Open 2025: casillas 0505 y Base liquidable general antes de la tributación conjunta; diferencia 3.400 € en modalidad conjunta y 0 € en individual."
+    },
+    "State_gross_tax_2025.StateGrossTax2025.state_gross_tax": {
+      "value": 2755.5,
+      "aeat_line": "Renta WEB Open 2025, casilla 0545: Cuota íntegra estatal."
+    },
+    "State_deductions_2025.StateNetTaxLiability2025.state_net_tax_liability": {
+      "value": 2755.5,
+      "aeat_line": "Renta WEB Open 2025, casilla 0570: Cuota líquida estatal incrementada; sin deducciones estatales aplicadas."
+    },
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.regional_taxpayer_personal_allowance": {
+      "value": 5956.65,
+      "aeat_line": "Renta WEB Open 2025, casilla 0520: Mínimo personal y familiar. Parte autonómica."
+    },
+    "Madrid_scale_2025.MadridGeneralScale2025.regional_general_gross_tax": {
+      "value": 2384.62,
+      "aeat_line": "Renta WEB Open 2025, casilla 0546: Cuota íntegra autonómica."
+    }
+  },
+  "case_status": "official_aeat_example"
+}

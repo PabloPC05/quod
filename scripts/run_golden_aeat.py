@@ -1095,7 +1095,15 @@ class Catala:
 
     def package_of(self, module: str) -> str:
         target = self._bridge.TARGET_DIR
-        for package in (self._bridge.PACKAGE, self._bridge.CCAA_PACKAGE):
+        # Los módulos de IRPF 2025 y los autonómicos 2025 viven en targets
+        # separados; los ejemplos 2026 conservan la ruta histórica.
+        packages = (
+            "lirpf_2025",
+            "ccaa_2025",
+            self._bridge.PACKAGE,
+            self._bridge.CCAA_PACKAGE,
+        )
+        for package in packages:
             if (target / package / f"{module}.py").is_file():
                 return package
         raise GoldenError(
@@ -1116,7 +1124,15 @@ class Catala:
             if package == self._bridge.PACKAGE:
                 generated = self._bridge.module(module)
             else:
-                generated = self._bridge.ccaa_module(module)
+                if package == self._bridge.CCAA_PACKAGE:
+                    generated = self._bridge.ccaa_module(module)
+                else:
+                    # ensure() ya es genérico por target en _bridge; importar
+                    # aquí evita añadir rutas 2025 al puente compartido.
+                    import importlib  # noqa: PLC0415
+
+                    self._bridge.ensure(package)
+                    generated = importlib.import_module(f"{package}.{module}")
             self._modules[key] = generated
         return self._modules[key]
 
