@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import date
 
 import pytest
 
@@ -131,4 +132,25 @@ def test_rentas_reducciones_y_deducciones_particulares_en_python_y_c(synthetic_c
     assert python_result.value("donations_deduction") > 0
     assert python_result.value("primary_residence_transitional_deduction") > 0
     assert python_result.value("joint_filing_reduction") > 0
+
+
+def test_minimos_descendientes_ascendientes_y_discapacidad_paridad_python_c(synthetic_case):
+    case = replace(
+        synthetic_case,
+        descendants=(facts.DescendantFacts(
+            date(2020, 1, 1), disability_level="AtLeast65",
+            requires_assistance_or_reduced_mobility=True, taxpayers_sharing_minimum=2,
+        ),),
+        ascendants=(facts.AscendantFacts(
+            date(1940, 1, 1), disability_level="Between33And65",
+            taxpayers_sharing_minimum=2,
+        ),),
+        disability_level="Between33And65",
+        disability_requires_assistance_or_reduced_mobility=True,
+    )
+    python_result = irpf.assess(case)
+    c_result = bridge.evaluate(case)
+    assert python_result.value("state_personal_and_family_allowance") == 2_152_500
+    assert c_result.value("state_personal_and_family_allowance") == python_result.value("state_personal_and_family_allowance")
+    assert c_result.value("modelo100_final_tax_due") == python_result.value("modelo100_final_tax_due")
 

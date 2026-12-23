@@ -21,15 +21,12 @@ import total_burden as tb
 import vertical_irpf
 from vertical_facts import Case
 
-SUPPORTED_LEVERS = ("pension_plan_contribution", "pre2013_mortgage_amortization")
-UNSUPPORTED_LEVER_FACTS = {
-    "flexible_compensation": "Case no contiene el pacto de retribución flexible ni el desglose de seguro/transporte exento.",
-    "reinvestment_exemption": "Case no contiene la transmisión de vivienda habitual ni el importe efectivamente reinvertido.",
-    "loss_compensation_choice": "Case no contiene pérdidas por realizar ni la opción temporal del art. 49.",
-    "tax_loss_harvesting": "Case no contiene pérdidas latentes, ganancias compensables ni hechos sobre recompra de valores homogéneos.",
-    "joint_filing": "Case no contiene la identidad, rentas y hechos fiscales de los demás miembros de la unidad familiar.",
-    "minimum_allocation": "Case no contiene los familiares con derecho al mínimo ni los hechos que determinan su atribución.",
-}
+SUPPORTED_LEVERS = (
+    "pension_plan_contribution", "pre2013_mortgage_amortization", "joint_filing",
+    "minimum_allocation", "flexible_compensation", "reinvestment_exemption",
+    "loss_compensation_choice", "tax_loss_harvesting",
+)
+UNSUPPORTED_LEVER_FACTS: dict[str, str] = {}
 
 
 class MissingLeverFacts(ValueError):
@@ -54,7 +51,15 @@ def _transform_case(base_case: Case, assignment: Mapping[str, int]) -> Case:
     if missing:
         raise MissingLeverFacts(missing)
 
-    changes: dict[str, object] = {}
+    # These three fields describe available opportunities. They are inactive in the baseline and
+    # become facts in the candidate only when the corresponding lever is selected.
+    changes: dict[str, object] = {
+        "flexible_health_insurance_paid_cents": 0,
+        "flexible_transport_paid_cents": 0,
+        "reinvestment": None,
+        "loss_compensation_loss": None,
+        "loss_harvesting": None,
+    }
     pension = assignment.get("pension_plan_contribution", 0)
     if pension:
         changes["prevision_social_reduction_cents"] = base_case.prevision_social_reduction_cents + pension
@@ -74,6 +79,52 @@ def _transform_case(base_case: Case, assignment: Mapping[str, int]) -> Case:
             })
         changes["primary_residence_transitional_amount_cents"] = (
             base_case.primary_residence_transitional_amount_cents + mortgage
+        )
+
+    if assignment.get("joint_filing", 0):
+        if base_case.spouse_case is None:
+            raise MissingLeverFacts({"joint_filing": "Case.spouse_case es necesario para evaluar ambas modalidades."})
+        changes.update(filing_mode="Joint", family_unit_modality="SpousesModality")
+    elif base_case.spouse_case is not None:
+        changes.update(filing_mode="Individual", family_unit_modality="NotInFamilyUnit")
+
+    allocation = assignment.get("minimum_allocation", 0)
+    if allocation and (not base_case.descendants and not base_case.ascendants):
+        raise MissingLeverFacts({"minimum_allocation": "faltan descendientes o ascendientes con mínimo concurrente."})
+    if allocation and base_case.spouse_case is None:
+        raise MissingLeverFacts({"minimum_allocation": "Case.spouse_case es necesario para comparar la atribución individual."})
+
+    flexible = assignment.get("flexible_compensation", 0)
+    if flexible:
+        if base_case.compensation is None or base_case.compensation.contract_kind == "factura":
+            raise MissingLeverFacts({"flexible_compensation": "se necesita retribución del trabajo y pacto en especie."})
+        health_limit = (50_000 * max(0, base_case.flexible_health_insured_persons - base_case.flexible_health_insured_disabled_persons)
+                        + 150_000 * base_case.flexible_health_insured_disabled_persons)
+        health = min(flexible, health_limit, base_case.flexible_health_insurance_paid_cents)
+        transport = min(flexible - health, base_case.flexible_transport_paid_cents)
+        if health + transport < flexible:
+            raise MissingLeverFacts({"flexible_compensation": "el importe supera los hechos de seguro y transporte aportados."})
+        changes.update(flexible_health_insurance_paid_cents=health, flexible_transport_paid_cents=transport)
+
+    if assignment.get("reinvestment_exemption", 0) and base_case.reinvestment is None:
+        raise MissingLeverFacts({"reinvestment_exemption": "faltan los hechos de transmisión y reinversión de vivienda habitual."})
+    if assignment.get("reinvestment_exemption", 0):
+        facts = base_case.reinvestment
+        assert facts is not None
+        changes["primary_residence_reinvestment_exemption_cents"] = 0
+        changes["reinvestment"] = facts
+
+    if "loss_compensation_choice" in assignment:
+        if assignment["loss_compensation_choice"] == 1:
+            if base_case.loss_compensation_loss is None:
+                raise MissingLeverFacts({"loss_compensation_choice": "faltan la pérdida por realizar y sus hechos de transmisión."})
+            changes["loss_compensation_loss"] = base_case.loss_compensation_loss
+    harvested = assignment.get("tax_loss_harvesting", 0)
+    if harvested:
+        if base_case.loss_harvesting is None:
+            raise MissingLeverFacts({"tax_loss_harvesting": "faltan pérdida latente, fecha de transmisión y hechos de recompra."})
+        changes["loss_harvesting"] = replace(
+            base_case.loss_harvesting, capital_gain_or_loss_cents=-harvested
         )
 
     unknown = set(assignment) - set(SUPPORTED_LEVERS) - set(UNSUPPORTED_LEVER_FACTS)
@@ -99,7 +150,50 @@ def make_irpf_lever_evaluator(
 
     def evaluate(assignment: Mapping[str, int]) -> dict[tb.Tax, int]:
         transformed = _transform_case(base_case, assignment)
-        assessment = _backend_evaluate(transformed, backend)
+        spouse = transformed.spouse_case
+        if spouse is None:
+            assessment = _backend_evaluate(transformed, backend)
+        else:
+            if assignment.get("joint_filing", 0):
+                joint_case = vertical_irpf._joint_case(transformed, spouse)
+                assessment = _backend_evaluate(joint_case, backend)
+            else:
+                primary_case, spouse_case = transformed, spouse
+                allocation = assignment.get("minimum_allocation")
+                if allocation is not None:
+                    if allocation == 1:
+                        primary_case = replace(
+                            primary_case,
+                            descendants=tuple(replace(x, taxpayers_sharing_minimum=1) for x in primary_case.descendants),
+                            ascendants=tuple(replace(x, taxpayers_sharing_minimum=1) for x in primary_case.ascendants),
+                        )
+                        spouse_case = replace(spouse_case, descendants=(), ascendants=())
+                    elif allocation == 2:
+                        primary_case = replace(primary_case, descendants=(), ascendants=())
+                        spouse_case = replace(
+                            spouse_case,
+                            descendants=tuple(replace(x, taxpayers_sharing_minimum=1) for x in spouse_case.descendants),
+                            ascendants=tuple(replace(x, taxpayers_sharing_minimum=1) for x in spouse_case.ascendants),
+                        )
+                    else:
+                        primary_case = replace(
+                            primary_case,
+                            descendants=tuple(replace(x, taxpayers_sharing_minimum=2) for x in primary_case.descendants),
+                            ascendants=tuple(replace(x, taxpayers_sharing_minimum=2) for x in primary_case.ascendants),
+                        )
+                        spouse_case = replace(
+                            spouse_case,
+                            descendants=tuple(replace(x, taxpayers_sharing_minimum=2) for x in spouse_case.descendants),
+                            ascendants=tuple(replace(x, taxpayers_sharing_minimum=2) for x in spouse_case.ascendants),
+                        )
+                if backend == "c":
+                    with bridge.as_backend():
+                        assessments = (vertical_irpf.assess(primary_case), vertical_irpf.assess(spouse_case))
+                else:
+                    assessments = (vertical_irpf.assess(primary_case), vertical_irpf.assess(spouse_case))
+                state_total = sum(a.value("state_net_tax_liability") or 0 for a in assessments)
+                regional_total = sum(a.value("regional_net_tax_liability") or 0 for a in assessments)
+                return {tb.Tax.IRPF_ESTATAL: state_total, tb.Tax.IRPF_AUTONOMICO: regional_total}
         state = assessment.value("state_net_tax_liability")
         regional = assessment.value("regional_net_tax_liability")
         if not isinstance(state, int) or isinstance(state, bool) or not isinstance(regional, int) or isinstance(regional, bool):
@@ -117,6 +211,8 @@ def _lever_specs(base_case: Case, enabled_levers: Iterable[str]) -> tuple[lv.Lev
     blocked = {name: UNSUPPORTED_LEVER_FACTS[name] for name in names if name in UNSUPPORTED_LEVER_FACTS}
     if blocked:
         raise MissingLeverFacts(blocked)
+    if "joint_filing" in names and "minimum_allocation" in names:
+        raise ValueError("joint_filing y minimum_allocation son incompatibles por definición legal")
     specs: list[lv.LeverSpec] = []
     if "pension_plan_contribution" in names:
         specs.append(lv.pension_plan_contribution())
@@ -128,6 +224,50 @@ def _lever_specs(base_case: Case, enabled_levers: Iterable[str]) -> tuple[lv.Lev
         specs.append(lv.pre2013_mortgage_amortization(
             regular_payments_cents=base_case.primary_residence_transitional_amount_cents
         ))
+    if "joint_filing" in names:
+        if base_case.spouse_case is None:
+            raise MissingLeverFacts({"joint_filing": "Case.spouse_case es necesario para comparar ambas modalidades."})
+        specs.append(replace(lv.joint_filing(), incompatible_with=()))
+    if "minimum_allocation" in names:
+        if base_case.spouse_case is None or not (base_case.descendants or base_case.ascendants):
+            raise MissingLeverFacts({"minimum_allocation": "faltan spouse_case y mínimos familiares concurrentes."})
+        specs.append(replace(lv.minimum_allocation(), incompatible_with=()))
+    if "flexible_compensation" in names:
+        if (base_case.flexible_health_insured_persons < 0
+                or base_case.flexible_health_insured_disabled_persons < 0
+                or base_case.flexible_health_insured_disabled_persons > base_case.flexible_health_insured_persons
+                or base_case.flexible_health_insurance_paid_cents < 0
+                or base_case.flexible_transport_paid_cents < 0):
+            raise MissingLeverFacts({"flexible_compensation": "los importes y personas aseguradas deben ser coherentes y no negativos."})
+        if base_case.flexible_health_insurance_paid_cents + base_case.flexible_transport_paid_cents <= 0:
+            raise MissingLeverFacts({"flexible_compensation": "faltan importes pactados de seguro médico o transporte."})
+        flexible_spec = lv.flexible_compensation(
+            health_insured_persons=base_case.flexible_health_insured_persons,
+            health_insured_disabled_persons=base_case.flexible_health_insured_disabled_persons,
+            include_transport=base_case.flexible_transport_paid_cents > 0,
+        )
+        max_flexible = min(
+            flexible_spec.max_value,
+            base_case.flexible_health_insurance_paid_cents + base_case.flexible_transport_paid_cents,
+        )
+        specs.append(replace(
+            flexible_spec, max_value=max_flexible,
+            breakpoints_cents=tuple(b for b in flexible_spec.breakpoints_cents if b <= max_flexible),
+        ))
+    if "reinvestment_exemption" in names:
+        if base_case.reinvestment is None:
+            raise MissingLeverFacts({"reinvestment_exemption": "faltan los hechos de transmisión y reinversión."})
+        specs.append(lv.reinvestment_exemption(reinvested_amount_cents=base_case.reinvestment.reinvested_amount_cents))
+    if "loss_compensation_choice" in names:
+        if base_case.loss_compensation_loss is None or base_case.loss_compensation_loss.capital_gain_or_loss_cents >= 0:
+            raise MissingLeverFacts({"loss_compensation_choice": "faltan la pérdida por realizar y sus hechos de transmisión."})
+        specs.append(lv.loss_compensation_choice())
+    if "tax_loss_harvesting" in names:
+        if base_case.loss_harvesting is None:
+            raise MissingLeverFacts({"tax_loss_harvesting": "faltan los hechos de la pérdida latente."})
+        if base_case.loss_harvesting.capital_gain_or_loss_cents >= 0:
+            raise MissingLeverFacts({"tax_loss_harvesting": "la pérdida latente debe ser un saldo negativo."})
+        specs.append(lv.tax_loss_harvesting(unrealised_loss_cents=abs(base_case.loss_harvesting.capital_gain_or_loss_cents)))
     return tuple(specs)
 
 
@@ -179,8 +319,7 @@ def optimize_particular(
 ) -> ParticularOptimization:
     """Busca una recomendación IRPF, verifica el certificado y devuelve un resumen estructurado.
 
-    Por defecto solo incluye palancas cuyos requisitos puede expresar ``Case``. Solicitar otra
-    palanca falla cerradamente con el listado del hecho que falta.
+    Por defecto incluye aportaciones a pensiones; las demás se activan al pedirlas expresamente.
     """
     if enabled_levers is None:
         names = ("pension_plan_contribution",)

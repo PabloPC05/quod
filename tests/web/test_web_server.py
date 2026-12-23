@@ -48,6 +48,9 @@ def test_root_and_territories(http_server):
     assert status == 200
     assert [item["code"] for item in data["territories"]] == list(server.facts.SUPPORTED_IRPF_RESIDENCES)
     assert all("auditado" in item and "validado_aeat" in item for item in data["territories"])
+    status, health = request(http_server, "/api/health")
+    assert status == 200 and health["solve_in_production_blocked"] is True
+    assert len(health["territories"]) == 13 and health["validado_aeat"] is False
 
 
 @pytest.mark.parametrize("territory", ["GA", "MD", "CV"])
@@ -91,3 +94,90 @@ def test_rechaza_entradas_invalidas_con_400(http_server, payload):
     status, data = request(http_server, "/api/evaluate", payload)
     assert status == 400
     assert "error" in data
+
+
+def test_compare_filing_conecta_vertical_irpf_y_devuelve_cuantias_exactas(http_server):
+    status, data = request(http_server, "/api/compare-filing", {
+        "spouse_a": profile("MD"),
+        "spouse_b": {"territory": "MD", "birth_date": "1986-08-20", "salary": 18000,
+                     "social_security": 1200},
+    })
+    assert status == 200, data
+    assert data["backend"] in ("c", "python")
+    assert data["individual_total_cents"] > 0 and data["joint_total_cents"] > 0
+    assert data["individual_total_euros"] == f'{data["individual_total_cents"] // 100}.{data["individual_total_cents"] % 100:02d}'
+    assert data["savings_cents"] == abs(data["individual_total_cents"] - data["joint_total_cents"])
+    assert data["recommended_modality"] in ("individual", "joint")
+    assert data["validado_aeat"] is False
+
+
+@pytest.mark.parametrize("payload", [{}, {"spouse_a": profile(), "spouse_b": {**profile(), "territory": "XX"}}])
+def test_compare_filing_rechaza_entrada_invalida(http_server, payload):
+    status, data = request(http_server, "/api/compare-filing", payload)
+    assert status == 400 and "error" in data
+
+
+def test_import_modelo100_evalua_case_real_y_contrasta_casillas(http_server):
+    status, data = request(http_server, "/api/import-modelo100", {
+        "territory": "MD", "exercise": 2025, "birth_date": "1985-06-15",
+        "casillas": {"0003": "42000,00", "0013": "2700,00", "0670": "5000,00", "0524": "80,00"},
+    })
+    assert status == 200, data
+    assert data["evaluated"] is True and data["backend"] in ("c", "python")
+    assert {item["box"] for item in data["comparison"]} == {"0003", "0013", "0524", "0670"}
+    assert any(item["box"] == "0670" and item["comparable"] for item in data["comparison"])
+    assert "0524" in data["out_of_scope_boxes"]
+    assert data["missing_fields"] and data["validado_aeat"] is False
+
+
+@pytest.mark.parametrize("payload", [
+    {"territory": "MD", "exercise": 2025, "birth_date": "1985-01-01", "casillas": {"0003": 12.5}},
+    {"territory": "ZZ", "exercise": 2025, "birth_date": "1985-01-01", "casillas": {"0003": "100"}},
+])
+def test_import_modelo100_rechaza_entrada_invalida(http_server, payload):
+    status, data = request(http_server, "/api/import-modelo100", payload)
+    assert status == 400 and "error" in data
+
+
+def test_import_modelo100_rechaza_booleano_no_tipado(http_server):
+    status, data = request(http_server, "/api/import-modelo100", {
+        "territory": "MD", "exercise": 2025, "birth_date": "1985-01-01",
+        "casillas": {"0003": "100"}, "transitional_home_eligible": "sí",
+    })
+    assert status == 400 and "booleano" in data["error"]
+
+
+def test_review_past_return_usa_scopes_lgt_catala(http_server):
+    status, data = request(http_server, "/api/review-past-return", {
+        "exercise": 2022, "voluntary_deadline": "2023-06-30", "review_date": "2025-01-01",
+        "declared_tax_cents": 1_000_000, "recomputed_tax_cents": 1_100_000,
+        "interest_rate": "0.040625",
+        "surcharge_paid_within_voluntary_period": True,
+        "tax_paid_within_voluntary_period": True,
+    })
+    assert status == 200, data
+    assert data["verdict"] == "REGULARIZATION_EXTEMPORANEOUS"
+    assert data["surcharge_cents"] > 0 and data["interest_cents"] > 0
+    assert data["surcharge_reduction_25_percent_applied"] is True
+    assert "LgtLateFilingSurcharge" in data["scope_runs"]
+    assert "LgtDefaultInterestAmount" in data["scope_runs"]
+    assert data["prescription_deadline"] == "2027-07-01"
+    assert data["total_cost_cents"] == 100_000 + data["surcharge_cents"] + data["interest_cents"]
+
+
+@pytest.mark.parametrize("payload", [
+    {"exercise": 2021, "voluntary_deadline": "2023-06-30", "review_date": "2024-01-01", "declared_tax_cents": 0, "recomputed_tax_cents": 0},
+    {"exercise": 2024, "voluntary_deadline": "bad", "review_date": "2024-01-01", "declared_tax_cents": 0, "recomputed_tax_cents": 0},
+])
+def test_review_past_return_rechaza_entrada_invalida(http_server, payload):
+    status, data = request(http_server, "/api/review-past-return", payload)
+    assert status == 400 and "error" in data
+
+
+def test_review_past_return_rechaza_flags_no_booleanos(http_server):
+    status, data = request(http_server, "/api/review-past-return", {
+        "exercise": 2022, "voluntary_deadline": "2023-06-30", "review_date": "2024-01-01",
+        "declared_tax_cents": 100, "recomputed_tax_cents": 101,
+        "tax_paid_within_voluntary_period": "sí",
+    })
+    assert status == 400 and "booleano" in data["error"]

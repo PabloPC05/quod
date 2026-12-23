@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from datetime import date
 
 import particulares_optimizer as po
 import solver
@@ -88,7 +89,7 @@ def test_default_no_ofrece_hipoteca_sin_hechos_transitorios():
 
 
 def test_palancas_sin_hechos_en_case_fallan_cerradamente():
-    with pytest.raises(po.MissingLeverFacts, match="unidad familiar"):
+    with pytest.raises(po.MissingLeverFacts, match="spouse_case"):
         po.optimize_particular(eligible_case(), liquidity_cents=100_000, enabled_levers=("joint_filing",))
 
 
@@ -97,3 +98,123 @@ def test_evaluador_no_inventa_elegibilidad_transitoria():
     evaluator = po.make_irpf_lever_evaluator(case, backend="python")
     with pytest.raises(po.MissingLeverFacts, match="no acredita vivienda habitual"):
         evaluator({"pre2013_mortgage_amortization": 1})
+
+
+def _lever_facts_case(residence="GA"):
+    case = eligible_case(residence)
+    return replace(
+        case,
+        flexible_health_insured_persons=1,
+        flexible_health_insurance_paid_cents=50_000,
+        flexible_transport_paid_cents=30_000,
+        reinvestment=vertical_facts.ReinvestmentFacts(
+            transmission_value_cents=2_000_000, capital_gain_cents=100_000,
+            reinvested_amount_cents=10_000, new_home_is_primary_residence=True,
+            reinvestment_within_two_years=True,
+        ),
+        loss_compensation_loss=vertical_facts.LossHarvestingFacts(-20_000, date(2026, 5, 1)),
+        loss_harvesting=vertical_facts.LossHarvestingFacts(-50_000, date(2026, 6, 1)),
+    )
+
+
+@pytest.mark.parametrize("backend", ("python", "c"))
+def test_palancas_especiales_con_hechos_catala_real_aceptan_asignaciones(backend):
+    case = _lever_facts_case()
+    evaluate = po.make_irpf_lever_evaluator(case, backend=backend)
+    assignments = (
+        {"flexible_compensation": 50_000},
+        {"reinvestment_exemption": 1},
+        {"loss_compensation_choice": 1},
+        {"tax_loss_harvesting": 50_000},
+    )
+    for assignment in assignments:
+        result = evaluate(assignment)
+        assert set(result) == {tb.Tax.IRPF_ESTATAL, tb.Tax.IRPF_AUTONOMICO}
+        assert all(type(value) is int for value in result.values())
+
+
+@pytest.mark.parametrize("backend", ("python", "c"))
+def test_joint_filing_con_descendientes_compara_opciones_y_certifica(backend):
+    primary = replace(
+        _lever_facts_case("CV"),
+        descendants=(vertical_facts.DescendantFacts(date(2020, 1, 1)),),
+        spouse_case=None,
+    )
+    spouse = replace(
+        primary,
+        person=replace(primary.person, id="declarante_b"),
+        compensation=replace(primary.compensation, gross_cents=0, withholding_cents=0),
+        descendants=(),
+    )
+    primary = replace(primary, spouse_case=spouse)
+    evaluator = po.make_irpf_lever_evaluator(primary, backend=backend)
+    assert evaluator({"joint_filing": 0}) != evaluator({"joint_filing": 1})
+    result = po.optimize_particular(
+        primary, liquidity_cents=0, enabled_levers=("joint_filing",), backend=backend
+    )
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    assert result.outcome.verification.ok
+
+
+@pytest.mark.parametrize("backend", ("python", "c"))
+def test_minimum_allocation_familiar_se_certifica_en_ambos_backends(backend):
+    primary = replace(
+        _lever_facts_case("CV"),
+        descendants=(vertical_facts.DescendantFacts(date(2020, 1, 1), taxpayers_sharing_minimum=2),),
+    )
+    spouse = replace(
+        primary,
+        person=replace(primary.person, id="declarante_b"),
+        compensation=replace(primary.compensation, gross_cents=0, withholding_cents=0),
+    )
+    primary = replace(primary, spouse_case=spouse)
+    result = po.optimize_particular(
+        primary, liquidity_cents=0, enabled_levers=("minimum_allocation",), backend=backend
+    )
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    assert result.outcome.verification.ok
+
+
+def test_combinacion_de_palancas_respeta_liquidez_y_verifica_en_c():
+    primary = _lever_facts_case("CV")
+    spouse = replace(
+        primary,
+        person=replace(primary.person, id="declarante_b"),
+        compensation=replace(primary.compensation, gross_cents=0, withholding_cents=0),
+        reinvestment=None,
+    )
+    case = replace(primary, spouse_case=spouse)
+    result = po.optimize_particular(
+        case, liquidity_cents=20_000,
+        enabled_levers=("joint_filing", "reinvestment_exemption"),
+        backend="c",
+    )
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    assert result.outcome.verification.ok
+    assert result.cash_cost_cents <= 20_000
+
+
+@pytest.mark.parametrize(
+    ("lever", "facts", "liquidity"),
+    (
+        ("flexible_compensation", {
+            "flexible_health_insured_persons": 1,
+            "flexible_health_insurance_paid_cents": 50_000,
+            "flexible_transport_paid_cents": 30_000,
+        }, 50_000),
+        ("loss_compensation_choice", {
+            "loss_compensation_loss": vertical_facts.LossHarvestingFacts(-50_000, date(2026, 5, 1)),
+        }, 0),
+        ("tax_loss_harvesting", {
+            "loss_harvesting": vertical_facts.LossHarvestingFacts(-50_000, date(2026, 6, 1)),
+        }, 0),
+    ),
+)
+def test_cada_palanca_restante_se_optimiza_y_certifica_en_c(lever, facts, liquidity):
+    case = replace(eligible_case(), **facts)
+    result = po.optimize_particular(
+        case, liquidity_cents=liquidity, enabled_levers=(lever,), backend="c"
+    )
+    assert isinstance(result.outcome, solver.VerifiedRecommendation), getattr(result.outcome, "messages", None)
+    assert result.outcome.verification.ok
+    assert result.outcome.verification.verified is not None

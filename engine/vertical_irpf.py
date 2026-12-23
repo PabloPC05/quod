@@ -22,6 +22,7 @@ Límites que el módulo no resuelve y publica como tales:
 
 from __future__ import annotations
 
+import ctypes
 from dataclasses import dataclass, field, replace
 from datetime import date
 
@@ -54,6 +55,20 @@ def _cents(value: object) -> int:
 def _enum(module_name: str, cls_name: str, label: str, package: str = LIRPF) -> object:
     generated = vc.module(module_name, package)
     return vc.enum(getattr(generated, cls_name), label)
+
+
+def _structure(module_name: str, cls_name: str, **fields: object) -> object:
+    """Construye una estructura Catala; el puente C usa el mismo layout puntero del header generado."""
+    generated = vc.module(module_name, LIRPF)
+    struct_type = getattr(generated, cls_name)
+    if not hasattr(vc, "scope_spec"):
+        return struct_type(**fields)
+    c_struct = type(f"{module_name}_{cls_name}_C", (ctypes.Structure,), {
+        "_fields_": [(name, ctypes.c_void_p) for name in fields]
+    })
+    keepalive = tuple(fields.values())
+    value = c_struct(*(getattr(item, "pointer", 0) for item in keepalive))
+    return vc.Value(ctypes.addressof(value), (value, *keepalive))
 
 
 @dataclass(frozen=True)
@@ -438,6 +453,35 @@ def assess(case: Case) -> Assessment:
                 "no forma parte de los hechos aportados"
             )
 
+    in_kind_cents = 0
+    if employment_cents and (case.flexible_health_insurance_paid_cents or case.flexible_transport_paid_cents):
+        for kind, paid, insured, disabled in (
+            ("HealthInsurance", case.flexible_health_insurance_paid_cents,
+             case.flexible_health_insured_persons, case.flexible_health_insured_disabled_persons),
+            ("PublicTransportCard", case.flexible_transport_paid_cents, 0, 0),
+        ):
+            if not paid:
+                continue
+            valued = vc.run(
+                "Employment_gross", "InKindValuation", LIRPF,
+                income_class=_enum("Employment_gross", "InKindEmploymentIncomeClass", kind),
+                amount_satisfied_by_payer=vc.money(paid), payer_is_usual_provider=vc.boolean(False),
+                public_offer_price=_zero(), catastral_value=_zero(), catastral_value_available=vc.boolean(False),
+                catastral_value_revised_last_ten_years=vc.boolean(False), administration_checked_value=_zero(),
+                acquisition_value=_zero(), remaining_employment_compensations=vc.money(employment_cents),
+                vehicle_acquisition_cost=_zero(), vehicle_owned_by_payer=vc.boolean(False),
+                vehicle_market_value_as_new=_zero(), vehicle_valuation_reduction_rate=vc.decimal("0"),
+                interest_paid=_zero(), legal_interest_amount=_zero(), meal_allowance_days=vc.integer(0),
+                insured_persons=vc.integer(insured), insured_disabled_persons=vc.integer(disabled),
+                company_is_emerging_startup=vc.boolean(False), offer_extended_to_all_employees=vc.boolean(False),
+                owns_over_five_percent_of_company=vc.boolean(False),
+                payer_delivers_cash_to_acquire_the_goods=vc.boolean(False), withholding_on_account=_zero(),
+                withholding_repercutido_to_recipient=vc.boolean(False),
+            )
+            exempt = _cents(valued.exempt_amount)
+            in_kind_cents += _cents(valued.taxable_in_kind_income)
+            employment_cents = max(0, employment_cents - min(paid, exempt))
+
     gross = vc.run(
         "Employment_gross",
         "GrossEmploymentIncome",
@@ -445,7 +489,7 @@ def assess(case: Case) -> Assessment:
         monetary_compensations=vc.money(employment_cents),
         taxable_travel_and_subsistence_allowances=_zero(),
         reclassified_as_business_income=vc.boolean(False),
-        in_kind_income=_zero(),
+        in_kind_income=vc.money(in_kind_cents),
     )
     values["gross_employment_income"] = vc.reading(
         "Employment_gross", "GrossEmploymentIncome", gross, "gross_employment_income"
@@ -536,6 +580,25 @@ def assess(case: Case) -> Assessment:
         notes.append(
             "ganancia patrimonial de la transmisión onerosa de participaciones no cotizadas "
             f"({gain_cents / 100:.2f}) con el mínimo del art. 37.1.b) aplicado por el módulo"
+        )
+    for loss_facts in (case.loss_compensation_loss, case.loss_harvesting):
+        if loss_facts is None:
+            continue
+        facts = loss_facts
+        washed = vc.run(
+            "Capital_gains_rules", "WashSaleLossBlock", LIRPF,
+            asset_kind=_enum("Capital_gains_rules", "CapitalAssetKind", facts.asset_kind),
+            transfer_date=vc.date(facts.transfer_date.year, facts.transfer_date.month, facts.transfer_date.day),
+            reacquisition_date=vc.option(None if facts.reacquisition_date is None else vc.date(
+                facts.reacquisition_date.year, facts.reacquisition_date.month, facts.reacquisition_date.day)),
+            homogeneous_acquisition_date=vc.option(None if facts.homogeneous_acquisition_date is None else vc.date(
+                facts.homogeneous_acquisition_date.year, facts.homogeneous_acquisition_date.month,
+                facts.homogeneous_acquisition_date.day)),
+            capital_gain_or_loss=vc.money(facts.capital_gain_or_loss_cents),
+        )
+        gain_cents += _cents(washed.computed_capital_gain_or_loss)
+        values["computed_harvested_capital_gain_or_loss"] = vc.reading(
+            "Capital_gains_rules", "WashSaleLossBlock", washed, "computed_capital_gain_or_loss"
         )
 
     # ------------------------------------------------------------------ #
@@ -638,11 +701,26 @@ def assess(case: Case) -> Assessment:
     imputed_real_estate = vc.reading("Imputed_income", "ImputedRealEstateIncome", imputed, "imputed_real_estate_income")
     values["imputed_real_estate_income"] = imputed_real_estate
 
+    reinvestment_exemption_cents = case.primary_residence_reinvestment_exemption_cents
+    if case.reinvestment is not None:
+        facts = case.reinvestment
+        reinvestment = vc.run(
+            "Capital_gains_exemptions", "PrimaryResidenceReinvestment", LIRPF,
+            transmission_value=vc.money(facts.transmission_value_cents),
+            third_party_financing_used=vc.boolean(facts.third_party_financing_used),
+            outstanding_loan_principal=vc.money(facts.outstanding_loan_principal_cents),
+            capital_gain=vc.money(facts.capital_gain_cents),
+            reinvested_amount=vc.money(facts.reinvested_amount_cents),
+            new_home_is_primary_residence=vc.boolean(facts.new_home_is_primary_residence),
+            reinvestment_within_two_years=vc.boolean(facts.reinvestment_within_two_years),
+        )
+        reinvestment_exemption_cents = _cents(reinvestment.exempt_capital_gain)
+
     net_capital_gains = vc.run(
         "Capital_gains_exemptions", "NetCapitalGainsAndLosses", LIRPF,
         computed_capital_gain_or_loss=vc.money(gain_cents), unjustified_capital_gain=_zero(),
         primary_residence_exemption=vc.money(case.primary_residence_exemption_cents),
-        primary_residence_reinvestment_exemption=vc.money(case.primary_residence_reinvestment_exemption_cents),
+        primary_residence_reinvestment_exemption=vc.money(reinvestment_exemption_cents),
         startup_reinvestment_exemption=vc.money(case.startup_reinvestment_exemption_cents),
         over65_annuity_reinvestment_exemption=vc.money(case.over65_annuity_reinvestment_exemption_cents),
         abatement_amount=vc.money(case.capital_gain_abatement_cents),
@@ -654,6 +732,9 @@ def assess(case: Case) -> Assessment:
     # ------------------------------------------------------------------ #
     # 4. Bases imponibles (arts. 44-49)
     # ------------------------------------------------------------------ #
+    pending_general_losses = case.pending_general_capital_losses_cents
+    pending_movable_losses = case.pending_movable_capital_losses_cents
+    pending_savings_losses = case.pending_savings_capital_losses_cents
     general_base = vc.run(
         "Tax_bases_integration",
         "GeneralTaxBase",
@@ -669,7 +750,7 @@ def assess(case: Case) -> Assessment:
         corporate_transparency_imputed_income=_zero(),
         excess_related_party_income=_zero(),
         general_capital_gain_or_loss=net_capital_gains.general_capital_gain_or_loss,
-        pending_capital_losses_from_prior_years=vc.money(case.pending_general_capital_losses_cents),
+        pending_capital_losses_from_prior_years=vc.money(pending_general_losses),
     )
     values["general_tax_base"] = vc.reading(
         "Tax_bases_integration", "GeneralTaxBase", general_base, "general_tax_base"
@@ -682,10 +763,10 @@ def assess(case: Case) -> Assessment:
         excess_related_party_income=_zero(),
         savings_capital_gain_or_loss=net_capital_gains.savings_capital_gain_or_loss,
         pending_movable_capital_income_loss_from_prior_years=vc.money(
-            case.pending_movable_capital_losses_cents
+            pending_movable_losses
         ),
         pending_savings_capital_loss_from_prior_years=vc.money(
-            case.pending_savings_capital_losses_cents
+            pending_savings_losses
         ),
     )
     values["savings_tax_base"] = vc.reading(
@@ -738,14 +819,44 @@ def assess(case: Case) -> Assessment:
         "Minimo_personal", "TaxpayerPersonalAllowance", taxpayer_minimum, "taxpayer_personal_allowance"
     )
 
-    # El caso no tiene descendientes ni ascendientes ni discapacidad: se piden al módulo igualmente
-    # (con listas vacías y el grado `None`) para que el cero sea una salida, no una suposición.
+    # Los mínimos familiares y por discapacidad se calculan con las estructuras del módulo Catala.
+    descendants_input = vc.array([
+        _structure("Minimo_personal", "Descendant",
+            descendant_birth_date=vc.date(d.birth_date.year, d.birth_date.month, d.birth_date.day),
+            disability_level=_enum("Fiscal_types", "DisabilityLevel", d.disability_level),
+            requires_assistance_or_reduced_mobility=vc.boolean(d.requires_assistance_or_reduced_mobility),
+            lives_with_taxpayer=vc.boolean(d.lives_with_taxpayer),
+            non_exempt_annual_income=vc.money(d.non_exempt_annual_income_cents),
+            files_declaration=vc.boolean(d.files_declaration), declaration_income=vc.money(d.declaration_income_cents),
+            adoption_or_foster_care_increase_period=vc.boolean(d.adoption_or_foster_care_increase_period),
+            death_date=vc.option(None if d.death_date is None else vc.date(d.death_date.year, d.death_date.month, d.death_date.day)),
+            taxpayers_sharing_minimum=vc.integer(d.taxpayers_sharing_minimum),
+        ) for d in case.descendants
+    ])
+    ascendants_input = vc.array([
+        _structure("Minimo_personal", "Ascendant",
+            ascendant_birth_date=vc.date(a.birth_date.year, a.birth_date.month, a.birth_date.day),
+            disability_level=_enum("Fiscal_types", "DisabilityLevel", a.disability_level),
+            requires_assistance_or_reduced_mobility=vc.boolean(a.requires_assistance_or_reduced_mobility),
+            non_exempt_annual_income=vc.money(a.non_exempt_annual_income_cents),
+            files_declaration=vc.boolean(a.files_declaration), declaration_income=vc.money(a.declaration_income_cents),
+            cohabitation_period=_structure("Period_en", "Period",
+                begin=vc.date((a.cohabitation_period_start or date(case.exercise, 1, 1)).year,
+                              (a.cohabitation_period_start or date(case.exercise, 1, 1)).month,
+                              (a.cohabitation_period_start or date(case.exercise, 1, 1)).day),
+                end=vc.date((a.cohabitation_period_end or case.accrual_date).year,
+                            (a.cohabitation_period_end or case.accrual_date).month,
+                            (a.cohabitation_period_end or case.accrual_date).day)),
+            death_date=vc.option(None if a.death_date is None else vc.date(a.death_date.year, a.death_date.month, a.death_date.day)),
+            taxpayers_sharing_minimum=vc.integer(a.taxpayers_sharing_minimum),
+        ) for a in case.ascendants
+    ])
     descendants = vc.run(
         "Minimo_personal",
         "DescendantsAllowance",
         LIRPF,
         accrual_date=vc.date(case.accrual_date.year, case.accrual_date.month, case.accrual_date.day),
-        descendants=vc.array([]),
+        descendants=descendants_input,
     )
     ascendants = vc.run(
         "Minimo_personal",
@@ -753,7 +864,7 @@ def assess(case: Case) -> Assessment:
         LIRPF,
         period_start=vc.date(case.exercise, 1, 1),
         accrual_date=vc.date(case.accrual_date.year, case.accrual_date.month, case.accrual_date.day),
-        ascendants=vc.array([]),
+        ascendants=ascendants_input,
     )
     disability = vc.run(
         "Minimo_personal",
@@ -761,10 +872,10 @@ def assess(case: Case) -> Assessment:
         LIRPF,
         period_start=vc.date(case.exercise, 1, 1),
         accrual_date=vc.date(case.accrual_date.year, case.accrual_date.month, case.accrual_date.day),
-        contributor_disability_level=_enum("Fiscal_types", "DisabilityLevel", "None"),
-        contributor_requires_assistance_or_reduced_mobility=vc.boolean(False),
-        descendants=vc.array([]),
-        ascendants=vc.array([]),
+        contributor_disability_level=_enum("Fiscal_types", "DisabilityLevel", case.disability_level),
+        contributor_requires_assistance_or_reduced_mobility=vc.boolean(case.disability_requires_assistance_or_reduced_mobility),
+        descendants=descendants_input,
+        ascendants=ascendants_input,
     )
 
     # ------------------------------------------------------------------ #
@@ -905,13 +1016,13 @@ def assess(case: Case) -> Assessment:
         corporate_transparency_imputed_income=_zero(),
         excess_related_party_income=_zero(),
         general_capital_gain_or_loss=net_capital_gains.general_capital_gain_or_loss,
-        pending_capital_losses_from_prior_years=vc.money(case.pending_general_capital_losses_cents),
+        pending_capital_losses_from_prior_years=vc.money(pending_general_losses),
         net_movable_capital_income=movable.net_movable_capital_income,
         savings_capital_gain_or_loss=net_capital_gains.savings_capital_gain_or_loss,
         pending_movable_capital_income_loss_from_prior_years=vc.money(
-            case.pending_movable_capital_losses_cents
+            pending_movable_losses
         ),
-        pending_savings_capital_loss_from_prior_years=vc.money(case.pending_savings_capital_losses_cents),
+        pending_savings_capital_loss_from_prior_years=vc.money(pending_savings_losses),
             filing_mode=_enum("Fiscal_types", "FilingMode", case.filing_mode),
             family_unit_modality=_enum("Joint_filing", "FamilyUnitModality", case.family_unit_modality),
             lives_with_parent_of_a_member_child=vc.boolean(case.lives_with_parent_of_a_member_child),

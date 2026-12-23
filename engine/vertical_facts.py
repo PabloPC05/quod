@@ -136,6 +136,54 @@ class GiftIntent:
 
 
 @dataclass(frozen=True)
+class DescendantFacts:
+    birth_date: date
+    disability_level: str = "None"
+    requires_assistance_or_reduced_mobility: bool = False
+    lives_with_taxpayer: bool = True
+    non_exempt_annual_income_cents: int = 0
+    files_declaration: bool = False
+    declaration_income_cents: int = 0
+    adoption_or_foster_care_increase_period: bool = False
+    death_date: date | None = None
+    taxpayers_sharing_minimum: int = 1
+
+
+@dataclass(frozen=True)
+class AscendantFacts:
+    birth_date: date
+    disability_level: str = "None"
+    requires_assistance_or_reduced_mobility: bool = False
+    non_exempt_annual_income_cents: int = 0
+    files_declaration: bool = False
+    declaration_income_cents: int = 0
+    cohabitation_period_start: date | None = None
+    cohabitation_period_end: date | None = None
+    death_date: date | None = None
+    taxpayers_sharing_minimum: int = 1
+
+
+@dataclass(frozen=True)
+class ReinvestmentFacts:
+    transmission_value_cents: int
+    third_party_financing_used: bool = False
+    outstanding_loan_principal_cents: int = 0
+    capital_gain_cents: int = 0
+    reinvested_amount_cents: int = 0
+    new_home_is_primary_residence: bool = False
+    reinvestment_within_two_years: bool = False
+
+
+@dataclass(frozen=True)
+class LossHarvestingFacts:
+    capital_gain_or_loss_cents: int
+    transfer_date: date
+    asset_kind: str = "UnlistedSecurity"
+    reacquisition_date: date | None = None
+    homogeneous_acquisition_date: date | None = None
+
+
+@dataclass(frozen=True)
 class Case:
     exercise: int
     accrual_date: date
@@ -145,6 +193,22 @@ class Case:
     collections: CollectionPlan | None = None
     compensation: Compensation | None = None
     gift: GiftIntent | None = None
+    # Optional family-unit and personal-minimum facts. Empty collections retain legacy behavior.
+    spouse_case: Case | None = None
+    descendants: tuple[DescendantFacts, ...] = ()
+    ascendants: tuple[AscendantFacts, ...] = ()
+    disability_level: str = "None"
+    disability_requires_assistance_or_reduced_mobility: bool = False
+    # Art. 42.3.c/e) in-kind compensation facts.
+    flexible_health_insured_persons: int = 0
+    flexible_health_insured_disabled_persons: int = 0
+    flexible_health_insurance_paid_cents: int = 0
+    flexible_transport_paid_cents: int = 0
+    # Art. 38.1 reinvestment facts; absent means the legacy exemption amount remains in force.
+    reinvestment: ReinvestmentFacts | None = None
+    # Loss potentially realised this year (choice lever) and independently harvested latent loss.
+    loss_compensation_loss: LossHarvestingFacts | None = None
+    loss_harvesting: LossHarvestingFacts | None = None
     # El encubrimiento no es una palanca: si los hechos dicen que el trabajo se pagó bajo la
     # apariencia de venta o donación, el catálogo entero se rechaza (LGT arts. 13, 15 y 16).
     paid_work_under_sale_or_gift_label: bool = False

@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -16,7 +16,9 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 import bridge  # noqa: E402
 import irpf_ccaa  # noqa: E402
+import modelo100_import  # noqa: E402
 import particulares_optimizer  # noqa: E402
+import past_returns  # noqa: E402
 import solver  # noqa: E402
 import vertical_coverage  # noqa: E402
 import vertical_facts as facts  # noqa: E402
@@ -88,10 +90,12 @@ def _case(payload: dict[str, Any], *, actor: str = "declarante") -> facts.Case:
     return base
 
 
-def _backend() -> tuple[str, Any]:
+def _backend(*packages: str) -> tuple[str, Any]:
     try:
         bridge.ensure("lirpf_2026")
         bridge.ensure("ccaa_2026")
+        for package in packages:
+            bridge.ensure(package)
         return "c", bridge
     except (bridge.BridgeUnavailable, OSError):
         return "python", "python"
@@ -110,6 +114,145 @@ def _coverage(code: str) -> dict[str, str | None]:
         "coverage_state": state,
         "auditado": state in ("auditado", "validado_aeat"),
         "validado_aeat": state == "validado_aeat",
+    }
+
+
+def _euros(cents: int | None) -> str | None:
+    if cents is None:
+        return None
+    sign = "-" if cents < 0 else ""
+    absolute = abs(cents)
+    return f"{sign}{absolute // EURO}.{absolute % EURO:02d}"
+
+
+def compare_filing(payload: dict[str, Any]) -> dict[str, Any]:
+    left = payload.get("spouse_a", payload.get("taxpayer_a"))
+    right = payload.get("spouse_b", payload.get("taxpayer_b"))
+    if not isinstance(left, dict) or not isinstance(right, dict):
+        raise ValueError("se requieren spouse_a y spouse_b como objetos con territorio y rentas")
+    case_a, case_b = _case(left, actor="conyuge_a"), _case(right, actor="conyuge_b")
+    backend_name, backend = _backend()
+    result = vertical_irpf.compare_filing_options(case_a, case_b, backend=backend)
+    return {
+        "backend": backend_name,
+        "individual_total_cents": result.individual_total_cents,
+        "individual_total_euros": _euros(result.individual_total_cents),
+        "joint_total_cents": result.joint_total_cents,
+        "joint_total_euros": _euros(result.joint_total_cents),
+        "recommended_modality": result.recommended_modality,
+        "savings_cents": result.savings_cents,
+        "savings_euros": _euros(result.savings_cents),
+        "coverage": {case_a.person.residence: _coverage(case_a.person.residence),
+                     case_b.person.residence: _coverage(case_b.person.residence)},
+        "validado_aeat": False,
+    }
+
+
+def import_modelo100(payload: dict[str, Any]) -> dict[str, Any]:
+    required = ("territory", "exercise", "birth_date")
+    missing_input = [name for name in required if name not in payload]
+    if missing_input:
+        raise ValueError("faltan datos de identificación: " + ", ".join(missing_input))
+    try:
+        birth = date.fromisoformat(payload["birth_date"])
+        exercise = payload["exercise"]
+        if isinstance(exercise, bool) or not isinstance(exercise, int) or exercise < 1900 or exercise > 9998:
+            raise ValueError("exercise debe ser un año válido")
+        territory = payload["territory"]
+        if not isinstance(territory, str) or territory.upper() not in facts.SUPPORTED_IRPF_RESIDENCES:
+            raise ValueError("territorio no soportado; elija una de las 13 comunidades disponibles")
+        questionnaire_flags = {}
+        for field in ("transitional_home_eligible", "transitional_deduction_practiced_before_2013"):
+            value = payload.get(field, False)
+            if not isinstance(value, bool):
+                raise ValueError(f"{field} debe ser booleano")
+            questionnaire_flags[field] = value
+        parsed = modelo100_import.parse_modelo100_json(payload)
+        imported = modelo100_import.import_to_case(
+            parsed, residence_code=territory.upper(), exercise=exercise, birth_date=birth,
+            withholding_cents=_integer(payload, "withholding", default=0) * EURO,
+            **questionnaire_flags,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError(str(exc)) from exc
+    assessment = None
+    backend_name = None
+    if imported.case.compensation is not None:
+        backend_name, backend = _backend()
+        assessment = bridge.evaluate(imported.case) if backend_name == "c" else vertical_irpf.assess(imported.case)
+    values = {} if assessment is None else {
+        "0003": assessment.value("gross_employment_income"),
+        "0670": assessment.value("modelo100_final_tax_due"),
+        "0570": assessment.value("modelo100_total_net_tax_liability"),
+    }
+    comparison = []
+    for code, declared in sorted(parsed.items()):
+        recalculated = values.get(code)
+        comparison.append({"box": code, "declared_cents": declared,
+                           "recalculated_cents": recalculated,
+                           "difference_cents": None if recalculated is None else recalculated - declared,
+                           "comparable": recalculated is not None,
+                           "out_of_scope": code in imported.out_of_scope_boxes})
+    absent = list(imported.missing_questionnaire_fields)
+    if imported.case.compensation is None:
+        absent.insert(0, "casilla 0003 (retribución dineraria necesaria para ejecutar la ruta)")
+    return {
+        "backend": backend_name, "evaluated": assessment is not None,
+        "comparison": comparison, "missing_fields": absent,
+        "out_of_scope_boxes": list(imported.out_of_scope_boxes),
+        "declared_boxes": dict(imported.declared_boxes),
+        "validado_aeat": False,
+    }
+
+
+def review_return(payload: dict[str, Any]) -> dict[str, Any]:
+    def as_date(name: str) -> date:
+        try:
+            return date.fromisoformat(payload.get(name, ""))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{name} debe usar una fecha válida con formato AAAA-MM-DD") from exc
+    year = payload.get("exercise")
+    if isinstance(year, bool) or not isinstance(year, int) or year not in range(2022, 2026):
+        raise ValueError("exercise debe estar entre 2022 y 2025")
+    deadline, review_date = as_date("voluntary_deadline"), as_date("review_date")
+    declared = _integer(payload, "declared_tax_cents")
+    recomputed = _integer(payload, "recomputed_tax_cents")
+    rate = payload.get("interest_rate", "0.040625")
+    if not isinstance(rate, str) or not rate.replace(".", "", 1).isdigit():
+        raise ValueError("interest_rate debe ser una tasa decimal positiva, por ejemplo 0.040625")
+    flags = {}
+    for field in ("surcharge_paid_within_voluntary_period", "tax_paid_within_voluntary_period",
+                  "instalment_granted_with_guarantee", "prior_administrative_requirement"):
+        value = payload.get(field, False)
+        if not isinstance(value, bool):
+            raise ValueError(f"{field} debe ser booleano")
+        flags[field] = value
+    backend_name, _ = _backend(past_returns.LGT_PACKAGE)
+    result = past_returns.review_past_return(past_returns.PastReturnInput(
+        tax_year=year, voluntary_deadline=deadline, review_date=review_date,
+        declared_tax_cents=declared, recomputed_tax_cents=recomputed,
+        default_interest_rate=rate, **flags,
+    ), backend=backend_name)
+    cutoff = deadline + timedelta(days=1)
+    try:
+        cutoff = cutoff.replace(year=cutoff.year + 4)
+    except ValueError:
+        cutoff = cutoff.replace(year=cutoff.year + 4, day=28)
+    return {
+        "backend": backend_name, "verdict": result.verdict.value,
+        "prescribed": result.verdict is past_returns.PRESCRIBED,
+        "prescription_deadline": cutoff.isoformat(),
+        "delta_cents": result.delta_cents, "surcharge_cents": result.surcharge_cents,
+        "surcharge_euros": _euros(result.surcharge_cents),
+        "surcharge_reduction_25_percent_applied": (
+            flags["surcharge_paid_within_voluntary_period"]
+            and (flags["tax_paid_within_voluntary_period"] or flags["instalment_granted_with_guarantee"])
+            and result.surcharge_cents > 0
+        ),
+        "interest_cents": result.interest_cents, "interest_euros": _euros(result.interest_cents),
+        "total_cost_cents": result.total_cost_cents, "total_cost_euros": _euros(result.total_cost_cents),
+        "legal_references": list(result.legal_references), "scope_runs": [run.scope for run in result.scope_runs],
+        "notes": list(result.notes), "validado_aeat": False,
     }
 
 
@@ -211,12 +354,18 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         elif path == "/api/territories":
             self._json(200, {"territories": territories(), "out_of_scope": ["territorios forales", "La Rioja", "Illes Balears"]})
+        elif path == "/api/health":
+            self._json(200, {"status": "ok", "territories": territories(), "validado_aeat": False,
+                             "solve_in_production_blocked": True})
         else:
             self._json(404, {"error": "ruta no encontrada"})
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
-        if path not in ("/api/evaluate", "/api/optimize"):
+        routes = {"/api/evaluate": evaluate_profile, "/api/optimize": optimize_profile,
+                  "/api/compare-filing": compare_filing, "/api/import-modelo100": import_modelo100,
+                  "/api/review-past-return": review_return}
+        if path not in routes:
             self._json(404, {"error": "ruta no encontrada"})
             return
         try:
@@ -226,7 +375,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise ValueError("el cuerpo debe ser un objeto JSON")
-            self._json(200, evaluate_profile(payload) if path.endswith("evaluate") else optimize_profile(payload))
+            self._json(200, routes[path](payload))
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             self._json(400, {"error": str(exc)})
         except Exception as exc:  # el error se devuelve sin ocultar el mensaje de interfaz
