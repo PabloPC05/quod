@@ -229,9 +229,10 @@ scope StartupInvestmentDeduction2025:
 
   # Art. 70.1 y 70.2: incremento del importe comprobado del patrimonio entre el
   # comienzo y el final del período, sin computar las variaciones de valor de
-  # los elementos que al final siguen formando parte del patrimonio.
+  # los elementos que al final siguen formando parte del patrimonio (conserva el
+  # signo conforme al ADR 003 §4.1: un patrimonio neto negativo puede crecer).
   definition patrimony_increase equals
-    (Money.max of $0, patrimony_at_period_end) - (Money.max of $0, patrimony_at_period_start)
+    patrimony_at_period_end - patrimony_at_period_start
 
   # Art. 70.1: el incremento ha de exceder el valor inicial «al menos en la
   # cuantía de la inversión realizada», es decir, ha de alcanzarla.

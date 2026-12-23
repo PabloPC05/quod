@@ -1034,4 +1034,31 @@ scope Test_Electric_Vehicle_Negative_Inputs_2025:
   assertion unit.electric_vehicle_acquisition_deduction = $0.00
   assertion unit.charging_point_installation_deduction = $0.00
 
+#[test]
+declaration scope Test_Startup_Negative_Patrimony_Sufficient_Increase_2025:
+  output unit scope State_deductions_2025.StartupInvestmentDeduction2025
+
+
+scope Test_Startup_Negative_Patrimony_Sufficient_Increase_2025:
+  definition unit.subscription_amounts_paid equals $5,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_failed equals false
+  definition unit.patrimony_at_period_start equals -$10,000.00
+  definition unit.patrimony_at_period_end equals -$5,000.00
+  assertion unit.startup_investment_deduction_base = $5,000.00
+  assertion unit.startup_investment_deduction = $2,500.00
+
+#[test]
+declaration scope Test_Startup_Negative_Patrimony_Insufficient_Increase_2025:
+  output unit scope State_deductions_2025.StartupInvestmentDeduction2025
+
+
+scope Test_Startup_Negative_Patrimony_Insufficient_Increase_2025:
+  definition unit.subscription_amounts_paid equals $5,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_failed equals false
+  definition unit.patrimony_at_period_start equals -$10,000.00
+  definition unit.patrimony_at_period_end equals -$5,000.01
+  assertion unit.startup_investment_deduction = $0.00
+
 ```
