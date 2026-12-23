@@ -75,14 +75,36 @@ def test_real_coverage_and_rwo_goldens_produce_verified_savings_in_python_and_c(
             assert any(any(ref.startswith("rwo_2025_") for ref in refs) for refs in citations)
 
 
-def test_full_chain_fails_closed_until_state_deductions_is_validated():
-    case = _official_case("MD")
-    result = optimizer.optimize_irpf_2025_full_chain_in_production(case, backend="python")
+def test_full_chain_certifies_now_that_all_11_modules_are_validado_aeat():
+    for region in ("MD", "GA"):
+        for backend in ("python", "c"):
+            case = _official_case(region)
+            result = optimizer.optimize_irpf_2025_full_chain_in_production(case, backend=backend)
+            assert isinstance(result, solver.VerifiedRecommendation), (region, backend, result)
+            assert result.verification.ok
+            assert result.saving_cents > 0
+
+
+def test_unvalidated_module_still_fails_closed_in_production():
+    case = _official_case("GA")
+    state_source, _ = optimizer._sources("GA", full_chain=True)
+    unvalidated = tb.CatalaSource(
+        "Galicia_tax_liability_2025", "GaliciaTaxLiability2025", "regional_net_tax",
+        "validado_aeat", ("rwo_2025_galicia_30000",),
+    )
+    terms = [
+        tb.ObjectiveTerm(tb.Tax.IRPF_ESTATAL, tb.Provenance.CATALA, 0, catala=state_source),
+        tb.ObjectiveTerm(tb.Tax.IRPF_AUTONOMICO, tb.Provenance.CATALA, 0, catala=unvalidated),
+        *(tb.ObjectiveTerm(tax, tb.Provenance.FUERA_DE_ALCANCE, None, out_of_scope_reason="test")
+          for tax in tb.Tax if tax not in (tb.Tax.IRPF_ESTATAL, tb.Tax.IRPF_AUTONOMICO)),
+    ]
+    model = solver.ObjectiveModel(tuple(terms))
+    specs = optimizer._lever_specs(case, ("pension_plan_contribution",))
+    evaluate = optimizer._evaluate_for(case, "python", ("pension_plan_contribution",))
+    result = solver.solve_in_production(model, evaluate, specs, available_liquidity_cents=150_000)
     assert isinstance(result, solver.NoRecommendation)
     assert solver.SIMULATION_INCOMPLETE in result.codes
-    message = " ".join(result.messages)
-    assert "State_deductions_2025" in message
-    assert "Minimo_personal_2025" not in message
+    assert "Galicia_tax_liability_2025" in " ".join(result.messages)
 
 
 def test_certified_saving_matches_exactly_between_python_and_c():

@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 54,
+        "auditado": 58,
         "auditado_with_auditor_report": 0,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 32,
+        "en_curso": 28,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2046,13 +2046,13 @@
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 26.7,
-        "verified_of_total": 23.8,
+        "verified_of_computational": 28.7,
+        "verified_of_total": 25.6,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█████▓▓▓▓░░░░░░░░░░░",
+      "progress_bar_computational": "██████▓▓▓░░░░░░░░░░░",
       "progress_bar_total": "█████▓▓▓░░░░░░░░░░░░",
       "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
       "snapshots": [
@@ -2618,25 +2618,25 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 13,
-        "validado_aeat": 6
+        "pendiente": 12,
+        "validado_aeat": 7
       },
       "modules_in_src": 47,
-      "modules_progress_bar": "██████████████▓▓▓▓▓▓",
+      "modules_progress_bar": "███████████████▓▓▓▓▓",
       "modules_total_scope": 47,
-      "modules_verified_pct": 72.3,
+      "modules_verified_pct": 74.5,
       "modules_with_effective_catala": 47,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 146,
+        "auditado": 150,
         "contrastado": 0,
-        "en_curso": 31,
+        "en_curso": 27,
         "pendiente": 0,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 177,
-      "precepts_progress_bar": "████████████████▓▓▓▓",
-      "precepts_verified_pct": 82.5,
+      "precepts_progress_bar": "█████████████████▓▓▓",
+      "precepts_verified_pct": 84.7,
       "wave": "1"
     },
     "2": {
@@ -16912,7 +16912,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_deductions_2025",
               "module_path": "src/lirpf/2025/state_deductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16929,7 +16929,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5ed2ff916d48a32fce7077f568aa3789cabeebad3e23c5ed68ce6d905ea0922e",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Cuota líquida estatal."
         },
         "art-68": {
@@ -16965,7 +16965,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_deductions_2025",
               "module_path": "src/lirpf/2025/state_deductions_2025.catala_en.md",
               "ticket_ids": []
@@ -16982,7 +16982,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "00c43a97a4415c353886437bf79ccb793f52ab29adcf7b62f42e9a986d44e386",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Deducciones."
         },
         "art-69": {
@@ -16994,7 +16994,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_deductions_2025",
               "module_path": "src/lirpf/2025/state_deductions_2025.catala_en.md",
               "ticket_ids": []
@@ -17011,7 +17011,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "93587bafc3de5903c92a3ecfb4a401eda25b00376749d699f26f9e5ba16e211e",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Límites de determinadas deducciones."
         },
         "art-7": {
@@ -17052,7 +17052,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_deductions_2025",
               "module_path": "src/lirpf/2025/state_deductions_2025.catala_en.md",
               "ticket_ids": []
@@ -17069,7 +17069,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ec0175fa65fec2d89caa9de795de1add906c3657d372f7199e692a9a59edbade",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Comprobación de la situación patrimonial."
         },
         "art-73": {
@@ -32041,7 +32041,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "State_deductions_2025",
@@ -33794,8 +33794,8 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 99,
-        "validado_aeat": 10
+        "pendiente": 98,
+        "validado_aeat": 11
       },
       "planned_without_src_file": 93,
       "skeletons_only": 11,
@@ -33810,11 +33810,11 @@
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 446,
+      "auditado": 450,
       "auditado_with_auditor_report": 111,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 50,
+      "en_curso": 46,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,

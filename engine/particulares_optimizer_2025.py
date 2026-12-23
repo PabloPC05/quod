@@ -1,8 +1,8 @@
 """Optimizador de producción para la ruta IRPF 2025 validada de particulares.
 
-La evaluación ejecuta únicamente scopes de los diez módulos IRPF 2025 que la matriz
-``docs/COVERAGE.md`` acredita como ``validado_aeat``. Los hechos no incluidos en esos scopes
-(deducciones estatales, etc.) se mantienen fuera del alcance.
+La evaluación ejecuta únicamente scopes de los once módulos IRPF 2025 que la matriz
+``docs/COVERAGE.md`` acredita como ``validado_aeat`` (11/11 de la cadena Renta WEB Open).
+Los hechos no incluidos en esos scopes se mantienen fuera del alcance.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ CCAA = "ccaa_2025"
 VALIDATED_MODULES = (
     "Employment_net_2025", "Minimo_personal_2025", "Tax_bases_integration_2025",
     "Tax_base_reductions_2025", "Joint_filing_2025", "State_gross_tax_2025",
-    "Galicia_scale_2025", "Galicia_minimum_2025", "Madrid_scale_2025",
-    "Madrid_minimum_2025",
+    "State_deductions_2025", "Galicia_scale_2025", "Galicia_minimum_2025",
+    "Madrid_scale_2025", "Madrid_minimum_2025",
 )
 REGIONS = {
     "GA": ("Galicia_scale_2025", "GaliciaGeneralScale2025", "Galicia_minimum_2025", "GaliciaTaxpayerAllowance2025"),
@@ -179,6 +179,12 @@ def evaluate_irpf_2025_validated(case: Any, *, backend: str = "c") -> Mapping[tb
             state_personal_and_family_allowance=state_allowance, food_annuities_to_children=zero,
             children_entitled_to_descendants_allowance=chosen.boolean(False),
         )
+        state_net = chosen.run(
+            "State_deductions_2025", "StateNetTaxLiability2025", LIRPF,
+            state_gross_tax=state_gross.state_gross_tax,
+            article_68_1_deduction=zero,
+            article_68_2_to_68_5_deductions=zero,
+        )
         regional_split = chosen.run(
             "State_gross_tax_2025", "StateGrossTax2025", LIRPF,
             general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
@@ -190,7 +196,7 @@ def evaluate_irpf_2025_validated(case: Any, *, backend: str = "c") -> Mapping[tb
             minimum_in_general_base=regional_split.minimum_in_general_base,
         )
         return {
-            tb.Tax.IRPF_ESTATAL: _money_cents(state_gross.state_gross_tax),
+            tb.Tax.IRPF_ESTATAL: _money_cents(state_net.state_net_tax_liability),
             tb.Tax.IRPF_AUTONOMICO: _money_cents(regional_gross.regional_general_gross_tax)
             + _money_cents(state_gross.savings_base_gross_tax),
         }
@@ -253,5 +259,5 @@ def optimize_irpf_2025_in_production(case: Any, levers=("pension_plan_contributi
 
 
 def optimize_irpf_2025_full_chain_in_production(case: Any, levers=("pension_plan_contribution",), *, backend: str = "c"):
-    """Incluye mínimos personales estatales y deducciones estatales, que bloquean mientras no estén validados."""
+    """Ejecuta y certifica la cadena completa 11/11 (incluidos mínimos y deducciones estatales validados)."""
     return _solve(case, levers=levers, backend=backend, full_chain=True)
