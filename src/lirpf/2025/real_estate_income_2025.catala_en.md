@@ -88,16 +88,16 @@ declaration scope RealEstateDeductibleExpenses_2025:
 
 ```catala
 scope RealEstateDeductibleExpenses_2025:
-  definition deductible_financing_and_repair_expenses equals Money.min of financing_and_repair_expenses, gross_real_estate_income
-  definition financing_and_repair_carryforward equals financing_and_repair_expenses - deductible_financing_and_repair_expenses
+  definition deductible_financing_and_repair_expenses equals Money.max of $0, (Money.min of financing_and_repair_expenses, gross_real_estate_income)
+  definition financing_and_repair_carryforward equals Money.max of $0, (financing_and_repair_expenses - deductible_financing_and_repair_expenses)
   label doubtful_balance_not_justified
   definition deductible_doubtful_balances equals $0
   exception doubtful_balance_not_justified
   definition deductible_doubtful_balances
   under condition doubtful_balances_meet_requirements
-  consequence equals doubtful_balances
-  definition deductible_amortization equals Money.min of claimed_amortization, (Money.max of acquisition_cost_satisfied, cadastral_value_excluding_land) * 3%
-  definition total_deductible_expenses equals deductible_financing_and_repair_expenses + non_state_taxes_and_charges + deductible_doubtful_balances + third_party_personal_services + other_necessary_expenses + deductible_amortization
+  consequence equals Money.max of $0, doubtful_balances
+  definition deductible_amortization equals Money.max of $0, (Money.min of claimed_amortization, (Money.max of acquisition_cost_satisfied, cadastral_value_excluding_land) * 3%)
+  definition total_deductible_expenses equals deductible_financing_and_repair_expenses + (Money.max of $0, non_state_taxes_and_charges) + deductible_doubtful_balances + (Money.max of $0, third_party_personal_services) + (Money.max of $0, other_necessary_expenses) + deductible_amortization
 ```
 
 ## Reducción de vivienda

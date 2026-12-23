@@ -139,4 +139,56 @@ scope Test_Rent_Threshold_Five_Percent_Plus_One_Cent_2025:
   definition result.rehabilitated_in_previous_two_years equals false
   assertion result.residential_lease_reduction = $9,000
 
+#[test]
+declaration scope Test_Negative_Financing_And_Repair_Are_Floored_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Negative_Financing_And_Repair_Are_Floored_2025:
+  definition result.gross_real_estate_income equals $1,000
+  definition result.financing_and_repair_expenses equals -$200
+  definition result.non_state_taxes_and_charges equals $75
+  definition result.doubtful_balances equals $0
+  definition result.doubtful_balances_meet_requirements equals true
+  definition result.third_party_personal_services equals $0
+  definition result.other_necessary_expenses equals $0
+  definition result.claimed_amortization equals $0
+  definition result.acquisition_cost_satisfied equals $0
+  definition result.cadastral_value_excluding_land equals $0
+  assertion result.deductible_financing_and_repair_expenses = $0
+  assertion result.financing_and_repair_carryforward = $0
+  assertion result.total_deductible_expenses = $75
+
+#[test]
+declaration scope Test_Negative_Miscellaneous_Expenses_Are_Floored_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Negative_Miscellaneous_Expenses_Are_Floored_2025:
+  definition result.gross_real_estate_income equals $0
+  definition result.financing_and_repair_expenses equals $0
+  definition result.non_state_taxes_and_charges equals -$40
+  definition result.doubtful_balances equals -$50
+  definition result.doubtful_balances_meet_requirements equals true
+  definition result.third_party_personal_services equals $100
+  definition result.other_necessary_expenses equals -$30
+  definition result.claimed_amortization equals $0
+  definition result.acquisition_cost_satisfied equals $0
+  definition result.cadastral_value_excluding_land equals $0
+  assertion result.deductible_doubtful_balances = $0
+  assertion result.total_deductible_expenses = $100
+
+#[test]
+declaration scope Test_Negative_Claimed_Amortization_Is_Floored_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Negative_Claimed_Amortization_Is_Floored_2025:
+  definition result.gross_real_estate_income equals $0
+  definition result.financing_and_repair_expenses equals $0
+  definition result.non_state_taxes_and_charges equals $200
+  definition result.doubtful_balances equals $0
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0
+  definition result.other_necessary_expenses equals $0
+  definition result.claimed_amortization equals -$500
+  definition result.acquisition_cost_satisfied equals $10,000
+  definition result.cadastral_value_excluding_land equals $8,000
+  assertion result.deductible_amortization = $0
+  assertion result.total_deductible_expenses = $200
+
 ```
