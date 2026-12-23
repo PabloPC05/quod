@@ -25623,6 +25623,77 @@
       "target_file": "src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md",
       "test_file": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions.catala_en.md",
       "oracle_test_file": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-IB-13",
+      "module_name": "BalearicIslands_company_investment_deduction",
+      "title": "Deducción por inversión en acciones o participaciones sociales de nuevas entidades o de reciente creación",
+      "articles": [
+        "Illes Balears 7"
+      ],
+      "source_lines": {
+        "inversion_acciones": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:808-851"
+      },
+      "scopes": [
+        "BalearicIslandsCompanyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$6,000.00",
+        "$12,000.00",
+        "$2,000,000.00",
+        "30 %",
+        "50 %",
+        "40 %",
+        "cuatro años",
+        "dos años"
+      ],
+      "threshold_articles": {
+        "$6,000.00": "art. 7.1, párrafo primero: «El importe máximo de esta deducción es de 6.000 euros por ejercicio. En el caso de declaración conjunta, el importe máximo de deducción es de 6.000 euros por cada contribuyente de la unidad familiar que haya efectuado la inversión. Esta deducción se aplicará en el ejercicio en que se materialice la inversión y en los dos siguientes con el límite de 6.000 euros anuales»",
+        "$12,000.00": "art. 7.1, párrafo segundo: «Cuando las inversiones se lleven a cabo en sociedades participadas por centros de investigación o universidades la deducción será del 50 % con un importe máximo de 12.000 euros por ejercicio y por contribuyente», límite que el Manual de la AEAT declara no independiente del de 6.000 euros",
+        "$2,000,000.00": "art. 7.2.b).7.º: «La cifra anual de negocio de la entidad no puede superar el límite de 2.000.000 de euros»",
+        "30 %": "art. 7.1: porcentaje general de la deducción",
+        "50 %": "art. 7.1, párrafo cuarto: porcentaje para sociedades participadas por centros de investigación o universidades",
+        "40 %": "art. 7.2.a): «no podrá ser superior al 40 % del capital social de la sociedad objeto de la inversión o de los derechos de voto»",
+        "cuatro años": "art. 7.2.e) y f): las participaciones se mantienen «durante un período mínimo de cuatro años» y los requisitos se cumplen cuatro años desde el acuerdo",
+        "dos años": "art. 7.2.b).5.º: la sociedad debe haberse constituido «en los dos años anteriores a la fecha de esta ampliación»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "BalearicIslandsCompanyInvestmentDeduction",
+          "name": "company_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El porcentaje de cada inversión se compone en `decimal` sobre su base pendiente y el conjunto se acota con el tope anual en `decimal`, con un único redondeo a `money` (ADR 003 §3.d.1): el tope de 6.000 o 12.000 euros se aplica sobre la suma ya compuesta, no sobre cada sumando.",
+        "Los topes de 6.000 y 12.000 euros son importes legales enteros: no introducen fracción de céntimo.",
+        "`pending_deduction_per_investment` se acota en `$0` por elemento: si el llamador entrega más deducción aplicada que la que corresponde, el pendiente es cero y nunca negativo (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Recongelado (ADR 009 §3). La cita congelada «La deducción total aplicada no puede exceder de 6.000 euros por contribuyente» no existe en `sources/`: el art. 7.1, párrafo primero, dice «El importe máximo de esta deducción es de 6.000 euros por ejercicio» y, para la conjunta, «el importe máximo de deducción es de 6.000 euros por cada contribuyente de la unidad familiar que haya efectuado la inversión». El art. 7.1 tiene dos párrafos —el primero con el 30 % y los 6.000 euros, el segundo con el 50 % y los 12.000 euros— y la cita corregida no cambia el modelo: el tope es del ejercicio y de cada contribuyente que haya efectuado la inversión, nunca de la unidad familiar, de modo que el scope sigue calculando un contribuyente por invocación y el llamador lo llama una vez por cada miembro que invirtió (D-IB-04).",
+        "Art. 7.1, párrafo primero: 30 % de las cantidades invertidas en la adquisición de acciones, participaciones sociales o aportaciones obligatorias o voluntarias por acuerdos de constitución o ampliación de capital, con un importe máximo de 6.000 euros por ejercicio —y, en declaración conjunta, de 6.000 euros «por cada contribuyente de la unidad familiar que haya efectuado la inversión»—, aplicable en el ejercicio de la inversión y en los dos siguientes.",
+        "Art. 7.1, párrafo segundo: 50 % con un importe máximo de 12.000 euros por ejercicio y por contribuyente cuando la inversión se hace en sociedades participadas por centros de investigación o universidades. El Manual de la AEAT (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/inversion-adquisicion-acciones-nuevas-entidades-creacion.html) contradice la lectura de dos topes independientes: «Este límite no es independiente del límite general de 6.000 euros. Por eso, en el caso de que un contribuyente realice inversiones en sociedades participadas por centros de investigación o universidades y otras inversiones ... el límite máximo de deducción será de 12.000 euros». Se congela el Manual (D-IB-04): es el caso inverso al del art. 20.2 y 20.4 de Andalucía (ADR 005 §1) y no se puede trasladar el criterio de una comunidad a otra.",
+        "El arrastre de los dos ejercicios siguientes y el orden de antigüedad («En caso de que se tenga derecho a la aplicación de la deducción por inversiones realizadas en ejercicios distintos, se aplicará la misma siguiendo el orden de antigüedad», Manual de la AEAT) se modelan con una lista de inversiones con su ejercicio y la deducción ya aplicada en ejercicios anteriores: el scope calcula el importe del ejercicio y el llamador arrastra el pendiente.",
+        "Art. 7.2: participación no superior al 40 % del capital o de los derechos de voto, forma societaria (SA, SL, SAL, SLL o cooperativa), domicilio social y fiscal en las Illes Balears, actividad económica sin gestión de patrimonio ni arrendamiento de inmuebles, una persona contratada a jornada completa domiciliada fiscalmente en las islas, constitución en los dos años anteriores a la ampliación, mantenimiento de la plantilla, cifra de negocio no superior a 2.000.000 de euros, prohibición de funciones ejecutivas o de dirección y de relación laboral, escritura pública y mantenimiento de cuatro años: hechos acreditados del llamador."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration structure BalearicIslandsCompanyInvestment:\n  data investment_year content integer\n  data invested_amount content money\n  data university_or_research_center_participated content boolean\n  data deduction_applied_in_prior_years content money\n\ndeclaration scope BalearicIslandsCompanyInvestmentDeduction:\n  # Art. 7.1, párrafo primero: «una deducción del 30 % de las cuantías invertidas durante el\n  # ejercicio en la adquisición de acciones, de participaciones sociales o de aportaciones\n  # obligatorias o voluntarias efectuadas por los socios como consecuencia de acuerdos de\n  # constitución de sociedades o de ampliación de capital en las sociedades a que se refiere el\n  # apartado 2 siguiente».\n  # La lista llega con una inversión por elemento y el ejercicio del hecho (la deducción se\n  # aplica en el ejercicio de la inversión «y en los dos siguientes»), de modo que el scope\n  # calcula el importe del año y el llamador arrastra las pendientes.\n  input investments content list of BalearicIslandsCompanyInvestment\n  input tax_year content integer\n  # Art. 7.1, párrafo primero: «El importe máximo de esta deducción es de 6.000 euros por\n  # ejercicio. En el caso de declaración conjunta, el importe máximo de deducción es de 6.000\n  # euros por cada contribuyente de la unidad familiar que haya efectuado la inversión. Esta\n  # deducción se aplicará en el ejercicio en que se materialice la inversión y en los dos\n  # siguientes con el límite de 6.000 euros anuales.» El tope es del ejercicio y de cada\n  # contribuyente que haya efectuado la inversión, nunca de la unidad familiar: el scope calcula\n  # la deducción de un contribuyente y el llamador lo invoca una vez por cada miembro de la\n  # unidad familiar que haya efectuado la inversión, sin prorratear los 6.000 euros entre ellos.\n  # Art. 7.1, párrafo segundo: «Cuando las inversiones se lleven a cabo en sociedades participadas\n  # por centros de investigación o universidades la deducción será del 50 % con un importe máximo\n  # de 12.000 euros por ejercicio y por contribuyente.» Ese límite «no es independiente del\n  # límite general de 6.000 euros» (Manual de la AEAT, D-IB-04): con inversiones de las dos\n  # clases el tope del ejercicio y del contribuyente es de 12.000 euros, no de 6.000 + 12.000.\n  internal university_participation_present content boolean\n  internal annual_cap content decimal\n  internal pending_deduction_per_investment content list of decimal\n  output company_investment_deduction content money\n",
+      "catala_metadata_sha256": "7ed6fab806a4f69017a8dde93fc46e5cd7d4095cdda2a110fbaa616a5e54bb5c",
+      "scope_count": 1,
+      "module_header": "> Module BalearicIslands_company_investment_deduction\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_company_investment_deduction_oracle.catala_en.md"
     }
   ]
 }

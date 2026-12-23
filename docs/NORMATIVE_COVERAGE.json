@@ -558,37 +558,37 @@
       "indexed": true,
       "legalize_path": "es-ib/ad/BOE-A-2014-6925.md",
       "modules_by_state": {
-        "auditado": 13,
+        "auditado": 14,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 2,
+        "pendiente": 1,
         "validado_aeat": 0
       },
       "modules_in_src": 15,
-      "modules_progress_bar": "█████████████████▓▓▓",
+      "modules_progress_bar": "███████████████████▓",
       "modules_total_scope": 15,
-      "modules_verified_pct": 86.7,
+      "modules_verified_pct": 93.3,
       "norm_id": "CCAA_ILLES_BALEARS",
       "norm_percentages": {
         "non_computational_of_total": 3.2,
-        "verified_of_computational": 16.8,
-        "verified_of_total": 16.2,
+        "verified_of_computational": 17.4,
+        "verified_of_total": 16.9,
         "with_module_of_computational": 18.8,
         "with_module_of_total": 18.2
       },
       "norm_precepts": {
-        "auditado": 25,
-        "auditado_with_auditor_report": 25,
+        "auditado": 26,
+        "auditado_with_auditor_report": 26,
         "computational": 149,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
-        "pendiente": 124,
-        "pendiente_with_code": 3,
-        "pendiente_with_module": 3,
+        "pendiente": 123,
+        "pendiente_with_code": 2,
+        "pendiente_with_module": 2,
         "pendiente_without_module": 121,
         "planned_only": 0,
         "total": 154,
@@ -1317,17 +1317,17 @@
       "ccaa": "illes_balears",
       "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
       "counts": {
-        "auditado": 25,
-        "auditado_with_auditor_report": 25,
+        "auditado": 26,
+        "auditado_with_auditor_report": 26,
         "computational": 149,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
-        "pendiente": 124,
-        "pendiente_with_code": 3,
-        "pendiente_with_module": 3,
+        "pendiente": 123,
+        "pendiente_with_code": 2,
+        "pendiente_with_module": 2,
         "pendiente_without_module": 121,
         "planned_only": 0,
         "total": 154,
@@ -1342,8 +1342,8 @@
       "norm_id": "CCAA_ILLES_BALEARS",
       "percentages": {
         "non_computational_of_total": 3.2,
-        "verified_of_computational": 16.8,
-        "verified_of_total": 16.2,
+        "verified_of_computational": 17.4,
+        "verified_of_total": 16.9,
         "with_module_of_computational": 18.8,
         "with_module_of_total": 18.2
       },
@@ -2642,29 +2642,29 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 241,
+        "auditado": 242,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 5,
+        "pendiente": 4,
         "validado_aeat": 0
       },
       "modules_in_src": 246,
       "modules_progress_bar": "███████████████▓░░░░",
       "modules_total_scope": 320,
-      "modules_verified_pct": 75.3,
+      "modules_verified_pct": 75.6,
       "modules_with_effective_catala": 246,
       "planned_without_src_file": 74,
       "precepts_by_state": {
-        "auditado": 267,
+        "auditado": 268,
         "contrastado": 0,
         "en_curso": 3,
-        "pendiente": 84,
+        "pendiente": 83,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
       "precepts_progress_bar": "███████████████▓░░░░",
-      "precepts_verified_pct": 75.4,
+      "precepts_verified_pct": 75.7,
       "wave": "2"
     },
     "4": {
@@ -8027,7 +8027,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "BalearicIslands_company_investment_deduction",
               "module_path": "src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md",
               "ticket_ids": [
@@ -8037,7 +8037,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4cba4a85bbc056958a4d2554c3bbfc10f798698745d74d494bfa24ee38ad4ff0",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción autonómica en concepto de inversión en la adquisición de acciones o de participaciones sociales o aportaciones sociales de nuevas entidades o de reciente creación."
         },
         "art-7-bis": {
@@ -25431,10 +25431,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "illes_balears",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "BalearicIslands_company_investment_deduction",
@@ -25452,6 +25452,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31201,14 +31202,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 79,
+      "auditado_with_auditor_json": 80,
       "auditado_without_auditor_json": 216,
       "by_state": {
-        "auditado": 295,
+        "auditado": 296,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 67,
+        "pendiente": 66,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
@@ -31224,17 +31225,17 @@
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 484,
-      "auditado_with_auditor_report": 110,
+      "auditado": 485,
+      "auditado_with_auditor_report": 111,
       "computational": 6898,
       "contrastado": 0,
       "en_curso": 9,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6405,
-      "pendiente_with_code": 48,
-      "pendiente_with_module": 87,
+      "pendiente": 6404,
+      "pendiente_with_code": 47,
+      "pendiente_with_module": 86,
       "pendiente_without_module": 6318,
       "planned_only": 107,
       "total": 7343,
