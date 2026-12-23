@@ -287,8 +287,8 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
-| `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | — |
-| `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | 2 | 0 | 0 | — |
@@ -6089,7 +6089,7 @@ Dependencias: —
 
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
-Dependencias: —
+Dependencias: `Fiscal_math`, `Fiscal_types`
 
 #### Scopes
 
@@ -6102,7 +6102,7 @@ Dependencias: —
 
 ### `Ip_foreign_tax_and_ceuta_bonus` — `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md`
 
-Dependencias: —
+Dependencias: `Fiscal_math`, `Fiscal_types`
 
 #### Scopes
 

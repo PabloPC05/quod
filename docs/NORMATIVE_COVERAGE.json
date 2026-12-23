@@ -1590,13 +1590,13 @@
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
         "pendiente": 44,
-        "pendiente_with_code": 0,
+        "pendiente_with_code": 4,
         "pendiente_with_module": 8,
         "pendiente_without_module": 36,
         "planned_only": 26,
         "total": 47,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
+        "with_effective_catala": 4,
         "with_module": 8
       },
       "indexed": true,
@@ -1612,8 +1612,8 @@
         "with_module_of_total": 17.0
       },
       "planned_tickets_count": 15,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "▓▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "▓▓░░░░░░░░░░░░░░░░░░",
       "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2706,10 +2706,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 26,
-      "modules_progress_bar": "███▓▓▓▓▓░░░░░░░░░░░░",
+      "modules_progress_bar": "███▓▓▓▓▓▓░░░░░░░░░░░",
       "modules_total_scope": 42,
       "modules_verified_pct": 16.7,
-      "modules_with_effective_catala": 17,
+      "modules_with_effective_catala": 19,
       "planned_without_src_file": 16,
       "precepts_by_state": {
         "auditado": 12,
@@ -2719,7 +2719,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 56,
-      "precepts_progress_bar": "████▓▓▓▓░░░░░░░░░░░░",
+      "precepts_progress_bar": "████▓▓▓▓▓░░░░░░░░░░░",
       "precepts_verified_pct": 21.4,
       "wave": "5"
     },
@@ -28586,7 +28586,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_filing_obligation",
       "module_path": "src/ip/2026/ip_filing_obligation.catala_en.md",
@@ -28614,7 +28614,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_foreign_tax_and_ceuta_bonus",
       "module_path": "src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md",
@@ -32603,9 +32603,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 24,
+      "skeletons_only": 22,
       "total_in_src": 388,
-      "with_effective_catala": 364
+      "with_effective_catala": 366
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -32624,13 +32624,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6402,
-      "pendiente_with_code": 50,
+      "pendiente_with_code": 54,
       "pendiente_with_module": 84,
       "pendiente_without_module": 6318,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 546,
+      "with_effective_catala": 550,
       "with_module": 580
     },
     "primary_norms_total": 40,
