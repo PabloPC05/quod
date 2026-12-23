@@ -123,6 +123,8 @@ scope SsRetaReducedQuotaEligibility:
     and not member_of_consecrated_life_institute
 
 scope SsRetaReducedQuota:
+  # Contract: `months_since_registration` counts complete natural months from the effective
+  # registration date; the caller's dates must exclude a partial registration month (ADR 068 §5).
   definition months_since_registration equals
     ((Date.get_year of reference_date - Date.get_year of registration_effective_date) * 12)
     + Date.get_month of reference_date - Date.get_month of registration_effective_date
@@ -133,6 +135,8 @@ scope SsRetaReducedQuota:
     else if months_since_registration < (if severe_disability_gender_violence_or_terrorism_victim then 36 else 24) then SecondPeriod
     else OutsideReducedQuotaPeriod
   definition income_below_interprofessional_wage equals
+    # `prior_natural_year_income_below_interprofessional_wage` means prior-year income <= SMI;
+    # false means it strictly exceeded SMI (ADR 068 §5).
     if second_period_spans_two_natural_years then prior_natural_year_income_below_interprofessional_wage and annual_net_computable_income < annual_minimum_interprofessional_wage
     else annual_net_computable_income < annual_minimum_interprofessional_wage
   definition monthly_quota equals

@@ -86,8 +86,8 @@ scope SsRetaDefinitiveContributionBase:
 scope SsRetaAnnualRegularisation:
   definition definitive_monthly_quota equals
     Money.sum of (map each rate among contingency_rates to
-      Money.max of $0.00, (rate.employer_rate * definitive_contribution_base)
-      + Money.max of $0.00, (rate.employee_rate * definitive_contribution_base))
+      (rate.employer_rate * definitive_contribution_base)
+      + (rate.employee_rate * definitive_contribution_base))
   definition definitive_total_quota equals definitive_monthly_quota * (Integer.max of months_of_the_regularised_period, 1)
   definition regularisation_difference equals definitive_total_quota - provisional_quota * (Integer.max of months_of_the_regularised_period, 1)
   label no_amount_due_art_308_1_c_regla_4

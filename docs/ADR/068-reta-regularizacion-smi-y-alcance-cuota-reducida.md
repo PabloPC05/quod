@@ -14,7 +14,7 @@ El art. 38 ter.2 permite el segundo período cuando los rendimientos «sean infe
 
 La distinción se verifica con importes en `money`: SMI − $0.01 queda por debajo, SMI exacto queda en igualdad y SMI + $0.01 lo supera. No se aplica tolerancia ni redondeo adicional (ADR 003 §3.b). La cuota reducida del período inicial sigue sin regularización conforme al apartado 6.
 
-Si el segundo período abarca dos años naturales, el texto exige comparar cada año. La interfaz congelada solo recibe el ingreso de un año (`annual_net_computable_income`), su SMI (`annual_minimum_interprofessional_wage`) y un booleano `prior_natural_year_income_below_interprofessional_wage`. Ese booleano no distingue igualdad de superación en el año previo. La implementación puede identificar la superación estricta del año representado por los importes, pero el resultado completo de dos años requiere recongelar la entrada del año previo como importe y su SMI, o como un hecho de superación inequívoco. No se debe interpretar el `false` actual como prueba de que el ingreso previo superó el SMI.
+Si el segundo período abarca dos años naturales, el texto exige comparar cada año. La interfaz congelada recibe el ingreso de un año (`annual_net_computable_income`), su SMI (`annual_minimum_interprofessional_wage`) y el booleano `prior_natural_year_income_below_interprofessional_wage`. Su semántica queda fijada en el §4: `true` representa que el ingreso del año previo no superó el SMI (`<=`), y `false` acredita que lo superó estrictamente (`>`). La comparación cuantitativa del año corriente usa los importes y conserva el operador estricto correspondiente al precepto.
 
 ## 2. Regularización anual y límites del tramo
 
@@ -32,6 +32,42 @@ En la interfaz vigente, el llamador debe suministrar `reduced_quota_applies = fa
 
 La entrada booleana agregada no autoriza a inferir una fecha ni a reutilizar `requested_at_registration` con un significado distinto. En consecuencia, tests con hechos de solicitud previa, baja o renuncia requieren esa recongelación; no se añaden campos ni se falsea la semántica de la interfaz en los tests de esta entrega.
 
-## 4. Redondeo y suelos
+## 4. Semántica del booleano del año previo
 
-Se mantiene ADR 003 §3.c: el prorrateo anual se calcula en `decimal` y se convierte a `money` una sola vez. Las cuotas se redondean al céntimo al calcular cada importe legal; las diferencias conservan su signo. Los importes de cuota/base que el precepto manda acotar conservan los suelos `$0` ya aplicables. Esta ADR no modifica el texto español copiado de las fuentes.
+La interfaz congelada de `SsRetaReducedQuota` llama
+`prior_natural_year_income_below_interprofessional_wage` al booleano que resume los rendimientos
+del año natural previo, cuando el segundo período abarca dos años. `true` significa que esos
+rendimientos **no superaron el SMI**, es decir, que fueron `<=` al SMI; `false` significa
+exclusivamente que lo **superaron estrictamente** (`>`). El booleano no significa «inferior» en el
+sentido estricto de `<` ni puede usarse para inferir otro supuesto.
+
+La lectura se apoya en el art. 38 ter.2 LETA, que exige que los rendimientos «sean inferiores al
+salario mínimo interprofesional anual» y dispone que, cuando el segundo período abarque parte de dos
+años naturales, «el requisito relativo a los rendimientos económicos se deberá cumplir en cada uno
+de ellos». Para la comparación del año previo, el dato booleano codifica si el rendimiento no
+superó el límite; la comprobación cuantitativa del año corriente mantiene el operador estricto
+`<` establecido en el §1. El apartado 6 usa asimismo «superasen» para activar la regularización,
+por lo que `false` representa la superación estricta, no la igualdad.
+
+> «sean inferiores al salario mínimo interprofesional anual que corresponda a este período»; «el
+> requisito relativo a los rendimientos económicos se deberá cumplir en cada uno de ellos».
+> — Art. 38 ter.2 LETA, `sources/aux/2026/BOE-A-2007-13409.md`, líneas 1057-1062.
+
+## 5. Cómputo de los meses naturales completos
+
+`months_since_registration` representa el número de meses naturales completos transcurridos desde
+la fecha de efectos del alta. El art. 38 ter.1 LETA fija el inicio en esa fecha y concede la cuota
+«durante los doce meses naturales completos siguientes». Si el alta no comienza el día 1, su mes
+parcial no cuenta como mes natural completo: el llamador debe suministrar las fechas con las que el
+scope obtiene el cómputo de meses completos, excluyendo ese mes parcial antes de determinar si se ha
+alcanzado el límite del período. El mismo criterio se aplica a los períodos ampliados del apartado
+10. La interfaz congelada no se modifica; esta definición fija el contrato de interpretación de
+sus entradas temporales.
+
+> «a contar desde la fecha de efectos del alta y durante los doce meses naturales completos
+> siguientes».
+> — Art. 38 ter.1 LETA, `sources/aux/2026/BOE-A-2007-13409.md`, líneas 1049-1052.
+
+## 6. Redondeo y suelos
+
+Se mantiene ADR 003 §3.c: el prorrateo anual se calcula en `decimal` y se convierte a `money` una sola vez. Las cuotas se redondean al céntimo al calcular cada importe legal; las diferencias conservan su signo. En `SsRetaMonthlyQuota` y `SsRetaAnnualRegularisation`, el producto de la base por el tipo conserva el signo: los arts. 308.1.b) y 308.1.c) no fijan un suelo `$0` para ese producto (ADR 003 §4.1). Los importes de cuota/base que el precepto sí manda acotar conservan los suelos `$0` aplicables. Esta ADR no modifica el texto español copiado de las fuentes.

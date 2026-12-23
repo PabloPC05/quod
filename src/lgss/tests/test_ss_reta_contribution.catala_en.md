@@ -111,4 +111,13 @@ scope Test_Reta_Quota_Single_Rate:
   definition result.contingency_rates equals [Ss_contribution_quota.SsContingencyRate { -- contingency: CommonContingencies -- employer_rate: 10% -- employee_rate: 5% -- applies_to_overtime_remuneration: false }]
   assertion result.monthly_quota = $150.00
   assertion result.monthly_quota_by_contingency = [$150.00]
+
+#[test]
+declaration scope Test_Reta_Quota_Preserves_Negative_Base_Sign:
+  output result scope Ss_reta_contribution.SsRetaMonthlyQuota
+scope Test_Reta_Quota_Preserves_Negative_Base_Sign:
+  definition result.contribution_base equals -$1,000.00
+  definition result.contingency_rates equals [Ss_contribution_quota.SsContingencyRate { -- contingency: CommonContingencies -- employer_rate: 10% -- employee_rate: 5% -- applies_to_overtime_remuneration: false }]
+  assertion result.monthly_quota = -$150.00
+  assertion result.monthly_quota_by_contingency = [-$150.00]
 ```

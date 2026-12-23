@@ -133,4 +133,17 @@ scope Test_Reta_Regularisation_Debt_Not_Refunded:
   definition result.months_of_the_regularised_period equals 12
   definition result.provisional_quota_paid_in_the_voluntary_period equals false
   assertion result.refund_due = $0.00
+
+#[test]
+declaration scope Test_Reta_Regularisation_Quota_Preserves_Negative_Base_Sign:
+  output result scope Ss_reta_annual_regularisation.SsRetaAnnualRegularisation
+scope Test_Reta_Regularisation_Quota_Preserves_Negative_Base_Sign:
+  definition result.provisional_contribution_base equals $0.00
+  definition result.provisional_quota equals $0.00
+  definition result.definitive_contribution_base equals -$10.00
+  definition result.contingency_rates equals [Ss_contribution_quota.SsContingencyRate { -- contingency: CommonContingencies -- employer_rate: 10% -- employee_rate: 5% -- applies_to_overtime_remuneration: false }]
+  definition result.months_of_the_regularised_period equals 1
+  definition result.provisional_quota_paid_in_the_voluntary_period equals true
+  assertion result.regularisation_difference = -$1.50
+  assertion result.refund_due = $1.50
 ```
