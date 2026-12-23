@@ -510,17 +510,17 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
-        "auditado": 18,
+        "auditado": 21,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 13,
+        "pendiente": 10,
         "validado_aeat": 0
       },
       "modules_in_src": 31,
-      "modules_progress_bar": "████████████▓▓▓▓▓▓▓▓",
+      "modules_progress_bar": "██████████████▓▓▓▓▓▓",
       "modules_total_scope": 31,
-      "modules_verified_pct": 58.1,
+      "modules_verified_pct": 67.7,
       "norm_id": "CCAA_GALICIA",
       "norm_percentages": {
         "non_computational_of_total": 10.9,
@@ -654,17 +654,17 @@
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "modules_by_state": {
-        "auditado": 18,
+        "auditado": 21,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 14,
+        "pendiente": 11,
         "validado_aeat": 0
       },
       "modules_in_src": 32,
-      "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
+      "modules_progress_bar": "█████████████▓▓▓▓▓▓▓",
       "modules_total_scope": 32,
-      "modules_verified_pct": 56.2,
+      "modules_verified_pct": 65.6,
       "norm_id": "CCAA_MADRID",
       "norm_percentages": {
         "non_computational_of_total": 7.4,
@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 35,
+        "auditado": 36,
         "auditado_with_auditor_report": 0,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 51,
+        "en_curso": 50,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2046,13 +2046,13 @@
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 17.3,
-        "verified_of_total": 15.4,
+        "verified_of_computational": 17.8,
+        "verified_of_total": 15.9,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "███▓▓▓▓▓▓░░░░░░░░░░░",
+      "progress_bar_computational": "████▓▓▓▓▓░░░░░░░░░░░",
       "progress_bar_total": "███▓▓▓▓▓░░░░░░░░░░░░",
       "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
       "snapshots": [
@@ -2618,13 +2618,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 21,
-        "validado_aeat": 4
+        "pendiente": 20,
+        "validado_aeat": 5
       },
       "modules_in_src": 47,
       "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
       "modules_total_scope": 47,
-      "modules_verified_pct": 55.3,
+      "modules_verified_pct": 57.4,
       "modules_with_effective_catala": 47,
       "planned_without_src_file": 0,
       "precepts_by_state": {
@@ -2642,29 +2642,29 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 246,
+        "auditado": 252,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 18,
+        "pendiente": 12,
         "validado_aeat": 0
       },
       "modules_in_src": 264,
       "modules_progress_bar": "███████████████▓░░░░",
       "modules_total_scope": 338,
-      "modules_verified_pct": 72.8,
+      "modules_verified_pct": 74.6,
       "modules_with_effective_catala": 264,
       "planned_without_src_file": 74,
       "precepts_by_state": {
-        "auditado": 265,
+        "auditado": 266,
         "contrastado": 0,
-        "en_curso": 8,
+        "en_curso": 7,
         "pendiente": 81,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
       "precepts_progress_bar": "███████████████▓░░░░",
-      "precepts_verified_pct": 74.9,
+      "precepts_verified_pct": 75.1,
       "wave": "2"
     },
     "4": {
@@ -7246,14 +7246,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_scale_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_tax_liability_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md",
               "ticket_ids": []
@@ -7303,14 +7303,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_minimum_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_minimum_2025.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_tax_liability_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md",
               "ticket_ids": []
@@ -8394,14 +8394,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_regional_settlement_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_scale_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -8803,14 +8803,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_regional_settlement_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md",
               "ticket_ids": []
@@ -8860,7 +8860,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -8910,7 +8910,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -8960,7 +8960,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -16572,7 +16572,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_gross_tax_2025",
               "module_path": "src/lirpf/2025/state_gross_tax_2025.catala_en.md",
               "ticket_ids": []
@@ -16631,7 +16631,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_gross_tax_2025",
               "module_path": "src/lirpf/2025/state_gross_tax_2025.catala_en.md",
               "ticket_ids": []
@@ -16681,7 +16681,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_gross_tax_2025",
               "module_path": "src/lirpf/2025/state_gross_tax_2025.catala_en.md",
               "ticket_ids": []
@@ -16740,7 +16740,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_gross_tax_2025",
               "module_path": "src/lirpf/2025/state_gross_tax_2025.catala_en.md",
               "ticket_ids": []
@@ -16799,7 +16799,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "validado_aeat",
               "module_name": "State_gross_tax_2025",
               "module_path": "src/lirpf/2025/state_gross_tax_2025.catala_en.md",
               "ticket_ids": []
@@ -17293,14 +17293,14 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_tax_liability_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_regional_settlement_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md",
               "ticket_ids": []
@@ -17443,7 +17443,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "52354a9a1824aaac0da0a53693ce6d9ac9299ac24ce785e09e717a442bdd9749",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Tipo de gravamen del ahorro."
         },
         "art-77": {
@@ -20789,7 +20789,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_minimum_2025",
@@ -20814,7 +20814,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_scale_2025",
@@ -20839,7 +20839,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_tax_liability_2025",
@@ -20875,7 +20875,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_minimum_2025",
@@ -20903,7 +20903,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_regional_settlement_2025",
@@ -20939,7 +20939,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_scale_2025",
@@ -31683,7 +31683,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "State_gross_tax_2025",
@@ -33402,14 +33402,14 @@
     "manifest_norms_total": 44,
     "modules": {
       "auditado_with_auditor_json": 84,
-      "auditado_without_auditor_json": 217,
+      "auditado_without_auditor_json": 223,
       "by_state": {
-        "auditado": 301,
+        "auditado": 307,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 101,
-        "validado_aeat": 4
+        "pendiente": 94,
+        "validado_aeat": 5
       },
       "planned_without_src_file": 93,
       "skeletons_only": 11,
@@ -33424,11 +33424,11 @@
       "with_module_of_total": 7.9
     },
     "precepts": {
-      "auditado": 433,
+      "auditado": 434,
       "auditado_with_auditor_report": 111,
       "computational": 6898,
       "contrastado": 0,
-      "en_curso": 63,
+      "en_curso": 62,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,

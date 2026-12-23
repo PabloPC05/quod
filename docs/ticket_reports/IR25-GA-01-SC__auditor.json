@@ -1,0 +1,55 @@
+{
+  "ticket_id": "IR25-GA-01-SC",
+  "role": "auditor",
+  "module": "Galicia_scale_2025",
+  "thresholds_verified": [
+    "$0.00",
+    "$12,985.35",
+    "$21,068.60",
+    "$35,200.00",
+    "$60,000.00",
+    "9.00%",
+    "11.65%",
+    "14.90%",
+    "18.40%",
+    "22.50%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "4 del Decreto Legislativo 1/2011",
+      "summary": "La tabla gallega transcrita coincide con la fuente fijada: límites, amplitudes y tipos se representan en los cinco tramos correspondientes. Las cuotas en los límites comprobados son consistentes con la columna de cuota íntegra y la mecánica de Fiscal_math.",
+      "adr": "003"
+    },
+    {
+      "article": "4 del Decreto Legislativo 1/2011",
+      "summary": "Los límites pertenecen al tramo inferior y se implementan con las amplitudes contiguas exigidas por ADR 003 §1.2 y el contrato de ProgressiveScale; el uso de money/decimal en los tramos sigue la convención documentada en ADR 003 §§3.a–3.c.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4 del Decreto Legislativo 1/2011",
+      "summary": "El Money.max de la cuota autonómica a $0 presupone que minimum_in_general_base no excede general_taxable_base. La integración ordinaria limita ese mínimo, pero este scope no documenta la precondición; conviene dejarla en el contrato del llamador conforme a ADR 003 §4.1.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2025/galicia/galicia_scale_2025.catala_en.md --file src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "Revisión manual frente a sources/ccaa/2025/galicia/BOE-A-2011-18161.md (art. 4), sources/ccaa/2025/madrid/BOCM-m-2010-90068.md (art. 1) y docs/ADR/003-convenciones-de-modelado.md (§§3.a–3.c y §4.1)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/ccaa/tests/test_galicia_2025_core.catala_en.md src/ccaa/tests/test_madrid_2025_core.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

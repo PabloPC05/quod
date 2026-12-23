@@ -188,9 +188,9 @@ def _boundary_gate(root: Path, module: str) -> Gate:
     contents = "\n".join(p.read_text(encoding="utf-8") for p in (*coder, *oracle))
     patterns = {
         "0": r"(?:\$\s*0(?:[.,]00)?\b|\b0\s*(?:euros?|€))",
-        "u-0.01": r"u\s*[-−]\s*0[.,]01|(?:u|umbral).{0,80}(?:-\s*0[.,]01|0[.,]01\s*(?:por debajo|inferior))",
+        "u-0.01": r"u\s*[-−]\s*\$?\s*0[.,]01|(?:u|umbral).{0,80}(?:-\s*\$?\s*0[.,]01|0[.,]01\s*(?:por debajo|inferior))",
         "u": r"(?:frontera|umbral|l[ií]mite).{0,60}\bu\b|\bu\s*(?:=|:)",
-        "u+0.01": r"u\s*\+\s*0[.,]01|(?:u|umbral).{0,80}(?:\+\s*0[.,]01|0[.,]01\s*(?:por encima|superior))",
+        "u+0.01": r"u\s*\+\s*\$?\s*0[.,]01|(?:u|umbral).{0,80}(?:\+\s*\$?\s*0[.,]01|0[.,]01\s*(?:por encima|superior))",
     }
     missing = [label for label, pattern in patterns.items() if not re.search(pattern, contents, re.I | re.S)]
     coder_files = ", ".join(str(p.relative_to(root)) for p in coder)
