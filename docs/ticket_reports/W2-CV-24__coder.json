@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W2-CV-24",
+  "role": "coder",
+  "module": "Valencia_tax_liability",
+  "thresholds_verified": [
+    "10 %",
+    "$30,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "77.1.a)",
+      "summary": "El importe total de las deducciones de los apartados 2 a 5 del art. 68 se acota en $0 conforme a ADR 003 §4.1; el 50 % se conserva en decimal y se convierte a money al final de la cadena.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "Cada deducción autonómica se acota individualmente en $0 conforme a ADR 003 §4.1, de modo que un importe negativo fuera de dominio no reduce otras deducciones ni aumenta la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.t)",
+      "summary": "La base de la deducción por dos o más descendientes resta las minoraciones del art. 77 y la parte autonómica de la DA 48.ª; se aplica el suelo en cero antes del 10 %.",
+      "adr": "005"
+    },
+    {
+      "article": "77.2",
+      "summary": "La cuota líquida tiene suelo en cero modelado mediante label y exception; la DA 48.ª queda fuera de esta salida para que el Integrador la aplique después.",
+      "adr": "005"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_valencia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_valencia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_valencia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.5
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-24 --role coder",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
