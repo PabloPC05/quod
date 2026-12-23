@@ -589,6 +589,10 @@ declaration scope Test_InKind_Vehicle_Use_Thirty_Percent_Reduction_2025:
   output in_kind scope Employment_gross_2025.InKindValuation2025
 
 #[test]
+declaration scope Test_InKind_Vehicle_Use_Composite_Rounding_2025:
+  output in_kind scope Employment_gross_2025.InKindValuation2025
+
+#[test]
 declaration scope Test_InKind_Vehicle_Use_Reduction_Capped_At_Thirty_Percent_2025:
   output in_kind scope Employment_gross_2025.InKindValuation2025
 
@@ -975,6 +979,34 @@ scope Test_InKind_Vehicle_Use_Thirty_Percent_Reduction_2025:
   definition in_kind.withholding_on_account equals $0
   definition in_kind.withholding_repercutido_to_recipient equals false
   assertion in_kind.valuation_amount = $4,200
+
+scope Test_InKind_Vehicle_Use_Composite_Rounding_2025:
+  definition in_kind.income_class equals VehicleUse
+  definition in_kind.amount_satisfied_by_payer equals $0
+  definition in_kind.payer_is_usual_provider equals false
+  definition in_kind.public_offer_price equals $0
+  definition in_kind.catastral_value equals $0
+  definition in_kind.catastral_value_available equals true
+  definition in_kind.catastral_value_revised_last_ten_years equals false
+  definition in_kind.administration_checked_value equals $0
+  definition in_kind.acquisition_value equals $0
+  definition in_kind.remaining_employment_compensations equals $0
+  definition in_kind.vehicle_acquisition_cost equals $100.03
+  definition in_kind.vehicle_owned_by_payer equals true
+  definition in_kind.vehicle_market_value_as_new equals $0
+  definition in_kind.vehicle_valuation_reduction_rate equals 0.30
+  definition in_kind.interest_paid equals $0
+  definition in_kind.legal_interest_amount equals $0
+  definition in_kind.meal_allowance_days equals 1
+  definition in_kind.insured_persons equals 0
+  definition in_kind.insured_disabled_persons equals 0
+  definition in_kind.company_is_emerging_startup equals false
+  definition in_kind.offer_extended_to_all_employees equals true
+  definition in_kind.owns_over_five_percent_of_company equals false
+  definition in_kind.payer_delivers_cash_to_acquire_the_goods equals false
+  definition in_kind.withholding_on_account equals $0
+  definition in_kind.withholding_repercutido_to_recipient equals false
+  assertion in_kind.valuation_amount = $14.00
 
 scope Test_InKind_Vehicle_Use_Reduction_Capped_At_Thirty_Percent_2025:
   definition in_kind.income_class equals VehicleUse

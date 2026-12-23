@@ -460,8 +460,8 @@ scope InKindValuation2025:
 
   label vehicle_valuation_art_43_1_1_b
   definition vehicle_valuation equals
-    (vehicle_use_base * 20%)
-    * (1.0 - (Decimal.min of vehicle_valuation_reduction_rate, 30%))
+    money of ((decimal of vehicle_use_base) * 20%
+      * (1.0 - (Decimal.min of vehicle_valuation_reduction_rate, 30%)))
 
   # Art. 43.1.1.º: valoración de cada clase de renta en especie. Las letras d) y e) se
   # agrupan en "por el coste o el importe satisfecho por el pagador".
