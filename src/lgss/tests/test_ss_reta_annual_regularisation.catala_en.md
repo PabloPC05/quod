@@ -33,6 +33,28 @@ scope Test_Reta_Definitive_Base_Annual_Divided_By_Twelve:
   assertion result.definitive_contribution_base = $250.00
 
 #[test]
+declaration scope Test_Reta_Definitive_Base_Proportional_Below_Bracket:
+  output result scope Ss_reta_annual_regularisation.SsRetaDefinitiveContributionBase
+scope Test_Reta_Definitive_Base_Proportional_Below_Bracket:
+  definition result.annual_net_computable_income equals $1,200.00
+  definition result.months_of_the_regularised_period equals 12
+  definition result.applicable_bracket equals Ss_reta_contribution.SsRetaBracket { -- bracket_floor: $0.00 -- bracket_ceiling: Absent -- minimum_contribution_base: $200.00 -- maximum_contribution_base: $500.00 }
+  definition result.income_tax_return_filed_with_declared_income equals true
+  definition result.general_regime_group_7_minimum_base equals $300.00
+  assertion result.definitive_contribution_base = $200.00
+
+#[test]
+declaration scope Test_Reta_Definitive_Base_Proportional_Above_Bracket:
+  output result scope Ss_reta_annual_regularisation.SsRetaDefinitiveContributionBase
+scope Test_Reta_Definitive_Base_Proportional_Above_Bracket:
+  definition result.annual_net_computable_income equals $7,200.00
+  definition result.months_of_the_regularised_period equals 12
+  definition result.applicable_bracket equals Ss_reta_contribution.SsRetaBracket { -- bracket_floor: $0.00 -- bracket_ceiling: Absent -- minimum_contribution_base: $200.00 -- maximum_contribution_base: $500.00 }
+  definition result.income_tax_return_filed_with_declared_income equals true
+  definition result.general_regime_group_7_minimum_base equals $300.00
+  assertion result.definitive_contribution_base = $500.00
+
+#[test]
 declaration scope Test_Reta_Definitive_Base_No_Income_Return:
   output result scope Ss_reta_annual_regularisation.SsRetaDefinitiveContributionBase
 scope Test_Reta_Definitive_Base_No_Income_Return:

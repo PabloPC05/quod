@@ -14,7 +14,7 @@ texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-
 modifica sin pasar por el Planner.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `d74d039bdbf966361eb18dfa676fd7de706c5da5ef921acba9107857dd83e3ef`) al implementar el bloque `catala`.
+cambios** (huella `a3ec17320af9c95ff7b013095157a2345f81f69723aaf2ecda93585e0e115ac9`) al implementar el bloque `catala`.
 
 ```catala-metadata
 declaration structure SsRetaBracket:

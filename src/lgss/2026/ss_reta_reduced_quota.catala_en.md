@@ -14,6 +14,12 @@ modifica sin pasar por el Planner.
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
 cambios** (huella `0d094da1f49007393d926fad15308fbd957144650998229d95213a4cb30c15e1`) al implementar el bloque `catala`.
 
+La metadata no contiene hechos para la solicitud previa del segundo período, la baja ni la
+renuncia. Por tanto, `reduced_quota_applies` debe llegar ya evaluado para esos hechos y ser `false`
+desde la fecha en que el derecho se extingue o la renuncia surte efecto. La interfaz no permite
+deducir esas fechas; ADR 068 delimita este contrato. Para el segundo período, «superasen» se lee
+como comparación estricta: la igualdad exacta con el SMI no activa regularización (ADR 068).
+
 ```catala-metadata
 declaration enumeration SsReducedQuotaPeriod:
   # Art. 38 ter.1, 2 y 10: período de disfrute de la cuota reducida aplicable a la fecha de
@@ -139,5 +145,10 @@ scope SsRetaReducedQuota:
   definition contribution_base_for_benefits equals
     if applicable_period = OutsideReducedQuotaPeriod then $0.00 else Money.max of $0.00, first_general_table_bracket_minimum_base
   definition regularisation_applies equals
-    applicable_period = SecondPeriod and not income_below_interprofessional_wage and months_of_the_second_period_affected_by_reduction > 0
+    applicable_period = SecondPeriod
+    and (if second_period_spans_two_natural_years
+         then (not prior_natural_year_income_below_interprofessional_wage
+               or annual_net_computable_income > annual_minimum_interprofessional_wage)
+         else annual_net_computable_income > annual_minimum_interprofessional_wage)
+    and months_of_the_second_period_affected_by_reduction > 0
 ```

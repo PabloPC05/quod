@@ -18,6 +18,13 @@ modifica sin pasar por el Planner.
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
 cambios** (huella `2acc8b804a3f37f2e2deba15f75a943bb2d7d29d9596ffab41b7c5001314b28b`) al implementar el bloque `catala`.
 
+La interfaz congelada de `SsRetaAnnualRegularisation` no recibe `applicable_bracket` ni sus bases
+mínima y máxima. Por eso este scope calcula la diferencia de cuotas, pero no puede decidir por sí
+solo el presupuesto de regularización de la regla 3.ª. El llamador solo debe aplicar sus salidas
+cuando la base definitiva quede fuera de ese intervalo. La limitación y la necesidad de ampliar la
+interfaz están arbitradas en ADR 068; `provisional_contribution_base` no sustituye a la base
+definitiva en esa comparación.
+
 ```catala-metadata
 declaration scope SsRetaDefinitiveContributionBase:
   # Art. 308.1.c) reglas 3.ª y 5.ª: bases mensuales definitivas que resultan de distribuir
