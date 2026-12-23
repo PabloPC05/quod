@@ -1,0 +1,71 @@
+{
+  "ticket_id": "W2-AN-03",
+  "role": "auditor",
+  "module": "Andalucia_housing_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$9,040.00",
+    "$1,200.00",
+    "$1,500.00",
+    "$25,000.00",
+    "$30,000.00",
+    "35 años",
+    "65 años",
+    "6 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Andalucía 9",
+      "summary": "Literalidad comprobada sobre la fuente fijada: check_legal_text.py revisó el conjunto de los 13 módulos territoriales (363 párrafos, 203 idénticos al BOE, 0 avisos); no detectó paráfrasis ni citas de otra vigencia tras incorporar ADR 072.",
+      "adr": null
+    },
+    {
+      "article": "9.3",
+      "summary": "Decisión de modelado contrastada contra el precepto y la implementación: La base máxima de 9.040 euros es una cota de la BASE y no del importe deducible: el apartado 3 dice «La base máxima de esta deducción será de 9.040 euros anuales» y la redacción estatal a 31-12-2012 a la que remite (art. 68.1 LIRPF, `LIRPF_35_2006_PRE2013`) solo fija esa base máxima. La cadena es `6 % x min(cantidades; 9.040)` con un solo redondeo: 542,40 euros como máximo, y por eso el campo se llama `maximum_deduction_base`.",
+      "adr": "003"
+    },
+    {
+      "article": "Andalucía 9",
+      "summary": "La suite combinada de los 13 tickets, incluidos los tests Oracle, pasó en OCaml (1191/1191), Python (1191/1191) y C (1191/1191). check_boundaries.py no señaló fronteras ni clases de entrada incompletas en estos tickets.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/andalucia_scale.catala_en.md --file src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md --file src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md --file src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md --file src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md --file src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md --file src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md --file src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md --file src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md --file src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md --file src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md --file src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md --file src/ccaa/2026/asturias/asturias_selfemployment_and_transport_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.94
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_andalucia_scale.catala_en.md src/ccaa/tests/test_andalucia_scale_oracle.catala_en.md src/ccaa/tests/test_andalucia_minimum.catala_en.md src/ccaa/tests/test_andalucia_minimum_oracle.catala_en.md src/ccaa/tests/test_andalucia_housing_deductions.catala_en.md src/ccaa/tests/test_andalucia_housing_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md src/ccaa/tests/test_andalucia_birth_and_adoption_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_family_deductions.catala_en.md src/ccaa/tests/test_andalucia_family_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_education_deduction.catala_en.md src/ccaa/tests/test_andalucia_education_deduction_oracle.catala_en.md src/ccaa/tests/test_andalucia_disability_deductions.catala_en.md src/ccaa/tests/test_andalucia_disability_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_care_deductions.catala_en.md src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md src/ccaa/tests/test_andalucia_company_investment_deduction_oracle.catala_en.md src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_tax_liability.catala_en.md src/ccaa/tests/test_andalucia_tax_liability_oracle.catala_en.md src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions.catala_en.md src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_andalucia_scale.catala_en.md src/ccaa/tests/test_andalucia_scale_oracle.catala_en.md src/ccaa/tests/test_andalucia_minimum.catala_en.md src/ccaa/tests/test_andalucia_minimum_oracle.catala_en.md src/ccaa/tests/test_andalucia_housing_deductions.catala_en.md src/ccaa/tests/test_andalucia_housing_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md src/ccaa/tests/test_andalucia_birth_and_adoption_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_family_deductions.catala_en.md src/ccaa/tests/test_andalucia_family_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_education_deduction.catala_en.md src/ccaa/tests/test_andalucia_education_deduction_oracle.catala_en.md src/ccaa/tests/test_andalucia_disability_deductions.catala_en.md src/ccaa/tests/test_andalucia_disability_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_care_deductions.catala_en.md src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md src/ccaa/tests/test_andalucia_company_investment_deduction_oracle.catala_en.md src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_tax_liability.catala_en.md src/ccaa/tests/test_andalucia_tax_liability_oracle.catala_en.md src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions.catala_en.md src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_andalucia_scale.catala_en.md src/ccaa/tests/test_andalucia_scale_oracle.catala_en.md src/ccaa/tests/test_andalucia_minimum.catala_en.md src/ccaa/tests/test_andalucia_minimum_oracle.catala_en.md src/ccaa/tests/test_andalucia_housing_deductions.catala_en.md src/ccaa/tests/test_andalucia_housing_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md src/ccaa/tests/test_andalucia_birth_and_adoption_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_family_deductions.catala_en.md src/ccaa/tests/test_andalucia_family_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_education_deduction.catala_en.md src/ccaa/tests/test_andalucia_education_deduction_oracle.catala_en.md src/ccaa/tests/test_andalucia_disability_deductions.catala_en.md src/ccaa/tests/test_andalucia_disability_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_care_deductions.catala_en.md src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md src/ccaa/tests/test_andalucia_company_investment_deduction_oracle.catala_en.md src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions_oracle.catala_en.md src/ccaa/tests/test_andalucia_tax_liability.catala_en.md src/ccaa/tests/test_andalucia_tax_liability_oracle.catala_en.md src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions.catala_en.md src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.75
+    }
+  ]
+}
