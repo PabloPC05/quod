@@ -13,13 +13,13 @@
   ],
   "decisions": [
     {
-      "article": "RIVA 71.3",
-      "summary": "El periodo mensual se activa cuando el volumen propio, o el volumen propio sumado al volumen realizado por el transmitente con el patrimonio adquirido, supera estrictamente $6,010,121.04; también se activa por los demás supuestos expresos del apartado.",
-      "adr": null
+      "article": "RIVA 71.3.1.º y 71.3.2.º",
+      "summary": "El periodo mensual se activa cuando el volumen propio del año natural inmediato anterior supera estrictamente $6,010,121.04; en la adquisición de patrimonio, solo una adquisición cualificada conforme al art. 121.uno LIVA suma el volumen realizado por el transmitente con el patrimonio transmitido, y el supuesto solo surte efecto cuando la mensualidad derivada de la transmisión ya está vigente. El valor del patrimonio adquirido no es un sumando ni una condición separada.",
+      "adr": "074"
     },
     {
       "article": "RIVA 71.4 en relación con 62.6",
-      "summary": "Se conserva la metadata congelada de IvaSettlementFilingDeadline: MonthlyNatural incluye los periodos mensuales del art. 71.3 comprendidos en el primer párrafo del art. 62.6, y enero vence el último día de febrero. ADR 064 fija explícitamente este supuesto de alcance.",
+      "summary": "Se conserva la metadata congelada de IvaSettlementFilingDeadline: MonthlyNatural incluye los periodos mensuales del art. 71.3 comprendidos en el primer párrafo del art. 62.6, y enero vence el último día de febrero (29 en bisiesto y 28 en año no bisiesto). ADR 064 fija explícitamente este supuesto de alcance.",
       "adr": "064"
     },
     {
@@ -33,35 +33,45 @@
       "adr": null
     },
     {
-      "article": "Modelo 303, casillas 01–09, 27, 28–29, 45–46 y 64–71",
-      "summary": "El engine conserva los valores del fixture y mapea explícitamente los componentes calculados a las casillas oficiales; casillas no disponibles por falta de entradas o scope productor quedan vacías.",
+      "article": "RIVA 71.3.3.º a 5.º",
+      "summary": "La autorización para solicitar devolución al cierre de cada periodo, el régimen especial del grupo de entidades y la titularidad o extracción de depósitos fiscales de hidrocarburos activan la liquidación mensual de forma independiente al umbral de volumen de operaciones.",
       "adr": null
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_period_settlement.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/iva/2026/iva_period_settlement.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.0
+      "duration_seconds": 1.42
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'scripts/clerk_slot.sh clerk typecheck && scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_period_settlement.catala_en.md && scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_period_settlement.catala_en.md && scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_period_settlement.catala_en.md && scripts/clerk_slot.sh clerk build && make -C _target/c libcatala.so iva_2026.so'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
       "status": "ok",
-      "duration_seconds": 300.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command python3 -m pytest tests/engine/test_vertical_iva_303.py -q",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_period_settlement.catala_en.md",
       "status": "ok",
-      "duration_seconds": 6.0
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/collect_reports.py --strict",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_period_settlement.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_period_settlement.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
       "duration_seconds": null
     }

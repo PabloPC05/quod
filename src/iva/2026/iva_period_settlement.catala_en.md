@@ -66,10 +66,18 @@ declaration enumeration IvaSettlementPeriodClass:
   -- MonthlyNatural
 
 declaration scope IvaSettlementPeriod:
-  # RIVA art. 71.3: periodo de liquidación que corresponde al sujeto pasivo.
+  # RIVA art. 71.3: periodo de liquidación que corresponde al sujeto pasivo. El
+  # supuesto patrimonial suma volumen de operaciones, no el valor del patrimonio (ADR 074).
   input annual_volume_of_operations_previous_year content money
-  input acquired_business_patrimony_volume_amount content money
-  input transmitted_patrimony_volume_amount content money
+  # RIVA art. 71.3.2.º: adquisición de la totalidad o parte de un patrimonio
+  # empresarial/profesional que cumple la remisión al art. 121.uno LIVA.
+  input qualifying_business_patrimony_acquired content boolean
+  # Verdadero solo desde el día siguiente al cierre del período de liquidación
+  # en curso cuando ocurrió la transmisión (RIVA art. 71.3.2.º, párrafo segundo).
+  input business_patrimony_monthly_period_effective content boolean
+  # Volumen realizado por el transmitente en el año natural inmediato anterior
+  # mediante la utilización del patrimonio transmitido; no es el valor del activo.
+  input transmitted_patrimony_operations_volume_previous_year content money
   input authorised_for_monthly_refund content boolean
   input applies_special_group_of_entities_regime content boolean
   input holder_of_tax_warehouse_of_hydrocarbons_or_extractor content boolean
@@ -125,10 +133,15 @@ declaration scope IvaInsolvencyPeriodSettlement:
 scope IvaSettlementPeriod:
   # annual_volume_of_operations_previous_year: volumen del año natural inmediato anterior,
   # calculado conforme al art. 121 LIVA y aportado por el llamador (RIVA art. 71.3.1.º).
-  # acquired_business_patrimony_volume_amount: importe/volumen del patrimonio empresarial
-  # adquirido, aportado por el llamador para identificar el supuesto del art. 71.3.2.º.
-  # transmitted_patrimony_volume_amount: volumen del transmitente en el mismo periodo con
-  # el patrimonio transmitido, aportado por el llamador (RIVA art. 71.3.2.º).
+  # qualifying_business_patrimony_acquired: adquisición de la totalidad o parte de un
+  # patrimonio empresarial o profesional que encaja en la remisión al art. 121.uno LIVA
+  # (RIVA art. 71.3.2.º).
+  # business_patrimony_monthly_period_effective: verdadero solo desde el día siguiente al
+  # cierre del período de liquidación en curso cuando ocurrió la transmisión (RIVA
+  # art. 71.3.2.º, párrafo segundo, ADR 074).
+  # transmitted_patrimony_operations_volume_previous_year: volumen realizado por el
+  # transmitente en el año natural inmediato anterior mediante la utilización del patrimonio
+  # transmitido; no es el valor del activo (ADR 074).
   # authorised_for_monthly_refund: autorización a solicitar devolución al cierre de cada
   # periodo, aportada por el llamador (RIVA art. 71.3.3.º).
   # applies_special_group_of_entities_regime: aplicación del régimen especial del grupo
@@ -136,12 +149,15 @@ scope IvaSettlementPeriod:
   # holder_of_tax_warehouse_of_hydrocarbons_or_extractor: titularidad o extracción de los
   # productos de depósitos fiscales enumerados, aportada por el llamador (RIVA art. 71.3.5.º).
   # RIVA art. 71.3.1.º y 2.º: el volumen rebasa el límite solo cuando es estrictamente superior.
-  # En una adquisición de patrimonio, el transmitente se suma al volumen propio únicamente
-  # cuando la adquisición declarada tiene importe positivo.
+  # En la adquisición de patrimonio, el supuesto 2.º exige que la adquisición sea cualificada
+  # y que la mensualidad haya surtido efecto; solo entonces se suma el volumen del transmitente
+  # al volumen propio (ADR 074). Los números 1.º y 3.º a 5.º son supuestos independientes.
   definition volume_of_operations_exceeds_the_limit equals
     annual_volume_of_operations_previous_year > $6,010,121.04 or
-    (acquired_business_patrimony_volume_amount > $0 and
-      (annual_volume_of_operations_previous_year + transmitted_patrimony_volume_amount) > $6,010,121.04)
+    (qualifying_business_patrimony_acquired and
+      business_patrimony_monthly_period_effective and
+      (annual_volume_of_operations_previous_year +
+        transmitted_patrimony_operations_volume_previous_year) > $6,010,121.04)
 
   definition settlement_period_class equals
     if volume_of_operations_exceeds_the_limit or authorised_for_monthly_refund or

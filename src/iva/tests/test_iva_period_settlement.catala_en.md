@@ -11,8 +11,9 @@ declaration scope Test_W4IVA14_Volumen_Inferior:
 
 scope Test_W4IVA14_Volumen_Inferior:
   definition result.annual_volume_of_operations_previous_year equals $6,010,121.03
-  definition result.acquired_business_patrimony_volume_amount equals $0
-  definition result.transmitted_patrimony_volume_amount equals $0
+  definition result.qualifying_business_patrimony_acquired equals false
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
   definition result.authorised_for_monthly_refund equals false
   definition result.applies_special_group_of_entities_regime equals false
   definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
@@ -27,8 +28,9 @@ declaration scope Test_W4IVA14_Volumen_En_Limite:
 
 scope Test_W4IVA14_Volumen_En_Limite:
   definition result.annual_volume_of_operations_previous_year equals $6,010,121.04
-  definition result.acquired_business_patrimony_volume_amount equals $0
-  definition result.transmitted_patrimony_volume_amount equals $0
+  definition result.qualifying_business_patrimony_acquired equals false
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
   definition result.authorised_for_monthly_refund equals false
   definition result.applies_special_group_of_entities_regime equals false
   definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
@@ -43,8 +45,9 @@ declaration scope Test_W4IVA14_Volumen_Supera_Un_Centimo:
 
 scope Test_W4IVA14_Volumen_Supera_Un_Centimo:
   definition result.annual_volume_of_operations_previous_year equals $6,010,121.05
-  definition result.acquired_business_patrimony_volume_amount equals $0
-  definition result.transmitted_patrimony_volume_amount equals $0
+  definition result.qualifying_business_patrimony_acquired equals false
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
   definition result.authorised_for_monthly_refund equals false
   definition result.applies_special_group_of_entities_regime equals false
   definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
@@ -52,15 +55,52 @@ scope Test_W4IVA14_Volumen_Supera_Un_Centimo:
   assertion result.monthly_settlement_required = true
 ```
 
+## Adquisición de patrimonio empresarial o profesional (RIVA 71.3.2.º, ADR 074)
+
 ```catala
 #[test]
-declaration scope Test_W4IVA14_Adquisicion_De_Patrimonio_Suma_Volumenes:
+declaration scope Test_W4IVA14_Adquisicion_No_Cualificada_No_Suma:
   output result scope Iva_period_settlement.IvaSettlementPeriod
 
-scope Test_W4IVA14_Adquisicion_De_Patrimonio_Suma_Volumenes:
+scope Test_W4IVA14_Adquisicion_No_Cualificada_No_Suma:
   definition result.annual_volume_of_operations_previous_year equals $5,000,000.00
-  definition result.acquired_business_patrimony_volume_amount equals $1.00
-  definition result.transmitted_patrimony_volume_amount equals $1,010,121.04
+  definition result.qualifying_business_patrimony_acquired equals false
+  definition result.business_patrimony_monthly_period_effective equals true
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $2,010,121.05
+  definition result.authorised_for_monthly_refund equals false
+  definition result.applies_special_group_of_entities_regime equals false
+  definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
+  assertion result.settlement_period_class = QuarterlyNatural
+  assertion result.monthly_settlement_required = false
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Adquisicion_Sin_Volumen_Transmitente:
+  output result scope Iva_period_settlement.IvaSettlementPeriod
+
+scope Test_W4IVA14_Adquisicion_Sin_Volumen_Transmitente:
+  definition result.annual_volume_of_operations_previous_year equals $5,000,000.00
+  definition result.qualifying_business_patrimony_acquired equals true
+  definition result.business_patrimony_monthly_period_effective equals true
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
+  definition result.authorised_for_monthly_refund equals false
+  definition result.applies_special_group_of_entities_regime equals false
+  definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
+  assertion result.settlement_period_class = QuarterlyNatural
+  assertion result.monthly_settlement_required = false
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Adquisicion_Suma_En_Limite:
+  output result scope Iva_period_settlement.IvaSettlementPeriod
+
+scope Test_W4IVA14_Adquisicion_Suma_En_Limite:
+  definition result.annual_volume_of_operations_previous_year equals $5,000,000.00
+  definition result.qualifying_business_patrimony_acquired equals true
+  definition result.business_patrimony_monthly_period_effective equals true
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $1,010,121.04
   definition result.authorised_for_monthly_refund equals false
   definition result.applies_special_group_of_entities_regime equals false
   definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
@@ -75,11 +115,99 @@ declaration scope Test_W4IVA14_Adquisicion_Suma_Supera_Un_Centimo:
 
 scope Test_W4IVA14_Adquisicion_Suma_Supera_Un_Centimo:
   definition result.annual_volume_of_operations_previous_year equals $5,000,000.00
-  definition result.acquired_business_patrimony_volume_amount equals $1.00
-  definition result.transmitted_patrimony_volume_amount equals $1,010,121.05
+  definition result.qualifying_business_patrimony_acquired equals true
+  definition result.business_patrimony_monthly_period_effective equals true
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $1,010,121.05
   definition result.authorised_for_monthly_refund equals false
   definition result.applies_special_group_of_entities_regime equals false
   definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
+  assertion result.settlement_period_class = MonthlyNatural
+  assertion result.monthly_settlement_required = true
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Adquisicion_Aun_No_Efectiva:
+  output result scope Iva_period_settlement.IvaSettlementPeriod
+
+scope Test_W4IVA14_Adquisicion_Aun_No_Efectiva:
+  definition result.annual_volume_of_operations_previous_year equals $5,000,000.00
+  definition result.qualifying_business_patrimony_acquired equals true
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $1,010,121.05
+  definition result.authorised_for_monthly_refund equals false
+  definition result.applies_special_group_of_entities_regime equals false
+  definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
+  assertion result.settlement_period_class = QuarterlyNatural
+  assertion result.monthly_settlement_required = false
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Volumen_Propio_Superado_Sin_Efecto_Patrimonial:
+  output result scope Iva_period_settlement.IvaSettlementPeriod
+
+scope Test_W4IVA14_Volumen_Propio_Superado_Sin_Efecto_Patrimonial:
+  definition result.annual_volume_of_operations_previous_year equals $6,010,121.05
+  definition result.qualifying_business_patrimony_acquired equals true
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
+  definition result.authorised_for_monthly_refund equals false
+  definition result.applies_special_group_of_entities_regime equals false
+  definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
+  assertion result.settlement_period_class = MonthlyNatural
+  assertion result.monthly_settlement_required = true
+```
+
+## Supuestos autónomos de liquidación mensual (RIVA 71.3.3.º a 5.º)
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Autorizado_Devolucion_Mensual:
+  output result scope Iva_period_settlement.IvaSettlementPeriod
+
+scope Test_W4IVA14_Autorizado_Devolucion_Mensual:
+  definition result.annual_volume_of_operations_previous_year equals $0
+  definition result.qualifying_business_patrimony_acquired equals false
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
+  definition result.authorised_for_monthly_refund equals true
+  definition result.applies_special_group_of_entities_regime equals false
+  definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
+  assertion result.settlement_period_class = MonthlyNatural
+  assertion result.monthly_settlement_required = true
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Grupo_De_Entidades_Mensual:
+  output result scope Iva_period_settlement.IvaSettlementPeriod
+
+scope Test_W4IVA14_Grupo_De_Entidades_Mensual:
+  definition result.annual_volume_of_operations_previous_year equals $0
+  definition result.qualifying_business_patrimony_acquired equals false
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
+  definition result.authorised_for_monthly_refund equals false
+  definition result.applies_special_group_of_entities_regime equals true
+  definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals false
+  assertion result.settlement_period_class = MonthlyNatural
+  assertion result.monthly_settlement_required = true
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Deposito_Fiscal_Mensual:
+  output result scope Iva_period_settlement.IvaSettlementPeriod
+
+scope Test_W4IVA14_Deposito_Fiscal_Mensual:
+  definition result.annual_volume_of_operations_previous_year equals $0
+  definition result.qualifying_business_patrimony_acquired equals false
+  definition result.business_patrimony_monthly_period_effective equals false
+  definition result.transmitted_patrimony_operations_volume_previous_year equals $0
+  definition result.authorised_for_monthly_refund equals false
+  definition result.applies_special_group_of_entities_regime equals false
+  definition result.holder_of_tax_warehouse_of_hydrocarbons_or_extractor equals true
   assertion result.settlement_period_class = MonthlyNatural
   assertion result.monthly_settlement_required = true
 ```
@@ -127,6 +255,19 @@ scope Test_W4IVA14_Plazo_Mensual_Enero_Fin_De_Febrero:
 
 ```catala
 #[test]
+declaration scope Test_W4IVA14_Plazo_Mensual_Enero_Anio_No_Bisiesto:
+  output result scope Iva_period_settlement.IvaSettlementFilingDeadline
+
+scope Test_W4IVA14_Plazo_Mensual_Enero_Anio_No_Bisiesto:
+  definition result.settlement_period_class equals MonthlyNatural
+  definition result.period_end_date equals |2026-01-31|
+  definition result.is_last_or_only_period_of_the_year equals false
+  assertion result.filing_deadline = |2026-02-28|
+  assertion result.filing_deadline_day = 28
+```
+
+```catala
+#[test]
 declaration scope Test_W4IVA14_Plazo_Mensual_Fin_De_Mes:
   output result scope Iva_period_settlement.IvaSettlementFilingDeadline
 
@@ -135,6 +276,19 @@ scope Test_W4IVA14_Plazo_Mensual_Fin_De_Mes:
   definition result.period_end_date equals |2026-07-31|
   definition result.is_last_or_only_period_of_the_year equals false
   assertion result.filing_deadline = |2026-08-30|
+  assertion result.filing_deadline_day = 30
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA14_Plazo_Mensual_Ultimo_Periodo_Dia_30:
+  output result scope Iva_period_settlement.IvaSettlementFilingDeadline
+
+scope Test_W4IVA14_Plazo_Mensual_Ultimo_Periodo_Dia_30:
+  definition result.settlement_period_class equals MonthlyNatural
+  definition result.period_end_date equals |2026-12-31|
+  definition result.is_last_or_only_period_of_the_year equals true
+  assertion result.filing_deadline = |2027-01-30|
   assertion result.filing_deadline_day = 30
 ```
 
