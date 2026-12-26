@@ -8,6 +8,7 @@ Texto literal copiado sin modificar de `sources/ccaa/2026/navarra/BON-n-2008-900
 ```catala-metadata
 declaration scope NavarreUnionAndPartyDeduction:
   # Art. 62.6: 15 por 100 de las cuotas sindicales, con una base máxima de 600 euros anuales.
+  input earns_employment_income content boolean
   input union_dues content money
   input dues_declared_by_the_organization content boolean
   # Art. 62.8: 15 por 100 de las cuotas y aportaciones a partidos, con la misma base máxima.
@@ -23,8 +24,12 @@ declaration scope NavarreUnionAndPartyDeduction:
 scope NavarreUnionAndPartyDeduction:
   definition union_base equals Decimal.min of 600.0, (Decimal.max of 0.0, (decimal of union_dues))
   definition party_base equals Decimal.min of 600.0, (Decimal.max of 0.0, (decimal of political_party_contributions))
-  definition union_dues_deduction equals
-    if dues_declared_by_the_organization then $1.00 * (union_base * 15%) else $0
+  label no_employment_income
+  definition union_dues_deduction equals $0.00
+  exception no_employment_income
+  definition union_dues_deduction
+  under condition earns_employment_income and dues_declared_by_the_organization
+  consequence equals $1.00 * (union_base * 15%)
   definition political_party_deduction equals
     if contributions_declared_by_the_party then $1.00 * (party_base * 15%) else $0
 ```

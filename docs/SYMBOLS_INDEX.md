@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 102 |
 | Enumeraciones | 131 |
 | Variantes de enumeración | 611 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11007 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11013 |
 
 ## 1. Resumen por módulo
 
@@ -7774,7 +7774,7 @@ Dependencias: —
 
 **`NavarreFamilyUnit`**
 
-- entradas: `all_members_wish_joint_filing` (boolean), `children_living_independently_with_consent_count` (integer), `children_minor_or_with_curatorship_count` (integer), `guardianship_or_foster_care_count` (integer), `joint_filing_elected` (boolean), `judicial_custody_count` (integer), `marital_status` (NavarreMaritalStatus), `member_death_date` (optional of date)
+- entradas: `all_members_wish_joint_filing` (boolean), `children_living_independently_with_consent_count` (integer), `children_minor_or_with_curatorship_count` (integer), `guardianship_or_foster_care_count` (integer), `joint_filing_elected` (boolean), `judicial_custody_count` (integer), `marital_status` (NavarreMaritalStatus), `member_death_date` (optional of date), `surviving_spouse_remarried_before_year_end` (boolean)
 - internos: —
 - sub-scopes: —
 - salidas: `family_unit_member_count` (integer), `family_unit_type` (NavarreFamilyUnitType), `joint_filing_applies` (boolean)
@@ -7941,7 +7941,7 @@ Dependencias: `Fiscal_types`
 
 **`NavarreFamilyMinimumDeduction`**
 
-- entradas: `ascendant_completed_age` (integer), `ascendant_gives_right_to_disability_deduction` (boolean), `ascendant_income` (money), `closest_degree_holder_has_no_income` (boolean), `descendant_completed_age` (integer), `descendant_income` (money), `descendant_ordinal` (integer), `descendant_under_three_or_adopted` (boolean), `international_adoption` (boolean), `iprem` (money), `relative_disability_level` (Fiscal_types.DisabilityLevel), `relative_income` (money), `taxpayer_income_including_exempt` (money), `taxpayer_is_closest_degree_holder` (boolean), `taxpayers_sharing_deduction` (integer)
+- entradas: `ascendant_completed_age` (integer), `ascendant_gives_right_to_disability_deduction` (boolean), `ascendant_income` (money), `closest_degree_holder_income` (money), `descendant_completed_age` (integer), `descendant_income` (money), `descendant_ordinal` (integer), `descendant_under_three_or_adopted` (boolean), `international_adoption` (boolean), `iprem` (money), `relative_disability_level` (Fiscal_types.DisabilityLevel), `relative_income` (money), `taxpayer_income_including_exempt` (money), `taxpayer_is_closest_degree_holder` (boolean), `taxpayers_sharing_deduction` (integer)
 - internos: `degree_priority_applies` (boolean), `income_increase_rate` (decimal), `sharing_share` (decimal)
 - sub-scopes: —
 - salidas: `ascendants_deduction` (money), `descendants_deduction` (money), `disabled_relatives_deduction` (money), `family_minimum_deduction` (money)
@@ -8145,7 +8145,7 @@ Dependencias: —
 
 **`NavarreUnionAndPartyDeduction`**
 
-- entradas: `contributions_declared_by_the_party` (boolean), `dues_declared_by_the_organization` (boolean), `political_party_contributions` (money), `union_dues` (money)
+- entradas: `contributions_declared_by_the_party` (boolean), `dues_declared_by_the_organization` (boolean), `earns_employment_income` (boolean), `political_party_contributions` (money), `union_dues` (money)
 - internos: `party_base` (decimal), `union_base` (decimal)
 - sub-scopes: —
 - salidas: `political_party_deduction` (money), `union_dues_deduction` (money)
@@ -8158,7 +8158,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 **`NavarreBusinessActivityDeduction`**
 
-- entradas: `active_worker` (boolean), `deductible_expenses` (money), `disability_level` (Fiscal_types.DisabilityLevel), `general_scale_brackets` (list of Fiscal_math.ScaleBracket), `gross_business_income` (money), `has_employment_income` (boolean), `income_attribution_entities_activity` (boolean), `income_subject_to_withholding_percentage` (decimal), `net_business_income` (money), `net_employment_income` (money), `unemployment_benefits_amount` (money)
+- entradas: `active_worker` (boolean), `deductible_expenses` (money), `disability_level` (Fiscal_types.DisabilityLevel), `general_scale_brackets` (list of Fiscal_math.ScaleBracket), `gross_business_income` (money), `has_employment_income` (boolean), `income_attribution_entities_activity` (boolean), `income_subject_to_withholding_percentage` (decimal), `net_business_income` (money), `net_employment_income` (money), `simplified_modality_eligible_activity` (boolean), `special_modality_eligible_activity` (boolean), `unemployment_benefits_amount` (money)
 - internos: `base_deduction` (decimal), `disability_increase` (decimal), `expenses_ratio` (decimal)
 - sub-scopes: `cap_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `business_activity_deduction` (money)
@@ -8572,11 +8572,11 @@ Dependencias: —
 - entradas: `debt_duly_justified` (boolean), `debt_funds_exempt_assets` (boolean), `debt_nominal_value` (money), `exempt_asset_value` (money), `guaranteed_amount_value` (money), `guarantor_obliged_to_pay` (boolean), `mortgage_secures_deferred_price` (boolean), `total_asset_value` (money)
 - internos: —
 - sub-scopes: —
-- salidas: `deductible_debts_value` (money), `exempt_asset_debt_proportion` (decimal)
+- salidas: `deductible_debts_value` (money), `deferred_price_or_secured_debt_is_justified` (boolean), `exempt_asset_debt_proportion` (decimal)
 
 **`IpNetTaxableBase`**
 
-- entradas: `assets_and_rights_value` (money), `real_charges_value` (money), `taxes_under_real_obligation` (boolean)
+- entradas: `assets_and_rights_value` (money), `charges_and_debts_excluded_under_real_obligation_value` (money), `real_charges_value` (money), `taxes_under_real_obligation` (boolean)
 - internos: —
 - sub-scopes: —
 - salidas: `charges_and_debts_value` (money), `net_wealth` (money)

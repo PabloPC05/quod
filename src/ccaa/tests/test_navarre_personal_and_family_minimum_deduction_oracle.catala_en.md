@@ -7,9 +7,9 @@ Los importes esperados salen de la escala literal del art. 62.9. El aumento por 
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Less:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Less_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Less:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Less_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $17,499.99
@@ -18,9 +18,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Less:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Exact:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Exact_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Exact:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Exact_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $17,500.00
@@ -29,9 +29,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_More:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_More_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_More:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_More_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $17,500.01
@@ -40,9 +40,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_17500_More:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_17500:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_17500_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_17500:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_17500_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $0.00
@@ -51,9 +51,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_17500:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Less:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Less_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Less:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Less_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $29,999.99
@@ -62,9 +62,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Less:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Exact:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Exact_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Exact:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Exact_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $30,000.00
@@ -73,9 +73,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_More:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_More_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_More:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_More_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $30,000.01
@@ -84,9 +84,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_30000_More:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_30000:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_30000_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_30000:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_30000_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $0.00
@@ -95,9 +95,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_30000:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Less:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Less_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Less:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Less_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $31,999.99
@@ -106,9 +106,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Less:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Exact:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Exact_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Exact:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Exact_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $32,000.00
@@ -117,9 +117,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_More:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_More_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_More:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_More_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $32,000.01
@@ -128,9 +128,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_32000_More:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_32000:
+declaration scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_32000_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_32000:
+scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_32000_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals $0.00
@@ -139,9 +139,9 @@ scope Test_Oracle_Navarre_W2NA30_Personal_Income_Zero_For_32000:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_Zero:
+declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_Zero_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Family_Income_Zero:
+scope Test_Oracle_Navarre_W2NA30_Family_Income_Zero_Oracle:
   definition result.ascendant_completed_age equals 64
   definition result.ascendant_income equals $0.00
   definition result.ascendant_gives_right_to_disability_deduction equals false
@@ -154,7 +154,7 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_Zero:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $0.00
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -162,9 +162,9 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Less:
+declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Less_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Less:
+scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Less_Oracle:
   definition result.ascendant_completed_age equals 64
   definition result.ascendant_income equals $0.00
   definition result.ascendant_gives_right_to_disability_deduction equals false
@@ -177,7 +177,7 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Less:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $19,999.99
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -185,9 +185,9 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Less:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Exact:
+declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Exact_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Exact:
+scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Exact_Oracle:
   definition result.ascendant_completed_age equals 64
   definition result.ascendant_income equals $0.00
   definition result.ascendant_gives_right_to_disability_deduction equals false
@@ -200,7 +200,7 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Exact:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $20,000.00
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -208,9 +208,9 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_More:
+declaration scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_More_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_More:
+scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_More_Oracle:
   definition result.ascendant_completed_age equals 64
   definition result.ascendant_income equals $0.00
   definition result.ascendant_gives_right_to_disability_deduction equals false
@@ -223,7 +223,7 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_More:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $20,000.01
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -231,9 +231,9 @@ scope Test_Oracle_Navarre_W2NA30_Family_Income_20000_More:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Negative_Income_Edge:
+declaration scope Test_Oracle_Navarre_W2NA30_Negative_Income_Edge_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarrePersonalMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Negative_Income_Edge:
+scope Test_Oracle_Navarre_W2NA30_Negative_Income_Edge_Oracle:
   definition result.taxpayer_completed_age equals 40
   definition result.disability_level equals None
   definition result.taxpayer_income equals -$1.00
@@ -242,9 +242,9 @@ scope Test_Oracle_Navarre_W2NA30_Negative_Income_Edge:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Navarre_W2NA30_Zero_Sharing_Divisor:
+declaration scope Test_Oracle_Navarre_W2NA30_Zero_Sharing_Divisor_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
-scope Test_Oracle_Navarre_W2NA30_Zero_Sharing_Divisor:
+scope Test_Oracle_Navarre_W2NA30_Zero_Sharing_Divisor_Oracle:
   definition result.ascendant_completed_age equals 65
   definition result.ascendant_income equals $0.00
   definition result.ascendant_gives_right_to_disability_deduction equals false
@@ -257,7 +257,7 @@ scope Test_Oracle_Navarre_W2NA30_Zero_Sharing_Divisor:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $10,000.00
   definition result.taxpayers_sharing_deduction equals 0
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.ascendants_deduction = $264.00
@@ -266,9 +266,9 @@ scope Test_Oracle_Navarre_W2NA30_Zero_Sharing_Divisor:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_NA30_Family_Minimum_Degree_Priority_Blocks:
+declaration scope Test_Oracle_NA30_Family_Minimum_Degree_Priority_Blocks_Oracle:
   output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
-scope Test_Oracle_NA30_Family_Minimum_Degree_Priority_Blocks:
+scope Test_Oracle_NA30_Family_Minimum_Degree_Priority_Blocks_Oracle:
   definition result.ascendant_completed_age equals 75
   definition result.ascendant_income equals $0.00
   definition result.ascendant_gives_right_to_disability_deduction equals false
@@ -281,8 +281,56 @@ scope Test_Oracle_NA30_Family_Minimum_Degree_Priority_Blocks:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $0.00
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals false
   definition result.iprem equals $10,000.00
   assertion result.family_minimum_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Navarre_W2NA30_Closest_Degree_Positive_At_IPREM_Oracle:
+  output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
+scope Test_Oracle_Navarre_W2NA30_Closest_Degree_Positive_At_IPREM_Oracle:
+  # Art. 62.9.b): rentas positivas iguales al IPREM permiten pasar al grado siguiente.
+  definition result.ascendant_completed_age equals 64
+  definition result.ascendant_income equals $0.00
+  definition result.ascendant_gives_right_to_disability_deduction equals false
+  definition result.descendant_completed_age equals 20
+  definition result.descendant_ordinal equals 1
+  definition result.descendant_income equals $0.00
+  definition result.descendant_under_three_or_adopted equals false
+  definition result.international_adoption equals false
+  definition result.relative_disability_level equals None
+  definition result.relative_income equals $0.00
+  definition result.taxpayer_income_including_exempt equals $0.00
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.closest_degree_holder_income equals $10,000.00
+  definition result.taxpayer_is_closest_degree_holder equals false
+  definition result.iprem equals $10,000.00
+  assertion result.descendants_deduction = $676.20
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Navarre_W2NA30_Closest_Degree_Positive_Over_IPREM_Oracle:
+  output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
+scope Test_Oracle_Navarre_W2NA30_Closest_Degree_Positive_Over_IPREM_Oracle:
+  # Art. 62.9.b): rentas superiores al IPREM mantienen la prelación del grado más cercano.
+  definition result.ascendant_completed_age equals 64
+  definition result.ascendant_income equals $0.00
+  definition result.ascendant_gives_right_to_disability_deduction equals false
+  definition result.descendant_completed_age equals 20
+  definition result.descendant_ordinal equals 1
+  definition result.descendant_income equals $0.00
+  definition result.descendant_under_three_or_adopted equals false
+  definition result.international_adoption equals false
+  definition result.relative_disability_level equals None
+  definition result.relative_income equals $0.00
+  definition result.taxpayer_income_including_exempt equals $0.00
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.closest_degree_holder_income equals $10,000.01
+  definition result.taxpayer_is_closest_degree_holder equals false
+  definition result.iprem equals $10,000.00
+  assertion result.descendants_deduction = $0.00
 ```

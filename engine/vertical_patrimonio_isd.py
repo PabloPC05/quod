@@ -159,6 +159,7 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
         ip_net_base = vc.run("Ip_taxable_base", "IpNetTaxableBase", IP,
                              assets_and_rights_value=_money(total_assets_cents),
                              real_charges_value=_money(case.real_charges_cents + case.debts_cents),
+                             charges_and_debts_excluded_under_real_obligation_value=_money(0),
                              taxes_under_real_obligation=vc.boolean(False))
         itsgf_base = vc.run("Itsgf_taxable_base", "ItsgfNetTaxableBase", IP,
                             assets_and_rights_value=_money(total_assets_cents),

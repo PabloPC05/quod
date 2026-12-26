@@ -103,7 +103,8 @@ declaration scope NavarreFamilyMinimumDeduction:
   # Art. 62.9.b), párrafo final: prorrateo por partes iguales, salvo el incremento del
   # ordinal 2.º, y prelación por grado de parentesco.
   input taxpayers_sharing_deduction content integer
-  input closest_degree_holder_has_no_income content boolean
+  # Rentas del pariente más próximo, excluidas las exentas, comparadas con el IPREM.
+  input closest_degree_holder_income content money
   input taxpayer_is_closest_degree_holder content boolean
   input iprem content money
   internal degree_priority_applies content boolean
@@ -141,7 +142,7 @@ scope NavarrePersonalMinimumDeduction:
 
 scope NavarreFamilyMinimumDeduction:
   definition sharing_share equals 1.00 / (decimal of Integer.max of (taxpayers_sharing_deduction, 1))
-  definition degree_priority_applies equals taxpayer_is_closest_degree_holder or closest_degree_holder_has_no_income
+  definition degree_priority_applies equals taxpayer_is_closest_degree_holder or closest_degree_holder_income <= iprem
   definition ascendants_deduction equals
     $1.00 * ((if degree_priority_applies and ascendant_income <= iprem and (ascendant_completed_age >= 75) then 585.00 else if degree_priority_applies and ascendant_income <= iprem and (ascendant_completed_age >= 65 or ascendant_gives_right_to_disability_deduction) then 264.00 else 0.00) * sharing_share)
   definition income_increase_rate equals

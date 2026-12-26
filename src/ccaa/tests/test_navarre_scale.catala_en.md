@@ -86,3 +86,16 @@ scope Test_W2NA26_Coder_Annuity_Cap_8000_At:
   definition result.annuity_justified_by_bank_document equals true
   assertion result.general_gross_tax = $1,618.78
 ```
+
+```catala
+#[test]
+declaration scope Test_W2NA26_Coder_General_66869:
+  output result scope Navarre_scale.NavarreGeneralScale
+scope Test_W2NA26_Coder_General_66869:
+  definition result.general_taxable_base equals $66,869.00
+  definition result.alimentary_annuities_to_children equals $0.00
+  definition result.shared_custody equals false
+  definition result.child_has_disability_at_least_33 equals false
+  definition result.annuity_justified_by_bank_document equals false
+  assertion result.general_gross_tax = $20,818.62
+```

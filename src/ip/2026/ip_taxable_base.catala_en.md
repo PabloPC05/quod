@@ -56,6 +56,8 @@ declaration scope IpDeductibleDebts:
   input total_asset_value content money
   output deductible_debts_value content money
   output exempt_asset_debt_proportion content decimal
+  # Art. 25.2.b) LIP: la deuda que la hipoteca garantiza es deducible si está justificada.
+  output deferred_price_or_secured_debt_is_justified content boolean
 
 declaration scope IpNetTaxableBase:
   # Art. 9.2.a) LIP: «El valor de los bienes y derechos de que sea titular el sujeto pasivo,
@@ -63,9 +65,12 @@ declaration scope IpNetTaxableBase:
   input assets_and_rights_value content money
   # Art. 9.2.b) LIP: «Las cargas y gravámenes de naturaleza real [...] y las deudas u obligaciones
   # personales de las que deba responder el sujeto pasivo», depuradas por el art. 25 y el art. 9.3.
+  # Suma total de cargas, gravámenes y deudas deducibles tras aplicar los arts. 9.3 y 25.
   input real_charges_value content money
-  # Art. 9.4 LIP: en la obligación real solo son deducibles las cargas y gravámenes de los bienes
-  # que radiquen en territorio español.
+  # Art. 9.4 LIP: importe de esa suma que no afecta a bienes/derechos situados, ejercitables o
+  # exigibles en España y de deudas por capitales no invertidos en esos bienes. Es subconjunto
+  # de real_charges_value y se resta solo con obligación real.
+  input charges_and_debts_excluded_under_real_obligation_value content money
   input taxes_under_real_obligation content boolean
   output net_wealth content money
   output charges_and_debts_value content money
@@ -73,17 +78,19 @@ declaration scope IpNetTaxableBase:
 
 ```catala
 scope IpDeductibleDebts:
+  definition deferred_price_or_secured_debt_is_justified equals
+    mortgage_secures_deferred_price and debt_duly_justified
   definition exempt_asset_debt_proportion equals
     if total_asset_value <= $0.00
     then 0.0
     else (decimal of (Money.min of (Money.max of exempt_asset_value, $0.00), total_asset_value))
       / (decimal of total_asset_value)
 
-  label debts_not_justified_or_mortgage_art_25
+  label debt_not_justified_art_25
   definition deductible_debts_value equals $0.00
-  exception debts_not_justified_or_mortgage_art_25
+  exception debt_not_justified_art_25
   definition deductible_debts_value
-  under condition debt_duly_justified and mortgage_secures_deferred_price = false
+  under condition debt_duly_justified
   consequence equals
     # Art. 25.3 LIP excludes debts financing exempt assets in full. At a zero total-asset
     # denominator, keep the division fallback at zero but preserve that absolute exclusion.
@@ -93,6 +100,9 @@ scope IpDeductibleDebts:
          else 1.0))
 
 scope IpNetTaxableBase:
-  definition charges_and_debts_value equals real_charges_value
+  definition charges_and_debts_value equals
+    if taxes_under_real_obligation
+    then real_charges_value - charges_and_debts_excluded_under_real_obligation_value
+    else real_charges_value
   definition net_wealth equals assets_and_rights_value - charges_and_debts_value
 ```

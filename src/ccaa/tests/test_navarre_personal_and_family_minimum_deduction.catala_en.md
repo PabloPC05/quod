@@ -152,7 +152,7 @@ scope Test_NA30_Family_20000_Zero:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $0.00
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -175,7 +175,7 @@ scope Test_NA30_Family_20000_Below:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $19,999.99
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -198,7 +198,7 @@ scope Test_NA30_Family_20000_At:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $20,000.00
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -221,7 +221,7 @@ scope Test_NA30_Family_20000_Above:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $20,000.01
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $676.20
@@ -244,7 +244,7 @@ scope Test_NA30_Family_30000_Below:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $29,999.99
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $555.45
@@ -267,7 +267,7 @@ scope Test_NA30_Family_30000_At:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $30,000.00
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $555.45
@@ -290,7 +290,7 @@ scope Test_NA30_Family_30000_Above:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $30,000.01
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.descendants_deduction = $483.00
@@ -313,7 +313,7 @@ scope Test_NA30_Zero_Divisor_Is_Protected:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $0.00
   definition result.taxpayers_sharing_deduction equals 0
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals true
   definition result.iprem equals $10,000.00
   assertion result.ascendants_deduction = $264.00
@@ -347,8 +347,54 @@ scope Test_NA30_Family_Minimum_Degree_Priority_Blocks:
   definition result.relative_income equals $0.00
   definition result.taxpayer_income_including_exempt equals $0.00
   definition result.taxpayers_sharing_deduction equals 1
-  definition result.closest_degree_holder_has_no_income equals false
+  definition result.closest_degree_holder_income equals $10,000.01
   definition result.taxpayer_is_closest_degree_holder equals false
   definition result.iprem equals $10,000.00
   assertion result.family_minimum_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_NA30_Closest_Degree_Positive_At_IPREM:
+  output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
+scope Test_NA30_Closest_Degree_Positive_At_IPREM:
+  definition result.ascendant_completed_age equals 64
+  definition result.ascendant_income equals $0.00
+  definition result.ascendant_gives_right_to_disability_deduction equals false
+  definition result.descendant_completed_age equals 20
+  definition result.descendant_ordinal equals 1
+  definition result.descendant_income equals $0.00
+  definition result.descendant_under_three_or_adopted equals false
+  definition result.international_adoption equals false
+  definition result.relative_disability_level equals None
+  definition result.relative_income equals $0.00
+  definition result.taxpayer_income_including_exempt equals $0.00
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.closest_degree_holder_income equals $10,000.00
+  definition result.taxpayer_is_closest_degree_holder equals false
+  definition result.iprem equals $10,000.00
+  assertion result.descendants_deduction = $676.20
+```
+
+```catala
+#[test]
+declaration scope Test_NA30_Closest_Degree_Positive_Over_IPREM:
+  output result scope Navarre_personal_and_family_minimum_deduction.NavarreFamilyMinimumDeduction
+scope Test_NA30_Closest_Degree_Positive_Over_IPREM:
+  definition result.ascendant_completed_age equals 64
+  definition result.ascendant_income equals $0.00
+  definition result.ascendant_gives_right_to_disability_deduction equals false
+  definition result.descendant_completed_age equals 20
+  definition result.descendant_ordinal equals 1
+  definition result.descendant_income equals $0.00
+  definition result.descendant_under_three_or_adopted equals false
+  definition result.international_adoption equals false
+  definition result.relative_disability_level equals None
+  definition result.relative_income equals $0.00
+  definition result.taxpayer_income_including_exempt equals $0.00
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.closest_degree_holder_income equals $10,000.01
+  definition result.taxpayer_is_closest_degree_holder equals false
+  definition result.iprem equals $10,000.00
+  assertion result.descendants_deduction = $0.00
 ```

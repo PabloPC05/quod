@@ -33004,7 +33004,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-20"
@@ -33034,7 +33035,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-18"
@@ -33064,7 +33066,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-17"
@@ -33125,7 +33128,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-19"
@@ -33154,7 +33158,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-16"
@@ -33405,7 +33410,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-23"
@@ -33434,7 +33440,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-24"
@@ -33463,7 +33470,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-25"
@@ -33492,7 +33500,8 @@
         }
       ],
       "reports_present": [
-        "auditor"
+        "auditor",
+        "oracle"
       ],
       "ticket_ids": [
         "W5-IP-22"

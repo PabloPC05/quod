@@ -1,5 +1,214 @@
 > Using Ip_irpf_joint_limit
 
-# Tests (Oracle) — W5-IP-19 Límite conjunto de las cuotas de IRPF y de Patrimonio del 60 por ciento y reducción del 80 por ciento (escudo fiscal)
+# Tests (Oracle) — W5-IP-19
 
-Pendiente.
+Oracle ciego: casos calculados desde las fuentes fijadas y la spec congelada; no se han consultado módulos ni tests del Coder.
+
+## Casos frontera — art. 31 LIP y ADR 055 §§2–3
+
+El límite usa la suma de las bases liquidables general y del ahorro. El cálculo resta las cuotas excluidas y limita la reducción al 80 % de la cuota del IP; no se invierte el orden decidido en ADR 055.
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Sin_Exceso_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_W5IP19_Sin_Exceso_Oracle:
+  definition result.ip_gross_tax equals $100.00
+  definition result.irpf_gross_tax equals $100.00
+  definition result.irpf_general_taxable_base equals $1,000.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.limit_amount = $600.00
+  assertion result.excess_amount = $0.00
+  assertion result.reduction_amount = $0.00
+  assertion result.net_gross_tax = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Tope_80_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_W5IP19_Tope_80_Oracle:
+  definition result.ip_gross_tax equals $100.00
+  definition result.irpf_gross_tax equals $1,000.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.limit_amount = $0.00
+  assertion result.reduction_amount = $80.00
+  assertion result.net_gross_tax = $20.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Frontera_60_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_W5IP19_Frontera_60_Oracle:
+  definition result.ip_gross_tax equals $60.00
+  definition result.irpf_gross_tax equals $0.00
+  definition result.irpf_general_taxable_base equals $100.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.limit_amount = $60.00
+  assertion result.excess_amount = $0.00
+  assertion result.net_gross_tax = $60.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Cero_Above_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+scope Test_W5IP19_Cero_Above_Oracle:
+  definition result.ip_gross_tax equals $0.01
+  definition result.irpf_gross_tax equals $0.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.limit_amount = $0.00
+  assertion result.excess_amount = $0.01
+  assertion result.reduction_amount = $0.01
+  assertion result.net_gross_tax = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Negativo_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+scope Test_W5IP19_Negativo_Oracle:
+  definition result.ip_gross_tax equals -$1.00
+  definition result.irpf_gross_tax equals -$1.00
+  definition result.irpf_general_taxable_base equals -$0.01
+  definition result.irpf_savings_taxable_base equals -$0.01
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.limit_amount = $0.00
+  assertion result.excess_amount = $0.00
+  assertion result.reduction_amount = $0.00
+  assertion result.net_gross_tax = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Limite_60_Below_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+scope Test_W5IP19_Limite_60_Below_Oracle:
+  definition result.ip_gross_tax equals $60.00
+  definition result.irpf_gross_tax equals $0.00
+  definition result.irpf_general_taxable_base equals $99.99
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.limit_amount = $59.99
+  assertion result.excess_amount = $0.01
+  assertion result.reduction_amount = $0.01
+  assertion result.net_gross_tax = $59.99
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Limite_60_Above_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+scope Test_W5IP19_Limite_60_Above_Oracle:
+  definition result.ip_gross_tax equals $60.00
+  definition result.irpf_gross_tax equals $0.00
+  definition result.irpf_general_taxable_base equals $100.01
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.limit_amount = $60.01
+  assertion result.excess_amount = $0.00
+  assertion result.reduction_amount = $0.00
+  assertion result.net_gross_tax = $60.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Tope_80_Below_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+scope Test_W5IP19_Tope_80_Below_Oracle:
+  definition result.ip_gross_tax equals $99.99
+  definition result.irpf_gross_tax equals $1,000.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.reduction_amount = $79.99
+  assertion result.net_gross_tax = $20.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Tope_80_At_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+scope Test_W5IP19_Tope_80_At_Oracle:
+  definition result.ip_gross_tax equals $100.00
+  definition result.irpf_gross_tax equals $1,000.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.reduction_amount = $80.00
+  assertion result.net_gross_tax = $20.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Tope_80_Above_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+scope Test_W5IP19_Tope_80_Above_Oracle:
+  definition result.ip_gross_tax equals $100.01
+  definition result.irpf_gross_tax equals $1,000.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  assertion result.reduction_amount = $80.01
+  assertion result.net_gross_tax = $20.00
+```

@@ -62,11 +62,11 @@ El artículo 52 ter.1 permite optar por «tributar por el Impuesto sobre la Rent
 
 **Decisión.** W2-NA-24 determina elegibilidad, duración y límites expresos del artículo 52 ter; no calcula la cuota efectiva del régimen. El artículo remite la tributación a las normas del IRNR y el procedimiento a desarrollo departamental, textos no fijados en la fuente de este ticket. La determinación de la cuota bajo esas normas es una precondición del llamador y no se sustituye por una cuota IRPF ordinaria.
 
-## W2-NA-28 — N-D-13: incremento por discapacidad y tope de la deducción por trabajo
+## W2-NA-28 — N-D-13: incremento por discapacidad, tope y compatibilidad por actividad
 
 El artículo 62.5.2.º dice que «la deducción a que se refiere el número anterior se verá incrementada en un 50 por 100» o «en un 100 por 100» según el grado de discapacidad. El ordinal 3.º dispone: «El importe de la deducción prevista en este apartado 5 no podrá exceder del importe resultante de aplicar la escala del artículo 59.1 a los rendimientos netos del trabajo».
 
-**Decisión.** Se calcula primero la deducción del ordinal 1.º, luego se aplica el incremento del ordinal 2.º y finalmente se aplica el tope del ordinal 3.º al importe resultante. El tope es la escala del artículo 59.1 aplicada a los rendimientos netos del trabajo; el texto no autoriza incrementar esa base del tope por discapacidad. La expresión «deducción prevista en este apartado 5» abarca la cuantía ya incrementada.
+**Decisión.** Se calcula primero la deducción del ordinal 1.º, luego se aplica el incremento del ordinal 2.º y finalmente se aplica el tope del ordinal 3.º al importe resultante. El tope es la escala del artículo 59.1 aplicada a los rendimientos netos del trabajo; el texto no autoriza incrementar esa base del tope por discapacidad. La expresión «deducción prevista en este apartado 5» abarca la cuantía ya incrementada. En la deducción por actividad del apartado 10, los ordinales simplificado y especial del método de estimación directa excluyen la deducción cuando en esa misma actividad se aplican las reducciones del artículo 36.A).3 o B).4; ambas incompatibilidades se representan explícitamente en la interfaz y anulan la deducción.
 
 ## W2-NA-29 y W2-NA-31 — N-D-14: límite de 600 euros en tributación conjunta
 
@@ -207,13 +207,13 @@ El artículo dispone que el arrendamiento de inmuebles solo tiene la consideraci
 
 El párrafo final asigna la deducción al grado más cercano y permite acudir al grado siguiente cuando el más cercano no tiene rentas superiores al IPREM.
 
-**Decisión.** `taxpayer_is_closest_degree_holder` identifica al titular de grado más cercano. Si el contribuyente no es ese titular, la entrada `closest_degree_holder_has_no_income` debe acreditar que el titular más cercano no supera el IPREM; de lo contrario, los mínimos familiares de ascendiente, descendiente y discapacidad no se aplican a este contribuyente. La cuantía y el reparto se calculan después de resolver esta prelación.
+**Decisión.** `taxpayer_is_closest_degree_holder` identifica al titular de grado más cercano. Si el contribuyente no es ese titular, se compara directamente la renta no exenta del titular más cercano con el IPREM: rentas positivas iguales o inferiores al IPREM permiten pasar al siguiente grado, y las superiores conservan la prelación del grado más cercano. Los mínimos familiares de ascendiente, descendiente y discapacidad se calculan después de resolver esta prelación.
 
-## W2-NA-43 — art. 71.1.a) y b): hijos independientes
+## W2-NA-43 — arts. 71.1.a), 71.1.b) y 71.3: unidad familiar y fallecimiento
 
 Las letras a) y b) excluyen de la unidad familiar a todos los hijos menores que vivan independientemente con consentimiento.
 
-**Decisión.** La entrada `children_living_independently_with_consent_count` es un recuento entero y se resta del número de hijos menores o sujetos a curatela representativa, acotado a dicho número. Así pueden representarse varios hijos independientes sin producir un recuento de miembros negativo por esta causa.
+**Decisión.** La entrada `children_living_independently_with_consent_count` es un recuento entero y se resta del número de hijos menores o sujetos a curatela representativa, acotado a dicho número. Así pueden representarse varios hijos independientes sin producir un recuento de miembros negativo por esta causa. Además, el supuesto excepcional de fallecimiento del artículo 71.3 no permite la tributación conjunta cuando el cónyuge supérstite contrae matrimonio antes de terminar el año; W2-NA-43 representa ese hecho y deniega la opción en ese caso.
 
 ## W2-NA-44 — arts. 73.2, 73.3 y 74: orden de compensación y límite del scope
 

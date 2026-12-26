@@ -63,6 +63,8 @@ declaration scope NavarreFamilyUnit:
   input judicial_custody_count content integer
   # Art. 71.3: la unidad se determina el 31 de diciembre, salvo el supuesto del art. 77.
   input member_death_date content optional of date
+  # Art. 71.3: el supérstite que contrae matrimonio antes de fin de año no puede optar por conjunta.
+  input surviving_spouse_remarried_before_year_end content boolean
   # Art. 70 y 72: la opción por la conjunta alcanza a toda la unidad familiar.
   input joint_filing_elected content boolean
   input all_members_wish_joint_filing content boolean
@@ -80,5 +82,11 @@ scope NavarreFamilyUnit:
     -- LegallySeparatedOrSingle: NavarreFamilyUnitType.SingleParentAndChildren
   definition family_unit_member_count equals
     (if marital_status = LegallySeparatedOrSingle then 1 else 2) + children_minor_or_with_curatorship_count - (Integer.min of (children_minor_or_with_curatorship_count, Integer.max of (children_living_independently_with_consent_count, 0))) + guardianship_or_foster_care_count + judicial_custody_count - (if member_death_date != Absent then 1 else 0)
-  definition joint_filing_applies equals joint_filing_elected and (all_members_wish_joint_filing or member_death_date != Absent)
+  label joint_filing_denied_by_remarriage
+  definition joint_filing_applies equals false
+  label joint_filing_permitted
+  exception joint_filing_denied_by_remarriage
+  definition joint_filing_applies
+  under condition joint_filing_elected and (all_members_wish_joint_filing or member_death_date != Absent) and (member_death_date = Absent or marital_status != MarriedNotLegallySeparated or surviving_spouse_remarried_before_year_end = false)
+  consequence equals true
 ```

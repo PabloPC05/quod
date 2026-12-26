@@ -13,11 +13,6 @@
       "adr": null
     },
     {
-      "article": "71.3",
-      "summary": "La composición se determina a 31 de diciembre; si un miembro falleció durante el año, los restantes miembros pueden optar conjuntamente e incluir las rentas del fallecido.",
-      "adr": null
-    },
-    {
       "article": "72.1",
       "summary": "La opción conjunta debe abarcar a todos los miembros de la unidad familiar.",
       "adr": null
@@ -26,32 +21,42 @@
       "article": "art. 71.1.a) y b)",
       "summary": "Se resta el recuento de hijos independientes con consentimiento, acotado al número de hijos computables.",
       "adr": "075"
+    },
+    {
+      "article": "71.3",
+      "summary": "Si fallece un miembro y el cónyuge supérstite contrae matrimonio antes de fin de año, se deniega la tributación conjunta aunque esté elegida y los restantes miembros la quieran; el caso se resuelve con labels y exception.",
+      "adr": null
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_family_unit.catala_en.md --file src/ccaa/2026/navarra/navarre_joint_filing.catala_en.md",
+      "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
-      "duration_seconds": 0.26
+      "duration_seconds": 118.87
     },
     {
-      "command": "scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l290",
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_scale.catala_en.md --file src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_family_unit.catala_en.md",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 0.38
     },
     {
-      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l290 --backend ocaml --summary src/ccaa/tests/test_navarre_income_estimation.catala_en.md src/ccaa/tests/test_navarre_income_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md src/ccaa/tests/test_navarre_joint_filing.catala_en.md src/ccaa/tests/test_navarre_joint_filing_oracle.catala_en.md",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l290 --backend python --summary src/ccaa/tests/test_navarre_income_estimation.catala_en.md src/ccaa/tests/test_navarre_income_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md src/ccaa/tests/test_navarre_joint_filing.catala_en.md src/ccaa/tests/test_navarre_joint_filing_oracle.catala_en.md",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l348",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l290 --backend c --summary src/ccaa/tests/test_navarre_income_estimation.catala_en.md src/ccaa/tests/test_navarre_income_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md src/ccaa/tests/test_navarre_joint_filing.catala_en.md src/ccaa/tests/test_navarre_joint_filing_oracle.catala_en.md",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l348 --backend ocaml src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l348 --backend python src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l348 --backend c src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     }

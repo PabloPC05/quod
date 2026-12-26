@@ -9,6 +9,16 @@
   ],
   "decisions": [
     {
+      "article": "25.2.b",
+      "summary": "Se excluye la hipoteca como garantía, pero sigue siendo deducible el precio aplazado o deuda garantizada, si está justificado y no queda excluido por el art. 25.3.",
+      "adr": null
+    },
+    {
+      "article": "9.4",
+      "summary": "La obligación real solo deduce cargas y gravámenes territorialmente vinculados a España y deudas por capitales invertidos en esos bienes; obligación personal deduce el total depurado.",
+      "adr": null
+    },
+    {
       "article": "9 y 25",
       "summary": "La base es la diferencia entre bienes y derechos y las cargas y deudas deducibles; las deudas solo se deducen si están justificadas y se excluyen las ligadas a bienes exentos.",
       "adr": null
@@ -31,6 +41,36 @@
     {
       "command": "clerk test --backend ocaml (no está disponible el módulo productor en esta rama Oracle)",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ip/2026/ip_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l345",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l345 --backend ocaml src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_taxable_base_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l345 --backend python src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_taxable_base_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l345 --backend c src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_taxable_base_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

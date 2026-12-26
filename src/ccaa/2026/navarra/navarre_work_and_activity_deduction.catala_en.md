@@ -27,6 +27,9 @@ declaration scope NavarreBusinessActivityDeduction:
   input net_business_income content money
   input net_employment_income content money
   input has_employment_income content boolean
+  # Art. 62.10.b).1.º: incompatibilidad con la reducción de la misma actividad del art. 36.A).3 o B).4.
+  input simplified_modality_eligible_activity content boolean
+  input special_modality_eligible_activity content boolean
   # Art. 62.10.b): requisitos con umbrales.
   input deductible_expenses content money
   input gross_business_income content money
@@ -82,6 +85,8 @@ scope NavarreBusinessActivityDeduction:
     and (income_subject_to_withholding_percentage >= 70%)
     and (unemployment_benefits_amount <= $4,000.00)
     and (income_attribution_entities_activity = false)
+    and (simplified_modality_eligible_activity = false)
+    and (special_modality_eligible_activity = false)
   consequence equals
     Money.min of cap_scale.scale_gross_tax,
       ($1.00 * (base_deduction + disability_increase))

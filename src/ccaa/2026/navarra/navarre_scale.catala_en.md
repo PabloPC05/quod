@@ -138,16 +138,9 @@ scope NavarreGeneralScale:
   definition remaining_base_scale.scale_brackets equals general_scale_brackets
   definition remaining_base_scale.base_amount equals Money.max of $0.00, general_taxable_base - ($1.00 * (Decimal.min of annuities_limit, (Decimal.max of 0.0, (decimal of alimentary_annuities_to_children))))
   definition general_gross_tax equals
-    # Art. 59.1 publica la cuota acumulada de cada tramo. Desde 66.869 euros sus valores quedan
-    # un céntimo por debajo de sumar los productos marginales redondeados; prevalece la tabla.
     if alimentary_annuities_to_children > $0.00 and alimentary_annuities_to_children < general_taxable_base and not shared_custody and annuity_justified_by_bank_document
-    then annuities_scale.scale_gross_tax +
-      (if general_taxable_base - ($1.00 * (Decimal.min of annuities_limit, (Decimal.max of 0.0, (decimal of alimentary_annuities_to_children)))) >= $66,869.00
-       then remaining_base_scale.scale_gross_tax - $0.01
-       else remaining_base_scale.scale_gross_tax)
-    else if general_taxable_base >= $66,869.00
-      then base_scale.scale_gross_tax - $0.01
-      else base_scale.scale_gross_tax
+    then annuities_scale.scale_gross_tax + remaining_base_scale.scale_gross_tax
+    else base_scale.scale_gross_tax
   definition general_average_tax_rate equals
     if general_taxable_base <= $0.00 then Absent
     else Present content

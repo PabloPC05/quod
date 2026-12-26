@@ -266,3 +266,45 @@ scope Test_NegativeEmploymentIncome:
   definition result.general_scale_brackets equals [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 100% }]
   assertion result.work_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2NA28_Incompatible_Simplified_Reduction:
+  output result scope Navarre_work_and_activity_deduction.NavarreBusinessActivityDeduction
+scope Test_W2NA28_Incompatible_Simplified_Reduction:
+  definition result.net_business_income equals $10,000.00
+  definition result.net_employment_income equals $0.00
+  definition result.has_employment_income equals false
+  definition result.simplified_modality_eligible_activity equals true
+  definition result.special_modality_eligible_activity equals false
+  definition result.deductible_expenses equals $0.00
+  definition result.gross_business_income equals $10,000.00
+  definition result.income_subject_to_withholding_percentage equals 1.0
+  definition result.unemployment_benefits_amount equals $0.00
+  definition result.income_attribution_entities_activity equals false
+  definition result.disability_level equals None
+  definition result.active_worker equals false
+  definition result.general_scale_brackets equals [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 100% }]
+  assertion result.business_activity_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA28_Incompatible_Special_Reduction:
+  output result scope Navarre_work_and_activity_deduction.NavarreBusinessActivityDeduction
+scope Test_W2NA28_Incompatible_Special_Reduction:
+  definition result.net_business_income equals $10,000.00
+  definition result.net_employment_income equals $0.00
+  definition result.has_employment_income equals false
+  definition result.simplified_modality_eligible_activity equals false
+  definition result.special_modality_eligible_activity equals true
+  definition result.deductible_expenses equals $0.00
+  definition result.gross_business_income equals $10,000.00
+  definition result.income_subject_to_withholding_percentage equals 1.0
+  definition result.unemployment_benefits_amount equals $0.00
+  definition result.income_attribution_entities_activity equals false
+  definition result.disability_level equals None
+  definition result.active_worker equals false
+  definition result.general_scale_brackets equals [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 100% }]
+  assertion result.business_activity_deduction = $0.00
+```
