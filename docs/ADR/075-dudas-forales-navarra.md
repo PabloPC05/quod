@@ -1,0 +1,75 @@
+# ADR 075 — Criterios jurídicos para dudas de Navarra (Oleada 2C)
+
+- **Fecha:** 2026-12-26
+- **Estado:** Criterios del Planner cerrados con el texto fijado; se deben aplicar al revisar los cierres de los tickets indicados.
+- **Ámbito:** W2-NA-15, W2-NA-22 a W2-NA-24, W2-NA-28, W2-NA-29, W2-NA-31, W2-NA-35, W2-NA-37, W2-NA-39 y W2-NA-40.
+- **Fuente primaria:** `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, Decreto Foral Legislativo 4/2008, texto consolidado fijado en `sources/MANIFEST.json#CCAA_NAVARRA`.
+- **Criterio de interpretación:** las citas entrecomilladas son literales de la fuente fijada. Las conclusiones identifican qué regla aplica; no añaden hechos al texto legal.
+
+## W2-NA-15 — D-6: coordinación de los artículos 34.6 y 36
+
+El artículo 34.6.a) dispone: «Los rendimientos netos derivados de actividades con un periodo de generación superior a dos años, así como aquellos que se califiquen reglamentariamente como obtenidos de forma notoriamente irregular en el tiempo se reducirán en un 30 por 100». A continuación limita la magnitud a la que se aplica: «Los rendimientos íntegros a los que se podrá aplicar la reducción establecida en el párrafo anterior no podrán superar la cuantía de 300.000 euros. Al exceso sobre este importe no se le aplicará reducción alguna». Para actividades forestales, la letra b) fija los porcentajes del 55 o del 65 por 100 según el período de corte.
+
+El artículo 36.A).3 ordena: «Del rendimiento neto positivo calculado de acuerdo con lo dispuesto en el apartado A).2 se deducirá el 5 por 100 del mismo». El artículo 36.B).4 establece, respectivamente, «Con carácter general, el 10 por 100», «Tratándose de actividades agrícolas, ganaderas, forestales o pesqueras, el 35 por 100» y «Tratándose de actividades de transporte de mercancías por carretera, el 45 por 100». La letra D añade que «El importe correspondiente a ingresos por ayudas o subvenciones no exentas se integrará en el rendimiento neto sin aplicación de las reducciones recogidas en las letras A).3 y B).4».
+
+**Decisión.** Son operaciones sucesivas sobre sus respectivas bases, no reducciones alternativas entre los artículos. Primero se determina el rendimiento neto conforme a los artículos 34 y 35 y se aplica, si procede, el artículo 34.6: a la parte admisible de rendimientos íntegros hasta 300.000 euros, con el porcentaje que corresponda; al exceso no se le aplica esa reducción. Después, si el régimen del artículo 36 es aplicable, se aplica a su rendimiento neto positivo la reducción de A).3 o la de B).4 que corresponda. En B).4, el 10 por 100 es la regla general y el 35 o 45 por 100 sustituye esa regla para la actividad específicamente descrita; no se acumulan entre sí. Las ayudas o subvenciones no exentas se integran sin la reducción del artículo 36.A).3 o B).4, según la letra D. El cálculo compuesto conserva `decimal` hasta una conversión final a `money`, conforme a ADR 003 §3.d.
+
+## W2-NA-22 — D-8: límite de deducción por transparencia fiscal internacional
+
+El artículo 51.8 dice: «Esta deducción no podrá exceder de la cuota íntegra que correspondería pagar en España por la renta positiva imputada en la base imponible».
+
+**Decisión.** El límite es la cuota íntegra hipotética que corresponda a esa renta positiva bajo las reglas tributarias navarras aplicables a su integración, y no un tipo medio, marginal o porcentaje autónomo que el ADR pueda elegir. La renta, su clasificación e integración y la cuota íntegra hipotética son hechos/cálculos de la liquidación completa; el módulo de la deducción recibe la cuota íntegra española ya determinada por el llamador como `money` y limita la deducción al menor entre ese importe y el gravamen extranjero admisible. No se inventa una tasa para suplir entradas ausentes.
+
+## W2-NA-23 — D-8: límite de deducción por derechos de imagen
+
+El artículo 52 bis.4.2.º establece: «Estas deducciones no podrán exceder, en su conjunto, de la cuota íntegra que corresponda satisfacer en España por la renta imputada en la base imponible».
+
+**Decisión.** La suma de deducciones enumeradas en el apartado 4 queda limitada a la cuota íntegra española que corresponda a la renta imputada. Se aplica como un techo agregado, no como un techo independiente para cada impuesto o concepto. El llamador aporta esa cuota íntegra hipotética ya calculada con la clasificación y reglas aplicables a la renta; el módulo limita la suma a dicho importe. No se introduce una tasa no expresada por la ley.
+
+## W2-NA-24 — D-9: alcance del régimen de personas trabajadoras desplazadas
+
+El artículo 52 ter.1 permite optar por «tributar por el Impuesto sobre la Renta de no Residentes, manteniendo la condición de sujetos pasivos por el Impuesto sobre la Renta de las Personas Físicas» y fija la duración y condiciones de acceso. El apartado 4 dice: «Este régimen se aplicará de conformidad con los términos y con el procedimiento que establezca la persona titular del departamento competente en materia tributaria».
+
+**Decisión.** W2-NA-24 determina elegibilidad, duración y límites expresos del artículo 52 ter; no calcula la cuota efectiva del régimen. El artículo remite la tributación a las normas del IRNR y el procedimiento a desarrollo departamental, textos no fijados en la fuente de este ticket. La determinación de la cuota bajo esas normas es una precondición del llamador y no se sustituye por una cuota IRPF ordinaria.
+
+## W2-NA-28 — N-D-13: incremento por discapacidad y tope de la deducción por trabajo
+
+El artículo 62.5.2.º dice que «la deducción a que se refiere el número anterior se verá incrementada en un 50 por 100» o «en un 100 por 100» según el grado de discapacidad. El ordinal 3.º dispone: «El importe de la deducción prevista en este apartado 5 no podrá exceder del importe resultante de aplicar la escala del artículo 59.1 a los rendimientos netos del trabajo».
+
+**Decisión.** Se calcula primero la deducción del ordinal 1.º, luego se aplica el incremento del ordinal 2.º y finalmente se aplica el tope del ordinal 3.º al importe resultante. El tope es la escala del artículo 59.1 aplicada a los rendimientos netos del trabajo; el texto no autoriza incrementar esa base del tope por discapacidad. La expresión «deducción prevista en este apartado 5» abarca la cuantía ya incrementada.
+
+## W2-NA-29 y W2-NA-31 — N-D-14: límite de 600 euros en tributación conjunta
+
+El artículo 62.6 dispone que «Los sujetos pasivos que obtengan rendimientos del trabajo podrán deducir el 15 por 100 de las cuotas satisfechas a los sindicatos. La base de esta deducción tendrá un límite máximo de 600 euros anuales». El artículo 62.8 repite el límite para las cuotas y aportaciones a partidos políticos. El artículo 73 regula la opción y el cálculo de la tributación conjunta, pero no dispone que estos dos límites individuales se multipliquen ni se conviertan en un único límite por declaración.
+
+**Decisión.** El máximo de base de 600 euros se aplica por sujeto pasivo y por cada deducción de los apartados 6 y 8, incluso en tributación conjunta. La ley atribuye el derecho a los «sujetos pasivos» y no establece para estas deducciones una regla conjunta que altere la unidad subjetiva. El tope no se prorratea ni se suma entre miembros de la unidad familiar.
+
+## W2-NA-35 — D-19: porcentajes de la deducción transitoria por vivienda
+
+El artículo 62.1 aparece expresamente como «(Derogado)». La disposición transitoria decimoquinta.1 permite la deducción «con arreglo a las condiciones y requisitos vigentes a 31 de diciembre de 2012»; su apartado 2 fija «7.000 euros anuales en tributación individual y [...] 15.000 euros anuales en el supuesto de tributación conjunta» como bases máximas.
+
+La disposición adicional trigésima tercera.1 ordena que los porcentajes remitidos de las letras a) y g) «se incrementarán en cinco puntos porcentuales y pasarán a ser, respectivamente, el 20 por 100, el 23 por 100 y el 35 por 100». La disposición adicional trigésima quinta.1 contiene literalmente la misma serie de porcentajes y el mismo incremento de cinco puntos.
+
+**Decisión.** No se modela el contenido derogado del artículo 62.1 como una regla vigente autónoma. Para las viviendas incluidas en las disposiciones adicionales trigésima tercera o trigésima quinta, se aplican los porcentajes incrementados que estas expresan de forma directa: 20, 23 y 35 por 100, dentro de su ámbito y ventana temporal. La mención legal a un incremento de cinco puntos implica como porcentajes subyacentes 15, 18 y 30 por 100, respectivamente. La nota de W2-NA-35 que afirma «15 %, 20 % y 23 %» como serie anterior no concuerda con la resta literal de cinco puntos respecto de 20 %, 23 % y 35 %; queda corregida como criterio jurídico por este ADR. La base máxima sigue siendo la de la disposición transitoria decimoquinta.2.
+
+## W2-NA-37 — D-20: base del límite común del artículo 64.1
+
+El artículo 64.1 limita la suma de las bases de ciertas deducciones al «25 por 100 de la base liquidable del sujeto pasivo». El artículo 55 denomina «base liquidable general» a la que regula, y el artículo 57 denomina «base liquidable especial del ahorro» a la otra base liquidable.
+
+**Decisión.** A falta de una calificación que restrinja la expresión, «la base liquidable del sujeto pasivo» comprende ambas categorías: la base liquidable general y la base liquidable especial del ahorro. Para el límite del artículo 64.1 se suman ambas magnitudes una vez y el 25 por 100 se calcula sobre esa suma. No se usa solamente una de ellas ni se suma dos veces ninguna.
+
+## W2-NA-39 — D-21: cuota líquida para el tipo medio del artículo 67.2
+
+El artículo 61 define: «La cuota líquida del impuesto se obtendrá practicando en la íntegra las deducciones que procedan de las previstas en el artículo siguiente, sin que en ningún caso pueda resultar negativa». El artículo 67.1 deduce de la cuota líquida el menor de dos importes. El artículo 66, a su vez, define la cuota diferencial como el resultado de minorar la cuota líquida por, entre otros importes, «La deducción por doble imposición internacional prevista en el artículo siguiente». El artículo 67.2 expresa el tipo medio como «el resultado de multiplicar por 100 el cociente obtenido de dividir la cuota líquida por la base liquidable» y exige diferenciar parte general y parte especial del ahorro.
+
+**Decisión.** No hay circularidad. La cuota líquida del artículo 67.2 es la definida por el artículo 61, después de las deducciones del artículo 62 y antes de restar la deducción del artículo 67 en el cálculo de la cuota diferencial del artículo 66. Se calcula por separado el cociente correspondiente a la parte general y al ahorro, con la cuota líquida que corresponda y la base liquidable pertinente; el porcentaje se expresa con dos decimales como manda el artículo 67.2. Si la base pertinente es cero, el cociente no se calcula y se aplica la representación opcional de ADR 003 §3.e.4. La entrada `net_tax_liability` debe representar esa cuota líquida anterior a la deducción del artículo 67.
+
+## W2-NA-40 — D-22: límite de rentas que incluye la deducción del artículo 68.C).1
+
+El artículo 68.C).1 exige que las otras rentas, «sumadas a las pensiones percibidas y a la propia deducción, supongan una cantidad total» que no exceda de 21.619,59 euros; para unidad familiar fija 30.800 euros. Añade: «En caso de que las rentas mencionadas superen ese límite, el exceso disminuirá el importe de la deducción en la cuantía necesaria hasta anularla, en su caso».
+
+**Decisión.** Sea `D0` la deducción que resulte de los apartados A o B antes de este límite, `P` la suma de pensiones y demás rentas computables, y `L` el límite individual o familiar aplicable. La deducción final es `min(D0, max(0, L - P))`. Así se incluye la propia deducción en el total, se reduce exactamente por el exceso y se anula si el exceso alcanza o supera `D0`; no hace falta iteración. Las rentas excluidas expresamente en el último párrafo de C).1 no forman parte de `P`. El cálculo compuesto se conserva en `decimal` hasta una única conversión final a `money`.
+
+## Consecuencia para los cierres
+
+Los informes de Oracle/Coder citados para estos tickets identifican estas cuestiones como abiertas. Al emitir el cierre actualizado, cada duda aquí resuelta debe citar este ADR y dejar de bloquear el ticket conforme al esquema de `docs/ticket_reports/schema.json`. Este ADR no altera la `catala-metadata`, módulos ni tests; si para aplicar una decisión fuera necesario cambiar una magnitud o campo congelado, se debe recongelar la spec conforme a `AGENTS.md` §5.1 antes de modificar el módulo.
