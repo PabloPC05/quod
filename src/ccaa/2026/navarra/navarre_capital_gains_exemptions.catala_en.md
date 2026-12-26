@@ -71,7 +71,7 @@ El beneficio fiscal contemplado en este apartado será incompatible para las mis
 
 ## Especificación y modelado
 
-Metadata congelada del Planner (SHA-256 `4f5c9c0e700a017cd5ffe05b79fdd8cef6916ac0580a651d19a3c0e08c3b5862`):
+Metadata congelada del Planner (SHA-256 `62197abaddc1c07d590b62aae9fd6a9d33b2443eb43e18ae318a85defb380602`):
 
 ```catala-metadata
 declaration scope NavarreReinvestmentExemption:
@@ -86,6 +86,13 @@ declaration scope NavarreReinvestmentExemption:
   input taxpayer_completed_age content integer
   input annuity_contract_within_six_months content boolean
   input annuity_starts_within_one_year content boolean
+  # Art. 45.3.b) a d): el sujeto pasivo es beneficiario, el producto es asegurado,
+  # la renta es anual, decrece como máximo un 5 % y se comunica a la aseguradora.
+  input taxpayer_is_annuity_beneficiary content boolean
+  input annuity_is_insured content boolean
+  input annuity_payment_is_annual content boolean
+  input annuity_decrease_rate content decimal
+  input annuity_reinvestment_notified_to_insurer content boolean
   input prior_lifetime_annuity_reinvestments content money
   # Art. 45.2 y 45.4: inmovilizado afecto y entidades emprendedoras, con plazo de un año.
   input reinvestment_in_affected_assets content boolean
@@ -112,7 +119,10 @@ scope NavarreReinvestmentExemption:
     if transmission_proceeds <= $0 then 0.0
     else if home_reinvestment_qualifies then
       Decimal.min of 1.0, ((decimal of home_reinvestment_amount) / (decimal of transmission_proceeds))
-    else if taxpayer_completed_age > 65 and annuity_contract_within_six_months and annuity_starts_within_one_year then
+    else if taxpayer_completed_age > 65 and annuity_contract_within_six_months
+      and annuity_starts_within_one_year and taxpayer_is_annuity_beneficiary
+      and annuity_is_insured and annuity_payment_is_annual
+      and annuity_decrease_rate <= 5% and annuity_reinvestment_notified_to_insurer then
       Decimal.min of 1.0,
         ((decimal of (Money.min of reinvestment_amount,
           (Money.max of $0, ($240,000 - prior_lifetime_annuity_reinvestments)))) / (decimal of transmission_proceeds))
@@ -128,7 +138,10 @@ scope NavarreReinvestmentExemption:
   exception no_qualifying_reinvestment_art_45
   definition exempt_capital_gain
   under condition home_reinvestment_qualifies
-    or (taxpayer_completed_age > 65 and annuity_contract_within_six_months and annuity_starts_within_one_year)
+    or (taxpayer_completed_age > 65 and annuity_contract_within_six_months
+      and annuity_starts_within_one_year and taxpayer_is_annuity_beneficiary
+      and annuity_is_insured and annuity_payment_is_annual
+      and annuity_decrease_rate <= 5% and annuity_reinvestment_notified_to_insurer)
     or reinvestment_in_affected_assets
     or reinvestment_in_entrepreneurial_entity_within_one_year
   consequence equals Money.max of $0, (money of exempt_amount)

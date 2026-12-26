@@ -1581,10 +1581,10 @@
       "ccaa": null,
       "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
       "counts": {
-        "auditado": 23,
-        "auditado_with_auditor_report": 23,
+        "auditado": 24,
+        "auditado_with_auditor_report": 24,
         "computational": 44,
-        "contrastado": 3,
+        "contrastado": 2,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -2698,8 +2698,8 @@
     "5": {
       "label": "Oleada 5 — ISD donaciones, IP e ITSGF",
       "modules_by_state": {
-        "auditado": 25,
-        "contrastado": 3,
+        "auditado": 27,
+        "contrastado": 1,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 14,
@@ -2712,8 +2712,8 @@
       "modules_with_effective_catala": 42,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 39,
-        "contrastado": 3,
+        "auditado": 40,
+        "contrastado": 2,
         "en_curso": 1,
         "pendiente": 13,
         "validado_aeat": 0
@@ -14825,7 +14825,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_business_and_shareholding_exemption",
               "module_path": "src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md",
               "ticket_ids": [
@@ -14834,7 +14834,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_exempt_assets",
               "module_path": "src/ip/2026/ip_exempt_assets.catala_en.md",
               "ticket_ids": [
@@ -14853,7 +14853,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5d45503bcf0b1ba0bf8bb87e2677491042d6c92d395d346d7e054ecaa956fc0f",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bienes y derechos exentos."
         },
         "art-5": {
@@ -32855,10 +32855,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_business_and_shareholding_exemption",
@@ -32876,6 +32876,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32950,10 +32951,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_exempt_assets",
@@ -32971,6 +32972,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -37491,11 +37493,11 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 380,
+      "auditado_with_auditor_json": 382,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 450,
-        "contrastado": 14,
+        "auditado": 452,
+        "contrastado": 12,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 37,
@@ -37514,10 +37516,10 @@
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 612,
-      "auditado_with_auditor_report": 418,
+      "auditado": 613,
+      "auditado_with_auditor_report": 419,
       "computational": 6898,
-      "contrastado": 20,
+      "contrastado": 19,
       "en_curso": 2,
       "no_computacional": 445,
       "no_computacional_auto": 420,

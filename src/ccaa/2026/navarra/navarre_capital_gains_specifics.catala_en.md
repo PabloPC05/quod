@@ -97,18 +97,22 @@ El concepto de valores homogéneos se determinará reglamentariamente.
 
 
 
-Metadata congelada del Planner (SHA-256 `d8e2a311347ed8a6601b3edd8a5d9de9a8b9ed7098e7b884228d003d6252ac65`):
+Metadata congelada del Planner (SHA-256 `8157b186a0e4268e40f8f2ccd27d0c5068e1a59e8591ef0233b3729b51b5ff24`):
 
 ```catala-metadata
+declaration enumeration NavarreCapitalGainValuationCase:
+  -- Other
+  -- ListedSecurity
+  -- UnlistedSecurityWithoutIndependentMarketProof
+  -- CollectiveInvestment
+  -- NonCashContribution
+
 declaration scope NavarreCapitalGainsSpecificRules:
   # Art. 43.1.b): valores no admitidos a negociación, con el mínimo del patrimonio neto o de
   # la capitalización al 20 % del promedio de los resultados de los tres últimos ejercicios.
-  input instrument_is_listed content boolean
-  # Art. 43: selector de valoración para los supuestos modelados.
-  input instrument_is_collective_investment content boolean
+  input capital_gain_valuation_case content NavarreCapitalGainValuationCase
+  # Art. 43: selector de modalidad de reembolso para las instituciones de inversión colectiva.
   input collective_investment_is_redemption content boolean
-  input non_cash_contribution content boolean
-  input unlisted_security_without_independent_market_proof content boolean
   # Art. 43.1.b): si se acredita valor de mercado independiente, no opera el suelo presuntivo.
   # Art. 43.1.l): proporción del derecho sin rendimientos inmobiliarios.
   input years_without_real_estate_income content integer
@@ -124,7 +128,9 @@ declaration scope NavarreCapitalGainsSpecificRules:
   input market_value_contributed_asset content money
   # Art. 43.1.i) y 43.1.l): indemnizaciones por siniestro y derechos reales de goce.
   input insurance_compensation content money
-  input acquisition_value_of_damaged_asset content money
+  # Art. 43.1.g): parte del valor de adquisición que corresponde al daño y aumento patrimonial.
+  input damaged_part_of_acquisition_value content money
+  input damage_compensation_did_not_increase_wealth content boolean
   input real_right_acquisition_value content money
   input years_of_real_right content integer
   internal capitalization_minimum content decimal
@@ -147,7 +153,7 @@ scope NavarreCapitalGainsSpecificRules:
   label unlisted_security_transmission_value_art_43_1_b
   exception default_transmission_value_art_43
   definition specific_transmission_amount
-  under condition unlisted_security_without_independent_market_proof
+  under condition capital_gain_valuation_case = UnlistedSecurityWithoutIndependentMarketProof
   consequence equals
     decimal of (Money.max of agreed_price, (Money.max of net_equity_value, money of capitalization_minimum))
   definition specific_transmission_value equals money of specific_transmission_amount
@@ -155,14 +161,14 @@ scope NavarreCapitalGainsSpecificRules:
   label listed_security_transmission_value_art_43_1_a
   exception unlisted_security_transmission_value_art_43_1_b
   definition specific_transmission_amount
-  under condition instrument_is_listed
+  under condition capital_gain_valuation_case = ListedSecurity
   consequence equals decimal of (Money.max of quoted_price_at_transmission, agreed_price)
   definition specific_transmission_value equals money of specific_transmission_amount
 
   label collective_investment_transmission_value_art_43_1_c
   exception unlisted_security_transmission_value_art_43_1_b
   definition specific_transmission_amount
-  under condition instrument_is_collective_investment
+  under condition capital_gain_valuation_case = CollectiveInvestment
   consequence equals
     if collective_investment_is_redemption then decimal of liquidation_value
     else decimal of (Money.max of agreed_price, quoted_price_at_transmission)
@@ -171,7 +177,7 @@ scope NavarreCapitalGainsSpecificRules:
   label non_cash_contribution_transmission_value_art_43_1_d
   exception unlisted_security_transmission_value_art_43_1_b
   definition specific_transmission_amount
-  under condition non_cash_contribution
+  under condition capital_gain_valuation_case = NonCashContribution
   consequence equals decimal of (Money.max of (nominal_value_received + share_premium_received),
     (Money.max of market_value_contributed_asset, quoted_price_at_transmission))
   definition specific_transmission_value equals money of specific_transmission_amount
@@ -180,7 +186,10 @@ scope NavarreCapitalGainsSpecificRules:
     if years_of_real_right <= 0 then $0
     else money of ((decimal of real_right_acquisition_value) *
       ((decimal of (Integer.max of 0, (years_of_real_right - years_without_real_estate_income))) / (decimal of years_of_real_right)))
-  definition specific_capital_gain equals insurance_compensation - acquisition_value_of_damaged_asset
+  definition specific_capital_gain equals
+    if insurance_compensation > damaged_part_of_acquisition_value
+      and damage_compensation_did_not_increase_wealth then $0
+    else insurance_compensation - damaged_part_of_acquisition_value
 ```
 
-El selector `instrument_is_listed` permite distinguir únicamente las letras a) y b). El resto de los supuestos enumerados en el artículo no tiene un selector en la interfaz congelada y queda fuera de lo calculable.
+El enumerado `NavarreCapitalGainValuationCase` hace mutuamente excluyentes las modalidades de valoración de las letras a) a d), de modo que una operación no puede activar simultáneamente varias reglas de transmisión. En la letra g), el llamador aporta la parte del valor de adquisición que corresponde al daño y si la indemnización aumenta el patrimonio; la ganancia positiva solo se computa cuando ese aumento se produce.

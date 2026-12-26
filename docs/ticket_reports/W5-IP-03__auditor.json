@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W5-IP-03",
+  "role": "auditor",
+  "module": "Ip_exempt_assets",
+  "thresholds_verified": [
+    "50 años",
+    "3 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "4.1",
+      "summary": "La regla de antigüedad igual o superior a cincuenta años solo se exige a los inmuebles de Sitios o Conjuntos Históricos. En Zonas Arqueológicas basta la inclusión como objeto de especial protección en el planeamiento urbanístico.",
+      "adr": null
+    },
+    {
+      "article": "4.1",
+      "summary": "La regla se expresa en una única definición etiquetada y sus condiciones siguen los supuestos literales del artículo; no hay reglas en conflicto silenciadas con negaciones artificiales.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 120.64
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l349 --backend ocaml src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_exempt_assets_oracle.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l349 --backend python src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_exempt_assets_oracle.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l349 --backend c src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_exempt_assets_oracle.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -134,6 +134,8 @@ Reglamentariamente se regulará el tipo de ingreso a cuenta.
 
 <small>Se añade por el art. 1.15 de la Ley Foral 36/2022, de 28 de diciembre. [Ref. BOE-A-2023-3349](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3349)</small>
 
+Metadata congelada del Planner (SHA-256 `b880d8bc1c63cf1b0d5585b4a26f1d7853e679417ad87eb37d355efd0041e1e8`):
+
 ```catala-metadata
 declaration scope NavarreCollectiveInvestmentTaxation:
   # Art. 52.1: transmisión o reembolso de participaciones, con diferimiento por reinversión.
@@ -145,12 +147,25 @@ declaration scope NavarreCollectiveInvestmentTaxation:
   # en los doce meses anteriores.
   input number_of_shareholders content integer
   input prior_ownership_percentage content decimal
+  # Art. 52.1.b): resultados distribuidos por la institución.
+  input distributed_collective_investment_results content money
+  # Art. 52.1.c): reducción de capital SICAV, sujeta al límite legal que aporta el llamador.
+  input sicav_capital_reduction_return content money
+  input sicav_share_value_increase content money
+  input sicav_undistributed_profits content money
+  # Art. 52.1.d): la totalidad de la prima distribuida es rendimiento.
+  input sicav_emission_premium_distribution content money
+  input reinvestment_proceeds_remain_unavailable_to_taxpayer content boolean
   # Art. 52.4: imputación de la diferencia con el valor liquidativo al cierre.
   input net_asset_value_at_year_end content money
   input entity_resident_in_tax_haven content boolean
   input tax_haven_difference_presumption_applies content boolean
   internal imputed_difference content decimal
+  internal sicav_capital_reduction_income_limit content money
   output collective_investment_gain content money
+  output distributed_collective_investment_income content money
+  output sicav_capital_reduction_income content money
+  output sicav_emission_premium_income content money
   output imputed_income_in_general_base content money
 
 declaration scope NavarreImageRightsImputation:
@@ -182,8 +197,21 @@ scope NavarreCollectiveInvestmentTaxation:
   exception ordinary_collective_investment_gain
   definition collective_investment_gain
   under condition reinvestment_in_eligible_institution
+    and reinvestment_proceeds_remain_unavailable_to_taxpayer
     and number_of_shareholders > 500 and prior_ownership_percentage <= 5%
   consequence equals $0
+
+  label distributed_collective_investment_results_art_52_1_b
+  definition distributed_collective_investment_income equals distributed_collective_investment_results
+
+  definition sicav_capital_reduction_income equals
+    Money.min of sicav_capital_reduction_return,
+      sicav_capital_reduction_income_limit
+
+  definition sicav_capital_reduction_income_limit equals
+    Money.max of sicav_share_value_increase, sicav_undistributed_profits
+
+  definition sicav_emission_premium_income equals sicav_emission_premium_distribution
 
   definition imputed_difference equals
     (decimal of net_asset_value_at_year_end) - (decimal of acquisition_value)

@@ -48,7 +48,7 @@ No obstante lo dispuesto en el párrafo anterior, cuando las entidades en régim
 
 
 
-Metadata congelada del Planner (SHA-256 `c65e8f2f71725caad23a60145f6b1c0e8c63e63b8b6ea1c74c66d50d668f5992`):
+Metadata congelada del Planner (SHA-256 `5f52f35226ee40445cd65a675ed2ab23f1b09de45d900f0347622f161b4b6276`):
 
 ```catala-metadata
 declaration scope NavarreAttributionRegime:

@@ -13,9 +13,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Módulos | 512 |
 | Scopes | 1127 |
 | Estructuras | 102 |
-| Enumeraciones | 130 |
-| Variantes de enumeración | 606 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10993 |
+| Enumeraciones | 131 |
+| Variantes de enumeración | 611 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11007 |
 
 ## 1. Resumen por módulo
 
@@ -349,7 +349,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Navarre_business_income` | `src/ccaa/2026/navarra/navarre_business_income.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_capital_gains` | `src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Navarre_capital_gains_exemptions` | `src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md` | 2 | 0 | 0 | — |
-| `Navarre_capital_gains_specifics` | `src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md` | 1 | 0 | 0 | — |
+| `Navarre_capital_gains_specifics` | `src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md` | 1 | 0 | 1 | — |
 | `Navarre_capital_gains_valuation` | `src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Navarre_capital_income` | `src/ccaa/2026/navarra/navarre_capital_income.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Navarre_care_deduction` | `src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -7492,7 +7492,7 @@ Dependencias: —
 
 **`NavarreReinvestmentExemption`**
 
-- entradas: `annuity_contract_within_six_months` (boolean), `annuity_starts_within_one_year` (boolean), `capital_gain_amount` (money), `home_reinvestment_amount` (money), `home_reinvestment_qualifies` (boolean), `prior_lifetime_annuity_reinvestments` (money), `reinvestment_amount` (money), `reinvestment_in_affected_assets` (boolean), `reinvestment_in_entrepreneurial_entity_within_one_year` (boolean), `taxpayer_completed_age` (integer), `transmission_proceeds` (money)
+- entradas: `annuity_contract_within_six_months` (boolean), `annuity_decrease_rate` (decimal), `annuity_is_insured` (boolean), `annuity_payment_is_annual` (boolean), `annuity_reinvestment_notified_to_insurer` (boolean), `annuity_starts_within_one_year` (boolean), `capital_gain_amount` (money), `home_reinvestment_amount` (money), `home_reinvestment_qualifies` (boolean), `prior_lifetime_annuity_reinvestments` (money), `reinvestment_amount` (money), `reinvestment_in_affected_assets` (boolean), `reinvestment_in_entrepreneurial_entity_within_one_year` (boolean), `taxpayer_completed_age` (integer), `taxpayer_is_annuity_beneficiary` (boolean), `transmission_proceeds` (money)
 - internos: `exempt_amount` (decimal), `reinvestment_share` (decimal)
 - sub-scopes: —
 - salidas: `exempt_capital_gain` (money), `taxable_capital_gain` (money)
@@ -7512,10 +7512,16 @@ Dependencias: —
 
 **`NavarreCapitalGainsSpecificRules`**
 
-- entradas: `acquisition_value_of_damaged_asset` (money), `agreed_price` (money), `average_profits_last_three_years` (money), `collective_investment_is_redemption` (boolean), `instrument_is_collective_investment` (boolean), `instrument_is_listed` (boolean), `insurance_compensation` (money), `liquidation_value` (money), `market_value_contributed_asset` (money), `net_equity_value` (money), `nominal_value_received` (money), `non_cash_contribution` (boolean), `quoted_price_at_transmission` (money), `real_right_acquisition_value` (money), `share_premium_received` (money), `unlisted_security_without_independent_market_proof` (boolean), `years_of_real_right` (integer), `years_without_real_estate_income` (integer)
+- entradas: `agreed_price` (money), `average_profits_last_three_years` (money), `capital_gain_valuation_case` (NavarreCapitalGainValuationCase), `collective_investment_is_redemption` (boolean), `damage_compensation_did_not_increase_wealth` (boolean), `damaged_part_of_acquisition_value` (money), `insurance_compensation` (money), `liquidation_value` (money), `market_value_contributed_asset` (money), `net_equity_value` (money), `nominal_value_received` (money), `quoted_price_at_transmission` (money), `real_right_acquisition_value` (money), `share_premium_received` (money), `years_of_real_right` (integer), `years_without_real_estate_income` (integer)
 - internos: `capitalization_minimum` (decimal), `specific_transmission_amount` (decimal)
 - sub-scopes: —
 - salidas: `real_right_adjusted_acquisition_value` (money), `specific_capital_gain` (money), `specific_transmission_value` (money)
+
+#### Enumeraciones
+
+**`NavarreCapitalGainValuationCase`**
+
+- variantes: `Other`, `ListedSecurity`, `UnlistedSecurityWithoutIndependentMarketProof`, `CollectiveInvestment`, `NonCashContribution`
 
 ### `Navarre_capital_gains_valuation` — `src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md`
 
@@ -7571,10 +7577,10 @@ Dependencias: —
 
 **`NavarreCollectiveInvestmentTaxation`**
 
-- entradas: `acquisition_value` (money), `entity_resident_in_tax_haven` (boolean), `net_asset_value_at_year_end` (money), `number_of_shareholders` (integer), `prior_ownership_percentage` (decimal), `redemption_or_transfer_amount` (money), `redemption_or_transfer_occurred` (boolean), `reinvestment_in_eligible_institution` (boolean), `tax_haven_difference_presumption_applies` (boolean)
-- internos: `imputed_difference` (decimal)
+- entradas: `acquisition_value` (money), `distributed_collective_investment_results` (money), `entity_resident_in_tax_haven` (boolean), `net_asset_value_at_year_end` (money), `number_of_shareholders` (integer), `prior_ownership_percentage` (decimal), `redemption_or_transfer_amount` (money), `redemption_or_transfer_occurred` (boolean), `reinvestment_in_eligible_institution` (boolean), `reinvestment_proceeds_remain_unavailable_to_taxpayer` (boolean), `sicav_capital_reduction_return` (money), `sicav_emission_premium_distribution` (money), `sicav_share_value_increase` (money), `sicav_undistributed_profits` (money), `tax_haven_difference_presumption_applies` (boolean)
+- internos: `imputed_difference` (decimal), `sicav_capital_reduction_income_limit` (money)
 - sub-scopes: —
-- salidas: `collective_investment_gain` (money), `imputed_income_in_general_base` (money)
+- salidas: `collective_investment_gain` (money), `distributed_collective_investment_income` (money), `imputed_income_in_general_base` (money), `sicav_capital_reduction_income` (money), `sicav_emission_premium_income` (money)
 
 **`NavarreImageRightsImputation`**
 
@@ -7611,7 +7617,7 @@ Dependencias: —
 
 **`NavarreDisplacedWorkersRegime`**
 
-- entradas: `assumes_functions_in_group_entity_abroad` (boolean), `employer_is_resident_in_spain` (boolean), `employment_income_is_taxable_under_nonresident_income_tax` (boolean), `foreign_work_compensation` (money), `prior_employer_displacement_condition_is_satisfied` (boolean), `qualifying_employment_contract_or_displacement_letter` (boolean), `spouse_displacement_timing_qualifies` (boolean), `spouse_total_regime_taxable_bases` (money), `spouse_years_of_prior_residence_in_spain` (integer), `taxpayer_total_regime_taxable_bases` (money), `total_employment_compensation` (money), `work_benefits_spanish_employer_or_permanent_establishment` (boolean), `work_is_specially_qualified` (boolean), `works_effectively_in_spain` (boolean), `years_of_prior_residence_in_spain` (integer), `years_since_residence_change` (integer)
+- entradas: `assumes_functions_in_group_entity_abroad` (boolean), `employment_income_is_taxable_under_nonresident_income_tax` (boolean), `foreign_work_compensation` (money), `prior_employer_displacement_condition_is_satisfied` (boolean), `qualifying_employment_contract_or_displacement_letter` (boolean), `spouse_acquires_navarra_tax_residence_due_to_displacement` (boolean), `spouse_displacement_timing_qualifies` (boolean), `spouse_total_regime_taxable_bases` (money), `spouse_years_of_prior_residence_in_spain` (integer), `taxpayer_acquires_navarra_tax_residence_due_to_displacement` (boolean), `taxpayer_total_regime_taxable_bases` (money), `total_employment_compensation` (money), `work_benefits_spanish_employer_or_permanent_establishment` (boolean), `work_is_specially_qualified` (boolean), `works_effectively_in_spain` (boolean), `years_of_prior_residence_in_spain` (integer), `years_since_residence_change` (integer)
 - internos: `foreign_work_limit` (decimal)
 - sub-scopes: —
 - salidas: `displaced_worker_regime_applies` (boolean), `spouse_regime_applies` (boolean)
@@ -13852,6 +13858,7 @@ Dependencias: `Fiscal_types`
 | `NavarreBusinessIncome` | scope | `Navarre_business_income` | `src/ccaa/2026/navarra/navarre_business_income.catala_en.md` |
 | `NavarreBusinessIndividualization` | scope | `Navarre_business_assets` | `src/ccaa/2026/navarra/navarre_business_assets.catala_en.md` |
 | `NavarreBusinessNetIncome` | scope | `Navarre_business_estimation` | `src/ccaa/2026/navarra/navarre_business_estimation.catala_en.md` |
+| `NavarreCapitalGainValuationCase` | enumeration | `Navarre_capital_gains_specifics` | `src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md` |
 | `NavarreCapitalGains` | scope | `Navarre_capital_gains` | `src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md` |
 | `NavarreCapitalGainsSpecificRules` | scope | `Navarre_capital_gains_specifics` | `src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md` |
 | `NavarreCapitalGainsValuation` | scope | `Navarre_capital_gains_valuation` | `src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md` |

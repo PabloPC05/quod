@@ -17,9 +17,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 632/6898 (9.2%) | 687/6898 (10.0%) | 6898 | `validado_aeat`: 0 · `auditado`: 612 · `contrastado`: 20 · `en_curso`: 2 · `pendiente`: 6264 (53 en `src/`, 0 planif.) |
+| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 632/6898 (9.2%) | 687/6898 (10.0%) | 6898 | `validado_aeat`: 0 · `auditado`: 613 · `contrastado`: 19 · `en_curso`: 2 · `pendiente`: 6264 (53 en `src/`, 0 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 632/7343 (8.6%) | 687/7343 (9.4%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `██████████████████▓▓` | 475/515 (92.2%) | 512/515 (99.4%) | 515 | `validado_aeat`: 11 · `auditado`: 450 (380 con `__auditor.json`, 70 heredados) · `pendiente`: 37 (33 con código, 4 esqueletos) · planif. sin `src/`: 3 |
+| Módulos Catala (`src/` + backlog planificado) | `██████████████████▓▓` | 475/515 (92.2%) | 512/515 (99.4%) | 515 | `validado_aeat`: 11 · `auditado`: 452 (382 con `__auditor.json`, 70 heredados) · `pendiente`: 37 (33 con código, 4 esqueletos) · planif. sin `src/`: 3 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -31,7 +31,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 354/354 (100.0%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 337 · `con`: 17 · `cur`: 0 · `pen`: 0 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `███████████▓▓▓▓▓▓▓░░` | 31/57 (54.4%) | `███████████▓▓▓▓▓▓▓░░` | 51/92 (55.4%) | `val`: 0 · `aud`: 51 · `con`: 0 · `cur`: 1 · `pen`: 40 |
-| Oleada 5 — ISD donaciones, IP e ITSGF | `█████████████▓▓▓▓▓▓▓` | 28/42 (66.7%) | `███████████████▓▓▓▓▓` | 42/56 (75.0%) | `val`: 0 · `aud`: 39 · `con`: 3 · `cur`: 1 · `pen`: 13 |
+| Oleada 5 — ISD donaciones, IP e ITSGF | `█████████████▓▓▓▓▓▓▓` | 28/42 (66.7%) | `███████████████▓▓▓▓▓` | 42/56 (75.0%) | `val`: 0 · `aud`: 40 · `con`: 2 · `cur`: 1 · `pen`: 13 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
@@ -56,7 +56,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
 | `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `████████░░░░░░░░░░░░` | 81/196 (41.3%) | 81/202 (40.1%) | 0/64/17/0/115 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
-| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `████████████▓▓▓░░░░░` | 26/44 (59.1%) | 26/47 (55.3%) | 0/23/3/0/18 |
+| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `████████████▓▓▓░░░░░` | 26/44 (59.1%) | 26/47 (55.3%) | 0/24/2/0/18 |
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `████░░░░░░░░░░░░░░░░` | 9/47 (19.1%) | 9/53 (17.0%) | 0/9/0/0/38 |
 | `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `▓▓░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/21 (0.0%) | 0/0/0/1/11 |
 | `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `▓░░░░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
@@ -885,8 +885,8 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | :--- | :--- | :--- | :--- |
 | W5-IP-01 | `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` | `auditado` |
 | W5-IP-02 | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` | `auditado` |
-| W5-IP-03 | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | `contrastado` |
-| W5-IP-04 | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | `contrastado` |
+| W5-IP-03 | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | `auditado` |
+| W5-IP-04 | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | `auditado` |
 | W5-IP-05 | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | `auditado` |
 | W5-IP-06 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | `auditado` |
 | W5-IP-07 | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` | `contrastado` |

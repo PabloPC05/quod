@@ -20,12 +20,9 @@ declaration scope Test_Navarre_W2NA19_Listed_Quoted_Price_Controls:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_Listed_Quoted_Price_Controls:
-  definition result.instrument_is_collective_investment equals false
+  definition result.capital_gain_valuation_case equals ListedSecurity
   definition result.collective_investment_is_redemption equals false
-  definition result.non_cash_contribution equals false
-  definition result.unlisted_security_without_independent_market_proof equals false
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals true
   definition result.quoted_price_at_transmission equals $1,000.00
   definition result.agreed_price equals $1,100.00
   definition result.net_equity_value equals $0.00
@@ -35,7 +32,8 @@ scope Test_Navarre_W2NA19_Listed_Quoted_Price_Controls:
   definition result.share_premium_received equals $0.00
   definition result.market_value_contributed_asset equals $0.00
   definition result.insurance_compensation equals $0.00
-  definition result.acquisition_value_of_damaged_asset equals $0.00
+  definition result.damaged_part_of_acquisition_value equals $0.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $0.00
   definition result.years_of_real_right equals 1
   assertion result.specific_transmission_value = $1,100.00
@@ -45,12 +43,9 @@ declaration scope Test_Navarre_W2NA19_Unlisted_Net_Equity_Floor:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_Unlisted_Net_Equity_Floor:
-  definition result.instrument_is_collective_investment equals false
+  definition result.capital_gain_valuation_case equals UnlistedSecurityWithoutIndependentMarketProof
   definition result.collective_investment_is_redemption equals false
-  definition result.non_cash_contribution equals false
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals false
-  definition result.unlisted_security_without_independent_market_proof equals true
   definition result.quoted_price_at_transmission equals $0.00
   definition result.agreed_price equals $100,000.00
   definition result.net_equity_value equals $120,000.00
@@ -60,7 +55,8 @@ scope Test_Navarre_W2NA19_Unlisted_Net_Equity_Floor:
   definition result.share_premium_received equals $0.00
   definition result.market_value_contributed_asset equals $0.00
   definition result.insurance_compensation equals $0.00
-  definition result.acquisition_value_of_damaged_asset equals $0.00
+  definition result.damaged_part_of_acquisition_value equals $0.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $0.00
   definition result.years_of_real_right equals 1
   # Capitalización: 20.000 / 20% = 100.000; el mayor mínimo es 120.000.
@@ -71,12 +67,9 @@ declaration scope Test_Navarre_W2NA19_Unlisted_Capitalization_Floor:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_Unlisted_Capitalization_Floor:
-  definition result.instrument_is_collective_investment equals false
+  definition result.capital_gain_valuation_case equals UnlistedSecurityWithoutIndependentMarketProof
   definition result.collective_investment_is_redemption equals false
-  definition result.non_cash_contribution equals false
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals false
-  definition result.unlisted_security_without_independent_market_proof equals true
   definition result.quoted_price_at_transmission equals $0.00
   definition result.agreed_price equals $90,000.00
   definition result.net_equity_value equals $80,000.00
@@ -86,7 +79,8 @@ scope Test_Navarre_W2NA19_Unlisted_Capitalization_Floor:
   definition result.share_premium_received equals $0.00
   definition result.market_value_contributed_asset equals $0.00
   definition result.insurance_compensation equals $0.00
-  definition result.acquisition_value_of_damaged_asset equals $0.00
+  definition result.damaged_part_of_acquisition_value equals $0.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $0.00
   definition result.years_of_real_right equals 1
   # Capitalización: 20.000 / 20% = 100.000, superior al patrimonio neto de 80.000.
@@ -97,22 +91,20 @@ declaration scope Test_Navarre_W2NA19_Collective_Investment_Liquidation_Value:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_Collective_Investment_Liquidation_Value:
-  definition result.non_cash_contribution equals false
-  definition result.unlisted_security_without_independent_market_proof equals false
+  definition result.capital_gain_valuation_case equals CollectiveInvestment
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals false
   definition result.quoted_price_at_transmission equals $0.00
   definition result.agreed_price equals $0.00
   definition result.net_equity_value equals $0.00
   definition result.average_profits_last_three_years equals $0.00
-  definition result.instrument_is_collective_investment equals true
   definition result.collective_investment_is_redemption equals true
   definition result.liquidation_value equals $15,000.00
   definition result.nominal_value_received equals $0.00
   definition result.share_premium_received equals $0.00
   definition result.market_value_contributed_asset equals $0.00
   definition result.insurance_compensation equals $0.00
-  definition result.acquisition_value_of_damaged_asset equals $0.00
+  definition result.damaged_part_of_acquisition_value equals $0.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $0.00
   definition result.years_of_real_right equals 1
   assertion result.specific_transmission_value = $15,000.00
@@ -122,22 +114,20 @@ declaration scope Test_Navarre_W2NA19_NonCash_Contribution_Market_Value:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_NonCash_Contribution_Market_Value:
-  definition result.instrument_is_collective_investment equals false
+  definition result.capital_gain_valuation_case equals NonCashContribution
   definition result.collective_investment_is_redemption equals false
-  definition result.unlisted_security_without_independent_market_proof equals false
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals false
   definition result.quoted_price_at_transmission equals $0.00
   definition result.agreed_price equals $0.00
   definition result.net_equity_value equals $0.00
   definition result.average_profits_last_three_years equals $0.00
   definition result.liquidation_value equals $0.00
-  definition result.non_cash_contribution equals true
   definition result.nominal_value_received equals $100,000.00
   definition result.share_premium_received equals $10,000.00
   definition result.market_value_contributed_asset equals $130,000.00
   definition result.insurance_compensation equals $0.00
-  definition result.acquisition_value_of_damaged_asset equals $0.00
+  definition result.damaged_part_of_acquisition_value equals $0.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $0.00
   definition result.years_of_real_right equals 1
   assertion result.specific_transmission_value = $130,000.00
@@ -147,12 +137,9 @@ declaration scope Test_Navarre_W2NA19_Damaged_Asset_Negative_Gain:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_Damaged_Asset_Negative_Gain:
-  definition result.instrument_is_collective_investment equals false
+  definition result.capital_gain_valuation_case equals Other
   definition result.collective_investment_is_redemption equals false
-  definition result.non_cash_contribution equals false
-  definition result.unlisted_security_without_independent_market_proof equals false
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals false
   definition result.quoted_price_at_transmission equals $0.00
   definition result.agreed_price equals $0.00
   definition result.net_equity_value equals $0.00
@@ -162,7 +149,8 @@ scope Test_Navarre_W2NA19_Damaged_Asset_Negative_Gain:
   definition result.share_premium_received equals $0.00
   definition result.market_value_contributed_asset equals $0.00
   definition result.insurance_compensation equals $20,000.00
-  definition result.acquisition_value_of_damaged_asset equals $50,000.00
+  definition result.damaged_part_of_acquisition_value equals $50,000.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $0.00
   definition result.years_of_real_right equals 1
   assertion result.specific_capital_gain = -$30,000.00
@@ -172,12 +160,9 @@ declaration scope Test_Navarre_W2NA19_Negative_Money_Preserved:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_Negative_Money_Preserved:
-  definition result.instrument_is_collective_investment equals false
+  definition result.capital_gain_valuation_case equals Other
   definition result.collective_investment_is_redemption equals false
-  definition result.non_cash_contribution equals false
-  definition result.unlisted_security_without_independent_market_proof equals false
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals false
   definition result.quoted_price_at_transmission equals $0.00
   definition result.agreed_price equals -$1.00
   definition result.net_equity_value equals $0.00
@@ -187,7 +172,8 @@ scope Test_Navarre_W2NA19_Negative_Money_Preserved:
   definition result.share_premium_received equals $0.00
   definition result.market_value_contributed_asset equals $0.00
   definition result.insurance_compensation equals -$1.00
-  definition result.acquisition_value_of_damaged_asset equals $0.00
+  definition result.damaged_part_of_acquisition_value equals $0.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $0.00
   definition result.years_of_real_right equals 1
   assertion result.specific_capital_gain = -$1.00
@@ -197,12 +183,9 @@ declaration scope Test_Navarre_W2NA19_Zero_Real_Right_Years:
   output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
 
 scope Test_Navarre_W2NA19_Zero_Real_Right_Years:
-  definition result.instrument_is_collective_investment equals false
+  definition result.capital_gain_valuation_case equals Other
   definition result.collective_investment_is_redemption equals false
-  definition result.non_cash_contribution equals false
-  definition result.unlisted_security_without_independent_market_proof equals false
   definition result.years_without_real_estate_income equals 0
-  definition result.instrument_is_listed equals false
   definition result.quoted_price_at_transmission equals $0.00
   definition result.agreed_price equals $0.00
   definition result.net_equity_value equals $0.00
@@ -212,8 +195,33 @@ scope Test_Navarre_W2NA19_Zero_Real_Right_Years:
   definition result.share_premium_received equals $0.00
   definition result.market_value_contributed_asset equals $0.00
   definition result.insurance_compensation equals $0.00
-  definition result.acquisition_value_of_damaged_asset equals $0.00
+  definition result.damaged_part_of_acquisition_value equals $0.00
+  definition result.damage_compensation_did_not_increase_wealth equals false
   definition result.real_right_acquisition_value equals $10,000.00
   definition result.years_of_real_right equals 0
   assertion result.real_right_adjusted_acquisition_value = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA19_Proportional_Damage_Without_Wealth_Increase_Oracle:
+  output result scope Navarre_capital_gains_specifics.NavarreCapitalGainsSpecificRules
+scope Test_W2NA19_Proportional_Damage_Without_Wealth_Increase_Oracle:
+  definition result.capital_gain_valuation_case equals Other
+  definition result.collective_investment_is_redemption equals false
+  definition result.years_without_real_estate_income equals 0
+  definition result.quoted_price_at_transmission equals $0.00
+  definition result.agreed_price equals $0.00
+  definition result.net_equity_value equals $0.00
+  definition result.average_profits_last_three_years equals $0.00
+  definition result.liquidation_value equals $0.00
+  definition result.nominal_value_received equals $0.00
+  definition result.share_premium_received equals $0.00
+  definition result.market_value_contributed_asset equals $0.00
+  definition result.insurance_compensation equals $80.00
+  definition result.damaged_part_of_acquisition_value equals $60.00
+  definition result.damage_compensation_did_not_increase_wealth equals true
+  definition result.real_right_acquisition_value equals $0.00
+  definition result.years_of_real_right equals 1
+  assertion result.specific_capital_gain = $0.00
 ```

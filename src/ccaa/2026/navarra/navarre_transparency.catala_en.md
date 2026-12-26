@@ -130,6 +130,8 @@ En el caso de establecimientos permanentes, el contribuyente deberá aportar con
 
 ##### Subsección 3.ª Instituciones de Inversión Colectiva
 
+Metadata congelada del Planner (SHA-256 `c7d699d41d1baa200dce6077cd4cdc1f9a512610fa8eb87c8cdf8d30f907a482`):
+
 ```catala-metadata
 declaration scope NavarreTransparencyImputation:
   # Art. 51.1.a): participación igual o superior al 50 por 100 al cierre del ejercicio social.

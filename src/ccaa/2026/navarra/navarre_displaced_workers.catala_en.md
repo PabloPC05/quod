@@ -40,13 +40,15 @@ El régimen especial resultará de aplicación durante los sucesivos períodos i
 
 <small>Se añade por el art. 1.15 de la Ley Foral 36/2022, de 28 de diciembre. [Ref. BOE-A-2023-3349](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3349)</small>
 
+Metadata congelada del Planner (SHA-256 `4808581fecfb6fb0d66d8400edbdb2bdc4dfaa81c516913a5b46899f60b03f2c`):
+
 ```catala-metadata
 declaration scope NavarreDisplacedWorkersRegime:
   # Art. 52 ter.1: opción durante el período del cambio de residencia y los cinco siguientes.
   input years_since_residence_change content integer
   input years_of_prior_residence_in_spain content integer
+  input taxpayer_acquires_navarra_tax_residence_due_to_displacement content boolean
   input works_effectively_in_spain content boolean
-  input employer_is_resident_in_spain content boolean
   # Art. 52 ter.1: presupuestos del empleo cualificado, contrato, beneficio y no exención.
   input work_is_specially_qualified content boolean
   input qualifying_employment_contract_or_displacement_letter content boolean
@@ -64,6 +66,7 @@ declaration scope NavarreDisplacedWorkersRegime:
   input assumes_functions_in_group_entity_abroad content boolean
   # Art. 52 ter.2: régimen del cónyuge o pareja estable.
   input spouse_years_of_prior_residence_in_spain content integer
+  input spouse_acquires_navarra_tax_residence_due_to_displacement content boolean
   internal foreign_work_limit content decimal
   output displaced_worker_regime_applies content boolean
   output spouse_regime_applies content boolean
@@ -79,27 +82,18 @@ scope NavarreDisplacedWorkersRegime:
     and qualifying_employment_contract_or_displacement_letter
     and work_benefits_spanish_employer_or_permanent_establishment
     and employment_income_is_taxable_under_nonresident_income_tax
+    and taxpayer_acquires_navarra_tax_residence_due_to_displacement
     and years_of_prior_residence_in_spain < 5
     and years_since_residence_change <= 5
     and works_effectively_in_spain
-    and employer_is_resident_in_spain
     and prior_employer_displacement_condition_is_satisfied
     and (decimal of foreign_work_compensation)
       <= foreign_work_limit * (decimal of total_employment_compensation)
 
   definition spouse_regime_applies equals
-    spouse_displacement_timing_qualifies
-    and years_of_prior_residence_in_spain < 5
-    and years_since_residence_change <= 5
-    and works_effectively_in_spain
-    and employer_is_resident_in_spain
-    and prior_employer_displacement_condition_is_satisfied
-    and work_is_specially_qualified
-    and qualifying_employment_contract_or_displacement_letter
-    and work_benefits_spanish_employer_or_permanent_establishment
-    and employment_income_is_taxable_under_nonresident_income_tax
-    and (decimal of foreign_work_compensation)
-      <= foreign_work_limit * (decimal of total_employment_compensation)
+    displaced_worker_regime_applies
+    and spouse_displacement_timing_qualifies
+    and spouse_acquires_navarra_tax_residence_due_to_displacement
     and spouse_years_of_prior_residence_in_spain < 5
     and spouse_total_regime_taxable_bases < taxpayer_total_regime_taxable_bases
 ```
