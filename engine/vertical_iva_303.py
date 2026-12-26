@@ -74,7 +74,7 @@ SIMPLIFIED_GAPS = {
 def _official_boxes(
     *, rate_bps: int, sales_base: int, domestic_output: int, purchase_base: int,
     domestic_input: int, accrued: int, deductible: int, settlement_result: int,
-    final_balance: int,
+    reported_result: int,
 ) -> dict[str, int | None]:
     """Map available data to the official 303 casillas; values are cents except rates."""
     rate_boxes: dict[int, tuple[str, str, str]] = {
@@ -99,9 +99,9 @@ def _official_boxes(
         "66": settlement_result,
         "67": None,              # no casilla 67 in the 2026 form
         "68": None,              # annual territorial regularisation is not supplied
-        "69": final_balance,
+        "69": reported_result,
         "70": None,              # prior rectification result is not supplied
-        "71": final_balance,
+        "71": reported_result,
     })
     return boxes
 
@@ -121,7 +121,7 @@ def assess(row: dict[str, Any], *, backend: Any = vc) -> VerticalResult:
     if rate_label is None:
         raise ValueError(f"IVA rate not mapped to Catala rate class: {rate}")
 
-    domestic_base = sum(inputs.get("sales", []))
+    domestic_base = sum(inputs.get("sales", [])) + inputs.get("own_use", 0)
     intra_base = sum(inputs.get("intra_eu", []))
     purchase_base = sum(inputs.get("domestic_purchases", []))
     import_base = inputs.get("imports", 0)
@@ -129,6 +129,25 @@ def assess(row: dict[str, Any], *, backend: Any = vc) -> VerticalResult:
     intra_output = _tax_amount(backend, intra_base, rate_label, quarter)
     domestic_input = _tax_amount(backend, purchase_base, rate_label, quarter)
     import_input = _tax_amount(backend, import_base, rate_label, quarter)
+    output_correction_base = sum(inputs.get("sales_adjustments", []))
+    input_correction_base = sum(inputs.get("purchase_adjustments", []))
+    output_correction = _tax_amount(backend, output_correction_base, rate_label, quarter)
+    input_correction = _tax_amount(backend, input_correction_base, rate_label, quarter)
+    prior_invoice_input = _tax_amount(
+        backend, inputs.get("prior_invoice_received", 0), rate_label, quarter
+    )
+    undercharged_rate = inputs.get("invoiced_rate_bps", rate)
+    undercharged_rate_label = {
+        2100: "GeneralRate",
+        1000: "ReducedRate",
+        400: "SuperReducedRate",
+        0: "ZeroRate",
+    }.get(undercharged_rate)
+    if undercharged_rate_label is None:
+        raise ValueError(f"IVA rate not mapped to Catala rate class: {undercharged_rate}")
+    undercharged_input = _tax_amount(
+        backend, inputs.get("undercharged_purchase", 0), undercharged_rate_label, quarter
+    )
     surcharge = _int(
         backend.run(
             "Iva_retail_surcharge_rate",
@@ -141,16 +160,21 @@ def assess(row: dict[str, Any], *, backend: Any = vc) -> VerticalResult:
         ).surcharge_amount
     )
 
-    # Totals are fixture inputs to the frozen settlement interface: the fixture supplies
-    # corrections and other quota components that this vertical does not calculate yet.
-    amounts = record["boxes"]
+    # Build the period totals only from Catala-produced quota components. Adding the already
+    # rounded components here is orchestration; the legal rate and each money result come from
+    # the Catala scopes above. Intra-community acquisition VAT is both accrued and deductible.
+    accrued = domestic_output + intra_output + surcharge + output_correction
+    deductible = (
+        domestic_input + import_input + intra_output + input_correction
+        + prior_invoice_input + undercharged_input
+    )
     pending = inputs.get("carry", 0) if inputs.get("apply_credit", False) else 0
     settlement = backend.run(
         "Iva_period_settlement",
         "IvaPeriodSettlement",
         PACKAGE,
-        accrued_vat_amount=backend.money(amounts["accrued"]),
-        deductible_vat_amount=backend.money(amounts["deductible"]),
+        accrued_vat_amount=backend.money(accrued),
+        deductible_vat_amount=backend.money(deductible),
         pending_compensation_from_previous_periods=backend.money(pending),
         taxpayer_opts_for_refund=backend.boolean(False),
         refund_option_available=backend.boolean(False),
@@ -160,6 +184,11 @@ def assess(row: dict[str, Any], *, backend: Any = vc) -> VerticalResult:
     amount_to_compensate = _int(settlement.amount_to_compensate)
     amount_to_refund = _int(settlement.amount_to_refund)
     final_balance = _int(settlement.final_balance_after_compensation)
+    signed_result = (
+        final_balance
+        if inputs.get("apply_credit", False) and settlement_result > 0
+        else settlement_result
+    )
     period_end_month = quarter * 3
     filing_deadline = backend.run(
         "Iva_period_settlement",
@@ -178,13 +207,17 @@ def assess(row: dict[str, Any], *, backend: Any = vc) -> VerticalResult:
     )
     executed = {
         "domestic_output": domestic_output,
+        "output_correction": output_correction,
         "intra_eu_output": intra_output,
         "surcharge": surcharge,
         "domestic_input": domestic_input,
         "import_input": import_input,
-        "accrued": amounts["accrued"],
-        "deductible": amounts["deductible"],
-        "result": final_balance,
+        "input_correction": input_correction,
+        "prior_invoice_input": prior_invoice_input,
+        "undercharged_input": undercharged_input,
+        "accrued": accrued,
+        "deductible": deductible,
+        "result": signed_result,
         "before_credit": settlement_result,
         "amount_to_pay": amount_to_pay,
         "amount_to_compensate": amount_to_compensate,
@@ -208,9 +241,9 @@ def assess(row: dict[str, Any], *, backend: Any = vc) -> VerticalResult:
             domestic_output=domestic_output,
             purchase_base=purchase_base,
             domestic_input=domestic_input,
-            accrued=amounts["accrued"],
-            deductible=amounts["deductible"],
+            accrued=accrued,
+            deductible=deductible,
             settlement_result=settlement_result,
-            final_balance=final_balance,
+            reported_result=signed_result,
         ),
     )

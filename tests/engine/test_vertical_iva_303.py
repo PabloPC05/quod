@@ -58,14 +58,8 @@ def test_ejecuta_cuotas_y_liquidacion_catala_sin_alterar_fixture(backend, row):
     assert "boxes [01]-[09] by rate" in result.gaps
 
     matches = result.matching_boxes(expected)
-    expected_count = {
-        "vat-1-2026": 9,
-        "vat-2-2026": 8,
-        "vat-3-2026": 7,
-        "vat-4-2026": 5,
-    }[result.case_id]
-    assert len(matches) == expected_count
-    assert all(result.executed[name] == expected[name] for name in matches)
+    assert len(matches) == len(expected)
+    assert matches == expected
 
 
 @pytest.mark.parametrize("backend", [vc, bridge], ids=["python", "c"])
