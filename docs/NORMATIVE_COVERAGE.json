@@ -151,21 +151,21 @@
       "legalize_path": null,
       "modules_by_state": {
         "auditado": 4,
-        "contrastado": 19,
+        "contrastado": 22,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 0
       },
-      "modules_in_src": 23,
-      "modules_progress_bar": "████████████████░░░░",
+      "modules_in_src": 26,
+      "modules_progress_bar": "██████████████████░░",
       "modules_total_scope": 29,
-      "modules_verified_pct": 79.3,
+      "modules_verified_pct": 89.7,
       "norm_id": "CCAA_BIZKAIA",
       "norm_percentages": null,
       "norm_precepts": null,
       "norm_progress_bar_computational": null,
-      "planned_without_src_file": 6,
+      "planned_without_src_file": 3,
       "source_kind": "foral_official_pdf"
     },
     "canarias": {
@@ -934,12 +934,12 @@
       "indexed": false,
       "legalize_path": null,
       "local_path": "sources/ccaa/2026/bizkaia/NF-13-2013.md",
-      "modules_count": 23,
+      "modules_count": 26,
       "norm_id": "CCAA_BIZKAIA",
       "original_path": "sources/ccaa/2026/bizkaia/NF-13-2013_consolidada_2026-01-01.pdf",
       "original_sha256": "2b7cc6bf54731ccd133664d83471622c8722aaaea50227505632dbfe4585c930",
       "percentages": null,
-      "planned_tickets_count": 6,
+      "planned_tickets_count": 3,
       "progress_bar_computational": null,
       "progress_bar_total": null,
       "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe",
@@ -2643,18 +2643,18 @@
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
         "auditado": 252,
-        "contrastado": 19,
+        "contrastado": 22,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 28,
         "validado_aeat": 4
       },
-      "modules_in_src": 303,
+      "modules_in_src": 306,
       "modules_progress_bar": "████████████████▓░░░",
       "modules_total_scope": 354,
-      "modules_verified_pct": 77.7,
-      "modules_with_effective_catala": 303,
-      "planned_without_src_file": 51,
+      "modules_verified_pct": 78.5,
+      "modules_with_effective_catala": 306,
+      "planned_without_src_file": 48,
       "precepts_by_state": {
         "auditado": 260,
         "contrastado": 0,
@@ -22974,6 +22974,68 @@
       "coverage_state": "contrastado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
+      "module_name": "Bizkaia_age_deduction",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:83",
+            "unindexed:83 quinquies"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-20"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_ascendants_and_disability_deduction",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:81",
+            "unindexed:82"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-19"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
       "module_name": "Bizkaia_benefit_in_kind",
       "module_path": "src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md",
       "norms": [
@@ -23565,6 +23627,37 @@
       ],
       "ticket_ids": [
         "W2-BI-16"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_settlement",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:95",
+            "unindexed:disposición adicional vigesimocuarta"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-29"
       ],
       "wave": "2"
     },
@@ -34884,16 +34977,16 @@
       "auditado_without_auditor_json": 30,
       "by_state": {
         "auditado": 313,
-        "contrastado": 19,
+        "contrastado": 22,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 102,
         "validado_aeat": 11
       },
-      "planned_without_src_file": 70,
+      "planned_without_src_file": 67,
       "skeletons_only": 4,
-      "total_in_src": 445,
-      "with_effective_catala": 441
+      "total_in_src": 448,
+      "with_effective_catala": 444
     },
     "percentages": {
       "non_computational_of_total": 6.1,

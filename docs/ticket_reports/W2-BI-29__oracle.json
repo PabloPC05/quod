@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W2-BI-29",
+  "role": "oracle",
+  "module": "Bizkaia_settlement",
+  "thresholds_verified": [
+    "$10,000.00",
+    "3 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "95",
+      "summary": "Los valores esperados se calcularon manualmente a partir del texto oficial fijado en sources/ccaa/2026/bizkaia/NF-13-2013.md y la interfaz congelada del ticket.",
+      "adr": null
+    },
+    {
+      "article": "disposición adicional vigesimocuarta",
+      "summary": "Los valores esperados se calcularon manualmente a partir del texto oficial fijado en sources/ccaa/2026/bizkaia/NF-13-2013.md y la interfaz congelada del ticket.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.39
+    }
+  ]
+}

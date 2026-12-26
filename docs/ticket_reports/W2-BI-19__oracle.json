@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W2-BI-19",
+  "role": "oracle",
+  "module": "Bizkaia_ascendants_and_disability_deduction",
+  "thresholds_verified": [
+    "$328.00",
+    "$906.00",
+    "$1,294.00",
+    "$1,552.00",
+    "$1,935.00",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "81",
+      "summary": "Los valores esperados se calcularon manualmente a partir del texto oficial fijado en sources/ccaa/2026/bizkaia/NF-13-2013.md y la interfaz congelada del ticket.",
+      "adr": null
+    },
+    {
+      "article": "82",
+      "summary": "Los valores esperados se calcularon manualmente a partir del texto oficial fijado en sources/ccaa/2026/bizkaia/NF-13-2013.md y la interfaz congelada del ticket.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "81.3 y 82.4",
+      "summary": "Los textos ordenan prorratear entre descendientes o contribuyentes que comparten la deducción, pero no regulan el divisor cero. Para las entradas fuera de dominio, los casos esperan cero importe aplicable; esta salida no se interpreta como una regla fiscal para un reparto legal con divisor cero.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.39
+    }
+  ]
+}

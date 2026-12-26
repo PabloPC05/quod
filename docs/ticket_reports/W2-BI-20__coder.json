@@ -1,0 +1,60 @@
+{
+  "ticket_id": "W2-BI-20",
+  "role": "coder",
+  "module": "Bizkaia_age_deduction",
+  "thresholds_verified": [
+    "$20,000.00",
+    "$30,000.00",
+    "$393.00",
+    "$714.00",
+    "$200.00",
+    "0.0393",
+    "0.0714",
+    "0.0200",
+    "65 años",
+    "75 años",
+    "$35,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "83",
+      "summary": "Se aplica la deducción por edad y la minoración lineal según la base imponible y la edad indicadas por el artículo 83.",
+      "adr": null
+    },
+    {
+      "article": "83 quinquies",
+      "summary": "Se aplica la deducción por viudedad y su minoración lineal según el artículo 83 quinquies.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file <3 módulos Bizkaia>",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-l263",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir /tmp/quod-build-l263 --backend ocaml <6 tests>",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir /tmp/quod-build-l263 --backend python <6 tests>",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir /tmp/quod-build-l263 --backend c <6 tests>",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}
