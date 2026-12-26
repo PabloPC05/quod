@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/6898 (6.5%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 450 · `contrastado`: 0 · `en_curso`: 46 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/7343 (6.1%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓▓▓░░░` | 346/515 (67.2%) | 448/515 (87.0%) | 515 | `validado_aeat`: 11 · `auditado`: 316 (286 con `__auditor.json`, 30 heredados) · `pendiente`: 102 (98 con código, 4 esqueletos) · planif. sin `src/`: 67 |
+| Módulos Catala (`src/` + backlog planificado) | `█████████████▓▓▓▓░░░` | 346/515 (67.2%) | 448/515 (87.0%) | 515 | `validado_aeat`: 11 · `auditado`: 322 (292 con `__auditor.json`, 30 heredados) · `pendiente`: 102 (98 con código, 4 esqueletos) · planif. sin `src/`: 67 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -487,18 +487,18 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-BI-10 | `Bizkaia_capital_gains_exemptions` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md` | `auditado` |
 | W2-BI-11 | `Bizkaia_benefit_in_kind` | `src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md` | `contrastado` |
 | W2-BI-12 | `Bizkaia_income_integration` | `src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md` | `contrastado` |
-| W2-BI-13 | `Bizkaia_social_security_reductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md` | `contrastado` |
-| W2-BI-14 | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` | `contrastado` |
-| W2-BI-15 | `Bizkaia_taxable_base` | `src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md` | `contrastado` |
-| W2-BI-16 | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` | `contrastado` |
-| W2-BI-17 | `Bizkaia_tax_liability` | `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md` | `contrastado` |
+| W2-BI-13 | `Bizkaia_social_security_reductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md` | `auditado` |
+| W2-BI-14 | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` | `auditado` |
+| W2-BI-15 | `Bizkaia_taxable_base` | `src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md` | `auditado` |
+| W2-BI-16 | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` | `auditado` |
+| W2-BI-17 | `Bizkaia_tax_liability` | `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md` | `auditado` |
 | W2-BI-18 | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` | `contrastado` |
 | W2-BI-19 | `Bizkaia_ascendants_and_disability_deduction` | `src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md` | `contrastado` |
 | W2-BI-20 | `Bizkaia_age_deduction` | `src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md` | `contrastado` |
 | W2-BI-24 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | `contrastado` |
 | W2-BI-25 | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` | `auditado` |
 | W2-BI-26 | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` | `contrastado` |
-| W2-BI-27 | `Bizkaia_double_taxation_and_dues_deductions` | `src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md` | `contrastado` |
+| W2-BI-27 | `Bizkaia_double_taxation_and_dues_deductions` | `src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md` | `auditado` |
 | W2-BI-28 | `Bizkaia_deduction_carryforward` | `src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md` | `contrastado` |
 | W2-BI-29 | `Bizkaia_settlement` | `src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md` | `contrastado` |
 
