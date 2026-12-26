@@ -1,0 +1,38 @@
+{
+  "ticket_id": "W2-NA-42",
+  "role": "oracle",
+  "module": "Navarre_housing_access_deductions",
+  "thresholds_verified": [
+    "$22,000.00",
+    "$33,000.00",
+    "$3,000.00",
+    "$60,000.00",
+    "$5,000.00",
+    "$90,000.00",
+    "$700.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "68 quinquies.A.1 y A.3",
+      "summary": "La emancipación aplica el 50 por 100 de la renta mensual con máximo de 280 euros y exige edad de 23 a 35 años inclusive e ingresos no superiores a 22.000 euros individualmente o 33.000 euros conjuntamente.",
+      "adr": null
+    },
+    {
+      "article": "68 quinquies.B.3 y C.3-C.5",
+      "summary": "Los topes de acceso dependen del tramo SARA; el derecho requiere ingresos y patrimonio dentro de los límites, y el precio mensual del alquiler no puede superar 700 euros.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -390,6 +390,7 @@ scope Test_BI24_company_False_False:
   definition result.acquisition_value_of_shares equals $10,000.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $2,500.00
 ```
@@ -404,6 +405,7 @@ scope Test_BI24_company_False_True:
   definition result.acquisition_value_of_shares equals $10,000.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals true
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $3,000.00
 ```
@@ -418,6 +420,7 @@ scope Test_BI24_company_True_False:
   definition result.acquisition_value_of_shares equals $10,000.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals true
   assertion result.new_company_investment_deduction = $3,500.00
 ```
@@ -432,6 +435,7 @@ scope Test_BI24_company_True_True:
   definition result.acquisition_value_of_shares equals $10,000.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals true
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals true
   assertion result.new_company_investment_deduction = $4,000.00
 ```
@@ -446,6 +450,7 @@ scope Test_BI24_company_over25:
   definition result.acquisition_value_of_shares equals $10,000.00
   definition result.shares_over_25_percent_of_capital equals $4,000.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $1,500.00
 ```
@@ -503,4 +508,18 @@ scope Test_BI24_fund_750_01:
   # Frontera explícita del importe fijo declarado para el artículo 90 bis.
   definition result.amounts_paid_for_fund_units equals $750.01
   assertion result.european_funds_deduction = $112.50
+```
+
+```catala
+
+#[test]
+declaration scope Test_BI24_New_Company_20pct_Taxable_Base_Limit:
+  output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
+scope Test_BI24_New_Company_20pct_Taxable_Base_Limit:
+  definition result.acquisition_value_of_shares equals $100,000.00
+  definition result.shares_over_25_percent_of_capital equals $0.00
+  definition result.taxpayer_is_woman equals false
+  definition result.innovative_or_silver_economy_company equals false
+  definition result.taxable_base equals $500.00
+  assertion result.new_company_investment_deduction = $100.00
 ```

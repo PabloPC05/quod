@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W2-NA-39",
+  "role": "oracle",
+  "module": "Navarre_double_taxation_deduction",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "67.1",
+      "summary": "La deducción es la menor entre el impuesto extranjero pagado y el resultado del tipo medio efectivo aplicado a la base extranjera, y no baja de cero.",
+      "adr": "003"
+    },
+    {
+      "article": "67.2",
+      "summary": "La cuota líquida del art. 67.2 es la del art. 61, después de las deducciones del art. 62 y antes de esta deducción en la cuota diferencial; se calcula por separado para la parte general y el ahorro y se expresa con dos decimales porcentuales.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

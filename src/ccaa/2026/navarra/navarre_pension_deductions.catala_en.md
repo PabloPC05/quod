@@ -1,0 +1,188 @@
+> Module Navarre_pension_deductions
+
+# Ley Foral del IRPF de Navarra, Deducciones por pensiones de viudedad y de jubilación contributivas (art. 68)
+
+Módulo de la cadena foral de Navarra para el ticket `W2-NA-40`. Los importes de entrada que corresponden a módulos de otros tickets se reciben como `input` conforme a la interfaz congelada.
+
+## El `scope` del ticket
+
+La `catala-metadata` está congelada en `docs/wave2_backlog/navarra.json`, ticket `W2-NA-40`, con SHA-256 `f997543a892cfae725feb781123ed19d0b04ad6249b6d9418c8d91d04c38fd87`. Se reproduce completa, sin cambios.
+
+```catala-metadata
+declaration scope NavarrePensionDeductions:
+  # Art. 68.A).1 y 2 y B).1 y 2: diferencia negativa entre la pensión y 15.400 euros.
+  input widowhood_pension_annual_amount content money
+  input retirement_pension_annual_amount content money
+  input minimum_annual_pension_amount content money
+  input gender_gap_and_maternity_complements content money
+  input has_right_to_minimum_complements content boolean
+  # Art. 68.A).1.2.º y B).1.2.º: concurrencia de pensiones.
+  input concurrent_pensions_amount content money
+  # Art. 68.C).1: límite de rentas de 21.619,59 euros, y de 30.800 euros en la unidad familiar.
+  input other_income_excluding_pensions content money
+  input family_unit_limit_applies content boolean
+  input obliged_to_file_wealth_tax content boolean
+  # Art. 68.C).2: prorrateo por los días con derecho al cobro.
+  input days_entitled_to_pension content integer
+  input days_in_tax_period content integer
+  # Art. 68.C).3: incompatibilidad con la renta garantizada y el ingreso mínimo vital.
+  input social_guaranteed_income_days content integer
+  input advance_payment_received content boolean
+  internal income_limit_amount content decimal
+  internal annual_pension_amount content decimal
+  internal deduction_amount content decimal
+  output pension_deduction content money
+  output income_limit content money
+```
+
+## Texto legal literal
+
+Fuente fijada: `sources/ccaa/2026/navarra/BON-n-2008-90013.md`.
+
+###### Artículo 68. Deducciones por pensiones de viudedad y por pensiones de jubilación contributivas.
+
+A) Deducciones por pensiones de viudedad.
+
+1\. Deducción por pensiones de viudedad con derecho a complementos por mínimos.
+
+1.º Una vez fijada la correspondiente cuota diferencial, el sujeto pasivo que perciba una pensión de viudedad que tenga derecho a los complementos por mínimos a que se refiere el artículo 59 del texto refundido de la Ley General de la Seguridad Social, aprobado por el Real Decreto Legislativo 8/2015, de 30 de octubre, podrá practicar una deducción por la diferencia negativa entre la cuantía mínima anual fijada para la clase de pensión de que se trate, sumando, en su caso, los complementos para la reducción de la brecha de género y por maternidad regulados en el artículo 60 y disposición transitoria trigésima tercera del mencionado texto refundido, y la cantidad de 15.400 euros.
+
+2.º En los supuestos en los que tenga lugar la concurrencia de la pensión de viudedad con otras pensiones, la deducción vendrá determinada por la diferencia negativa entre la suma de las cuantías de las pensiones percibidas, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad, y la cantidad de 15.400 euros.
+
+3.º Se podrá solicitar del departamento competente en materia de derechos sociales el abono de la deducción de forma anticipada. En este supuesto no se aplicará deducción respecto de la cuota diferencial del impuesto.
+
+Reglamentariamente se regulará el procedimiento para la práctica de esta deducción, así como para la solicitud y obtención de su abono de forma anticipada. En dicha reglamentación se podrá establecer, con base en criterios de eficiencia en la gestión, un mínimo por debajo del cual no se percibirá el abono de la deducción de forma anticipada.
+
+2\. Deducción por pensiones de viudedad sin derecho a complementos por mínimos.
+
+1.º Una vez fijada la correspondiente cuota diferencial, el sujeto pasivo que perciba una pensión de viudedad de la Seguridad Social en su modalidad contributiva superior a la cuantía mínima anual fijada para la clase de pensión de que se trate e inferior a la cantidad de 15.400 euros, podrá practicar una deducción por la diferencia negativa entre la cuantía anual de la pensión percibida, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad regulados en el artículo 60 y disposición transitoria trigésima tercera del texto refundido de la Ley General de la Seguridad Social, y la citada cantidad de 15.400 euros.
+
+2.º En los supuestos en los que tenga lugar la concurrencia de la pensión de viudedad con otras pensiones, la deducción vendrá determinada por la diferencia negativa entre la suma de las cuantías de las pensiones percibidas, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad, y la cantidad de 15.400 euros.
+
+3.º La deducción regulada en este apartado 2 no podrá abonarse de forma anticipada.
+
+Reglamentariamente se regulará el procedimiento para la práctica de esta deducción.
+
+3\. Deducción por pensiones de viudedad del Seguro Obligatorio de Vejez e Invalidez (SOVI).
+
+1.º Una vez fijada la correspondiente cuota diferencial, el sujeto pasivo que perciba una pensión de viudedad del Seguro Obligatorio de Vejez e Invalidez (SOVI) podrá practicar una deducción por la diferencia negativa entre la cuantía anual de la pensión percibida, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad regulados en el artículo 60 y disposición transitoria trigésima tercera del texto refundido de la Ley General de la Seguridad Social, y la cantidad de 15.400 euros.
+
+2.º En los supuestos en los que tenga lugar la concurrencia de la pensión de viudedad del Seguro Obligatorio de Vejez e Invalidez (SOVI) con otras pensiones, la deducción vendrá determinada por la diferencia negativa entre la suma de las cuantías de las pensiones percibidas, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad, y la cantidad de 15.400 euros.
+
+3.º Se podrá solicitar del departamento competente en materia de derechos sociales el abono de la deducción de forma anticipada. En este supuesto no se aplicará deducción respecto de la cuota diferencial del impuesto.
+
+Reglamentariamente se regulará el procedimiento para la práctica de esta deducción, así como para la solicitud y obtención de su abono de forma anticipada. En dicha reglamentación se podrá establecer, con base en criterios de eficiencia en la gestión, un mínimo por debajo del cual no se percibirá el abono de la deducción de forma anticipada.
+
+B) Deducciones por pensiones de jubilación en su modalidad contributiva.
+
+1\. Deducciones por pensiones de jubilación en su modalidad contributiva con derecho a complementos por mínimos.
+
+1.º Una vez fijada la correspondiente cuota diferencial, el sujeto pasivo que perciba una pensión de jubilación de la Seguridad Social en su modalidad contributiva que tenga derecho a los complementos por mínimos a que se refiere el artículo 59 del texto refundido de la Ley General de la Seguridad Social, podrá practicar una deducción por la diferencia negativa entre la cuantía mínima anual fijada para la clase de pensión de que se trate, sumando, en su caso, los complementos para la reducción de la brecha de género y por maternidad regulados en el artículo 60 y disposición transitoria trigésima tercera del mencionado texto refundido, y la cantidad de 15.400 euros.
+
+2.º En los supuestos en los que tenga Iugar la concurrencia de la pensión de jubilación con otras pensiones, la deducción vendrá determinada por la diferencia negativa entre la suma de las cuantías de las pensiones percibidas, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad, y la cantidad de 15.400 euros.
+
+3.º Las deducciones reguladas en este apartado no podrán abonarse de forma anticipada.
+
+2\. Deducciones por pensiones de jubilación en su modalidad contributiva sin derecho a complementos por mínimos.
+
+1.º Una vez fijada la correspondiente cuota diferencial, el sujeto pasivo que perciba una pensión de jubilación de la Seguridad Social en su modalidad contributiva superior a la cuantía mínima anual fijada para la clase de pensión de que se trate e inferior a la cantidad de 15.400 euros, podrá practicar una deducción por la diferencia negativa entre la cuantía anual de la pensión percibida, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad regulados en el artículo 60 y disposición transitoria trigésima tercera del texto refundido de la Ley General de la Seguridad Social, y la citada cantidad de 15.400 euros.
+
+2.º En los supuestos en los que tenga lugar la concurrencia de la pensión de jubilación con otras pensiones, la deducción vendrá determinada por la diferencia negativa entre la suma de las cuantías de las pensiones percibidas, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad, y la cantidad de 15.400 euros.
+
+3.º Las deducciones reguladas en este apartado no podrán abonarse de forma anticipada.
+
+3\. Deducciones por pensiones de vejez del Seguro Obligatorio de Vejez e Invalidez (SOVI).
+
+1.º Una vez fijada la correspondiente cuota diferencial, el sujeto pasivo que perciba una pensión de vejez del Seguro Obligatorio de Vejez e Invalidez (SOVI) podrá practicar una deducción por la diferencia negativa entre la cuantía anual de la pensión percibida, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad regulados en el artículo 60 y disposición transitoria trigésima tercera del texto refundido de la Ley General de la Seguridad Social, y la cantidad de 15.400 euros.
+
+2.º En los supuestos en los que tenga lugar la concurrencia de la pensión de vejez del Seguro Obligatorio de Vejez e Invalidez (SOVI) con otras pensiones, la cuantía de la deducción vendrá determinada por la diferencia negativa entre la suma de las cuantías de las pensiones percibidas, incluidos en su caso los complementos para la reducción de la brecha de género y por maternidad, y la cantidad de 15.400 euros.
+
+3.º Las deducciones reguladas en este apartado no podrán abonarse de forma anticipada.
+
+C) Normas generales aplicables a las deducciones de este artículo.
+
+1\. Para poder practicar las deducciones de este artículo, será preciso que el sujeto pasivo no esté obligado a presentar declaración por el Impuesto sobre el Patrimonio y, además, no haya percibido en el periodo impositivo otras rentas que, sumadas a las pensiones percibidas y a la propia deducción, supongan una cantidad total superior a 21.619,59 euros.
+
+En caso de que las rentas mencionadas superen ese límite, el exceso disminuirá el importe de la deducción en la cuantía necesaria hasta anularla, en su caso.
+
+En el supuesto de que el sujeto pasivo estuviera integrado en una unidad familiar, para poder practicar las deducciones, ningún miembro de ésta deberá estar obligado a presentar declaración por el Impuesto sobre el Patrimonio y, además, el límite de rentas establecido en el primer párrafo será de 30.800 euros y se referirá al conjunto de la unidad familiar, reduciendo en su caso la deducción en los términos establecidos en el segundo párrafo.
+
+Para determinar el límite de rentas establecido en los párrafos anteriores, no se incluirán las ayudas públicas para evitar la pobreza energética o la pérdida de la vivienda, percibidas en hogares de especial vulnerabilidad económica o en riesgo de exclusión social.
+
+2\. A efectos del cálculo de las deducciones reguladas en este artículo, cuando la pensión de jubilación o de viudedad o cualquiera de las pensiones concurrentes no se hubieran percibido durante todo el periodo impositivo, su importe se elevará al año. En este supuesto, la deducción se calculará de forma proporcional al número de días en que se tenga derecho al cobro de la pensión durante el periodo impositivo.
+
+3\. Las deducciones reguladas en este artículo serán incompatibles con la percepción de las prestaciones de renta garantizada regulada en la Ley Foral 15/2016, de 11 de noviembre, por la que se regulan los derechos a la inclusión social y a la renta garantizada, y del ingreso mínimo vital regulado en la Ley 19/2021, de 20 de diciembre.
+
+No obstante, cuando las citadas prestaciones no se hubieran percibido durante todo el periodo impositivo, las deducciones se calcularán de forma proporcional al número de días en los que no se hayan percibido las mismas.
+
+
+
+
+
+
+
+
+```catala
+scope NavarrePensionDeductions:
+  # Arts. 68.A) y B): se usa la cuantía mínima anual cuando existe derecho a
+  # complementos por mínimos; en otro caso se usa la cuantía anual percibida.
+  definition annual_pension_amount equals
+    if concurrent_pensions_amount > $0.00 then
+      decimal of (Money.max of $0.00, concurrent_pensions_amount)
+    else if has_right_to_minimum_complements then
+      decimal of (Money.max of $0.00, minimum_annual_pension_amount)
+    else
+      decimal of (Money.max of $0.00,
+        widowhood_pension_annual_amount + retirement_pension_annual_amount)
+
+  # Art. 68.C).1: el límite incluye la propia deducción. Por ello, el importe
+  # disponible para la deducción es el límite menos las demás rentas y pensiones.
+  definition income_limit_amount equals
+    if family_unit_limit_applies then 30800.00 else 21619.59
+
+  definition deduction_amount equals
+    if annual_pension_amount <= 0.00 then 0.00
+    else
+      if 15400.00 - annual_pension_amount
+          - decimal of gender_gap_and_maternity_complements <= 0.00
+        then 0.00
+        else if 15400.00 - annual_pension_amount
+            - decimal of gender_gap_and_maternity_complements
+            <= income_limit_amount - decimal of other_income_excluding_pensions
+              - annual_pension_amount
+              - decimal of gender_gap_and_maternity_complements
+          then 15400.00 - annual_pension_amount
+            - decimal of gender_gap_and_maternity_complements
+          else
+            if income_limit_amount - decimal of other_income_excluding_pensions
+                - annual_pension_amount
+                - decimal of gender_gap_and_maternity_complements <= 0.00
+              then 0.00
+              else income_limit_amount - decimal of other_income_excluding_pensions
+                - annual_pension_amount
+                - decimal of gender_gap_and_maternity_complements
+
+  # Art. 68: cuando no hay pensión con derecho a la deducción, no existe derecho.
+  # La regla de cálculo es la excepción positiva a esa regla general.
+  label no_qualifying_pension_art_68
+  definition pension_deduction equals $0.00
+
+  # Arts. 68.C).2 y 3: prorrateo por días con derecho a pensión y por días sin
+  # prestaciones incompatibles. Los cocientes y su producto se mantienen en decimal.
+  label qualifying_pension_deduction_art_68
+  exception no_qualifying_pension_art_68
+  definition pension_deduction
+  under condition annual_pension_amount > 0.00
+  consequence equals
+    if obliged_to_file_wealth_tax or advance_payment_received then $0.00
+    else
+      $1.00 *
+        (deduction_amount
+          * (decimal of days_entitled_to_pension
+              / decimal of (Integer.max of 1, days_in_tax_period))
+          * (decimal of (Integer.max of 0,
+                days_in_tax_period - social_guaranteed_income_days)
+              / decimal of (Integer.max of 1, days_in_tax_period)))
+
+  definition income_limit equals $1.00 * income_limit_amount
+```

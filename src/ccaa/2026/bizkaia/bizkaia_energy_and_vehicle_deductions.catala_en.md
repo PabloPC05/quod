@@ -14,6 +14,7 @@ declaration scope BizkaiaEnergyEfficiencyDeduction:
   input amounts_paid_for_works content money
   input exempt_subsidies content money
   input community_participation_coefficient content decimal
+  input energy_project_eligible content boolean
   output energy_efficiency_deduction content money
 
 declaration scope BizkaiaElectricVehicleDeduction:
@@ -175,11 +176,12 @@ CAPÍTULO VII OTRAS DEDUCCIONES
 ```catala
 scope BizkaiaEnergyEfficiencyDeduction:
   # ADR 076: la elegibilidad del proyecto (reducción >=30 % o clase A/B) la acredita el llamador.
-  # Aplicamos primero el coeficiente comunitario y el tope de base; la subvención resta base.
+  # Aplicamos el tope anual a la base atribuible y después reducimos esa base por la subvención.
   definition energy_efficiency_deduction equals
-    $1.00 * (15% * (Decimal.max of (0.0,
-      (Decimal.min of ((decimal of $20,000.00),
-        (((decimal of amounts_paid_for_works) * community_participation_coefficient) - (decimal of exempt_subsidies)))))))
+    if energy_project_eligible then $1.00 * (15% * (Decimal.max of (0.0,
+      ((Decimal.min of (20000.0,
+        Decimal.max of 0.0, ((decimal of amounts_paid_for_works) * community_participation_coefficient)))
+        - (decimal of exempt_subsidies))))) else $0.00
 
 scope BizkaiaElectricVehicleDeduction:
   # Art. 91 quinquies.2 y 3: base topada por categoría, minorada por ayudas exentas.

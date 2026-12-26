@@ -51,3 +51,16 @@ El artículo 87.1 fija el 18 %; el apartado 4 establece que para «el supuesto d
 El artículo 87.3 dispone: «La suma de los importes deducidos por cada contribuyente […] no podrá superar la cifra de 36.000 euros minorada, en su caso, en el resultado de aplicar el 18 por 100 al importe de la ganancia patrimonial exenta por reinversión» en los términos del art. 49 o por aplicación del art. 42.b) o 42.c). El apartado 7 ordena aplicar la proporción judicial a las cantidades satisfechas y, si la obligación corresponde a ambos, practicar la deducción «en la proporción que corresponda, con el porcentaje y límite establecidos en los apartados 1 y 2 anteriores», con el apartado 4 cuando se cumplan sus requisitos.
 
 **Decisión.** W2-BI-23 distingue la edad y la pertenencia a los colectivos remitidos para decidir el tipo incrementado, y la condición de cuenta vivienda para aplicar la excepción legal. El límite global se calcula como 36.000 euros menos el 18 % de la ganancia exenta pertinente; por ello la metadata recibe `exempt_reinvestment_gain`. En el reparto judicial, primero se aplica el coeficiente a inversión e intereses y luego cada contribuyente aplica su tasa y límite anual íntegro. Esta es la resolución de B-D-15 que afectaba a W2-BI-22/23: art. 86.6 produce la misma lectura para alquiler; el coeficiente de participación no divide el tope anual de adquisición o alquiler. La inclusión de `belongs_to_an_increased_percentage_collective`, `housing_account_deposit` y `exempt_reinvestment_gain` congela los hechos necesarios que faltaban en W2-BI-23.
+
+
+## W2-BI-03 — opciones sobre acciones y límite por año de generación
+
+El artículo 20.1.b) limita el rendimiento sobre el que se aplican los porcentajes de integración del art. 19.2.a) al producto de la cuantía reglamentaria por los años de generación. La interfaz congelada distingue las opciones y recibe el límite reglamentario y los años por elemento; el módulo aplica el límite por elemento antes de aplicar el porcentaje legal del art. 19.2.a). El llamador debe suministrar la cuantía reglamentaria aplicable al ejercicio y el número de años de generación.
+
+## W2-BI-12 — pérdidas patrimoniales generales pendientes
+
+El art. 65.c) permite compensar el saldo negativo de ganancias y pérdidas generales con renta general positiva del propio período hasta el 25 por 100 de esta última, y trasladar el remanente a los cuatro períodos siguientes. La entrada de pérdidas pendientes representa únicamente el saldo vigente que el llamador ya ha filtrado por antigüedad; el scope mantiene el límite del 25 por 100 y no puede verificar el año de origen porque la interfaz no lo transporta.
+
+## W2-BI-18 — anualidades por alimentos por descendiente
+
+El art. 80 limita cada importe al 30 por 100 de la deducción del art. 79.1 que corresponda a ese descendiente. La interfaz transporta junto a cada descendiente su cuantía ordinal aplicable, determinada por el llamador conforme al orden de descendientes con derecho del art. 79. El tope se calcula por elemento; no se reutiliza una sola cuantía ordinal para toda la lista.

@@ -10,6 +10,7 @@ declaration enumeration BizkaiaEmploymentIncomeKind:
   -- IrregularEmploymentIncome
   -- CapitalFormBenefit
   -- CollectiveInsuranceCapitalForm
+  -- StockOptionExercise
 
 declaration structure BizkaiaEmploymentIncomeItem:
   data kind content BizkaiaEmploymentIncomeKind
@@ -18,6 +19,7 @@ declaration structure BizkaiaEmploymentIncomeItem:
   data generation_period_years content integer
   data notoriously_irregular content boolean
   data periodic_or_recurring content boolean
+  data stock_option_exercise content boolean
 
 declaration scope BizkaiaEmploymentGrossIncome:
   # Art. 19.2.b) y 19.2.c): prestaciones en forma de capital. El art. 19.2.b) integra al 70 % la
@@ -170,6 +172,11 @@ scope BizkaiaEmploymentGrossIncome:
         else if item.kind = CapitalFormBenefit and capital_70_base > $0 then 0.0
         else if item.kind = CollectiveInsuranceCapitalForm
           and (collective_25_base > $0 or collective_60_base > $0) then 0.0
+        else if item.kind = StockOptionExercise or item.stock_option_exercise
+          then (decimal of (Money.min of (Money.max of $0, item.gross_amount),
+            (regulatory_limit_per_generation_year * item.generation_period_years)))
+            * (if item.generation_period_years > 5 then 50%
+               else if item.generation_period_years > 2 then 60% else 100%)
         else decimal of (Money.max of $0, item.gross_amount)))
 
   definition gross_employment_income equals $1.00 * integrating_amount

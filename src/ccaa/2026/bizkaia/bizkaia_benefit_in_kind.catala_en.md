@@ -154,35 +154,36 @@ scope BizkaiaBenefitInKindValuation:
     if electric_or_fuel_cell_vehicle then 14% else 20%
 
   definition benefit_in_kind_value equals
-    (Money.max of (match kind with pattern
-    -- HousingProvidedByPayer:
-      Money.max of cost_for_the_payer,
-        (if employee_lives_in_the_same_property
-         then Money.min of (property_tax_value * 8%), (other_gross_employment_income * 10%)
-         else property_tax_value * 8%)
-    -- HousingNotOwnedByPayer:
-      Money.max of housing_cost_for_the_payer,
-        (if employee_lives_in_the_same_property
-         then Money.min of (property_tax_value * 8%), (other_gross_employment_income * 10%)
-         else property_tax_value * 8%) + housing_consumption_costs
-    -- VehicleDelivered: cost_for_the_payer
-    -- VehicleForUse:
-      money of ((decimal of cost_for_the_payer) * annual_vehicle_percentage
-        * ((decimal of months_of_use_for_particular_purposes) / 12.0)
-        * (if particular_and_business_use then 50% else 100%))
-    -- BelowLegalInterestLoan:
-      Money.max of $0,
-        (money of ((decimal of loan_principal * legal_interest_rate)
-          - (decimal of loan_paid_interest)))
-    -- LivingAndTravelExpenses: cost_for_the_payer
-    -- InsurancePremiums: cost_for_the_payer
-    -- PensionContributions: cost_for_the_payer
-    -- OtherBenefitInKind: Money.max of normal_market_value, cost_for_the_payer),
+    money of ((Decimal.max of
+      (decimal of (match kind with pattern
+      -- HousingProvidedByPayer:
+        Money.max of cost_for_the_payer,
+          (if employee_lives_in_the_same_property
+           then Money.min of (property_tax_value * 8%), (other_gross_employment_income * 10%)
+           else property_tax_value * 8%)
+      -- HousingNotOwnedByPayer:
+        Money.max of housing_cost_for_the_payer,
+          (if employee_lives_in_the_same_property
+           then Money.min of (property_tax_value * 8%), (other_gross_employment_income * 10%)
+           else property_tax_value * 8%) + housing_consumption_costs
+      -- VehicleDelivered: cost_for_the_payer
+      -- VehicleForUse:
+        money of ((decimal of cost_for_the_payer) * annual_vehicle_percentage
+          * ((decimal of months_of_use_for_particular_purposes) / 12.0)
+          * (if particular_and_business_use then 50% else 100%))
+      -- BelowLegalInterestLoan:
+        Money.max of $0,
+          (money of ((decimal of loan_principal * legal_interest_rate)
+            - (decimal of loan_paid_interest)))
+      -- LivingAndTravelExpenses: cost_for_the_payer
+      -- InsurancePremiums: cost_for_the_payer
+      -- PensionContributions: cost_for_the_payer
+      -- OtherBenefitInKind: Money.max of normal_market_value, cost_for_the_payer)),
       (if payer_sells_the_benefit_as_its_usual_activity
-       then price_offered_to_the_public
-         - Money.min of ordinary_discounts,
-           (Money.min of (price_offered_to_the_public * 15%), ($1,000.00))
-       else $0)) + withholding_payment_not_passed_on
+        then (decimal of price_offered_to_the_public)
+          - Decimal.min of (decimal of ordinary_discounts),
+            (Decimal.min of ((decimal of price_offered_to_the_public) * 15%), 1000.0)
+        else 0.0)) + (decimal of withholding_payment_not_passed_on))
 
 scope BizkaiaEstimatedIncomeValuation:
   definition estimated_income_value equals

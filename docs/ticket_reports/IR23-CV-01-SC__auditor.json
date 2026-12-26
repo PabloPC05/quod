@@ -1,0 +1,47 @@
+{
+  "ticket_id": "IR23-CV-01-SC",
+  "role": "auditor",
+  "module": "Valencia_scale_2023",
+  "thresholds_verified": [
+    "$12,000.00",
+    "$22,000.00",
+    "$32,000.00",
+    "$42,000.00",
+    "$52,000.00",
+    "$62,000.00",
+    "$72,000.00",
+    "$100,000.00",
+    "$150,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "escala autonómica",
+      "summary": "Los tramos y tipos de la escala general valenciana coinciden con la norma autonómica fijada para 2023.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2022/state_gross_tax_2022.catala_en.md --file src/lirpf/2022/employment_net_2022.catala_en.md --file src/lirpf/2022/minimo_personal_2022.catala_en.md --file src/lirpf/2023/state_gross_tax_2023.catala_en.md --file src/lirpf/2023/employment_net_2023.catala_en.md --file src/lirpf/2023/minimo_personal_2023.catala_en.md --file src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md --file src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md --file src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md --file src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md --file src/ccaa/2023/galicia/galicia_scale_2023.catala_en.md --file src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md --file src/ccaa/2023/madrid/madrid_scale_2023.catala_en.md --file src/ccaa/2023/madrid/madrid_minimum_2023.catala_en.md --file src/ccaa/2023/andalucia/andalucia_scale_2023.catala_en.md --file src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md --file src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md --file src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh nix develop --command clerk test --build-dir /tmp/quod-build-l288 --backend ocaml src/lirpf/tests/test_state_gross_tax_2022.catala_en.md src/lirpf/tests/test_state_gross_tax_2023.catala_en.md src/lirpf/tests/test_employment_net_2022.catala_en.md src/lirpf/tests/test_employment_net_2023.catala_en.md src/lirpf/tests/test_minimo_personal_2022.catala_en.md src/lirpf/tests/test_minimo_personal_2023.catala_en.md src/lirpf/tests/test_lirpf_2022_core_oracle.catala_en.md src/lirpf/tests/test_lirpf_2023_core_oracle.catala_en.md src/ccaa/tests/test_galicia_2022_core.catala_en.md src/ccaa/tests/test_madrid_2022_core.catala_en.md src/ccaa/tests/test_galicia_2023_core.catala_en.md src/ccaa/tests/test_madrid_2023_core.catala_en.md src/ccaa/tests/test_andalucia_2023_core.catala_en.md src/ccaa/tests/test_valencia_2023_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh nix develop --command clerk test --build-dir /tmp/quod-build-l288 --backend python src/lirpf/tests/test_state_gross_tax_2022.catala_en.md src/lirpf/tests/test_state_gross_tax_2023.catala_en.md src/lirpf/tests/test_employment_net_2022.catala_en.md src/lirpf/tests/test_employment_net_2023.catala_en.md src/lirpf/tests/test_minimo_personal_2022.catala_en.md src/lirpf/tests/test_minimo_personal_2023.catala_en.md src/lirpf/tests/test_lirpf_2022_core_oracle.catala_en.md src/lirpf/tests/test_lirpf_2023_core_oracle.catala_en.md src/ccaa/tests/test_galicia_2022_core.catala_en.md src/ccaa/tests/test_madrid_2022_core.catala_en.md src/ccaa/tests/test_galicia_2023_core.catala_en.md src/ccaa/tests/test_madrid_2023_core.catala_en.md src/ccaa/tests/test_andalucia_2023_core.catala_en.md src/ccaa/tests/test_valencia_2023_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh nix develop --command clerk test --build-dir /tmp/quod-build-l288 --backend c src/lirpf/tests/test_state_gross_tax_2022.catala_en.md src/lirpf/tests/test_state_gross_tax_2023.catala_en.md src/lirpf/tests/test_employment_net_2022.catala_en.md src/lirpf/tests/test_employment_net_2023.catala_en.md src/lirpf/tests/test_minimo_personal_2022.catala_en.md src/lirpf/tests/test_minimo_personal_2023.catala_en.md src/lirpf/tests/test_lirpf_2022_core_oracle.catala_en.md src/lirpf/tests/test_lirpf_2023_core_oracle.catala_en.md src/ccaa/tests/test_galicia_2022_core.catala_en.md src/ccaa/tests/test_madrid_2022_core.catala_en.md src/ccaa/tests/test_galicia_2023_core.catala_en.md src/ccaa/tests/test_madrid_2023_core.catala_en.md src/ccaa/tests/test_andalucia_2023_core.catala_en.md src/ccaa/tests/test_valencia_2023_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

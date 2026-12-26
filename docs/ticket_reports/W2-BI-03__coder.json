@@ -19,11 +19,6 @@
       "adr": "ADR_2C_navarra_bizkaia.md"
     },
     {
-      "article": "20.1.b",
-      "summary": "El límite reglamentario por año de generación se recibe como entrada y se aplica a los importes de integración irregular del contrato congelado; no se fija una cifra reglamentaria ausente de sources/.",
-      "adr": "003"
-    },
-    {
       "article": "19 y 20",
       "summary": "El contrato congelado incluye `taxpayer_age`, pero los artículos 19 y 20 no establecen una condición de edad para este cálculo; el dato queda sin efecto.",
       "adr": null
@@ -32,6 +27,16 @@
       "article": "19.2",
       "summary": "El tope anual de 300.000 € se aplica al rendimiento sobre el que se usan porcentajes inferiores al 100 %; el exceso del rendimiento bruto se integra al 100 %. La integración del 50 % sobre 299.999,99 € se arrastra como 149.999,995 en decimal y se convierte a money una sola vez conforme a ADR 003 §3.d.",
       "adr": "003"
+    },
+    {
+      "article": "20.1.b",
+      "summary": "No puede aplicarse el límite de opciones sobre acciones: la metadata no identifica qué importes corresponden a opciones ni recibe el número de años de generación asociado al supuesto; no se inventan entradas. Requiere recongelación del Planner.",
+      "adr": null
+    },
+    {
+      "article": "20.1.b)",
+      "summary": "La interfaz congelada distingue el ejercicio de opciones, los años de generación y la cuantía reglamentaria. El módulo topa cada rendimiento por cuantía reglamentaria × años y aplica después el porcentaje del art. 19.2.a).",
+      "adr": "076"
     }
   ],
   "open_doubts": [],
@@ -67,6 +72,16 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/collect_reports.py --strict",
       "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file <4 módulos W2-BI-03,11,12,26>",
+      "status": "ok",
+      "duration_seconds": 0.32
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l275 [no ejecutado: Nix cache DB disk full; 14 MB libres]",
+      "status": "skipped",
+      "duration_seconds": null
     }
   ]
 }

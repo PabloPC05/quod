@@ -13,6 +13,7 @@ declaration scope Test_W2BI26_Energy_Zero:
 scope Test_W2BI26_Energy_Zero:
   definition result.amounts_paid_for_works equals $0.00
   definition result.exempt_subsidies equals $0.00
+  definition result.energy_project_eligible equals true
   definition result.community_participation_coefficient equals 1.0
   assertion result.energy_efficiency_deduction = $0.00
 ```
@@ -25,6 +26,7 @@ declaration scope Test_W2BI26_Energy_Below:
 scope Test_W2BI26_Energy_Below:
   definition result.amounts_paid_for_works equals $19,999.99
   definition result.exempt_subsidies equals $0.00
+  definition result.energy_project_eligible equals true
   definition result.community_participation_coefficient equals 1.0
   assertion result.energy_efficiency_deduction = $3,000.00
 ```
@@ -37,6 +39,7 @@ declaration scope Test_W2BI26_Energy_At:
 scope Test_W2BI26_Energy_At:
   definition result.amounts_paid_for_works equals $20,000.00
   definition result.exempt_subsidies equals $0.00
+  definition result.energy_project_eligible equals true
   definition result.community_participation_coefficient equals 1.0
   assertion result.energy_efficiency_deduction = $3,000.00
 ```
@@ -49,6 +52,7 @@ declaration scope Test_W2BI26_Energy_Above:
 scope Test_W2BI26_Energy_Above:
   definition result.amounts_paid_for_works equals $20,000.01
   definition result.exempt_subsidies equals $0.00
+  definition result.energy_project_eligible equals true
   definition result.community_participation_coefficient equals 1.0
   assertion result.energy_efficiency_deduction = $3,000.00
 ```
@@ -313,6 +317,7 @@ declaration scope Test_W2BI26_Negative_Money:
 scope Test_W2BI26_Negative_Money:
   definition result.amounts_paid_for_works equals -$100.00
   definition result.exempt_subsidies equals $0.00
+  definition result.energy_project_eligible equals true
   definition result.community_participation_coefficient equals 1.0
   assertion result.energy_efficiency_deduction = $0.00
 ```
@@ -339,4 +344,30 @@ scope Test_W2BI26_Negative_Charging_Point:
   definition result.amounts_paid_per_installation equals [-$100.00]
   definition result.exempt_subsidies equals $0.00
   assertion result.charging_point_deduction = $0.00
+```
+
+```catala
+
+#[test]
+declaration scope Test_BI26_Ineligible_Energy_Project_Oracle:
+  output result scope Bizkaia_energy_and_vehicle_deductions.BizkaiaEnergyEfficiencyDeduction
+scope Test_BI26_Ineligible_Energy_Project_Oracle:
+  definition result.amounts_paid_for_works equals $20,000.00
+  definition result.exempt_subsidies equals $0.00
+  definition result.community_participation_coefficient equals 1.0
+  definition result.energy_project_eligible equals false
+  assertion result.energy_efficiency_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_BI26_energy_subsidy_after_annual_cap_Oracle:
+  output result scope Bizkaia_energy_and_vehicle_deductions.BizkaiaEnergyEfficiencyDeduction
+scope Test_BI26_energy_subsidy_after_annual_cap_Oracle:
+  # Art. 91 quater.3: primero se limita a 20.000 y después se restan 10.000 de subvención.
+  definition result.amounts_paid_for_works equals $25,000.00
+  definition result.exempt_subsidies equals $10,000.00
+  definition result.energy_project_eligible equals true
+  definition result.community_participation_coefficient equals 1.0
+  assertion result.energy_efficiency_deduction = $1,500.00
 ```

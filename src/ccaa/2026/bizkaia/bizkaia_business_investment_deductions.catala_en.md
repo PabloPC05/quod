@@ -29,6 +29,7 @@ declaration scope BizkaiaNewCompanyInvestmentDeduction:
   input shares_over_25_percent_of_capital content money
   input taxpayer_is_woman content boolean
   input innovative_or_silver_economy_company content boolean
+  input taxable_base content money
   output new_company_investment_deduction content money
 
 declaration scope BizkaiaEuropeanFundsDeduction:
@@ -166,9 +167,9 @@ scope BizkaiaWorkerParticipationDeduction:
 scope BizkaiaNewCompanyInvestmentDeduction:
   # Art. 90.1 a 3: base por valor de adquisición que no exceda el 25 % de participación.
   definition new_company_investment_deduction equals
-    $1.00 * (if innovative_or_silver_economy_company then
+    $1.00 * (Decimal.min of ((Decimal.max of 0.0, ((decimal of taxable_base) * 20%)), (if innovative_or_silver_economy_company then
       (if taxpayer_is_woman then 40% else 35%) * (decimal of (Money.max of ($0, (acquisition_value_of_shares - shares_over_25_percent_of_capital))))
-      else (if taxpayer_is_woman then 30% else 25%) * (decimal of (Money.max of ($0, (acquisition_value_of_shares - shares_over_25_percent_of_capital)))))
+      else (if taxpayer_is_woman then 30% else 25%) * (decimal of (Money.max of ($0, (acquisition_value_of_shares - shares_over_25_percent_of_capital)))))))
 
 scope BizkaiaEuropeanFundsDeduction:
   # Art. 90 bis.1 y 2: 15 % con límite anual de 750 euros.

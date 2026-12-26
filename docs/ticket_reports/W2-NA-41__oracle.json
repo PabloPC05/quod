@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W2-NA-41",
+  "role": "oracle",
+  "module": "Navarre_energy_and_birth_deductions",
+  "thresholds_verified": [
+    "$30,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "68 ter.4",
+      "summary": "La deducción por cuotas IVPEE se limita a 500 euros por sujeto pasivo y se atribuye según la participación de titularidad indicada; a falta de pacto, el precepto dispone partes iguales.",
+      "adr": null
+    },
+    {
+      "article": "68 quater.1",
+      "summary": "Hasta 30.000 euros de rentas se aplica el 25 por 100; por encima, se resta diez veces la proporción del exceso sobre 30.000 euros, se expresa con dos decimales porcentuales y el resultado negativo queda en cero.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

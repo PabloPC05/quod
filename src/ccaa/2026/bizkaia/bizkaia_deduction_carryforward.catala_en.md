@@ -50,11 +50,11 @@ scope BizkaiaDeductionCarryforward:
     Money.min of
       (Money.max of $0.00, available_gross_tax),
       (Money.max of $0.00,
-        (Money.max of $0.00, pending_descendants_deduction)
-          + (if taxpayer_age < 36 then
-               (Money.max of $0.00, pending_rent_deduction)
-                 + (Money.max of $0.00, pending_housing_deduction)
-             else $0.00))
+        (if taxpayer_age < 36 then
+             (Money.max of $0.00, pending_descendants_deduction)
+               + (Money.max of $0.00, pending_housing_deduction)
+           else $0.00)
+          + (Money.max of $0.00, pending_rent_deduction))
 ```
 
 La interfaz agrega cada clase de pendientes y no incluye año de origen, antigüedad ni requisitos del período originario. Conforme al ADR 076, el llamador debe pasar exclusivamente importes vigentes, con porcentajes y límites de origen ya respetados; por ello este scope no puede verificar el plazo de cinco ejercicios ni la caducidad individual. La edad de 36 años sí se comprueba para los importes asignados en la spec a los arts. 79 y 87; el pendiente del art. 86 no recibe ese requisito. El orden respecto de la deducción corriente se resuelve en el llamador, porque la metadata no incluye esa deducción.

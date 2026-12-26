@@ -82,6 +82,7 @@ declaration scope BizkaiaIncomeIntegration:
   input savings_capital_gain_or_loss_balance content money
   # Arts. 65.b), 66.1 y 68: saldos negativos de ejercicios anteriores pendientes de compensar.
   input prior_years_business_income_loss content money
+  input prior_years_general_capital_loss content money
   input prior_years_savings_income_loss content money
   input prior_years_savings_capital_loss content money
   internal general_income_balance content money
@@ -108,14 +109,18 @@ scope BizkaiaIncomeIntegration:
     capital_gain_or_loss
 
   definition general_tax_base equals
-    if general_capital_balance < $0
-    then general_income_balance + business_income_balance
-      - Money.min of ($0 - general_capital_balance),
-        (Money.max of $0, (general_income_balance + business_income_balance) * 25%)
-    else general_income_balance + business_income_balance + general_capital_balance
+    let positive_general_income equals
+      (decimal of general_income_balance) + (decimal of business_income_balance) in
+    let loss_pool equals
+      (Decimal.max of 0.0, (decimal of ($0 - general_capital_balance)))
+        + (decimal of (Money.max of $0, prior_years_general_capital_loss)) in
+    money of (positive_general_income
+      + (Decimal.max of 0.0, (decimal of general_capital_balance))
+      - (Decimal.min of loss_pool, (Decimal.max of 0.0, positive_general_income * 25%)))
 
   definition savings_tax_base equals
-    (Money.max of $0, (savings_income_balance - prior_years_savings_income_loss))
-      + (Money.max of $0,
-        (savings_capital_gain_or_loss_balance - prior_years_savings_capital_loss))
+    money of ((Decimal.max of 0.0,
+        ((decimal of savings_income_balance) - (decimal of prior_years_savings_income_loss)))
+      + (Decimal.max of 0.0,
+        ((decimal of savings_capital_gain_or_loss_balance) - (decimal of prior_years_savings_capital_loss))))
 ```

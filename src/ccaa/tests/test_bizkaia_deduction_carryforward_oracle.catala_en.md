@@ -80,3 +80,17 @@ scope Test_Oracle_Bizkaia_W2BI28_Negative_Pending:
   definition result.available_gross_tax equals $100.00
   assertion result.applicable_pending_deductions = $0.00
 ```
+
+```catala
+
+#[test]
+declaration scope Test_BI28_Age_36_Excludes_Arts_79_And_87_Not_Art_86_Oracle:
+  output result scope Bizkaia_deduction_carryforward.BizkaiaDeductionCarryforward
+scope Test_BI28_Age_36_Excludes_Arts_79_And_87_Not_Art_86_Oracle:
+  definition result.pending_descendants_deduction equals $100.00
+  definition result.pending_rent_deduction equals $100.00
+  definition result.pending_housing_deduction equals $100.00
+  definition result.taxpayer_age equals 36
+  definition result.available_gross_tax equals $500.00
+  assertion result.applicable_pending_deductions = $100.00
+```

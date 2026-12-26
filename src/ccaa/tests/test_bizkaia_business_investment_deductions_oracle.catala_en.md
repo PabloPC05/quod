@@ -254,6 +254,7 @@ scope Test_W2BI24_General25:
   definition result.acquisition_value_of_shares equals $100.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $25.00
 ```
@@ -267,6 +268,7 @@ scope Test_W2BI24_Woman30:
   definition result.acquisition_value_of_shares equals $100.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals true
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $30.00
 ```
@@ -280,6 +282,7 @@ scope Test_W2BI24_Innovative35:
   definition result.acquisition_value_of_shares equals $100.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals true
   assertion result.new_company_investment_deduction = $35.00
 ```
@@ -293,6 +296,7 @@ scope Test_W2BI24_WomanInnovative40:
   definition result.acquisition_value_of_shares equals $100.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals true
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals true
   assertion result.new_company_investment_deduction = $40.00
 ```
@@ -306,6 +310,7 @@ scope Test_W2BI24_At25Percent:
   definition result.acquisition_value_of_shares equals $100.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $25.00
 ```
@@ -319,6 +324,7 @@ scope Test_W2BI24_Excluded25PercentPlus:
   definition result.acquisition_value_of_shares equals $100.00
   definition result.shares_over_25_percent_of_capital equals $100.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $0.00
 ```
@@ -384,6 +390,7 @@ scope Test_W2BI24_Negative_Company_Investment:
   definition result.acquisition_value_of_shares equals -$100.00
   definition result.shares_over_25_percent_of_capital equals $0.00
   definition result.taxpayer_is_woman equals false
+  definition result.taxable_base equals $1,000,000.00
   definition result.innovative_or_silver_economy_company equals false
   assertion result.new_company_investment_deduction = $0.00
 ```
@@ -396,4 +403,18 @@ declaration scope Test_W2BI24_Negative_European_Funds:
 scope Test_W2BI24_Negative_European_Funds:
   definition result.amounts_paid_for_fund_units equals -$100.00
   assertion result.european_funds_deduction = $0.00
+```
+
+```catala
+
+#[test]
+declaration scope Test_BI24_New_Company_20pct_Taxable_Base_Limit_Oracle:
+  output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
+scope Test_BI24_New_Company_20pct_Taxable_Base_Limit_Oracle:
+  definition result.acquisition_value_of_shares equals $100,000.00
+  definition result.shares_over_25_percent_of_capital equals $0.00
+  definition result.taxpayer_is_woman equals false
+  definition result.innovative_or_silver_economy_company equals false
+  definition result.taxable_base equals $500.00
+  assertion result.new_company_investment_deduction = $100.00
 ```

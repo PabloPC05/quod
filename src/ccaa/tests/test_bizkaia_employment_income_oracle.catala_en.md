@@ -20,7 +20,7 @@ scope Test_W2BI03_Bizkaia_TopeAnual_1:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $0.00 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $0.00 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 0.00
   assertion result.gross_employment_income = $0.00
   assertion result.reduced_integration_excess = $0.00
@@ -38,7 +38,7 @@ scope Test_W2BI03_Bizkaia_TopeAnual_2:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $299,999.99 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $299,999.99 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 149999.995
   assertion result.gross_employment_income = $150,000.00
   assertion result.reduced_integration_excess = $0.00
@@ -56,7 +56,7 @@ scope Test_W2BI03_Bizkaia_TopeAnual_3:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $300,000.00 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $300,000.00 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 150000.00
   assertion result.gross_employment_income = $150,000.00
   assertion result.reduced_integration_excess = $0.00
@@ -74,7 +74,7 @@ scope Test_W2BI03_Bizkaia_TopeAnual_4:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $300,000.01 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $300,000.01 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 150000.01
   assertion result.gross_employment_income = $150,000.01
   assertion result.reduced_integration_excess = $0.01
@@ -95,7 +95,7 @@ scope Test_W2BI03_Bizkaia_Integracion50:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $100.00 -- generation_period_years: 6 -- notoriously_irregular: false -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $100.00 -- generation_period_years: 6 -- notoriously_irregular: false -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 50.00
   assertion result.gross_employment_income = $50.00
   assertion result.reduced_integration_excess = $0.00
@@ -113,7 +113,7 @@ scope Test_W2BI03_Bizkaia_Integracion60:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $100.00 -- generation_period_years: 3 -- notoriously_irregular: false -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $100.00 -- generation_period_years: 3 -- notoriously_irregular: false -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 60.00
   assertion result.gross_employment_income = $60.00
   assertion result.reduced_integration_excess = $0.00
@@ -131,7 +131,7 @@ scope Test_W2BI03_Bizkaia_Integracion70:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: CapitalFormBenefit -- gross_amount: $100.00 -- generation_period_years: 0 -- notoriously_irregular: false -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: CapitalFormBenefit -- gross_amount: $100.00 -- generation_period_years: 0 -- notoriously_irregular: false -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 70.00
   assertion result.gross_employment_income = $70.00
   assertion result.reduced_integration_excess = $0.00
@@ -152,7 +152,7 @@ scope Test_W2BI03_Bizkaia_ListaVacia:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $0.00 -- generation_period_years: 0 -- notoriously_irregular: false -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: $0.00 -- generation_period_years: 0 -- notoriously_irregular: false -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 0.00
   assertion result.gross_employment_income = $0.00
   assertion result.reduced_integration_excess = $0.00
@@ -173,8 +173,25 @@ scope Test_W2BI03_Bizkaia_ImporteNegativo:
   definition result.more_than_eight_years_since_first_premium equals true
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
-  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: -$1.00 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false }]
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: IrregularEmploymentIncome -- gross_amount: -$1.00 -- generation_period_years: 6 -- notoriously_irregular: true -- periodic_or_recurring: false -- stock_option_exercise: false }]
   assertion result.integrating_amount = 0.00
   assertion result.gross_employment_income = $0.00
   assertion result.reduced_integration_excess = $0.00
+```
+
+```catala
+
+#[test]
+declaration scope Test_BI03_Stock_Option_Generation_Limit_Oracle:
+  output result scope Bizkaia_employment_income.BizkaiaEmploymentGrossIncome
+scope Test_BI03_Stock_Option_Generation_Limit_Oracle:
+  definition result.taxpayer_age equals 40
+  definition result.first_contribution_more_than_two_years_ago equals false
+  definition result.premiums_more_than_two_years_ago equals false
+  definition result.premiums_more_than_five_years_ago equals false
+  definition result.more_than_eight_years_since_first_premium equals false
+  definition result.disability_degree_qualifies equals false
+  definition result.regulatory_limit_per_generation_year equals $10,000.00
+  definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: StockOptionExercise -- gross_amount: $100,000.00 -- generation_period_years: 6 -- notoriously_irregular: false -- periodic_or_recurring: false -- stock_option_exercise: true }]
+  assertion result.integrating_amount = 30000.000
 ```

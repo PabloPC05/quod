@@ -622,3 +622,29 @@ scope Test_Bizkaia_W2BI11_Negative_Withholding_Input:
   definition result.withholding_payment_not_passed_on equals -$1.00
   assertion result.benefit_in_kind_value = $99.00
 ```
+
+```catala
+#[test]
+declaration scope Test_BI11_Discount_And_Withholding_Round_Once:
+  output result scope Bizkaia_benefit_in_kind.BizkaiaBenefitInKindValuation
+scope Test_BI11_Discount_And_Withholding_Round_Once:
+  definition result.kind equals OtherBenefitInKind
+  definition result.normal_market_value equals $0.05
+  definition result.cost_for_the_payer equals $0.05
+  definition result.property_tax_value equals $0
+  definition result.other_gross_employment_income equals $0
+  definition result.employee_lives_in_the_same_property equals false
+  definition result.housing_cost_for_the_payer equals $0
+  definition result.housing_consumption_costs equals $0
+  definition result.electric_or_fuel_cell_vehicle equals false
+  definition result.months_of_use_for_particular_purposes equals 12
+  definition result.particular_and_business_use equals false
+  definition result.loan_principal equals $0
+  definition result.loan_paid_interest equals $0
+  definition result.legal_interest_rate equals 0.0
+  definition result.payer_sells_the_benefit_as_its_usual_activity equals true
+  definition result.price_offered_to_the_public equals $0.05
+  definition result.ordinary_discounts equals $0
+  definition result.withholding_payment_not_passed_on equals $0.01
+  assertion result.benefit_in_kind_value = $0.06
+```

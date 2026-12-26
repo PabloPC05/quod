@@ -27,15 +27,14 @@
       "article": "80",
       "summary": "La deducción por alimentos es el 15 por ciento de lo pagado con un máximo por descendiente del 30 por ciento de la cuantía ordinal del artículo 79.1.",
       "adr": null
+    },
+    {
+      "article": "80",
+      "summary": "La spec congelada ya incluye la cuantía ordinal aplicable en cada descendiente. Los casos con ordinales distintos verifican el tope del 30 % por descendiente.",
+      "adr": null
     }
   ],
   "open_doubts": [
-    {
-      "article": "79",
-      "summary": "Los umbrales monetarios 682, 844, 1.421, 1.680 y 2.195 euros son cuantías de salida elegidas por el ordinal, no campos de entrada; solo puede probarse la cuantía de cada ordinal y no sus puntos u−0,01, u y u+0,01. La spec congelada tampoco indica un supuesto monetario de entrada asociado a cada cantidad.",
-      "severity": "media",
-      "needs_adr": false
-    },
     {
       "article": "79",
       "summary": "La ley no define el caso de cero ascendientes compartiendo una deducción; el caso de divisor cero interpreta el cero como un único ascendiente para evitar dividir por cero.",

@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W2-NA-38",
+  "role": "coder",
+  "module": "Navarre_tax_liability",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "61",
+      "summary": "La cuota líquida se limita a cero con una excepción etiquetada, y todas las minoraciones de la cuota diferencial se calculan en decimal antes de una única conversión a money.",
+      "adr": "003"
+    },
+    {
+      "article": "66",
+      "summary": "La cuota diferencial conserva su signo y suma como minoraciones la deducción por doble imposición, retenciones, pagos fraccionados, las deducciones de los arts. 51.8 y 52 bis.4 y los pagos del art. 80.8.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md --file src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_pension_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_navarre_tax_liability.catala_en.md src/ccaa/tests/test_navarre_double_taxation_deduction.catala_en.md src/ccaa/tests/test_navarre_pension_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_navarre_tax_liability.catala_en.md src/ccaa/tests/test_navarre_double_taxation_deduction.catala_en.md src/ccaa/tests/test_navarre_pension_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_navarre_tax_liability.catala_en.md src/ccaa/tests/test_navarre_double_taxation_deduction.catala_en.md src/ccaa/tests/test_navarre_pension_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

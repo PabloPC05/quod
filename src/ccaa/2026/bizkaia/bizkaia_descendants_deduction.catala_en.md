@@ -13,6 +13,7 @@ declaration structure BizkaiaDescendant:
   data shares_family_unit_with_high_income content boolean
   # Art. 80: anualidades por alimentos satisfechas por decisión judicial en exclusiva.
   data alimony_paid content money
+  data alimony_ordinal_amount content money
 
 declaration scope BizkaiaDescendantsDeduction:
   input descendants content list of BizkaiaDescendant
@@ -27,7 +28,6 @@ declaration scope BizkaiaDescendantsAlimonyDeduction:
   # Art. 80: 15 % de las cantidades abonadas, con el límite por descendiente del 30 % de la
   # deducción del art. 79.1 que le corresponda.
   input descendants content list of BizkaiaDescendant
-  input descendant_ordinal_amount content money
   output alimony_deduction content money
 ```
 
@@ -109,5 +109,5 @@ scope BizkaiaDescendantsAlimonyDeduction:
     $1.00 * (Decimal.sum of (map each descendant among descendants to
       Decimal.min of (
         ((decimal of (Money.max of $0, descendant.alimony_paid)) * 15%),
-        ((decimal of (Money.max of $0, descendant_ordinal_amount)) * 30%))))
+        ((decimal of (Money.max of $0, descendant.alimony_ordinal_amount)) * 30%))))
 ```

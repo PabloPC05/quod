@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W2-NA-38",
+  "role": "oracle",
+  "module": "Navarre_tax_liability",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "61",
+      "summary": "La cuota líquida es el máximo entre cero y la cuota íntegra menos las deducciones procedentes.",
+      "adr": "003"
+    },
+    {
+      "article": "66",
+      "summary": "La cuota diferencial resta de la cuota líquida los conceptos enumerados y conserva el signo negativo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
