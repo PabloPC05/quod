@@ -63,13 +63,91 @@ def _cents(value: Any) -> int:
     return int(raw)
 
 
-def personal_minimum(code: str, birth_date: Any, accrual_date: Any, state_minimum: Any, backend: Any = vc) -> Any:
+def personal_minimum(
+    code: str,
+    birth_date: Any,
+    accrual_date: Any,
+    state_minimum: Any,
+    *,
+    descendants: Any | None = None,
+    ascendants: Any | None = None,
+    state_descendants_disability: Any | None = None,
+    contributor_disability_level: Any | None = None,
+    contributor_requires_assistance_or_reduced_mobility: Any | None = None,
+    backend: Any = vc,
+) -> Any:
     """Run the territorial taxpayer minimum where a closed module changes it.
 
-    The route currently has no descendant, ascendant or disability facts, so those components are
-    passed as the empty/zero inputs declared by each Catala scope.
+    Family lists arrive after the state eligibility scopes so regional scales reuse the same
+    legally filtered people. Regions without a territorial minimum return the state amount.
     """
     key = code.strip().upper()
+    empty_list = backend.array([])
+    descendants = empty_list if descendants is None else descendants
+    ascendants = empty_list if ascendants is None else ascendants
+    state_descendants_disability = (
+        backend.money(0) if state_descendants_disability is None else state_descendants_disability
+    )
+    contributor_requires_assistance_or_reduced_mobility = (
+        backend.boolean(False)
+        if contributor_requires_assistance_or_reduced_mobility is None
+        else contributor_requires_assistance_or_reduced_mobility
+    )
+    def regional_list(value: Any) -> Any:
+        if not hasattr(backend, "scope_spec") or not isinstance(value, list):
+            return value
+        return backend.array([backend.Value(item.pointer) for item in value])
+
+    if key == "IB":
+        module = "BalearicIslands_minimum"
+        disability_level = contributor_disability_level
+        if disability_level is None or isinstance(disability_level, str):
+            disability_level = backend.enum(
+                backend.module("Fiscal_types", CCAA).DisabilityLevel,
+                disability_level or "None",
+            )
+        taxpayer = backend.run(
+            module, "BalearicIslandsTaxpayerAllowance", CCAA,
+            taxpayer_birth_date=backend.date(birth_date.year, birth_date.month, birth_date.day),
+            accrual_date=backend.date(accrual_date.year, accrual_date.month, accrual_date.day),
+        )
+        regional_descendants = backend.run(
+            module, "BalearicIslandsDescendantsAllowance", CCAA,
+            accrual_date=backend.date(accrual_date.year, accrual_date.month, accrual_date.day),
+            allowance_generating_descendants=regional_list(descendants),
+        )
+        regional_ascendants = backend.run(
+            module, "BalearicIslandsAscendantsAllowance", CCAA,
+            accrual_date=backend.date(accrual_date.year, accrual_date.month, accrual_date.day),
+            allowance_generating_ascendants=regional_list(ascendants),
+        )
+        regional_disability = backend.run(
+            module, "BalearicIslandsDisabilityAllowance", CCAA,
+            contributor_disability_level=disability_level,
+            contributor_requires_assistance_or_reduced_mobility=contributor_requires_assistance_or_reduced_mobility,
+            allowance_generating_descendants=regional_list(descendants),
+            allowance_generating_ascendants=regional_list(ascendants),
+        )
+        return backend.run(
+            module, "BalearicIslandsPersonalAndFamilyAllowance", CCAA,
+            regional_taxpayer_personal_allowance=taxpayer.regional_taxpayer_personal_allowance,
+            regional_descendants_allowance=regional_descendants.regional_descendants_allowance,
+            regional_ascendants_allowance=regional_ascendants.regional_ascendants_allowance,
+            regional_disability_allowance=regional_disability.regional_disability_allowance,
+        ).regional_personal_and_family_allowance
+    if key == "LR":
+        module = "LaRioja_minimum"
+        regional_descendants = backend.run(
+            module, "LaRiojaDescendantsDisabilityAllowance", CCAA,
+            accrual_date=backend.date(accrual_date.year, accrual_date.month, accrual_date.day),
+            allowance_generating_descendants=regional_list(descendants),
+        )
+        return backend.run(
+            module, "LaRiojaPersonalAndFamilyAllowance", CCAA,
+            state_personal_and_family_allowance=state_minimum,
+            state_descendants_disability_allowance=state_descendants_disability,
+            regional_descendants_disability_allowance=regional_descendants.regional_descendants_disability_allowance,
+        ).regional_personal_and_family_allowance
     config = {
         "AN": ("Andalucia_minimum", "AndaluciaTaxpayerAllowance", "AndaluciaPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),
         "CN": ("Canarias_minimum", "CanariasTaxpayerAllowance", "CanariasPersonalAndFamilyAllowance", "regional_taxpayer_personal_allowance"),

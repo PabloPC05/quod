@@ -851,6 +851,17 @@ def assess(case: Case) -> Assessment:
             taxpayers_sharing_minimum=vc.integer(a.taxpayers_sharing_minimum),
         ) for a in case.ascendants
     ])
+    allowance_generating_descendants = vc.run(
+        "Minimo_personal", "AllowanceGeneratingDescendants", LIRPF,
+        accrual_date=vc.date(case.accrual_date.year, case.accrual_date.month, case.accrual_date.day),
+        descendants=descendants_input,
+    )
+    allowance_generating_ascendants = vc.run(
+        "Minimo_personal", "AllowanceGeneratingAscendants", LIRPF,
+        period_start=vc.date(case.exercise, 1, 1),
+        accrual_date=vc.date(case.accrual_date.year, case.accrual_date.month, case.accrual_date.day),
+        ascendants=ascendants_input,
+    )
     descendants = vc.run(
         "Minimo_personal",
         "DescendantsAllowance",
@@ -888,7 +899,18 @@ def assess(case: Case) -> Assessment:
         + int(disability.disability_allowance)
     )
     regional_minimum_value = irpf_ccaa.personal_minimum(
-        person.residence, birth, case.accrual_date, state_minimum_before_adjustment, backend=vc
+        person.residence,
+        birth,
+        case.accrual_date,
+        state_minimum_before_adjustment,
+        descendants=allowance_generating_descendants.allowance_generating_descendants,
+        ascendants=allowance_generating_ascendants.allowance_generating_ascendants,
+        state_descendants_disability=disability.descendants_disability_allowance,
+        contributor_disability_level=case.disability_level,
+        contributor_requires_assistance_or_reduced_mobility=vc.boolean(
+            case.disability_requires_assistance_or_reduced_mobility
+        ),
+        backend=vc,
     )
     region, regional = irpf_ccaa.evaluate(
         person.residence,

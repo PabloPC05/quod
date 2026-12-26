@@ -23,10 +23,14 @@ TERRITORIES = ("AN", "AR", "AS", "CN", "CB", "CM", "CL", "CT", "EX", "GA", "MD",
 def test_cada_comunidad_ejecuta_su_cierre_y_tiene_paridad_python_c(synthetic_case, residence):
     case = replace(synthetic_case, person=replace(synthetic_case.person, residence=residence))
     python_result = irpf.assess(case)
+    python_repeat = irpf.assess(case)
     c_result = bridge.evaluate(case)
+    c_repeat = bridge.evaluate(case)
 
     assert python_result.value("regional_net_tax_liability") is not None
+    assert python_repeat.value("regional_net_tax_liability") == python_result.value("regional_net_tax_liability")
     assert c_result.value("regional_net_tax_liability") == python_result.value("regional_net_tax_liability")
+    assert c_repeat.value("regional_net_tax_liability") == c_result.value("regional_net_tax_liability")
     assert c_result.value("modelo100_final_tax_due") == python_result.value("modelo100_final_tax_due")
     assert f"({residence})" in " ".join(python_result.notes)
     assert c_result.terms[1].evidence[0].backend == "c"
