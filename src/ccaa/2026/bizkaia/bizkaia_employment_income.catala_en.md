@@ -173,10 +173,14 @@ scope BizkaiaEmploymentGrossIncome:
         else if item.kind = CollectiveInsuranceCapitalForm
           and (collective_25_base > $0 or collective_60_base > $0) then 0.0
         else if item.kind = StockOptionExercise or item.stock_option_exercise
-          then (decimal of (Money.min of (Money.max of $0, item.gross_amount),
-            (regulatory_limit_per_generation_year * item.generation_period_years)))
-            * (if item.generation_period_years > 5 then 50%
-               else if item.generation_period_years > 2 then 60% else 100%)
+          then
+            let option_amount equals decimal of (Money.max of $0, item.gross_amount) in
+            let reduced_basis equals Decimal.min of option_amount,
+              ((decimal of regulatory_limit_per_generation_year) * (decimal of item.generation_period_years)) in
+            (reduced_basis
+              * (if item.generation_period_years > 5 then 50%
+                 else if item.generation_period_years > 2 then 60% else 100%))
+              + (option_amount - reduced_basis)
         else decimal of (Money.max of $0, item.gross_amount)))
 
   definition gross_employment_income equals $1.00 * integrating_amount

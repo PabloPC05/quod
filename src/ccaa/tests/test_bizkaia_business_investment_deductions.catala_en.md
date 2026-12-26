@@ -386,12 +386,10 @@ declaration scope Test_BI24_company_False_False:
   output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
 
 scope Test_BI24_company_False_False:
-  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
-  definition result.acquisition_value_of_shares equals $10,000.00
-  definition result.shares_over_25_percent_of_capital equals $0.00
+  definition result.contributor_taxable_base equals $1,000,000.00
   definition result.taxpayer_is_woman equals false
-  definition result.taxable_base equals $1,000,000.00
-  definition result.innovative_or_silver_economy_company equals false
+  definition result.investments equals [Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $10,000.00 -- shares_over_25_percent_of_capital: $0.00 -- innovative_or_silver_economy_company: false }]
+  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
   assertion result.new_company_investment_deduction = $2,500.00
 ```
 
@@ -401,12 +399,10 @@ declaration scope Test_BI24_company_False_True:
   output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
 
 scope Test_BI24_company_False_True:
-  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
-  definition result.acquisition_value_of_shares equals $10,000.00
-  definition result.shares_over_25_percent_of_capital equals $0.00
+  definition result.contributor_taxable_base equals $1,000,000.00
   definition result.taxpayer_is_woman equals true
-  definition result.taxable_base equals $1,000,000.00
-  definition result.innovative_or_silver_economy_company equals false
+  definition result.investments equals [Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $10,000.00 -- shares_over_25_percent_of_capital: $0.00 -- innovative_or_silver_economy_company: false }]
+  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
   assertion result.new_company_investment_deduction = $3,000.00
 ```
 
@@ -416,12 +412,10 @@ declaration scope Test_BI24_company_True_False:
   output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
 
 scope Test_BI24_company_True_False:
-  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
-  definition result.acquisition_value_of_shares equals $10,000.00
-  definition result.shares_over_25_percent_of_capital equals $0.00
+  definition result.contributor_taxable_base equals $1,000,000.00
   definition result.taxpayer_is_woman equals false
-  definition result.taxable_base equals $1,000,000.00
-  definition result.innovative_or_silver_economy_company equals true
+  definition result.investments equals [Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $10,000.00 -- shares_over_25_percent_of_capital: $0.00 -- innovative_or_silver_economy_company: true }]
+  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
   assertion result.new_company_investment_deduction = $3,500.00
 ```
 
@@ -431,12 +425,10 @@ declaration scope Test_BI24_company_True_True:
   output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
 
 scope Test_BI24_company_True_True:
-  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
-  definition result.acquisition_value_of_shares equals $10,000.00
-  definition result.shares_over_25_percent_of_capital equals $0.00
+  definition result.contributor_taxable_base equals $1,000,000.00
   definition result.taxpayer_is_woman equals true
-  definition result.taxable_base equals $1,000,000.00
-  definition result.innovative_or_silver_economy_company equals true
+  definition result.investments equals [Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $10,000.00 -- shares_over_25_percent_of_capital: $0.00 -- innovative_or_silver_economy_company: true }]
+  # Art. 90.1 y 2: porcentaje general o innovadora y aumento para mujeres.
   assertion result.new_company_investment_deduction = $4,000.00
 ```
 
@@ -446,12 +438,10 @@ declaration scope Test_BI24_company_over25:
   output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
 
 scope Test_BI24_company_over25:
-  # La metadata declara aparte el valor de participaciones excluido por exceder el 25 %; quedan 6.000 euros de base.
-  definition result.acquisition_value_of_shares equals $10,000.00
-  definition result.shares_over_25_percent_of_capital equals $4,000.00
+  definition result.contributor_taxable_base equals $1,000,000.00
   definition result.taxpayer_is_woman equals false
-  definition result.taxable_base equals $1,000,000.00
-  definition result.innovative_or_silver_economy_company equals false
+  definition result.investments equals [Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $10,000.00 -- shares_over_25_percent_of_capital: $4,000.00 -- innovative_or_silver_economy_company: false }]
+  # La metadata declara aparte el valor de participaciones excluido por exceder el 25 %; quedan 6.000 euros de base.
   assertion result.new_company_investment_deduction = $1,500.00
 ```
 
@@ -516,10 +506,22 @@ scope Test_BI24_fund_750_01:
 declaration scope Test_BI24_New_Company_20pct_Taxable_Base_Limit:
   output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
 scope Test_BI24_New_Company_20pct_Taxable_Base_Limit:
-  definition result.acquisition_value_of_shares equals $100,000.00
-  definition result.shares_over_25_percent_of_capital equals $0.00
+  definition result.investments equals [Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $100,000.00 -- shares_over_25_percent_of_capital: $0.00 -- innovative_or_silver_economy_company: false }]
   definition result.taxpayer_is_woman equals false
-  definition result.innovative_or_silver_economy_company equals false
-  definition result.taxable_base equals $500.00
+  definition result.contributor_taxable_base equals $500.00
   assertion result.new_company_investment_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_BI24_Aggregated_Annual_Cap:
+  output result scope Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestmentDeduction
+
+scope Test_BI24_Aggregated_Annual_Cap:
+  definition result.investments equals [
+    Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $10,000.00 -- shares_over_25_percent_of_capital: $0.00 -- innovative_or_silver_economy_company: false };
+    Bizkaia_business_investment_deductions.BizkaiaNewCompanyInvestment { -- acquisition_value_of_shares: $10,000.00 -- shares_over_25_percent_of_capital: $0.00 -- innovative_or_silver_economy_company: true }]
+  definition result.taxpayer_is_woman equals false
+  definition result.contributor_taxable_base equals $1,000.00
+  assertion result.new_company_investment_deduction = $200.00
 ```

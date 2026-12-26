@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W2-NA-44",
+  "role": "oracle",
+  "module": "Navarre_joint_filing",
+  "thresholds_verified": [
+    "$60,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "73.3",
+      "summary": "La cuota íntegra conjunta suma las cuotas individuales obtenidas tras aplicar separadamente las reglas a cada miembro.",
+      "adr": null
+    },
+    {
+      "article": "75.1",
+      "summary": "El umbral de rentas para el conjunto de la unidad familiar es de 60.000 euros.",
+      "adr": null
+    },
+    {
+      "article": "75.4",
+      "summary": "El incremento de 668 euros corresponde a la unidad monoparental y no procede si conviven ambos progenitores o existe custodia compartida.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_family_unit.catala_en.md --file src/ccaa/2026/navarra/navarre_joint_filing.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.26
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l290",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l290 --backend ocaml --summary src/ccaa/tests/test_navarre_income_estimation.catala_en.md src/ccaa/tests/test_navarre_income_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md src/ccaa/tests/test_navarre_joint_filing.catala_en.md src/ccaa/tests/test_navarre_joint_filing_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l290 --backend python --summary src/ccaa/tests/test_navarre_income_estimation.catala_en.md src/ccaa/tests/test_navarre_income_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md src/ccaa/tests/test_navarre_joint_filing.catala_en.md src/ccaa/tests/test_navarre_joint_filing_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l290 --backend c --summary src/ccaa/tests/test_navarre_income_estimation.catala_en.md src/ccaa/tests/test_navarre_income_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_family_unit.catala_en.md src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md src/ccaa/tests/test_navarre_joint_filing.catala_en.md src/ccaa/tests/test_navarre_joint_filing_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

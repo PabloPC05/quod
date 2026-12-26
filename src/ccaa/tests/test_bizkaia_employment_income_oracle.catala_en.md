@@ -193,5 +193,6 @@ scope Test_BI03_Stock_Option_Generation_Limit_Oracle:
   definition result.disability_degree_qualifies equals false
   definition result.regulatory_limit_per_generation_year equals $10,000.00
   definition result.employment_income_items equals [Bizkaia_employment_income.BizkaiaEmploymentIncomeItem { -- kind: StockOptionExercise -- gross_amount: $100,000.00 -- generation_period_years: 6 -- notoriously_irregular: false -- periodic_or_recurring: false -- stock_option_exercise: true }]
-  assertion result.integrating_amount = 30000.000
+  assertion result.integrating_amount = 70000.000
+  assertion result.gross_employment_income = $70,000.00
 ```

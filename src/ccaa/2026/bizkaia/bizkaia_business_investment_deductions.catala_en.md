@@ -22,14 +22,18 @@ declaration scope BizkaiaWorkerParticipationDeduction:
   input taxpayer_is_woman content boolean
   output worker_participation_deduction content money
 
+declaration structure BizkaiaNewCompanyInvestment:
+  # Arts. 90.1 a 3: cada inversión conserva su clasificación y la parte excluida por superar
+  # el 25 % de participación.
+  data acquisition_value_of_shares content money
+  data shares_over_25_percent_of_capital content money
+  data innovative_or_silver_economy_company content boolean
+
 declaration scope BizkaiaNewCompanyInvestmentDeduction:
-  # Art. 90.1 y 90.2: 25 % (30 % si mujer) y 35 % (40 % si mujer) para innovadoras o economía
-  # plateada; art. 90.3: la base excluye la participación superior al 25 % del capital.
-  input acquisition_value_of_shares content money
-  input shares_over_25_percent_of_capital content money
+  # Art. 90.7: aplicar una sola vez al total del período el 20 % de la base liquidable.
+  input investments content list of BizkaiaNewCompanyInvestment
   input taxpayer_is_woman content boolean
-  input innovative_or_silver_economy_company content boolean
-  input taxable_base content money
+  input contributor_taxable_base content money
   output new_company_investment_deduction content money
 
 declaration scope BizkaiaEuropeanFundsDeduction:
@@ -165,11 +169,21 @@ scope BizkaiaWorkerParticipationDeduction:
         + Decimal.min of ((decimal of $6,000.00), ((decimal of (Money.max of ($0, amounts_financed_by_basque_public_funds_loans))) * 10%)))
 
 scope BizkaiaNewCompanyInvestmentDeduction:
-  # Art. 90.1 a 3: base por valor de adquisición que no exceda el 25 % de participación.
+  # Arts. 90.1 a 3: sumar en decimal los importes de cada inversión tras excluir la parte
+  # correspondiente a participaciones superiores al 25 %; art. 90.7: limitar el total anual.
   definition new_company_investment_deduction equals
-    $1.00 * (Decimal.min of ((Decimal.max of 0.0, ((decimal of taxable_base) * 20%)), (if innovative_or_silver_economy_company then
-      (if taxpayer_is_woman then 40% else 35%) * (decimal of (Money.max of ($0, (acquisition_value_of_shares - shares_over_25_percent_of_capital))))
-      else (if taxpayer_is_woman then 30% else 25%) * (decimal of (Money.max of ($0, (acquisition_value_of_shares - shares_over_25_percent_of_capital)))))))
+    let investment_deduction_before_annual_limit equals
+      Decimal.sum of (map each investment among investments to
+        let eligible_investment equals Decimal.max of 0.0,
+          ((decimal of investment.acquisition_value_of_shares)
+            - (decimal of investment.shares_over_25_percent_of_capital)) in
+        eligible_investment *
+          (if investment.innovative_or_silver_economy_company then
+            (if taxpayer_is_woman then 40% else 35%)
+          else (if taxpayer_is_woman then 30% else 25%))) in
+    money of (Decimal.min of
+      (Decimal.max of 0.0, (decimal of contributor_taxable_base) * 20%),
+      investment_deduction_before_annual_limit)
 
 scope BizkaiaEuropeanFundsDeduction:
   # Art. 90 bis.1 y 2: 15 % con límite anual de 750 euros.
