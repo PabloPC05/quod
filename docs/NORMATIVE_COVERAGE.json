@@ -750,8 +750,8 @@
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
-        "auditado": 10,
-        "contrastado": 13,
+        "auditado": 15,
+        "contrastado": 8,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -770,10 +770,10 @@
         "with_module_of_total": 24.8
       },
       "norm_precepts": {
-        "auditado": 24,
-        "auditado_with_auditor_report": 24,
+        "auditado": 36,
+        "auditado_with_auditor_report": 36,
         "computational": 196,
-        "contrastado": 26,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1493,10 +1493,10 @@
       "ccaa": "navarra",
       "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
       "counts": {
-        "auditado": 24,
-        "auditado_with_auditor_report": 24,
+        "auditado": 36,
+        "auditado_with_auditor_report": 36,
         "computational": 196,
-        "contrastado": 26,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1977,17 +1977,17 @@
       "ccaa": null,
       "commit": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
       "counts": {
-        "auditado": 11,
-        "auditado_with_auditor_report": 11,
+        "auditado": 20,
+        "auditado_with_auditor_report": 20,
         "computational": 317,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 18,
         "no_computacional_auto": 12,
         "no_computacional_explicit": 6,
-        "pendiente": 306,
-        "pendiente_with_code": 9,
-        "pendiente_with_module": 9,
+        "pendiente": 297,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 297,
         "planned_only": 0,
         "total": 335,
@@ -2002,14 +2002,14 @@
       "norm_id": "LGT_58_2003",
       "percentages": {
         "non_computational_of_total": 5.4,
-        "verified_of_computational": 3.5,
-        "verified_of_total": 3.3,
+        "verified_of_computational": 6.3,
+        "verified_of_total": 6.0,
         "with_module_of_computational": 6.3,
         "with_module_of_total": 6.0
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2642,8 +2642,8 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 309,
-        "contrastado": 19,
+        "auditado": 314,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -2656,8 +2656,8 @@
       "modules_with_effective_catala": 332,
       "planned_without_src_file": 22,
       "precepts_by_state": {
-        "auditado": 297,
-        "contrastado": 26,
+        "auditado": 309,
+        "contrastado": 14,
         "en_curso": 0,
         "pendiente": 31,
         "validado_aeat": 0
@@ -2726,29 +2726,29 @@
     "6": {
       "label": "Oleada 6 — LGT deuda y sanciones",
       "modules_by_state": {
-        "auditado": 8,
+        "auditado": 14,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 6,
+        "pendiente": 0,
         "validado_aeat": 0
       },
       "modules_in_src": 14,
-      "modules_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 14,
-      "modules_verified_pct": 57.1,
+      "modules_verified_pct": 100.0,
       "modules_with_effective_catala": 14,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 11,
+        "auditado": 20,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 9,
+        "pendiente": 0,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 20,
-      "precepts_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
-      "precepts_verified_pct": 55.0,
+      "precepts_progress_bar": "████████████████████",
+      "precepts_verified_pct": 100.0,
       "wave": "6"
     }
   },
@@ -9596,7 +9596,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_income_individualization",
               "module_path": "src/ccaa/2026/navarra/navarre_income_individualization.catala_en.md",
               "ticket_ids": [
@@ -9606,7 +9606,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "16aa35e0f8fe823134c3a6f0098230e1804ad559909c5dbf87c8b98d6b7b89af",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Individualización de los rendimientos del trabajo."
         },
         "art-20": {
@@ -9684,7 +9684,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_income_individualization",
               "module_path": "src/ccaa/2026/navarra/navarre_income_individualization.catala_en.md",
               "ticket_ids": [
@@ -9694,7 +9694,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b7e9201112109abbe76b21e7c64bd73f055fb016575baaa6e281a6db41c8bd8d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Individualización de los rendimientos del capital."
         },
         "art-24": {
@@ -9772,7 +9772,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_movable_capital_gross",
               "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
               "ticket_ids": [
@@ -9782,7 +9782,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "e2613ff66b10c69469d623b40aadca9e2740c8170a811ce8a25abe590fa03e0c",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Rendimientos íntegros del capital mobiliario."
         },
         "art-28": {
@@ -9794,7 +9794,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_movable_capital_gross",
               "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
               "ticket_ids": [
@@ -9804,7 +9804,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1ca3b5baac9f3c4eec32e14f9f67d676a0b24ff30498faeebfb25194d7e29ed1",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Rendimientos obtenidos por la participación en fondos propios de cualquier tipo de entidad."
         },
         "art-29": {
@@ -9816,7 +9816,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_movable_capital_gross",
               "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
               "ticket_ids": [
@@ -9826,7 +9826,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "612659cec99cc5adcdc9eda4b63190252b58a4f3c717ae449200f58ff646e19e",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Rendimientos obtenidos por la cesión a terceros de capitales propios."
         },
         "art-30": {
@@ -9992,7 +9992,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_business_assets",
               "module_path": "src/ccaa/2026/navarra/navarre_business_assets.catala_en.md",
               "ticket_ids": [
@@ -10002,7 +10002,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "44985986b1f110172a4c08b728acf03debb1e534e9008ca2a450c46107f11ebe",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Elementos patrimoniales afectos a actividades empresariales o profesionales."
         },
         "art-38": {
@@ -10014,7 +10014,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_business_assets",
               "module_path": "src/ccaa/2026/navarra/navarre_business_assets.catala_en.md",
               "ticket_ids": [
@@ -10024,7 +10024,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d3d7378adb3254fdd8fd3ddcf79071fa070d973b2ba064cc5786a5471a3d0235",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Individualización de los rendimientos de las actividades empresariales o profesionales."
         },
         "art-39": {
@@ -10102,7 +10102,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_capital_gains_valuation",
               "module_path": "src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md",
               "ticket_ids": [
@@ -10112,7 +10112,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4f8fe4e693b0a206484637ffebfe5b80e4af8ace2c77f90dffd085b21d2cd186",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Valores de adquisición y transmisión."
         },
         "art-42": {
@@ -10124,7 +10124,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_capital_gains_valuation",
               "module_path": "src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md",
               "ticket_ids": [
@@ -10134,7 +10134,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "74434b5d1f5c0430b7547877c09b838eefc44d90231a059c226c933458660b77",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Adquisición o transmisión a título lucrativo."
         },
         "art-43": {
@@ -10200,7 +10200,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_income_individualization",
               "module_path": "src/ccaa/2026/navarra/navarre_income_individualization.catala_en.md",
               "ticket_ids": [
@@ -10210,7 +10210,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "12473715cb4439fea49fce73ab22709224f6331bd8743ae2faa559d871c56c98",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Individualización de los incrementos y disminuciones patrimoniales."
         },
         "art-47": {
@@ -10544,7 +10544,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_tax_liability",
               "module_path": "src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md",
               "ticket_ids": [
@@ -10554,7 +10554,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "720d0837a5cf0387a8f98da7b46dd8fd7e28047edd769a58a49bd7cc7ea162fd",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Cuota líquida."
         },
         "art-62": {
@@ -10632,7 +10632,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_tax_liability",
               "module_path": "src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md",
               "ticket_ids": [
@@ -10642,7 +10642,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "28e2c4dde2e2ed01676bb6765a87960b96a95476f4c75d06e81ef7927837c406",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Cuota diferencial."
         },
         "art-67": {
@@ -14787,7 +14787,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_gradation_and_reductions",
               "module_path": "src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md",
               "ticket_ids": [
@@ -14797,7 +14797,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "bb245315c31977fcd9419a64b40797026f3ee466441de9f3d5e09d9371d9b578",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Criterios de graduación de las sanciones tributarias."
         },
         "art-188": {
@@ -14809,7 +14809,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_gradation_and_reductions",
               "module_path": "src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md",
               "ticket_ids": [
@@ -14819,7 +14819,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "df965ae26fde8b17551eaffacf91681854f02cc91ebc5c5a6a1080ad8bbbd8ac",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Reducción de las sanciones."
         },
         "art-191": {
@@ -14831,7 +14831,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_failure_to_pay",
               "module_path": "src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md",
               "ticket_ids": [
@@ -14841,7 +14841,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f9eee776fa88b360cfd032da367f588c395bc12be0e3cef7dacda9c1d75144fb",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Infracción tributaria por dejar de ingresar la deuda tributaria que debiera resultar de una autoliquidación."
         },
         "art-192": {
@@ -14853,7 +14853,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_assessment_and_refunds",
               "module_path": "src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md",
               "ticket_ids": [
@@ -14863,7 +14863,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b84f387d1bc0002e89df782dd66c9845bca9b899cd24c38997b321a194d62076",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Infracción tributaria por incumplir la obligación de presentar de forma completa y correcta declaraciones o documentos necesarios para practicar liquidaciones."
         },
         "art-193": {
@@ -14875,7 +14875,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_assessment_and_refunds",
               "module_path": "src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md",
               "ticket_ids": [
@@ -14885,7 +14885,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7b07dd13886a31a04de315a37fc7a68fd36c6cd24e0598977aee919623cc3753",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Infracción tributaria por obtener indebidamente devoluciones."
         },
         "art-194": {
@@ -14897,7 +14897,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_improper_requests_and_offsets",
               "module_path": "src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md",
               "ticket_ids": [
@@ -14907,7 +14907,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d92f4700d191f4a962cd525b4497fa108d011a19ba4c6d56e49829e6b5e75416",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Infracción tributaria por solicitar indebidamente devoluciones, beneficios o incentivos fiscales."
         },
         "art-195": {
@@ -14919,7 +14919,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_improper_requests_and_offsets",
               "module_path": "src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md",
               "ticket_ids": [
@@ -14929,7 +14929,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "866c4567047222c18fa91b7c81652b207e8c1cf17b4f69bbd77eedbbc0cf8b9a",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Infracción tributaria por determinar o acreditar improcedentemente partidas positivas o negativas o créditos tributarios aparentes."
         },
         "art-206-bis": {
@@ -14941,7 +14941,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_penalty_norm_conflict",
               "module_path": "src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md",
               "ticket_ids": [
@@ -14951,7 +14951,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ebb08cb5a95d4f32068e058818a2b4355b8b33063e1ee9bb2ef7805559bc122f",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Infracción en supuestos de conflicto en la aplicación de la norma tributaria."
         },
         "art-26": {
@@ -15117,7 +15117,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lgt_prescription_interruption",
               "module_path": "src/lgt/2026/lgt_prescription_interruption.catala_en.md",
               "ticket_ids": [
@@ -15127,7 +15127,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3afba36e22dcade35d1ec8f3bda667816c025001ed79562d75a13b5235245059",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Interrupción de los plazos de prescripción."
         }
       },
@@ -31007,10 +31007,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_business_assets",
@@ -31029,6 +31029,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31131,10 +31132,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_capital_gains_valuation",
@@ -31153,6 +31154,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31413,10 +31415,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_income_individualization",
@@ -31436,6 +31438,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31445,10 +31448,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_movable_capital_gross",
@@ -31468,6 +31471,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31639,10 +31643,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_tax_liability",
@@ -31661,6 +31665,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -33319,10 +33324,10 @@
       "wave": "6"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lgt_penalty_assessment_and_refunds",
@@ -33341,6 +33346,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -33386,7 +33392,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lgt_penalty_failure_to_pay",
@@ -33418,7 +33424,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lgt_penalty_gradation_and_reductions",
@@ -33451,7 +33457,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lgt_penalty_improper_requests_and_offsets",
@@ -33484,7 +33490,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lgt_penalty_norm_conflict",
@@ -33548,7 +33554,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lgt_prescription_interruption",
@@ -36013,14 +36019,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 312,
+      "auditado_with_auditor_json": 323,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 382,
-        "contrastado": 19,
+        "auditado": 393,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 62,
+        "pendiente": 56,
         "validado_aeat": 11
       },
       "planned_without_src_file": 41,
@@ -36030,23 +36036,23 @@
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 7.8,
-      "verified_of_total": 7.4,
+      "verified_of_computational": 8.0,
+      "verified_of_total": 7.5,
       "with_module_of_computational": 9.1,
       "with_module_of_total": 8.6
     },
     "precepts": {
-      "auditado": 514,
-      "auditado_with_auditor_report": 325,
+      "auditado": 535,
+      "auditado_with_auditor_report": 346,
       "computational": 6898,
-      "contrastado": 26,
+      "contrastado": 14,
       "en_curso": 6,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6352,
-      "pendiente_with_code": 76,
-      "pendiente_with_module": 84,
+      "pendiente": 6343,
+      "pendiente_with_code": 67,
+      "pendiente_with_module": 75,
       "pendiente_without_module": 6268,
       "planned_only": 57,
       "total": 7343,

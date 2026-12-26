@@ -89,13 +89,13 @@ scope Test_NA11_Below_Five_Years:
   definition result.acquisition_value_of_shares equals $6,000.00
   definition result.equity_value_last_closed_year equals $10,000.00
   definition result.holding_years equals 4
-  definition result.group_participation_percentage equals 1.0
+  definition result.group_participation_percentage equals 0.99
   definition result.interest_income equals $0
   definition result.transfer_value_of_financial_assets equals $0
   definition result.acquisition_value_of_financial_assets equals $0
   definition result.accessory_expenses equals $0
   definition result.homogeneous_assets_acquired_within_two_months equals false
-  assertion result.movable_capital_income_gross = $0.00
-  assertion result.adjusted_acquisition_value = $1,000.00
+  assertion result.movable_capital_income_gross = $4,000.00
+  assertion result.adjusted_acquisition_value = $5,000.00
 
 ```

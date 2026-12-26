@@ -36,9 +36,9 @@ Texto fijado: `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, artículos **27**
    negatividad).
 5. **Art. 28.e) — derechos económicos de carácter especial.** La interfaz congelada no trae una
    magnitud para esas cantidades; solo `holding_years` y `group_participation_percentage`. El texto
-   exige al menos cinco años ininterrumpidos y un 1 % conjunto de participación, pero los dividendos
-   del art. 28.a) no dependen de esos requisitos. Los casos §3.17 y §3.18 documentan sus valores
-   frontera sin alterar el tratamiento de los dividendos.
+   exige al menos cinco años ininterrumpidos y un 1 % conjunto de participación para ese supuesto.
+   Esos requisitos no condicionan la regla de prima de emisión del art. 28.d); el caso §3.17
+   comprueba que la prima sujeta al límite de fondos propios se calcula aunque no se alcance ninguno.
 6. **Redondeo único.** Los componentes se suman en `decimal` y se convierten a `money` una sola vez
    por salida (ADR 003 §3.d), con redondeo al céntimo más próximo y mitad alejándose de cero.
 
@@ -454,21 +454,21 @@ scope Test_Oracle_Navarra_W2NA11_Holding_Four_Years_Dividends_Still_Gross:
 declaration scope Test_Oracle_Navarra_W2NA11_Participation_Below_One_Percent:
   output result scope Navarre_movable_capital_gross.NavarreMovableCapitalGross
 scope Test_Oracle_Navarra_W2NA11_Participation_Below_One_Percent:
-  # Art. 28.e) e'): participación del 0,99 %, por debajo del 1 % del supuesto de
-  # derechos especiales. Los dividendos del art. 28.a) siguen siendo íntegros:
-  # 1.000,00.
-  definition result.dividends_received equals $1,000.00
-  definition result.share_premium_distribution equals $0.00
-  definition result.acquisition_value_of_shares equals $0.00
-  definition result.equity_value_last_closed_year equals $0.00
-  definition result.holding_years equals 5
+  # Art. 28.d): con D = 10.000,00 - 6.000,00 = 4.000,00, tributan 4.000,00
+  # de la prima aunque la participación sea 0,99 % y la tenencia solo cuatro años;
+  # esos requisitos pertenecen al supuesto del art. 28.e), no al de esta letra.
+  definition result.dividends_received equals $0.00
+  definition result.share_premium_distribution equals $5,000.00
+  definition result.acquisition_value_of_shares equals $6,000.00
+  definition result.equity_value_last_closed_year equals $10,000.00
+  definition result.holding_years equals 4
   definition result.group_participation_percentage equals 0.0099
   definition result.interest_income equals $0.00
   definition result.transfer_value_of_financial_assets equals $0.00
   definition result.acquisition_value_of_financial_assets equals $0.00
   definition result.accessory_expenses equals $0.00
   definition result.homogeneous_assets_acquired_within_two_months equals false
-  assertion result.movable_capital_income_gross = $1,000.00
-  assertion result.adjusted_acquisition_value = $0.00
+  assertion result.movable_capital_income_gross = $4,000.00
+  assertion result.adjusted_acquisition_value = $5,000.00
   assertion result.deferred_negative_income = $0.00
 ```

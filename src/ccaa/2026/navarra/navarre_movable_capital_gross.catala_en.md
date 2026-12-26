@@ -98,8 +98,7 @@ declaration scope NavarreMovableCapitalGross:
 scope NavarreMovableCapitalGross:
   # Art. 28.d): la prima reduce el coste hasta su anulación; el exceso es rendimiento.
   definition premium_adjustment equals
-    if group_participation_percentage >= 1% and holding_years >= 5
-      and equity_value_last_closed_year > acquisition_value_of_shares
+    if equity_value_last_closed_year > acquisition_value_of_shares
     then Decimal.min of
       (decimal of acquisition_value_of_shares),
       ((decimal of share_premium_distribution)

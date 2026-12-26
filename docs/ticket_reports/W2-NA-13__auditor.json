@@ -1,0 +1,40 @@
+{
+  "ticket_id": "W2-NA-13",
+  "role": "auditor",
+  "module": "Navarre_income_individualization",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "19, 23 y 46",
+      "summary": "La transcripción coincide con la fuente. Las cuotas de titularidad llegan como dato del llamador según ADR 075; la distribución se calcula en decimal y convierte al final.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l301 --backend ocaml src/ccaa/tests/test_navarre_income_individualization.catala_en.md src/ccaa/tests/test_navarre_income_individualization_oracle.catala_en.md src/ccaa/tests/test_navarre_business_income.catala_en.md src/ccaa/tests/test_navarre_business_income_oracle.catala_en.md src/ccaa/tests/test_navarre_business_estimation.catala_en.md src/ccaa/tests/test_navarre_business_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_business_assets.catala_en.md src/ccaa/tests/test_navarre_business_assets_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains.catala_en.md src/ccaa/tests/test_navarre_capital_gains_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains_valuation.catala_en.md src/ccaa/tests/test_navarre_capital_gains_valuation_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l301 --backend python src/ccaa/tests/test_navarre_income_individualization.catala_en.md src/ccaa/tests/test_navarre_income_individualization_oracle.catala_en.md src/ccaa/tests/test_navarre_business_income.catala_en.md src/ccaa/tests/test_navarre_business_income_oracle.catala_en.md src/ccaa/tests/test_navarre_business_estimation.catala_en.md src/ccaa/tests/test_navarre_business_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_business_assets.catala_en.md src/ccaa/tests/test_navarre_business_assets_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains.catala_en.md src/ccaa/tests/test_navarre_capital_gains_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains_valuation.catala_en.md src/ccaa/tests/test_navarre_capital_gains_valuation_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l301 --backend c src/ccaa/tests/test_navarre_income_individualization.catala_en.md src/ccaa/tests/test_navarre_income_individualization_oracle.catala_en.md src/ccaa/tests/test_navarre_business_income.catala_en.md src/ccaa/tests/test_navarre_business_income_oracle.catala_en.md src/ccaa/tests/test_navarre_business_estimation.catala_en.md src/ccaa/tests/test_navarre_business_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_business_assets.catala_en.md src/ccaa/tests/test_navarre_business_assets_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains.catala_en.md src/ccaa/tests/test_navarre_capital_gains_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains_valuation.catala_en.md src/ccaa/tests/test_navarre_capital_gains_valuation_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-13 --role auditor --base HEAD",
+      "status": "ok"
+    }
+  ]
+}

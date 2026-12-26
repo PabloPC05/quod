@@ -14,141 +14,60 @@
   ],
   "decisions": [
     {
-      "article": "191.1, párrafo cuarto",
-      "summary": "«La base de la sanción será la cuantía no ingresada en la autoliquidación como consecuencia de la comisión de la infracción»: la salida `sanction_base` es la entrada `unpaid_amount` tal cual, sin acotar en $0, de modo que un importe negativo conserva su signo y deja ver el error del llamador (ADR 003 §4.1). Verificado en los dos casos negativos del Coder (`-$1,000.00`) y en `Negative_Unpaid` / `Negative_Unpaid_With_Ocultation` del Oracle (`-$1,234.56`, ambos leves por ser «inferior o igual a 3.000 euros»).",
-      "adr": "003"
-    },
-    {
-      "article": "191.5",
-      "summary": "«se entenderá que la cuantía no ingresada es el resultado de adicionar al importe de la devolución obtenida indebidamente la cuantía total que hubiera debido ingresarse en la autoliquidación»: la base es la suma algebraica de las dos entradas y no incluye `unpaid_amount`, que es literal («adicionar», no «se sumará además»). Es una suma de `money`, exacta al céntimo y sin redondeo que arrastrar (ADR 003 §3.b). Comprobado a mano en `Base_Refund_One_Cent` (0,01 + 2.000,00 = 2.000,01), `Base_Refund_Grave` (2.000,00 + 2.000,00 = 4.000,00), `Base_Refund_Negative_Total` (1.000,00 + (−500,00) = 500,00) y en los dos casos del Coder sobre la frontera del 3.000.",
-      "adr": "003"
-    },
-    {
-      "article": "191.5",
-      "summary": "Las dos consecuencias del apartado se publican como salidas propias y ambas valen lo mismo que el supuesto: «el perjuicio económico es del 100 por ciento» (`economic_damage_is_one_hundred_percent`) y «no será sancionable la infracción a la que se refiere el artículo 193» (`article_193_penalty_excluded`). El supuesto se dispara con `refund_improperly_obtained > $0`, que es la lectura de «hubiera obtenido indebidamente una devolución» sobre la única magnitud que el precepto nombra; la segunda premisa del apartado («como consecuencia de la regularización practicada procediera la imposición de una sanción de las reguladas en este artículo») queda como precondición del llamador, documentada al lado del scope (ADR 003 §4.4) y no como valor inventado.",
-      "adr": "003"
-    },
-    {
-      "article": "191.2",
-      "summary": "«inferior o igual a 3.000 euros» es `<=` y «superior a 3.000 euros» es `>`: el valor exacto pertenece al tramo inferior, así que 3.000,00 euros con ocultación sigue siendo leve y la grave empieza en 3.000,01 (ADR 003 §1.1 y §1.2). La frontera está probada con sus tres literales en los dos ficheros: `$2,999.99`, `$3,000.00` y `$3,000.01` (Coder: `Test_Art191_2_Leve_Base_Exacta_Tres_Mil_Con_Ocultacion`, `…_Dos_Mil_Novecientos_Noventa_Y_Nueve_Centimos`, `Test_Art191_3_Grave_Base_Tres_Mil_Un_Centimo_Con_Ocultacion`; Oracle: los cinco casos `Threshold_*`).",
-      "adr": "003"
-    },
-    {
-      "article": "191.2, 191.3, 191.4 y 191.6",
-      "summary": "La escala se modela con `label` y `exception` encadenadas en el orden de prelación del texto (`art_191_2_leve` ← `art_191_3_grave` ← `art_191_4_muy_grave` ← `art_191_6_leve_por_regularizacion_posterior`), sin hermanar excepciones y sin ninguna condición negativa en la regla base: no hay ningún `not` que silencie un `Conflict`, que es lo que prohíbe AGENTS.md §1.2 y fija ADR 003 §4.3. La única condición negativa del módulo (línea 320) es la del párrafo segundo del apartado 6, que es literal del BOE —«Lo previsto en este apartado no será aplicable cuando la autoliquidación presentada incluya ingresos correspondientes a conceptos y períodos impositivos respecto a los que se hubiera notificado previamente un requerimiento de la Administración tributaria»— y no un atajo: la excepción ya está declarada con `exception`, de modo que el `not` no evita ningún conflicto, solo transcribe el párrafo. Verificado en `Test_Art191_6_Leve_Por_Regularizacion_Posterior` (leve sobre una muy grave por medios fraudulentos) y `Test_Art191_6_No_Aplicable_Con_Requerimiento_Previo` (vuelve a muy grave), y en `Art191Six_Overrides_Very_Serious` / `Art191Six_Blocked_By_Prior_Requirement` / `Art191Six_Not_Invoked` / `Art191Six_With_Refund` del Oracle.",
-      "adr": "003"
-    },
-    {
-      "article": "191.2.b) y 191.3.b)",
-      "summary": "«superior al 10 por ciento» es `>` y «superior al 10 por ciento e inferior o igual al 50 por ciento» es `> 10% and <= 50%`: el 10 por ciento exacto no alcanza la grave y el 50 por ciento exacto sí. La incidencia entra como fracción `decimal` ya calculada y se compara en `decimal`, nunca en `money` (ADR 003 §3.a). Probado con `0.0999`, `0.1` y `0.1001` y con `0.4999`, `0.5` y `0.5001` en los dos ficheros, más `Incidence_Above_Threshold_Small_Base` (0,11 con base de $100,00) e `Incidence_Negative` del Oracle.",
-      "adr": "003"
-    },
-    {
-      "article": "191.2.c), 191.3.c) y 191.4, párrafo segundo",
-      "summary": "El cociente de retenciones se calcula en `decimal` sobre la base de la sanción y se compara en `decimal` con el 50 por ciento, sin producto ni división sobre `money` (ADR 003 §3.a). «inferior o igual al 50 por ciento» deja la grave con 5.000,00 sobre 10.000,00 y el 50,01 por ciento pasa a muy grave; probado con `$4,999.00`/`$5,000.00`/`$5,001.00` (Coder) y `$499.99`/`$500.00`/`$500.01` (Oracle) sobre base de mil, más `Withholdings_One_Cent` (un céntimo ya excluye la leve por la letra c), `Withholdings_Over_Base` (200 por ciento) y `Withholdings_Negative`. Con base de la sanción de $0,00 el cociente está indefinido y se publica `Absent` en lugar de un `0.0`, con el denominador blindado con `Money.max of …, ($0.01)` y paréntesis en el segundo argumento (ADR 003 §3.e.4 y §3.b).",
-      "adr": "003"
-    },
-    {
-      "article": "191.3, párrafo segundo, y 191.4, párrafo primero",
-      "summary": "«La utilización de medios fraudulentos determinará que la infracción sea calificada en todo caso como muy grave» se resuelve por el encadenamiento (`fraudulent_means_used` en la excepción de la muy grave), no por una negación de la grave: probado en `Fraudulent_Means_Tiny_Base` ($100,00), `Fraudulent_Means_No_Ocultation` y `Fraudulent_Means_With_Documents`, donde la muy grave prevalece aunque no haya ocultación ni base grande.",
-      "adr": "003"
-    },
-    {
-      "article": "191.2, párrafo cuarto; 191.3, párrafo cuarto, y 191.4, párrafo tercero",
-      "summary": "Los porcentajes de multa son los del precepto: 50 por ciento la leve, del 50 al 100 la grave y del 100 al 150 la muy grave, y se publican como fracciones `decimal` (`0.5`, `0.5` a `1.0`, `1.0` a `1.5`) para que el importe lo obtenga el consumidor con un único producto `money * decimal` (nota de redondeo del ticket y ADR 003 §3.d). El incremento del mínimo por los criterios del art. 187.1 lo aplica W6-SAN-07, que es el reparto que evita encadenar dos productos sobre `money`. Comprobado en las tres clases con `Threshold_3000_01_With_Ocultation` (máximo 1.0) y `Withholdings_500_01` (mínimo 1.0).",
-      "adr": "003"
-    },
-    {
-      "article": null,
-      "summary": "Redondeo único: el módulo no multiplica ni divide ningún `money`. Los dos cocientes que el texto pide se hacen y se comparan en `decimal`; el único `internal … content money` (`sanction_base_amount`) es una suma de dos importes legales, exacta al céntimo, y no queda entre dos operaciones, así que no hay segundo redondeo que evitar (ADR 003 §3.d y §3.c.1; ADR 004 §10; ADR 007 §16 y §18). El suelo `$0` de las deducciones (ADR 003 §4.1) no tiene punto de aplicación: este módulo no calcula ninguna deducción en cuota. Las fracciones no se acotan en `[0, 1]` porque no prorratean ningún importe, y la de retenciones admite legítimamente valores por encima de 1 (art. 191.4 no pone techo); así lo fija `Withholdings_Over_Base` (2,0) en el Oracle.",
-      "adr": "003"
-    },
-    {
-      "article": null,
-      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo es idéntico byte a byte al `catala_metadata` de `docs/wave6_backlog/lgt_sanciones.json` y su SHA-256 es 3cbc91f75239703f79af7198b9b3f91a85347925b149a61d68566e58d893879b, la huella declarada por el Planner. Los diez `input`, los tres `internal`, las seis `output` y la ausencia de sub-scopes son los congelados; `check_repo.py` en verde y `freeze_interface_findings` sin hallazgos de `produces_scope` ni de `subscope_from_name`. Las cinco `consumes` que el fragmento marca `status: mismatch` (W6-SAN-02 declara `false_or_falsified_documents_used` e `incorrect_bookkeeping_share` como `input`/`internal`, no como `output`) están declaradas así en el fragmento con su nota del Integrador: el módulo las recibe como entradas, que es lo que manda la metadata congelada.",
+      "article": "191.1 a 191.6",
+      "summary": "La transcripción legal coincide byte a byte con la fuente. La condición negativa de 191.6 corresponde a la excepción explícita «no será aplicable cuando…» y se aplica sobre la clasificación encadenada como excepción, no para silenciar un Conflict.",
       "adr": null
     },
     {
-      "article": null,
-      "summary": "Literalidad: los 49 párrafos del art. 191 (sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3816-3864) se transcriben sin resumir ni parafrasear, comprobados byte a byte además de con el script; el bloque de `## 1.` del módulo y el bloque ```` ```text ```` del Oracle son iguales al rango de `sources/` carácter a carácter, sin la redacción 2027 en ninguna parte. `check_legal_text.py --file` devuelve 0 y los 38 párrafos detectados como legales cuadran con la fuente (24 idénticos byte a byte; el resto son las citas cortas de los apartados de decisiones, todas presentes en el artículo). La única nota `<small>` o de vigencia no aparece en este precepto.",
-      "adr": null
-    },
-    {
-      "article": null,
-      "summary": "Devengo: el módulo no mide ninguna circunstancia personal o familiar ni ninguna edad, y la interfaz congelada no declara fechas, así que el art. 61.3.ª LGT, el `CompletedAge` con `reference_date = TaxPeriod.accrual_date` y la dualidad arts. 12 y 13 LIRPF / precepto de devengo de la norma fijada (ADR 001) no tienen punto de aplicación. El ticket no declara `boundary_dates`, y `check_boundaries.py` lo confirma al no exigírselas.",
-      "adr": "001"
-    },
-    {
-      "article": null,
-      "summary": "Tests que corren: 68 casos ejecutados y 0 fallos en `clerk test --backend interpret` sobre los dos ficheros, con `#[test]` real dentro de bloque ```` ```catala ```` (31 del Coder y 37 del Oracle; ni un `##[test]` ni un `#[Test]`). Los esperados del Oracle se recalcularon a mano desde el BOE uno a uno —la base del 191.1 y la suma del 191.5 en los cuatro `Base_*`, los cinco `Threshold_*`, la serie de la incidencia, la de las retenciones y la del apartado 6— y coinciden; el fichero del Oracle, además, se abstiene de fijar clase en el supuesto que el texto no cierra, que es la conducta correcta en un oráculo ciego. `check_boundaries.py` queda en verde con las clases `zero_divisor` y `negative_money` cubiertas ($0,00 y $0,01 de base, cuantía total del 191.5 en $0,00, importes negativos en las dos ramas).",
-      "adr": null
-    },
-    {
-      "article": null,
-      "summary": "Red de seguridad de la Oleada 2B, las diez reglas: (1) redondeo único, conforme —ni un producto ni una división sobre `money`, todo intermedio en `decimal`—; (2) no hay deducción que repartir ni tope que prorratear, el 191.5 suma y no reparte; (3) alcance literal: la escala alcanza exactamente a los apartados 2 a 4 y 6 del art. 191, que son los que el módulo cita, sin tocar el 192 ni el 193; (4) no hay discapacidad en el precepto, no aplica; (5) `produces[].scope` y `consumes` conformes con la metadata congelada, y `zero_divisor_fields` con la salvedad anotada abajo; (6) `#[test]` ejecutados, 68/68; (7) las tres fronteras de `$3,000.00` y de los porcentajes del 10, 50 y 100 por ciento presentes y `check_boundaries.py` en verde; (8) ningún `consumes` llega `via: subscope`, así que no hay `from_name` que retirar; (9) `verify-scope` corrido con `--base 8e11a6f42331a351b52b51bf7aaa950b1273a17a`, el `HEAD` de arranque; (10) el ticket ya está en `main`, la fila de `docs/COVERAGE.md:491` existe y `generate_symbol_index.py --check` queda en verde con 350 módulos.",
-      "adr": null
+      "article": "191.3 y 191.4",
+      "summary": "Los cocientes de retenciones se comparan en decimal y usan optional cuando la base es cero; los porcentajes se mantienen en decimal para que el consumidor haga un único producto monetario.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
     {
-      "article": "Zero-divisor del art. 191.3.c) y 191.4 («un porcentaje inferior o igual al 50 por ciento del importe de la base de la sanción»)",
-      "summary": "`docs/wave6_backlog/lgt_sanciones.json` (W6-SAN-03, `zero_divisor_fields`) nombra `sanction_base`, que la `catala-metadata` congelada declara como `output`, no como `input`/`context` de un scope ni como `data` de una estructura. Es el defecto de la regla 5 de la red de la 2B con el mismo patrón que W2-LR-14: `wire_wave2.freeze_interface_findings` lo devuelve como hallazgo («`zero_divisor_fields` cita `sanction_base` y la `catala-metadata` del ticket no lo declara como `input`/`context` de un scope ni como `data` de una estructura: el llamador no tiene campo que proteger»), pero `check_repo.py` no lo ve porque `check_fragment_freeze_interface` solo corre para la Oleada 2 (`check_repo.py:721`) y para el resto de oleadas únicamente comprueba la huella. No es divergencia del Coder —el fragmento es del Planner y la metadata está intacta— y el divisor real sí es la base de la sanción, que el llamador protege por sus entradas (`unpaid_amount` o `refund_improperly_obtained` + `total_amount_that_should_have_been_paid`); pero un fragmento de la Oleada 6 no puede citar un campo que su propia red de seguridad rechaza. La corrección no pide criterio jurídico: renombrar el campo a la entrada que lo produce, o extender la comprobación a las oleadas 4 a 6, es paso del Integrador al recongelar.",
+      "article": "191.2, párrafo segundo, b), y 191.4",
+      "summary": "El test Coder `Test_Art191_2_Leve_Llevanza_Incidencia_Cincuenta_Con_Cero_Uno_Sin_Medio_Fraudulento` combina incidencia 50,01 % con `fraudulent_means_used = false` y espera `Minor`. Esa combinación contradice la fuente: el art. 184.3.a) 3.º clasifica la incidencia superior al 50 % como anomalía sustancial, que W6-SAN-02 debe publicar como medio fraudulento; con entradas coherentes la clase resulta muy grave por 191.4. La prueba está fuera del contrato de entradas descrito, así que no contradice el resultado para entradas legales, pero fija una respuesta no derivable si el llamador viola esa precondición. El Oracle no afirma la clase en este caso.",
       "severity": "media",
       "needs_adr": false
     },
     {
-      "article": "191.2, párrafo segundo, b)",
-      "summary": "`src/lgt/tests/test_lgt_penalty_failure_to_pay.catala_en.md:336` (`Test_Art191_2_Leve_Llevanza_Incidencia_Cincuenta_Con_Cero_Uno_Sin_Medio_Fraudulento`) fija `incorrect_bookkeeping_incidence_share = 0.5001` con `fraudulent_means_used = false` y espera `Minor`. El BOE no admite esa clase en ese estado: «La infracción no será leve, cualquiera que sea la cuantía de la base de la sanción, en los siguientes supuestos: … b) Cuando la incidencia de la llevanza incorrecta de los libros o registros represente un porcentaje superior al 10 por ciento de la base de la sanción». El estado es además incoherente como llamada: el art. 184.3.a) 3.º («La apreciación de esta circunstancia requerirá que la incidencia de la llevanza incorrecta de los libros o registros represente un porcentaje superior al 50 por ciento del importe de la base de la sanción») hace que una incidencia por encima del 50 por ciento sea anomalía sustancial y, por tanto, medio fraudulento, que `LgtFraudulentMeans` (W6-SAN-02) ya calcula en `fraudulent_means_used`; con un llamador coherente el caso es siempre muy grave por el art. 191.4 y el hueco no se alcanza. El defecto es de forma: `Minor` no se deduce del texto y el Oracle, correctamente, se abstiene de fijar clase en ese supuesto (test_lgt_penalty_failure_to_pay_oracle.catala_en.md, §11.1). Basta declarar el caso fuera de dominio, como ya hace la decisión 6 del módulo, o retirarlo.",
+      "article": "W6-SAN-03, zero_divisor_fields",
+      "summary": "El fragmento del Planner identifica `sanction_base` como divisor protegido aunque en la interfaz congelada sea una salida, no un input/context/data. La base cero sí queda tratada como cociente indefinido en el módulo y los tests; este desajuste está en el contrato/backlog y no en el cálculo del Coder.",
       "severity": "media",
       "needs_adr": false
     },
     {
       "article": "191.4, párrafo tercero",
-      "summary": "`src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md:92` afirma que los porcentajes de multa «se publican como fracciones `decimal` en `[0, 1]`» y a continuación da `1.5` para la muy grave, y la tabla del contrato repite «en `[0, 1]`» en las filas del mínimo y del máximo (líneas 167-168). El valor es el correcto —«La sanción por infracción muy grave consistirá en multa pecuniaria proporcional del 100 al 150 por ciento»—, pero la frase se contradice con su propio dato y con ADR 003 §3.e.2, que enuncia la regla general «Un tipo es una fracción en `[0, 1]`». La redacción viene literal de `rounding_notes` del fragmento congelado, así que no es una decisión del Coder, y no cambia ningún resultado; lo que queda abierto es que el texto que el consumidor lee para no acotar la salida dice justo lo contrario de lo que la salida vale.",
+      "summary": "La explicación de los porcentajes dice que las fracciones están en [0, 1] pero incluye el 150 % (`1.5`); el valor y las fórmulas son correctos, pero la nota de dominio contradice el límite que declara.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "git rev-parse HEAD (base para verify-scope)",
-      "status": "ok",
-      "duration_seconds": null
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok"
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md",
-      "status": "ok",
-      "duration_seconds": 1.71
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_prescription_interruption.catala_en.md --file src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md --file src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md --file src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md --file src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md --file src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md",
+      "status": "ok"
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 0.58
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l299 --backend ocaml src/lgt/tests/test_lgt_prescription_interruption.catala_en.md src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_failure_to_pay.catala_en.md src/lgt/tests/test_lgt_penalty_failure_to_pay_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md src/lgt/tests/test_lgt_penalty_norm_conflict_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_gradation_and_reductions.catala_en.md src/lgt/tests/test_lgt_penalty_gradation_and_reductions_oracle.catala_en.md",
+      "status": "ok"
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 4.69
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l299 --backend python src/lgt/tests/test_lgt_prescription_interruption.catala_en.md src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_failure_to_pay.catala_en.md src/lgt/tests/test_lgt_penalty_failure_to_pay_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md src/lgt/tests/test_lgt_penalty_norm_conflict_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_gradation_and_reductions.catala_en.md src/lgt/tests/test_lgt_penalty_gradation_and_reductions_oracle.catala_en.md",
+      "status": "ok"
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_failure_to_pay.catala_en.md src/lgt/tests/test_lgt_penalty_failure_to_pay_oracle.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 3.01
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l299 --backend c src/lgt/tests/test_lgt_prescription_interruption.catala_en.md src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_failure_to_pay.catala_en.md src/lgt/tests/test_lgt_penalty_failure_to_pay_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md src/lgt/tests/test_lgt_penalty_norm_conflict_oracle.catala_en.md src/lgt/tests/test_lgt_penalty_gradation_and_reductions.catala_en.md src/lgt/tests/test_lgt_penalty_gradation_and_reductions_oracle.catala_en.md",
+      "status": "ok"
     },
     {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 0.57
-    },
-    {
-      "command": "python3 scripts/generate_symbol_index.py --check",
-      "status": "ok",
-      "duration_seconds": 0.24
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-03 --role auditor --base 8e11a6f42331a351b52b51bf7aaa950b1273a17a",
-      "status": "ok",
-      "duration_seconds": 0.15
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
     }
   ]
 }
