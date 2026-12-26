@@ -59,6 +59,7 @@ orden lexicográfico por nombre y valor. Solo stdlib más ``levers``, ``cert_ver
 from __future__ import annotations
 
 import dataclasses
+import itertools
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -232,6 +233,185 @@ class NoRecommendation:
 
 
 SolverOutcome = VerifiedRecommendation | NoRecommendation
+
+
+# --------------------------------------------------------------------------- #
+# Nivel 3: calendarios que abarcan varios ejercicios
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class MultiYearSchedule:
+    """Una alternativa legal de calendario: valor de una palanca por ejercicio y caja consumida."""
+
+    name: str
+    values_by_year: Mapping[int, int]
+    cash_cost_cents: int = 0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("cada calendario necesita un nombre")
+        if type(self.cash_cost_cents) is not int or self.cash_cost_cents < 0:
+            raise ValueError("el coste de caja del calendario debe ser un entero no negativo")
+        if not isinstance(self.values_by_year, Mapping) or any(
+            type(year) is not int or type(value) is not int or value < 0
+            for year, value in self.values_by_year.items()
+        ):
+            raise ValueError("values_by_year debe mapear ejercicios e importes enteros no negativos")
+
+
+@dataclass(frozen=True)
+class MultiYearLeverSpec:
+    """Alternativas mutuamente excluyentes de calendario para una palanca multi-ejercicio."""
+
+    name: str
+    schedules: tuple[MultiYearSchedule, ...]
+
+    def __post_init__(self) -> None:
+        if not self.name.strip() or not self.schedules:
+            raise ValueError("la palanca multi-ejercicio necesita nombre y calendarios")
+        if len({s.name for s in self.schedules}) != len(self.schedules):
+            raise ValueError(f"calendarios repetidos en `{self.name}`")
+        if not any(not s.values_by_year and s.cash_cost_cents == 0 for s in self.schedules):
+            raise ValueError(f"`{self.name}` necesita una alternativa neutra sin coste")
+
+
+@dataclass(frozen=True)
+class MultiYearRecommendation:
+    """Resultado de la búsqueda L3, con el desglose de cada impuesto en cada ejercicio."""
+
+    schedules: tuple[tuple[str, str], ...]
+    baseline_by_year: Mapping[int, Mapping[tb.Tax, int]]
+    candidate_by_year: Mapping[int, Mapping[tb.Tax, int]]
+    baseline_total_cents: int
+    candidate_total_cents: int
+    saving_cents: int
+    cash_cost_cents: int
+    available_liquidity_cents: int
+    evaluations: int
+
+
+MultiYearOutcome = MultiYearRecommendation | NoRecommendation
+MultiYearEvaluator = Callable[[int, Mapping[str, int]], Mapping[tb.Tax, int]]
+
+
+def solve_multiyear(
+    model: ObjectiveModel,
+    evaluate: MultiYearEvaluator,
+    years: Sequence[int],
+    specs: Iterable[MultiYearLeverSpec],
+    *,
+    available_liquidity_cents: int,
+    max_combinations: int = 100_000,
+    verifier_evaluate: MultiYearEvaluator | None = None,
+) -> MultiYearOutcome:
+    """Nivel 3 exhaustivo sobre calendarios legales y consecutivos.
+
+    ``evaluate(year, assignment)`` debe delegar en las rutas verticales del ejercicio (p. ej.
+    ``vertical_irpf_historical`` o ``vertical_irpf``); el solver solo suma sus salidas y nunca
+    contiene fórmulas tributarias. La liquidez es el presupuesto común de todo el horizonte.
+    Cada palanca ofrece calendarios completos para evitar modelar como dos decisiones independientes
+    un desplazamiento que debe conservar el importe total.
+    """
+    ordered_years = tuple(years)
+    if (len(ordered_years) < 2 or any(type(y) is not int for y in ordered_years)
+            or ordered_years != tuple(sorted(set(ordered_years)))
+            or any(b != a + 1 for a, b in zip(ordered_years, ordered_years[1:]))):
+        raise ValueError("years debe contener al menos dos ejercicios consecutivos y crecientes")
+    if type(available_liquidity_cents) is not int or available_liquidity_cents < 0:
+        raise ValueError("available_liquidity_cents debe ser un entero no negativo")
+    if type(max_combinations) is not int or max_combinations < 1:
+        raise ValueError("max_combinations debe ser un entero positivo")
+    if not isinstance(model, ObjectiveModel):
+        raise TypeError("model debe ser ObjectiveModel")
+    lever_specs = tuple(sorted(specs, key=lambda s: s.name))
+    if len({s.name for s in lever_specs}) != len(lever_specs):
+        raise ValueError("nombres de palanca multi-ejercicio repetidos")
+    for spec in lever_specs:
+        if not isinstance(spec, MultiYearLeverSpec):
+            raise TypeError("cada elemento de specs debe ser MultiYearLeverSpec")
+        for schedule in spec.schedules:
+            if not set(schedule.values_by_year) <= set(ordered_years):
+                raise ValueError(f"el calendario `{schedule.name}` cita un ejercicio fuera del horizonte")
+    size = 1
+    for spec in lever_specs:
+        size *= len(spec.schedules)
+        if size > max_combinations:
+            raise SolverError(f"el espacio multi-ejercicio supera {max_combinations} combinaciones")
+
+    evaluations = 0
+    memo: dict[tuple[int, tuple[tuple[str, int], ...]], dict[tb.Tax, int]] = {}
+
+    def assess(year: int, assignment: Mapping[str, int]) -> dict[tb.Tax, int]:
+        nonlocal evaluations
+        key = (year, tuple(sorted(assignment.items())))
+        if key not in memo:
+            try:
+                result = evaluate(year, dict(assignment))
+            except Exception as exc:  # noqa: BLE001 - los fallos verticales bloquean la recomendación
+                raise SolverError(f"el evaluador vertical falló en {year} con {dict(assignment)!r}: {exc!r}") from exc
+            memo[key] = _check_breakdown(model, result, assignment)
+            evaluations += 1
+        return memo[key]
+
+    def plan_values(chosen: Sequence[MultiYearSchedule]) -> dict[int, Assignment]:
+        out = {year: {} for year in ordered_years}
+        for spec, schedule in zip(lever_specs, chosen):
+            for year, value in schedule.values_by_year.items():
+                out[year][spec.name] = value
+        return out
+
+    baseline = {year: assess(year, {}) for year in ordered_years}
+    base_total = sum(sum(taxes.values()) for taxes in baseline.values())
+    best_rank: tuple | None = None
+    best_choice: tuple[MultiYearSchedule, ...] | None = None
+    best_by_year: dict[int, dict[tb.Tax, int]] | None = None
+    best_cash = 0
+    for chosen in itertools.product(*(s.schedules for s in lever_specs)):
+        cash = sum(schedule.cash_cost_cents for schedule in chosen)
+        if cash > available_liquidity_cents:
+            continue
+        yearly = plan_values(chosen)
+        by_year = {year: assess(year, yearly[year]) for year in ordered_years}
+        total = sum(sum(taxes.values()) for taxes in by_year.values())
+        rank = (total, cash, sum(bool(s.values_by_year) for s in chosen),
+                tuple((spec.name, schedule.name) for spec, schedule in zip(lever_specs, chosen)))
+        if best_rank is None or rank < best_rank:
+            best_rank, best_choice, best_by_year, best_cash = rank, tuple(chosen), by_year, cash
+    if best_rank is None or best_choice is None or best_by_year is None or best_rank[0] >= base_total:
+        return NoRecommendation((NO_IMPROVEMENT,),
+                                ("ningún calendario dentro del presupuesto reduce la carga total del horizonte",),
+                                SearchStats(evaluations=evaluations), tb.scenario_trust_budget(
+                                    model.scenario("baseline", {tax: sum(y[tax] for y in baseline.values())
+                                                                  for tax in model.quantified})))
+    # La salida publicada se vuelve a calcular sin la caché del buscador. En producción se puede
+    # inyectar una instancia independiente del backend vertical, igual que en ``solve``.
+    verify = verifier_evaluate or evaluate
+    verified_baseline: dict[int, dict[tb.Tax, int]] = {}
+    verified_candidate: dict[int, dict[tb.Tax, int]] = {}
+    yearly = plan_values(best_choice)
+    try:
+        for year in ordered_years:
+            verified_baseline[year] = _check_breakdown(model, verify(year, {}), {})
+            verified_candidate[year] = _check_breakdown(model, verify(year, yearly[year]), yearly[year])
+    except Exception as exc:  # noqa: BLE001 - no se publica una salida que no puede reevaluarse
+        return NoRecommendation((SOLVER_INCONSISTENT,), (f"reevaluación multi-ejercicio fallida: {exc!r}",),
+                                SearchStats(evaluations=evaluations), tb.scenario_trust_budget(
+                                    model.scenario("baseline", {tax: sum(y[tax] for y in baseline.values())
+                                                                  for tax in model.quantified})))
+    if verified_baseline != baseline or verified_candidate != best_by_year:
+        return NoRecommendation((SOLVER_INCONSISTENT,),
+                                ("la reevaluación vertical no coincide con los resultados de la búsqueda",),
+                                SearchStats(evaluations=evaluations), tb.scenario_trust_budget(
+                                    model.scenario("baseline", {tax: sum(y[tax] for y in baseline.values())
+                                                                  for tax in model.quantified})))
+    return MultiYearRecommendation(
+        schedules=tuple((spec.name, schedule.name) for spec, schedule in zip(lever_specs, best_choice)),
+        baseline_by_year=verified_baseline, candidate_by_year=verified_candidate,
+        baseline_total_cents=base_total, candidate_total_cents=best_rank[0],
+        saving_cents=base_total - best_rank[0], cash_cost_cents=best_cash,
+        available_liquidity_cents=available_liquidity_cents, evaluations=evaluations,
+    )
 
 
 def format_fraction(value: Fraction | None, places: int = 4) -> str:
