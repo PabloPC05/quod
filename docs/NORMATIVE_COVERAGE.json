@@ -750,8 +750,8 @@
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
-        "auditado": 27,
-        "contrastado": 18,
+        "auditado": 34,
+        "contrastado": 11,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -770,10 +770,10 @@
         "with_module_of_total": 40.1
       },
       "norm_precepts": {
-        "auditado": 53,
-        "auditado_with_auditor_report": 53,
+        "auditado": 64,
+        "auditado_with_auditor_report": 64,
         "computational": 196,
-        "contrastado": 28,
+        "contrastado": 17,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1493,10 +1493,10 @@
       "ccaa": "navarra",
       "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
       "counts": {
-        "auditado": 53,
-        "auditado_with_auditor_report": 53,
+        "auditado": 64,
+        "auditado_with_auditor_report": 64,
         "computational": 196,
-        "contrastado": 28,
+        "contrastado": 17,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -2642,8 +2642,8 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 332,
-        "contrastado": 18,
+        "auditado": 339,
+        "contrastado": 11,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -2656,8 +2656,8 @@
       "modules_with_effective_catala": 354,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 326,
-        "contrastado": 28,
+        "auditado": 337,
+        "contrastado": 17,
         "en_curso": 0,
         "pendiente": 0,
         "validado_aeat": 0
@@ -9904,7 +9904,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_business_income",
               "module_path": "src/ccaa/2026/navarra/navarre_business_income.catala_en.md",
               "ticket_ids": [
@@ -9914,7 +9914,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "85a97e3d50c0c7a76d285551d05130c42754573a7f93e4092990997ee9ced375",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Rendimientos íntegros de actividades empresariales o profesionales."
         },
         "art-34": {
@@ -9926,7 +9926,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_business_income",
               "module_path": "src/ccaa/2026/navarra/navarre_business_income.catala_en.md",
               "ticket_ids": [
@@ -9936,7 +9936,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9542bd9e3c81f2eb3fec79409299a7f12306135bb5e34e3bff55cf311a647dcb",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Rendimiento neto."
         },
         "art-35": {
@@ -10454,7 +10454,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_taxable_base_reductions",
               "module_path": "src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md",
               "ticket_ids": [
@@ -10464,7 +10464,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "69ef5f9330979ba7083ae644906df2e6e09cc00df2e91ccf1b214725cb73d3ca",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Base liquidable general."
         },
         "art-56": {
@@ -10476,7 +10476,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_taxable_base_reductions",
               "module_path": "src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md",
               "ticket_ids": [
@@ -10486,7 +10486,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1895780fd5f5faccda6896efa79a54980e0ecd123efeeec3a8956742028f95d3",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Compensación de la parte general de la base liquidable negativa."
         },
         "art-57": {
@@ -10498,7 +10498,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_taxable_base_reductions",
               "module_path": "src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md",
               "ticket_ids": [
@@ -10508,7 +10508,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1808ef80b3859b3e745b4f1707ae324e1db8082229342b942a13cec68e1a2d09",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Base liquidable especial del ahorro."
         },
         "art-58": {
@@ -10630,7 +10630,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_care_deduction",
               "module_path": "src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
               "ticket_ids": [
@@ -10657,7 +10657,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_housing_lease_deduction",
               "module_path": "src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md",
               "ticket_ids": [
@@ -10816,7 +10816,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_housing_access_deductions",
               "module_path": "src/ccaa/2026/navarra/navarre_housing_access_deductions.catala_en.md",
               "ticket_ids": [
@@ -10826,7 +10826,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a600eea5d2e4f94220b8473b717e221fbd72a323827bcef90753fd5cd385e852",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducciones para facilitar el acceso a una vivienda en régimen de alquiler."
         },
         "art-68-ter": {
@@ -10948,7 +10948,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_joint_filing",
               "module_path": "src/ccaa/2026/navarra/navarre_joint_filing.catala_en.md",
               "ticket_ids": [
@@ -10958,7 +10958,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "262b7ffa2508c63a50b7e893cc5e3a7d878739ebce1f60f073b10ae7ad0ba383",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Elementos de la tributación conjunta."
         },
         "art-74": {
@@ -10970,7 +10970,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_joint_filing",
               "module_path": "src/ccaa/2026/navarra/navarre_joint_filing.catala_en.md",
               "ticket_ids": [
@@ -10980,7 +10980,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "25e40e46ae137ca6d3d87144848a7eb99d5219a248758e053ed94fc9a43f2510",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Compensación de partidas negativas."
         },
         "art-75": {
@@ -10992,7 +10992,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_joint_filing",
               "module_path": "src/ccaa/2026/navarra/navarre_joint_filing.catala_en.md",
               "ticket_ids": [
@@ -11002,7 +11002,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5c630bcd8486ecdd10df16b9ee66f44a57146e79e87937bb58ce05b0265bb665",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Reglas especiales de la tributación conjunta."
         },
         "art-76": {
@@ -11080,7 +11080,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_income_estimation",
               "module_path": "src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md",
               "ticket_ids": [
@@ -11090,7 +11090,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "784038b924c4c1fdd3d4294c918e4ff303ff5498bedd3d8719b6c50f981f2a5c",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Estimación de rentas."
         },
         "art-9": {
@@ -11102,7 +11102,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_income_estimation",
               "module_path": "src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md",
               "ticket_ids": [
@@ -11112,7 +11112,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "aa013400944998a148a8ca4934bdb363b5680b3d36cff735d063f3713ee4bf1e",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Operaciones vinculadas."
         },
         "da-33": {
@@ -31403,10 +31403,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_business_income",
@@ -31425,6 +31425,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31592,10 +31593,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_care_deduction",
@@ -31613,6 +31614,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31997,10 +31999,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_housing_access_deductions",
@@ -32018,6 +32020,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32027,10 +32030,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_housing_lease_deduction",
@@ -32048,6 +32051,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32089,10 +32093,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_income_estimation",
@@ -32111,6 +32115,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32153,10 +32158,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_joint_filing",
@@ -32176,6 +32181,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32541,10 +32547,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_taxable_base_reductions",
@@ -32564,6 +32570,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -37484,11 +37491,11 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 373,
+      "auditado_with_auditor_json": 380,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 443,
-        "contrastado": 21,
+        "auditado": 450,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 37,
@@ -37507,10 +37514,10 @@
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 601,
-      "auditado_with_auditor_report": 407,
+      "auditado": 612,
+      "auditado_with_auditor_report": 418,
       "computational": 6898,
-      "contrastado": 31,
+      "contrastado": 20,
       "en_curso": 2,
       "no_computacional": 445,
       "no_computacional_auto": 420,

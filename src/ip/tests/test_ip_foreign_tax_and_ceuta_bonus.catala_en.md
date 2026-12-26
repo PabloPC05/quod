@@ -13,6 +13,7 @@ scope Test_W5IP18_Foreign_Rate_Zero_Divisor:
   definition result.liquidable_base equals $0.00
   definition result.foreign_taxed_liquidable_base equals $20.00
   definition result.international_treaty_provides_otherwise equals false
+  definition result.treaty_deduction_amount equals $0.00
   assertion result.effective_average_rate = 0.0
   assertion result.deduction_amount = $0.00
 
@@ -26,6 +27,7 @@ scope Test_W5IP18_Foreign_Rate_At_Zero_Base_Below_By_Cent:
   definition result.liquidable_base equals -$0.01
   definition result.foreign_taxed_liquidable_base equals $20.00
   definition result.international_treaty_provides_otherwise equals false
+  definition result.treaty_deduction_amount equals $0.00
   assertion result.effective_average_rate = 0.0
   assertion result.deduction_amount = $0.00
 
@@ -39,6 +41,7 @@ scope Test_W5IP18_Foreign_Rate_At_Zero_Base_Above_By_Cent:
   definition result.liquidable_base equals $0.01
   definition result.foreign_taxed_liquidable_base equals $20.00
   definition result.international_treaty_provides_otherwise equals false
+  definition result.treaty_deduction_amount equals $0.00
   assertion result.effective_average_rate = 50000.0
   assertion result.deduction_amount = $10.00
 
@@ -52,6 +55,7 @@ scope Test_W5IP18_Foreign_Effective_Rate_Two_Decimals:
   definition result.liquidable_base equals $400.00
   definition result.foreign_taxed_liquidable_base equals $400.00
   definition result.international_treaty_provides_otherwise equals false
+  definition result.treaty_deduction_amount equals $0.00
   assertion result.effective_average_rate = 25.0
   assertion result.deduction_amount = $50.00
 
@@ -65,6 +69,7 @@ scope Test_W5IP18_Foreign_Effective_Rate_Rounds_To_Two_Decimals:
   definition result.liquidable_base equals $8.10
   definition result.foreign_taxed_liquidable_base equals $8.10
   definition result.international_treaty_provides_otherwise equals false
+  definition result.treaty_deduction_amount equals $0.00
   assertion result.effective_average_rate = 12.35
   assertion result.deduction_amount = $1.00
 
@@ -78,7 +83,8 @@ scope Test_W5IP18_Foreign_Treaty_UsesCallerResolvedInputs:
   definition result.liquidable_base equals $400.00
   definition result.foreign_taxed_liquidable_base equals $400.00
   definition result.international_treaty_provides_otherwise equals true
-  assertion result.deduction_amount = $50.00
+  definition result.treaty_deduction_amount equals $25.00
+  assertion result.deduction_amount = $25.00
 
 #[test]
 declaration scope Test_W5IP18_Foreign_Negative_Amounts_Floored_At_Zero:
@@ -90,6 +96,7 @@ scope Test_W5IP18_Foreign_Negative_Amounts_Floored_At_Zero:
   definition result.liquidable_base equals $400.00
   definition result.foreign_taxed_liquidable_base equals -$400.00
   definition result.international_treaty_provides_otherwise equals false
+  definition result.treaty_deduction_amount equals $0.00
   assertion result.effective_average_rate = 0.0
   assertion result.deduction_amount = $0.00
 

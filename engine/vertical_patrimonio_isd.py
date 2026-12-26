@@ -54,6 +54,33 @@ class WealthCase:
     family_ip_gross_tax_cents: tuple[int, ...] = ()
     family_itsgf_gross_tax_cents: tuple[int, ...] = ()
     ip_revenue_ceded: bool = True
+    # Optional asset facts. `assets_cents` remains the compatibility input for callers that
+    # already supply a consolidated portfolio; these facts are added through their Catala scopes.
+    primary_residence_value_cents: int = 0
+    qualifies_as_primary_residence: bool = False
+    cadastral_value_cents: int = 0
+    administrative_checked_value_cents: int = 0
+    acquisition_price_value_cents: int = 0
+    deposits_accrual_balance_cents: int = 0
+    deposits_last_quarter_average_cents: int = 0
+    listed_shares_average_price_cents: int = 0
+    unlisted_shares_theoretical_value_cents: int = 0
+    unlisted_shares_audited: bool = False
+    unlisted_shares_nominal_value_cents: int = 0
+    unlisted_shares_three_year_average_profit_cents: int = 0
+    business_assets_value_cents: int = 0
+    business_activity_qualified: bool = False
+    business_activity_income_cents: int = 0
+    other_income_cents: int = 0
+    shares_value_cents: int = 0
+    shareholding_business_assets_net_debts_cents: int = 0
+    shareholding_entity_net_equity_cents: int = 0
+    shareholding_stake: str = "0"
+    shareholding_family_stake: str = "0"
+    shareholding_taxpayer_directs: bool = False
+    shareholding_personal_work_income_cents: int = 0
+    shareholding_director_remuneration_cents: int = 0
+    shareholding_business_income_cents: int = 0
 
 
 @dataclass(frozen=True)
@@ -68,13 +95,73 @@ class WealthAssessment:
     itsgf_gross_tax_cents: int
     itsgf_reduction_cents: int
     itsgf_tax_due_cents: int
+    primary_residence_exempt_cents: int = 0
+    real_estate_value_cents: int = 0
+    deposits_value_cents: int = 0
+    shares_value_cents: int = 0
+    business_exempt_cents: int = 0
 
 
 def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthAssessment:
     """Evalúa IP e ITSGF; cada cifra procede de un *scope* de Catala."""
     with _backend_context(backend):
+        residence = vc.run("Ip_primary_residence_exemption", "IpPrimaryResidenceExemption", IP,
+                           primary_residence_value=_money(case.primary_residence_value_cents),
+                           qualifies_as_primary_residence=vc.boolean(case.qualifies_as_primary_residence))
+        property_value = vc.run("Ip_real_estate_and_business_valuation", "IpRealEstateValue", IP,
+                                cadastral_value=_money(case.cadastral_value_cents),
+                                administrative_checked_value=_money(case.administrative_checked_value_cents),
+                                acquisition_price_value=_money(case.acquisition_price_value_cents),
+                                under_construction=vc.boolean(False), construction_investment_value=_money(0),
+                                land_value=_money(0), timeshare_gives_partial_ownership=vc.boolean(True),
+                                timeshare_acquisition_price=_money(0))
+        deposits = vc.run("Ip_deposits_and_fixed_income", "IpDepositsValue", IP,
+                          accrual_balance=_money(case.deposits_accrual_balance_cents),
+                          last_quarter_average_balance=_money(case.deposits_last_quarter_average_cents),
+                          funds_withdrawn_for_assets_or_debt_repayment=_money(0),
+                          loan_proceeds_deposited_in_last_quarter=_money(0))
+        listed = vc.run("Ip_shares_valuation", "IpListedSharesValue", IP,
+                        fourth_quarter_average_market_price=_money(case.listed_shares_average_price_cents),
+                        new_shares_not_yet_listed=vc.boolean(False), old_shares_last_trade_price=_money(0),
+                        part_pending_payment_value=_money(0))
+        unlisted = vc.run("Ip_shares_valuation", "IpUnlistedSharesValue", IP,
+                          theoretical_value_last_balance=_money(case.unlisted_shares_theoretical_value_cents),
+                          balance_audited_with_favourable_report=vc.boolean(case.unlisted_shares_audited),
+                          nominal_value=_money(case.unlisted_shares_nominal_value_cents),
+                          three_year_average_profit=_money(case.unlisted_shares_three_year_average_profit_cents),
+                          entity_is_collective_investment_institution=vc.boolean(False),
+                          liquidation_value_at_accrual=_money(0), entity_is_cooperative=vc.boolean(False),
+                          paid_in_cooperative_contributions_value=_money(0), unpaid_losses_value=_money(0))
+        business = vc.run("Ip_business_and_shareholding_exemption", "IpBusinessAssetsExemption", IP,
+                          business_assets_value=_money(case.business_assets_value_cents),
+                          activity_exercised_habitually_personally_and_directly=vc.boolean(case.business_activity_qualified),
+                          activity_income=_money(case.business_activity_income_cents),
+                          other_income_excluding_participation_remuneration=_money(case.other_income_cents),
+                          spouse_common_assets_used_in_activity=vc.boolean(False))
+        share_exemption = vc.run("Ip_business_and_shareholding_exemption", "IpShareholdingExemption", IP,
+                                 shareholding_value=_money(case.shares_value_cents),
+                                 entity_is_asset_management_company=vc.boolean(False), asset_management_days=vc.integer(0),
+                                 taxpayer_individual_stake=vc.decimal(case.shareholding_stake),
+                                 family_group_stake=vc.decimal(case.shareholding_family_stake),
+                                 taxpayer_directs_entity=vc.boolean(case.shareholding_taxpayer_directs),
+                                 director_remuneration=_money(case.shareholding_director_remuneration_cents),
+                                 business_and_professional_income=_money(case.shareholding_business_income_cents),
+                                 personal_work_income=_money(case.shareholding_personal_work_income_cents),
+                                 family_group_member_directs_and_is_remunerated=vc.boolean(False),
+                                 business_assets_net_of_debts_value=_money(case.shareholding_business_assets_net_debts_cents),
+                                 entity_net_equity_value=_money(case.shareholding_entity_net_equity_cents),
+                                 shares_valued_per_article_16_1=_money(case.shares_value_cents))
+        computed_additions = (int(residence.taxable_value) + int(property_value.real_estate_value) +
+                              int(deposits.deposits_value) + int(listed.listed_shares_value) + int(unlisted.unlisted_shares_value) +
+                              int(case.business_assets_value_cents) - int(business.business_assets_exempt_value) +
+                              int(case.shares_value_cents) - int(share_exemption.shareholding_exempt_value))
+        total_assets_cents = case.assets_cents + computed_additions
+        ip_net_base = vc.run("Ip_taxable_base", "IpNetTaxableBase", IP,
+                             assets_and_rights_value=_money(total_assets_cents),
+                             real_charges_value=_money(case.real_charges_cents + case.debts_cents),
+                             taxes_under_real_obligation=vc.boolean(False))
         itsgf_base = vc.run("Itsgf_taxable_base", "ItsgfNetTaxableBase", IP,
-                            assets_and_rights_value=_money(case.assets_cents),
+                            assets_and_rights_value=_money(total_assets_cents),
                             real_charges_value=_money(case.real_charges_cents),
                             deductible_debts_value=_money(case.debts_cents), attributed_share=vc.decimal(case.attributed_share))
         exempt = vc.run("Ip_liquidable_base", "IpExemptMinimum", IP,
@@ -82,7 +169,7 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
                         regional_minimum_amount=_money(case.ip_exempt_minimum_cents),
                         taxes_under_real_obligation=vc.boolean(False))
         ip_base = vc.run("Ip_liquidable_base", "IpLiquidableBase", IP,
-                         taxable_base=itsgf_base.taxable_base, exempt_minimum=exempt.exempt_minimum)
+                         taxable_base=ip_net_base.net_wealth, exempt_minimum=exempt.exempt_minimum)
         scale = vc.run("Ip_gross_tax", "IpStateScale", IP,
                        regional_scale_approved=vc.boolean(case.regional_ip_scale_approved),
                        regional_scale_brackets=vc.array(list(case.regional_ip_scale)),
@@ -103,7 +190,8 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
                             foreign_tax_paid=_money(case.foreign_tax_paid_cents), gross_tax=ip_limit.net_gross_tax,
                             liquidable_base=ip_base.liquidable_base,
                             foreign_taxed_liquidable_base=_money(case.foreign_taxed_base_cents),
-                            international_treaty_provides_otherwise=vc.boolean(False))
+                            international_treaty_provides_otherwise=vc.boolean(False),
+                            treaty_deduction_amount=_money(0))
         ip_ceuta = vc.run("Ip_foreign_tax_and_ceuta_bonus", "IpCeutaMelillaBonus", IP,
                           ceuta_melilla_assets_value=_money(case.ceuta_assets_cents),
                           total_computable_assets_value=_money(case.total_computable_assets_cents if case.total_computable_assets_cents is not None else case.assets_cents),
@@ -112,7 +200,7 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
         ip_due = vc.run("Ip_filing_obligation", "IpFilingObligation", IP,
                         net_gross_tax=ip_limit.net_gross_tax,
                         deductions_and_bonuses_amount=_money(case.regional_ip_tax_bonus_cents + int(ip_foreign.deduction_amount) + int(ip_ceuta.bonus_amount)),
-                        assets_and_rights_value=_money(case.assets_cents))
+                        assets_and_rights_value=_money(total_assets_cents))
 
         ex = vc.run("Itsgf_gross_tax", "ItsgfLiquidableBase", IP, taxable_base=itsgf_base.taxable_base)
         itsgf_scale = vc.run("Itsgf_gross_tax", "ItsgfStateScale", IP)
@@ -138,9 +226,12 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
         itsgf_due = vc.run("Itsgf_tax_due", "ItsgfTaxDue", IP,
                            net_gross_tax=itsgf_limit.net_gross_tax, foreign_tax_deduction=foreign.deduction_amount,
                            ceuta_melilla_bonus=ceuta.bonus_amount, ip_tax_actually_paid=ip_due.tax_due)
-    return WealthAssessment(int(case.assets_cents-case.debts_cents-case.real_charges_cents), int(ip_base.liquidable_base),
+    return WealthAssessment(int(ip_net_base.net_wealth), int(ip_base.liquidable_base),
                             int(ip_gross.gross_tax), int(ip_limit.reduction_amount), int(ip_due.tax_due), bool(ip_due.filing_obligation),
-                            int(itsgf_base.taxable_base), int(itsgf_gross.gross_tax), int(itsgf_limit.reduction_amount), int(itsgf_due.tax_due))
+                            int(itsgf_base.taxable_base), int(itsgf_gross.gross_tax), int(itsgf_limit.reduction_amount), int(itsgf_due.tax_due),
+                            int(residence.exempt_value), int(property_value.real_estate_value), int(deposits.deposits_value),
+                            int(listed.listed_shares_value) + int(unlisted.unlisted_shares_value),
+                            int(business.business_assets_exempt_value) + int(share_exemption.shareholding_exempt_value))
 
 
 @dataclass(frozen=True)

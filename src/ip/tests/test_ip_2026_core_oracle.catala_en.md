@@ -336,6 +336,7 @@ scope Test_IpForeignTax_MinimumOfTwoLimits_Oracle:
       -- liquidable_base: $10,000.00
       -- foreign_taxed_liquidable_base: $5,000.00
       -- international_treaty_provides_otherwise: false
+      -- treaty_deduction_amount: $0.00
     }
   assertion (res.effective_average_rate = 10.0)
   assertion (res.deduction_amount = $500.00)

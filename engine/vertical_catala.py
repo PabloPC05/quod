@@ -36,7 +36,7 @@ SRC_DIR = REPO_ROOT / "src"
 FUZZING_DIR = REPO_ROOT / "tests" / "fuzzing"
 TARGET_DIR = REPO_ROOT / "_target" / "python"
 
-PACKAGES = ("lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026")
+PACKAGES = ("lirpf_2025", "ccaa_2025", "lirpf_2026", "ccaa_2026", "isd_2026", "lis_2026", "lsc_2026", "lgss_2026", "iva_2026")
 LIRPF_PACKAGES = {2025: "lirpf_2025", 2026: "lirpf_2026"}
 CCAA_PACKAGES = {2025: "ccaa_2025", 2026: "ccaa_2026"}
 BACKEND = "python"

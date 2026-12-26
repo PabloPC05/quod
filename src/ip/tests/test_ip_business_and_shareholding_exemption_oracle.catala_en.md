@@ -16,6 +16,7 @@ scope IpShareholdingExemption_individual_stake_zero_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $40.00
   definition result.entity_net_equity_value equals $100.00
@@ -37,6 +38,7 @@ scope IpShareholdingExemption_individual_stake_below_5_percent_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $40.00
   definition result.entity_net_equity_value equals $100.00
@@ -58,6 +60,7 @@ scope IpShareholdingExemption_individual_stake_at_5_percent_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $40.00
   definition result.entity_net_equity_value equals $100.00
@@ -79,6 +82,7 @@ scope IpShareholdingExemption_individual_stake_above_5_percent_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $40.00
   definition result.entity_net_equity_value equals $100.00
@@ -100,6 +104,7 @@ scope IpShareholdingExemption_family_stake_zero_Oracle:
   definition result.taxpayer_directs_entity equals false
   definition result.director_remuneration equals $0.00
   definition result.business_and_professional_income equals $0.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals true
   definition result.business_assets_net_of_debts_value equals $25.00
   definition result.entity_net_equity_value equals $100.00
@@ -121,6 +126,7 @@ scope IpShareholdingExemption_family_stake_below_20_percent_Oracle:
   definition result.taxpayer_directs_entity equals false
   definition result.director_remuneration equals $0.00
   definition result.business_and_professional_income equals $0.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals true
   definition result.business_assets_net_of_debts_value equals $25.00
   definition result.entity_net_equity_value equals $100.00
@@ -142,6 +148,7 @@ scope IpShareholdingExemption_family_stake_at_20_percent_Oracle:
   definition result.taxpayer_directs_entity equals false
   definition result.director_remuneration equals $0.00
   definition result.business_and_professional_income equals $0.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals true
   definition result.business_assets_net_of_debts_value equals $25.00
   definition result.entity_net_equity_value equals $100.00
@@ -163,6 +170,7 @@ scope IpShareholdingExemption_family_stake_above_20_percent_Oracle:
   definition result.taxpayer_directs_entity equals false
   definition result.director_remuneration equals $0.00
   definition result.business_and_professional_income equals $0.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals true
   definition result.business_assets_net_of_debts_value equals $25.00
   definition result.entity_net_equity_value equals $100.00
@@ -184,6 +192,7 @@ scope IpShareholdingExemption_remuneration_ratio_zero_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $0.00
   definition result.business_and_professional_income equals $10000.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
@@ -205,6 +214,7 @@ scope IpShareholdingExemption_remuneration_ratio_below_50_percent_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $4900.00
   definition result.business_and_professional_income equals $10000.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
@@ -226,6 +236,7 @@ scope IpShareholdingExemption_remuneration_ratio_at_50_percent_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $5000.00
   definition result.business_and_professional_income equals $10000.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
@@ -247,6 +258,7 @@ scope IpShareholdingExemption_remuneration_ratio_above_50_percent_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $5100.00
   definition result.business_and_professional_income equals $10000.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
@@ -294,6 +306,7 @@ scope IpShareholdingExemption_zero_entity_net_equity_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $50.00
   definition result.entity_net_equity_value equals $0.00
@@ -314,6 +327,7 @@ scope IpShareholdingExemption_zero_income_denominator_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $0.00
   definition result.business_and_professional_income equals $0.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $50.00
   definition result.entity_net_equity_value equals $100.00
@@ -334,6 +348,7 @@ scope IpShareholdingExemption_single_rounding_decimal_ratio_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $1.00
   definition result.entity_net_equity_value equals $3.00
@@ -355,6 +370,7 @@ scope IpShareholdingExemption_asset_management_days_zero_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
@@ -374,6 +390,7 @@ scope IpShareholdingExemption_asset_management_days_89_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
@@ -393,6 +410,7 @@ scope IpShareholdingExemption_asset_management_days_90_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
@@ -412,9 +430,32 @@ scope IpShareholdingExemption_asset_management_days_91_Oracle:
   definition result.taxpayer_directs_entity equals true
   definition result.director_remuneration equals $60.00
   definition result.business_and_professional_income equals $100.00
+  definition result.personal_work_income equals $0.00
   definition result.family_group_member_directs_and_is_remunerated equals false
   definition result.business_assets_net_of_debts_value equals $100.00
   definition result.entity_net_equity_value equals $100.00
   definition result.shares_valued_per_article_16_1 equals $100.00
   assertion result.shareholding_conditions_met = false
+#[test]
+declaration scope IpShareholdingExemption_personal_work_income_denominator_Oracle:
+  output result scope Ip_business_and_shareholding_exemption.IpShareholdingExemption
+
+scope IpShareholdingExemption_personal_work_income_denominator_Oracle:
+  definition result.shareholding_value equals $100.00
+  definition result.entity_is_asset_management_company equals false
+  definition result.asset_management_days equals 0
+  definition result.taxpayer_individual_stake equals 5%
+  definition result.family_group_stake equals 0%
+  definition result.taxpayer_directs_entity equals true
+  definition result.director_remuneration equals $5100.00
+  definition result.business_and_professional_income equals $10000.00
+  definition result.personal_work_income equals $10000.00
+  definition result.family_group_member_directs_and_is_remunerated equals false
+  definition result.business_assets_net_of_debts_value equals $100.00
+  definition result.entity_net_equity_value equals $100.00
+  definition result.shares_valued_per_article_16_1 equals $100.00
+  assertion result.shareholding_conditions_met = false
+  assertion result.exempt_proportion = 1.0
+  assertion result.shareholding_exempt_value = $0.00
+
 ```

@@ -21,6 +21,9 @@ declaration scope IpForeignTaxDeduction:
   input foreign_taxed_liquidable_base content money
   # Art. 32.1 LIP: «sin perjuicio de lo que se disponga en los Tratados o Convenios Internacionales».
   input international_treaty_provides_otherwise content boolean
+  # El resultado cuantificado conforme al tratado aplicable entra del llamador porque el texto de
+  # la LIP no fija esa regla. Se usa solo cuando el indicador anterior es true.
+  input treaty_deduction_amount content money
   output effective_average_rate content decimal
   output deduction_amount content money
 
@@ -69,15 +72,16 @@ scope IpForeignTaxDeduction:
         (100.0 * ((decimal of (Money.max of $0, gross_tax)) / (decimal of liquidable_base))), 2
 
   # Art. 32.1 LIP: «sin perjuicio de lo que se disponga en los Tratados o Convenios Internacionales».
-  # El scope aplica el límite doméstico; el llamador debe aportar sus bases e importe satisfecho ya
-  # determinados conforme al convenio aplicable. La interfaz congelada no recibe el resultado del
-  # convenio, por lo que su indicador no puede sustituirlo ni anular automáticamente la deducción.
+  # Art. 32.1 LIP: aplicar el resultado del convenio cuando exista una regla distinta; en otro caso,
+  # aplicar el límite doméstico de las letras a) y b).
   definition deduction_amount equals
-    money of
-      (Decimal.min of
-        (decimal of (Money.max of $0, foreign_tax_paid)),
-        ((decimal of (Money.max of $0, foreign_taxed_liquidable_base))
-          * effective_average_rate / 100.0))
+    if international_treaty_provides_otherwise then Money.max of $0, treaty_deduction_amount
+    else
+      money of
+        (Decimal.min of
+          (decimal of (Money.max of $0, foreign_tax_paid)),
+          ((decimal of (Money.max of $0, foreign_taxed_liquidable_base))
+            * effective_average_rate / 100.0))
 
 scope IpCeutaMelillaBonus:
   definition asset_share equals

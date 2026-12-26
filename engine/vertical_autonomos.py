@@ -13,6 +13,7 @@ import vertical_catala as vc
 
 LGSS = "lgss_2026"
 LIRPF = "lirpf_2026"
+IVA = "iva_2026"
 
 
 @dataclass(frozen=True)
@@ -84,6 +85,11 @@ class AutonomousCase:
     monthly_reduced_quota_cents: int = 8_000
     monthly_reduced_quota_from_twenty_fifth_month_cents: int = 8_000
     months_of_second_period_affected_by_reduction: int = 0
+    iva_sales_taxable_base_cents: int = 3_000_00
+    iva_deductible_vat_cents: int = 0
+    iva_pending_compensation_cents: int = 0
+    iva_taxpayer_opts_for_refund: bool = False
+    iva_refund_option_available: bool = False
 
 
 @dataclass(frozen=True)
@@ -149,6 +155,7 @@ def _rates(api: Any, rows: tuple[ContributionRate, ...], backend: str) -> Any:
 def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | bool]:
     api.ensure(LGSS)
     api.ensure(LIRPF)
+    api.ensure(IVA)
     business = api.run(
         "Business_direct_estimation", "DirectBusinessNetIncome", LIRPF,
         gross_business_income=api.money(case.gross_business_income_cents),
@@ -260,6 +267,21 @@ def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | b
         two_or_more_activities_in_different_ordinals=api.boolean(False),
         employment_income_with_art_88_1_communication=api.boolean(False), housing_construction_or_extension=api.boolean(False),
     )
+    iva_tax = api.run(
+        "Iva_tax_rate", "IvaTaxAmount", IVA,
+        taxable_base=api.money(case.iva_sales_taxable_base_cents),
+        operation_qualification=_enum(api, "Iva_tax_rate", "IvaOperationQualification", "SubjectAndNotExempt", IVA),
+        operation_rate_class=_enum(api, "Iva_tax_rate", "IvaTaxRateClass", "GeneralRate", IVA),
+        accrual_date=api.date(2026, 6, 30),
+    )
+    iva_settlement = api.run(
+        "Iva_period_settlement", "IvaPeriodSettlement", IVA,
+        accrued_vat_amount=iva_tax.accrued_vat_amount,
+        deductible_vat_amount=api.money(case.iva_deductible_vat_cents),
+        pending_compensation_from_previous_periods=api.money(case.iva_pending_compensation_cents),
+        taxpayer_opts_for_refund=api.boolean(case.iva_taxpayer_opts_for_refund),
+        refund_option_available=api.boolean(case.iva_refund_option_available),
+    )
     return {
         "reta_computable_income": _cents(raw_reta.computable_income),
         "reta_generic_deduction": _cents(deduction.deductible_generic_expenses),
@@ -277,6 +299,11 @@ def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | b
         "irpf_simplified_expenses": _cents(simplified_expenses.provisions_and_hard_to_justify_expenses),
         "mod130_obliged": bool(mod130.installment_obliged),
         "mod130_payment": _cents(mod130.installment_payment),
+        "iva_accrued_quota": _cents(iva_tax.accrued_vat_amount),
+        "iva_303_settlement_result": _cents(iva_settlement.settlement_result),
+        "iva_303_amount_to_pay": _cents(iva_settlement.amount_to_pay),
+        "iva_303_amount_to_compensate": _cents(iva_settlement.amount_to_compensate),
+        "iva_303_amount_to_refund": _cents(iva_settlement.amount_to_refund),
     }
 
 

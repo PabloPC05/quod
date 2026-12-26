@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 102 |
 | Enumeraciones | 130 |
 | Variantes de enumeración | 606 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10990 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10993 |
 
 ## 1. Resumen por módulo
 
@@ -8318,7 +8318,7 @@ Dependencias: —
 
 **`IpShareholdingExemption`**
 
-- entradas: `asset_management_days` (integer), `business_and_professional_income` (money), `business_assets_net_of_debts_value` (money), `director_remuneration` (money), `entity_is_asset_management_company` (boolean), `entity_net_equity_value` (money), `family_group_member_directs_and_is_remunerated` (boolean), `family_group_stake` (decimal), `shareholding_value` (money), `shares_valued_per_article_16_1` (money), `taxpayer_directs_entity` (boolean), `taxpayer_individual_stake` (decimal)
+- entradas: `asset_management_days` (integer), `business_and_professional_income` (money), `business_assets_net_of_debts_value` (money), `director_remuneration` (money), `entity_is_asset_management_company` (boolean), `entity_net_equity_value` (money), `family_group_member_directs_and_is_remunerated` (boolean), `family_group_stake` (decimal), `personal_work_income` (money), `shareholding_value` (money), `shares_valued_per_article_16_1` (money), `taxpayer_directs_entity` (boolean), `taxpayer_individual_stake` (decimal)
 - internos: `shareholding_conditions_met_by_direction` (boolean), `shareholding_conditions_met_by_entity` (boolean), `shareholding_conditions_met_by_stake` (boolean)
 - sub-scopes: —
 - salidas: `exempt_proportion` (decimal), `shareholding_conditions_met` (boolean), `shareholding_exempt_value` (money)
@@ -8371,7 +8371,7 @@ Dependencias: —
 
 **`IpExemptAssets`**
 
-- entradas: `art_objects_below_ley_16_1985_26_4_threshold` (boolean), `art_objects_deposited_in_museum` (boolean), `art_objects_value` (money), `artwork_owned_by_author` (boolean), `collective_insurance_pension_commitments_value` (money), `company_prevision_plan_rights_value` (money), `dependency_insurance_rights_value` (money), `deposit_years` (integer), `historical_heritage_asset_value` (money), `historical_heritage_registered` (boolean), `household_goods_value` (money), `industrial_property_affected_to_business` (boolean), `industrial_property_rights_value` (money), `insured_prevision_plan_rights_value` (money), `intellectual_property_rights_value` (money), `non_resident_exempt_securities_value` (money), `pan_european_pension_rights_value` (money), `pension_plan_rights_value` (money), `protected_by_urban_planning_or_catalogue` (boolean), `regional_historical_heritage_asset_value` (money), `regional_historical_heritage_registered` (boolean), `site_asset_age_years` (integer), `within_archaeological_zone_or_historic_site` (boolean)
+- entradas: `art_objects_below_ley_16_1985_26_4_threshold` (boolean), `art_objects_deposited_in_museum` (boolean), `art_objects_value` (money), `artwork_owned_by_author` (boolean), `collective_insurance_pension_commitments_value` (money), `company_prevision_plan_rights_value` (money), `dependency_insurance_rights_value` (money), `deposit_years` (integer), `historical_heritage_asset_value` (money), `historical_heritage_registered` (boolean), `household_goods_value` (money), `industrial_property_affected_to_business` (boolean), `industrial_property_rights_value` (money), `insured_prevision_plan_rights_value` (money), `intellectual_property_rights_value` (money), `non_resident_exempt_securities_value` (money), `pan_european_pension_rights_value` (money), `pension_plan_rights_value` (money), `protected_by_urban_planning_or_catalogue` (boolean), `regional_historical_heritage_asset_value` (money), `regional_historical_heritage_registered` (boolean), `site_asset_age_years` (integer), `within_archaeological_zone` (boolean), `within_historic_site_or_ensemble` (boolean)
 - internos: `art_objects_exempt_value` (money), `historical_heritage_exempt_value` (money), `social_security_instruments_exempt_value` (money)
 - sub-scopes: —
 - salidas: `exempt_assets_value` (money)
@@ -8404,7 +8404,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 **`IpForeignTaxDeduction`**
 
-- entradas: `foreign_tax_paid` (money), `foreign_taxed_liquidable_base` (money), `gross_tax` (money), `international_treaty_provides_otherwise` (boolean), `liquidable_base` (money)
+- entradas: `foreign_tax_paid` (money), `foreign_taxed_liquidable_base` (money), `gross_tax` (money), `international_treaty_provides_otherwise` (boolean), `liquidable_base` (money), `treaty_deduction_amount` (money)
 - internos: —
 - sub-scopes: —
 - salidas: `deduction_amount` (money), `effective_average_rate` (decimal)

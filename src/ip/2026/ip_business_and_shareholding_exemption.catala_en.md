@@ -86,6 +86,9 @@ declaration scope IpShareholdingExemption:
   input taxpayer_directs_entity content boolean
   input director_remuneration content money
   input business_and_professional_income content money
+  # Art. 4.8.Dos.c) LIP: el denominador incluye los rendimientos del trabajo personal; se excluyen
+  # solo los rendimientos de la actividad del apartado Uno.
+  input personal_work_income content money
   # Art. 4.8.Dos.c), párr. 3 LIP: con participación conjunta, las funciones de dirección y las
   # remuneraciones deben cumplirse «al menos en una de las personas del grupo de parentesco».
   input family_group_member_directs_and_is_remunerated content boolean
@@ -123,7 +126,7 @@ scope IpShareholdingExemption:
   definition shareholding_conditions_met_by_stake equals taxpayer_individual_stake >= 5% or family_group_stake >= 20%
   label direction_and_remuneration_threshold_art_4_8_two_c
   definition shareholding_conditions_met_by_direction equals
-    (taxpayer_directs_entity and (decimal of director_remuneration) > ((decimal of business_and_professional_income) * 50%))
+    (taxpayer_directs_entity and (decimal of director_remuneration) > (((decimal of business_and_professional_income) + (decimal of personal_work_income)) * 50%))
     or family_group_member_directs_and_is_remunerated
   definition shareholding_conditions_met equals shareholding_conditions_met_by_entity and shareholding_conditions_met_by_stake and shareholding_conditions_met_by_direction
   definition exempt_proportion equals

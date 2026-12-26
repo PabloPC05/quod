@@ -272,7 +272,12 @@ def assess(case: SocioSLCase, salary_cents: int, *, backend: Any = vc) -> SocioS
         exclusive=True, work_performed=True, accrual_date=date(c.exercise,12,31), exigibility_date=date(c.exercise,12,31), payment_date=date(c.exercise,12,31),
         gross_cents=salary_cents, withholding_cents=0, social_security_cents=annual_reta)
     income_case = replace(c, compensation=compensation, movable_capital_income_cents=int(partner.partner_dividend))
-    irpf = vertical_irpf.assess(income_case)
+    if backend is vc and hasattr(vc, "as_backend"):
+        # Mantener el IRPF personal en el mismo puente C que LIS, LSC y LGSS.
+        with vc.as_backend():
+            irpf = vertical_irpf.assess(income_case)
+    else:
+        irpf = vertical_irpf.assess(income_case)
     irpf_tax = irpf.value("modelo100_total_net_tax_liability") or 0
     values: dict[str, int | bool | str | None] = {
         "reta_control": bool(control.compulsorily_included_in_reta.value), "reta_computable_income": int(corp_income.computable_income),

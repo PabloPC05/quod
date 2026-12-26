@@ -68,9 +68,10 @@ declaration scope IpExemptAssets:
   input historical_heritage_registered content boolean
   # Art. 4.1, párr. 2 LIP: en Zonas Arqueológicas y Sitios o Conjuntos Históricos la exención no
   # alcanza a cualquier inmueble del perímetro.
-  input within_archaeological_zone_or_historic_site content boolean
-  # Art. 4.1, párrs. 3 y 4 LIP: protección integral en el planeamiento y «una antigüedad igual o
-  # superior a cincuenta años».
+  input within_archaeological_zone content boolean
+  input within_historic_site_or_ensemble content boolean
+  # Art. 4.1, párrs. 3 y 4 LIP: protección especial en zonas arqueológicas; para sitios o conjuntos
+  # históricos, protección integral y «una antigüedad igual o superior a cincuenta años».
   input protected_by_urban_planning_or_catalogue content boolean
   input site_asset_age_years content integer
   # Art. 4.2 LIP: bienes del Patrimonio Histórico de las Comunidades Autónomas, «calificados e
@@ -119,7 +120,7 @@ declaration scope IpExemptAssets:
 scope IpExemptAssets:
   label registered_historical_asset_exemption_art_4_1
   definition historical_heritage_exempt_value equals
-    if historical_heritage_registered and ((not within_archaeological_zone_or_historic_site) or (protected_by_urban_planning_or_catalogue and site_asset_age_years >= 50))
+    if historical_heritage_registered and ((not within_archaeological_zone and not within_historic_site_or_ensemble) or (within_archaeological_zone and protected_by_urban_planning_or_catalogue) or (within_historic_site_or_ensemble and protected_by_urban_planning_or_catalogue and site_asset_age_years >= 50))
     then historical_heritage_asset_value else $0.00
   label registered_regional_historical_asset_exemption_art_4_2
   definition art_objects_exempt_value equals
