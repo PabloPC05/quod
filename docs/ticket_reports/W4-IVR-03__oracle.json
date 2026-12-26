@@ -1,0 +1,44 @@
+{
+  "ticket_id": "W4-IVR-03",
+  "role": "oracle",
+  "module": "Iva_agriculture_scope",
+  "thresholds_verified": [
+    "$250,000.00",
+    "$150,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "124.dos.3.º y RIVA 43.2.a) y b)",
+      "summary": "La exclusión por volumen se activa al superar el umbral recibido del llamador; el importe exacto de 250.000,00 € permanece dentro del límite.",
+      "adr": null
+    },
+    {
+      "article": "124.dos.6.º y RIVA 43.2.c)",
+      "summary": "Las adquisiciones e importaciones se comparan por separado y superan el límite solo por encima de 150.000,00 €; se excluye IVA e inmovilizado conforme al texto.",
+      "adr": null
+    },
+    {
+      "article": "127.dos",
+      "summary": "Los servicios accesorios quedan fuera cuando su importe excede el 20 % del volumen principal; la igualdad exacta no los excluye.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "manual syntax and frozen-metadata field review",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

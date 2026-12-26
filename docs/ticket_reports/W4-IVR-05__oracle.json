@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W4-IVR-05",
+  "role": "oracle",
+  "module": "Iva_retail_trader",
+  "thresholds_verified": [
+    "80 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "149.uno.2.º",
+      "summary": "La suma de las contraprestaciones destinadas a Seguridad Social y consumidores finales debe exceder el 80 % del total; el porcentaje exacto no cumple el requisito.",
+      "adr": null
+    },
+    {
+      "article": "148.uno y RIVA 59.1",
+      "summary": "La condición subjetiva y la pertenencia al sector determinado reglamentariamente se prueban como causas separadas y conservan el orden de la enumeración congelada.",
+      "adr": "027"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "manual syntax and frozen-metadata field review",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

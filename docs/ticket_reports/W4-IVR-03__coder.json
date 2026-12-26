@@ -1,0 +1,64 @@
+{
+  "ticket_id": "W4-IVR-03",
+  "role": "coder",
+  "module": "Iva_agriculture_scope",
+  "thresholds_verified": [
+    "$250,000.00",
+    "$150,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "124.uno, dos y tres",
+      "summary": "La lista de exclusiones publica las causas simultáneas según la metadata congelada; la renuncia propia no crea causa y bloquea la aplicación, y la reentrada exige ausencia de renuncia.",
+      "adr": "033"
+    },
+    {
+      "article": "126 y 127",
+      "summary": "Las exclusiones de producto, actividad y servicio se evalúan por separado; el 20 % se compara en decimal como servicios frente a volumen por 20 %, sin división ni redondeo intermedio.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/iva/2026/iva_agriculture_scope.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_agriculture_scope.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_agriculture_scope.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_agriculture_scope.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

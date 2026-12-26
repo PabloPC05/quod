@@ -1,0 +1,44 @@
+{
+  "ticket_id": "W4-IVR-09",
+  "role": "oracle",
+  "module": "Iva_cash_basis_accrual",
+  "thresholds_verified": [
+    "$0",
+    "4 años",
+    "31 de diciembre del año inmediato posterior"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "163 terdecies.uno y tres.a); 163 quinquiesdecies.uno",
+      "summary": "Con cobro o pago, la fecha acreditada determina el devengo o nacimiento del derecho por el importe percibido o satisfecho; en ausencia de cobro/pago se usa el 31 de diciembre del año inmediato posterior.",
+      "adr": "027"
+    },
+    {
+      "article": "163 terdecies.tres.b) y c)",
+      "summary": "El plazo de cuatro años se computa de fecha a fecha: el día de aniversario está incluido y el siguiente día queda fuera.",
+      "adr": "003"
+    },
+    {
+      "article": "163 sexiesdecies",
+      "summary": "En la fecha del auto de concurso se reconocen las cuotas pendientes, con la deducción condicionada a que no haya transcurrido su plazo de cuatro años.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "manual syntax and frozen-metadata field review",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
