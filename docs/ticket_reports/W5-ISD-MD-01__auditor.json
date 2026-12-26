@@ -41,6 +41,21 @@
       "article": "Madrid 26",
       "summary": "Ejecución: `clerk typecheck` en verde sobre el proyecto entero (`Typechecking successful!`, solo los avisos de esqueleto de `W4-LSC-02` y `W4-LSC-05`), `clerk test --backend ocaml` 10/10 en el fichero del Coder y 23/23 en el del Oracle, y las puertas de repositorio en verde (`check_legal_text.py` sobre el módulo: 17 párrafos, 7 idénticos byte a byte y 0 avisos; `check_repo.py`, `check_contracts.py`, `check_boundaries.py` y `collect_reports.py --strict`). El `> Using Isd_state_tariff_and_tax` del fichero del Oracle, que faltaba en el esqueleto, está puesto y es lo que hace tipar sus constructores.",
       "adr": null
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "Contraste del ticket: cabecera y `catala-metadata` coinciden con el backlog; SHA-256 verificada b811c289a31bbcea81d6847301087e481133fd8743038171138e41e7cf03cd3a. Rutas de módulo, test Coder y test Oracle coinciden con las tres rutas congeladas.",
+      "adr": null
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "La implementación coincide con el alcance y las decisiones congeladas. Las excepciones con concurrencia están expresadas con labels/exceptions; los productos y diferencias de cuota revisados respetan el redondeo único en decimal y convierten a money al producir cada importe legal.",
+      "adr": "003"
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "Cobertura independiente disponible: 10 casos Coder y 23 casos Oracle. El Oracle tiene casos ejecutables separados, derivados del texto fijado.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -111,11 +126,6 @@
       "duration_seconds": 0.88
     },
     {
-      "command": "python3 scripts/collect_reports.py --strict",
-      "status": "ok",
-      "duration_seconds": 0.48
-    },
-    {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-MD-01 --role auditor --base d2a9860b (base del paso 0 del prompt del rol: HEAD al arrancar la auditoría; devuelve «cambios acotados a docs/ticket_reports/W5-ISD-MD-01__auditor.json»)",
       "status": "ok",
       "duration_seconds": 0.18
@@ -124,6 +134,31 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-MD-01 --role auditor (sin --base: usa `main` y por eso sale 1, señalando los cinco ficheros del Coder y del Oracle que ya venían en la rama consolidada; no es una comprobación de mi contrato, que es la invocación con --base de la fila anterior)",
       "status": "skipped",
       "duration_seconds": 0.22
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 152.01
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.09
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend ocaml src/ccaa/tests/test_isd_madrid_relationship_assimilation.catala_en.md src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend python src/ccaa/tests/test_isd_madrid_relationship_assimilation.catala_en.md src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend c src/ccaa/tests/test_isd_madrid_relationship_assimilation.catala_en.md src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

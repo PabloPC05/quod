@@ -68,6 +68,21 @@
       "article": null,
       "summary": "Red de seguridad de la Oleada 2B, las diez reglas: (1) redondeo único, no aplica porque no hay ninguna operación, y no hay `internal … content money`; (2) no hay prorrateo que ordenar; (3) no hay tope ni prorrateo de alcance que acotar a un elenco de preceptos (el art. 4 no reparte ningún límite); (4) no hay requisito de discapacidad intelectual o mental: el *scope* no recibe grado ni tipo de discapacidad; (5) `produces` cubre los cinco outputs y `zero_divisor_fields` está vacío, ambos declarados en la metadata congelada, y `check_repo.py` queda en verde; (6) los 32 casos llevan `#[test]` ejecutable, aunque la ejecución no se pudo completar por la cola de plazas (ver la decisión anterior); (7) la frontera `$0` lleva sus literales `$0` y `$0.01` más el negativo, y `check_boundaries.py` está en verde (230/236 tickets con las tres fronteras y 291/291 con sus clases, con este ticket dentro); (8) no hay ningún `consumes` con `via: subscope`, todos llevan `from: null`; (9) `verify-scope` corrido con `--base 6ba7cef603658ff557e936c8e4f95fd08a4f1493`, el commit del arranque; (10) el ticket ya está en `main` y `docs/SYMBOLS_INDEX.md` publica el módulo y sus dos símbolos (:5961, :9185-9186), pero la sección de la Oleada 5B de `docs/COVERAGE.md` sigue sin actualizar (ver la tercera duda abierta).",
       "adr": null
+    },
+    {
+      "article": "ISD 4, ISD 5",
+      "summary": "Contraste del ticket: cabecera y `catala-metadata` coinciden con el backlog; SHA-256 verificada 7f7a1bc57866b144bb84da087ed5eb3bf8a196b00c4ef95fd7079a81b8a7f0ed. Rutas de módulo, test Coder y test Oracle coinciden con las tres rutas congeladas.",
+      "adr": null
+    },
+    {
+      "article": "ISD 3.2, 4 y 5.b)",
+      "summary": "La única condición negativa en `under condition` es `not recipient_is_physical_person`: corresponde al supuesto legal de persona jurídica no sujeta del art. 3.2, documentado en el scope, no a una condición artificial para silenciar un Conflict. Las concurrencias se encadenan mediante `label` y `exception` según ADR 012/042; el valor de la presunción y la base opcional mantienen el alcance congelado.",
+      "adr": "042"
+    },
+    {
+      "article": "ISD 4, ISD 5",
+      "summary": "Cobertura independiente disponible: 16 casos Coder y 18 casos Oracle. El Oracle tiene casos ejecutables separados, derivados del texto fijado.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -122,9 +137,29 @@
       "duration_seconds": 1.47
     },
     {
-      "command": "python3 scripts/collect_reports.py --strict",
+      "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
-      "duration_seconds": 6.35
+      "duration_seconds": 152.01
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.09
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend ocaml src/isd/tests/test_isd_donation_taxpayer.catala_en.md src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend python src/isd/tests/test_isd_donation_taxpayer.catala_en.md src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend c src/isd/tests/test_isd_donation_taxpayer.catala_en.md src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

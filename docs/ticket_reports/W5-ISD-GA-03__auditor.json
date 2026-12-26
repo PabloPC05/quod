@@ -5,11 +5,10 @@
   "thresholds_verified": [
     "$0",
     "99 %",
-    "65 años",
     "1 año",
     "2 años",
-    "5 años",
-    "cuarto grado incluido"
+    "4 años",
+    "5 años"
   ],
   "edge_classes_verified": [
     "negative_money",
@@ -85,6 +84,21 @@
       "article": "Galicia 8 (cierre de tanda)",
       "summary": "La fila del ticket está en `docs/COVERAGE.md:400` y los `scope` del módulo ya aparecen dos veces en `docs/SYMBOLS_INDEX.md`; `wire_wave2.py galicia --check` da los 15 tickets de Galicia cableados. `docs/WAVE2_BACKLOG.json` no lleva tickets de la oleada 5 (su backlog es `docs/wave5_backlog/isd_donaciones.json`), y la actualización del estado de la fila es paso del Integrador tras la fusión, no de esta auditoría.",
       "adr": null
+    },
+    {
+      "article": "Galicia 8",
+      "summary": "Contraste del ticket: cabecera y `catala-metadata` coinciden con el backlog; SHA-256 verificada d474e020047346e008a940edf8c8648fa0733aec6cac3d8578d55fc42559b7c2. Rutas de módulo, test Coder y test Oracle coinciden con las tres rutas congeladas.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8",
+      "summary": "Las reglas de elegibilidad usan labels/exceptions positivos y las magnitudes de reducción se acotan de acuerdo con los apartados citados. El módulo arrastra porcentajes en decimal y convierte cada importe de reducción una sola vez; no encontré cadena de productos sobre money. Contrato y decisiones se corresponden con ADR 012 y ADR 003.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8",
+      "summary": "Cobertura independiente disponible: 43 casos Coder y 52 casos Oracle. El Oracle tiene casos ejecutables separados, derivados del texto fijado.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -142,6 +156,31 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-03 --role auditor --base c1b0c9ef3c4bd754b728c92871cfa7a71214e668",
       "status": "ok",
       "duration_seconds": 0.222
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 152.01
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.09
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend ocaml src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend python src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l323 --backend c src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

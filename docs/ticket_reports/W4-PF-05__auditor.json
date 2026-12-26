@@ -121,6 +121,31 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-PF-05 --role auditor --base f2815b30ab0c77847d4782b0ea0d240611c05a7e",
       "status": "ok",
       "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/pf_other_income_withholding.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - (comparación de todos los bloques catala-metadata y SHA-256 contra docs/wave4_backlog/pagos_a_cuenta.json)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l322 --backend ocaml src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md src/lirpf/tests/test_pf_objective_estimation_installment_oracle.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md src/lirpf/tests/test_pf_other_income_withholding.catala_en.md src/lirpf/tests/test_pf_other_income_withholding_oracle.catala_en.md src/lgss/tests/test_ss_reta_computable_income.catala_en.md src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lgss/tests/test_ss_autonomo_societario.catala_en.md src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l322 --backend python src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md src/lirpf/tests/test_pf_objective_estimation_installment_oracle.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md src/lirpf/tests/test_pf_other_income_withholding.catala_en.md src/lirpf/tests/test_pf_other_income_withholding_oracle.catala_en.md src/lgss/tests/test_ss_reta_computable_income.catala_en.md src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lgss/tests/test_ss_autonomo_societario.catala_en.md src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l322 --backend c src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md src/lirpf/tests/test_pf_objective_estimation_installment_oracle.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md src/lirpf/tests/test_pf_other_income_withholding.catala_en.md src/lirpf/tests/test_pf_other_income_withholding_oracle.catala_en.md src/lgss/tests/test_ss_reta_computable_income.catala_en.md src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lgss/tests/test_ss_autonomo_societario.catala_en.md src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

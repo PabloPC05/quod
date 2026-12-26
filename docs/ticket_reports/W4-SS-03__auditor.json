@@ -1,0 +1,65 @@
+{
+  "ticket_id": "W4-SS-03",
+  "role": "auditor",
+  "module": "Ss_reta_computable_income",
+  "thresholds_verified": [
+    "$0",
+    "7 %",
+    "3 %",
+    "90 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "LGSS 308.1.c), reglas 1.ª a 3.ª",
+      "summary": "Los párrafos aplicables del módulo pasan `check_legal_text.py`; las tres declaraciones `catala-metadata` conservan la interfaz congelada del backlog, con diferencias solo en líneas en blanco al concatenar los bloques.",
+      "adr": "028"
+    },
+    {
+      "article": "LGSS 308.1.c), regla 1.ª",
+      "summary": "La estimación directa suma los importes del rendimiento neto y las cuotas; la estimación objetiva resta la minoración solo en actividades agrícolas, forestales y ganaderas. Las excepciones de estimación objetiva y del tipo reducido del 3 % están modeladas con `label` y `exception`, sin condiciones negativas artificiales.",
+      "adr": "003"
+    },
+    {
+      "article": "LGSS 308.1.c), reglas 2.ª y 3.ª",
+      "summary": "La deducción por gastos genéricos aplica un único producto money por decimal. El promedio mensual convierte el cociente decimal a money una vez al final, y protege el divisor nulo según el contrato.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Los 36 tests del Coder y 50 del Oracle pasan en cada backend; la literalidad del módulo y los contratos de los dos ficheros de tests coinciden con sus entradas del backlog.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - (comparación de todos los bloques catala-metadata y SHA-256 contra docs/wave4_backlog/cotizaciones.json)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l322 --backend ocaml src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md src/lirpf/tests/test_pf_objective_estimation_installment_oracle.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md src/lirpf/tests/test_pf_other_income_withholding.catala_en.md src/lirpf/tests/test_pf_other_income_withholding_oracle.catala_en.md src/lgss/tests/test_ss_reta_computable_income.catala_en.md src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lgss/tests/test_ss_autonomo_societario.catala_en.md src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l322 --backend python src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md src/lirpf/tests/test_pf_objective_estimation_installment_oracle.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md src/lirpf/tests/test_pf_other_income_withholding.catala_en.md src/lirpf/tests/test_pf_other_income_withholding_oracle.catala_en.md src/lgss/tests/test_ss_reta_computable_income.catala_en.md src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lgss/tests/test_ss_autonomo_societario.catala_en.md src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l322 --backend c src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md src/lirpf/tests/test_pf_objective_estimation_installment_oracle.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md src/lirpf/tests/test_pf_other_income_withholding.catala_en.md src/lirpf/tests/test_pf_other_income_withholding_oracle.catala_en.md src/lgss/tests/test_ss_reta_computable_income.catala_en.md src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lgss/tests/test_ss_autonomo_societario.catala_en.md src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

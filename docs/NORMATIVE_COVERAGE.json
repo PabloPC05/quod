@@ -510,31 +510,31 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
-        "auditado": 25,
+        "auditado": 28,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 4,
+        "pendiente": 1,
         "validado_aeat": 2
       },
       "modules_in_src": 31,
-      "modules_progress_bar": "█████████████████▓▓▓",
+      "modules_progress_bar": "███████████████████▓",
       "modules_total_scope": 31,
-      "modules_verified_pct": 87.1,
+      "modules_verified_pct": 96.8,
       "norm_id": "CCAA_GALICIA",
       "norm_percentages": {
         "non_computational_of_total": 10.9,
-        "verified_of_computational": 10.2,
-        "verified_of_total": 9.1,
+        "verified_of_computational": 12.2,
+        "verified_of_total": 10.9,
         "with_module_of_computational": 12.2,
         "with_module_of_total": 10.9
       },
       "norm_precepts": {
-        "auditado": 5,
-        "auditado_with_auditor_report": 3,
+        "auditado": 6,
+        "auditado_with_auditor_report": 4,
         "computational": 49,
         "contrastado": 0,
-        "en_curso": 1,
+        "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
@@ -548,7 +548,7 @@
         "with_effective_catala": 6,
         "with_module": 6
       },
-      "norm_progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -654,37 +654,37 @@
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "modules_by_state": {
-        "auditado": 25,
+        "auditado": 26,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 5,
+        "pendiente": 4,
         "validado_aeat": 2
       },
       "modules_in_src": 32,
-      "modules_progress_bar": "█████████████████▓▓▓",
+      "modules_progress_bar": "██████████████████▓▓",
       "modules_total_scope": 32,
-      "modules_verified_pct": 84.4,
+      "modules_verified_pct": 87.5,
       "norm_id": "CCAA_MADRID",
       "norm_percentages": {
         "non_computational_of_total": 7.4,
-        "verified_of_computational": 34.5,
-        "verified_of_total": 31.9,
+        "verified_of_computational": 35.6,
+        "verified_of_total": 33.0,
         "with_module_of_computational": 41.4,
         "with_module_of_total": 38.3
       },
       "norm_precepts": {
-        "auditado": 30,
-        "auditado_with_auditor_report": 25,
+        "auditado": 31,
+        "auditado_with_auditor_report": 26,
         "computational": 87,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 7,
         "no_computacional_auto": 7,
         "no_computacional_explicit": 0,
-        "pendiente": 57,
-        "pendiente_with_code": 6,
-        "pendiente_with_module": 6,
+        "pendiente": 56,
+        "pendiente_with_code": 5,
+        "pendiente_with_module": 5,
         "pendiente_without_module": 51,
         "planned_only": 0,
         "total": 94,
@@ -1273,11 +1273,11 @@
       "ccaa": "galicia",
       "commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
       "counts": {
-        "auditado": 5,
-        "auditado_with_auditor_report": 3,
+        "auditado": 6,
+        "auditado_with_auditor_report": 4,
         "computational": 49,
         "contrastado": 0,
-        "en_curso": 1,
+        "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
@@ -1298,14 +1298,14 @@
       "norm_id": "CCAA_GALICIA",
       "percentages": {
         "non_computational_of_total": 10.9,
-        "verified_of_computational": 10.2,
-        "verified_of_total": 9.1,
+        "verified_of_computational": 12.2,
+        "verified_of_total": 10.9,
         "with_module_of_computational": 12.2,
         "with_module_of_total": 10.9
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
       "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1405,17 +1405,17 @@
       "ccaa": "madrid",
       "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
       "counts": {
-        "auditado": 30,
-        "auditado_with_auditor_report": 25,
+        "auditado": 31,
+        "auditado_with_auditor_report": 26,
         "computational": 87,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 7,
         "no_computacional_auto": 7,
         "no_computacional_explicit": 0,
-        "pendiente": 57,
-        "pendiente_with_code": 6,
-        "pendiente_with_module": 6,
+        "pendiente": 56,
+        "pendiente_with_code": 5,
+        "pendiente_with_module": 5,
         "pendiente_without_module": 51,
         "planned_only": 0,
         "total": 94,
@@ -1430,14 +1430,14 @@
       "norm_id": "CCAA_MADRID",
       "percentages": {
         "non_computational_of_total": 7.4,
-        "verified_of_computational": 34.5,
-        "verified_of_total": 31.9,
+        "verified_of_computational": 35.6,
+        "verified_of_total": 33.0,
         "with_module_of_computational": 41.4,
         "with_module_of_total": 38.3
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "███████▓░░░░░░░░░░░░",
-      "progress_bar_total": "██████▓▓░░░░░░░░░░░░",
+      "progress_bar_total": "███████▓░░░░░░░░░░░░",
       "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1625,17 +1625,17 @@
       "ccaa": null,
       "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
       "counts": {
-        "auditado": 7,
-        "auditado_with_auditor_report": 7,
+        "auditado": 9,
+        "auditado_with_auditor_report": 9,
         "computational": 47,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 2,
-        "pendiente": 40,
-        "pendiente_with_code": 2,
-        "pendiente_with_module": 2,
+        "pendiente": 38,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 38,
         "planned_only": 0,
         "total": 53,
@@ -1650,14 +1650,14 @@
       "norm_id": "ISD_29_1987",
       "percentages": {
         "non_computational_of_total": 11.3,
-        "verified_of_computational": 14.9,
-        "verified_of_total": 13.2,
+        "verified_of_computational": 19.1,
+        "verified_of_total": 17.0,
         "with_module_of_computational": 19.1,
         "with_module_of_total": 17.0
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "███▓░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "███▓░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "███░░░░░░░░░░░░░░░░░",
       "sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1933,17 +1933,17 @@
       "ccaa": null,
       "commit": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
       "counts": {
-        "auditado": 4,
-        "auditado_with_auditor_report": 4,
+        "auditado": 5,
+        "auditado_with_auditor_report": 5,
         "computational": 495,
         "contrastado": 0,
-        "en_curso": 0,
+        "en_curso": 1,
         "no_computacional": 18,
         "no_computacional_auto": 18,
         "no_computacional_explicit": 0,
-        "pendiente": 491,
-        "pendiente_with_code": 2,
-        "pendiente_with_module": 2,
+        "pendiente": 489,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 489,
         "planned_only": 0,
         "total": 513,
@@ -1958,8 +1958,8 @@
       "norm_id": "LGSS_8_2015",
       "percentages": {
         "non_computational_of_total": 3.5,
-        "verified_of_computational": 0.8,
-        "verified_of_total": 0.8,
+        "verified_of_computational": 1.0,
+        "verified_of_total": 1.0,
         "with_module_of_computational": 1.2,
         "with_module_of_total": 1.2
       },
@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 85,
+        "auditado": 86,
         "auditado_with_auditor_report": 4,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 1,
+        "en_curso": 0,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2046,14 +2046,14 @@
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 42.1,
-        "verified_of_total": 37.4,
+        "verified_of_computational": 42.6,
+        "verified_of_total": 37.9,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "████████▓░░░░░░░░░░░",
-      "progress_bar_total": "███████▓░░░░░░░░░░░░",
+      "progress_bar_computational": "█████████░░░░░░░░░░░",
+      "progress_bar_total": "████████░░░░░░░░░░░░",
       "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
       "snapshots": [
         {
@@ -2485,11 +2485,11 @@
       "ccaa": null,
       "commit": "d21982c4b567d6ec3694c18ed93c3e5fbf1ad76d",
       "counts": {
-        "auditado": 95,
+        "auditado": 99,
         "auditado_with_auditor_report": 0,
         "computational": 158,
         "contrastado": 0,
-        "en_curso": 4,
+        "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
@@ -2510,14 +2510,14 @@
       "norm_id": "RIRPF_439_2007",
       "percentages": {
         "non_computational_of_total": 4.8,
-        "verified_of_computational": 60.1,
-        "verified_of_total": 57.2,
+        "verified_of_computational": 62.7,
+        "verified_of_total": 59.6,
         "with_module_of_computational": 62.7,
         "with_module_of_total": 59.6
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "████████████▓░░░░░░░",
-      "progress_bar_total": "███████████▓░░░░░░░░",
+      "progress_bar_computational": "█████████████░░░░░░░",
+      "progress_bar_total": "████████████░░░░░░░░",
       "sha256": "475b41ff1678c27a334e833ac2afcb607addb961c059aa5b2d6eb177bd3b48d6",
       "snapshots": [
         {
@@ -2670,57 +2670,57 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 25,
+        "auditado": 30,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 29,
+        "pendiente": 24,
         "validado_aeat": 0
       },
       "modules_in_src": 54,
-      "modules_progress_bar": "█████████▓▓▓▓▓▓▓▓▓░░",
+      "modules_progress_bar": "███████████▓▓▓▓▓▓▓░░",
       "modules_total_scope": 57,
-      "modules_verified_pct": 43.9,
+      "modules_verified_pct": 52.6,
       "modules_with_effective_catala": 50,
       "planned_without_src_file": 3,
       "precepts_by_state": {
-        "auditado": 44,
+        "auditado": 50,
         "contrastado": 0,
         "en_curso": 1,
-        "pendiente": 47,
+        "pendiente": 41,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "██████████▓▓▓▓▓▓▓▓░░",
-      "precepts_verified_pct": 47.8,
+      "precepts_progress_bar": "███████████▓▓▓▓▓▓▓░░",
+      "precepts_verified_pct": 54.3,
       "wave": "4"
     },
     "5": {
       "label": "Oleada 5 — ISD donaciones, IP e ITSGF",
       "modules_by_state": {
-        "auditado": 7,
+        "auditado": 12,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 19,
+        "pendiente": 14,
         "validado_aeat": 0
       },
       "modules_in_src": 26,
-      "modules_progress_bar": "███▓▓▓▓▓▓▓▓▓░░░░░░░░",
+      "modules_progress_bar": "██████▓▓▓▓▓▓░░░░░░░░",
       "modules_total_scope": 42,
-      "modules_verified_pct": 16.7,
+      "modules_verified_pct": 28.6,
       "modules_with_effective_catala": 26,
       "planned_without_src_file": 16,
       "precepts_by_state": {
-        "auditado": 12,
+        "auditado": 16,
         "contrastado": 0,
-        "en_curso": 1,
-        "pendiente": 43,
+        "en_curso": 0,
+        "pendiente": 40,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 56,
-      "precepts_progress_bar": "████▓▓▓▓▓▓▓░░░░░░░░░",
-      "precepts_verified_pct": 21.4,
+      "precepts_progress_bar": "██████▓▓▓▓▓░░░░░░░░░",
+      "precepts_verified_pct": 28.6,
       "wave": "5"
     },
     "6": {
@@ -7530,7 +7530,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_agrarian_and_forest_reductions",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md",
               "ticket_ids": [
@@ -7548,7 +7548,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_home_and_family_business_reductions",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md",
               "ticket_ids": [
@@ -7557,7 +7557,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_new_business_and_fire_reductions",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md",
               "ticket_ids": [
@@ -7567,7 +7567,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c1d931eb75356356c40dcfc6bc75c0b8ea36414442e3c49a079ce5999bc0a0bb",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Reducciones de carácter objetivo."
         },
         "art-9": {
@@ -9169,7 +9169,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Isd_madrid_relationship_assimilation",
               "module_path": "src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md",
               "ticket_ids": [
@@ -9179,7 +9179,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9e668af9da832537c59422f8a23378447f8a42d103681305a4c773d58eafb3a4",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Uniones de hecho y menores acogidos y tutelados."
         },
         "art-4": {
@@ -11907,7 +11907,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Pf_other_income_withholding",
               "module_path": "src/lirpf/2026/pf_other_income_withholding.catala_en.md",
               "ticket_ids": [
@@ -11926,7 +11926,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a59a4574674be58402dafb7638a07e7de920284e090ddcafcd4a18ca0e33c23b",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Importe de las retenciones sobre derechos de imagen y otras rentas."
         },
         "art-102": {
@@ -12175,7 +12175,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Pf_objective_estimation_installment",
               "module_path": "src/lirpf/2026/pf_objective_estimation_installment.catala_en.md",
               "ticket_ids": [
@@ -12194,7 +12194,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9ef87c1db3b457e43ff8761dbf5bbb6393a9ef78aea3f23e8d0630a35a422275",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Importe del fraccionamiento."
         },
         "art-111": {
@@ -13999,7 +13999,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Pf_farming_forestry_and_objective_withholding",
               "module_path": "src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md",
               "ticket_ids": [
@@ -14027,7 +14027,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d2f4f04dfcaac60376db6de30600b6c45fbfbdb72dc2bdf9f059c60b3f1d57b0",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Importe de las retenciones sobre rendimientos de actividades económicas."
         },
         "art-96": {
@@ -14105,7 +14105,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Pf_other_income_withholding",
               "module_path": "src/lirpf/2026/pf_other_income_withholding.catala_en.md",
               "ticket_ids": [
@@ -14124,7 +14124,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1da7247d35bce2f9dbf704670451be95528c3f437054dfad528ffbc5817e040c",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Importe de las retenciones sobre otras ganancias patrimoniales."
         }
       },
@@ -15796,7 +15796,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Ss_reta_computable_income",
               "module_path": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
               "ticket_ids": [
@@ -15815,7 +15815,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7a30ffd5a6b2023f1e002d1cc2802ccd282ac95e824e3155dd9b431791ea79fb",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Normas para la determinación del rendimiento neto en estimación directa."
         },
         "art-31": {
@@ -19185,7 +19185,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Isd_donation_taxpayer",
               "module_path": "src/isd/2026/isd_donation_taxpayer.catala_en.md",
               "ticket_ids": [
@@ -19195,7 +19195,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "41703ae407a0042988e060853bfb3b61c8d6869853ef198e66c89278a8429752",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Presunciones de hechos imponibles."
         },
         "art-5": {
@@ -19207,7 +19207,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Isd_donation_taxpayer",
               "module_path": "src/isd/2026/isd_donation_taxpayer.catala_en.md",
               "ticket_ids": [
@@ -19217,7 +19217,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "74d57cb29003f76ffb3c6a68dfa9efb292ba1f253b74f36cfd3030dcf8c2631a",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Sujetos pasivos."
         },
         "art-9": {
@@ -20830,7 +20830,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Ss_autonomo_societario",
               "module_path": "src/lgss/2026/ss_autonomo_societario.catala_en.md",
               "ticket_ids": [
@@ -20840,7 +20840,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c0f33393128651721532361c0efcae00638b25d1f6ef7e9087b42b901384c2fe",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Extensión."
         },
         "art-308": {
@@ -20852,7 +20852,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Ss_autonomo_societario",
               "module_path": "src/lgss/2026/ss_autonomo_societario.catala_en.md",
               "ticket_ids": [
@@ -20870,7 +20870,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Ss_reta_computable_income",
               "module_path": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
               "ticket_ids": [
@@ -20889,7 +20889,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "17d6d0fe4530ca910fd10ff9b5a63baa4ed55eb5958d40553e2f4c4afa070ade",
-          "status": "pendiente",
+          "status": "en_curso",
           "title": "Cotización y recaudación."
         }
       },
@@ -28289,7 +28289,7 @@
       "auditor_report_present": true,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Galicia_isd_agrarian_and_forest_reductions",
@@ -28353,7 +28353,7 @@
       "auditor_report_present": true,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Galicia_isd_home_and_family_business_reductions",
@@ -28417,7 +28417,7 @@
       "auditor_report_present": true,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Galicia_isd_new_business_and_fire_reductions",
@@ -29866,7 +29866,7 @@
       "auditor_report_present": true,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Isd_madrid_relationship_assimilation",
@@ -32753,7 +32753,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Isd_donation_taxpayer",
@@ -33605,7 +33605,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ss_autonomo_societario",
@@ -33731,10 +33731,10 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ss_reta_computable_income",
@@ -33762,6 +33762,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35595,7 +35596,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Pf_farming_forestry_and_objective_withholding",
@@ -35627,7 +35628,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Pf_objective_estimation_installment",
@@ -35659,7 +35660,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Pf_other_income_withholding",
@@ -36635,14 +36636,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 345,
+      "auditado_with_auditor_json": 355,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 415,
+        "auditado": 425,
         "contrastado": 16,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 48,
+        "pendiente": 38,
         "validado_aeat": 11
       },
       "planned_without_src_file": 25,
@@ -36652,23 +36653,23 @@
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 8.5,
-      "verified_of_total": 8.0,
+      "verified_of_computational": 8.7,
+      "verified_of_total": 8.2,
       "with_module_of_computational": 9.5,
       "with_module_of_total": 8.9
     },
     "precepts": {
-      "auditado": 563,
-      "auditado_with_auditor_report": 374,
+      "auditado": 573,
+      "auditado_with_auditor_report": 379,
       "computational": 6898,
       "contrastado": 26,
-      "en_curso": 6,
+      "en_curso": 1,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6303,
-      "pendiente_with_code": 52,
-      "pendiente_with_module": 60,
+      "pendiente": 6298,
+      "pendiente_with_code": 47,
+      "pendiente_with_module": 55,
       "pendiente_without_module": 6243,
       "planned_only": 32,
       "total": 7343,
