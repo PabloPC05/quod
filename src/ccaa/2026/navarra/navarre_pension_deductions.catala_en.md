@@ -6,7 +6,7 @@ Módulo de la cadena foral de Navarra para el ticket `W2-NA-40`. Los importes de
 
 ## El `scope` del ticket
 
-La `catala-metadata` está congelada en `docs/wave2_backlog/navarra.json`, ticket `W2-NA-40`, con SHA-256 `f997543a892cfae725feb781123ed19d0b04ad6249b6d9418c8d91d04c38fd87`. Se reproduce completa, sin cambios.
+La `catala-metadata` está congelada en `docs/wave2_backlog/navarra.json`, ticket `W2-NA-40`, con SHA-256 `85ebeda8068e8f41c88701673f0aa095254506343466c69c41b4ad29d8d41645`. Se reproduce completa, sin cambios.
 
 ```catala-metadata
 declaration scope NavarrePensionDeductions:
@@ -16,6 +16,8 @@ declaration scope NavarrePensionDeductions:
   input minimum_annual_pension_amount content money
   input gender_gap_and_maternity_complements content money
   input has_right_to_minimum_complements content boolean
+  # Las modalidades SOVI tienen regla propia y no exigen superar la pensión mínima.
+  input is_sovi_pension content boolean
   # Art. 68.A).1.2.º y B).1.2.º: concurrencia de pensiones.
   input concurrent_pensions_amount content money
   # Art. 68.C).1: límite de rentas de 21.619,59 euros, y de 30.800 euros en la unidad familiar.
@@ -131,7 +133,7 @@ scope NavarrePensionDeductions:
       decimal of (Money.max of $0.00, concurrent_pensions_amount)
     else if has_right_to_minimum_complements then
       decimal of (Money.max of $0.00, minimum_annual_pension_amount)
-    else
+      else
       decimal of (Money.max of $0.00,
         widowhood_pension_annual_amount + retirement_pension_annual_amount)
 
@@ -142,6 +144,11 @@ scope NavarrePensionDeductions:
 
   definition deduction_amount equals
     if annual_pension_amount <= 0.00 then 0.00
+    else if not has_right_to_minimum_complements
+        and concurrent_pensions_amount <= $0.00
+        and not is_sovi_pension
+        and annual_pension_amount <= decimal of minimum_annual_pension_amount
+      then 0.00
     else
       if 15400.00 - annual_pension_amount
           - decimal of gender_gap_and_maternity_complements <= 0.00

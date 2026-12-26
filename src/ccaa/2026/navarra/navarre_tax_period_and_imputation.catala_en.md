@@ -7,7 +7,7 @@ Texto legal literal copiado de `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, 
 
 ## `catala-metadata` congelada por el Planner
 
-Huella `7f6a2620bf26a7de58833c4739f114b387044ab122f50c1b76d6d838a85c6c87`.
+Huella `8ad7d8a8a1348ce91604e35f332dfed0b67f6a329aee14b6b9fdbd8ee32cd87e`.
 
 ```catala-metadata
 declaration scope NavarreTaxPeriodAndImputation:
@@ -20,6 +20,8 @@ declaration scope NavarreTaxPeriodAndImputation:
   # período, y en tributación conjunta se computan en su totalidad.
   input joint_filing content boolean
   input days_in_tax_period content integer
+  # Número de días del año natural, 365 o 366, calculado para tax_year.
+  input days_in_tax_year content integer
   # Art. 78.4: las operaciones a plazos se imputan proporcionalmente a medida que se hacen
   # exigibles los cobros cuando el período entre la entrega y el último vencimiento supera el año.
   input delivery_date content optional of date
@@ -138,7 +140,9 @@ Las condiciones a que se refiere este apartado deberán cumplirse durante toda l
 ```catala
 scope NavarreTaxPeriodAndImputation:
   definition prorating_fraction equals
-    if joint_filing then 1.0 else (decimal of days_in_tax_period) / 365.0
+    if joint_filing then 1.0
+    else (decimal of days_in_tax_period) /
+      (decimal of (Integer.max of days_in_tax_year, 1))
   definition prorating_share equals
     Decimal.max of 0.0, Decimal.min of 1.0, prorating_fraction
 
@@ -156,5 +160,13 @@ scope NavarreTaxPeriodAndImputation:
 
   definition pending_income_to_next_period equals
     $1.00 * ((decimal of operation_installment_income)
-      - (decimal of income_imputed_to_period))
+      - (if public_aid_imputed_to_operation_period
+         then decimal of operation_installment_income
+         else decimal of (if
+           match delivery_date with pattern
+           -- Absent: false
+           -- Present content delivery: match last_installment_due_date with pattern
+              -- Absent: false
+              -- Present content due: due > (Date.add_round_down of delivery, 1 year)
+           then installments_collected_in_period else operation_installment_income)))
 ```

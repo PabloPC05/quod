@@ -14,6 +14,7 @@ scope Test_W2NA40_T0_Below:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -37,6 +38,7 @@ scope Test_W2NA40_T0_At:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -60,6 +62,7 @@ scope Test_W2NA40_T0_Above:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -83,6 +86,7 @@ scope Test_W2NA40_T0_Zero:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -106,6 +110,7 @@ scope Test_W2NA40_T1_Below:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $20,619.58
@@ -129,6 +134,7 @@ scope Test_W2NA40_T1_At:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $20,619.59
@@ -152,6 +158,7 @@ scope Test_W2NA40_T1_Above:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $20,619.60
@@ -175,6 +182,7 @@ scope Test_W2NA40_T1_Zero:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -198,6 +206,7 @@ scope Test_W2NA40_T2_Below:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $29,799.99
@@ -221,6 +230,7 @@ scope Test_W2NA40_T2_At:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $29,800.00
@@ -244,6 +254,7 @@ scope Test_W2NA40_T2_Above:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $29,800.01
@@ -267,6 +278,7 @@ scope Test_W2NA40_T2_Zero:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -290,6 +302,7 @@ scope Test_W2NA40_DivisoresCeroYDineroNegativo:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals -$2.00
@@ -313,6 +326,7 @@ scope Test_W2NA40_AnticipoYPatrimonio:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -335,6 +349,7 @@ scope Test_W2NA40_ProrateoIncompatibilidad:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $0.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -345,4 +360,46 @@ scope Test_W2NA40_ProrateoIncompatibilidad:
   definition result.social_guaranteed_income_days equals 182
   definition result.advance_payment_received equals false
   assertion result.pension_deduction = $2,707.40
+```
+```catala
+#[test]
+declaration scope Test_W2NA40_Ordinary_Pension_Not_Above_Minimum:
+  output result scope Navarre_pension_deductions.NavarrePensionDeductions
+scope Test_W2NA40_Ordinary_Pension_Not_Above_Minimum:
+  definition result.widowhood_pension_annual_amount equals $14,000.00
+  definition result.retirement_pension_annual_amount equals $0.00
+  definition result.minimum_annual_pension_amount equals $14,000.00
+  definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
+  definition result.has_right_to_minimum_complements equals false
+  definition result.concurrent_pensions_amount equals $0.00
+  definition result.other_income_excluding_pensions equals $0.00
+  definition result.family_unit_limit_applies equals false
+  definition result.obliged_to_file_wealth_tax equals false
+  definition result.days_entitled_to_pension equals 365
+  definition result.days_in_tax_period equals 365
+  definition result.social_guaranteed_income_days equals 0
+  definition result.advance_payment_received equals false
+  assertion result.pension_deduction = $0.00
+```
+```catala
+#[test]
+declaration scope Test_W2NA40_SOVI_Does_Not_Use_Ordinary_Minimum_Gate:
+  output result scope Navarre_pension_deductions.NavarrePensionDeductions
+scope Test_W2NA40_SOVI_Does_Not_Use_Ordinary_Minimum_Gate:
+  definition result.widowhood_pension_annual_amount equals $15,000.00
+  definition result.retirement_pension_annual_amount equals $0.00
+  definition result.minimum_annual_pension_amount equals $15,400.00
+  definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals true
+  definition result.has_right_to_minimum_complements equals false
+  definition result.concurrent_pensions_amount equals $0.00
+  definition result.other_income_excluding_pensions equals $0.00
+  definition result.family_unit_limit_applies equals false
+  definition result.obliged_to_file_wealth_tax equals false
+  definition result.days_entitled_to_pension equals 365
+  definition result.days_in_tax_period equals 365
+  definition result.social_guaranteed_income_days equals 0
+  definition result.advance_payment_received equals false
+  assertion result.pension_deduction = $400.00
 ```

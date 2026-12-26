@@ -1,0 +1,73 @@
+{
+  "ticket_id": "W2-NA-21",
+  "role": "coder",
+  "module": "Navarre_attribution_regime",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "49.1.3.ª",
+      "summary": "El saldo pendiente se expresa como la parte negativa que excede de la renta positiva del mismo país y fuente, acumulada al saldo pendiente de ejercicios anteriores.",
+      "adr": null
+    },
+    {
+      "article": "49.2",
+      "summary": "A falta de pacto fehaciente se divide la renta atribuible por el número de miembros; la división se compone en decimal y se convierte al céntimo una vez.",
+      "adr": "003"
+    },
+    {
+      "article": "43, 44–45, 48–49, 51, 52, 52 bis y 52 ter",
+      "summary": "Las dudas de spec y las discrepancias de casos de frontera se resuelven según ADR 075 y la LF 4/2008 fijada; las condiciones de aplicación que dependen de hechos externos se reciben como entradas explícitas.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "48 y 49.2",
+      "summary": "Cerrada por ADR 075: La metadata no declara la naturaleza de cada renta ni identifica a los miembros que desarrollan actividad empresarial o profesional, a quienes el apartado 2 atribuye la renta en lugar del reparto igualitario. La salida por miembro no puede formalizar ambos supuestos con esta interfaz.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-navarre-w2-na-19-21 src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-navarre-w2-na-19-21-fixed --backend ocaml src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-navarre-w2-na-19-21-fixed --backend python src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-navarre-w2-na-19-21-fixed --backend c src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

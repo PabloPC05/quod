@@ -1,0 +1,29 @@
+{
+  "ticket_id": "W2-NA-19",
+  "role": "oracle",
+  "module": "Navarre_capital_gains_specifics",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "43",
+      "summary": "Se calcularon a mano los importes de transmisión de valores cotizados y no cotizados, IIC y aportaciones no dinerarias, además de la ganancia por siniestro y el divisor cero de los años del derecho real, a partir del texto legal y de la interfaz congelada.",
+      "adr": null
+    },
+    {
+      "article": "43.2",
+      "summary": "FIFO no se convierte en un caso de lista porque la catala-metadata congelada no expone una lista de títulos ni una salida de antigüedad; no se añadieron entradas al contrato.",
+      "adr": null
+    },
+    {
+      "article": "43, 44–45, 48–49, 51, 52, 52 bis y 52 ter",
+      "summary": "Las dudas de spec y las discrepancias de casos de frontera se resuelven según ADR 075 y la LF 4/2008 fijada; las condiciones de aplicación que dependen de hechos externos se reciben como entradas explícitas.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": []
+}

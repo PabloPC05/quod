@@ -6,7 +6,7 @@ Módulo de la cadena foral de Navarra para el ticket `W2-NA-39`. Los importes de
 
 ## El `scope` del ticket
 
-La `catala-metadata` está congelada en `docs/wave2_backlog/navarra.json`, ticket `W2-NA-39`, con SHA-256 `3252650a95e7782c1fd4a317b0f80bc9962fed108c6ed82f6d1c9522675bcd8b`. Se reproduce completa, sin cambios.
+La `catala-metadata` está congelada en `docs/wave2_backlog/navarra.json`, ticket `W2-NA-39`, con SHA-256 `12f234dbc8b1ddf560a7f292c2b6239ce5ccea494b983faa29daeb5a2cc2ae78`. Se reproduce completa, sin cambios.
 
 ```catala-metadata
 declaration scope NavarreDoubleTaxationDeduction:
@@ -15,12 +15,14 @@ declaration scope NavarreDoubleTaxationDeduction:
   # Art. 67.1.b) y 67.2: tipo medio efectivo de gravamen sobre la parte de base liquidable
   # correspondiente a las rentas gravadas en el extranjero, diferenciando la parte general y la
   # especial del ahorro.
-  input net_tax_liability content money
+  input general_net_tax_liability content money
+  input savings_net_tax_liability content money
   input general_taxable_base content money
   input savings_taxable_base content money
   input foreign_income_general content money
   input foreign_income_savings content money
-  internal effective_rate content optional of decimal
+  internal general_effective_rate content optional of decimal
+  internal savings_effective_rate content optional of decimal
   output double_taxation_deduction content money
   # Art. 67.2: el tipo se expresa con dos decimales de porcentaje, como fracción en [0, 1].
   output effective_average_tax_rate content optional of decimal
@@ -45,32 +47,41 @@ b) El resultado de aplicar el tipo medio efectivo de gravamen a la parte de base
 
 ```catala
 scope NavarreDoubleTaxationDeduction:
-  # Art. 67.2: no existe tipo medio si la base liquidable general y del ahorro es cero.
-  definition effective_rate equals
-    if general_taxable_base + savings_taxable_base <= $0 then Absent
+  # Art. 67.2: cada parte usa su cuota líquida y su base liquidable.
+  definition general_effective_rate equals
+    if general_taxable_base <= $0 then Absent
     else
       Present content
         ((decimal of
             (integer of
-              (((decimal of net_tax_liability) * 10000.0)
-                / ((decimal of general_taxable_base) + (decimal of savings_taxable_base)))))
+              (((decimal of general_net_tax_liability) * 10000.0)
+                / (decimal of general_taxable_base))))
+          / 10000.0)
+  definition savings_effective_rate equals
+    if savings_taxable_base <= $0 then Absent
+    else
+      Present content
+        ((decimal of
+            (integer of
+              (((decimal of savings_net_tax_liability) * 10000.0)
+                / (decimal of savings_taxable_base))))
           / 10000.0)
 
   # Arts. 67.1.b) y 67.2: se aplica el tipo medio a las rentas extranjeras de ambas
   # partes de la base; el producto se conserva en decimal hasta la conversión final.
   definition double_taxation_deduction equals
-    match effective_rate with pattern
-    -- Absent: $0.00
-    -- Present content rate:
-      $1.00 *
-        (if decimal of (Money.max of $0.00, foreign_tax_paid)
-            < rate *
-              (decimal of (Money.max of $0.00, foreign_income_general)
-                + decimal of (Money.max of $0.00, foreign_income_savings))
-          then decimal of (Money.max of $0.00, foreign_tax_paid)
-          else rate *
-            (decimal of (Money.max of $0.00, foreign_income_general)
-              + decimal of (Money.max of $0.00, foreign_income_savings)))
+    $1.00 * Decimal.min of
+      (decimal of (Money.max of $0.00, foreign_tax_paid)),
+      ((match general_effective_rate with pattern
+        -- Absent: 0.0
+        -- Present content general_rate: general_rate * decimal of (Money.max of $0.00, foreign_income_general))
+       + (match savings_effective_rate with pattern
+        -- Absent: 0.0
+        -- Present content savings_rate: savings_rate * decimal of (Money.max of $0.00, foreign_income_savings)))
 
-  definition effective_average_tax_rate equals effective_rate
+  definition effective_average_tax_rate equals
+    if general_taxable_base + savings_taxable_base <= $0.00 then Absent
+    else Present content
+      (((decimal of (Money.max of $0.00, general_net_tax_liability + savings_net_tax_liability)) * 10000.0)
+        / (decimal of (general_taxable_base + savings_taxable_base)) / 10000.0)
 ```

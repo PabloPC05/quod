@@ -1,0 +1,36 @@
+{
+  "ticket_id": "W2-NA-20",
+  "role": "oracle",
+  "module": "Navarre_capital_gains_exemptions",
+  "thresholds_verified": [
+    "$240,000.00",
+    "65 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "45.3.e",
+      "summary": "La reinversión admisible para la renta vitalicia se limita al saldo de 240.000 euros menos las reinversiones anteriores; con reinversión inferior al producto de transmisión, el incremento exento se prorratea con ese importe admisible.",
+      "adr": null
+    },
+    {
+      "article": "45.3",
+      "summary": "La exención por renta vitalicia exige edad cumplida superior a 65 años y contrato dentro de seis meses con inicio dentro de un año; el caso de 64 años no queda exento.",
+      "adr": null
+    },
+    {
+      "article": "44",
+      "summary": "El caso de dinero negativo conserva el signo del importe proporcionado por la interfaz para comprobar la clase de borde declarada.",
+      "adr": null
+    },
+    {
+      "article": "43, 44–45, 48–49, 51, 52, 52 bis y 52 ter",
+      "summary": "Las dudas de spec y las discrepancias de casos de frontera se resuelven según ADR 075 y la LF 4/2008 fijada; las condiciones de aplicación que dependen de hechos externos se reciben como entradas explícitas.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": []
+}

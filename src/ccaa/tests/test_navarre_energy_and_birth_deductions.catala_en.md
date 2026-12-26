@@ -45,6 +45,8 @@ scope Test_W2NA41_NegativeAndZeroShare:
   # negative_money y zero_divisor: importe negativo y cuota de cotitularidad cero.
   definition result.ivpee_quota_paid equals -$1.00
   definition result.installed_capacity_kw equals 100.0
+  definition result.other_eligible_ivpee_quotas equals []
+  definition result.other_eligible_ivpee_quotas equals []
   definition result.co_ownership_share equals 0.0
   assertion result.ivpee_deduction = $0.00
 #[test]
@@ -53,6 +55,19 @@ declaration scope Test_W2NA41_Installation_Cap:
 scope Test_W2NA41_Installation_Cap:
   definition result.ivpee_quota_paid equals $700.00
   definition result.installed_capacity_kw equals 100.0
+  definition result.other_eligible_ivpee_quotas equals []
+  definition result.other_eligible_ivpee_quotas equals []
   definition result.co_ownership_share equals 1.0
+  assertion result.ivpee_deduction = $500.00
+```
+```catala
+#[test]
+declaration scope Test_W2NA41_Multiple_Installations_One_Subject_Cap:
+  output result scope Navarre_energy_and_birth_deductions.NavarreIvpeeDeduction
+scope Test_W2NA41_Multiple_Installations_One_Subject_Cap:
+  definition result.ivpee_quota_paid equals $400.00
+  definition result.installed_capacity_kw equals 100.0
+  definition result.co_ownership_share equals 1.0
+  definition result.other_eligible_ivpee_quotas equals [$400.00]
   assertion result.ivpee_deduction = $500.00
 ```

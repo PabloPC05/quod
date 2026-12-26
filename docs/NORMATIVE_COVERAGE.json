@@ -751,45 +751,45 @@
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
         "auditado": 19,
-        "contrastado": 14,
+        "contrastado": 20,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 0
       },
-      "modules_in_src": 33,
-      "modules_progress_bar": "███████████████░░░░░",
+      "modules_in_src": 39,
+      "modules_progress_bar": "█████████████████░░░",
       "modules_total_scope": 45,
-      "modules_verified_pct": 73.3,
+      "modules_verified_pct": 86.7,
       "norm_id": "CCAA_NAVARRA",
       "norm_percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 33.2,
-        "verified_of_total": 32.2,
-        "with_module_of_computational": 33.2,
-        "with_module_of_total": 32.2
+        "verified_of_computational": 38.3,
+        "verified_of_total": 37.1,
+        "with_module_of_computational": 38.3,
+        "with_module_of_total": 37.1
       },
       "norm_precepts": {
         "auditado": 38,
         "auditado_with_auditor_report": 38,
         "computational": 196,
-        "contrastado": 27,
+        "contrastado": 37,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 131,
+        "pendiente": 121,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 131,
-        "planned_only": 16,
+        "pendiente_without_module": 121,
+        "planned_only": 6,
         "total": 202,
         "validado_aeat": 0,
-        "with_effective_catala": 65,
-        "with_module": 65
+        "with_effective_catala": 75,
+        "with_module": 75
       },
-      "norm_progress_bar_computational": "███████░░░░░░░░░░░░░",
-      "planned_without_src_file": 12,
+      "norm_progress_bar_computational": "████████░░░░░░░░░░░░",
+      "planned_without_src_file": 6,
       "source_kind": "legalize_es_markdown"
     }
   },
@@ -1496,36 +1496,36 @@
         "auditado": 38,
         "auditado_with_auditor_report": 38,
         "computational": 196,
-        "contrastado": 27,
+        "contrastado": 37,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 131,
+        "pendiente": 121,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 131,
-        "planned_only": 16,
+        "pendiente_without_module": 121,
+        "planned_only": 6,
         "total": 202,
         "validado_aeat": 0,
-        "with_effective_catala": 65,
-        "with_module": 65
+        "with_effective_catala": 75,
+        "with_module": 75
       },
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "local_path": "sources/ccaa/2026/navarra/BON-n-2008-90013.md",
-      "modules_count": 33,
+      "modules_count": 39,
       "norm_id": "CCAA_NAVARRA",
       "percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 33.2,
-        "verified_of_total": 32.2,
-        "with_module_of_computational": 33.2,
-        "with_module_of_total": 32.2
+        "verified_of_computational": 38.3,
+        "verified_of_total": 37.1,
+        "with_module_of_computational": 38.3,
+        "with_module_of_total": 37.1
       },
-      "planned_tickets_count": 12,
-      "progress_bar_computational": "███████░░░░░░░░░░░░░",
-      "progress_bar_total": "██████░░░░░░░░░░░░░░",
+      "planned_tickets_count": 6,
+      "progress_bar_computational": "████████░░░░░░░░░░░░",
+      "progress_bar_total": "███████░░░░░░░░░░░░░",
       "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2643,28 +2643,28 @@
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
         "auditado": 320,
-        "contrastado": 18,
+        "contrastado": 24,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 4
       },
-      "modules_in_src": 342,
-      "modules_progress_bar": "███████████████████░",
+      "modules_in_src": 348,
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 354,
-      "modules_verified_pct": 96.6,
-      "modules_with_effective_catala": 342,
-      "planned_without_src_file": 12,
+      "modules_verified_pct": 98.3,
+      "modules_with_effective_catala": 348,
+      "planned_without_src_file": 6,
       "precepts_by_state": {
         "auditado": 311,
-        "contrastado": 27,
+        "contrastado": 37,
         "en_curso": 0,
-        "pendiente": 16,
+        "pendiente": 6,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
-      "precepts_progress_bar": "███████████████████░",
-      "precepts_verified_pct": 95.5,
+      "precepts_progress_bar": "████████████████████",
+      "precepts_verified_pct": 98.3,
       "wave": "2"
     },
     "4": {
@@ -10143,16 +10143,20 @@
           "kind": "art",
           "label": "art. 43",
           "line": 1441,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md",
-              "ticket_id": "W2-NA-19",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_capital_gains_specifics",
+              "module_path": "src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-19"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "7e0585b96842999bf5644ac4511a28c33174e0c0627b9b41b89027a4912d44c0",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Normas específicas."
         },
         "art-44": {
@@ -10161,16 +10165,20 @@
           "kind": "art",
           "label": "art. 44",
           "line": 1533,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
-              "ticket_id": "W2-NA-20",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_capital_gains_exemptions",
+              "module_path": "src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-20"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "49f27dcfc7853d2177f61f14eb5ae33756c0c7bc81d838eeb337df378983df40",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Incrementos no justificados."
         },
         "art-45": {
@@ -10179,16 +10187,20 @@
           "kind": "art",
           "label": "art. 45",
           "line": 1545,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
-              "ticket_id": "W2-NA-20",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_capital_gains_exemptions",
+              "module_path": "src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-20"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "7471a788856b6f77956abfdea32d651b3282348e016179fe70ca5a89a2d0fe02",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Exención por reinversión."
         },
         "art-46": {
@@ -10219,16 +10231,20 @@
           "kind": "art",
           "label": "art. 47",
           "line": 1613,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
-              "ticket_id": "W2-NA-21",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_attribution_regime",
+              "module_path": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-21"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "39dc3fa92081b67ea0814709269d7fc4b75d1c1f98147d5e9d355b57c604f550",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Entidades en régimen de atribución de rentas."
         },
         "art-48": {
@@ -10237,16 +10253,20 @@
           "kind": "art",
           "label": "art. 48",
           "line": 1619,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
-              "ticket_id": "W2-NA-21",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_attribution_regime",
+              "module_path": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-21"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "643f7b3a6d75c426e9f26ce9a21325fd96d000135c86f80ccc04dd120ff14dae",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Calificación de la renta atribuida."
         },
         "art-49": {
@@ -10255,16 +10275,20 @@
           "kind": "art",
           "label": "art. 49",
           "line": 1623,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
-              "ticket_id": "W2-NA-21",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_attribution_regime",
+              "module_path": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-21"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "6b42769aca34cd41033589b6f63b6d9149dbf765f55236ce5f1852ba56c0a4b9",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Cálculo de la renta atribuible."
         },
         "art-5": {
@@ -10295,16 +10319,20 @@
           "kind": "art",
           "label": "art. 51",
           "line": 1657,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_transparency.catala_en.md",
-              "ticket_id": "W2-NA-22",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_transparency",
+              "module_path": "src/ccaa/2026/navarra/navarre_transparency.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-22"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "b991c774e41262a2d3c2f529e14918e2ef545c104d213092b7890e55b65709e3",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Imputación de rentas en el régimen de transparencia fiscal internacional."
         },
         "art-52": {
@@ -10313,16 +10341,20 @@
           "kind": "art",
           "label": "art. 52",
           "line": 1785,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md",
-              "ticket_id": "W2-NA-23",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_collective_investment_and_image_rights",
+              "module_path": "src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-23"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "6ee9240eeb9bdca1a17bc26a9a177ce38bcc23f7bbb273135236ba1125c6aa65",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Tributación de los socios o partícipes de las Instituciones de Inversión Colectiva."
         },
         "art-52-bis": {
@@ -10331,16 +10363,20 @@
           "kind": "art",
           "label": "art. 52-bis",
           "line": 1853,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md",
-              "ticket_id": "W2-NA-23",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_collective_investment_and_image_rights",
+              "module_path": "src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-23"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "f179944bbe59cc861f1508f60d99d1c3771b618fb54aec697c7943877191fe41",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Imputación de rentas por la cesión de derechos de imagen."
         },
         "art-52-ter": {
@@ -10349,16 +10385,20 @@
           "kind": "art",
           "label": "art. 52-ter",
           "line": 1917,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md",
-              "ticket_id": "W2-NA-24",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_displaced_workers",
+              "module_path": "src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-24"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "05be3bd98e54aa4a5d306e5c1b363ed27d8edd3ca5bd58c55cff0b3a320af826",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Régimen especial para personas trabajadoras desplazadas."
         },
         "art-53": {
@@ -31109,6 +31149,38 @@
       "wave": "2"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_attribution_regime",
+      "module_path": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-47",
+            "art-48",
+            "art-49"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-21"
+      ],
+      "wave": "2"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
@@ -31234,6 +31306,67 @@
       "wave": "2"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_capital_gains_exemptions",
+      "module_path": "src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-44",
+            "art-45"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-20"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_capital_gains_specifics",
+      "module_path": "src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-43"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-19"
+      ],
+      "wave": "2"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
@@ -31299,6 +31432,37 @@
       "wave": "2"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_collective_investment_and_image_rights",
+      "module_path": "src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-52",
+            "art-52-bis"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-23"
+      ],
+      "wave": "2"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
@@ -31326,6 +31490,36 @@
       ],
       "ticket_ids": [
         "W2-NA-37"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_displaced_workers",
+      "module_path": "src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-52-ter"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-24"
       ],
       "wave": "2"
     },
@@ -32117,6 +32311,36 @@
       ],
       "ticket_ids": [
         "W2-NA-01"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_transparency",
+      "module_path": "src/ccaa/2026/navarra/navarre_transparency.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-51"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-22"
       ],
       "wave": "2"
     },
@@ -36405,42 +36629,42 @@
       "auditado_without_auditor_json": 70,
       "by_state": {
         "auditado": 399,
-        "contrastado": 18,
+        "contrastado": 24,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 56,
         "validado_aeat": 11
       },
-      "planned_without_src_file": 31,
+      "planned_without_src_file": 25,
       "skeletons_only": 4,
-      "total_in_src": 484,
-      "with_effective_catala": 480
+      "total_in_src": 490,
+      "with_effective_catala": 486
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 8.2,
-      "verified_of_total": 7.7,
-      "with_module_of_computational": 9.4,
-      "with_module_of_total": 8.8
+      "verified_of_computational": 8.3,
+      "verified_of_total": 7.8,
+      "with_module_of_computational": 9.5,
+      "with_module_of_total": 8.9
     },
     "precepts": {
       "auditado": 537,
       "auditado_with_auditor_report": 348,
       "computational": 6898,
-      "contrastado": 27,
+      "contrastado": 37,
       "en_curso": 6,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6328,
+      "pendiente": 6318,
       "pendiente_with_code": 67,
       "pendiente_with_module": 75,
-      "pendiente_without_module": 6253,
-      "planned_only": 42,
+      "pendiente_without_module": 6243,
+      "planned_only": 32,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 637,
-      "with_module": 645
+      "with_effective_catala": 647,
+      "with_module": 655
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",

@@ -6,7 +6,7 @@ Texto legal literal copiado de `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, 
 
 ## `catala-metadata` congelada por el Planner
 
-Huella `f6ddacd0a0933fa5f478cdfaae6377504a4120ba06d22677c0b255f2c07e9d4a`.
+Huella `180ea773e86e11e4b5115fa772b7521cf78d5fb8e3d3e78ba888a8c78ced905b`.
 
 ```catala-metadata
 declaration scope NavarreIvpeeDeduction:
@@ -15,6 +15,9 @@ declaration scope NavarreIvpeeDeduction:
   input ivpee_quota_paid content money
   input installed_capacity_kw content decimal
   input co_ownership_share content decimal
+  # Cuotas atribuidas al mismo sujeto por otras instalaciones que ya cumplen el umbral
+  # individual de 100 kW; la lista se agrega antes del tope por sujeto pasivo.
+  input other_eligible_ivpee_quotas content list of money
   internal deductible_amount content decimal
   output ivpee_deduction content money
   output installation_eligible content boolean
@@ -192,8 +195,10 @@ scope NavarreIvpeeDeduction:
   definition deductible_amount equals
     Decimal.min of
       (Decimal.max of 0.0,
-        (decimal of ivpee_quota_paid) *
-        (Decimal.max of 0.0, (Decimal.min of 1.0, co_ownership_share))),
+        ((decimal of ivpee_quota_paid) *
+          (Decimal.max of 0.0, (Decimal.min of 1.0, co_ownership_share)))
+        + (Decimal.sum of
+          (map each quota among other_eligible_ivpee_quotas to (decimal of quota)))),
       (decimal of $500.00)
   # Art. 68 ter.1: only quotas from installations at or below 100 kW are deductible.
   definition ivpee_deduction equals

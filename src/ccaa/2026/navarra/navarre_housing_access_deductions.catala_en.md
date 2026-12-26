@@ -6,7 +6,7 @@ Texto legal literal copiado de `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, 
 
 ## `catala-metadata` congelada por el Planner
 
-Huella `64a8484fd1e07e01b0b2ac4377c3c63f80d9d9510979815045619d21ee94a6cd`.
+Huella `75739ab2f993a835396f739d2cb84c54919e50ecd4fa1c93633ac9fab6b1dd47`.
 
 ```catala-metadata
 declaration scope NavarreHousingAccessDeductions:
@@ -23,6 +23,8 @@ declaration scope NavarreHousingAccessDeductions:
   input weighted_family_income_over_sara content decimal
   input beneficiary_of_social_housing_program content boolean
   input registered_in_housing_census_before_january_first content boolean
+  # Art. 68 quinquies.B.4: años consecutivos previos con derecho a esta deducción.
+  input prior_consecutive_access_deduction_years content integer
   # Art. 68 quinquies.C.2, C.3 y C.5: requisitos de ingresos y de patrimonio.
   input general_base_plus_exempt_income content money
   input transfer_income_last_five_years content money
@@ -197,6 +199,8 @@ scope NavarreHousingAccessDeductions:
   definition housing_access_deduction
   under condition
     weighted_family_income_over_sara < 1.7
+    and prior_consecutive_access_deduction_years >= 0
+    and prior_consecutive_access_deduction_years < 2
     and (beneficiary_of_social_housing_program or registered_in_housing_census_before_january_first)
     and advance_payment_requested
     and monthly_rent_paid >= $0.00

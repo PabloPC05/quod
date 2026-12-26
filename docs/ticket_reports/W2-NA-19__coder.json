@@ -1,0 +1,73 @@
+{
+  "ticket_id": "W2-NA-19",
+  "role": "coder",
+  "module": "Navarre_capital_gains_specifics",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "43.1.a) y b)",
+      "summary": "La cotización y el precio pactado se comparan para el instrumento cotizado; para el no cotizado se calcula la capitalización al 20 % del promedio como cinco veces ese promedio y se compara con el patrimonio neto.",
+      "adr": null
+    },
+    {
+      "article": "43.1.g)",
+      "summary": "El único cálculo de ganancia que puede hacerse con las entradas congeladas es la diferencia entre indemnización y valor de adquisición del bien dañado.",
+      "adr": null
+    },
+    {
+      "article": "43, 44–45, 48–49, 51, 52, 52 bis y 52 ter",
+      "summary": "Las dudas de spec y las discrepancias de casos de frontera se resuelven según ADR 075 y la LF 4/2008 fijada; las condiciones de aplicación que dependen de hechos externos se reciben como entradas explícitas.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "43.1.a) a m)",
+      "summary": "Cerrada por ADR 075: La metadata no identifica el supuesto de valoración, no contiene el valor de adquisición general ni el hecho de prueba de valor de mercado independiente; tampoco declara duración total para el prorrateo de derechos reales. Por ello no se puede calcular en general la ganancia específica ni formalizar todas las letras del artículo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-navarre-w2-na-19-21 src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-navarre-w2-na-19-21-fixed --backend ocaml src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-navarre-w2-na-19-21-fixed --backend python src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-navarre-w2-na-19-21-fixed --backend c src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

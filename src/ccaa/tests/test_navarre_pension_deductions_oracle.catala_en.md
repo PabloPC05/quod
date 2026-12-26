@@ -16,6 +16,7 @@ scope Test_Oracle_Navarre_W2NA40_Widowhood_Minimum_Gap:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals true
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -38,6 +39,7 @@ scope Test_Oracle_Navarre_W2NA40_Retirement_Below_Reference:
   definition result.retirement_pension_annual_amount equals $15000.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -60,6 +62,7 @@ scope Test_Oracle_Navarre_W2NA40_Reference_Threshold_Zero:
   definition result.retirement_pension_annual_amount equals $15400.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -82,6 +85,7 @@ scope Test_Oracle_Navarre_W2NA40_Family_Income_Limit:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals true
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -104,6 +108,7 @@ scope Test_Oracle_Navarre_W2NA40_Income_Limit_At_Individual:
   definition result.retirement_pension_annual_amount equals $15000.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals true
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $6219.59
@@ -126,6 +131,7 @@ scope Test_Oracle_Navarre_W2NA40_Income_Limit_Over_Individual:
   definition result.retirement_pension_annual_amount equals $15000.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals true
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $6220.00
@@ -148,6 +154,7 @@ scope Test_Oracle_Navarre_W2NA40_Family_Income_Limit_At:
   definition result.retirement_pension_annual_amount equals $15000.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $15400.00
@@ -170,6 +177,7 @@ scope Test_Oracle_Navarre_W2NA40_Wealth_Tax_Excludes:
   definition result.retirement_pension_annual_amount equals $15000.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals true
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -192,6 +200,7 @@ scope Test_Oracle_Navarre_W2NA40_Advance_Paid_Excludes:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals true
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -214,6 +223,7 @@ scope Test_Oracle_Navarre_W2NA40_Proration_Half_Year:
   definition result.retirement_pension_annual_amount equals $15000.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -236,6 +246,7 @@ scope Test_Oracle_Navarre_W2NA40_Zero_Divisor:
   definition result.retirement_pension_annual_amount equals $15000.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals true
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -258,6 +269,7 @@ scope Test_Oracle_Navarre_W2NA40_Negative_Pension:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -280,6 +292,7 @@ scope Test_Oracle_Navarre_W2NA40_Reference_Below:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14,000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -304,6 +317,7 @@ scope Test_Oracle_Navarre_W2NA40_Reference_Above:
   definition result.retirement_pension_annual_amount equals $15,400.01
   definition result.minimum_annual_pension_amount equals $14,000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $0.00
@@ -326,6 +340,7 @@ scope Test_Oracle_Navarre_W2NA40_Individual_Limit_Under:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14,000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $6,219.58
@@ -348,6 +363,7 @@ scope Test_Oracle_Navarre_W2NA40_Individual_Limit_Over:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14,000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $6,219.60
@@ -370,6 +386,7 @@ scope Test_Oracle_Navarre_W2NA40_Family_Limit_Under:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14,000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $15,399.99
@@ -392,6 +409,7 @@ scope Test_Oracle_Navarre_W2NA40_Family_Limit_Over:
   definition result.retirement_pension_annual_amount equals $0.00
   definition result.minimum_annual_pension_amount equals $14,000.00
   definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
   definition result.has_right_to_minimum_complements equals false
   definition result.concurrent_pensions_amount equals $0.00
   definition result.other_income_excluding_pensions equals $15,400.01
@@ -403,4 +421,46 @@ scope Test_Oracle_Navarre_W2NA40_Family_Limit_Over:
   definition result.advance_payment_received equals false
   assertion result.pension_deduction = $399.99
   assertion result.income_limit = $30,800.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Navarre_W2NA40_Ordinary_Pension_Not_Above_Minimum:
+  output result scope Navarre_pension_deductions.NavarrePensionDeductions
+scope Test_Oracle_Navarre_W2NA40_Ordinary_Pension_Not_Above_Minimum:
+  definition result.widowhood_pension_annual_amount equals $14,000.00
+  definition result.retirement_pension_annual_amount equals $0.00
+  definition result.minimum_annual_pension_amount equals $14,000.00
+  definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals false
+  definition result.has_right_to_minimum_complements equals false
+  definition result.concurrent_pensions_amount equals $0.00
+  definition result.other_income_excluding_pensions equals $0.00
+  definition result.family_unit_limit_applies equals false
+  definition result.obliged_to_file_wealth_tax equals false
+  definition result.days_entitled_to_pension equals 365
+  definition result.days_in_tax_period equals 365
+  definition result.social_guaranteed_income_days equals 0
+  definition result.advance_payment_received equals false
+  assertion result.pension_deduction = $0.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Navarre_W2NA40_SOVI_Does_Not_Use_Ordinary_Minimum_Gate:
+  output result scope Navarre_pension_deductions.NavarrePensionDeductions
+scope Test_Oracle_Navarre_W2NA40_SOVI_Does_Not_Use_Ordinary_Minimum_Gate:
+  definition result.widowhood_pension_annual_amount equals $15,000.00
+  definition result.retirement_pension_annual_amount equals $0.00
+  definition result.minimum_annual_pension_amount equals $15,400.00
+  definition result.gender_gap_and_maternity_complements equals $0.00
+  definition result.is_sovi_pension equals true
+  definition result.has_right_to_minimum_complements equals false
+  definition result.concurrent_pensions_amount equals $0.00
+  definition result.other_income_excluding_pensions equals $0.00
+  definition result.family_unit_limit_applies equals false
+  definition result.obliged_to_file_wealth_tax equals false
+  definition result.days_entitled_to_pension equals 365
+  definition result.days_in_tax_period equals 365
+  definition result.social_guaranteed_income_days equals 0
+  definition result.advance_payment_received equals false
+  assertion result.pension_deduction = $400.00
 ```

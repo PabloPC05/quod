@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W2-NA-23",
+  "role": "oracle",
+  "module": "Navarre_collective_investment_and_image_rights",
+  "thresholds_verified": [
+    "500 socios",
+    "5%",
+    "85%",
+    "15%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "52.1.a).2.º",
+      "summary": "El diferimiento para acciones societarias exige más de 500 socios y que la participación previa no haya superado el 5 %.",
+      "adr": null
+    },
+    {
+      "article": "52 bis.2",
+      "summary": "La imputación de derechos de imagen no procede cuando el rendimiento del trabajo alcanza exactamente el 85 % de la suma, porque la ley exige que no sea inferior.",
+      "adr": null
+    },
+    {
+      "article": "52.4",
+      "summary": "La presunción de incremento del 15 % del valor de adquisición se aplica al supuesto de entidad situada en jurisdicción no cooperativa.",
+      "adr": null
+    },
+    {
+      "article": "43, 44–45, 48–49, 51, 52, 52 bis y 52 ter",
+      "summary": "Las dudas de spec y las discrepancias de casos de frontera se resuelven según ADR 075 y la LF 4/2008 fijada; las condiciones de aplicación que dependen de hechos externos se reciben como entradas explícitas.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "52 bis.4",
+      "summary": "Cerrada por ADR 075: El límite de deducción de la cuota íntegra española no se determina con los datos del scope ni con una tasa fijada por el texto fuente; requiere aclarar el tratamiento de la remisión antes de afirmar un límite distinto de cero.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.48
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W2-NA-22",
+  "role": "oracle",
+  "module": "Navarre_transparency",
+  "thresholds_verified": [
+    "50%",
+    "75%",
+    "15%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "51.1.a)",
+      "summary": "La participación exactamente igual al 50 % satisface «igual o superior».",
+      "adr": null
+    },
+    {
+      "article": "51.1.b)",
+      "summary": "Un gravamen extranjero exactamente igual al 75 % no satisface el requisito de ser inferior.",
+      "adr": null
+    },
+    {
+      "article": "51.4",
+      "summary": "La suma exactamente igual al 15 % de la renta total no queda excluida, pues el texto excluye únicamente importes inferiores.",
+      "adr": null
+    },
+    {
+      "article": "43, 44–45, 48–49, 51, 52, 52 bis y 52 ter",
+      "summary": "Las dudas de spec y las discrepancias de casos de frontera se resuelven según ADR 075 y la LF 4/2008 fijada; las condiciones de aplicación que dependen de hechos externos se reciben como entradas explícitas.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "51.8",
+      "summary": "Cerrada por ADR 075: La cuota íntegra española que limita la deducción por el impuesto extranjero no puede obtenerse de las entradas de este scope sin fijar el tipo aplicable; la spec remite esta cuestión a D-8.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.48
+    }
+  ]
+}

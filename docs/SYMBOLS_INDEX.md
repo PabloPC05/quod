@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 484 |
-| Scopes | 1083 |
+| Módulos | 490 |
+| Scopes | 1091 |
 | Estructuras | 102 |
 | Enumeraciones | 124 |
 | Variantes de enumeración | 589 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10557 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10673 |
 
 ## 1. Resumen por módulo
 
@@ -343,13 +343,18 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_water_and_charging_deductions` | `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Navarre_assisted_relative_deduction` | `src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Navarre_attribution_regime` | `src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_business_assets` | `src/ccaa/2026/navarra/navarre_business_assets.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Navarre_business_estimation` | `src/ccaa/2026/navarra/navarre_business_estimation.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_business_income` | `src/ccaa/2026/navarra/navarre_business_income.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_capital_gains` | `src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Navarre_capital_gains_exemptions` | `src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md` | 2 | 0 | 0 | — |
+| `Navarre_capital_gains_specifics` | `src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_capital_gains_valuation` | `src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Navarre_capital_income` | `src/ccaa/2026/navarra/navarre_capital_income.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Navarre_collective_investment_and_image_rights` | `src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md` | 2 | 0 | 0 | — |
 | `Navarre_deductions_limits` | `src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md` | 2 | 0 | 0 | — |
+| `Navarre_displaced_workers` | `src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_double_taxation_deduction` | `src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_employee_shareholding_deduction` | `src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_employment_gross` | `src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md` | 1 | 0 | 0 | — |
@@ -375,6 +380,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Navarre_tax_liability` | `src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_tax_period_and_imputation` | `src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Navarre_taxable_event` | `src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md` | 1 | 0 | 1 | — |
+| `Navarre_transparency` | `src/ccaa/2026/navarra/navarre_transparency.catala_en.md` | 1 | 0 | 0 | — |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
@@ -7384,6 +7390,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `assisted_relative_deduction` (money)
 
+### `Navarre_attribution_regime` — `src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`NavarreAttributionRegime`**
+
+- entradas: `attributed_income_amount` (money), `carryforward_negative_income` (money), `entity_carries_out_business_or_professional_activity` (boolean), `entity_is_income_attribution_regime` (boolean), `member_attribution_share` (decimal), `member_carries_out_activity` (boolean), `members_count` (integer), `negative_income_by_country_and_source` (money), `positive_income_by_country_and_source` (money)
+- internos: `attributable_amount` (decimal), `equal_share` (decimal)
+- sub-scopes: —
+- salidas: `attributable_income_per_member` (money), `pending_negative_income` (money)
+
 ### `Navarre_business_assets` — `src/ccaa/2026/navarra/navarre_business_assets.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -7443,6 +7462,39 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `capital_gain_or_loss_amount` (money), `capital_gain_or_loss_balance` (money), `exempt_capital_gain` (money)
 
+### `Navarre_capital_gains_exemptions` — `src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`NavarreReinvestmentExemption`**
+
+- entradas: `annuity_contract_within_six_months` (boolean), `annuity_starts_within_one_year` (boolean), `capital_gain_amount` (money), `home_reinvestment_amount` (money), `home_reinvestment_qualifies` (boolean), `prior_lifetime_annuity_reinvestments` (money), `reinvestment_amount` (money), `reinvestment_in_affected_assets` (boolean), `reinvestment_in_entrepreneurial_entity_within_one_year` (boolean), `taxpayer_completed_age` (integer), `transmission_proceeds` (money)
+- internos: `exempt_amount` (decimal), `reinvestment_share` (decimal)
+- sub-scopes: —
+- salidas: `exempt_capital_gain` (money), `taxable_capital_gain` (money)
+
+**`NavarreUnjustifiedIncreases`**
+
+- entradas: `nonexistent_liability_amount` (money), `ownership_predates_prescription_period` (boolean), `unjustified_asset_market_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `unjustified_increase_in_general_base` (money)
+
+### `Navarre_capital_gains_specifics` — `src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`NavarreCapitalGainsSpecificRules`**
+
+- entradas: `acquisition_value_of_damaged_asset` (money), `agreed_price` (money), `average_profits_last_three_years` (money), `collective_investment_is_redemption` (boolean), `instrument_is_collective_investment` (boolean), `instrument_is_listed` (boolean), `insurance_compensation` (money), `liquidation_value` (money), `market_value_contributed_asset` (money), `net_equity_value` (money), `nominal_value_received` (money), `non_cash_contribution` (boolean), `quoted_price_at_transmission` (money), `real_right_acquisition_value` (money), `share_premium_received` (money), `unlisted_security_without_independent_market_proof` (boolean), `years_of_real_right` (integer), `years_without_real_estate_income` (integer)
+- internos: `capitalization_minimum` (decimal), `specific_transmission_amount` (decimal)
+- sub-scopes: —
+- salidas: `real_right_adjusted_acquisition_value` (money), `specific_capital_gain` (money), `specific_transmission_value` (money)
+
 ### `Navarre_capital_gains_valuation` — `src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -7476,6 +7528,26 @@ Dependencias: `Fiscal_types`
 - sub-scopes: `gross_scope` (scope `NavarreCapitalIncomeGross`)
 - salidas: `net_capital_income` (money)
 
+### `Navarre_collective_investment_and_image_rights` — `src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`NavarreCollectiveInvestmentTaxation`**
+
+- entradas: `acquisition_value` (money), `entity_resident_in_tax_haven` (boolean), `net_asset_value_at_year_end` (money), `number_of_shareholders` (integer), `prior_ownership_percentage` (decimal), `redemption_or_transfer_amount` (money), `redemption_or_transfer_occurred` (boolean), `reinvestment_in_eligible_institution` (boolean), `tax_haven_difference_presumption_applies` (boolean)
+- internos: `imputed_difference` (decimal)
+- sub-scopes: —
+- salidas: `collective_investment_gain` (money), `imputed_income_in_general_base` (money)
+
+**`NavarreImageRightsImputation`**
+
+- entradas: `amount_obtained_by_taxpayer_for_first_assignment` (money), `employer_or_related_party_obtained_image_rights` (boolean), `employment_income` (money), `employment_relationship_exists` (boolean), `foreign_or_spanish_image_rights_tax_paid` (money), `image_rights_consideration` (money), `image_rights_tax_paid_in_tax_haven` (boolean), `image_rights_were_assigned` (boolean), `spanish_gross_tax_on_image_rights_income` (money), `withholding_on_imputation` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `image_rights_deduction_limit` (money), `image_rights_imputed_income` (money)
+
 ### `Navarre_deductions_limits` — `src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md`
 
 Dependencias: —
@@ -7496,6 +7568,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `total_deductions` (money)
 
+### `Navarre_displaced_workers` — `src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`NavarreDisplacedWorkersRegime`**
+
+- entradas: `assumes_functions_in_group_entity_abroad` (boolean), `employer_is_resident_in_spain` (boolean), `employment_income_is_taxable_under_nonresident_income_tax` (boolean), `foreign_work_compensation` (money), `prior_employer_displacement_condition_is_satisfied` (boolean), `qualifying_employment_contract_or_displacement_letter` (boolean), `spouse_displacement_timing_qualifies` (boolean), `spouse_total_regime_taxable_bases` (money), `spouse_years_of_prior_residence_in_spain` (integer), `taxpayer_total_regime_taxable_bases` (money), `total_employment_compensation` (money), `work_benefits_spanish_employer_or_permanent_establishment` (boolean), `work_is_specially_qualified` (boolean), `works_effectively_in_spain` (boolean), `years_of_prior_residence_in_spain` (integer), `years_since_residence_change` (integer)
+- internos: `foreign_work_limit` (decimal)
+- sub-scopes: —
+- salidas: `displaced_worker_regime_applies` (boolean), `spouse_regime_applies` (boolean)
+
 ### `Navarre_double_taxation_deduction` — `src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md`
 
 Dependencias: —
@@ -7504,8 +7589,8 @@ Dependencias: —
 
 **`NavarreDoubleTaxationDeduction`**
 
-- entradas: `foreign_income_general` (money), `foreign_income_savings` (money), `foreign_tax_paid` (money), `general_taxable_base` (money), `net_tax_liability` (money), `savings_taxable_base` (money)
-- internos: `effective_rate` (optional of decimal)
+- entradas: `foreign_income_general` (money), `foreign_income_savings` (money), `foreign_tax_paid` (money), `general_net_tax_liability` (money), `general_taxable_base` (money), `savings_net_tax_liability` (money), `savings_taxable_base` (money)
+- internos: `general_effective_rate` (optional of decimal), `savings_effective_rate` (optional of decimal)
 - sub-scopes: —
 - salidas: `double_taxation_deduction` (money), `effective_average_tax_rate` (optional of decimal)
 
@@ -7563,7 +7648,7 @@ Dependencias: —
 
 **`NavarreIvpeeDeduction`**
 
-- entradas: `co_ownership_share` (decimal), `installed_capacity_kw` (decimal), `ivpee_quota_paid` (money)
+- entradas: `co_ownership_share` (decimal), `installed_capacity_kw` (decimal), `ivpee_quota_paid` (money), `other_eligible_ivpee_quotas` (list of money)
 - internos: `deductible_amount` (decimal)
 - sub-scopes: —
 - salidas: `installation_eligible` (boolean), `ivpee_deduction` (money)
@@ -7665,7 +7750,7 @@ Dependencias: —
 
 **`NavarreHousingAccessDeductions`**
 
-- entradas: `advance_payment_requested` (boolean), `assets_value_excluding_business_assets` (money), `beneficiary_of_social_housing_program` (boolean), `contract_holders_count` (integer), `family_unit_income` (money), `general_base_plus_exempt_income` (money), `joint_filing` (boolean), `monthly_rent_paid` (money), `monthly_rent_price` (money), `registered_in_housing_census_before_january_first` (boolean), `savings_base_declared` (money), `taxpayer_income` (money), `tenant_completed_age` (integer), `transfer_income_last_five_years` (money), `weighted_family_income_over_sara` (decimal)
+- entradas: `advance_payment_requested` (boolean), `assets_value_excluding_business_assets` (money), `beneficiary_of_social_housing_program` (boolean), `contract_holders_count` (integer), `family_unit_income` (money), `general_base_plus_exempt_income` (money), `joint_filing` (boolean), `monthly_rent_paid` (money), `monthly_rent_price` (money), `prior_consecutive_access_deduction_years` (integer), `registered_in_housing_census_before_january_first` (boolean), `savings_base_declared` (money), `taxpayer_income` (money), `tenant_completed_age` (integer), `transfer_income_last_five_years` (money), `weighted_family_income_over_sara` (decimal)
 - internos: `access_cap` (decimal), `access_rate` (decimal), `emancipation_cap` (decimal), `emancipation_rate` (decimal), `holders_share` (decimal)
 - sub-scopes: —
 - salidas: `emancipation_deduction` (money), `housing_access_deduction` (money)
@@ -7777,7 +7862,7 @@ Dependencias: —
 
 **`NavarrePensionDeductions`**
 
-- entradas: `advance_payment_received` (boolean), `concurrent_pensions_amount` (money), `days_entitled_to_pension` (integer), `days_in_tax_period` (integer), `family_unit_limit_applies` (boolean), `gender_gap_and_maternity_complements` (money), `has_right_to_minimum_complements` (boolean), `minimum_annual_pension_amount` (money), `obliged_to_file_wealth_tax` (boolean), `other_income_excluding_pensions` (money), `retirement_pension_annual_amount` (money), `social_guaranteed_income_days` (integer), `widowhood_pension_annual_amount` (money)
+- entradas: `advance_payment_received` (boolean), `concurrent_pensions_amount` (money), `days_entitled_to_pension` (integer), `days_in_tax_period` (integer), `family_unit_limit_applies` (boolean), `gender_gap_and_maternity_complements` (money), `has_right_to_minimum_complements` (boolean), `is_sovi_pension` (boolean), `minimum_annual_pension_amount` (money), `obliged_to_file_wealth_tax` (boolean), `other_income_excluding_pensions` (money), `retirement_pension_annual_amount` (money), `social_guaranteed_income_days` (integer), `widowhood_pension_annual_amount` (money)
 - internos: `annual_pension_amount` (decimal), `deduction_amount` (decimal), `income_limit_amount` (decimal)
 - sub-scopes: —
 - salidas: `income_limit` (money), `pension_deduction` (money)
@@ -7896,7 +7981,7 @@ Dependencias: `Fiscal_types`
 
 **`NavarreTaxPeriodAndImputation`**
 
-- entradas: `days_in_tax_period` (integer), `death_date` (optional of date), `delivery_date` (optional of date), `installments_collected_in_period` (money), `joint_filing` (boolean), `last_installment_due_date` (optional of date), `operation_installment_income` (money), `public_aid_amount` (money), `public_aid_imputed_to_operation_period` (boolean), `tax_year` (integer)
+- entradas: `days_in_tax_period` (integer), `days_in_tax_year` (integer), `death_date` (optional of date), `delivery_date` (optional of date), `installments_collected_in_period` (money), `joint_filing` (boolean), `last_installment_due_date` (optional of date), `operation_installment_income` (money), `public_aid_amount` (money), `public_aid_imputed_to_operation_period` (boolean), `tax_year` (integer)
 - internos: `prorating_fraction` (decimal)
 - sub-scopes: —
 - salidas: `income_imputed_to_period` (money), `pending_income_to_next_period` (money), `prorating_share` (decimal)
@@ -7919,6 +8004,19 @@ Dependencias: —
 **`NavarreIncomeClass`**
 
 - variantes: `EmploymentIncome`, `CapitalIncome`, `BusinessIncome`, `CapitalVariation`, `AttributedIncome`
+
+### `Navarre_transparency` — `src/ccaa/2026/navarra/navarre_transparency.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`NavarreTransparencyImputation`**
+
+- entradas: `article_51_3_i_income` (money), `article_51_3_income_sum` (money), `foreign_tax_on_distributed_dividends` (money), `foreign_tax_paid` (money), `foreign_tax_under_spanish_rules` (money), `full_income_imputation_under_article_51_2` (boolean), `ownership_percentage_at_closing` (decimal), `spanish_gross_tax_on_previously_imputed_income` (money), `tax_paid_in_non_cooperative_jurisdiction` (boolean), `total_entity_taxable_income` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `foreign_tax_deduction_limit` (money), `imputed_income` (money)
 
 ### `Fiscal_math` — `src/core/fiscal_math.catala_en.md`
 
@@ -13279,20 +13377,24 @@ Dependencias: `Fiscal_types`
 | `MurciaWorkingWomenDeduction` | scope | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` |
 | `NavarreAffectedAssets` | scope | `Navarre_business_assets` | `src/ccaa/2026/navarra/navarre_business_assets.catala_en.md` |
 | `NavarreAssistedRelativeDeduction` | scope | `Navarre_assisted_relative_deduction` | `src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md` |
+| `NavarreAttributionRegime` | scope | `Navarre_attribution_regime` | `src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md` |
 | `NavarreBirthAndCareBenefitDeduction` | scope | `Navarre_energy_and_birth_deductions` | `src/ccaa/2026/navarra/navarre_energy_and_birth_deductions.catala_en.md` |
 | `NavarreBusinessIncome` | scope | `Navarre_business_income` | `src/ccaa/2026/navarra/navarre_business_income.catala_en.md` |
 | `NavarreBusinessIndividualization` | scope | `Navarre_business_assets` | `src/ccaa/2026/navarra/navarre_business_assets.catala_en.md` |
 | `NavarreBusinessNetIncome` | scope | `Navarre_business_estimation` | `src/ccaa/2026/navarra/navarre_business_estimation.catala_en.md` |
 | `NavarreCapitalGains` | scope | `Navarre_capital_gains` | `src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md` |
+| `NavarreCapitalGainsSpecificRules` | scope | `Navarre_capital_gains_specifics` | `src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md` |
 | `NavarreCapitalGainsValuation` | scope | `Navarre_capital_gains_valuation` | `src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md` |
 | `NavarreCapitalIncomeGross` | scope | `Navarre_capital_income` | `src/ccaa/2026/navarra/navarre_capital_income.catala_en.md` |
 | `NavarreCapitalIncomeNet` | scope | `Navarre_capital_income` | `src/ccaa/2026/navarra/navarre_capital_income.catala_en.md` |
 | `NavarreCapitalIndividualization` | scope | `Navarre_income_individualization` | `src/ccaa/2026/navarra/navarre_income_individualization.catala_en.md` |
 | `NavarreCappedExemptions` | scope | `Navarre_exempt_income` | `src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md` |
 | `NavarreChargingPointDeduction` | scope | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` |
+| `NavarreCollectiveInvestmentTaxation` | scope | `Navarre_collective_investment_and_image_rights` | `src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md` |
 | `NavarreDeductionBasesCap` | scope | `Navarre_deductions_limits` | `src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md` |
 | `NavarreDeductionsAgainstGrossTax` | scope | `Navarre_deductions_limits` | `src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md` |
 | `NavarreDeemedIncome` | scope | `Navarre_income_estimation` | `src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md` |
+| `NavarreDisplacedWorkersRegime` | scope | `Navarre_displaced_workers` | `src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md` |
 | `NavarreDoubleTaxationDeduction` | scope | `Navarre_double_taxation_deduction` | `src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md` |
 | `NavarreElectricVehicleDeduction` | scope | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` |
 | `NavarreEmployeeShareholdingDeduction` | scope | `Navarre_employee_shareholding_deduction` | `src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md` |
@@ -13306,6 +13408,7 @@ Dependencias: `Fiscal_types`
 | `NavarreFamilyUnitType` | enumeration | `Navarre_family_unit` | `src/ccaa/2026/navarra/navarre_family_unit.catala_en.md` |
 | `NavarreGeneralTaxBase` | scope | `Navarre_tax_bases` | `src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md` |
 | `NavarreHousingAccessDeductions` | scope | `Navarre_housing_access_deductions` | `src/ccaa/2026/navarra/navarre_housing_access_deductions.catala_en.md` |
+| `NavarreImageRightsImputation` | scope | `Navarre_collective_investment_and_image_rights` | `src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md` |
 | `NavarreInKindExemptions` | scope | `Navarre_in_kind_employment` | `src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md` |
 | `NavarreInKindValuation` | scope | `Navarre_in_kind_employment` | `src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md` |
 | `NavarreIncomeAttribution` | scope | `Navarre_personal_scope` | `src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md` |
@@ -13320,6 +13423,7 @@ Dependencias: `Fiscal_types`
 | `NavarrePersonalMinimumDeduction` | scope | `Navarre_personal_and_family_minimum_deduction` | `src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md` |
 | `NavarrePrimaryResidenceInvestmentDeduction` | scope | `Navarre_primary_residence_investment_deduction` | `src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md` |
 | `NavarreRealEstateIncome` | scope | `Navarre_real_estate_income` | `src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md` |
+| `NavarreReinvestmentExemption` | scope | `Navarre_capital_gains_exemptions` | `src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md` |
 | `NavarreRenewableEnergyDeduction` | scope | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` |
 | `NavarreResidenceCheck` | scope | `Navarre_personal_scope` | `src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md` |
 | `NavarreSavingsTaxBase` | scope | `Navarre_tax_bases` | `src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md` |
@@ -13327,6 +13431,8 @@ Dependencias: `Fiscal_types`
 | `NavarreTaxPeriodAndImputation` | scope | `Navarre_tax_period_and_imputation` | `src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md` |
 | `NavarreTaxableEvent` | scope | `Navarre_taxable_event` | `src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md` |
 | `NavarreTaxpayerStatus` | scope | `Navarre_personal_scope` | `src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md` |
+| `NavarreTransparencyImputation` | scope | `Navarre_transparency` | `src/ccaa/2026/navarra/navarre_transparency.catala_en.md` |
+| `NavarreUnjustifiedIncreases` | scope | `Navarre_capital_gains_exemptions` | `src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md` |
 | `NavarreVehicleCategory` | enumeration | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` |
 | `NetCapitalGainsAndLosses` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `NetCapitalGainsAndLosses2025` | scope | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` |
