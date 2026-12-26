@@ -150,8 +150,8 @@
       "indexed": false,
       "legalize_path": null,
       "modules_by_state": {
-        "auditado": 23,
-        "contrastado": 6,
+        "auditado": 25,
+        "contrastado": 4,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -751,45 +751,45 @@
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
         "auditado": 15,
-        "contrastado": 8,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 0
       },
-      "modules_in_src": 23,
-      "modules_progress_bar": "██████████░░░░░░░░░░",
+      "modules_in_src": 29,
+      "modules_progress_bar": "█████████████░░░░░░░",
       "modules_total_scope": 45,
-      "modules_verified_pct": 51.1,
+      "modules_verified_pct": 64.4,
       "norm_id": "CCAA_NAVARRA",
       "norm_percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 25.5,
-        "verified_of_total": 24.8,
-        "with_module_of_computational": 25.5,
-        "with_module_of_total": 24.8
+        "verified_of_computational": 29.1,
+        "verified_of_total": 28.2,
+        "with_module_of_computational": 29.1,
+        "with_module_of_total": 28.2
       },
       "norm_precepts": {
         "auditado": 36,
         "auditado_with_auditor_report": 36,
         "computational": 196,
-        "contrastado": 14,
+        "contrastado": 21,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 146,
+        "pendiente": 139,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 146,
-        "planned_only": 31,
+        "pendiente_without_module": 139,
+        "planned_only": 24,
         "total": 202,
         "validado_aeat": 0,
-        "with_effective_catala": 50,
-        "with_module": 50
+        "with_effective_catala": 57,
+        "with_module": 57
       },
-      "norm_progress_bar_computational": "█████░░░░░░░░░░░░░░░",
-      "planned_without_src_file": 22,
+      "norm_progress_bar_computational": "██████░░░░░░░░░░░░░░",
+      "planned_without_src_file": 16,
       "source_kind": "legalize_es_markdown"
     }
   },
@@ -1496,36 +1496,36 @@
         "auditado": 36,
         "auditado_with_auditor_report": 36,
         "computational": 196,
-        "contrastado": 14,
+        "contrastado": 21,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 146,
+        "pendiente": 139,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 146,
-        "planned_only": 31,
+        "pendiente_without_module": 139,
+        "planned_only": 24,
         "total": 202,
         "validado_aeat": 0,
-        "with_effective_catala": 50,
-        "with_module": 50
+        "with_effective_catala": 57,
+        "with_module": 57
       },
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "local_path": "sources/ccaa/2026/navarra/BON-n-2008-90013.md",
-      "modules_count": 23,
+      "modules_count": 29,
       "norm_id": "CCAA_NAVARRA",
       "percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 25.5,
-        "verified_of_total": 24.8,
-        "with_module_of_computational": 25.5,
-        "with_module_of_total": 24.8
+        "verified_of_computational": 29.1,
+        "verified_of_total": 28.2,
+        "with_module_of_computational": 29.1,
+        "with_module_of_total": 28.2
       },
-      "planned_tickets_count": 22,
-      "progress_bar_computational": "█████░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█████░░░░░░░░░░░░░░░",
+      "planned_tickets_count": 16,
+      "progress_bar_computational": "██████░░░░░░░░░░░░░░",
+      "progress_bar_total": "██████░░░░░░░░░░░░░░",
       "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2642,29 +2642,29 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 314,
-        "contrastado": 14,
+        "auditado": 316,
+        "contrastado": 18,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 4
       },
-      "modules_in_src": 332,
+      "modules_in_src": 338,
       "modules_progress_bar": "███████████████████░",
       "modules_total_scope": 354,
-      "modules_verified_pct": 93.8,
-      "modules_with_effective_catala": 332,
-      "planned_without_src_file": 22,
+      "modules_verified_pct": 95.5,
+      "modules_with_effective_catala": 338,
+      "planned_without_src_file": 16,
       "precepts_by_state": {
         "auditado": 309,
-        "contrastado": 14,
+        "contrastado": 21,
         "en_curso": 0,
-        "pendiente": 31,
+        "pendiente": 24,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
-      "precepts_progress_bar": "██████████████████░░",
-      "precepts_verified_pct": 91.2,
+      "precepts_progress_bar": "███████████████████░",
+      "precepts_verified_pct": 93.2,
       "wave": "2"
     },
     "4": {
@@ -10563,7 +10563,26 @@
           "kind": "art",
           "label": "art. 62",
           "line": 2266,
-          "modules": [],
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_employee_shareholding_deduction",
+              "module_path": "src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-32"
+              ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_energy_investment_deductions",
+              "module_path": "src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-33"
+              ]
+            }
+          ],
           "planned_tickets": [
             {
               "target_file": "src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md",
@@ -10589,20 +10608,10 @@
               "target_file": "src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
               "ticket_id": "W2-NA-31",
               "wave": "2"
-            },
-            {
-              "target_file": "src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md",
-              "ticket_id": "W2-NA-32",
-              "wave": "2"
-            },
-            {
-              "target_file": "src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md",
-              "ticket_id": "W2-NA-33",
-              "wave": "2"
             }
           ],
           "precept_sha256": "f500eaf691de40295b2a3e99c54d58c12f0625cb3c8ff483973300a9a0b2e8e5",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Deducciones de la cuota."
         },
         "art-64": {
@@ -10611,16 +10620,20 @@
           "kind": "art",
           "label": "art. 64",
           "line": 2620,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md",
-              "ticket_id": "W2-NA-37",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_deductions_limits",
+              "module_path": "src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-37"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "0038ba430b04cdb9362ecadae6d046de03dd96c129a490225991a9a028a95b9b",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Normas de aplicación de las deducciones"
         },
         "art-66": {
@@ -10993,16 +11006,20 @@
           "kind": "da",
           "label": "DA 33",
           "line": 3943,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
-              "ticket_id": "W2-NA-35",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_primary_residence_investment_deduction",
+              "module_path": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-35"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "97833a1ff8cd37413e9eb56205b45eb60c5abedb96b1cae12d3244aed40f7356",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Deducción por inversión en vivienda habitual para adquisición de viviendas de precio libre limitado."
         },
         "da-35": {
@@ -11011,16 +11028,20 @@
           "kind": "da",
           "label": "DA 35",
           "line": 3963,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
-              "ticket_id": "W2-NA-35",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_primary_residence_investment_deduction",
+              "module_path": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-35"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "212d3d95cfafc2c1f3f74fced0ad0f32b336b66a013254d0a8a3fe10c0b9eb7a",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Deducción por inversión en vivienda habitual para adquisición de viviendas protegidas calificadas como de protección oficial o de precio tasado."
         },
         "da-65": {
@@ -11029,16 +11050,20 @@
           "kind": "da",
           "label": "DA 65",
           "line": 4444,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md",
-              "ticket_id": "W2-NA-34",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_energy_efficiency_deduction",
+              "module_path": "src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-34"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "23a4529af5791fa33edf170f1cae7a0cd0161a22f60ee86fef234eb865bf5558",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Deducción por obras de mejora de la eficiencia energética de viviendas."
         },
         "dt-13": {
@@ -11047,16 +11072,20 @@
           "kind": "dt",
           "label": "DT 13",
           "line": 4779,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md",
-              "ticket_id": "W2-NA-36",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_assisted_relative_deduction",
+              "module_path": "src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-36"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "96c2a93c06916c67f2cfd5c4b25ffbccab746968557b5fee35b1262075dbe94e",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Deducción por familiares que tengan la consideración de personas asistidas."
         },
         "dt-15": {
@@ -11065,16 +11094,20 @@
           "kind": "dt",
           "label": "DT 15",
           "line": 4803,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
-              "ticket_id": "W2-NA-35",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_primary_residence_investment_deduction",
+              "module_path": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-35"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "57cb5dcf379279a3e679aa5d8e4a9189f76de18812c2eb70a7ed1dec0898f961",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Régimen transitorio aplicable a la deducción por inversión en vivienda habitual: viviendas adquiridas o rehabilitadas antes del 1 de enero de 2013 así como obras iniciadas y cantidades abonadas antes de esa fecha."
         }
       },
@@ -23168,10 +23201,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_age_deduction",
@@ -23190,6 +23223,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23714,10 +23748,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_housing_deductions",
@@ -23736,6 +23770,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31007,6 +31042,36 @@
       "wave": "2"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_assisted_relative_deduction",
+      "module_path": "src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "dt-13"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-36"
+      ],
+      "wave": "2"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
@@ -31203,6 +31268,36 @@
       "coverage_state": "contrastado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
+      "module_name": "Navarre_deductions_limits",
+      "module_path": "src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-64"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-37"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
       "module_name": "Navarre_double_taxation_deduction",
       "module_path": "src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md",
       "norms": [
@@ -31223,6 +31318,36 @@
       ],
       "ticket_ids": [
         "W2-NA-39"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_employee_shareholding_deduction",
+      "module_path": "src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-62"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-32"
       ],
       "wave": "2"
     },
@@ -31318,6 +31443,66 @@
       ],
       "ticket_ids": [
         "W2-NA-41"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_energy_efficiency_deduction",
+      "module_path": "src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "da-65"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-34"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_energy_investment_deductions",
+      "module_path": "src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-62"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-33"
       ],
       "wave": "2"
     },
@@ -31573,6 +31758,38 @@
       ],
       "ticket_ids": [
         "W2-NA-04"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_primary_residence_investment_deduction",
+      "module_path": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "da-33",
+            "da-35",
+            "dt-15"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-35"
       ],
       "wave": "2"
     },
@@ -36019,50 +36236,50 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 323,
+      "auditado_with_auditor_json": 325,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 393,
-        "contrastado": 14,
+        "auditado": 395,
+        "contrastado": 18,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 56,
         "validado_aeat": 11
       },
-      "planned_without_src_file": 41,
+      "planned_without_src_file": 35,
       "skeletons_only": 4,
-      "total_in_src": 474,
-      "with_effective_catala": 470
+      "total_in_src": 480,
+      "with_effective_catala": 476
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 8.0,
-      "verified_of_total": 7.5,
-      "with_module_of_computational": 9.1,
-      "with_module_of_total": 8.6
+      "verified_of_computational": 8.1,
+      "verified_of_total": 7.6,
+      "with_module_of_computational": 9.2,
+      "with_module_of_total": 8.7
     },
     "precepts": {
       "auditado": 535,
       "auditado_with_auditor_report": 346,
       "computational": 6898,
-      "contrastado": 14,
+      "contrastado": 21,
       "en_curso": 6,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6343,
+      "pendiente": 6336,
       "pendiente_with_code": 67,
       "pendiente_with_module": 75,
-      "pendiente_without_module": 6268,
-      "planned_only": 57,
+      "pendiente_without_module": 6261,
+      "planned_only": 50,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 622,
-      "with_module": 630
+      "with_effective_catala": 629,
+      "with_module": 637
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
-    "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
+    "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
     "snapshot_norms_total": 4,
     "unindexed_primary_norms": [
       "CCAA_BIZKAIA"

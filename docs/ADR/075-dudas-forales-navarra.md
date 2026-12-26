@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-26
 - **Estado:** Criterios del Planner cerrados con el texto fijado; se deben aplicar al revisar los cierres de los tickets indicados.
-- **Ámbito:** W2-NA-07 a W2-NA-12, W2-NA-15, W2-NA-22 a W2-NA-24, W2-NA-28, W2-NA-29, W2-NA-31, W2-NA-35, W2-NA-37, W2-NA-39 y W2-NA-40.
+- **Ámbito:** W2-NA-07 a W2-NA-12, W2-NA-15, W2-NA-22 a W2-NA-24, W2-NA-28, W2-NA-29, W2-NA-31 a W2-NA-37, W2-NA-39 y W2-NA-40.
 - **Fuente primaria:** `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, Decreto Foral Legislativo 4/2008, texto consolidado fijado en `sources/MANIFEST.json#CCAA_NAVARRA`.
 - **Criterio de interpretación:** las citas entrecomilladas son literales de la fuente fijada. Las conclusiones identifican qué regla aplica; no añaden hechos al texto legal.
 
@@ -82,6 +82,13 @@ La disposición adicional trigésima tercera.1 ordena que los porcentajes remiti
 
 **Decisión.** No se modela el contenido derogado del artículo 62.1 como una regla vigente autónoma. Para las viviendas incluidas en las disposiciones adicionales trigésima tercera o trigésima quinta, se aplican los porcentajes incrementados que estas expresan de forma directa: 20, 23 y 35 por 100, dentro de su ámbito y ventana temporal. La mención legal a un incremento de cinco puntos implica como porcentajes subyacentes 15, 18 y 30 por 100, respectivamente. La nota de W2-NA-35 que afirma «15 %, 20 % y 23 %» como serie anterior no concuerda con la resta literal de cinco puntos respecto de 20 %, 23 % y 35 %; queda corregida como criterio jurídico por este ADR. La base máxima sigue siendo la de la disposición transitoria decimoquinta.2.
 
+
+## W2-NA-36 — DT 13: prelación del cónyuge y condición IPREM
+
+La disposición transitoria decimotercera establece que la deducción se practica por «el cónyuge o pareja estable» y, «en su defecto», por el familiar de grado más próximo; la condición de rentas superiores al IPREM se atribuye a este último y, si no se cumple, se pasa al siguiente grado.
+
+**Decisión.** El cónyuge o pareja estable conserva la prelación inicial sin que se le aplique el umbral IPREM previsto para el familiar de grado más próximo. Si no es cónyuge ni pareja estable, el familiar de grado más próximo solo puede aplicar la deducción cuando sus rentas no exentas superan el IPREM; en caso contrario corresponde al siguiente grado. El llamador representa cuál de esas categorías ocupa el contribuyente.
+
 ## W2-NA-37 — D-20: base del límite común del artículo 64.1
 
 El artículo 64.1 limita la suma de las bases de ciertas deducciones al «25 por 100 de la base liquidable del sujeto pasivo». El artículo 55 denomina «base liquidable general» a la que regula, y el artículo 57 denomina «base liquidable especial del ahorro» a la otra base liquidable.
@@ -110,6 +117,13 @@ El artículo 46 establece que «Los incrementos y disminuciones de patrimonio se
 
 **Decisión.** Se atribuye el incremento según la titularidad del elemento del que procede; si no hay transmisión previa, a quien tenga el derecho a obtenerlo o lo haya ganado. El artículo 46 remite para identificar titulares al artículo 7.º de la Ley Foral 13/1992, que no está fijado en este fragmento. Por ello, la titularidad y su cuota —incluida la eventual regla civil aplicable— son datos resueltos por el llamador. El módulo distribuye el importe con esa cuota y no inventa una regla de cotitularidad.
 
+
+## W2-NA-32 — art. 62.11: condición de tenencia y base por incremento
+
+El artículo 62.11.a) determina que, cuando se realizó una transmisión de participaciones de la misma empresa o grupo en los cinco años anteriores, la base es «el importe de la adquisición o suscripción que se corresponda con el aumento de participación en la entidad, respecto a la existente en el momento anterior a la referida transmisión».
+
+**Decisión.** La base reducida no es un exceso monetario de la adquisición sobre el precio de transmisión. Es el importe de adquisición o suscripción atribuible al aumento de participación frente a la participación anterior a aquella transmisión, magnitud que el módulo recibe como `participation_increase_amount`; su determinación requiere los datos de participación societaria del llamador. Los topes anual y acumulado y las condiciones de permanencia siguen siendo reglas separadas.
+
 ## W2-NA-33 — D-18: acumulación de incrementos de la deducción renovable
 
 El artículo 62.12.a) fija una deducción del «15 por 100 del importe de dichas inversiones». La letra d) dice que ese porcentaje «podrá incrementarse, sin que en ningún caso supere el 30 por 100», y enumera incrementos de 10, 10, 5 y 5 puntos para los supuestos de sus ordinales 1.º a 4.º.
@@ -120,7 +134,7 @@ El artículo 62.12.a) fija una deducción del «15 por 100 del importe de dichas
 
 La disposición adicional sexagésima quinta.1 y 2 exige un certificado posterior a las obras, «que, en todo caso, deberá ser expedido antes de 1 de enero de 2027». Para el apartado 3, el certificado posterior debe expedirse antes de 1 de enero de 2028. El apartado 5 admite certificados anteriores al inicio «siempre que no hubiera transcurrido un plazo de dos años entre la fecha de su expedición y la del inicio de estas». El apartado 4 dispone: «En ningún caso, una misma obra realizada en una vivienda dará derecho a las deducciones previstas en los apartados 1 y 2» y excluye las deducciones de los apartados 1 y 2 cuando las actuaciones y cuantías correspondan al conjunto del edificio y proceda la del apartado 3.
 
-**Decisión.** Para los apartados 1 y 2 el certificado acreditativo debe quedar expedido antes del 1 de enero de 2027; para el apartado 3, antes del 1 de enero de 2028. En los tres casos se admite el certificado previo a las obras solo dentro del plazo máximo de dos años. Una misma obra de vivienda no se duplica entre los apartados 1 y 2; cuando la actuación y el gasto son del conjunto del edificio y corresponde el apartado 3, no se aplican además los apartados 1 o 2 a esa actuación. Las obras distintas se identifican y computan por separado conforme al apartado que cumplan; no se mezclan sus bases para sortear la incompatibilidad.
+**Decisión.** Para los apartados 1 y 2 el certificado acreditativo debe quedar expedido antes del 1 de enero de 2027; para el apartado 3, antes del 1 de enero de 2028. La base se conserva separada por apartado: el tope de 5.000 euros de los apartados 1 y 3 y el de 7.500 euros del apartado 2 operan sobre sus propias obras pagadas. En los tres casos se admite el certificado previo a las obras solo dentro del plazo máximo de dos años. Una misma obra de vivienda no se duplica entre los apartados 1 y 2; cuando la actuación y el gasto son del conjunto del edificio y corresponde el apartado 3, no se aplican además los apartados 1 o 2 a esa actuación. Las obras distintas se identifican y computan por separado conforme al apartado que cumplan; no se mezclan sus bases para sortear la incompatibilidad.
 
 ## W2-NA-41 — D-23: tope de la deducción por instalaciones eléctricas
 

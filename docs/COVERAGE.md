@@ -17,9 +17,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 549/6898 (8.0%) | 630/6898 (9.1%) | 6898 | `validado_aeat`: 0 · `auditado`: 535 · `contrastado`: 14 · `en_curso`: 6 · `pendiente`: 6343 (75 en `src/`, 57 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 549/7343 (7.5%) | 630/7343 (8.6%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████████▓▓░░` | 418/515 (81.2%) | 474/515 (92.0%) | 515 | `validado_aeat`: 11 · `auditado`: 393 (323 con `__auditor.json`, 70 heredados) · `pendiente`: 56 (52 con código, 4 esqueletos) · planif. sin `src/`: 41 |
+| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 556/6898 (8.1%) | 637/6898 (9.2%) | 6898 | `validado_aeat`: 0 · `auditado`: 535 · `contrastado`: 21 · `en_curso`: 6 · `pendiente`: 6336 (75 en `src/`, 50 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 556/7343 (7.6%) | 637/7343 (8.7%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `████████████████▓▓░░` | 424/515 (82.3%) | 480/515 (93.2%) | 515 | `validado_aeat`: 11 · `auditado`: 395 (325 con `__auditor.json`, 70 heredados) · `pendiente`: 56 (52 con código, 4 esqueletos) · planif. sin `src/`: 35 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -29,7 +29,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████████░` | 332/354 (93.8%) | `██████████████████░░` | 323/354 (91.2%) | `val`: 0 · `aud`: 309 · `con`: 14 · `cur`: 0 · `pen`: 31 |
+| Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████████░` | 338/354 (95.5%) | `███████████████████░` | 330/354 (93.2%) | `val`: 0 · `aud`: 309 · `con`: 21 · `cur`: 0 · `pen`: 24 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓▓▓▓▓░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓▓▓▓░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓▓▓▓▓▓▓░░░░░░░░` | 7/42 (16.7%) | `████▓▓▓▓▓▓▓░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
@@ -54,7 +54,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) | 5/99 (5.1%) | 0/5/0/0/90 |
 | `CCAA_MADRID` | `es-md/c3/BOCM-m-2010-90068.md` | 94 | 7 | 87 | `███████▓░░░░░░░░░░░░` | 30/87 (34.5%) | 30/94 (31.9%) | 0/30/0/0/57 |
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
-| `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `█████░░░░░░░░░░░░░░░` | 50/196 (25.5%) | 50/202 (24.8%) | 0/36/14/0/146 |
+| `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `██████░░░░░░░░░░░░░░` | 57/196 (29.1%) | 57/202 (28.2%) | 0/36/21/0/139 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
 | `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `▓▓▓▓░░░░░░░░░░░░░░░░` | 0/44 (0.0%) | 0/47 (0.0%) | 0/0/0/0/44 |
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `███▓░░░░░░░░░░░░░░░░` | 7/47 (14.9%) | 7/53 (13.2%) | 0/7/0/0/40 |
@@ -99,7 +99,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `la_rioja` | `CCAA_LA_RIOJA` | `████████████████████` | 16/16 (100.0%) | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) |
 | `madrid` | `CCAA_MADRID` | `█████████████████▓▓▓` | 27/32 (84.4%) | `███████▓░░░░░░░░░░░░` | 30/87 (34.5%) |
 | `murcia` | `CCAA_MURCIA` | `████████████████████` | 18/18 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) |
-| `navarra` | `CCAA_NAVARRA` | `██████████░░░░░░░░░░` | 23/45 (51.1%) | `█████░░░░░░░░░░░░░░░` | 50/196 (25.5%) |
+| `navarra` | `CCAA_NAVARRA` | `█████████████░░░░░░░` | 29/45 (64.4%) | `██████░░░░░░░░░░░░░░` | 57/196 (29.1%) |
 <!-- END:NORMATIVE_COVERAGE_PROGRESS -->
 
 | Norma | Artículo | Descripción | Módulo Catala | Estado | Golden AEAT | Notas |
@@ -494,10 +494,10 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-BI-17 | `Bizkaia_tax_liability` | `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md` | `auditado` |
 | W2-BI-18 | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` | `auditado` |
 | W2-BI-19 | `Bizkaia_ascendants_and_disability_deduction` | `src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md` | `auditado` |
-| W2-BI-20 | `Bizkaia_age_deduction` | `src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md` | `contrastado` |
+| W2-BI-20 | `Bizkaia_age_deduction` | `src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md` | `auditado` |
 | W2-BI-21 | `Bizkaia_care_deductions` | `src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md` | `contrastado` |
 | W2-BI-22 | `Bizkaia_protected_assets_and_rent_deductions` | `src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md` | `auditado` |
-| W2-BI-23 | `Bizkaia_housing_deductions` | `src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md` | `contrastado` |
+| W2-BI-23 | `Bizkaia_housing_deductions` | `src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md` | `auditado` |
 | W2-BI-24 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | `contrastado` |
 | W2-BI-25 | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` | `auditado` |
 | W2-BI-26 | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` | `auditado` |
@@ -526,6 +526,12 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-NA-16 | `Navarre_business_assets` | `src/ccaa/2026/navarra/navarre_business_assets.catala_en.md` | `auditado` |
 | W2-NA-17 | `Navarre_capital_gains` | `src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md` | `contrastado` |
 | W2-NA-18 | `Navarre_capital_gains_valuation` | `src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md` | `auditado` |
+| W2-NA-32 | `Navarre_employee_shareholding_deduction` | `src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md` | `contrastado` |
+| W2-NA-33 | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` | `contrastado` |
+| W2-NA-34 | `Navarre_energy_efficiency_deduction` | `src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md` | `contrastado` |
+| W2-NA-35 | `Navarre_primary_residence_investment_deduction` | `src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md` | `contrastado` |
+| W2-NA-36 | `Navarre_assisted_relative_deduction` | `src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md` | `contrastado` |
+| W2-NA-37 | `Navarre_deductions_limits` | `src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md` | `contrastado` |
 | W2-NA-38 | `Navarre_tax_liability` | `src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md` | `auditado` |
 | W2-NA-39 | `Navarre_double_taxation_deduction` | `src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md` | `contrastado` |
 | W2-NA-40 | `Navarre_pension_deductions` | `src/ccaa/2026/navarra/navarre_pension_deductions.catala_en.md` | `contrastado` |

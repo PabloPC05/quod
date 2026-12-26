@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W2-NA-34",
+  "role": "oracle",
+  "module": "Navarre_energy_efficiency_deduction",
+  "thresholds_verified": [
+    "$5,000.00",
+    "$7,500.00",
+    "$15,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "summary": "Expected values calculated manually from the frozen Navarra legal source and the ticket metadata."
+    },
+    {
+      "article": "DA 65",
+      "summary": "DA 65 se calcula con bases separadas para cada apartado, certificado con la ventana de plazo aplicable y obras asignadas sin solapamiento conforme al apartado 4.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

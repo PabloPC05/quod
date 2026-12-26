@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W2-BI-20",
+  "role": "auditor",
+  "module": "Bizkaia_age_deduction",
+  "thresholds_verified": [
+    "$20,000.00",
+    "$30,000.00",
+    "$393.00",
+    "$714.00",
+    "$200.00",
+    "0.0393",
+    "0.0714",
+    "0.0200",
+    "65 años",
+    "75 años",
+    "$35,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "83 y 99.2.d",
+      "summary": "La regla de tributación conjunta conserva la cuantía íntegra hasta la base de 35.000 euros. Su rama etiqueta como excepción la minoración individual, evitando el conflicto en la superposición de 20.000 a 30.000 euros.",
+      "adr": "076"
+    },
+    {
+      "article": "83 quinquies.4",
+      "summary": "La incompatibilidad entre edad y viudedad queda publicada como decisión del contribuyente; los scopes no inventan prelación.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l303 --backend ocaml src/ccaa/tests/test_bizkaia_age_deduction.catala_en.md src/ccaa/tests/test_bizkaia_age_deduction_oracle.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l303 --backend python src/ccaa/tests/test_bizkaia_age_deduction.catala_en.md src/ccaa/tests/test_bizkaia_age_deduction_oracle.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l303 --backend c src/ccaa/tests/test_bizkaia_age_deduction.catala_en.md src/ccaa/tests/test_bizkaia_age_deduction_oracle.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

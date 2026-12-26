@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W2-NA-35",
+  "role": "oracle",
+  "module": "Navarre_primary_residence_investment_deduction",
+  "thresholds_verified": [
+    "$7,000.00",
+    "$15,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "DT 15; DA 33; DA 35",
+      "summary": "Los cuatro puntos de cada base máxima se prueban con adquisición/obras no elegibles, cuyo resultado es cero sin depender del porcentaje controvertido.",
+      "adr": null
+    },
+    {
+      "article": "DA 33, DA 35 y DT 15",
+      "summary": "Se aplican los porcentajes incrementados expresos 20 %, 23 % y 35 % dentro de los ámbitos de las DA 33 y 35; la base máxima es 7.000 euros individual y 15.000 euros conjunta.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "ticket_id": "W2-NA-32",
+  "role": "oracle",
+  "module": "Navarre_employee_shareholding_deduction",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "summary": "Expected values calculated manually from the frozen Navarra legal source and the ticket metadata."
+    },
+    {
+      "article": "62.11",
+      "summary": "El límite anual y acumulado se aplica al porcentaje de deducción por inversión elegible; la base por aumento tras transmisión previa es la magnitud atribuible al aumento de participación descrito en art. 62.11.a).",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
