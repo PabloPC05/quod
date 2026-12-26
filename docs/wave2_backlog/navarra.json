@@ -2552,7 +2552,7 @@
           "type": "money",
           "from": "W2-NA-14",
           "from_scope": "NavarreBusinessIncome",
-          "from_name": "business_income_before_reduction"
+          "from_name": "net_business_income"
         }
       ],
       "boundary_thresholds": [
@@ -2569,7 +2569,7 @@
       "notes": [
         "Umbrales en dinero: `$4,500.00` (art. 35.1.1.ª), `$500.00` (art. 35.1.5.ª), `$600,000.00` (art. 36.A).1), `$350,000.00` (art. 36.B).1.a) y `$250,000.00` (art. 36.B).1.b), en la redacción con efectos desde el 1 de enero de 2026).",
         "El 5 % del art. 35.1.4.ª se compara en `decimal` (ADR 003 §3.a) y se calcula por cada actividad, como dice el texto.",
-        "Art. 36.A).3 y B).4: las reducciones del 5 %, 10 %, 35 % y 45 % son alternativas por modalidad; el orden con la reducción del art. 34.6 no lo fija el texto y va a la duda D-6 `needs_adr: true`.",
+        "Art. 34.6 se aplica en W2-NA-14 antes de las reducciones del art. 36.A).3 y B).4. W2-NA-15 recibe `net_business_income` de W2-NA-14 en `positive_net_income`, de modo que no vuelve a aplicar ni omite la reducción previa.",
         "La letra D del art. 36 (subvenciones no exentas) minora la base antes de la reducción; el llamador aporta el importe en `non_exempt_subsidies`."
       ],
       "catala_metadata": "declaration scope NavarreBusinessNetIncome:\n  # Art. 35.1.1.ª: primas a mutualidades de previsión social, límite anual de 4.500 euros.\n  input mutualidad_premiums content money\n  # Art. 35.1.4.ª: gastos de restauración, hostelería y viajes, 5 % del volumen de ingresos.\n  input hospitality_and_travel_expenses content money\n  input activity_volume_of_income content money\n  # Art. 35.1.5.ª: seguro de enfermedad, 500 euros por persona y 1.500 con discapacidad.\n  input health_insurance_premium content money\n  input insured_person_has_disability content boolean\n  # Art. 36.A).1 y B).1: ámbitos por cifra de negocios (600.000, 350.000 y 250.000 euros).\n  input net_turnover_previous_year content money\n  input simplified_modality_eligible_activity content boolean\n  input special_modality_eligible_activity content boolean\n  # Art. 36.A).3 y B).4: reducciones del 5 %, 10 %, 35 % y 45 %.\n  input positive_net_income content money\n  input activity_is_transport_of_goods content boolean\n  input non_exempt_subsidies content money\n  internal applicable_reduction_rate content decimal\n  internal expenses_cap content decimal\n  output deductible_business_expenses content money\n  output reduction_rate content decimal\n  output net_business_income content money\n",

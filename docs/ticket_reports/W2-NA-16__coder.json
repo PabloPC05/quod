@@ -1,0 +1,110 @@
+{
+  "ticket_id": "W2-NA-16",
+  "role": "coder",
+  "module": "Navarre_business_assets",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "37.1, párrafo segundo",
+      "summary": "La afectación se prorratea por uso y no por titularidad: la entrada es la fracción realmente utilizada en la actividad y no una cuota de titularidad, porque el párrafo segundo limita la afectación a «aquella parte de los mismos que realmente se utilice».",
+      "adr": null
+    },
+    {
+      "article": "37.2",
+      "summary": "El art. 37.2 mantiene la consideración de afecto «con independencia de que la titularidad de éstos, en caso de matrimonio, resulte común a ambos cónyuges», de modo que un bien ganancial usado por entero en la actividad se afecta entero y no al 50 %.",
+      "adr": null
+    },
+    {
+      "article": "37.1, párrafo segundo",
+      "summary": "La fracción de afectación se acota en [0, 1] con `Decimal.max of 0.0, (Decimal.min of (share_really_used_in_activity, 1.0))` antes de multiplicar, porque es una fracción que prorratea. El valor 0 es un dominio válido —un bien no usado no está afecto— y por eso no hay `Conflict` que silenciar ni `label` que declarar.",
+      "adr": "003"
+    },
+    {
+      "article": "37.1.b) y 37.1.c)",
+      "summary": "Los supuestos de exclusión del art. 37.1 —bienes de esparcimiento y recreo o de uso particular del titular (letra b) y activos representativos de fondos propios o de cesión de capitales propios (letra c, párrafo segundo)— entran como datos acreditados del llamador, no como reglas que el módulo reconstruya; la exclusión es absoluta y deja la salida en `$0`, porque el texto dice «no considerándose afectos» y «en ningún caso».",
+      "adr": "003"
+    },
+    {
+      "article": "37",
+      "summary": "Redondeo único: la afectación es un producto de dos factores y la cadena se lleva en `decimal` (`decimal of` del valor por la fracción acotada), con una sola conversión a `money` al final por `$1.00 * …`; no hay dos operaciones encadenadas sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "37 y 38",
+      "summary": "Las dos salidas llevan suelo en `$0` (`Money.max of $0, …`): un valor de bien negativo o un rendimiento negativo del llamador se queda en cero y no resta de otros elementos afectos ni se convierte en una atribución negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "38, párrafo primero",
+      "summary": "El art. 38 es una regla de imputación y no de cuantía: el rendimiento se imputa entero a quien ordena por cuenta propia los medios de producción, sin prorrateo entre varias personas, porque el precepto no lo prevé. Cuando el requisito no concurre la salida es `$0`, que es la lectura del texto y no una condición negativa para silenciar un conflicto.",
+      "adr": null
+    },
+    {
+      "article": "38, párrafo segundo",
+      "summary": "La presunción «salvo prueba en contrario» de que los requisitos concurren en quienes figuran como titulares es *iuris tantum* y se resuelve fuera del modelo: lo que entra al scope es el hecho ya decidido en `performs_habitual_personal_direct_management`, y el módulo no levanta excepciones que el texto no declare.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "37.1.b)",
+      "summary": "La letra b) declara afectos los «bienes destinados a los servicios económicos y socioculturales del personal» y excluye en la misma frase los de esparcimiento, recreo y uso particular. El modelo no distingue el caso positivo —los bienes de servicios al personal— del genérico: llegan por `asset_value` con su fracción de uso, porque la interfaz congelada solo expone el booleano de uso particular. Confirmar que no falta una entrada que separe los bienes de servicios al personal del resto de elementos del art. 37.1.c).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "37",
+      "summary": "La fracción de afectación se ha leído como uso real (párrafo segundo del art. 37.1) y no como cuota de titularidad (art. 37.2). Es la lectura del texto, pero un bien ganancial usado por entero se afecta al 100 % y no al 50 %: si el Planner esperaba un prorrateo por titularidad entre cónyuges, el resultado cambia y la `catala-metadata` congelada no permite distinguir las dos lecturas.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "37",
+      "summary": "El art. 37 no fija la regla de valoración del elemento patrimonial (valor de adquisición, valor catastral, valor de mercado ni el que resulte de la contabilidad en estimación directa). El módulo no la elige: el llamador entrega `asset_value` ya valorado, y esa regla queda fuera del precepto y de este ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "38",
+      "summary": "El precepto no dice si el rendimiento imputado puede ser negativo cuando la actividad arroja pérdida. El módulo acota la salida en `$0` por la convención de suelo del ADR 003 §4.1, y la pérdida se resuelve en la base del llamador; si el Planner prefiere que el signo negativo viaje en esta salida, el resultado del caso de pérdida cambia.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_navarre_business_assets.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 172.38
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_business_assets.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.15
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.48
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-16 --role coder --base 830b8179",
+      "status": "ok",
+      "duration_seconds": 0.19
+    }
+  ]
+}

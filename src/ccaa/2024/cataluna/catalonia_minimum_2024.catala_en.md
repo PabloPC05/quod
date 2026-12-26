@@ -12,8 +12,8 @@ con los mínimos estatales por descendientes, ascendientes y discapacidad que pu
 general y del ahorro son del ticket de cierre `W2-CT-13`.
 
 Texto literal copiado sin modificar de `sources/ccaa/2024/cataluna/BOE-A-2024-6951.md` (commit de legalize-es `2db721d6c1182f4e9d3a4ac39f54f4cbefe25ccf`, corte 31-12-2024).
-líneas 246 a 248, y de `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` (norma `LIRPF_35_2006`),
-líneas 2112 a 2116 para el art. 57. Se omite la nota `<small>` de consolidación del art. 57, que
+líneas 246 a 248, y de `sources/lirpf_35_2006/2024/BOE-A-2006-20764.md` (norma `LIRPF_35_2006`),
+líneas 2046 a 2050 para el art. 57. Se omite la nota `<small>` de consolidación del art. 57, que
 no forma parte del texto articulado. El art. 611-2 reproduce la redacción consolidada vigente a 31-12-2024.
 
 Decisiones de modelado que la letra no cierra y que se aplican aquí:

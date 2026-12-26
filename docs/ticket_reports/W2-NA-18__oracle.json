@@ -1,0 +1,34 @@
+{
+  "ticket_id": "W2-NA-18",
+  "role": "oracle",
+  "module": "Navarre_capital_gains_valuation",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "41",
+      "summary": "Casos calculados directamente de la regla literal del artículo 41 del TRLFIRPF de Navarra.",
+      "adr": null
+    },
+    {
+      "article": "42",
+      "summary": "Casos calculados directamente de la regla literal del artículo 42 del TRLFIRPF de Navarra.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "revisión aritmética manual contra sources/ccaa/2026/navarra/BON-n-2008-90013.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.34
+    }
+  ]
+}
