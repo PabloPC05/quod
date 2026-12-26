@@ -123,6 +123,52 @@ class ImportResult:
     out_of_scope_boxes: tuple[str, ...]
 
 
+def review_imported_modelo100(
+    imported: ImportResult,
+    *,
+    voluntary_deadline: date,
+    review_date: date,
+    declared_tax_cents: int | None = None,
+    backend: str = "python",
+    **review_options: object,
+):
+    """Recalcula y revisa un Modelo 100 histórico (2022–2025) con las cadenas Catala.
+
+    La casilla 0670 se usa como resultado declarado si el llamador no aporta otro importe. Los
+    hechos históricos que admite `vertical_irpf_historical` se extraen del caso importado; las
+    casillas de salida nunca se usan para producir la cuota recalculada.
+    """
+    if not isinstance(imported, ImportResult):
+        raise TypeError("imported debe ser un ImportResult")
+    if declared_tax_cents is None:
+        try:
+            declared_tax_cents = imported.declared_boxes["0670"]
+        except KeyError as exc:
+            raise ValueError("falta la casilla 0670 o declared_tax_cents") from exc
+    case = imported.case
+    compensation = case.compensation
+    if case.person.birth_date is None:
+        raise ValueError("falta la fecha de nacimiento para recalcular el Modelo 100 histórico")
+    historical_facts = {
+        "residence": case.person.residence,
+        "birth_date": case.person.birth_date,
+        "gross_employment_cents": 0 if compensation is None or compensation.gross_cents is None else compensation.gross_cents,
+        "social_security_cents": 0 if compensation is None else compensation.social_security_cents,
+        "savings_income_cents": case.movable_capital_income_cents,
+    }
+    import past_returns
+
+    return past_returns.review_historical_return(
+        case.exercise,
+        historical_facts,
+        declared_tax_cents=declared_tax_cents,
+        voluntary_deadline=voluntary_deadline,
+        review_date=review_date,
+        backend=backend,
+        **review_options,
+    )
+
+
 def import_to_case(
     parsed: Mapping[str, int],
     *,

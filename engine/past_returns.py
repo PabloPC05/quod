@@ -6,9 +6,10 @@ salidas de Catala; el recargo y los intereses se calculan en los módulos LGT.
 
 from __future__ import annotations
 
+import calendar
 import ctypes
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from enum import Enum
 from typing import Sequence
 
@@ -43,6 +44,7 @@ class PastReturnInput:
     declared_tax_cents: int
     recomputed_tax_cents: int
     interruption_date: date | None = None
+    interruption_dates: tuple[date, ...] = ()
     changes_filing_modality: bool = False
     prior_administrative_requirement: bool = False
     surcharge_paid_within_voluntary_period: bool = False
@@ -174,13 +176,7 @@ def _prescription_cutoff(inp: PastReturnInput, api, runs: list[ScopeRun]) -> dat
     # El scope de art. 67 publica el día inicial y el scope de art. 66 publica los
     # cuatro años. El host compara esas salidas como calendario, respetando el
     # recorte de fin de febrero de Date.add_round_down.
-    # `bridge.py` does not decode optional outputs. Still execute the Catala scope
-    # under C; the selected art. 67.a input is then represented directly here.
-    start_date = (
-        inp.voluntary_deadline + timedelta(days=1)
-        if api is bridge
-        else _as_date(start.prescription_start_date.value)
-    )
+    start_date = _as_date(start.prescription_start_date)
     if start_date is None:
         raise RuntimeError("Catala no publicó el inicio de prescripción para art. 67.1.a")
     try:
@@ -190,21 +186,23 @@ def _prescription_cutoff(inp: PastReturnInput, api, runs: list[ScopeRun]) -> dat
 
 
 def _interrupted_cutoff(inp: PastReturnInput, api, cutoff: date, runs: list[ScopeRun]) -> date:
-    if inp.interruption_date is None:
+    acts_dates = inp.interruption_dates or (() if inp.interruption_date is None else (inp.interruption_date,))
+    if not acts_dates:
         return cutoff
     module = api.module("Lgt_prescription_interruption", LGT_PACKAGE)
     right_mod = api.module("Lgt_prescription_periods", LGT_PACKAGE)
     right = api.enum(right_mod.LgtPrescribedRight, "DetermineTaxDebtByAssessment")
     act_kind = api.enum(module.LgtInterruptiveActKind, "AdministrationAssessmentAction")
-    act = _record_value(api, "interruptive_act",
-        act_date=_date_api(api, inp.interruption_date), act_kind=act_kind
-    )
+    acts = [
+        _record_value(api, "interruptive_act", act_date=_date_api(api, day), act_kind=act_kind)
+        for day in acts_dates
+    ]
     result = _scope(
         api,
         "Lgt_prescription_interruption",
         "LgtPrescriptionInterruption",
         prescribed_right=right,
-        interruptive_acts=api.array([act]),
+        interruptive_acts=api.array(acts),
         firm_resolution_notice_date=api.option(None),
         prosecutor_file_return_notice_date=api.option(None),
         insolvency_conclusion_firm_date=api.option(None),
@@ -218,15 +216,12 @@ def _interrupted_cutoff(inp: PastReturnInput, api, cutoff: date, runs: list[Scop
         connected_obligations_with_different_taxation=api.boolean(False),
     )
     runs.append(ScopeRun("Lgt_prescription_interruption", "LgtPrescriptionInterruption", ("prescription_restart_date", "restart_state"), api.BACKEND, "LGT art. 68.1"))
-    if api is bridge:
-        if not result.interruption_occurred:
-            return cutoff
-        restart_date = inp.interruption_date + timedelta(days=1)
-    else:
-        restarted = result.prescription_restart_date.value
-        if restarted is None:
-            return cutoff
-        restart_date = _as_date(restarted)
+    restarted = result.prescription_restart_date
+    if hasattr(restarted, "value"):
+        restarted = restarted.value
+    restart_date = _as_date(restarted)
+    if restart_date is None:
+        return cutoff
     years = _period_years(api, runs)
     try:
         return restart_date.replace(year=restart_date.year + years)
@@ -236,7 +231,9 @@ def _interrupted_cutoff(inp: PastReturnInput, api, cutoff: date, runs: list[Scop
 
 def _complete_months(start: date, end: date) -> int:
     months = (end.year - start.year) * 12 + end.month - start.month
-    if end.day < start.day:
+    start_is_month_end = start.day == calendar.monthrange(start.year, start.month)[1]
+    end_is_month_end = end.day == calendar.monthrange(end.year, end.month)[1]
+    if end.day < start.day and not (start_is_month_end and end_is_month_end):
         months -= 1
     return max(0, months)
 
@@ -335,3 +332,33 @@ def review_past_years(inputs: Sequence[PastReturnInput], *, backend: str = "pyth
     refund = sum(max(0, -item.delta_cents) for item in verdicts if item.verdict is RECTIFICATION_REFUND)
     cost = sum(item.total_cost_cents for item in verdicts if item.verdict is REGULARIZATION_EXTEMPORANEOUS)
     return PastYearsSummary(verdicts, refund, cost)
+
+
+def review_historical_return(
+    tax_year: int,
+    historical_case,
+    *,
+    declared_tax_cents: int,
+    voluntary_deadline: date,
+    review_date: date,
+    backend: str = "python",
+    **review_options,
+) -> PastReturnVerdict:
+    """Recalcula un ejercicio 2022–2025 con Catala y revisa su autoliquidación."""
+    from vertical_irpf_historical import evaluate_historical_irpf
+
+    assessment = evaluate_historical_irpf(tax_year, historical_case, backend=backend)
+    recomputed = assessment.get("total_tax_cents")
+    if not isinstance(recomputed, int):
+        raise ValueError("la cadena histórica no publicó total_tax_cents")
+    return review_past_return(
+        PastReturnInput(
+            tax_year=tax_year,
+            voluntary_deadline=voluntary_deadline,
+            review_date=review_date,
+            declared_tax_cents=declared_tax_cents,
+            recomputed_tax_cents=recomputed,
+            **review_options,
+        ),
+        backend=backend,
+    )
