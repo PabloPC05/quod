@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W2-BI-03",
+  "role": "oracle",
+  "module": "Bizkaia_employment_income",
+  "thresholds_verified": [
+    "$300,000.00",
+    "50 %",
+    "60 %",
+    "70 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Arts. 19 y 20: se probaron las tasas de integración y el límite anual de 300.000 euros.",
+      "adr": null
+    },
+    {
+      "article": "19.2",
+      "summary": "La fuente dispone: «La cuantía de los rendimientos [...] sobre los que se aplicarán los porcentajes de integración inferiores al 100 por 100 no podrá superar el importe de 300.000 euros anuales. El exceso sobre el citado importe se integrará al 100 por 100». Para 299.999,99 € al 50 %, el producto exacto es 149.999,995 €; ADR 003 §3.d exige arrastrarlo en decimal y convertir a money una sola vez, dando 150.000,00 €. Se corrigieron la salida decimal y la cuantía monetaria esperadas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "Cálculo manual de casos desde sources/ccaa/2026/bizkaia/NF-13-2013.md y la spec congelada",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l265 --backend ocaml src/ccaa/tests/test_bizkaia_residence.catala_en.md src/ccaa/tests/test_bizkaia_residence_oracle.catala_en.md src/ccaa/tests/test_bizkaia_exempt_income.catala_en.md src/ccaa/tests/test_bizkaia_exempt_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_employment_income.catala_en.md src/ccaa/tests/test_bizkaia_employment_income_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l265 --backend python src/ccaa/tests/test_bizkaia_residence.catala_en.md src/ccaa/tests/test_bizkaia_residence_oracle.catala_en.md src/ccaa/tests/test_bizkaia_exempt_income.catala_en.md src/ccaa/tests/test_bizkaia_exempt_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_employment_income.catala_en.md src/ccaa/tests/test_bizkaia_employment_income_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l265 --backend c src/ccaa/tests/test_bizkaia_residence.catala_en.md src/ccaa/tests/test_bizkaia_residence_oracle.catala_en.md src/ccaa/tests/test_bizkaia_exempt_income.catala_en.md src/ccaa/tests/test_bizkaia_exempt_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_employment_income.catala_en.md src/ccaa/tests/test_bizkaia_employment_income_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W2-BI-14",
+  "role": "oracle",
+  "module": "Bizkaia_family_unit",
+  "thresholds_verified": [
+    "$4,896.00",
+    "$235.00",
+    "$35,000.00",
+    "$1,530.00",
+    "$1,955.00",
+    "$36,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Los valores esperados se calcularon manualmente a partir de los artículos fijados de la NF 13/2013 y de la interfaz congelada del ticket; no se ejecutó ni consultó la implementación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.43
+    }
+  ]
+}

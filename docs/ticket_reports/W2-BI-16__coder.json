@@ -1,0 +1,93 @@
+{
+  "ticket_id": "W2-BI-16",
+  "role": "coder",
+  "module": "Bizkaia_scale",
+  "thresholds_verified": [
+    "$0",
+    "$18,080.00",
+    "$36,160.00",
+    "$54,240.00",
+    "$77,450.00",
+    "$107,260.00",
+    "$142,960.00",
+    "$208,390.00",
+    "$7,500.00",
+    "$15,000.00",
+    "$30,000.00",
+    "$50,000.00",
+    "$90,000.00",
+    "$120,000.00",
+    "$240,000.00",
+    "$300,000.00",
+    "23 %",
+    "28 %",
+    "35 %",
+    "40 %",
+    "45 %",
+    "46 %",
+    "47 %",
+    "49 %",
+    "19 %",
+    "20 %",
+    "22 %",
+    "24 %",
+    "25,50 %",
+    "26 %",
+    "26,50 %",
+    "27 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "75 y 76",
+      "summary": "Las escalas se representan con Fiscal_math.ScaleBracket y se aplican mediante Fiscal_math.ProgressiveScale; se conserva el tipo medio como fracción con cuatro decimales y Absent cuando la base es cero.",
+      "adr": "003"
+    },
+    {
+      "article": "74",
+      "summary": "La cuota íntegra suma la escala general, la escala del ahorro y el gravamen especial recibido como entrada; la minoración de 1.615 euros queda en el ticket 17 conforme al texto de los artículos.",
+      "adr": null
+    },
+    {
+      "article": "75.3",
+      "summary": "El texto literal del apartado 3 queda transcrito. La interfaz congelada no aporta el tipo general del Impuesto sobre Sociedades ni las ganancias y pérdidas patrimoniales del rendimiento neto, por lo que este ajuste no se calcula en estos scopes y queda como precondición de integración.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-l250",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-l250 src/ccaa/tests/test_bizkaia_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-l250 src/ccaa/tests/test_bizkaia_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-l250 src/ccaa/tests/test_bizkaia_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

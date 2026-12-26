@@ -1,0 +1,58 @@
+{
+  "ticket_id": "W2-BI-18",
+  "role": "oracle",
+  "module": "Bizkaia_descendants_deduction",
+  "thresholds_verified": [
+    "$682.00",
+    "$844.00",
+    "$1,421.00",
+    "$1,680.00",
+    "$2,195.00",
+    "$394.00",
+    "30 años",
+    "6 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "79",
+      "summary": "La cuantía por orden de descendiente es 682, 844, 1.421, 1.680 y 2.195 euros; el complemento de 394 euros corresponde a cada descendiente menor de seis años conviviente. Se excluye al que supera 30 años salvo que origine el derecho del artículo 82, así como por las restantes circunstancias del apartado 3.",
+      "adr": null
+    },
+    {
+      "article": "80",
+      "summary": "La deducción por alimentos es el 15 por ciento de lo pagado con un máximo por descendiente del 30 por ciento de la cuantía ordinal del artículo 79.1.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "79",
+      "summary": "Los umbrales monetarios 682, 844, 1.421, 1.680 y 2.195 euros son cuantías de salida elegidas por el ordinal, no campos de entrada; solo puede probarse la cuantía de cada ordinal y no sus puntos u−0,01, u y u+0,01. La spec congelada tampoco indica un supuesto monetario de entrada asociado a cada cantidad.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "79",
+      "summary": "La ley no define el caso de cero ascendientes compartiendo una deducción; el caso de divisor cero interpreta el cero como un único ascendiente para evitar dividir por cero.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "revisión manual contra articles 75–80 de sources/ccaa/2026/bizkaia/NF-13-2013.md y cálculo aritmético independiente de los casos Oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

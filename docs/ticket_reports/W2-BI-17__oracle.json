@@ -1,0 +1,43 @@
+{
+  "ticket_id": "W2-BI-17",
+  "role": "oracle",
+  "module": "Bizkaia_tax_liability",
+  "thresholds_verified": [
+    "$1,615.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "77",
+      "summary": "Se resta hasta 1.615 euros de la parte de cuota general; si esa parte es inferior, la general posterior a la minoración queda en cero y el resto de cuota no se absorbe por la minoración.",
+      "adr": null
+    },
+    {
+      "article": "78.2",
+      "summary": "La cuota líquida se fija en cero si las deducciones superan la cuota íntegra.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "77",
+      "summary": "El texto legal no regula importes negativos de cuota íntegra como entradas; se incluye la clase negative_money con -$1.00 y se espera el suelo de cero de la cuota general y líquida.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "revisión manual contra articles 75–80 de sources/ccaa/2026/bizkaia/NF-13-2013.md y cálculo aritmético independiente de los casos Oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

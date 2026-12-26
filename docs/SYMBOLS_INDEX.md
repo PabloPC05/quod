@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 428 |
-| Scopes | 1000 |
-| Estructuras | 94 |
-| Enumeraciones | 111 |
-| Variantes de enumeración | 523 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9724 |
+| Módulos | 437 |
+| Scopes | 1013 |
+| Estructuras | 97 |
+| Enumeraciones | 114 |
+| Variantes de enumeración | 536 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9836 |
 
 ## 1. Resumen por módulo
 
@@ -104,9 +104,18 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Bizkaia_employment_income` | `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md` | 1 | 1 | 1 | `Fiscal_types` |
 | `Bizkaia_employment_net` | `src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_exempt_income` | `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md` | 1 | 1 | 1 | `Fiscal_types` |
+| `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
+| `Bizkaia_residence` | `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_social_security_reductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_tax_liability` | `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_taxable_base` | `src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Canarias_built_heritage_and_home_investment_deductions` | `src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Canarias_company_investment_deduction` | `src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -2248,6 +2257,57 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `worker_participation_deduction` (money)
 
+### `Bizkaia_descendants_deduction` — `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaDescendantsAlimonyDeduction`**
+
+- entradas: `descendant_ordinal_amount` (money), `descendants` (list of BizkaiaDescendant)
+- internos: —
+- sub-scopes: —
+- salidas: `alimony_deduction` (money)
+
+**`BizkaiaDescendantsDeduction`**
+
+- entradas: `ascendants_sharing_the_deduction` (integer), `descendants` (list of BizkaiaDescendant), `minimum_wage` (money)
+- internos: `deductible_descendants` (list of BizkaiaDescendant)
+- sub-scopes: —
+- salidas: `descendant_ordinal_amount` (money), `descendants_deduction` (money)
+
+#### Estructuras
+
+**`BizkaiaDescendant`**
+
+- datos: `age` (integer), `alimony_paid` (money), `coexists_with_taxpayer` (boolean), `files_own_tax_return` (boolean), `generates_disability_deduction` (boolean), `income_above_minimum_wage` (boolean), `shares_family_unit_with_high_income` (boolean)
+
+### `Bizkaia_employment_income` — `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaEmploymentGrossIncome`**
+
+- entradas: `disability_degree_qualifies` (boolean), `employment_income_items` (list of BizkaiaEmploymentIncomeItem), `first_contribution_more_than_two_years_ago` (boolean), `more_than_eight_years_since_first_premium` (boolean), `premiums_more_than_five_years_ago` (boolean), `premiums_more_than_two_years_ago` (boolean), `regulatory_limit_per_generation_year` (money), `taxpayer_age` (integer)
+- internos: `irregular_share` (decimal)
+- sub-scopes: —
+- salidas: `gross_employment_income` (money), `integrating_amount` (decimal), `reduced_integration_excess` (money)
+
+#### Estructuras
+
+**`BizkaiaEmploymentIncomeItem`**
+
+- datos: `generation_period_years` (integer), `gross_amount` (money), `kind` (BizkaiaEmploymentIncomeKind), `notoriously_irregular` (boolean), `periodic_or_recurring` (boolean)
+
+#### Enumeraciones
+
+**`BizkaiaEmploymentIncomeKind`**
+
+- variantes: `IrregularEmploymentIncome`, `CapitalFormBenefit`, `CollectiveInsuranceCapitalForm`
+
 ### `Bizkaia_employment_net` — `src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -2288,6 +2348,97 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `energy_efficiency_deduction` (money)
 
+### `Bizkaia_exempt_income` — `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaExemptIncome`**
+
+- entradas: `exempt_income_items` (list of BizkaiaExemptIncomeItem), `needs_assistance_of_another_person` (boolean), `permanently_unable_for_any_occupation` (boolean)
+- internos: `damages_insurance_limit` (money)
+- sub-scopes: —
+- salidas: `taxable_excess` (money), `total_exempt_amount` (money)
+
+#### Estructuras
+
+**`BizkaiaExemptIncomeItem`**
+
+- datos: `amount_destined_to_life_annuity` (money), `gross_amount` (money), `kind` (BizkaiaExemptIncomeKind)
+
+#### Enumeraciones
+
+**`BizkaiaExemptIncomeKind`**
+
+- variantes: `SeveranceIndemnity`, `DamagesIndemnityInsurance`, `WorkPerformedAbroad`, `DividendsAndProfitShares`, `LifeAnnuityOver65`, `OtherExemptIncome`
+
+### `Bizkaia_family_unit` — `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaFamilyUnitReduction`**
+
+- entradas: `declaration_date` (date), `exclusive_custody` (boolean), `family_unit_modality` (BizkaiaFamilyUnitModality), `joint_filing_elected` (boolean), `maintenance_borne_exclusively_by_one_parent` (boolean), `monthly_alimony_per_descendant` (money)
+- internos: `monthly_alimony_threshold_met` (boolean)
+- sub-scopes: —
+- salidas: `joint_filing_reduction` (money), `member_of_a_single_family_unit` (boolean)
+
+**`BizkaiaJointFilingLimits`**
+
+- entradas: `joint_filing_elected` (boolean), `tax_base` (money), `taxpayer_age` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `age_deduction_income_limit` (money), `housing_acquisition_annual_limit` (money), `housing_acquisition_lifetime_limit` (money)
+
+#### Enumeraciones
+
+**`BizkaiaFamilyUnitModality`**
+
+- variantes: `MarriedOrRegisteredPartner`, `SingleParent`, `ExclusiveCustodyAttributedByGenderViolence`, `EconomicallyDependentChildren`
+
+### `Bizkaia_residence` — `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaResidence`**
+
+- entradas: `core_of_interests_in_bizkaia` (boolean), `days_in_alava` (integer), `days_in_basque_country` (integer), `days_in_bizkaia` (integer), `days_in_gipuzkoa` (integer), `days_in_spain` (integer), `last_declared_residence_in_bizkaia` (boolean), `share_of_tax_base_in_alava` (decimal), `share_of_tax_base_in_bizkaia` (decimal), `share_of_tax_base_in_gipuzkoa` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `has_habitual_residence_in_bizkaia` (boolean), `residence_rule_applied` (integer)
+
+### `Bizkaia_scale` — `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaGeneralScale`**
+
+- entradas: `general_taxable_base` (money)
+- internos: —
+- sub-scopes: `progressive_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `general_average_tax_rate` (optional of decimal), `general_gross_tax` (money), `general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`BizkaiaGrossTax`**
+
+- entradas: `general_gross_tax` (money), `listed_securities_special_levy` (money), `savings_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_tax` (money)
+
+**`BizkaiaSavingsScale`**
+
+- entradas: `savings_taxable_base` (money)
+- internos: —
+- sub-scopes: `progressive_scale` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `savings_average_tax_rate` (optional of decimal), `savings_gross_tax` (money), `savings_scale` (list of Fiscal_math.ScaleBracket)
+
 ### `Bizkaia_social_security_deductions` — `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -2307,6 +2458,45 @@ Dependencias: `Fiscal_types`
 - internos: —
 - sub-scopes: —
 - salidas: `self_employed_employment_plan_deduction` (money)
+
+### `Bizkaia_social_security_reductions` — `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaSocialSecurityReduction`**
+
+- entradas: `disability_system_contributions_by_third_parties` (money), `disability_system_own_contributions` (money), `employer_contributions` (money), `individual_contributions` (money), `prior_years_excess_of_letter_a` (money), `prior_years_excess_of_letter_c` (money), `self_employed_employment_system_contributions` (money), `spouse_contributions` (money)
+- internos: `joint_limit_available` (money)
+- sub-scopes: —
+- salidas: `disabled_person_reduction` (money), `social_security_reduction` (money)
+
+### `Bizkaia_tax_liability` — `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaTaxLiability`**
+
+- entradas: `general_scale_gross_tax` (money), `gross_tax` (money), `total_deductions` (money)
+- internos: `general_scale_after_reduction` (money)
+- sub-scopes: —
+- salidas: `gross_tax_after_reduction` (money), `net_tax` (money)
+
+### `Bizkaia_taxable_base` — `src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaTaxableBase`**
+
+- entradas: `compensatory_pension_and_alimony_payments` (money), `disabled_person_reduction` (money), `general_tax_base` (money), `joint_filing_reduction` (money), `payer_and_recipient_live_together` (boolean), `prior_years_negative_general_taxable_base` (money), `savings_tax_base` (money), `social_security_reduction` (money)
+- internos: `alimony_reduction_in_general_base` (money), `alimony_reduction_remainder` (money)
+- sub-scopes: —
+- salidas: `general_taxable_base` (money), `savings_taxable_base` (money)
 
 ### `Canarias_birth_and_large_family_deductions` — `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md`
 
@@ -11314,14 +11504,33 @@ Dependencias: `Fiscal_types`
 | `BizkaiaBusinessIncomeKind` | enumeration | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` |
 | `BizkaiaChargingPointDeduction` | scope | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` |
 | `BizkaiaDeductibleExpensesWithAmount` | scope | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` |
+| `BizkaiaDescendant` | structure | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` |
+| `BizkaiaDescendantsAlimonyDeduction` | scope | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` |
+| `BizkaiaDescendantsDeduction` | scope | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` |
 | `BizkaiaElectricVehicleDeduction` | scope | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` |
+| `BizkaiaEmploymentGrossIncome` | scope | `Bizkaia_employment_income` | `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md` |
+| `BizkaiaEmploymentIncomeItem` | structure | `Bizkaia_employment_income` | `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md` |
+| `BizkaiaEmploymentIncomeKind` | enumeration | `Bizkaia_employment_income` | `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md` |
 | `BizkaiaEmploymentNetIncome` | scope | `Bizkaia_employment_net` | `src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md` |
 | `BizkaiaEnergyEfficiencyDeduction` | scope | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` |
 | `BizkaiaEuropeanFundsDeduction` | scope | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` |
+| `BizkaiaExemptIncome` | scope | `Bizkaia_exempt_income` | `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md` |
+| `BizkaiaExemptIncomeItem` | structure | `Bizkaia_exempt_income` | `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md` |
+| `BizkaiaExemptIncomeKind` | enumeration | `Bizkaia_exempt_income` | `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md` |
+| `BizkaiaFamilyUnitModality` | enumeration | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` |
+| `BizkaiaFamilyUnitReduction` | scope | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` |
+| `BizkaiaGeneralScale` | scope | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` |
+| `BizkaiaGrossTax` | scope | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` |
+| `BizkaiaJointFilingLimits` | scope | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` |
 | `BizkaiaNewCompanyInvestmentDeduction` | scope | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` |
 | `BizkaiaPreferenceSocialPlanDeduction` | scope | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` |
+| `BizkaiaResidence` | scope | `Bizkaia_residence` | `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md` |
+| `BizkaiaSavingsScale` | scope | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` |
 | `BizkaiaSelfEmployedEmploymentPlanDeduction` | scope | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` |
 | `BizkaiaSimplifiedDirectEstimation` | scope | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` |
+| `BizkaiaSocialSecurityReduction` | scope | `Bizkaia_social_security_reductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md` |
+| `BizkaiaTaxLiability` | scope | `Bizkaia_tax_liability` | `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md` |
+| `BizkaiaTaxableBase` | scope | `Bizkaia_taxable_base` | `src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md` |
 | `BizkaiaVehicleExpenseLimits` | scope | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` |
 | `BizkaiaWorkerParticipationDeduction` | scope | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` |
 | `BusinessIncomeReductions` | scope | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` |

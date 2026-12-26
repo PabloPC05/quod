@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W2-BI-17",
+  "role": "coder",
+  "module": "Bizkaia_tax_liability",
+  "thresholds_verified": [
+    "$1,615.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "77",
+      "summary": "La minoración por declaración se aplica solo a la cuota de la escala general y se acota en cero; las deducciones se restan después de la cuota íntegra reducida.",
+      "adr": "003"
+    },
+    {
+      "article": "78",
+      "summary": "La cuota líquida se arrastra en decimal y se convierte a money al final; la excepción legal impone suelo cero.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-l250",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-l250 src/ccaa/tests/test_bizkaia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-l250 src/ccaa/tests/test_bizkaia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-l250 src/ccaa/tests/test_bizkaia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
