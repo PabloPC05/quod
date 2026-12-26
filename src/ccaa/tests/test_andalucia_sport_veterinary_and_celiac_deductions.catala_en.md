@@ -152,7 +152,7 @@ scope Test_W2AN11_Art22ter_Thirty_Percent:
   # satisfechos en el período que devenga el 31 de diciembre de 2025 —dentro del año siguiente a la
   # adquisición—, contribuyente con 60.000 euros de bases en tributación individual. El 30 % de 200,00
   # euros son 60,00.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -172,7 +172,7 @@ declaration scope Test_W2AN11_Art22ter_Cap_Just_Below:
 scope Test_W2AN11_Art22ter_Cap_Just_Below:
   # Frontera inferior del tope: el 30 % de 333,30 euros son 99,99, por debajo de los 100 euros del
   # art. 22 ter.2.
-  definition result.veterinary_expenses equals $333.30
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $333.30
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -190,7 +190,7 @@ declaration scope Test_W2AN11_Art22ter_Cap_Over_Threshold:
 scope Test_W2AN11_Art22ter_Cap_Over_Threshold:
   # Frontera superior del tope: el 30 % de 333,34 euros son 100,002, es decir 100,00 al céntimo; con
   # 500,00 euros serían 150,00. En los dos casos el importe máximo del art. 22 ter.2 lo deja en 100,00.
-  definition result.veterinary_expenses equals $333.34
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $333.34
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -208,7 +208,7 @@ declaration scope Test_W2AN11_Art22ter_Cap_Absorbs_Large_Expenses:
 scope Test_W2AN11_Art22ter_Cap_Absorbs_Large_Expenses:
   # Art. 22 ter.2: el tope es anual y por contribuyente. El 30 % de 1.000,00 euros serían 300,00 y la
   # deducción se queda en 100,00.
-  definition result.veterinary_expenses equals $1,000.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $1,000.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -228,7 +228,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Individual_Just_Below:
 scope Test_W2AN11_Art22ter_Income_Limit_Individual_Just_Below:
   # Art. 22 ter.5.c): 79.999,99 euros de base imponible general están por debajo del límite de 80.000
   # euros en tributación individual, así que la deducción se aplica entera.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -246,7 +246,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Individual_At_Threshold:
 scope Test_W2AN11_Art22ter_Income_Limit_Individual_At_Threshold:
   # «No supere» es `<=` (ADR 003 §1.1): 80.000,00 euros exactos de base imponible general, con la del
   # ahorro en cero, dan derecho a la deducción.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -264,7 +264,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Individual_Over_Threshold:
 scope Test_W2AN11_Art22ter_Income_Limit_Individual_Over_Threshold:
   # Art. 22 ter.5.c): 80.000,01 euros superan el límite de la tributación individual y la deducción
   # se queda en cero.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -282,7 +282,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Sum_At_Threshold:
 scope Test_W2AN11_Art22ter_Income_Limit_Sum_At_Threshold:
   # El límite se mide sobre la suma de las dos bases imponibles: 60.000,00 generales más 20.000,00
   # del ahorro son exactamente 80.000,00 y dan derecho en tributación individual.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -300,7 +300,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Sum_Over_Threshold:
 scope Test_W2AN11_Art22ter_Income_Limit_Sum_Over_Threshold:
   # Un céntimo más en la base general —60.000,01 más 20.000,00 del ahorro— supera los 80.000 euros y
   # deja la deducción en cero.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -318,7 +318,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Individual_Rate_Not_Applied_
 scope Test_W2AN11_Art22ter_Income_Limit_Individual_Rate_Not_Applied_To_Joint:
   # El umbral de 80.000 euros es solo de la tributación individual: los mismos 100.000,00 euros que en
   # conjunta dan derecho a la deducción la dejan en cero en individual.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -337,7 +337,7 @@ scope Test_W2AN11_Art22ter_Income_Limit_Negative_Base:
   # Clase `negative_money`: la base imponible general es negativa y se conserva con su signo (arts.
   # 48.a y 50.3 LIRPF, ADR 003 §4.1); la suma queda muy por debajo del límite y la deducción se
   # aplica entera.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -357,7 +357,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Joint_Just_Below:
 scope Test_W2AN11_Art22ter_Income_Limit_Joint_Just_Below:
   # Art. 22 ter.5.c): 99.999,99 euros de base imponible general están por debajo del límite de 100.000
   # euros en tributación conjunta.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -374,7 +374,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Joint_At_Threshold:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Income_Limit_Joint_At_Threshold:
   # «No supere» es `<=` (ADR 003 §1.1): 100.000,00 euros exactos en tributación conjunta dan derecho.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -391,7 +391,7 @@ declaration scope Test_W2AN11_Art22ter_Income_Limit_Joint_Over_Threshold:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Income_Limit_Joint_Over_Threshold:
   # Art. 22 ter.5.c): 100.000,01 euros superan el límite de la tributación conjunta.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -411,7 +411,7 @@ declaration scope Test_W2AN11_Art22ter_Acquisition_Before_2025:
 scope Test_W2AN11_Art22ter_Acquisition_Before_2025:
   # Art. 22 ter.6: una adquisición formalizada el 31 de diciembre de 2024 queda fuera del derecho,
   # aunque los gastos se satisfagan en 2025 y estén dentro del año siguiente a la adquisición.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2024-12-31|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -429,7 +429,7 @@ declaration scope Test_W2AN11_Art22ter_Acquisition_At_First_Day_Of_2025:
 scope Test_W2AN11_Art22ter_Acquisition_At_First_Day_Of_2025:
   # «a partir del 1 de enero de 2025» incluye ese día (ADR 003 §1.1): la adquisición del 1 de enero
   # de 2025 da derecho y la ventana del año siguiente alcanza el 1 de enero de 2026.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-01-01|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -446,7 +446,7 @@ declaration scope Test_W2AN11_Art22ter_Acquisition_After_First_Day_Of_2025:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Acquisition_After_First_Day_Of_2025:
   # El día siguiente al umbral también da derecho.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-01-02|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -465,7 +465,7 @@ scope Test_W2AN11_Art22ter_Accrual_Before_2025:
   # Arts. 22 ter.2 y 22 ter.6: los gastos solo son deducibles «desde el 1 de enero de 2025». Un perro
   # de asistencia adquirido en 2020 no genera deducción en el período que devenga el 31 de diciembre
   # de 2024, aunque su período de tenencia cubra esa fecha.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2020-03-01|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals true
@@ -485,7 +485,7 @@ declaration scope Test_W2AN11_Art22ter_One_Year_Window_Day_Before_End:
 scope Test_W2AN11_Art22ter_One_Year_Window_Day_Before_End:
   # Art. 22 ter.2.a): el año siguiente a la adquisición del 15 de junio de 2025 vence el 15 de junio de
   # 2026; el 14 de junio de 2026 está dentro.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -502,7 +502,7 @@ declaration scope Test_W2AN11_Art22ter_One_Year_Window_Last_Day:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_One_Year_Window_Last_Day:
   # El último día del plazo entra en la ventana: el 15 de junio de 2026.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -518,8 +518,8 @@ scope Test_W2AN11_Art22ter_One_Year_Window_Last_Day:
 declaration scope Test_W2AN11_Art22ter_One_Year_Window_Day_After_End:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_One_Year_Window_Day_After_End:
-  # Art. 22 ter.2.a): el 16 de junio de 2026 queda fuera del año siguiente a la adquisición.
-  definition result.veterinary_expenses equals $200.00
+  # Art. 22 ter.2.a): el 16 de junio de 2026 puede incluir gastos pagados dentro de la ventana aunque el período devengue después del aniversario.
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -527,7 +527,7 @@ scope Test_W2AN11_Art22ter_One_Year_Window_Day_After_End:
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
-  assertion result.veterinary_expenses_deduction = $0.00
+  assertion result.veterinary_expenses_deduction = $60.00
 ```
 
 ```catala
@@ -535,9 +535,9 @@ scope Test_W2AN11_Art22ter_One_Year_Window_Day_After_End:
 declaration scope Test_W2AN11_Art22ter_Window_Excludes_Acquisition_Day:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Window_Excludes_Acquisition_Day:
-  # El día de partida del plazo queda excluido del cómputo (art. 5.1 del Código Civil, ADR 003 §2.1):
-  # la fecha de devengo del mismo día de la adquisición no abre todavía el año siguiente.
-  definition result.veterinary_expenses equals $200.00
+  # ADR 073: el día de adquisición queda fuera de la ventana del pago; por ello el llamador entrega
+  # un agregado elegible de cero aunque el período impositivo sea ese mismo día.
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $0.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -557,7 +557,7 @@ declaration scope Test_W2AN11_Art22ter_Three_Year_Window_Day_Before_End:
 scope Test_W2AN11_Art22ter_Three_Year_Window_Day_Before_End:
   # Art. 22 ter.2.b): la adopción del 15 de junio de 2025 abre tres años, y el 14 de junio de 2028
   # está dentro. La misma fecha de devengo quedaría fuera si el animal no se hubiera adoptado.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
@@ -574,7 +574,7 @@ declaration scope Test_W2AN11_Art22ter_Three_Year_Window_Last_Day:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Three_Year_Window_Last_Day:
   # El último día de los tres años, el 15 de junio de 2028, entra en la ventana.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
@@ -590,8 +590,8 @@ scope Test_W2AN11_Art22ter_Three_Year_Window_Last_Day:
 declaration scope Test_W2AN11_Art22ter_Three_Year_Window_Day_After_End:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Three_Year_Window_Day_After_End:
-  # Art. 22 ter.2.b): el 16 de junio de 2028 queda fuera de los tres años siguientes a la adopción.
-  definition result.veterinary_expenses equals $200.00
+  # ADR 073: el pago posterior al aniversario queda fuera y el llamador entrega un agregado elegible de cero.
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $0.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
@@ -609,7 +609,7 @@ declaration scope Test_W2AN11_Art22ter_Adoption_Extends_Beyond_One_Year:
 scope Test_W2AN11_Art22ter_Adoption_Extends_Beyond_One_Year:
   # El 16 de junio de 2026 queda fuera del año del art. 22 ter.2.a) pero dentro de los tres años del
   # art. 22 ter.2.b), que es el plazo de la adopción.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
@@ -627,9 +627,9 @@ scope Test_W2AN11_Art22ter_Adoption_Extends_Beyond_One_Year:
 declaration scope Test_W2AN11_Art22ter_Three_Year_Window_Month_End:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Three_Year_Window_Month_End:
-  # La adopción del 31 de enero de 2025 vence el 31 de enero de 2028 con `Date.add_round_down`; el
-  # último día del plazo entra en la ventana.
-  definition result.veterinary_expenses equals $200.00
+  # ADR 073: el llamador aplica la fecha de pago frente al aniversario de 31 de enero y entrega el
+  # agregado de pagos elegibles; el scope conserva la deducción.
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-01-31|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
@@ -645,9 +645,8 @@ scope Test_W2AN11_Art22ter_Three_Year_Window_Month_End:
 declaration scope Test_W2AN11_Art22ter_Three_Year_Window_Month_End_Over:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Three_Year_Window_Month_End_Over:
-  # El 1 de febrero de 2028 ya está fuera de los tres años siguientes a la adopción del 31 de enero de
-  # 2025.
-  definition result.veterinary_expenses equals $200.00
+  # El pago posterior al aniversario queda fuera; el llamador entrega un agregado elegible de cero.
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $0.00
   definition result.animal_acquisition_or_adoption_date equals |2025-01-31|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
@@ -665,7 +664,7 @@ declaration scope Test_W2AN11_Art22ter_One_Year_Window_Leap_Day:
 scope Test_W2AN11_Art22ter_One_Year_Window_Leap_Day:
   # El 31 de enero de 2025 más un año es el 31 de enero de 2026 y ese día entra en la ventana del art.
   # 22 ter.2.a).
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2025-01-31|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -686,7 +685,7 @@ scope Test_W2AN11_Art22ter_Assistance_Dog_No_End_Date:
   # Art. 22 ter.2.c) y 22 ter.6: el perro de asistencia adquirido el 29 de febrero de 2024 —antes del
   # 1 de enero de 2025— se deduce durante todo el período de tenencia, sin la ventana del año ni la de
   # los tres años y sin la fecha mínima de adquisición.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2024-02-29|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals true
@@ -704,7 +703,7 @@ declaration scope Test_W2AN11_Art22ter_Assistance_Dog_Long_Tenure:
 scope Test_W2AN11_Art22ter_Assistance_Dog_Long_Tenure:
   # Art. 22 ter.2.c): la tenencia del perro de asistencia adquirido en 2020 sigue dando derecho en
   # 2025, muy por encima de los tres años del animal adoptado.
-  definition result.veterinary_expenses equals $200.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $200.00
   definition result.animal_acquisition_or_adoption_date equals |2020-03-01|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals true
@@ -723,7 +722,7 @@ declaration scope Test_W2AN11_Art22ter_Zero_Expenses:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Zero_Expenses:
   # Sin gastos veterinarios no hay deducción: `$0.00` dan `$0.00`.
-  definition result.veterinary_expenses equals $0.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $0.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -740,7 +739,7 @@ declaration scope Test_W2AN11_Art22ter_Cent_Expenses:
   output result scope Andalucia_sport_veterinary_and_celiac_deductions.AndaluciaVeterinaryExpensesDeduction
 scope Test_W2AN11_Art22ter_Cent_Expenses:
   # Un céntimo de gasto da 0,003 euros de deducción, que redondeados al céntimo son 0,00.
-  definition result.veterinary_expenses equals $0.01
+  definition result.veterinary_expenses_paid_in_qualifying_period equals $0.01
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
@@ -758,7 +757,7 @@ declaration scope Test_W2AN11_Art22ter_Negative_Expenses:
 scope Test_W2AN11_Art22ter_Negative_Expenses:
   # Clase `negative_money`: un gasto negativo no puede producir una deducción negativa (ADR 003 §4.1);
   # el 30 % de -100,00 euros serían -30,00 y la salida es `$0.00`.
-  definition result.veterinary_expenses equals -$100.00
+  definition result.veterinary_expenses_paid_in_qualifying_period equals -$100.00
   definition result.animal_acquisition_or_adoption_date equals |2025-06-15|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false

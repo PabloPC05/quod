@@ -12,9 +12,9 @@ Ley 8/2025, de 22 de diciembre, con efectos desde el 1 de enero de 2025 según s
 18.b). Se copia la redacción vigente en 2026 y se omiten las notas `<small>` de consolidación, que
 no forman parte del texto articulado.
 
-Los tres *scope* del módulo son la `catala-metadata` congelada por el Planner
+Los tres *scope* del módulo son la `catala-metadata` recongelada por el Planner
 (`docs/wave2_backlog/andalucia.json`, ticket `W2-AN-11`, huella
-`37e27e37f3745be38f3d0164ed30b7d58e7359ffe11ee0ee3b27ef8ca943e4e5`) y se reproducen aquí sin
+`1b5be52d3ea20e7e7298368621f49dbe06dfd9f47e6d9b4c5aac14e7820b1d1d`) y se reproducen aquí sin
 cambios:
 
 ```catala-metadata
@@ -33,10 +33,11 @@ declaration scope AndaluciaVeterinaryExpensesDeduction:
   # Art. 22 ter.1 y 22 ter.2: 30 % de los gastos veterinarios derivados de la adquisición
   # de animales de compañía o de la tenencia de perros de asistencia, con un importe
   # máximo de 100 euros anuales por contribuyente.
-  input veterinary_expenses content money
-  # Art. 22 ter.2: los gastos solo son deducibles durante el año siguiente a la fecha de
-  # adquisición del animal, durante los tres años siguientes si se adquirió por adopción
-  # y durante todo el período de tenencia si es un perro de asistencia.
+  # Art. 22 ter.1 y 22 ter.2: importe agregado de gastos satisfechos en el período
+  # impositivo y dentro de la ventana aplicable, filtrados por fecha de pago; si hay
+  # varios pagos, solo se agregan los elegibles (ADR 073).
+  input veterinary_expenses_paid_in_qualifying_period content money
+  # Art. 22 ter.2: hecho y fecha de adquisición o adopción que abren la ventana temporal.
   input animal_acquisition_or_adoption_date content date
   input animal_adopted content boolean
   input assistance_dog content boolean
@@ -97,13 +98,13 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    general negativa se conserva y el límite se cumple igual. Los dos umbrales no se sustituyen por
    un tope único de declaración porque el precepto fija uno por modalidad.
 
-5. **El período de gasto del art. 22 ter.2 se modela como la ventana de fechas del ADR 003 §2.1 y
-   §2.2.** «Durante el año siguiente a la fecha de adquisición» es `F < fecha <= F + 1 año` y
-   «durante los tres años siguientes a la fecha de la adopción» es `F < fecha <= F + 3 años`: el día
-   de la adquisición queda excluido del cómputo (art. 5.1 del Código Civil) y el último día entra.
-   Las dos sumas se hacen con `Date.add_round_down`, que devuelve el último día del mes cuando el
-   día equivalente no existe (29 de febrero más un año, 31 de enero más un mes), en lugar de `+ N
-   year`, que en Catala 1.3.2 lanza `ambiguous date computation`.
+5. **La ventana del art. 22 ter.2 se aplica a cada pago (ADR 073).** El llamador agrega únicamente
+   los gastos satisfechos en el período impositivo cuya fecha de pago cae dentro de la ventana: un
+   año desde la adquisición, tres años desde la adopción o todo el período de tenencia para perros de
+   asistencia. Para animales de compañía, el día de adquisición/adopción queda fuera y el aniversario
+   entra; para perros de asistencia prevalece la letra c). `accrual_date` solo selecciona el período
+   impositivo y nunca sustituye la fecha del pago. El scope recibe la suma ya filtrada como
+   `veterinary_expenses_paid_in_qualifying_period`.
 
 6. **«Todo el período de tenencia» del art. 22 ter.2.c) no tiene fecha de cierre.** Para el perro de
    asistencia basta con que la fecha de devengo no sea anterior a la adquisición (el día del hecho
@@ -111,10 +112,10 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    exigencia de que la adquisición se haya formalizado a partir del 1 de enero de 2025. La ventana
    del año o de los tres años no se les aplica.
 
-7. **El 1 de enero de 2025 es `>=` y la compara el propio módulo (ADR 003 §1.1, «a partir de» con el
-   umbral como primer día).** Los gastos solo son deducibles si la fecha de devengo del período cae
-   en 2025 o después, y —salvo los perros de asistencia— la adquisición o adopción tiene que estar
-   formalizada el 1 de enero de 2025 o más tarde (art. 22 ter.6, primer inciso).
+7. **El 1 de enero de 2025 es `>=` (ADR 003 §1.1, «a partir de» con el umbral como primer día).**
+   Los gastos del período solo son deducibles desde ese día; salvo los perros de asistencia, la
+   adquisición o adopción también tiene que estar formalizada desde ese día (art. 22 ter.6, primer
+   inciso).
 
 8. **El reparto por partes iguales del art. 22 quater.3 se compone en `decimal` (ADR 003 §3.c.1).**
    El importe de 100 euros por persona integrante del núcleo familiar con enfermedad celíaca se
@@ -235,34 +236,16 @@ scope AndaluciaVeterinaryExpensesDeduction:
     then (general_tax_base + savings_tax_base) <= $80,000.00
     else (general_tax_base + savings_tax_base) <= $100,000.00
 
-  # Art. 22 ter.2 y 22 ter.6: la deducción se aplica a los gastos satisfechos «desde el 1 de enero de
-  # 2025 y durante los periodos siguientes», y solo a las adquisiciones formalizadas a partir de esa
-  # fecha salvo que se trate de un perro de asistencia.
-  #
-  #   - El 1 de enero de 2025 es `>=` (ADR 003 §1.1: «a partir de» con el umbral como primer día), y
-  #     se comprueba sobre la fecha de devengo, que es la del período en que se satisfacen los gastos
-  #     (ADR 003 §2.4).
-  #   - «Durante el año siguiente a la fecha de adquisición» (letra a) es `F < fecha <= F + 1 año` y
-  #     «durante los tres años siguientes a la fecha de la adopción» (letra b) es
-  #     `F < fecha <= F + 3 años`: el día de partida queda excluido del cómputo y el último entra
-  #     (art. 5.1 del Código Civil, ADR 003 §2.1).
-  #   - Las sumas se hacen con `Date.add_round_down` para que un 29 de febrero o un 31 de enero no
-  #     lancen `ambiguous date computation` y venzan el último día del mes (ADR 003 §2.2).
-  #   - «Todo el período de tenencia» (letra c) no tiene fecha de cierre: basta con que la fecha de
-  #     devengo no sea anterior a la adquisición (ADR 003 §2.1, el día del hecho sí cuenta), y el
-  #     art. 22 ter.6 exime a estos animales de la fecha mínima de adquisición.
+  # Art. 22 ter.2 y 22 ter.6: se aplica a los gastos satisfechos desde el 1 de enero de 2025
+  # en adelante, y a adquisiciones formalizadas desde esa fecha salvo perros de asistencia.
+  # La ventana de pago (un año, tres años o todo el período de tenencia) ya se aplicó por el
+  # llamador al agregar veterinary_expenses_paid_in_qualifying_period conforme al ADR 073.
   definition qualifying_expense_period_met equals
     (accrual_date >= |2025-01-01|) and
       (if assistance_dog then
          accrual_date >= animal_acquisition_or_adoption_date
        else
-         (animal_acquisition_or_adoption_date >= |2025-01-01|) and
-           (if animal_adopted then
-              accrual_date > animal_acquisition_or_adoption_date and
-                accrual_date <= (Date.add_round_down of animal_acquisition_or_adoption_date, 3 year)
-            else
-              accrual_date > animal_acquisition_or_adoption_date and
-                accrual_date <= (Date.add_round_down of animal_acquisition_or_adoption_date, 1 year)))
+         animal_acquisition_or_adoption_date >= |2025-01-01|)
 
   # Arts. 22 ter.1, 22 ter.2 y 22 ter.5: sin gasto en la ventana temporal del apartado 2, con la
   # adquisición anterior al 1 de enero de 2025 (salvo perro de asistencia) o con la suma de las bases
@@ -279,7 +262,7 @@ scope AndaluciaVeterinaryExpensesDeduction:
   definition veterinary_expenses_deduction
   under condition qualifying_expense_period_met and income_limit_met
   consequence equals
-    Money.max of $0, (Money.min of maximum_deduction, (veterinary_expenses * coefficient))
+    Money.max of $0, (Money.min of maximum_deduction, (veterinary_expenses_paid_in_qualifying_period * coefficient))
 ```
 
 ## Artículo 22 quater. Deducción para familias con enfermedad celíaca diagnosticada.
