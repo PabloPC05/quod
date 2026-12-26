@@ -13,40 +13,45 @@
   ],
   "decisions": [
     {
-      "article": "RIVA 71.3",
-      "summary": "La clasificación mensual aplica los cinco supuestos del apartado y compara estrictamente con $6,010,121.04; en la adquisición de patrimonio suma el volumen propio y el del transmitente.",
-      "adr": null
+      "article": "RIVA 71.3.1.º y 71.3.2.º",
+      "summary": "Se aplica el umbral estricto de 6.010.121,04 euros; en la adquisición cualificada solo se suma el volumen previo del transmitente generado mediante el patrimonio transmitido y únicamente cuando la mensualidad ya surte efecto. No se usa el valor intrínseco del patrimonio como cuantía o condición.",
+      "adr": "074"
     },
     {
       "article": "RIVA 71.4 en relación con 62.6",
-      "summary": "Los plazos trimestrales, mensuales y del último periodo anual coinciden con el texto fijado. Para enero mensual se calcula el último día de febrero según ADR 064, que resuelve el alcance de 62.6 para la clase mensual de la spec congelada.",
+      "summary": "MonthlyNatural recibe el plazo del art. 71.4 para los obligados con periodo mensual del art. 71.3: enero vence el último día de febrero, y los demás meses vencen el día 30. La implementación conserva la metadata congelada y usa aritmética de calendario para febrero bisiesto y no bisiesto.",
       "adr": "064"
     },
     {
-      "article": "LIVA 99.uno y 99.cinco; LIVA 115",
-      "summary": "La cuota deducible se resta de la cuota devengada una vez. Los saldos previos se aplican contra un resultado positivo, y la opción de devolución y su disponibilidad entran explícitamente del llamador; ingreso, compensación y devolución se publican por separado conforme a la spec.",
-      "adr": "014"
-    },
-    {
-      "article": "RIVA 71.1, 71.2, 71.5 y 71.7; LIVA 164.uno.6.º y 167.uno",
-      "summary": "La obligación periódica y el resumen anual respetan la exención para operaciones exclusivamente exentas; la información suficiente se recibe como dato del llamador para la exoneración anual. Se modelan presentación electrónica, dos declaraciones en concurso y disponibilidad de compensar el saldo favorable anterior al concurso.",
-      "adr": null
-    },
-    {
-      "article": "RIVA 71.4",
-      "summary": "La fecha límite se construye como fecha de calendario con ajuste de fin de mes. La comparación literal confirmó el texto español incluido y la exclusión de la redacción con efectos desde 2027.",
+      "article": "LIVA 99.uno y RIVA 71.1, 71.2, 71.5 y 71.7",
+      "summary": "La liquidación resta una sola vez las cuotas deducibles de las devengadas, aplica saldos previos contra el resultado positivo y publica por separado pago, compensación y devolución. Las condiciones negativas de obligaciones reflejan directamente la exoneración legal para operaciones exclusivamente exentas; no silencian conflictos.",
       "adr": "003"
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_period_settlement.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/iva/2026/iva_period_settlement.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1.44
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/iva/tests/test_iva_period_settlement.catala_en.md; done'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l254",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l254 --backend ocaml src/iva/tests/test_iva_period_settlement.catala_en.md src/iva/tests/test_iva_period_settlement_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l254 --backend python src/iva/tests/test_iva_period_settlement.catala_en.md src/iva/tests/test_iva_period_settlement_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l254 --backend c src/iva/tests/test_iva_period_settlement.catala_en.md src/iva/tests/test_iva_period_settlement_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
