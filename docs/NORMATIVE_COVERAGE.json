@@ -150,8 +150,8 @@
       "indexed": false,
       "legalize_path": null,
       "modules_by_state": {
-        "auditado": 4,
-        "contrastado": 22,
+        "auditado": 7,
+        "contrastado": 19,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -2642,8 +2642,8 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 252,
-        "contrastado": 22,
+        "auditado": 255,
+        "contrastado": 19,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 28,
@@ -23189,10 +23189,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_capital_gains_exemptions",
@@ -23212,6 +23212,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23411,10 +23412,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_exempt_income",
@@ -23432,6 +23433,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23537,10 +23539,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_residence",
@@ -23559,6 +23561,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -34973,11 +34976,11 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 283,
+      "auditado_with_auditor_json": 286,
       "auditado_without_auditor_json": 30,
       "by_state": {
-        "auditado": 313,
-        "contrastado": 22,
+        "auditado": 316,
+        "contrastado": 19,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 102,
