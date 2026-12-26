@@ -118,7 +118,7 @@ scope Oracle_AN11_Vet_Adoption_Anniversary_Inclusive:
   definition result.animal_acquisition_or_adoption_date equals |2025-03-10|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
-  definition result.accrual_date equals |2030-12-31|
+  definition result.accrual_date equals |2028-12-31|
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $40,000.00
   definition result.filing_mode equals Individual
@@ -133,7 +133,7 @@ scope Oracle_AN11_Vet_Ordinary_Anniversary_Inclusive:
   definition result.animal_acquisition_or_adoption_date equals |2025-01-01|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
-  definition result.accrual_date equals |2030-12-31|
+  definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $40,000.00
   definition result.filing_mode equals Individual
@@ -355,7 +355,7 @@ scope Oracle_AN11_Vet_Adoption_Anniversary_Day_After:
   definition result.animal_acquisition_or_adoption_date equals |2025-03-10|
   definition result.animal_adopted equals true
   definition result.assistance_dog equals false
-  definition result.accrual_date equals |2030-12-31|
+  definition result.accrual_date equals |2028-12-31|
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $40,000.00
   definition result.filing_mode equals Individual
@@ -370,7 +370,7 @@ scope Oracle_AN11_Vet_Ordinary_Anniversary_Day_After:
   definition result.animal_acquisition_or_adoption_date equals |2025-01-01|
   definition result.animal_adopted equals false
   definition result.assistance_dog equals false
-  definition result.accrual_date equals |2030-12-31|
+  definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $40,000.00
   definition result.filing_mode equals Individual
