@@ -150,8 +150,8 @@
       "indexed": false,
       "legalize_path": null,
       "modules_by_state": {
-        "auditado": 19,
-        "contrastado": 10,
+        "auditado": 23,
+        "contrastado": 6,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -2642,8 +2642,8 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 305,
-        "contrastado": 23,
+        "auditado": 309,
+        "contrastado": 19,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -23456,10 +23456,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_deduction_carryforward",
@@ -23478,6 +23478,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23487,10 +23488,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_descendants_deduction",
@@ -23510,6 +23511,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23615,10 +23617,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_energy_and_vehicle_deductions",
@@ -23638,6 +23640,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23742,10 +23745,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_income_integration",
@@ -23765,6 +23768,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -36009,11 +36013,11 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 308,
+      "auditado_with_auditor_json": 312,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 378,
-        "contrastado": 23,
+        "auditado": 382,
+        "contrastado": 19,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 62,

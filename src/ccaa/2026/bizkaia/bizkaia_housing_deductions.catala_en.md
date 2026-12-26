@@ -47,9 +47,9 @@ declaration scope BizkaiaProtectedRehabilitationDeduction:
 ```catala
 scope BizkaiaHousingAcquisitionDeduction:
   definition applicable_percentage equals
-    if taxpayer_age < 36 then 23% else if belongs_to_an_increased_percentage_collective then if housing_account_deposit then 18% else 23% else 18%
+    if not housing_account_deposit and (taxpayer_age < 36 or belongs_to_an_increased_percentage_collective) then 23% else 18%
   definition annual_deduction_limit equals
-    if taxpayer_age < 36 and acquisition_year then $36000.00 else if taxpayer_age < 36 then $1,955.00 else if belongs_to_an_increased_percentage_collective then if housing_account_deposit then $1,530.00 else $1,955.00 else $1,530.00
+    if taxpayer_age < 36 and not housing_account_deposit and acquisition_year then $36000.00 else if not housing_account_deposit and (taxpayer_age < 36 or belongs_to_an_increased_percentage_collective) then $1,955.00 else $1,530.00
   label no_right_to_housing_acquisition_deduction
   definition housing_acquisition_deduction equals $0
   label housing_acquisition_deduction

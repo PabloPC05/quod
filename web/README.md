@@ -17,10 +17,16 @@ en esta interfaz inicial: el motor exige los hechos de la operación para aplica
 no calcula una ganancia a partir de un importe aislado. El objeto opcional `spouse` admite
 `birth_date`, `salary` y `social_security`.
 
-`POST /api/optimize` admite el mismo perfil y `liquidity` (euros enteros). Responde con baseline,
-óptimo, ahorro y coste de caja cuando el certificado de la recomendación es verificable.
+`POST /api/optimize` admite el mismo perfil y `liquidity` (euros enteros). Opcionalmente acepta
+`enabled_levers`, una lista de palancas de `engine/levers.py`; si se omite, evalúa aportaciones a
+planes de pensiones. Las ocho palancas conocidas son `pension_plan_contribution`,
+`pre2013_mortgage_amortization`, `joint_filing`, `minimum_allocation`, `flexible_compensation`,
+`reinvestment_exemption`, `loss_compensation_choice` y `tax_loss_harvesting`. Cada una exige los
+hechos habilitantes correspondientes; el optimizador devuelve un error explícito si faltan. El
+informe incluye baseline, óptimo, ahorro, coste de caja y comparación de las casillas 0570 y 0571.
 
-`GET /api/health` publica el estado de cobertura y las 15 CCAA soportadas. `validado_aeat` permanece
+`GET /api/health` y `GET /api/territories` publican las 15 CCAA de régimen común, incluidas Illes
+Balears y La Rioja. Solo los territorios forales quedan fuera. `validado_aeat` permanece
 en falso para la ruta 2026; `validado_aeat_count` y `validado_aeat_modules` se leen de `docs/COVERAGE.md`.
 `solve_in_production` conserva su bloqueo de cobertura.
 
@@ -33,7 +39,8 @@ curl -s http://127.0.0.1:8765/api/compare-filing -H 'Content-Type: application/j
 La respuesta incluye ambas cuotas agregadas, modalidad recomendada y ahorro en céntimos y euros
 (los importes `*_euros` son cadenas con dos decimales para conservar los céntimos exactamente).
 
-`POST /api/import-modelo100` recibe casillas expresadas en euros. Solo las casillas inequívocas de
+`POST /api/import-modelo100` recibe casillas expresadas en euros, tanto como JSON de datos fiscales
+(`casillas`) como texto pegado en `text`. Solo las casillas inequívocas de
 entrada se convierten en hechos; la respuesta señala qué casillas se contrastan, los datos ausentes
 y las casillas fuera de alcance:
 
@@ -51,6 +58,11 @@ los scopes Catala LGT disponibles:
 curl -s http://127.0.0.1:8765/api/review-past-return -H 'Content-Type: application/json' -d '{"exercise":2022,"voluntary_deadline":"2023-06-30","review_date":"2024-01-15","declared_tax_cents":1000000,"recomputed_tax_cents":1100000,"interest_rate":"0.040625"}'
 ```
 
+`POST /api/review-past-returns` acepta `returns`, una lista de objetos con la misma estructura que
+`/api/review-past-return`, y agrega devoluciones potenciales y coste de regularizaciones para los
+ejercicios seleccionados. Ambos endpoints exponen prescripción, recargo, intereses y la referencia
+de la rectificación del art. 120.3 LGT cuando el resultado es favorable.
+
 Las verticales integradas admiten JSON con importes en céntimos (salvo los endpoints particulares
 existentes, cuyos perfiles usan euros enteros). El campo `backend` identifica `c` o `python`; las
 respuestas nuevas incluyen `validado_aeat: false` y `validation_notice`.
@@ -67,4 +79,5 @@ curl -s http://127.0.0.1:8765/api/donaciones -H 'Content-Type: application/json'
 Endpoints: `GET /`, `GET /api/health`, `GET /api/territories`, `POST /api/evaluate`,
 `POST /api/optimize`, `POST /api/compare-filing`, `POST /api/import-modelo100`,
 `POST /api/review-past-return`, `POST /api/historical-irpf`, `POST /api/autonomos`,
+`POST /api/review-past-returns`,
 `POST /api/iva303`, `POST /api/socios-sl`, `POST /api/patrimonio` y `POST /api/donaciones`.

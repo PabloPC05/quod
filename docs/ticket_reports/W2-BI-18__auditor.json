@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W2-BI-18",
+  "role": "auditor",
+  "module": "Bizkaia_descendants_deduction",
+  "thresholds_verified": [
+    "$682.00",
+    "$844.00",
+    "$1,421.00",
+    "$1,680.00",
+    "$2,195.00",
+    "$394.00",
+    "30 años",
+    "6 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "80",
+      "summary": "El límite del 30 % se calcula contra la cuantía ordinal de la deducción del descendiente asociado a cada anualidad; la entrada ordinal se transporta por descendiente.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.39
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l297 --backend ocaml [14 ficheros de test Coder y Oracle W2-BI-03,11,12,18,24,26,28]",
+      "status": "ok",
+      "duration_seconds": 76.0
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l297 --backend python [14 ficheros de test Coder y Oracle W2-BI-03,11,12,18,24,26,28]",
+      "status": "ok",
+      "duration_seconds": 6.5
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l297 --backend c [14 ficheros de test Coder y Oracle W2-BI-03,11,12,18,24,26,28]",
+      "status": "ok",
+      "duration_seconds": 38.1
+    }
+  ]
+}

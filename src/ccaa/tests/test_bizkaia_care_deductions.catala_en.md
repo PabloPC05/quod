@@ -158,6 +158,7 @@ declaration scope Test_W2BI21_83ter_Jornada_66_99pct:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Jornada_66_99pct:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 66.99%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -178,6 +179,7 @@ declaration scope Test_W2BI21_83ter_Jornada_67pct:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Jornada_67pct:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 67%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -198,6 +200,7 @@ declaration scope Test_W2BI21_83ter_Jornada_67_01pct:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Jornada_67_01pct:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 67.01%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -218,6 +221,7 @@ declaration scope Test_W2BI21_83ter_Reincorporacion_84_99pct:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Reincorporacion_84_99pct:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 84.99%
@@ -238,6 +242,7 @@ declaration scope Test_W2BI21_83ter_Reincorporacion_85pct:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Reincorporacion_85pct:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -258,6 +263,7 @@ declaration scope Test_W2BI21_83ter_Reincorporacion_85_01pct:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Reincorporacion_85_01pct:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 85.01%
@@ -278,6 +284,7 @@ declaration scope Test_W2BI21_83ter_Dias_0:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Dias_0:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -298,6 +305,7 @@ declaration scope Test_W2BI21_83ter_Dias_182:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Dias_182:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -318,6 +326,7 @@ declaration scope Test_W2BI21_83ter_Dias_183:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Dias_183:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -338,6 +347,7 @@ declaration scope Test_W2BI21_83ter_Dias_365:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Dias_365:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -358,6 +368,7 @@ declaration scope Test_W2BI21_83ter_Dias_366:
   output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
 scope Test_W2BI21_83ter_Dias_366:
   definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals true
   definition result.multiple_birth_or_adoption equals false
   definition result.reduced_jornada_percentage equals 50%
   definition result.reincorporation_jornada_percentage equals 85%
@@ -380,6 +391,8 @@ scope Test_W2BI21_83quater_50_49_99pct:
   definition result.years_of_pause equals 1
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
+  definition result.taxpayer_is_man equals true
+  definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 49.99%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
@@ -398,6 +411,8 @@ scope Test_W2BI21_83quater_50_50pct:
   definition result.years_of_pause equals 1
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
+  definition result.taxpayer_is_man equals true
+  definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
@@ -416,6 +431,8 @@ scope Test_W2BI21_83quater_50_50_01pct:
   definition result.years_of_pause equals 1
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
+  definition result.taxpayer_is_man equals true
+  definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50.01%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
@@ -434,6 +451,8 @@ scope Test_W2BI21_83quater_Divisor_0:
   definition result.years_of_pause equals 1
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
+  definition result.taxpayer_is_man equals true
+  definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
@@ -452,6 +471,8 @@ scope Test_W2BI21_83quater_Divisor_2:
   definition result.years_of_pause equals 1
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
+  definition result.taxpayer_is_man equals true
+  definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
@@ -462,3 +483,59 @@ scope Test_W2BI21_83quater_Divisor_2:
   assertion result.care_pause_deduction = $50.00
 ```
 
+```catala
+#[test]
+declaration scope Test_W2BI21_83ter_No_Es_Mujer:
+  output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
+scope Test_W2BI21_83ter_No_Es_Mujer:
+  definition result.years_of_pause equals 1
+  definition result.taxpayer_is_woman equals false
+  definition result.multiple_birth_or_adoption equals false
+  definition result.reduced_jornada_percentage equals 67%
+  definition result.reincorporation_jornada_percentage equals 85%
+  definition result.pause_days_in_the_period equals 365
+  definition result.days_in_the_year equals 365
+  definition result.parents_coexisting_with_the_minor equals 1
+  definition result.nine_months_registered_in_the_eighteen_previous_months equals true
+  definition result.twelve_months_without_paid_activity equals true
+  definition result.reincorporated_within_the_window equals true
+  definition result.descendant_assimilation_by_tutela_acogimiento_or_guarda equals true
+  # Art. 83 ter.3: el porcentaje de jornada reducida no puede superar el 67 %; el prorrateo usa la reducción efectiva de jornada.
+  assertion result.reincorporation_deduction = $0.00
+
+#[test]
+declaration scope Test_W2BI21_83quater_No_Es_Hombre:
+  output result scope Bizkaia_care_deductions.BizkaiaCarePauseDeduction
+scope Test_W2BI21_83quater_No_Es_Hombre:
+  definition result.years_of_pause equals 1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.worked_jornada_percentage equals 50%
+  definition result.taxpayer_is_man equals false
+  definition result.minor_is_under_four equals true
+  definition result.full_jornada_share_of_the_legal_jornada equals 50%
+  definition result.pause_days_in_the_period equals 365
+  definition result.days_in_the_year equals 365
+  definition result.taxpayers_sharing_the_deduction equals 1
+  definition result.nine_months_registered_in_the_eighteen_previous_months equals true
+  definition result.descendant_assimilation_by_tutela_acogimiento_or_guarda equals true
+  # Art. 83 quater.1: la jornada completa no puede ser inferior al 50 % de la jornada legal.
+  assertion result.care_pause_deduction = $0.00
+
+#[test]
+declaration scope Test_W2BI21_83quater_Menor_4_No_Cumplido:
+  output result scope Bizkaia_care_deductions.BizkaiaCarePauseDeduction
+scope Test_W2BI21_83quater_Menor_4_No_Cumplido:
+  definition result.years_of_pause equals 1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.worked_jornada_percentage equals 50%
+  definition result.taxpayer_is_man equals true
+  definition result.minor_is_under_four equals false
+  definition result.full_jornada_share_of_the_legal_jornada equals 50%
+  definition result.pause_days_in_the_period equals 365
+  definition result.days_in_the_year equals 365
+  definition result.taxpayers_sharing_the_deduction equals 1
+  definition result.nine_months_registered_in_the_eighteen_previous_months equals true
+  definition result.descendant_assimilation_by_tutela_acogimiento_or_guarda equals true
+  # Art. 83 quater.1: la jornada completa no puede ser inferior al 50 % de la jornada legal.
+  assertion result.care_pause_deduction = $0.00
+```

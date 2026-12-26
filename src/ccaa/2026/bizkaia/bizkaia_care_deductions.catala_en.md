@@ -31,6 +31,7 @@ declaration scope BizkaiaCareDeduction:
 declaration scope BizkaiaReincorporationDeduction:
   # Art. 83 ter: 1.500 euros por año de paralización, 50 % más en partos múltiples, prorrateo
   # por días y por mitades entre progenitoras.
+  input taxpayer_is_woman content boolean
   input years_of_pause content integer
   input multiple_birth_or_adoption content boolean
   # Art. 83 ter.3: la jornada reducida de los 12 meses, que supone «trabajar un máximo del 67 por
@@ -57,6 +58,9 @@ declaration scope BizkaiaReincorporationDeduction:
   output reincorporation_deduction content money
 
 declaration scope BizkaiaCarePauseDeduction:
+  # Art. 83 quater: solo hombres, para descendientes o adoptados menores de cuatro años.
+  input taxpayer_is_man content boolean
+  input minor_is_under_four content boolean
   # Art. 83 quater: hasta 200 euros por año, con el mismo incremento y los mismos prorrateos.
   input years_of_pause content integer
   input multiple_birth_or_adoption content boolean
@@ -91,14 +95,14 @@ scope BizkaiaReincorporationDeduction:
   definition reincorporation_deduction equals $0
   label reincorporation_deduction
   exception no_right_to_reincorporation_deduction
-  definition reincorporation_deduction under condition (years_of_pause > 0 and reduced_jornada_percentage <= 67% and reincorporation_jornada_percentage >= 85% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and parents_coexisting_with_the_minor > 0 and nine_months_registered_in_the_eighteen_previous_months and twelve_months_without_paid_activity and reincorporated_within_the_window) consequence equals Money.max of $0, ($1.00 * (decimal of 1500 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - reduced_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of parents_coexisting_with_the_minor))
+  definition reincorporation_deduction under condition (taxpayer_is_woman and years_of_pause > 0 and reduced_jornada_percentage <= 67% and reincorporation_jornada_percentage >= 85% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and parents_coexisting_with_the_minor > 0 and nine_months_registered_in_the_eighteen_previous_months and twelve_months_without_paid_activity and reincorporated_within_the_window) consequence equals Money.max of $0, ($1.00 * (decimal of 1500 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - reduced_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of parents_coexisting_with_the_minor))
 
 scope BizkaiaCarePauseDeduction:
   label no_right_to_care_pause_deduction
   definition care_pause_deduction equals $0
   label care_pause_deduction
   exception no_right_to_care_pause_deduction
-  definition care_pause_deduction under condition (years_of_pause > 0 and worked_jornada_percentage <= 67% and full_jornada_share_of_the_legal_jornada >= 50% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and taxpayers_sharing_the_deduction > 0 and nine_months_registered_in_the_eighteen_previous_months) consequence equals Money.max of $0, ($1.00 * (decimal of 200 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - worked_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of taxpayers_sharing_the_deduction))
+  definition care_pause_deduction under condition (taxpayer_is_man and minor_is_under_four and years_of_pause > 0 and worked_jornada_percentage <= 67% and full_jornada_share_of_the_legal_jornada >= 50% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and taxpayers_sharing_the_deduction > 0 and nine_months_registered_in_the_eighteen_previous_months) consequence equals Money.max of $0, ($1.00 * (decimal of 200 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - worked_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of taxpayers_sharing_the_deduction))
 ```
 
 ## Texto literal

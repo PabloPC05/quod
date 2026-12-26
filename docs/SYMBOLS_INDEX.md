@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 101 |
 | Enumeraciones | 121 |
 | Variantes de enumeración | 576 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10379 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10382 |
 
 ## 1. Resumen por módulo
 
@@ -2427,14 +2427,14 @@ Dependencias: `Fiscal_types`
 
 **`BizkaiaCarePauseDeduction`**
 
-- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `full_jornada_share_of_the_legal_jornada` (decimal), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `pause_days_in_the_period` (integer), `taxpayers_sharing_the_deduction` (integer), `worked_jornada_percentage` (decimal), `years_of_pause` (integer)
+- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `full_jornada_share_of_the_legal_jornada` (decimal), `minor_is_under_four` (boolean), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `pause_days_in_the_period` (integer), `taxpayer_is_man` (boolean), `taxpayers_sharing_the_deduction` (integer), `worked_jornada_percentage` (decimal), `years_of_pause` (integer)
 - internos: —
 - sub-scopes: —
 - salidas: `care_pause_deduction` (money)
 
 **`BizkaiaReincorporationDeduction`**
 
-- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `parents_coexisting_with_the_minor` (integer), `pause_days_in_the_period` (integer), `reduced_jornada_percentage` (decimal), `reincorporated_within_the_window` (boolean), `reincorporation_jornada_percentage` (decimal), `twelve_months_without_paid_activity` (boolean), `years_of_pause` (integer)
+- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `parents_coexisting_with_the_minor` (integer), `pause_days_in_the_period` (integer), `reduced_jornada_percentage` (decimal), `reincorporated_within_the_window` (boolean), `reincorporation_jornada_percentage` (decimal), `taxpayer_is_woman` (boolean), `twelve_months_without_paid_activity` (boolean), `years_of_pause` (integer)
 - internos: —
 - sub-scopes: —
 - salidas: `reincorporation_deduction` (money)

@@ -284,7 +284,10 @@ def import_modelo100(payload: dict[str, Any]) -> dict[str, Any]:
             if not isinstance(value, bool):
                 raise ValueError(f"{field} debe ser booleano")
             questionnaire_flags[field] = value
-        parsed = modelo100_import.parse_modelo100_json(payload)
+        if "text" in payload:
+            parsed = modelo100_import.parse_modelo100_text(payload["text"])
+        else:
+            parsed = modelo100_import.parse_modelo100_json(payload)
         imported = modelo100_import.import_to_case(
             parsed, residence_code=territory.upper(), exercise=exercise, birth_date=birth,
             withholding_cents=_integer(payload, "withholding", default=0) * EURO,
@@ -339,7 +342,8 @@ def review_return(payload: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("interest_rate debe ser una tasa decimal positiva, por ejemplo 0.040625")
     flags = {}
     for field in ("surcharge_paid_within_voluntary_period", "tax_paid_within_voluntary_period",
-                  "instalment_granted_with_guarantee", "prior_administrative_requirement"):
+                  "instalment_granted_with_guarantee", "prior_administrative_requirement",
+                  "changes_filing_modality"):
         value = payload.get(field, False)
         if not isinstance(value, bool):
             raise ValueError(f"{field} debe ser booleano")
@@ -357,6 +361,7 @@ def review_return(payload: dict[str, Any]) -> dict[str, Any]:
         cutoff = cutoff.replace(year=cutoff.year + 4, day=28)
     return {
         "backend": backend_name, "verdict": result.verdict.value,
+        "exercise": year,
         "prescribed": result.verdict is past_returns.PRESCRIBED,
         "prescription_deadline": cutoff.isoformat(),
         "delta_cents": result.delta_cents, "surcharge_cents": result.surcharge_cents,
@@ -373,6 +378,23 @@ def review_return(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def review_returns(payload: dict[str, Any]) -> dict[str, Any]:
+    rows = payload.get("returns")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("returns debe ser una lista no vacía de declaraciones 2022–2025")
+    results = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("cada elemento de returns debe ser un objeto")
+        results.append(review_return(row))
+    refunds = sum(max(0, -item["delta_cents"]) for item in results
+                  if item["verdict"] == past_returns.RECTIFICATION_REFUND.value)
+    regularization_cost = sum(item["total_cost_cents"] for item in results
+                              if item["verdict"] == past_returns.REGULARIZATION_EXTEMPORANEOUS.value)
+    return {"returns": results, "potential_refund_cents": refunds,
+            "regularization_cost_cents": regularization_cost, "validado_aeat": False}
+
+
 def territories() -> list[dict[str, Any]]:
     return [dict(code=code, name=irpf_ccaa.ROUTES[code].name, **_coverage(code))
             for code in facts.SUPPORTED_IRPF_RESIDENCES]
@@ -387,6 +409,28 @@ def _terms(assessment: vertical_irpf.Assessment) -> list[dict[str, Any]]:
             "articles": [e.detail or e.reference for e in term.evidence],
         })
     return out
+
+
+def _box_traceability(assessment: vertical_irpf.Assessment) -> list[dict[str, Any]]:
+    """Expose only box mappings backed by an explicit vertical assessment output."""
+    mapping = (
+        ("0505", "Base liquidable general sometida a gravamen", "general_taxable_base", None),
+        ("0545", "Cuota íntegra estatal", "state_gross_tax", None),
+        ("0546", "Cuota íntegra autonómica", "regional_general_gross_tax", "regional_savings_gross_tax"),
+        ("0570", "Cuota líquida estatal incrementada", "state_net_tax_liability", None),
+        ("0571", "Cuota líquida autonómica incrementada", "regional_net_tax_liability", None),
+        ("0595", "Cuota resultante de la autoliquidación", "modelo100_self_assessment_result", None),
+        ("0670", "Resultado de la declaración", "modelo100_final_tax_due", None),
+    )
+    rows = []
+    for box, label, name, addend in mapping:
+        value = assessment.value(name)
+        if addend is not None:
+            other = assessment.value(addend)
+            value = None if value is None or other is None else value + other
+        rows.append({"box": box, "label": label, "term": name, "amount_cents": value,
+                     "source": f"vertical_irpf.Assessment.{name}"})
+    return rows
 
 
 def evaluate_profile(payload: dict[str, Any]) -> dict[str, Any]:
@@ -415,6 +459,7 @@ def evaluate_profile(payload: dict[str, Any]) -> dict[str, Any]:
         "regional_tax_cents": primary.value("regional_net_tax_liability"),
         "total_tax_cents": total,
         "terms": _terms(primary), "citations": LEGAL_CITATIONS,
+        "box_traceability": _box_traceability(primary),
         "filing_options": comparison,
         "coverage": _coverage(case.person.residence),
         "validado_aeat": False,
@@ -425,9 +470,15 @@ def optimize_profile(payload: dict[str, Any]) -> dict[str, Any]:
     case = _case(payload)
     liquidity = _integer(payload, "liquidity")
     backend_name, _ = _backend()
+    names = payload.get("enabled_levers", ["pension_plan_contribution"])
+    if not isinstance(names, list) or any(not isinstance(name, str) for name in names):
+        raise ValueError("enabled_levers debe ser una lista de nombres de palancas")
+    unknown = set(names) - set(particulares_optimizer.SUPPORTED_LEVERS)
+    if unknown:
+        raise ValueError("palancas desconocidas: " + ", ".join(sorted(unknown)))
     result = particulares_optimizer.optimize_particular(
         case, liquidity_cents=liquidity * EURO,
-        enabled_levers=("pension_plan_contribution",), backend=backend_name,
+        enabled_levers=tuple(names), backend=backend_name,
     )
     verified = isinstance(result.outcome, solver.VerifiedRecommendation)
     baseline = result.baseline_by_tax_cents
@@ -440,6 +491,19 @@ def optimize_profile(payload: dict[str, Any]) -> dict[str, Any]:
         "saving_cents": result.saving_cents,
         "cash_cost_cents": result.cash_cost_cents,
         "levers": list(result.active_levers),
+        "requested_levers": names,
+        "box_traceability": [
+            {"box": "0570", "label": "Cuota líquida estatal incrementada",
+             "baseline_cents": baseline.get(particulares_optimizer.tb.Tax.IRPF_ESTATAL),
+             "optimum_cents": optimum.get(particulares_optimizer.tb.Tax.IRPF_ESTATAL)}
+            if baseline is not None and optimum is not None else
+            {"box": "0570", "label": "Cuota líquida estatal incrementada", "baseline_cents": None, "optimum_cents": None},
+            {"box": "0571", "label": "Cuota líquida autonómica incrementada",
+             "baseline_cents": baseline.get(particulares_optimizer.tb.Tax.IRPF_AUTONOMICO),
+             "optimum_cents": optimum.get(particulares_optimizer.tb.Tax.IRPF_AUTONOMICO)}
+            if baseline is not None and optimum is not None else
+            {"box": "0571", "label": "Cuota líquida autonómica incrementada", "baseline_cents": None, "optimum_cents": None},
+        ],
         "citations": list(result.legal_citations),
         "validado_aeat": False,
         "validation_notice": (
@@ -470,7 +534,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
         elif path == "/api/territories":
-            self._json(200, {"territories": territories(), "out_of_scope": ["territorios forales", "La Rioja", "Illes Balears"]})
+            self._json(200, {"territories": territories(), "out_of_scope": ["territorios forales"]})
         elif path == "/api/health":
             validated = _coverage_validated()
             self._json(200, {"status": "ok", "territories": territories(), "validado_aeat": False,
@@ -484,6 +548,7 @@ class Handler(BaseHTTPRequestHandler):
         routes = {"/api/evaluate": evaluate_profile, "/api/optimize": optimize_profile,
                   "/api/compare-filing": compare_filing, "/api/import-modelo100": import_modelo100,
                   "/api/review-past-return": review_return, "/api/historical-irpf": historical_irpf,
+                  "/api/review-past-returns": review_returns,
                   "/api/autonomos": autonomos, "/api/iva303": iva303, "/api/socios-sl": socios_sl,
                   "/api/patrimonio": patrimonio, "/api/donaciones": donaciones}
         if path not in routes:

@@ -327,3 +327,23 @@ scope Test_W2BI23_87_Reinvestment_Reduces_Global_Cap:
   definition result.judicially_shared_proration_coefficient equals 1.0
   assertion result.housing_acquisition_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2BI23_87_Under36_Housing_Account_Exclusion:
+  output result scope Bizkaia_housing_deductions.BizkaiaHousingAcquisitionDeduction
+scope Test_W2BI23_87_Under36_Housing_Account_Exclusion:
+  definition result.investment_amount equals $100.00
+  definition result.interest_amount equals $0.00
+  definition result.exempt_subsidies equals $0.00
+  definition result.taxpayer_age equals 35
+  definition result.belongs_to_an_increased_percentage_collective equals true
+  definition result.housing_account_deposit equals true
+  definition result.exempt_reinvestment_gain equals $0.00
+  definition result.acquisition_year equals false
+  definition result.prior_years_deductions equals $0.00
+  definition result.general_taxable_base equals $68,000.00
+  definition result.savings_taxable_base equals $0.00
+  definition result.judicially_shared_proration_coefficient equals 1.0
+  assertion result.housing_acquisition_deduction = $18.00
+```

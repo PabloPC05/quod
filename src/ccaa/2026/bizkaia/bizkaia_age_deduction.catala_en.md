@@ -75,7 +75,7 @@ scope BizkaiaAgeDeduction:
   label joint_filing_age_deduction_art_99_2_d
   exception age_deduction_linear_phase_art_83_2_3
   definition age_deduction
-  under condition joint_filing_elected and taxpayer_age >= 65 and tax_base <= $35,000.00
+  under condition joint_filing_elected and taxpayer_age >= 65 and tax_base > $20,000.00 and tax_base <= $35,000.00
   consequence equals Money.max of $0, (if taxpayer_age >= 75 then $714.00 else $393.00)
 
 scope BizkaiaWidowhoodDeduction:
