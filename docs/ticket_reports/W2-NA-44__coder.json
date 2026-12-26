@@ -24,6 +24,11 @@
       "article": "75.4",
       "summary": "El incremento de 668 euros corresponde a las unidades del artículo 71.1.c), salvo convivencia de ambos progenitores o custodia compartida.",
       "adr": null
+    },
+    {
+      "article": "arts. 73.2, 73.3 y 74",
+      "summary": "El scope agrega cuotas individuales posteriores a las compensaciones; esa precondición queda explícita en ADR 075.",
+      "adr": "075"
     }
   ],
   "open_doubts": [],

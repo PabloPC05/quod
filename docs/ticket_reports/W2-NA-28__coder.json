@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W2-NA-28",
+  "role": "coder",
+  "module": "Navarre_work_and_activity_deduction",
+  "thresholds_verified": [
+    "$12,500.00",
+    "$17,500.00",
+    "$35,000.00",
+    "$50,000.00",
+    "$4,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Se siguió literalmente la catala-metadata congelada y el texto literal fijado en la fuente oficial Navarra; magnitudes compuestas permanecen en decimal hasta su conversión final.",
+      "adr": "003"
+    },
+    {
+      "article": "62.5.2.º y 62.5.3.º",
+      "summary": "Se aplica primero la deducción del ordinal 1.º, luego el incremento por discapacidad del ordinal 2.º y finalmente el tope de escala del ordinal 3.º, conforme al criterio del ADR 075.",
+      "adr": "075"
+    },
+    {
+      "article": "62.10.b).1.º, 2.º y 4.º",
+      "summary": "Los siete requisitos del artículo 62.10.b) son acumulativos. La spec congelada permite comprobar los ordinales 3.º, 5.º, 6.º y 7.º; el llamador debe acreditar además los ordinales 1.º, 2.º y 4.º, y la salida del módulo no certifica por sí sola la elegibilidad completa, conforme al ADR 075.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "62.10.b).1.º, 2.º y 4.º",
+      "summary": "La spec congelada no aporta entradas para comprobar la incompatibilidad con las reducciones del artículo 36.A.3 y B.4, la clientela única no vinculada o el supuesto TRADE, ni las obligaciones formales reglamentarias. El llamador debe acreditar estos requisitos acumulativos; el módulo no certifica por sí solo la elegibilidad completa, conforme al ADR 075.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md --file src/ccaa/2026/navarra/navarre_scale.catala_en.md --file src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l327",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend ocaml --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend python --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend c --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

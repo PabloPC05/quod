@@ -7,6 +7,7 @@ declaration scope NavarreBusinessIncome:
   # Art. 33.1 y 33.2: calificación como rendimiento de actividad económica, incluido el
   # arrendamiento con persona empleada con contrato laboral y jornada completa.
   input business_income_amount content money
+  input is_real_estate_rental_activity content boolean
   input rental_with_full_time_employee content boolean
   input employee_is_spouse_or_third_degree_relative content boolean
   # Art. 34: rendimiento neto por estimación directa, con las reducciones del apartado 6.
@@ -19,6 +20,7 @@ declaration scope NavarreBusinessIncome:
   # Art. 34.6.b): actividades forestales, 55 % y 65 % según el periodo de corte.
   input forest_cutting_period_years content integer
   input is_forestry_activity content boolean
+  internal rental_is_business_activity content boolean
   internal irregular_reduction_rate content decimal
   internal net_amount content decimal
   output business_income_before_reduction content money
@@ -27,10 +29,12 @@ declaration scope NavarreBusinessIncome:
 
 ```catala
 scope NavarreBusinessIncome:
-  # Contract note: the caller supplies the amount already classified as business income.
-  # The frozen interface has no separate flag that identifies a rental activity.
+  definition rental_is_business_activity equals
+    (not is_real_estate_rental_activity) or
+      (rental_with_full_time_employee and not employee_is_spouse_or_third_degree_relative)
+
   definition business_income_before_reduction equals
-    money of ((decimal of business_income_amount) - (decimal of deductible_expenses))
+    if rental_is_business_activity then money of ((decimal of business_income_amount) - (decimal of deductible_expenses)) else $0.00
 
   definition irregular_reduction_rate equals
     if is_forestry_activity then
@@ -49,7 +53,7 @@ scope NavarreBusinessIncome:
     else 0.0
 
   definition net_amount equals
-    (decimal of business_income_amount) - (decimal of deductible_expenses)
+    if rental_is_business_activity then (decimal of business_income_amount) - (decimal of deductible_expenses) else 0.0
 
   definition net_business_income equals
     money of (net_amount - ((decimal of net_business_income_attributable_to_irregular_income) * irregular_reduction_rate *

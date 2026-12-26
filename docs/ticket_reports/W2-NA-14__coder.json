@@ -22,6 +22,11 @@
       "article": "33.2",
       "summary": "El llamador entrega business_income_amount ya calificado como rendimiento de actividad; el contrato congelado no distingue alquiler de otra actividad para recalcular la condición del empleado.",
       "adr": null
+    },
+    {
+      "article": "art. 33.2",
+      "summary": "La clasificación de alquileres se calcula con el indicador de alquiler y los hechos de empleado a jornada completa y parentesco; las demás actividades siguen calificadas por el llamador.",
+      "adr": "075"
     }
   ],
   "open_doubts": [],

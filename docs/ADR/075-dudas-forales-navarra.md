@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-26
 - **Estado:** Criterios del Planner cerrados con el texto fijado; se deben aplicar al revisar los cierres de los tickets indicados.
-- **Ámbito:** W2-NA-07 a W2-NA-12, W2-NA-15, W2-NA-22 a W2-NA-24, W2-NA-28, W2-NA-29, W2-NA-31 a W2-NA-37, W2-NA-39 y W2-NA-40.
+- **Ámbito:** W2-NA-03, W2-NA-07 a W2-NA-12, W2-NA-14, W2-NA-15, W2-NA-22 a W2-NA-24, W2-NA-28 a W2-NA-30, W2-NA-31 a W2-NA-37, W2-NA-39 a W2-NA-44.
 - **Fuente primaria:** `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, Decreto Foral Legislativo 4/2008, texto consolidado fijado en `sources/MANIFEST.json#CCAA_NAVARRA`.
 - **Criterio de interpretación:** las citas entrecomilladas son literales de la fuente fijada. Las conclusiones identifican qué regla aplica; no añaden hechos al texto legal.
 
@@ -190,3 +190,39 @@ El artículo 36.A).3 ordena deducir del «rendimiento neto positivo calculado» 
 ## Cierre
 
 La spec congelada se amplía solo para hechos necesarios para distinguir las reglas anteriores. Las huellas `catala_metadata_sha256` del fragmento de Navarra se recalculan a partir del texto exacto de cada `catala_metadata`, y se copian literalmente en los módulos. Las 14 dudas de los cierres de W2-NA-19..24 quedan resueltas por estas decisiones (`needs_adr: false`, `adr: "075"`). Las aserciones se mantienen y se corrigen las que mezclaban artículos o no seguían la fuente fijada.
+
+## W2-NA-03 — art. 9: alcance de la remisión a la Ley Foral 26/2016
+
+El art. 9 remite íntegramente al artículo 28 de la Ley Foral 26/2016, que no forma parte de las fuentes fijadas de esta cadena.
+
+**Decisión.** Este módulo no afirma reproducir la valoración ni las consecuencias del artículo remitido. El llamador aporta el valor de plena competencia ya determinado conforme a esa norma y este scope publica únicamente la diferencia entre dicho valor y el importe pactado. D-2 queda cerrada como límite de interfaz; una futura formalización del artículo 28 requiere fijar esa ley y un ticket propio.
+
+## W2-NA-14 — art. 33.2: clasificación del arrendamiento inmobiliario
+
+El artículo dispone que el arrendamiento de inmuebles solo tiene la consideración de actividad empresarial si se utiliza «al menos, una persona empleada con contrato laboral y jornada completa» que no sea cónyuge ni pariente hasta el tercer grado.
+
+**Decisión.** La entrada `is_real_estate_rental_activity` distingue un alquiler del resto de actividades. Si es verdadera, el importe solo entra en los rendimientos de actividad cuando `rental_with_full_time_employee` es verdadero y `employee_is_spouse_or_third_degree_relative` es falso. Para las demás actividades, la calificación del art. 33.1 sigue siendo una precondición del importe de entrada.
+
+## W2-NA-30 — art. 62.9.b), párrafo final: prelación por grado
+
+El párrafo final asigna la deducción al grado más cercano y permite acudir al grado siguiente cuando el más cercano no tiene rentas superiores al IPREM.
+
+**Decisión.** `taxpayer_is_closest_degree_holder` identifica al titular de grado más cercano. Si el contribuyente no es ese titular, la entrada `closest_degree_holder_has_no_income` debe acreditar que el titular más cercano no supera el IPREM; de lo contrario, los mínimos familiares de ascendiente, descendiente y discapacidad no se aplican a este contribuyente. La cuantía y el reparto se calculan después de resolver esta prelación.
+
+## W2-NA-43 — art. 71.1.a) y b): hijos independientes
+
+Las letras a) y b) excluyen de la unidad familiar a todos los hijos menores que vivan independientemente con consentimiento.
+
+**Decisión.** La entrada `children_living_independently_with_consent_count` es un recuento entero y se resta del número de hijos menores o sujetos a curatela representativa, acotado a dicho número. Así pueden representarse varios hijos independientes sin producir un recuento de miembros negativo por esta causa.
+
+## W2-NA-44 — arts. 73.2, 73.3 y 74: orden de compensación y límite del scope
+
+Los artículos 73.2 y 74 mandan compensar partidas negativas antes de aplicar por separado las escalas a las bases de cada miembro. El art. 73.4 limita la deducción personal correspondiente a cada hijo a su cuota íntegra individual.
+
+**Decisión.** `NavarreJointFiling` es el agregador posterior a la liquidación individual: `member_gross_tax` representa las cuotas individuales calculadas después de las compensaciones de los arts. 73.2 y 74, y `family_unit_gross_tax` las suma. Las bases y saldos negativos quedan documentados como datos de la fase previa, pero este módulo no recalcula escalas ni compensaciones porque no recibe las categorías y límites de arrastre requeridos por los arts. 53 y 54. El llamador tampoco puede sumar cuotas previas a compensación como si fueran el resultado final. La deducción personal por hijo debe llegar ya limitada a la cuota íntegra individual antes de agregarse.
+
+## W2-NA-42 — art. 68 quinquies.B.4: alcance temporal
+
+El límite de dos años consecutivos está referido por el tenor del apartado B.4 a «la deducción establecida en el apartado 1.b)».
+
+**Decisión.** El contador `prior_consecutive_access_deduction_years` se consulta solo para beneficiarios del programa de vivienda de integración social del apartado B.1.b). No limita la deducción del apartado B.1.a) para solicitantes inscritos en el censo.

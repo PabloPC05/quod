@@ -70,6 +70,9 @@ declaration scope NavarreJointFiling:
 
 ```catala
 scope NavarreJointFiling:
+  # ADR 075: member_gross_tax debe contener las cuotas individuales posteriores a las
+  # compensaciones de los arts. 73.2 y 74. La fase de cálculo individual aplica también el
+  # límite de la deducción por hijo del art. 73.4 antes de agregar resultados familiares.
   definition member_quota_sum equals decimal of (Money.sum of member_gross_tax)
   definition family_unit_gross_tax equals $1.00 * member_quota_sum
   definition article_75_minimum_personal_increment equals

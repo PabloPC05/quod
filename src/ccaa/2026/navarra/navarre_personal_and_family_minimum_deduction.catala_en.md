@@ -104,7 +104,9 @@ declaration scope NavarreFamilyMinimumDeduction:
   # ordinal 2.º, y prelación por grado de parentesco.
   input taxpayers_sharing_deduction content integer
   input closest_degree_holder_has_no_income content boolean
+  input taxpayer_is_closest_degree_holder content boolean
   input iprem content money
+  internal degree_priority_applies content boolean
   internal income_increase_rate content decimal
   internal sharing_share content decimal
   output ascendants_deduction content money
@@ -139,16 +141,17 @@ scope NavarrePersonalMinimumDeduction:
 
 scope NavarreFamilyMinimumDeduction:
   definition sharing_share equals 1.00 / (decimal of Integer.max of (taxpayers_sharing_deduction, 1))
+  definition degree_priority_applies equals taxpayer_is_closest_degree_holder or closest_degree_holder_has_no_income
   definition ascendants_deduction equals
-    $1.00 * ((if ascendant_income <= iprem and (ascendant_completed_age >= 75) then 585.00 else if ascendant_income <= iprem and (ascendant_completed_age >= 65 or ascendant_gives_right_to_disability_deduction) then 264.00 else 0.00) * sharing_share)
+    $1.00 * ((if degree_priority_applies and ascendant_income <= iprem and (ascendant_completed_age >= 75) then 585.00 else if degree_priority_applies and ascendant_income <= iprem and (ascendant_completed_age >= 65 or ascendant_gives_right_to_disability_deduction) then 264.00 else 0.00) * sharing_share)
   definition income_increase_rate equals
     if taxpayer_income_including_exempt <= $20,000.00 then 0.40
     else if taxpayer_income_including_exempt <= $30,000.00 then 0.40 - (0.50 * ((decimal of taxpayer_income_including_exempt - 20000.00) / 20000.00))
     else 0.00
   definition descendants_deduction equals
-    $1.00 * ((if descendant_income <= iprem and (descendant_completed_age < 30 or relative_disability_level != None) then (if descendant_ordinal <= 1 then 483.00 else if descendant_ordinal = 2 then 512.00 else if descendant_ordinal = 3 then 732.00 else if descendant_ordinal = 4 then 981.00 else if descendant_ordinal = 5 then 1111.00 else 1286.00) + (if descendant_under_three_or_adopted then if international_adoption then 1170.00 else 644.00 else 0.00) else 0.00) * sharing_share * (1.00 + income_increase_rate))
+    $1.00 * ((if degree_priority_applies and descendant_income <= iprem and (descendant_completed_age < 30 or relative_disability_level != None) then (if descendant_ordinal <= 1 then 483.00 else if descendant_ordinal = 2 then 512.00 else if descendant_ordinal = 3 then 732.00 else if descendant_ordinal = 4 then 981.00 else if descendant_ordinal = 5 then 1111.00 else 1286.00) + (if descendant_under_three_or_adopted then if international_adoption then 1170.00 else 644.00 else 0.00) else 0.00) * sharing_share * (1.00 + income_increase_rate))
   definition disabled_relatives_deduction equals
-    $1.00 * (if relative_income <= iprem then match relative_disability_level with pattern
+    $1.00 * (if degree_priority_applies and relative_income <= iprem then match relative_disability_level with pattern
       -- None: 0.00
       -- Between33And65: 674.00
       -- AtLeast65: 2360.00

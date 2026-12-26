@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W2-NA-25",
+  "role": "oracle",
+  "module": "Navarre_taxable_base_reductions",
+  "thresholds_verified": [
+    "$1,500.00",
+    "$5,000.00",
+    "$8,500.00",
+    "$4,250.00",
+    "$1,000.00",
+    "$60,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "55, 56 y 57",
+      "summary": "El Oracle fijó manualmente los casos del test a partir del texto oficial y de la interfaz congelada. El fichero contiene 29 casos con aserciones de resultado.",
+      "adr": null
+    },
+    {
+      "article": "55.1.7.º.a).b’).1.º",
+      "summary": "Con rendimientos íntegros superiores a 60.000 euros de la empresa que contribuye, el coeficiente aplicable a la aportación del trabajador es 1. Con 1.000 euros empresariales, el límite general de 1.500 euros más el incremento de 1.000 euros permite computar 1.300 + 1.000 = 2.300 euros; se corrigió la expectativa Oracle a ese total.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md --file src/ccaa/2026/navarra/navarre_scale.catala_en.md --file src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l327",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend ocaml --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend python --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend c --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

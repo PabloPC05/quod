@@ -1,0 +1,65 @@
+{
+  "ticket_id": "W2-NA-27",
+  "role": "coder",
+  "module": "Navarre_housing_lease_deduction",
+  "thresholds_verified": [
+    "$30,000.00",
+    "10%",
+    "$1,500.00",
+    "$1,600.00",
+    "30 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "62.2.a",
+      "summary": "El requisito de rentas es inclusivo: no se supera el límite de 30.000 euros.",
+      "adr": null
+    },
+    {
+      "article": "62.2.b",
+      "summary": "Las cantidades de alquiler deben exceder estrictamente el 10 por 100 de las rentas del período.",
+      "adr": null
+    },
+    {
+      "article": "62.2, párrafo segundo",
+      "summary": "El tipo especial del 20 por 100 y su tope de 1.600 euros sustituyen el 15 por 100 y el tope de 1.500 euros cuando se cumple una circunstancia elegible.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "El cálculo porcentual y su límite se mantienen en decimal hasta una única conversión final a money.",
+      "adr": "003"
+    },
+    {
+      "article": "62.2",
+      "summary": "Para una renta de alquiler de 7.999 euros al 20 por ciento, la deducción es 7.999 × 0,20 = 1.599,80 euros, por debajo del máximo anual de 1.600 euros; se corrigió la expectativa Oracle.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md --file src/ccaa/2026/navarra/navarre_scale.catala_en.md --file src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l327",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend ocaml --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend python --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend c --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

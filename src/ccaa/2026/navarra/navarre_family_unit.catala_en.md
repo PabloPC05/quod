@@ -58,7 +58,7 @@ declaration scope NavarreFamilyUnit:
   # legislación específica y la disposición adicional segunda está derogada.
   input marital_status content NavarreMaritalStatus
   input children_minor_or_with_curatorship_count content integer
-  input children_living_independently_with_consent content boolean
+  input children_living_independently_with_consent_count content integer
   input guardianship_or_foster_care_count content integer
   input judicial_custody_count content integer
   # Art. 71.3: la unidad se determina el 31 de diciembre, salvo el supuesto del art. 77.
@@ -79,6 +79,6 @@ scope NavarreFamilyUnit:
     -- StablePartner: NavarreFamilyUnitType.StablePartnerAndChildren
     -- LegallySeparatedOrSingle: NavarreFamilyUnitType.SingleParentAndChildren
   definition family_unit_member_count equals
-    (if marital_status = LegallySeparatedOrSingle then 1 else 2) + children_minor_or_with_curatorship_count - (if children_living_independently_with_consent then 1 else 0) + guardianship_or_foster_care_count + judicial_custody_count - (if member_death_date != Absent then 1 else 0)
+    (if marital_status = LegallySeparatedOrSingle then 1 else 2) + children_minor_or_with_curatorship_count - (Integer.min of (children_minor_or_with_curatorship_count, Integer.max of (children_living_independently_with_consent_count, 0))) + guardianship_or_foster_care_count + judicial_custody_count - (if member_death_date != Absent then 1 else 0)
   definition joint_filing_applies equals joint_filing_elected and (all_members_wish_joint_filing or member_death_date != Absent)
 ```

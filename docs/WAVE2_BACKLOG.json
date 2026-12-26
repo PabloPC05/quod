@@ -25493,7 +25493,7 @@
           "type": "money",
           "from": "W1-14",
           "from_scope": "TaxableBases",
-          "from_name": "savings_tax_base"
+          "from_name": "savings_taxable_base"
         }
       ],
       "rounding_notes": [
@@ -25595,7 +25595,7 @@
           "type": "money",
           "from": "W1-14",
           "from_scope": "TaxableBases",
-          "from_name": "savings_tax_base"
+          "from_name": "savings_taxable_base"
         }
       ],
       "rounding_notes": [

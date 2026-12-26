@@ -21,6 +21,11 @@
       "article": "9",
       "summary": "La remisión al art. 28 de la Ley Foral 26/2016 se trata como dato del llamador (duda D-2 ya registrada en el fragmento); related_party_adjustment publica la diferencia con signo entre arm_length_value y related_party_transaction_amount.",
       "adr": null
+    },
+    {
+      "article": "art. 9",
+      "summary": "El valor de plena competencia se aporta ya determinado conforme al art. 28 de la Ley Foral 26/2016; el scope calcula la diferencia y no formaliza la ley remitida.",
+      "adr": "075"
     }
   ],
   "open_doubts": [],

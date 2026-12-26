@@ -56,7 +56,8 @@ scope NavarreDeemedIncome:
     Money.max of loan_accrued_interest,
       ($1.00 * ((decimal of loan_principal) * legal_interest_rate))
 
-  # Art. 9: la valoración de plena competencia llega del llamador por la remisión legal.
+  # Art. 9 (ADR 075): la valoración de plena competencia llega del llamador, ya determinada
+  # conforme al art. 28 de la Ley Foral 26/2016; este scope no formaliza la ley remitida.
   definition related_party_adjustment equals
     $1.00 * ((decimal of arm_length_value) - (decimal of related_party_transaction_amount))
 ```

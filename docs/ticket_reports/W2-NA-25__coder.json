@@ -1,0 +1,71 @@
+{
+  "ticket_id": "W2-NA-25",
+  "role": "coder",
+  "module": "Navarre_taxable_base_reductions",
+  "thresholds_verified": [
+    "$1,500.00",
+    "$5,000.00",
+    "$8,500.00",
+    "$4,250.00",
+    "$1,000.00",
+    "$60,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "55.1.7.º",
+      "summary": "Se aplica el menor límite entre aportaciones aptas, límite conjunto foral y porcentaje de los rendimientos netos; el incremento adicional conjunto no supera 8.500 euros. El llamador aplica antes los límites financieros estatales no fijados en la fuente de este ticket.",
+      "adr": null
+    },
+    {
+      "article": "55.1.4.º y 55.1.7.º",
+      "summary": "Las primas de seguros de dependencia se acotan por sus límites específicos de 1.500 y 5.000 euros; el derecho del cónyuge se limita a 1.000 euros cuando sus rendimientos netos son inferiores a 8.500 euros.",
+      "adr": null
+    },
+    {
+      "article": "55.2",
+      "summary": "Las pensiones compensatorias y anualidades por alimentos distintas de las fijadas a favor de hijos se suman como reducción de base general.",
+      "adr": null
+    },
+    {
+      "article": "56 y 57",
+      "summary": "Las bases negativas de años anteriores compensan la base general positiva dentro del saldo disponible; la base especial del ahorro se conserva igual a la entrada.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Las magnitudes compuestas permanecen en decimal hasta una conversión final a money.",
+      "adr": "003"
+    },
+    {
+      "article": "55.1.7.º.a).b’).1.º",
+      "summary": "Con rendimientos íntegros superiores a 60.000 euros de la empresa que contribuye, el coeficiente aplicable a la aportación del trabajador es 1. Con 1.000 euros empresariales, el límite general de 1.500 euros más el incremento de 1.000 euros permite computar 1.300 + 1.000 = 2.300 euros; se corrigió la expectativa Oracle a ese total.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md --file src/ccaa/2026/navarra/navarre_scale.catala_en.md --file src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l327",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend ocaml --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend python --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l327 --backend c --summary src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md src/ccaa/tests/test_navarre_scale.catala_en.md src/ccaa/tests/test_navarre_scale_oracle.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_care_deduction.catala_en.md src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

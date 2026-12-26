@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W2-NA-34",
+  "role": "auditor",
+  "module": "Navarre_energy_efficiency_deduction",
+  "thresholds_verified": [
+    "$5,000.00",
+    "$7,500.00",
+    "$15,000.00",
+    "7 %",
+    "30 %",
+    "20 %",
+    "40 %",
+    "60 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "DA 65, apartados 1–4",
+      "summary": "El enum NavarreEnergyEfficiencyWorkRelationship distingue obras diferentes de la misma obra seleccionada para el apartado 1 o para el 2; así, una misma obra no puede producir ambas deducciones. Las tres ramas se ajustan a la exclusión expresa del apartado 4.",
+      "adr": null
+    },
+    {
+      "article": "DA 65, apartados 1–5",
+      "summary": "Las bases separadas, certificados dentro de sus ventanas y cálculo en decimal con conversión final a money siguen la metadata congelada y el texto literal fijado.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md --file src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md --file src/lgss/2026/ss_reta_contribution.catala_en.md --file src/lgss/2026/ss_reta_annual_regularisation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l330",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l330 --backend ocaml src/ccaa/tests/test_navarre_energy_efficiency_deduction.catala_en.md src/ccaa/tests/test_navarre_energy_efficiency_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_primary_residence_investment_deduction.catala_en.md src/ccaa/tests/test_navarre_primary_residence_investment_deduction_oracle.catala_en.md src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md (same command passed with backend python and c)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W5-IP-02",
+  "role": "auditor",
+  "module": "Ip_taxpayer",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "5.1.a) y 5.1.b)",
+      "summary": "La residencia determina obligación personal; la obligación real exige bienes en España, incluidas participaciones con al menos el 50 % del activo inmobiliario español.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.3 LIP",
+      "summary": "La entrada `is_state_representative_abroad` no participa en el cálculo. El contrato no identifica todos los supuestos de representantes y funcionarios ni sus circunstancias de IRPF.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 156.41
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l336 --backend ocaml src/ip/tests/test_ip_taxable_event.catala_en.md src/ip/tests/test_ip_taxable_event_oracle.catala_en.md src/ip/tests/test_ip_taxpayer.catala_en.md src/ip/tests/test_ip_taxpayer_oracle.catala_en.md src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_exempt_assets_oracle.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md src/ip/tests/test_ip_primary_residence_exemption.catala_en.md src/ip/tests/test_ip_primary_residence_exemption_oracle.catala_en.md src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_insurance_and_market_assets_oracle.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets_oracle.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_rights_and_options_oracle.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights_oracle.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_ip_assessment_regime_oracle.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md src/ip/tests/test_itsgf_taxable_event_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l336 --backend python src/ip/tests/test_ip_taxable_event.catala_en.md src/ip/tests/test_ip_taxable_event_oracle.catala_en.md src/ip/tests/test_ip_taxpayer.catala_en.md src/ip/tests/test_ip_taxpayer_oracle.catala_en.md src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_exempt_assets_oracle.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md src/ip/tests/test_ip_primary_residence_exemption.catala_en.md src/ip/tests/test_ip_primary_residence_exemption_oracle.catala_en.md src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_insurance_and_market_assets_oracle.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets_oracle.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_rights_and_options_oracle.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights_oracle.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_ip_assessment_regime_oracle.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md src/ip/tests/test_itsgf_taxable_event_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l336 --backend c src/ip/tests/test_ip_taxable_event.catala_en.md src/ip/tests/test_ip_taxable_event_oracle.catala_en.md src/ip/tests/test_ip_taxpayer.catala_en.md src/ip/tests/test_ip_taxpayer_oracle.catala_en.md src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_exempt_assets_oracle.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md src/ip/tests/test_ip_primary_residence_exemption.catala_en.md src/ip/tests/test_ip_primary_residence_exemption_oracle.catala_en.md src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_insurance_and_market_assets_oracle.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets_oracle.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_rights_and_options_oracle.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights_oracle.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_ip_assessment_regime_oracle.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md src/ip/tests/test_itsgf_taxable_event_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

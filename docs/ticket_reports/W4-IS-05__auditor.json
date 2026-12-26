@@ -1,11 +1,15 @@
 {
   "ticket_id": "W4-IS-05",
   "role": "auditor",
-  "module": "Lis_loss_offset",
+  "module": "LisLossOffset",
   "thresholds_verified": [
     "$0",
     "$1,000,000.00",
-    "70 %"
+    "70 %",
+    "25 %",
+    "50 %",
+    "3 meses",
+    "2 años"
   ],
   "edge_classes_verified": [
     "negative_money",
@@ -13,116 +17,37 @@
   ],
   "decisions": [
     {
-      "article": "26.1, párrafo primero",
-      "summary": "El importe compensado no supera la base imponible previa positiva: `applied_loss_offset` es `Money.max of $0, Money.min of (total pendiente, Money.min of (base previa positiva, límite aplicable))` (src/lis/2026/lis_loss_offset.catala_en.md:290-301). Es la lectura literal de «podrán ser compensadas con las rentas positivas de los períodos impositivos siguientes» (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:1480`): el párrafo segundo dice cuántas bases negativas entran, no contra qué renta. Comprobado con base previa `$0.00`, `$0.01` y `-$1,000,000.00`.",
-      "adr": "025"
-    },
-    {
-      "article": "26.1, párrafo primero y 26.2",
-      "summary": "El techo es el mayor de los dos importes legales —el 70 por ciento de la base previa sujeta y el millón prorrateado— y no su suma: `Money.max of (seventy_percent_limit, million_euro_limit)` (src/lis/2026/lis_loss_offset.catala_en.md:283 y :249-252). Sumar los dos dejaría sin efecto el «En todo caso» del párrafo segundo. El millón se prorratea por `tax_period_days` entre 365 con la proporción acotada en `[0, 1]` y los días acotados en 0, de modo que el divisor nunca es cero.",
+      "article": "26.1-26.4",
+      "summary": "El importe compensado queda limitado por la base positiva, las quitas y esperas y el límite aplicable; la asignación por año conserva orden de antigüedad y el saldo agregado mediante residuo al último elemento del ejercicio.",
       "adr": "011"
     },
     {
-      "article": "26.1, párrafo tercero",
-      "summary": "Las dos frases del párrafo se modelan como dos tramos del techo: `debt_waiver_tranche + Money.max of (setenta, millón)` (src/lis/2026/lis_loss_offset.catala_en.md:282-284). La primera frase compensa la quita sin el 70 por ciento ni el millón; la segunda —«no se tendrán en consideración respecto del importe de 1 millón de euros»— impide restar la quita del millón, que queda entero para el resto de la base. Comprobado en `Quitas_Iguales_A_La_Base` ($2,000,000.00 de base íntegramente de quita, techo `$2,000,000.00`), `Quitas_Superiores_A_La_Base` y `Quitas_No_Consumen_El_Millon`.",
-      "adr": "025"
-    },
-    {
-      "article": "26.1, párrafo cuarto",
-      "summary": "En el período de extinción se levantan los dos techos y el límite aplicable es la base imponible previa positiva, no el saldo: el párrafo dice «El límite previsto en este apartado no se aplicará», sobre todo el apartado (src/lis/2026/lis_loss_offset.catala_en.md:279). La excepción de la operación de reestructuración del Capítulo VII del Título VII viaja en el contrato de `period_is_entity_extinction`, como avisa su comentario. Comprobado en `Extincion_Compensa_Todo_El_Saldo` y `Extincion_Acotada_Por_La_Base_Previa`.",
-      "adr": "025"
-    },
-    {
-      "article": "26.3",
-      "summary": "La exención de las entidades de nueva creación alcanza solo al 70 por ciento del primer párrafo, que es lo que el precepto nombra, y el millón seguiría rigiendo: `debt_waiver_tranche + million_euro_limit` cuando `offset_limit_applies` es `false` (src/lis/2026/lis_loss_offset.catala_en.md:284). La frontera de los «3 primeros períodos» es `positive_base_periods_as_new_entity <= 3`, probada en el ordinal 1, 3 y 4 y contrastada con el ordinal 3 de una entidad que no es de nueva creación.",
-      "adr": "025"
-    },
-    {
-      "article": "26.4",
-      "summary": "La concurrencia se modela como la conjunción del texto —adquisición posterior al cierre, participación previa inferior al 25 por ciento y alguna circunstancia de la letra c)— y su efecto es de todo o nada: `applied_loss_offset` es `$0` y el saldo devuelto es el de entrada, sin cuantificar (src/lis/2026/lis_loss_offset.catala_en.md:268-277 y :290-297). Dos de las cuatro circunstancias de la letra c) —la actividad diferente o adicional del 2.º y la baja en el índice del 4.º— entran como hechos del llamador por decisión expresa del Planner, que las declara concurrentes y no importes.",
-      "adr": "025"
-    },
-    {
-      "article": "26.5",
-      "summary": "La prescripción de 10 años y la acreditación con la liquidación y la contabilidad se transcriben y no se calculan: son carga probatoria, no cálculo del scope. Lo que el contribuyente necesita para acreditarla entra por `generation_tax_year`, que el módulo conserva en la salida.",
-      "adr": "011"
-    },
-    {
-      "article": "26.1 y 26.4",
-      "summary": "Anti-conflicto: el scope no tiene ninguna `under condition` ni ningún `Conflict` que silenciar. Las dos únicas negaciones del módulo (src/lis/2026/lis_loss_offset.catala_en.md:257-260) están en una `definition` que publica `offset_limit_applies`, un `output` booleano que la spec congelada define como la procedencia de la limitación del primer párrafo, y no como un atajo para evitar una excepción. No hay `label`/`exception` que encadenar.",
-      "adr": "025"
-    },
-    {
-      "article": "26.1 y 26.2",
-      "summary": "Redondeos: los cuatro `internal … content money` de la spec son importes legales ya redondeados y ninguno queda entre dos operaciones —las sumas y restas de `money` que los rodean son exactas—, de modo que no hay doble redondeo; cada producto se convierte a `money` una sola vez. El producto del millón prorrateado redondea alejándose de cero, que es lo que el módulo demuestra en `Periodo_De_182_Dias_Limita_El_Millon` ($498,630.14, no $498,630.13).",
+      "article": "26.1-26.3",
+      "summary": "Los porcentajes se componen en decimal con conversión única y el millón prorrateado se calcula por la duración del período.",
       "adr": "003"
-    },
-    {
-      "article": "26",
-      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo tiene las mismas 22 líneas de declaración que la `catala_metadata` del ticket, cuya huella `203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9` se ha recalculado y coincide. No hay `input`, `output`, `internal` ni estructura añadidos, quitados ni renombrados.",
-      "adr": "025"
-    },
-    {
-      "article": "26",
-      "summary": "Literalidad: 48 párrafos revisados, 39 idénticos byte a byte al BOE, 0 avisos, y cero párrafos legales que no existan literalmente en `sources/`. Las dos notas `<small>` del art. 25 se transcriben sin el `>` inicial, como exige la regla de módulo, y siguen siendo la línea del BOE con el prefijo quitado. El texto del art. 25 se transcribe sin modelarse y su exclusión se razona en la nota 13.",
-      "adr": null
-    },
-    {
-      "article": "26",
-      "summary": "Tests: 42 casos en el fichero del Coder y 35 en el del Oracle, todos con el atributo exacto `#[test]` y dentro de un bloque ```` ```catala ````; `clerk test --backend interpret` da 77 de 77. Los cinco escenarios que el cruce daba por rojos dan hoy la cifra del Oracle y no la del módulo anterior, y los dos esperados que había que corregir (`Base_Previa_Cero` y `Quitas_Y_Esperas_Fuera_De_La_Base_Sujeta`) ya fijan $0.00 y $1,500,000.00. Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de los 2 años entran como hechos del llamador y el módulo no los cuantifica, como dice el art. 26.4; `check_boundaries.py` los da por cubiertos.",
-      "adr": null
     }
   ],
-  "open_doubts": [
-    {
-      "article": "26.1",
-      "summary": "src/lis/2026/lis_loss_offset.catala_en.md:334-338 reparte el saldo de un ejercicio a prorrata del importe de cada elemento y redondea a céntimos POR ELEMENTO, así que con tres o más bases del mismo `generation_tax_year` y compensación parcial la suma del saldo devuelto deja de coincidir con el saldo del ejercicio, que es el importe que el art. 26.5 obliga al contribuyente a acreditar («Transcurrido dicho plazo, el contribuyente deberá acreditar las bases imponibles negativas cuya compensación pretenda»). Reproducido sobre la aritmética del módulo: base previa $1.00 en período de extinción con [2020: $1.00; 2020: $1.00; 2020: $1.00] y $1.00 compensados devuelve $0.67 por elemento, $2.01 en total, cuando el saldo del ejercicio es $2.00; con base previa $2.00 devuelve $0.33 por elemento, $0.99 en total, contra $1.00 —la deriva va en los dos sentidos—. El importe compensado sí se descuenta una sola vez, como fija el ADR 025 §2.4.3, y con dos elementos del mismo ejercicio —el caso que el ADR 025 §2.6 probó— el reparto cuadra al céntimo, pero NINGÚN test de los dos ficheros usa tres elementos en el mismo ejercicio: el máximo es dos, así que la frontera no está cubierta. Para cerrarlo hace falta una regla de reparto del residuo (mayor resto) o dejar escrito en el ADR 025 §2.4 que el residuo de un céntimo se acepta; no pide criterio jurídico, porque la Ley no reparte céntimos entre dos bases negativas del mismo ejercicio.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "26.1",
-      "summary": "La nota 4 del módulo (src/lis/2026/lis_loss_offset.catala_en.md:42-45) afirma que «el producto por el 70 por ciento se hace en `decimal` con una única conversión al final», y el código no lo hace: src/lis/2026/lis_loss_offset.catala_en.md:243 calcula `(positive_base - debt_waiver_tranche) * 70%`, es decir `money * decimal`, que es justo lo que prohíben las dos `rounding_notes` del Planner congeladas en docs/wave4_backlog/sociedades.json (§ «no con `money * decimal` (ADR 003 §3.a)»). No cambia ningún resultado —la resta de dos `money` es exacta, el producto es la única operación que redondea y el importe final coincide al céntimo con la composición en `decimal`; §3.c.3 y §3.d.1 se cumplen—, así que el defecto es de la nota y no del cálculo: o se corrige la nota 4 para que describa `money * 70%` con un solo redondeo, o se compone en `decimal` como pide el Planner. Comprobado en el caso que discrimina redondeo de truncamiento, `Cruce_Del_Setenta_Por_Ciento_Por_Encima_Del_Millon` ($1,428,571.44 de base, 70 por ciento = $1,000,000.01).",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "26",
-      "summary": "La recongelación que el ADR 025 ordena para este ticket no está en el repositorio: docs/wave4_backlog/sociedades.json sigue declarando `catala_metadata_sha256` = `203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9` para W4-IS-05, cuando la tabla de consecuencias del ADR 025 da `9c9f53f85f94c9f3e683232813b83feaf2bf5f6434657a39fba23e43d984276f` como huella nueva, y el comentario de `declaration scope LisLossOffset` (src/lis/2026/lis_loss_offset.catala_en.md:107) sigue siendo la línea de una sola frase, no el comentario que el ADR 025 §2.7 pide para fijar el recorte por la base previa, los dos tramos de la quita, el alcance del art. 26.3, la forma de `remaining_negative_bases` y el significado de `offset_limit_applies`. Las declaraciones no cambian —el propio ADR 025 §2.7 dice «¿Interfaz? No»— y la sustancia está en las notas 1, 2, 6, 9 y 11 del módulo, así que el cálculo no queda afectado; es un paso de recongelación del Planner que el ticket da por hecho y el fichero del backlog no recoge.",
-      "severity": "baja",
-      "needs_adr": false
-    }
-  ],
+  "open_doubts": [],
   "checks_run": [
     {
-      "command": "git rev-parse HEAD",
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 121.43
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l339 --backend ocaml src/ip/tests/test_ip_asset_attribution.catala_en.md src/ip/tests/test_ip_asset_attribution_oracle.catala_en.md src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_taxable_base_oracle.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation_oracle.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income_oracle.catala_en.md src/ip/tests/test_ip_shares_valuation.catala_en.md src/ip/tests/test_ip_shares_valuation_oracle.catala_en.md src/ccaa/tests/test_bizkaia_employment_income.catala_en.md src/ccaa/tests/test_bizkaia_employment_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_benefit_in_kind.catala_en.md src/ccaa/tests/test_bizkaia_benefit_in_kind_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l339 --backend python src/ip/tests/test_ip_asset_attribution.catala_en.md src/ip/tests/test_ip_asset_attribution_oracle.catala_en.md src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_taxable_base_oracle.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation_oracle.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income_oracle.catala_en.md src/ip/tests/test_ip_shares_valuation.catala_en.md src/ip/tests/test_ip_shares_valuation_oracle.catala_en.md src/ccaa/tests/test_bizkaia_employment_income.catala_en.md src/ccaa/tests/test_bizkaia_employment_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_benefit_in_kind.catala_en.md src/ccaa/tests/test_bizkaia_benefit_in_kind_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.31
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l339 --backend c src/ip/tests/test_ip_asset_attribution.catala_en.md src/ip/tests/test_ip_asset_attribution_oracle.catala_en.md src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_taxable_base_oracle.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation_oracle.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income_oracle.catala_en.md src/ip/tests/test_ip_shares_valuation.catala_en.md src/ip/tests/test_ip_shares_valuation_oracle.catala_en.md src/ccaa/tests/test_bizkaia_employment_income.catala_en.md src/ccaa/tests/test_bizkaia_employment_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_benefit_in_kind.catala_en.md src/ccaa/tests/test_bizkaia_benefit_in_kind_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.65
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 5.61
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 154.92
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role auditor --base b6bb42ae5c358d02e23c8d9909a32a7b66968c85",
-      "status": "ok",
-      "duration_seconds": 0.2
+      "duration_seconds": null
     }
   ]
 }

@@ -1,0 +1,513 @@
+> Using Navarre_taxable_base_reductions
+
+# Tests de frontera de W2-NA-25
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Base_Reductions:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Base_Reductions:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $1,500.01
+  definition result.employer_collective_dependency_premiums equals $5,000.01
+  definition result.net_employment_and_business_income equals $60,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $60,000.00
+  definition result.sectoral_plan_contributions equals $4,250.00
+  definition result.spouse_contributions equals $1,000.00
+  definition result.spouse_net_income equals $8,499.99
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $11,750.00
+  assertion result.total_prevision_social_reduction > $11,749.99
+  assertion result.total_prevision_social_reduction < $11,750.01
+  assertion result.alimony_reduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Negative_Money:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Negative_Money:
+  definition result.pension_plan_contributions equals -$1.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals -$1.00
+  definition result.employer_collective_dependency_premiums equals -$1.00
+  definition result.net_employment_and_business_income equals -$1.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals -$1.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals -$1.00
+  definition result.spouse_net_income equals $0.00
+  definition result.spousal_compensation_payments equals -$1.00
+  definition result.alimony_annuities_not_for_children equals -$1.00
+  assertion result.total_prevision_social_reduction > -$0.01
+  assertion result.alimony_reduction > -$0.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Dependency_1500_Under:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Dependency_1500_Under:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $1499.99
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $1499.99
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Dependency_1500_At:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Dependency_1500_At:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $1500.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $1500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Dependency_1500_Over:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Dependency_1500_Over:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $1500.01
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $1500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Employer_5000_Under:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Employer_5000_Under:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $4999.99
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $4999.99
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Employer_5000_At:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Employer_5000_At:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $5000.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $5000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Employer_5000_Over:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Employer_5000_Over:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $5000.01
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $5000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Spouse_1000_Under:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Spouse_1000_Under:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $999.99
+  definition result.spouse_net_income equals $8,499.99
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $999.99
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Spouse_1000_At:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Spouse_1000_At:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $1000.00
+  definition result.spouse_net_income equals $8,499.99
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $1000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Spouse_1000_Over:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Spouse_1000_Over:
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $1000.01
+  definition result.spouse_net_income equals $8,499.99
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $1000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Sectoral_4250_Under:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Sectoral_4250_Under:
+  definition result.pension_plan_contributions equals $20,000.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $4249.99
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $5749.99
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Sectoral_4250_At:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Sectoral_4250_At:
+  definition result.pension_plan_contributions equals $20,000.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $4250.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $5750.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Sectoral_4250_Over:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Sectoral_4250_Over:
+  definition result.pension_plan_contributions equals $20,000.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $4250.01
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $5750.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Increment_8500_Under:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Increment_8500_Under:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $4249.99
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $60,000.01
+  definition result.sectoral_plan_contributions equals $0.01
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $9999.99
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Increment_8500_At:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Increment_8500_At:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $4250.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $60,000.01
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $10000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Increment_8500_Over:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Increment_8500_Over:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $4250.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $60,000.01
+  definition result.sectoral_plan_contributions equals $0.01
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $10000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Company_60000_Under:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Company_60000_Under:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $500.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $59999.99
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $3250.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Company_60000_At:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Company_60000_At:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $500.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $60000.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $3250.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Company_60000_Over:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Company_60000_Over:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $500.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $60000.01
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $2500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Age_50_Under:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Age_50_Under:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $10,000.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $10,000.00
+  definition result.participant_completed_age equals 49
+  definition result.company_employment_income equals $60,000.01
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $3,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Age_50_At:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Age_50_At:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $10,000.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $10,000.00
+  definition result.participant_completed_age equals 50
+  definition result.company_employment_income equals $60,000.01
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $5,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_Age_50_Over:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+
+scope Test_W2NA25_Coder_Age_50_Over:
+  definition result.pension_plan_contributions equals $10,000.00
+  definition result.employer_contributions equals $10,000.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $10,000.00
+  definition result.participant_completed_age equals 51
+  definition result.company_employment_income equals $60,000.01
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $9,000.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $5,000.00
+```

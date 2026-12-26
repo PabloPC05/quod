@@ -22,6 +22,11 @@
       "article": "62.9.b",
       "summary": "Las cuantías familiares se eligen por ordinal y se incrementan por renta antes de dividirse entre titulares; los divisores de compartición quedan protegidos frente al cero.",
       "adr": "003"
+    },
+    {
+      "article": "art. 62.9.b), párrafo final",
+      "summary": "La prelación por grado condiciona el cálculo: el titular más cercano tiene prioridad y el siguiente solo entra si el más cercano no supera el IPREM.",
+      "adr": "075"
     }
   ],
   "open_doubts": [],

@@ -9,6 +9,11 @@ Texto legal literal copiado de `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, 
 Huella `75739ab2f993a835396f739d2cb84c54919e50ecd4fa1c93633ac9fab6b1dd47`.
 
 ```catala-metadata
+declaration enumeration NavarreHousingAccessCategory:
+  -- NotEligible
+  -- SocialIntegrationProgram
+  -- HousingCensusOrProtectedTenant
+
 declaration scope NavarreHousingAccessDeductions:
   # Art. 68 quinquies.A.1: arrendamiento para emancipación, 50 por 100 con el límite de 280 euros
   # mensuales, entre 23 y 35 años.
@@ -21,8 +26,7 @@ declaration scope NavarreHousingAccessDeductions:
   # Art. 68 quinquies.B.1 y B.3: acceso a vivienda en alquiler, con los tramos por ingresos
   # familiares ponderados en veces el indicador SARA.
   input weighted_family_income_over_sara content decimal
-  input beneficiary_of_social_housing_program content boolean
-  input registered_in_housing_census_before_january_first content boolean
+  input housing_access_category content NavarreHousingAccessCategory
   # Art. 68 quinquies.B.4: años consecutivos previos con derecho a esta deducción.
   input prior_consecutive_access_deduction_years content integer
   # Art. 68 quinquies.C.2, C.3 y C.5: requisitos de ingresos y de patrimonio.
@@ -164,12 +168,18 @@ scope NavarreHousingAccessDeductions:
   definition emancipation_cap equals 280.0
   definition emancipation_rate equals 0.5
   definition access_rate equals
-    if beneficiary_of_social_housing_program then 0.6 else 0.5
+    match housing_access_category with pattern
+    -- NotEligible: 0.0
+    -- SocialIntegrationProgram: 0.6
+    -- HousingCensusOrProtectedTenant: 0.5
   definition access_cap equals
-    if beneficiary_of_social_housing_program then 360.0
-    else if weighted_family_income_over_sara < 1.0 then 340.0
-    else if weighted_family_income_over_sara < 1.4 then 280.0
-    else 220.0
+    match housing_access_category with pattern
+    -- NotEligible: 0.0
+    -- SocialIntegrationProgram: 360.0
+    -- HousingCensusOrProtectedTenant:
+      if weighted_family_income_over_sara < 1.0 then 340.0
+      else if weighted_family_income_over_sara < 1.4 then 280.0
+      else 220.0
   definition holders_share equals
     1.0 / (decimal of (Integer.max of (contract_holders_count, 1)))
 
@@ -198,17 +208,28 @@ scope NavarreHousingAccessDeductions:
   exception no_housing_access_deduction
   definition housing_access_deduction
   under condition
-    weighted_family_income_over_sara < 1.7
+    housing_access_category = SocialIntegrationProgram
+    and weighted_family_income_over_sara < 1.7
     and prior_consecutive_access_deduction_years >= 0
     and prior_consecutive_access_deduction_years < 2
-    and (beneficiary_of_social_housing_program or registered_in_housing_census_before_january_first)
     and advance_payment_requested
     and monthly_rent_paid >= $0.00
     and monthly_rent_price <= $700.00
     and transfer_income_last_five_years <= $60,000.00
     and savings_base_declared <= $5,000.00
     and assets_value_excluding_business_assets <= $90,000.00
-  consequence equals
-    $1.00 * Decimal.min of (access_cap,
-      access_rate * (decimal of monthly_rent_paid))
+  consequence equals $1.00 * Decimal.min of (access_cap, access_rate * (decimal of monthly_rent_paid))
+
+  exception no_housing_access_deduction
+  definition housing_access_deduction
+  under condition
+    housing_access_category = HousingCensusOrProtectedTenant
+    and weighted_family_income_over_sara < 1.7
+    and advance_payment_requested
+    and monthly_rent_paid >= $0.00
+    and monthly_rent_price <= $700.00
+    and transfer_income_last_five_years <= $60,000.00
+    and savings_base_declared <= $5,000.00
+    and assets_value_excluding_business_assets <= $90,000.00
+  consequence equals $1.00 * Decimal.min of (access_cap, access_rate * (decimal of monthly_rent_paid))
 ```

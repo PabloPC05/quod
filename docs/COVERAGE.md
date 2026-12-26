@@ -17,9 +17,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 625/6898 (9.1%) | 681/6898 (9.9%) | 6898 | `validado_aeat`: 0 · `auditado`: 573 · `contrastado`: 52 · `en_curso`: 2 · `pendiente`: 6271 (54 en `src/`, 6 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 625/7343 (8.5%) | 681/7343 (9.3%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `██████████████████▓░` | 468/515 (90.9%) | 506/515 (98.3%) | 515 | `validado_aeat`: 11 · `auditado`: 425 (355 con `__auditor.json`, 70 heredados) · `pendiente`: 38 (34 con código, 4 esqueletos) · planif. sin `src/`: 9 |
+| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 632/6898 (9.2%) | 687/6898 (10.0%) | 6898 | `validado_aeat`: 0 · `auditado`: 601 · `contrastado`: 31 · `en_curso`: 2 · `pendiente`: 6264 (53 en `src/`, 0 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 632/7343 (8.6%) | 687/7343 (9.4%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `██████████████████▓▓` | 475/515 (92.2%) | 512/515 (99.4%) | 515 | `validado_aeat`: 11 · `auditado`: 443 (373 con `__auditor.json`, 70 heredados) · `pendiente`: 37 (33 con código, 4 esqueletos) · planif. sin `src/`: 3 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -29,9 +29,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 348/354 (98.3%) | `████████████████████` | 348/354 (98.3%) | `val`: 0 · `aud`: 322 · `con`: 26 · `cur`: 0 · `pen`: 6 |
-| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `███████████▓▓▓▓▓▓▓░░` | 30/57 (52.6%) | `███████████▓▓▓▓▓▓▓░░` | 50/92 (54.3%) | `val`: 0 · `aud`: 50 · `con`: 0 · `cur`: 1 · `pen`: 41 |
-| Oleada 5 — ISD donaciones, IP e ITSGF | `█████████████▓▓▓▓▓▓▓` | 28/42 (66.7%) | `███████████████▓▓▓▓▓` | 42/56 (75.0%) | `val`: 0 · `aud`: 16 · `con`: 26 · `cur`: 1 · `pen`: 13 |
+| Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 354/354 (100.0%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 326 · `con`: 28 · `cur`: 0 · `pen`: 0 |
+| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `███████████▓▓▓▓▓▓▓░░` | 31/57 (54.4%) | `███████████▓▓▓▓▓▓▓░░` | 51/92 (55.4%) | `val`: 0 · `aud`: 51 · `con`: 0 · `cur`: 1 · `pen`: 40 |
+| Oleada 5 — ISD donaciones, IP e ITSGF | `█████████████▓▓▓▓▓▓▓` | 28/42 (66.7%) | `███████████████▓▓▓▓▓` | 42/56 (75.0%) | `val`: 0 · `aud`: 39 · `con`: 3 · `cur`: 1 · `pen`: 13 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
@@ -54,9 +54,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) | 5/99 (5.1%) | 0/5/0/0/90 |
 | `CCAA_MADRID` | `es-md/c3/BOCM-m-2010-90068.md` | 94 | 7 | 87 | `███████▓░░░░░░░░░░░░` | 31/87 (35.6%) | 31/94 (33.0%) | 0/31/0/0/56 |
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
-| `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `████████░░░░░░░░░░░░` | 75/196 (38.3%) | 75/202 (37.1%) | 0/49/26/0/121 |
+| `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `████████░░░░░░░░░░░░` | 81/196 (41.3%) | 81/202 (40.1%) | 0/53/28/0/115 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
-| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `████████████▓▓▓░░░░░` | 26/44 (59.1%) | 26/47 (55.3%) | 0/0/26/0/18 |
+| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `████████████▓▓▓░░░░░` | 26/44 (59.1%) | 26/47 (55.3%) | 0/23/3/0/18 |
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `████░░░░░░░░░░░░░░░░` | 9/47 (19.1%) | 9/53 (17.0%) | 0/9/0/0/38 |
 | `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `▓▓░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/21 (0.0%) | 0/0/0/1/11 |
 | `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `▓░░░░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
@@ -67,7 +67,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `LGSS_8_2015` | `es/e8/BOE-A-2015-11724.md` | 513 | 18 | 495 | `█▓░░░░░░░░░░░░░░░░░░` | 5/495 (1.0%) | 5/513 (1.0%) | 0/5/0/1/489 |
 | `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█░░░░░░░░░░░░░░░░░░░` | 20/317 (6.3%) | 20/335 (6.0%) | 0/20/0/0/297 |
 | `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `█████████░░░░░░░░░░░` | 86/202 (42.6%) | 86/227 (37.9%) | 0/86/0/0/116 |
-| `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█▓░░░░░░░░░░░░░░░░░░` | 9/197 (4.6%) | 9/213 (4.2%) | 0/9/0/0/188 |
+| `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█▓░░░░░░░░░░░░░░░░░░` | 10/197 (5.1%) | 10/213 (4.7%) | 0/10/0/0/187 |
 | `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `█▓▓░░░░░░░░░░░░░░░░░` | 11/230 (4.8%) | 11/242 (4.5%) | 0/11/0/0/219 |
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█░░░░░░░░░░░░░░░░░░░` | 16/603 (2.7%) | 16/628 (2.5%) | 0/16/0/0/587 |
 | `ORDEN_HFP_792_2023_DIETAS` | `es/aa/BOE-A-2023-16461.md` | 2 | 1 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/2 (0.0%) | 0/0/0/0/1 |
@@ -99,7 +99,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `la_rioja` | `CCAA_LA_RIOJA` | `████████████████████` | 16/16 (100.0%) | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) |
 | `madrid` | `CCAA_MADRID` | `██████████████████▓▓` | 28/32 (87.5%) | `███████▓░░░░░░░░░░░░` | 31/87 (35.6%) |
 | `murcia` | `CCAA_MURCIA` | `████████████████████` | 18/18 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) |
-| `navarra` | `CCAA_NAVARRA` | `█████████████████░░░` | 39/45 (86.7%) | `████████░░░░░░░░░░░░` | 75/196 (38.3%) |
+| `navarra` | `CCAA_NAVARRA` | `████████████████████` | 45/45 (100.0%) | `████████░░░░░░░░░░░░` | 81/196 (41.3%) |
 <!-- END:NORMATIVE_COVERAGE_PROGRESS -->
 
 | Norma | Artículo | Descripción | Módulo Catala | Estado | Golden AEAT | Notas |
@@ -477,7 +477,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | :--- | :--- | :--- | :--- |
 | W2-BI-01 | `Bizkaia_residence` | `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md` | `auditado` |
 | W2-BI-02 | `Bizkaia_exempt_income` | `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md` | `auditado` |
-| W2-BI-03 | `Bizkaia_employment_income` | `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md` | `contrastado` |
+| W2-BI-03 | `Bizkaia_employment_income` | `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md` | `auditado` |
 | W2-BI-04 | `Bizkaia_employment_net` | `src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md` | `auditado` |
 | W2-BI-05 | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` | `auditado` |
 | W2-BI-06 | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` | `auditado` |
@@ -485,7 +485,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-BI-08 | `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` | `auditado` |
 | W2-BI-09 | `Bizkaia_capital_gains` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md` | `auditado` |
 | W2-BI-10 | `Bizkaia_capital_gains_exemptions` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md` | `auditado` |
-| W2-BI-11 | `Bizkaia_benefit_in_kind` | `src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md` | `contrastado` |
+| W2-BI-11 | `Bizkaia_benefit_in_kind` | `src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md` | `auditado` |
 | W2-BI-12 | `Bizkaia_income_integration` | `src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md` | `auditado` |
 | W2-BI-13 | `Bizkaia_social_security_reductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md` | `auditado` |
 | W2-BI-14 | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` | `auditado` |
@@ -533,11 +533,17 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-NA-22 | `Navarre_transparency` | `src/ccaa/2026/navarra/navarre_transparency.catala_en.md` | `contrastado` |
 | W2-NA-23 | `Navarre_collective_investment_and_image_rights` | `src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md` | `contrastado` |
 | W2-NA-24 | `Navarre_displaced_workers` | `src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md` | `contrastado` |
+| W2-NA-25 | `Navarre_taxable_base_reductions` | `src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md` | `contrastado` |
+| W2-NA-26 | `Navarre_scale` | `src/ccaa/2026/navarra/navarre_scale.catala_en.md` | `contrastado` |
+| W2-NA-27 | `Navarre_housing_lease_deduction` | `src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md` | `contrastado` |
+| W2-NA-28 | `Navarre_work_and_activity_deduction` | `src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md` | `contrastado` |
+| W2-NA-29 | `Navarre_unions_and_parties_deduction` | `src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md` | `contrastado` |
 | W2-NA-30 | `Navarre_personal_and_family_minimum_deduction` | `src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md` | `contrastado` |
+| W2-NA-31 | `Navarre_care_deduction` | `src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md` | `contrastado` |
 | W2-NA-32 | `Navarre_employee_shareholding_deduction` | `src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md` | `auditado` |
 | W2-NA-33 | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` | `auditado` |
-| W2-NA-34 | `Navarre_energy_efficiency_deduction` | `src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md` | `contrastado` |
-| W2-NA-35 | `Navarre_primary_residence_investment_deduction` | `src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md` | `contrastado` |
+| W2-NA-34 | `Navarre_energy_efficiency_deduction` | `src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md` | `auditado` |
+| W2-NA-35 | `Navarre_primary_residence_investment_deduction` | `src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md` | `auditado` |
 | W2-NA-36 | `Navarre_assisted_relative_deduction` | `src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md` | `auditado` |
 | W2-NA-37 | `Navarre_deductions_limits` | `src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md` | `auditado` |
 | W2-NA-38 | `Navarre_tax_liability` | `src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md` | `auditado` |
@@ -613,7 +619,7 @@ cruzado no es auditado, no hay golden AEAT, no hay fuzzing y no hay auditor inde
 | W4-IS-02 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | `auditado` |
 | W4-IS-03 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | `auditado` |
 | W4-IS-04 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | `auditado` |
-| W4-IS-05 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | `pendiente` |
+| W4-IS-05 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | `auditado` |
 | W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `auditado` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `auditado` |
@@ -877,27 +883,27 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W5-IP-01 | `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` | `contrastado` |
-| W5-IP-02 | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` | `contrastado` |
+| W5-IP-01 | `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` | `auditado` |
+| W5-IP-02 | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` | `auditado` |
 | W5-IP-03 | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | `contrastado` |
 | W5-IP-04 | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | `contrastado` |
-| W5-IP-05 | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | `contrastado` |
-| W5-IP-06 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | `contrastado` |
+| W5-IP-05 | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | `auditado` |
+| W5-IP-06 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | `auditado` |
 | W5-IP-07 | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` | `contrastado` |
-| W5-IP-08 | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` | `contrastado` |
-| W5-IP-09 | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` | `contrastado` |
-| W5-IP-10 | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` | `contrastado` |
-| W5-IP-11 | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` | `contrastado` |
-| W5-IP-12 | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | `contrastado` |
-| W5-IP-13 | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` | `contrastado` |
-| W5-IP-14 | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` | `contrastado` |
-| W5-IP-15 | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` | `contrastado` |
+| W5-IP-08 | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` | `auditado` |
+| W5-IP-09 | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` | `auditado` |
+| W5-IP-10 | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` | `auditado` |
+| W5-IP-11 | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` | `auditado` |
+| W5-IP-12 | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | `auditado` |
+| W5-IP-13 | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` | `auditado` |
+| W5-IP-14 | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` | `auditado` |
+| W5-IP-15 | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` | `auditado` |
 | W5-IP-16 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | `pendiente` |
 | W5-IP-17 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | `pendiente` |
 | W5-IP-18 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | `pendiente` |
 | W5-IP-19 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | `pendiente` |
 | W5-IP-20 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | `pendiente` |
-| W5-IP-21 | `Itsgf_taxable_event` | `src/ip/2026/itsgf_taxable_event.catala_en.md` | `contrastado` |
+| W5-IP-21 | `Itsgf_taxable_event` | `src/ip/2026/itsgf_taxable_event.catala_en.md` | `auditado` |
 | W5-IP-22 | `Itsgf_taxable_base` | `src/ip/2026/itsgf_taxable_base.catala_en.md` | `pendiente` |
 | W5-IP-23 | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | `pendiente` |
 | W5-IP-24 | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` | `pendiente` |
