@@ -28,6 +28,26 @@
       "adr": "014"
     },
     {
+      "article": "LIVA 99.cinco y 115.uno",
+      "summary": "El resultado negativo se conserva en settlement_result; el importe total del crédito se publica en amount_to_compensate o amount_to_refund y, una vez clasificado, final_balance_after_compensation es cero. El Oracle esperaba cero en ambos casos de crédito, mientras que el Coder devolvía el crédito ya clasificado como saldo residual negativo.",
+      "adr": null
+    },
+    {
+      "article": "RIVA 71.3.1.º y 71.3.2.º",
+      "summary": "El Oracle W4IVA14_TransferorNegativeVolume espera trimestre con volumen propio de 6.010.121,05 euros, aunque el número 1.º activa mensualmente por sí solo: «Aquéllos cuyo volumen de operaciones, calculado conforme a lo dispuesto en el artículo 121 de la Ley del Impuesto hubiese excedido durante el año natural inmediato anterior de 6.010.121,04 euros». El volumen negativo del transmitente no neutraliza ese supuesto independiente.",
+      "adr": "074"
+    },
+    {
+      "article": "RIVA 71.4, párrafo tercero, en relación con 62.6, párrafo primero",
+      "summary": "El Oracle W4IVA14_MonthlyDeadline espera el 20 de mayo para un periodo mensual que termina el 30 de abril. La norma dispone literalmente: «Las declaraciones-liquidaciones correspondientes a las personas y entidades a que se refiere el artículo 62.6, párrafo primero, de este Reglamento, deberán presentarse durante los treinta primeros días naturales del mes siguiente al correspondiente período de liquidación mensual»; ADR 064 confirma que los periodos mensuales del art. 71.3 entran en ese plazo, por lo que corresponde el 30 de mayo.",
+      "adr": "064"
+    },
+    {
+      "article": "RIVA 71.1, párrafos tercero y cuarto; 71.2; 71.7, último párrafo",
+      "summary": "El Oracle W4IVA14_Obligations_Exempt_And_Sufficient_Info espera presentación electrónica pese a que periodic_self_assessment_required y annual_summary_return_required son falsos. El art. 71.1 dice «La obligación establecida en los párrafos anteriores no alcanzará a aquellos sujetos pasivos que realicen exclusivamente las operaciones exentas comprendidas en los artículos 20 y 26» y el art. 71.7 vuelve a excluirles del resumen anual; el art. 71.2 ordena la sede electrónica para declaraciones-liquidaciones que sí deban presentarse, así que no subsiste presentación electrónica en este caso.",
+      "adr": null
+    },
+    {
       "article": "RIVA 71.1, 71.2 y 71.7",
       "summary": "Las obligaciones periódica y anual se exoneran para operaciones exclusivamente exentas; la exoneración anual también recibe la información suficiente como dato del llamador y la presentación se exige electrónicamente cuando subsiste alguna declaración.",
       "adr": null

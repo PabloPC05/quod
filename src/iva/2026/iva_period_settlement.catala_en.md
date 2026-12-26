@@ -212,19 +212,25 @@ scope IvaPeriodSettlement:
       (Money.max of ($0, settlement_result)))
 
   definition final_balance_after_compensation equals
-    settlement_result - applied_deduction_amount -
-      (if settlement_result <= $0 then pending_compensation_from_previous_periods else $0)
+    # The result and the routed credit are published separately: an excess
+    # already classified as compensation or refund leaves no residual balance.
+    if settlement_result <= $0 then $0
+    else settlement_result - applied_deduction_amount
 
   definition amount_to_pay equals
     Money.max of ($0, final_balance_after_compensation)
 
   definition amount_to_compensate equals
     if taxpayer_opts_for_refund and refund_option_available then $0
-    else Money.max of ($0, ($0 - final_balance_after_compensation))
+    else if settlement_result <= $0
+      then Money.max of ($0,
+        ($0 - settlement_result) + pending_compensation_from_previous_periods)
+      else $0
 
   definition amount_to_refund equals
     if taxpayer_opts_for_refund and refund_option_available
-    then Money.max of ($0, ($0 - final_balance_after_compensation))
+    then Money.max of ($0,
+      ($0 - settlement_result) + pending_compensation_from_previous_periods)
     else $0
 
 scope IvaSettlementObligations:

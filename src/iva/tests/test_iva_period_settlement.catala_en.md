@@ -327,7 +327,7 @@ scope Test_W4IVA14_Liquidacion_Negativa_Se_Compensa:
   assertion result.amount_to_pay = $0.00
   assertion result.amount_to_compensate = $170.00
   assertion result.amount_to_refund = $0.00
-  assertion result.final_balance_after_compensation = -$170.00
+  assertion result.final_balance_after_compensation = $0.00
 ```
 
 ```catala
@@ -345,7 +345,7 @@ scope Test_W4IVA14_Liquidacion_Negativa_Se_Devuelve:
   assertion result.amount_to_pay = $0.00
   assertion result.amount_to_compensate = $0.00
   assertion result.amount_to_refund = $170.00
-  assertion result.final_balance_after_compensation = -$170.00
+  assertion result.final_balance_after_compensation = $0.00
 ```
 
 ```catala
@@ -363,7 +363,7 @@ scope Test_W4IVA14_Dinero_Negativo_Conserva_El_Signo:
   assertion result.amount_to_pay = $0.00
   assertion result.amount_to_compensate = $10.00
   assertion result.amount_to_refund = $0.00
-  assertion result.final_balance_after_compensation = -$10.00
+  assertion result.final_balance_after_compensation = $0.00
 ```
 
 ## Obligaciones y concurso
