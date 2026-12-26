@@ -73,3 +73,39 @@ El artículo 68.C).1 exige que las otras rentas, «sumadas a las pensiones perci
 ## Consecuencia para los cierres
 
 Los informes de Oracle/Coder citados para estos tickets identifican estas cuestiones como abiertas. Al emitir el cierre actualizado, cada duda aquí resuelta debe citar este ADR y dejar de bloquear el ticket conforme al esquema de `docs/ticket_reports/schema.json`. Este ADR no altera la `catala-metadata`, módulos ni tests; si para aplicar una decisión fuera necesario cambiar una magnitud o campo congelado, se debe recongelar la spec conforme a `AGENTS.md` §5.1 antes de modificar el módulo.
+
+## W2-NA-13 — D-5: individualización de incrementos patrimoniales
+
+El artículo 46 establece que «Los incrementos y disminuciones de patrimonio se considerarán obtenidos por los sujetos pasivos que [...] sean titulares de los bienes, derechos y demás elementos patrimoniales de que provengan». Para adquisiciones sin transmisión previa, como ganancias en el juego, dispone que «se considerarán incrementos de patrimonio de la persona a quien corresponda el derecho a su obtención o que las haya ganado directamente».
+
+**Decisión.** Se atribuye el incremento según la titularidad del elemento del que procede; si no hay transmisión previa, a quien tenga el derecho a obtenerlo o lo haya ganado. El artículo 46 remite para identificar titulares al artículo 7.º de la Ley Foral 13/1992, que no está fijado en este fragmento. Por ello, la titularidad y su cuota —incluida la eventual regla civil aplicable— son datos resueltos por el llamador. El módulo distribuye el importe con esa cuota y no inventa una regla de cotitularidad.
+
+## W2-NA-33 — D-18: acumulación de incrementos de la deducción renovable
+
+El artículo 62.12.a) fija una deducción del «15 por 100 del importe de dichas inversiones». La letra d) dice que ese porcentaje «podrá incrementarse, sin que en ningún caso supere el 30 por 100», y enumera incrementos de 10, 10, 5 y 5 puntos para los supuestos de sus ordinales 1.º a 4.º.
+
+**Decisión.** Se parte del 15 por 100, se suman los incrementos de los supuestos acreditados y el porcentaje total queda limitado al 30 por 100. Por tanto, si concurren varios supuestos, los puntos se acumulan hasta ese máximo; el techo limita el porcentaje final, no cada incremento por separado.
+
+## W2-NA-34 — certificados y separación de obras de eficiencia energética
+
+La disposición adicional sexagésima quinta.1 y 2 exige un certificado posterior a las obras, «que, en todo caso, deberá ser expedido antes de 1 de enero de 2027». Para el apartado 3, el certificado posterior debe expedirse antes de 1 de enero de 2028. El apartado 5 admite certificados anteriores al inicio «siempre que no hubiera transcurrido un plazo de dos años entre la fecha de su expedición y la del inicio de estas». El apartado 4 dispone: «En ningún caso, una misma obra realizada en una vivienda dará derecho a las deducciones previstas en los apartados 1 y 2» y excluye las deducciones de los apartados 1 y 2 cuando las actuaciones y cuantías correspondan al conjunto del edificio y proceda la del apartado 3.
+
+**Decisión.** Para los apartados 1 y 2 el certificado acreditativo debe quedar expedido antes del 1 de enero de 2027; para el apartado 3, antes del 1 de enero de 2028. En los tres casos se admite el certificado previo a las obras solo dentro del plazo máximo de dos años. Una misma obra de vivienda no se duplica entre los apartados 1 y 2; cuando la actuación y el gasto son del conjunto del edificio y corresponde el apartado 3, no se aplican además los apartados 1 o 2 a esa actuación. Las obras distintas se identifican y computan por separado conforme al apartado que cumplan; no se mezclan sus bases para sortear la incompatibilidad.
+
+## W2-NA-41 — D-23: tope de la deducción por instalaciones eléctricas
+
+El artículo 68 ter.1 permite la deducción a titulares o cotitulares de instalaciones cuya potencia «no supere los 100 kW por instalación». El apartado 4 dice: «El importe de la deducción no podrá ser superior a 500 euros por sujeto pasivo».
+
+**Decisión.** El umbral de 100 kW se comprueba por instalación. Se agregan las cuotas elegibles atribuidas al sujeto pasivo por sus instalaciones y se aplica después el límite único de 500 euros por sujeto pasivo; el tope no se multiplica por el número de instalaciones.
+
+## W2-NA-42 — D-24: reparto de la deducción por emancipación
+
+El artículo 68 quinquies.C.7 ordena que, si hay varios solicitantes titulares del contrato, «el importe de la deducción que corresponda se prorrateará entre todos ellos por partes iguales, dividiendo el cincuenta por ciento de la renta mensual, o en su caso el límite de 280 euros, entre todos los titulares del contrato, cumplan estos o no los requisitos de acceso a esta deducción».
+
+**Decisión.** Primero se determina el importe mensual sujeto al límite de 280 euros y después se divide por igual entre todos los titulares del contrato. El reparto incluye a titulares que no cumplan los requisitos; su parte no se reasigna a los demás.
+
+## W2-NA-45 — D-28: alcance del prorrateo en período inferior al año
+
+El artículo 77.6 limita su regla a «Las deducciones por mínimos familiares a que se refiere el artículo 62.9.b)» y dispone que «se minorarán proporcionalmente al número de días del año natural que integren el periodo impositivo, salvo en el caso de tributación conjunta que se computarán en su totalidad».
+
+**Decisión.** El prorrateo por días se aplica a las deducciones de mínimos familiares del artículo 62.9.b) en tributación individual y no se aplica en tributación conjunta. El tenor no extiende esta regla al mínimo personal del artículo 62.9.a) ni al incremento de 668 euros del artículo 75; no se prorratean por el artículo 77.6.
