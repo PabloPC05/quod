@@ -1,0 +1,42 @@
+{
+  "ticket_id": "W4-IVR-02",
+  "role": "auditor",
+  "module": "Iva_simplified_settlement",
+  "thresholds_verified": [
+    "$0",
+    "1 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Se verificó la secuencia del art. 123 LIVA y RIVA 38–39: deducción de operaciones corrientes, cuotas añadidas, deducción de activos fijos, mínimo y pagos a cuenta. El 1 % y el prorrateo son productos únicos money × decimal; la declaración final se compone en decimal y se convierte una vez a money. Texto y fuentes fijados corresponden a 2026.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/iva/2026/iva_simplified_settlement.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_simplified_settlement.catala_en.md src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_simplified_settlement.catala_en.md src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_simplified_settlement.catala_en.md src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
