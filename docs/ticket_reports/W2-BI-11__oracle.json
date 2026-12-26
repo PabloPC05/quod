@@ -1,0 +1,33 @@
+{
+  "ticket_id": "W2-BI-11",
+  "role": "oracle",
+  "module": "Bizkaia_benefit_in_kind",
+  "thresholds_verified": [
+    "8 %",
+    "10 %",
+    "20 %",
+    "30 %",
+    "50 %",
+    "5 %",
+    "15 %",
+    "$1,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "58, 60",
+      "summary": "Los valores esperados se calcularon manualmente a partir del texto oficial fijado y la interfaz congelada; la clase negative_money incluye una entrada negativa explícita.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

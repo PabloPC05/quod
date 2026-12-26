@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W2-BI-10",
+  "role": "oracle",
+  "module": "Bizkaia_capital_gains_exemptions",
+  "thresholds_verified": [
+    "$400,000.00",
+    "$240,000.00",
+    "50 %",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "42, 48, 49",
+      "summary": "Los valores esperados se calcularon manualmente a partir del texto oficial fijado y la interfaz congelada del ticket.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

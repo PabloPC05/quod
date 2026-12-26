@@ -1,0 +1,24 @@
+{
+  "ticket_id": "W2-BI-12",
+  "role": "oracle",
+  "module": "Bizkaia_income_integration",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "64, 65, 66",
+      "summary": "Los valores esperados se calcularon manualmente a partir del texto oficial fijado y la interfaz congelada del ticket.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "ticket_id": "W2-BI-28",
+  "role": "coder",
+  "module": "Bizkaia_deduction_carryforward",
+  "thresholds_verified": [
+    "36 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "93 bis",
+      "summary": "Se filtran las pendientes asignadas a los arts. 79 y 87 con edad inferior a 36 años; la pendiente asignada al art. 86 no tiene ese requisito.",
+      "adr": "076"
+    },
+    {
+      "article": "93 bis y 93 ter",
+      "summary": "El saldo se limita a la cuota íntegra disponible y las pendientes van antes que las del ejercicio corriente. Como no hay período de origen en la metadata, el llamador debe entregar saldos vigentes dentro del plazo de cinco años y con los requisitos de origen respetados.",
+      "adr": "076"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command clerk typecheck --build-dir /tmp/quod-build-l238 src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --build-dir /tmp/quod-build-l238 src/ccaa/tests/test_bizkaia_double_taxation_and_dues_deductions.catala_en.md src/ccaa/tests/test_bizkaia_deduction_carryforward.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend python --build-dir /tmp/quod-build-l238 src/ccaa/tests/test_bizkaia_double_taxation_and_dues_deductions.catala_en.md src/ccaa/tests/test_bizkaia_deduction_carryforward.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend c --build-dir /tmp/quod-build-l238 src/ccaa/tests/test_bizkaia_double_taxation_and_dues_deductions.catala_en.md src/ccaa/tests/test_bizkaia_deduction_carryforward.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l266",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W2-BI-28",
+  "role": "oracle",
+  "module": "Bizkaia_deduction_carryforward",
+  "thresholds_verified": [
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "93 bis.1",
+      "summary": "Las pendientes de los arts. 79 y 87 solo se aplican si el contribuyente tiene menos de 36 años a la fecha de devengo; la pendiente del art. 86 no lleva esa condición de edad.",
+      "adr": null
+    },
+    {
+      "article": "93 bis.2 y 93 ter.2",
+      "summary": "Las pendientes se aplican cuando hay cuota suficiente y antes que la deducción del mismo concepto generada en el ejercicio de aplicación.",
+      "adr": null
+    },
+    {
+      "article": "93 bis.1 y 93 ter.1",
+      "summary": "El límite de cuota disponible se aplica respetando los porcentajes, límites y requisitos del ejercicio de origen.",
+      "adr": null
+    },
+    {
+      "article": "93 bis.1 y 93 ter.1",
+      "summary": "El plazo se controla por importe desde su ejercicio de origen: el llamador entrega únicamente saldos vigentes en los cinco períodos inmediatos y sucesivos y conserva los requisitos de origen.",
+      "adr": "076"
+    },
+    {
+      "article": "93 bis y 93 ter",
+      "summary": "No se inventa una prelación entre clases de pendientes; se conserva la precedencia legal expresa de las pendientes frente a la deducción del mismo concepto generada en el ejercicio corriente.",
+      "adr": "076"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
