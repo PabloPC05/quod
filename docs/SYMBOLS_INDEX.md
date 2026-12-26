@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 442 |
-| Scopes | 1020 |
-| Estructuras | 97 |
-| Enumeraciones | 116 |
-| Variantes de enumeración | 553 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9910 |
+| Módulos | 445 |
+| Scopes | 1023 |
+| Estructuras | 99 |
+| Enumeraciones | 118 |
+| Variantes de enumeración | 561 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 9950 |
 
 ## 1. Resumen por módulo
 
@@ -105,6 +105,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_capital_gains` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Bizkaia_capital_gains_exemptions` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md` | 1 | 0 | 1 | `Fiscal_types` |
 | `Bizkaia_deduction_carryforward` | `src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
@@ -115,7 +116,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Bizkaia_exempt_income` | `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md` | 1 | 1 | 1 | `Fiscal_types` |
 | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Bizkaia_income_integration` | `src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_real_estate_income` | `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md` | 1 | 1 | 1 | `Fiscal_types` |
 | `Bizkaia_residence` | `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` | 1 | 1 | 1 | `Fiscal_types` |
 | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Bizkaia_social_security_reductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -2288,6 +2291,19 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `worker_participation_deduction` (money)
 
+### `Bizkaia_capital_gains` — `src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaCapitalGainOrLoss`**
+
+- entradas: `accumulated_depreciation` (money), `acquisition_expenses_and_taxes` (money), `improvements_and_investments` (money), `lucrative_acquisition_value` (money), `normal_market_value` (money), `real_acquisition_amount` (money), `real_transmission_amount` (money), `transmission_expenses_and_taxes` (money), `updating_coefficient_for_acquisition` (decimal), `updating_coefficient_for_depreciation` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `acquisition_value` (money), `capital_gain_or_loss` (money), `transmission_value` (money)
+
 ### `Bizkaia_capital_gains_exemptions` — `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -2495,6 +2511,31 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `general_tax_base` (money), `savings_tax_base` (money)
 
+### `Bizkaia_real_estate_income` — `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaRealEstateIncome`**
+
+- entradas: `real_estate_items` (list of BizkaiaRealEstateItem)
+- internos: `irregular_integration_base` (decimal)
+- sub-scopes: —
+- salidas: `net_real_estate_income` (money), `real_estate_bonification` (money)
+
+#### Estructuras
+
+**`BizkaiaRealEstateItem`**
+
+- datos: `credit_insurance_premiums` (money), `deterioration` (money), `exempt_subsidies` (money), `financing_expenses` (money), `generation_period_years` (integer), `gross_income` (money), `necessary_expenses` (money), `notoriously_irregular` (boolean), `periodic_or_recurring` (boolean), `real_right_of_use` (boolean), `use` (BizkaiaRealEstateUse)
+
+#### Enumeraciones
+
+**`BizkaiaRealEstateUse`**
+
+- variantes: `HousingNotInProgrammes`, `HousingUnderUrbanLeaseAct`, `HousingInPublicProgrammes`, `HousingInTensionedMarketArea`, `OtherRealEstate`
+
 ### `Bizkaia_residence` — `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -2507,6 +2548,31 @@ Dependencias: `Fiscal_types`
 - internos: —
 - sub-scopes: —
 - salidas: `has_habitual_residence_in_bizkaia` (boolean), `residence_rule_applied` (integer)
+
+### `Bizkaia_savings_capital_income` — `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`BizkaiaMovableCapitalIncome`**
+
+- entradas: `movable_capital_items` (list of BizkaiaMovableCapitalIncomeItem)
+- internos: `irregular_movable_capital_share` (decimal)
+- sub-scopes: —
+- salidas: `movable_capital_bonification` (money), `net_movable_capital_income` (money)
+
+#### Estructuras
+
+**`BizkaiaMovableCapitalIncomeItem`**
+
+- datos: `deterioration` (money), `generation_period_years` (integer), `gross_amount` (money), `head_lease_expense` (money), `kind` (BizkaiaMovableCapitalIncomeKind), `necessary_expenses` (money), `notoriously_irregular` (boolean), `periodic_or_recurring` (boolean)
+
+#### Enumeraciones
+
+**`BizkaiaMovableCapitalIncomeKind`**
+
+- variantes: `OrdinaryMovableCapitalIncome`, `SubleaseIncome`, `IrregularMovableCapitalIncome`
 
 ### `Bizkaia_scale` — `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md`
 
@@ -11600,6 +11666,7 @@ Dependencias: `Fiscal_types`
 | `BizkaiaBusinessIncome` | scope | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` |
 | `BizkaiaBusinessIncomeItem` | structure | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` |
 | `BizkaiaBusinessIncomeKind` | enumeration | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` |
+| `BizkaiaCapitalGainOrLoss` | scope | `Bizkaia_capital_gains` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md` |
 | `BizkaiaCapitalGainsExemption` | scope | `Bizkaia_capital_gains_exemptions` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md` |
 | `BizkaiaCapitalGainsExemptionGround` | enumeration | `Bizkaia_capital_gains_exemptions` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md` |
 | `BizkaiaChargingPointDeduction` | scope | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` |
@@ -11626,8 +11693,14 @@ Dependencias: `Fiscal_types`
 | `BizkaiaGrossTax` | scope | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` |
 | `BizkaiaIncomeIntegration` | scope | `Bizkaia_income_integration` | `src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md` |
 | `BizkaiaJointFilingLimits` | scope | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` |
+| `BizkaiaMovableCapitalIncome` | scope | `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` |
+| `BizkaiaMovableCapitalIncomeItem` | structure | `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` |
+| `BizkaiaMovableCapitalIncomeKind` | enumeration | `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` |
 | `BizkaiaNewCompanyInvestmentDeduction` | scope | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` |
 | `BizkaiaPreferenceSocialPlanDeduction` | scope | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` |
+| `BizkaiaRealEstateIncome` | scope | `Bizkaia_real_estate_income` | `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md` |
+| `BizkaiaRealEstateItem` | structure | `Bizkaia_real_estate_income` | `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md` |
+| `BizkaiaRealEstateUse` | enumeration | `Bizkaia_real_estate_income` | `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md` |
 | `BizkaiaResidence` | scope | `Bizkaia_residence` | `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md` |
 | `BizkaiaSavingsScale` | scope | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` |
 | `BizkaiaSelfEmployedEmploymentPlanDeduction` | scope | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` |
