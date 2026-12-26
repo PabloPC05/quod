@@ -1,0 +1,16 @@
+{
+  "ticket_id": "W2-BI-06",
+  "role": "oracle",
+  "module": "Bizkaia_business_direct_estimation",
+  "thresholds_verified": ["$35,000.00", "$85,000.00", "20 %", "15 %", "10 %", "50 %", "5 %", "$300.00"],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {"article": "28.1.b", "summary": "La diferencia del año inmediato anterior selecciona un porcentaje único del 20 % hasta 35.000 euros, 15 % por encima hasta 85.000 euros y 10 % por encima de 85.000 euros.", "adr": null},
+    {"article": "27.4.a–b", "summary": "Los gastos de restauración y similares se deducen al 50 % con un límite conjunto por actividad del 5 % de ingresos; los regalos se deducen hasta 300 euros por destinatario.", "adr": null},
+    {"article": "27.5", "summary": "Los límites del vehículo distinguen afectación exclusiva y relevancia habitual, aplican topes separados a vehículos eléctricos y prorratean por meses de uso.", "adr": null}
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {"command": "python3 scripts/collect_reports.py --strict", "status": "ok", "duration_seconds": null}
+  ]
+}

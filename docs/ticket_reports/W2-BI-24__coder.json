@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W2-BI-24",
+  "role": "coder",
+  "module": "Bizkaia_business_investment_deductions",
+  "thresholds_verified": [
+    "10 %",
+    "15 %",
+    "25 %",
+    "30 %",
+    "35 %",
+    "40 %",
+    "$1,200.00",
+    "$1,800.00",
+    "$6,000.00",
+    "$9,000.00",
+    "$750.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "89",
+      "summary": "Se calculan por separado y se suman los dos incentivos del artículo; cada porcentaje y tope se aplica sobre su propia base.",
+      "adr": null
+    },
+    {
+      "article": "90",
+      "summary": "Se excluye de la base el importe declarado de participaciones que exceden el 25 % y se aplica el porcentaje general o el de empresa innovadora/economía plateada con el incremento para mujeres. Conforme al ADR 076, el tope agregado del 20 % de base liquidable se aplica por el llamador al total anual porque la metadata congelada no incluye base liquidable.",
+      "adr": "076"
+    },
+    {
+      "article": "90 bis",
+      "summary": "La deducción es el 15 % de las cantidades aportadas, limitada a 750 euros anuales.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l255",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l255 --backend ocaml src/ccaa/tests/test_bizkaia_business_investment_deductions.catala_en.md src/ccaa/tests/test_bizkaia_social_security_deductions.catala_en.md src/ccaa/tests/test_bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l255 --backend python src/ccaa/tests/test_bizkaia_business_investment_deductions.catala_en.md src/ccaa/tests/test_bizkaia_social_security_deductions.catala_en.md src/ccaa/tests/test_bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l255 --backend c src/ccaa/tests/test_bizkaia_business_investment_deductions.catala_en.md src/ccaa/tests/test_bizkaia_social_security_deductions.catala_en.md src/ccaa/tests/test_bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

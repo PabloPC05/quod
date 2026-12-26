@@ -27,7 +27,7 @@
       },
       "norm_precepts": {
         "auditado": 17,
-        "auditado_with_auditor_report": 14,
+        "auditado_with_auditor_report": 17,
         "computational": 91,
         "contrastado": 0,
         "en_curso": 2,
@@ -151,21 +151,21 @@
       "legalize_path": null,
       "modules_by_state": {
         "auditado": 0,
-        "contrastado": 0,
+        "contrastado": 6,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 0
       },
-      "modules_in_src": 0,
-      "modules_progress_bar": "░░░░░░░░░░░░░░░░░░░░",
+      "modules_in_src": 6,
+      "modules_progress_bar": "████░░░░░░░░░░░░░░░░",
       "modules_total_scope": 29,
-      "modules_verified_pct": 0.0,
+      "modules_verified_pct": 20.7,
       "norm_id": "CCAA_BIZKAIA",
       "norm_percentages": null,
       "norm_precepts": null,
       "norm_progress_bar_computational": null,
-      "planned_without_src_file": 29,
+      "planned_without_src_file": 23,
       "source_kind": "foral_official_pdf"
     },
     "canarias": {
@@ -800,7 +800,7 @@
       "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
       "counts": {
         "auditado": 17,
-        "auditado_with_auditor_report": 14,
+        "auditado_with_auditor_report": 17,
         "computational": 91,
         "contrastado": 0,
         "en_curso": 2,
@@ -934,12 +934,12 @@
       "indexed": false,
       "legalize_path": null,
       "local_path": "sources/ccaa/2026/bizkaia/NF-13-2013.md",
-      "modules_count": 0,
+      "modules_count": 6,
       "norm_id": "CCAA_BIZKAIA",
       "original_path": "sources/ccaa/2026/bizkaia/NF-13-2013_consolidada_2026-01-01.pdf",
       "original_sha256": "2b7cc6bf54731ccd133664d83471622c8722aaaea50227505632dbfe4585c930",
       "percentages": null,
-      "planned_tickets_count": 29,
+      "planned_tickets_count": 23,
       "progress_bar_computational": null,
       "progress_bar_total": null,
       "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe",
@@ -2022,7 +2022,7 @@
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
         "auditado": 58,
-        "auditado_with_auditor_report": 3,
+        "auditado_with_auditor_report": 4,
         "computational": 202,
         "contrastado": 0,
         "en_curso": 28,
@@ -2142,13 +2142,13 @@
         "no_computacional_auto": 10,
         "no_computacional_explicit": 2,
         "pendiente": 219,
-        "pendiente_with_code": 18,
+        "pendiente_with_code": 26,
         "pendiente_with_module": 34,
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
         "validado_aeat": 0,
-        "with_effective_catala": 29,
+        "with_effective_catala": 37,
         "with_module": 45
       },
       "indexed": true,
@@ -2165,7 +2165,7 @@
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "█▓▓░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█▓▓░░░░░░░░░░░░░░░░░",
       "sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2643,18 +2643,18 @@
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
         "auditado": 248,
-        "contrastado": 0,
+        "contrastado": 6,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 28,
         "validado_aeat": 4
       },
-      "modules_in_src": 280,
-      "modules_progress_bar": "██████████████▓▓░░░░",
+      "modules_in_src": 286,
+      "modules_progress_bar": "███████████████▓░░░░",
       "modules_total_scope": 354,
-      "modules_verified_pct": 71.2,
-      "modules_with_effective_catala": 280,
-      "planned_without_src_file": 74,
+      "modules_verified_pct": 72.9,
+      "modules_with_effective_catala": 286,
+      "planned_without_src_file": 68,
       "precepts_by_state": {
         "auditado": 260,
         "contrastado": 0,
@@ -2678,10 +2678,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 54,
-      "modules_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓░░░░",
+      "modules_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓▓▓░░",
       "modules_total_scope": 57,
       "modules_verified_pct": 29.8,
-      "modules_with_effective_catala": 47,
+      "modules_with_effective_catala": 50,
       "planned_without_src_file": 3,
       "precepts_by_state": {
         "auditado": 29,
@@ -2691,7 +2691,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓▓░░░",
+      "precepts_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓▓▓░░",
       "precepts_verified_pct": 31.5,
       "wave": "4"
     },
@@ -21800,7 +21800,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "andalucia",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -21823,6 +21823,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -22963,6 +22964,195 @@
       ],
       "ticket_ids": [
         "W2-AS-18"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_business_direct_estimation",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:27",
+            "unindexed:28"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-06"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_business_income",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:25",
+            "unindexed:26"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-05"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_business_investment_deductions",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:89",
+            "unindexed:90",
+            "unindexed:90 bis"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-24"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_employment_net",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:21",
+            "unindexed:22",
+            "unindexed:23"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-04"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_energy_and_vehicle_deductions",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:91 quater",
+            "unindexed:91 quinquies",
+            "unindexed:91 sexies"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-26"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_social_security_deductions",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:91 bis",
+            "unindexed:91 ter"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-BI-25"
       ],
       "wave": "2"
     },
@@ -26147,7 +26337,7 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
       "coverage_state": "auditado",
@@ -26179,6 +26369,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -30411,11 +30602,11 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_agriculture_scope",
       "module_path": "src/iva/2026/iva_agriculture_scope.catala_en.md",
@@ -30434,6 +30625,9 @@
         }
       ],
       "reports_present": [
+        "auditor",
+        "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -30503,11 +30697,11 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_cash_basis_accrual",
       "module_path": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
@@ -30526,6 +30720,9 @@
         }
       ],
       "reports_present": [
+        "auditor",
+        "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -30780,6 +30977,7 @@
       "reports_present": [
         "auditor",
         "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -30951,11 +31149,11 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_retail_trader",
       "module_path": "src/iva/2026/iva_retail_trader.catala_en.md",
@@ -30973,6 +31171,9 @@
         }
       ],
       "reports_present": [
+        "auditor",
+        "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -31013,7 +31214,7 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
@@ -31034,6 +31235,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -34139,20 +34341,20 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 277,
-      "auditado_without_auditor_json": 32,
+      "auditado_with_auditor_json": 279,
+      "auditado_without_auditor_json": 30,
       "by_state": {
         "auditado": 309,
-        "contrastado": 0,
+        "contrastado": 6,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 102,
         "validado_aeat": 11
       },
-      "planned_without_src_file": 93,
-      "skeletons_only": 7,
-      "total_in_src": 422,
-      "with_effective_catala": 415
+      "planned_without_src_file": 87,
+      "skeletons_only": 4,
+      "total_in_src": 428,
+      "with_effective_catala": 424
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -34163,7 +34365,7 @@
     },
     "precepts": {
       "auditado": 450,
-      "auditado_with_auditor_report": 297,
+      "auditado_with_auditor_report": 301,
       "computational": 6898,
       "contrastado": 0,
       "en_curso": 46,
@@ -34171,13 +34373,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6402,
-      "pendiente_with_code": 68,
+      "pendiente_with_code": 76,
       "pendiente_with_module": 84,
       "pendiente_without_module": 6318,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 564,
+      "with_effective_catala": 572,
       "with_module": 580
     },
     "primary_norms_total": 40,

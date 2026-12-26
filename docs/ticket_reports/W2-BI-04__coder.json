@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W2-BI-04",
+  "role": "coder",
+  "module": "Bizkaia_employment_net",
+  "thresholds_verified": [
+    "$14,800.00",
+    "$23,000.00",
+    "$7,500.00",
+    "0.6098",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "21–23",
+      "summary": "El rendimiento neto resta del íntegro los gastos deducibles y la bonificación; la bonificación se calcula solo cuando la diferencia íntegro menos gastos es positiva y nunca deja el neto negativo.",
+      "adr": null
+    },
+    {
+      "article": "22.b",
+      "summary": "Las aportaciones obligatorias a la organización política se limitan al 25 % del íntegro cuando el cargo es la principal fuente de renta; los gastos negativos de entrada se tratan como cero.",
+      "adr": null
+    },
+    {
+      "article": "23.3",
+      "summary": "Los incrementos son 100 % para discapacidad entre 33 % y 65 % sin movilidad reducida, y 250 % para movilidad reducida en ese tramo o discapacidad igual o superior al 65 %.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l256",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l256 --backend ocaml src/ccaa/tests/test_bizkaia_employment_net.catala_en.md src/ccaa/tests/test_bizkaia_employment_net_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_income.catala_en.md src/ccaa/tests/test_bizkaia_business_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l256 --backend python src/ccaa/tests/test_bizkaia_employment_net.catala_en.md src/ccaa/tests/test_bizkaia_employment_net_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_income.catala_en.md src/ccaa/tests/test_bizkaia_business_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l256 --backend c src/ccaa/tests/test_bizkaia_employment_net.catala_en.md src/ccaa/tests/test_bizkaia_employment_net_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_income.catala_en.md src/ccaa/tests/test_bizkaia_business_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "ticket_id": "W2-BI-05",
+  "role": "oracle",
+  "module": "Bizkaia_business_income",
+  "thresholds_verified": ["$600,000.00", "$300,000.00", "50 %", "60 %", "10 %", "15 %"],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {"article": "25.1.b", "summary": "La modalidad simplificada se aplica si el volumen del ejercicio anterior no supera 600.000 euros y queda excluida para las actividades del sector primario indicadas por la norma.", "adr": null},
+    {"article": "25.4", "summary": "Los rendimientos con generación superior a dos años y no periódicos integran al 60 %; si superan cinco años o son notoriamente irregulares integran al 50 %. El exceso sobre 300.000 euros se integra al 100 %.", "adr": null},
+    {"article": "25.5", "summary": "La reducción de inicio se aplica al 10 % o al 15 % si la contribuyente es mujer y no se supera la condición de ingresos del antiguo empleador.", "adr": null},
+    {"article": "26.4–5", "summary": "En modalidad normal el valor del activo desafectado es el valor neto contable; en los demás casos es adquisición menos amortización. La venta antes de tres años sin reinversión impide considerar producida la afectación.", "adr": null}
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {"command": "python3 scripts/collect_reports.py --strict", "status": "ok", "duration_seconds": null}
+  ]
+}

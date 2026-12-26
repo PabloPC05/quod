@@ -1,0 +1,66 @@
+{
+  "ticket_id": "W2-BI-05",
+  "role": "coder",
+  "module": "Bizkaia_business_income",
+  "thresholds_verified": [
+    "$600,000.00",
+    "$300,000.00",
+    "50 %",
+    "60 %",
+    "10 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "25.1.b",
+      "summary": "La modalidad simplificada requiere volumen de operaciones del año anterior de hasta 600.000 euros y excluye las actividades agrícolas, ganaderas, forestales y de pesca.",
+      "adr": null
+    },
+    {
+      "article": "25.4",
+      "summary": "La integración reducida del rendimiento neto irregular se aplica al 60 % cuando la generación supera dos años y al 50 % cuando supera cinco años o es notoriamente irregular, con límite anual de 300.000 euros; las pérdidas conservan su signo.",
+      "adr": null
+    },
+    {
+      "article": "25.5",
+      "summary": "La reducción de inicio del 10 % o 15 % se aplica en el primer período positivo y el siguiente cuando el primero cae dentro de los cinco primeros períodos, salvo que más de la mitad de los ingresos proceda del antiguo empleador.",
+      "adr": null
+    },
+    {
+      "article": "26.4–5",
+      "summary": "El valor de los elementos afectados y desafectados se calcula según la modalidad y la reinversión dentro de tres años, con suelo en cero para el valor del activo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l256",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l256 --backend ocaml src/ccaa/tests/test_bizkaia_employment_net.catala_en.md src/ccaa/tests/test_bizkaia_employment_net_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_income.catala_en.md src/ccaa/tests/test_bizkaia_business_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l256 --backend python src/ccaa/tests/test_bizkaia_employment_net.catala_en.md src/ccaa/tests/test_bizkaia_employment_net_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_income.catala_en.md src/ccaa/tests/test_bizkaia_business_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l256 --backend c src/ccaa/tests/test_bizkaia_employment_net.catala_en.md src/ccaa/tests/test_bizkaia_employment_net_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_income.catala_en.md src/ccaa/tests/test_bizkaia_business_income_oracle.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md src/ccaa/tests/test_bizkaia_business_direct_estimation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

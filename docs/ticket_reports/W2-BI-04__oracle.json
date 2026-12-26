@@ -1,0 +1,15 @@
+{
+  "ticket_id": "W2-BI-04",
+  "role": "oracle",
+  "module": "Bizkaia_employment_net",
+  "thresholds_verified": ["$14,800.00", "$23,000.00", "$7,500.00", "0.6098", "33 %", "65 %"],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {"article": "21–23", "summary": "El rendimiento neto resta gastos deducibles y bonificación al rendimiento íntegro; la bonificación no puede producir un neto negativo. La aportación política se limita al 25 % del íntegro solo si el cargo es la principal fuente de renta.", "adr": null},
+    {"article": "23", "summary": "La bonificación intermedia se calcula literalmente con 0,6098; rentas no laborales superiores a 7.500 euros fijan la bonificación en 3.000 euros. Las bonificaciones se incrementan un 100 % o un 250 % según discapacidad y movilidad reducida.", "adr": null}
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {"command": "python3 scripts/collect_reports.py --strict", "status": "ok", "duration_seconds": null}
+  ]
+}
