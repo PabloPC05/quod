@@ -8,7 +8,7 @@ texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-
 modifica sin pasar por el Planner.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `85fa84ca389cc845898bb364cb9c59a7cf8dc7093b8f0efb35fa0697f9094747`) al implementar el bloque `catala`.
+cambios** (huella `32ab4dac2eb578fd9f8c0f6f238c03f9e31f26741abf0417587918b51b6b3b0e`) al implementar el bloque `catala`.
 
 ```catala-metadata
 declaration enumeration IvaRetailTraderExclusionCause:
@@ -34,6 +34,8 @@ declaration scope IvaRetailTraderCondition:
   # causa: NotAllMembersAreIndividuals solo se publica con el primer dato true y
   # all_members_are_individuals false. Las dos causas subjetivas no se acumulan.
   input all_members_are_individuals content boolean
+  # Art. 149.uno.2.º, párrafo segundo: ambas excepciones al 80 % requieren esta condición IAE.
+  input retail_trader_under_iae_rules content boolean
   input activity_is_in_a_sector_determined_by_regulation content boolean
   input habitually_delivers_movable_or_livestock_goods content boolean
   input goods_have_been_manufactured_elaborated_or_transformed content boolean
@@ -160,7 +162,8 @@ Se exceptúan de lo dispuesto en este número los bolsos, carteras y objetos sim
 ```catala
 scope IvaRetailTraderCondition:
   definition eighty_percent_requirement_met equals
-    (if no_commercial_activity_in_the_prior_year or applies_objective_estimate_with_signs_indices_and_modules
+    (if retail_trader_under_iae_rules and
+        (no_commercial_activity_in_the_prior_year or applies_objective_estimate_with_signs_indices_and_modules)
        then true
      else (decimal of sales_to_public_entities_or_final_consumers) * 100%
        > (decimal of total_sales_of_those_goods) * 80%)

@@ -59,6 +59,11 @@
       "article": "RIVA 59.1, párrafo segundo",
       "adr": "035",
       "summary": "Recongelación de comentarios con la conjunción que limita la causa a la entidad en atribución. all_members_are_individuals debe ser true para personas físicas; fuera del ámbito subjetivo se ignora al determinar la causa."
+    },
+    {
+      "article": "149.uno.2.º, párrafo segundo",
+      "adr": "077",
+      "summary": "Se añade a la interfaz congelada `retail_trader_under_iae_rules content boolean`; las excepciones de falta de actividad previa y de signos, índices y módulos requieren esta condición. La referencia correcta es 149.uno.2.º, párrafo segundo; 149.Dos regula operaciones que no son transformación."
     }
   ],
   "open_doubts": [],
@@ -69,7 +74,7 @@
       "duration_seconds": null
     },
     {
-      "command": "comprobación de que `W4-IVR-05.catala_metadata` conserva el SHA-256 ae636c077807d70ecb76117259ca964e2260075e7f7249e287e255c9076687a3 y `planner_freeze.catala_metadata` el 77ad48ffa26cbe21a63c3a7b2de72801a4945d16a7bd77b0839fa1a024de80b6, y de que el diff del fragmento son dos `notes` y nada más",
+      "command": "SHA-256 de la metadata de W4-IVR-05 y coincidencia byte a byte con la metadata embebida en el módulo: 32ab4dac2eb578fd9f8c0f6f238c03f9e31f26741abf0417587918b51b6b3b0e",
       "status": "ok",
       "duration_seconds": null
     },

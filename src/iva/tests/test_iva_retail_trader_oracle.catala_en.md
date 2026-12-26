@@ -18,6 +18,7 @@ declaration scope Test_Oracle_Iva_Retail_Trader_sales_80pct_1:
 scope Test_Oracle_Iva_Retail_Trader_sales_80pct_1:
   definition result.is_individual_or_income_attribution_entity equals true
   definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals true
   definition result.activity_is_in_a_sector_determined_by_regulation equals true
   definition result.habitually_delivers_movable_or_livestock_goods equals true
   definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
@@ -36,6 +37,7 @@ declaration scope Test_Oracle_Iva_Retail_Trader_sales_80pct_2:
 scope Test_Oracle_Iva_Retail_Trader_sales_80pct_2:
   definition result.is_individual_or_income_attribution_entity equals true
   definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals true
   definition result.activity_is_in_a_sector_determined_by_regulation equals true
   definition result.habitually_delivers_movable_or_livestock_goods equals true
   definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
@@ -54,6 +56,7 @@ declaration scope Test_Oracle_Iva_Retail_Trader_sales_80pct_3:
 scope Test_Oracle_Iva_Retail_Trader_sales_80pct_3:
   definition result.is_individual_or_income_attribution_entity equals true
   definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals true
   definition result.activity_is_in_a_sector_determined_by_regulation equals true
   definition result.habitually_delivers_movable_or_livestock_goods equals true
   definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
@@ -72,6 +75,7 @@ declaration scope Test_Oracle_Iva_Retail_Trader_sales_80pct_4:
 scope Test_Oracle_Iva_Retail_Trader_sales_80pct_4:
   definition result.is_individual_or_income_attribution_entity equals true
   definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals true
   definition result.activity_is_in_a_sector_determined_by_regulation equals true
   definition result.habitually_delivers_movable_or_livestock_goods equals true
   definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
@@ -90,6 +94,7 @@ declaration scope Test_Oracle_Iva_Retail_Trader_negative_money:
 scope Test_Oracle_Iva_Retail_Trader_negative_money:
   definition result.is_individual_or_income_attribution_entity equals true
   definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals true
   definition result.activity_is_in_a_sector_determined_by_regulation equals true
   definition result.habitually_delivers_movable_or_livestock_goods equals true
   definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
@@ -108,6 +113,7 @@ declaration scope Test_Oracle_Iva_Retail_Trader_singleton_exclusion_list:
 scope Test_Oracle_Iva_Retail_Trader_singleton_exclusion_list:
   definition result.is_individual_or_income_attribution_entity equals true
   definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals true
   definition result.activity_is_in_a_sector_determined_by_regulation equals false
   definition result.habitually_delivers_movable_or_livestock_goods equals true
   definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
@@ -126,6 +132,7 @@ declaration scope Test_Oracle_Iva_Retail_Trader_empty_exclusion_list_by_iaa_exce
 scope Test_Oracle_Iva_Retail_Trader_empty_exclusion_list_by_iaa_exception:
   definition result.is_individual_or_income_attribution_entity equals true
   definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals true
   definition result.activity_is_in_a_sector_determined_by_regulation equals true
   definition result.habitually_delivers_movable_or_livestock_goods equals true
   definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
@@ -136,4 +143,23 @@ scope Test_Oracle_Iva_Retail_Trader_empty_exclusion_list_by_iaa_exception:
   assertion result.eighty_percent_requirement_met = true
   assertion result.retail_trader = true
   assertion result.exclusion_causes = []
+#[test]
+declaration scope Test_Oracle_Iva_Retail_Trader_no_activity_without_iae_condition:
+  output result scope Iva_retail_trader.IvaRetailTraderCondition
+
+scope Test_Oracle_Iva_Retail_Trader_no_activity_without_iae_condition:
+  # El art. 149.uno.2.º condiciona la excepción por falta de actividad a la condición IAE.
+  definition result.is_individual_or_income_attribution_entity equals true
+  definition result.all_members_are_individuals equals true
+  definition result.retail_trader_under_iae_rules equals false
+  definition result.activity_is_in_a_sector_determined_by_regulation equals true
+  definition result.habitually_delivers_movable_or_livestock_goods equals true
+  definition result.goods_have_been_manufactured_elaborated_or_transformed equals false
+  definition result.sales_to_public_entities_or_final_consumers equals $0.00
+  definition result.total_sales_of_those_goods equals $0.00
+  definition result.no_commercial_activity_in_the_prior_year equals true
+  definition result.applies_objective_estimate_with_signs_indices_and_modules equals false
+  assertion result.eighty_percent_requirement_met = false
+  assertion result.retail_trader = false
+  assertion result.exclusion_causes = [SalesToFinalConsumersBelowEightyPercent]
 ```
