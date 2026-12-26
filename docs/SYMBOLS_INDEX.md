@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 501 |
-| Scopes | 1107 |
+| Módulos | 506 |
+| Scopes | 1117 |
 | Estructuras | 102 |
 | Enumeraciones | 129 |
 | Variantes de enumeración | 603 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10798 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10871 |
 
 ## 1. Resumen por módulo
 
@@ -385,8 +385,10 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
 | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` | 1 | 0 | 2 | — |
+| `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
@@ -395,7 +397,10 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` | 1 | 0 | 1 | `Fiscal_types` |
 | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
@@ -2303,7 +2308,7 @@ Dependencias: `Fiscal_types`
 
 **`BizkaiaBenefitInKindValuation`**
 
-- entradas: `cost_for_the_payer` (money), `electric_or_fuel_cell_vehicle` (boolean), `employee_lives_in_the_same_property` (boolean), `housing_consumption_costs` (money), `housing_cost_for_the_payer` (money), `kind` (BizkaiaBenefitInKindKind), `legal_interest_rate` (decimal), `loan_paid_interest` (money), `loan_principal` (money), `months_of_use_for_particular_purposes` (integer), `normal_market_value` (money), `ordinary_discounts` (money), `other_gross_employment_income` (money), `particular_and_business_use` (boolean), `payer_sells_the_benefit_as_its_usual_activity` (boolean), `price_offered_to_the_public` (money), `property_tax_value` (money), `withholding_payment_not_passed_on` (money)
+- entradas: `cost_for_the_payer` (money), `electric_or_fuel_cell_vehicle` (boolean), `employee_lives_in_the_same_property` (boolean), `housing_consumption_costs` (money), `housing_cost_for_the_payer` (money), `kind` (BizkaiaBenefitInKindKind), `legal_interest_rate` (decimal), `loan_paid_interest` (money), `loan_principal` (money), `months_of_use_for_particular_purposes` (integer), `normal_market_value` (money), `ordinary_discounts` (money), `other_gross_employment_income` (money), `particular_and_business_use` (boolean), `payer_sells_the_benefit_as_its_usual_activity` (boolean), `price_offered_to_the_public` (money), `prior_vehicle_use_valuation` (money), `property_tax_value` (money), `withholding_payment_not_passed_on` (money)
 - internos: `annual_vehicle_percentage` (decimal)
 - sub-scopes: —
 - salidas: `benefit_in_kind_value` (money)
@@ -8160,6 +8165,26 @@ Dependencias: —
 
 - variantes: `MovableMarketValued`, `ArtAntiqueOrResidual`, `OtherAssets`
 
+### `Ip_asset_attribution` — `src/ip/2026/ip_asset_attribution.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpAssetAttribution`**
+
+- entradas: `asset_is_common_to_spouses` (boolean), `asset_value` (money), `proven_marriage_share` (decimal), `registral_title_holder_is_taxpayer` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `attributed_share` (decimal), `attributed_value` (money)
+
+**`IpDeferredPriceAllocation`**
+
+- entradas: `amounts_paid_by_buyer_before_accrual` (money), `asset_value` (money), `deferred_consideration_value` (money), `sale_with_reserved_domain` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `buyer_asset_value` (money), `buyer_debt_value` (money), `seller_asset_value` (money), `seller_right_value` (money)
+
 ### `Ip_business_and_shareholding_exemption` — `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md`
 
 Dependencias: —
@@ -8199,6 +8224,26 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `concessions_value` (money)
+
+### `Ip_deposits_and_fixed_income` — `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpDepositsValue`**
+
+- entradas: `accrual_balance` (money), `funds_withdrawn_for_assets_or_debt_repayment` (money), `last_quarter_average_balance` (money), `loan_proceeds_deposited_in_last_quarter` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `average_balance_applied` (boolean), `deposits_value` (money)
+
+**`IpFixedIncomeSecuritiesValue`**
+
+- entradas: `fourth_quarter_average_market_price` (money), `nominal_value` (money), `redemption_premium_value` (money), `traded_in_organised_market` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `fixed_income_value` (money)
 
 ### `Ip_exempt_assets` — `src/ip/2026/ip_exempt_assets.catala_en.md`
 
@@ -8339,6 +8384,26 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `exempt_value` (money), `taxable_value` (money)
 
+### `Ip_real_estate_and_business_valuation` — `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpBusinessAssetsValue`**
+
+- entradas: `accounting_net_equity_value` (money), `business_real_estate_value` (money), `has_accounting_records` (boolean), `other_rules_value` (money), `real_estate_is_current_assets_of_developer` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `business_assets_value` (money)
+
+**`IpRealEstateValue`**
+
+- entradas: `acquisition_price_value` (money), `administrative_checked_value` (money), `cadastral_value` (money), `construction_investment_value` (money), `land_value` (money), `timeshare_acquisition_price` (money), `timeshare_gives_partial_ownership` (boolean), `under_construction` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `real_estate_value` (money)
+
 ### `Ip_rights_and_options` — `src/ip/2026/ip_rights_and_options.catala_en.md`
 
 Dependencias: —
@@ -8351,6 +8416,46 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `options_value` (money), `rights_value` (money)
+
+### `Ip_shares_valuation` — `src/ip/2026/ip_shares_valuation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpListedSharesValue`**
+
+- entradas: `fourth_quarter_average_market_price` (money), `new_shares_not_yet_listed` (boolean), `old_shares_last_trade_price` (money), `part_pending_payment_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `listed_shares_value` (money), `pending_payment_debt_value` (money)
+
+**`IpUnlistedSharesValue`**
+
+- entradas: `balance_audited_with_favourable_report` (boolean), `entity_is_collective_investment_institution` (boolean), `entity_is_cooperative` (boolean), `liquidation_value_at_accrual` (money), `nominal_value` (money), `paid_in_cooperative_contributions_value` (money), `theoretical_value_last_balance` (money), `three_year_average_profit` (money), `unpaid_losses_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `capitalized_value` (money), `unlisted_shares_value` (money)
+
+### `Ip_taxable_base` — `src/ip/2026/ip_taxable_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpDeductibleDebts`**
+
+- entradas: `debt_duly_justified` (boolean), `debt_funds_exempt_assets` (boolean), `debt_nominal_value` (money), `exempt_asset_value` (money), `guaranteed_amount_value` (money), `guarantor_obliged_to_pay` (boolean), `mortgage_secures_deferred_price` (boolean), `total_asset_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_debts_value` (money), `exempt_asset_debt_proportion` (decimal)
+
+**`IpNetTaxableBase`**
+
+- entradas: `assets_and_rights_value` (money), `real_charges_value` (money), `taxes_under_real_obligation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `charges_and_debts_value` (money), `net_wealth` (money)
 
 ### `Ip_taxable_event` — `src/ip/2026/ip_taxable_event.catala_en.md`
 
@@ -13155,28 +13260,38 @@ Dependencias: `Fiscal_types`
 | `IpAcquiredIntangibleRightsValue` | scope | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` |
 | `IpArtAndAntiquesValue` | scope | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` |
 | `IpAssessmentRegime` | enumeration | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
+| `IpAssetAttribution` | scope | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` |
 | `IpAssetClass` | enumeration | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
 | `IpBaseAssessmentRegime` | scope | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
 | `IpBusinessAssetsExemption` | scope | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` |
+| `IpBusinessAssetsValue` | scope | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` |
 | `IpCeutaMelillaBonus` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
 | `IpConcessionsValue` | scope | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` |
+| `IpDeductibleDebts` | scope | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` |
+| `IpDeferredPriceAllocation` | scope | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` |
+| `IpDepositsValue` | scope | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` |
 | `IpExemptAssets` | scope | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` |
 | `IpExemptMinimum` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
 | `IpFilingObligation` | scope | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` |
+| `IpFixedIncomeSecuritiesValue` | scope | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` |
 | `IpForeignTaxDeduction` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
 | `IpGrossTax` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IpInsuranceAndAnnuitiesValue` | scope | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` |
 | `IpIrpfJointLimit` | scope | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` |
 | `IpLiquidableBase` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
+| `IpListedSharesValue` | scope | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` |
 | `IpMarketValuedMovables` | scope | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` |
+| `IpNetTaxableBase` | scope | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` |
 | `IpObligationType` | enumeration | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` |
 | `IpPrimaryResidenceExemption` | scope | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` |
+| `IpRealEstateValue` | scope | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` |
 | `IpResidualAssetsValue` | scope | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` |
 | `IpRightsAndOptionsValue` | scope | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` |
 | `IpShareholdingExemption` | scope | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` |
 | `IpStateScale` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IpTaxableEvent` | scope | `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` |
 | `IpTaxpayerObligation` | scope | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` |
+| `IpUnlistedSharesValue` | scope | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `IrregularWorkReduction2025` | scope | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
 | `IsdDonationAssetValue` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |

@@ -1,0 +1,29 @@
+{
+  "ticket_id": "W5-IP-10",
+  "role": "oracle",
+  "module": "Ip_shares_valuation",
+  "thresholds_verified": [
+    "20 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "15 y 16",
+      "summary": "Las participaciones negociadas usan la media de cotización del cuarto trimestre. Para participaciones no negociadas sin balance auditado favorable, la capitalización al 20 % equivale a cinco veces el promedio de beneficios y se compara con valor nominal y teórico.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 5.96
+    },
+    {
+      "command": "clerk test --backend ocaml (no está disponible el módulo productor en esta rama Oracle)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

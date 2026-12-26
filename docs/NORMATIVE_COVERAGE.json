@@ -1584,36 +1584,36 @@
         "auditado": 0,
         "auditado_with_auditor_report": 0,
         "computational": 44,
-        "contrastado": 15,
+        "contrastado": 26,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
-        "pendiente": 29,
+        "pendiente": 18,
         "pendiente_with_code": 8,
         "pendiente_with_module": 8,
-        "pendiente_without_module": 21,
-        "planned_only": 11,
+        "pendiente_without_module": 10,
+        "planned_only": 0,
         "total": 47,
         "validado_aeat": 0,
-        "with_effective_catala": 23,
-        "with_module": 23
+        "with_effective_catala": 34,
+        "with_module": 34
       },
       "indexed": true,
       "legalize_path": "es/48/BOE-A-1991-14392.md",
       "local_path": "sources/ip_19_1991/2026/BOE-A-1991-14392.md",
-      "modules_count": 15,
+      "modules_count": 20,
       "norm_id": "IP_19_1991",
       "percentages": {
         "non_computational_of_total": 6.4,
-        "verified_of_computational": 34.1,
-        "verified_of_total": 31.9,
-        "with_module_of_computational": 52.3,
-        "with_module_of_total": 48.9
+        "verified_of_computational": 59.1,
+        "verified_of_total": 55.3,
+        "with_module_of_computational": 77.3,
+        "with_module_of_total": 72.3
       },
-      "planned_tickets_count": 5,
-      "progress_bar_computational": "███████▓▓▓░░░░░░░░░░",
-      "progress_bar_total": "██████▓▓▓▓░░░░░░░░░░",
+      "planned_tickets_count": 0,
+      "progress_bar_computational": "████████████▓▓▓░░░░░",
+      "progress_bar_total": "███████████▓▓▓░░░░░░",
       "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2699,28 +2699,28 @@
       "label": "Oleada 5 — ISD donaciones, IP e ITSGF",
       "modules_by_state": {
         "auditado": 12,
-        "contrastado": 11,
+        "contrastado": 16,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 14,
         "validado_aeat": 0
       },
-      "modules_in_src": 37,
-      "modules_progress_bar": "███████████▓▓▓▓▓▓▓░░",
+      "modules_in_src": 42,
+      "modules_progress_bar": "█████████████▓▓▓▓▓▓▓",
       "modules_total_scope": 42,
-      "modules_verified_pct": 54.8,
-      "modules_with_effective_catala": 37,
-      "planned_without_src_file": 5,
+      "modules_verified_pct": 66.7,
+      "modules_with_effective_catala": 42,
+      "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 16,
-        "contrastado": 15,
+        "contrastado": 26,
         "en_curso": 1,
-        "pendiente": 24,
+        "pendiente": 13,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 56,
-      "precepts_progress_bar": "███████████▓▓▓▓▓░░░░",
-      "precepts_verified_pct": 55.4,
+      "precepts_progress_bar": "███████████████▓▓▓▓▓",
+      "precepts_verified_pct": 75.0,
       "wave": "5"
     },
     "6": {
@@ -14167,16 +14167,20 @@
           "kind": "art",
           "label": "art. 10",
           "line": 354,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md",
-              "ticket_id": "W5-IP-08",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_real_estate_and_business_valuation",
+              "module_path": "src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-08"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "a0b945868171e0e855e1048fc048f25f413f9dee30dbf08db992f8e12b4c269a",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Bienes Inmuebles."
         },
         "art-11": {
@@ -14185,16 +14189,20 @@
           "kind": "art",
           "label": "art. 11",
           "line": 370,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md",
-              "ticket_id": "W5-IP-08",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_real_estate_and_business_valuation",
+              "module_path": "src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-08"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "4f4015d9ed157b46f2c5214e649601838378985e4ebbad4902314b1b7c40edcc",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Actividades Empresariales y Profesionales."
         },
         "art-12": {
@@ -14203,16 +14211,20 @@
           "kind": "art",
           "label": "art. 12",
           "line": 378,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
-              "ticket_id": "W5-IP-09",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_deposits_and_fixed_income",
+              "module_path": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-09"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "a3fbac603af60375cbb195eeb781c6221a97c8f4114afac72fdfa52f905de0df",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Depósitos en cuenta corriente o de ahorro, a la vista o a plazo."
         },
         "art-13": {
@@ -14221,16 +14233,20 @@
           "kind": "art",
           "label": "art. 13",
           "line": 386,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
-              "ticket_id": "W5-IP-09",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_deposits_and_fixed_income",
+              "module_path": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-09"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "95a81ea6125d58ced64f668e7bf43f87a1a5d3809cab0a35bd87b6503f9bf575",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Valores representativos de la cesión a terceros de capitales propios, negociados en mercados organizados."
         },
         "art-14": {
@@ -14239,16 +14255,20 @@
           "kind": "art",
           "label": "art. 14",
           "line": 392,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
-              "ticket_id": "W5-IP-09",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_deposits_and_fixed_income",
+              "module_path": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-09"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "004e0361dcd462dc25aaac00639884babe756e620fd13d3fa5857751956ae647",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Demás valores representativos de la cesión a terceros de capitales propios."
         },
         "art-15": {
@@ -14257,16 +14277,20 @@
           "kind": "art",
           "label": "art. 15",
           "line": 396,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_shares_valuation.catala_en.md",
-              "ticket_id": "W5-IP-10",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_shares_valuation",
+              "module_path": "src/ip/2026/ip_shares_valuation.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-10"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "1f03c43e6d69a70078e2b529a98629bffb3fc2533e3948b0cc4d572d1cff0982",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Valores representativos de la participación en fondos propios de cualquier tipo de entidad, negociados en mercados organizados."
         },
         "art-16": {
@@ -14275,16 +14299,20 @@
           "kind": "art",
           "label": "art. 16",
           "line": 410,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_shares_valuation.catala_en.md",
-              "ticket_id": "W5-IP-10",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_shares_valuation",
+              "module_path": "src/ip/2026/ip_shares_valuation.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-10"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "a39f06c0c05690d0b856a038bebfaa8f9792793d38e7585583a1cfd08b8a3582",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Demás valores representativos de la participación en fondos propios de cualquier tipo de entidad."
         },
         "art-17": {
@@ -14491,16 +14519,20 @@
           "kind": "art",
           "label": "art. 25",
           "line": 476,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_taxable_base.catala_en.md",
-              "ticket_id": "W5-IP-07",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_taxable_base",
+              "module_path": "src/ip/2026/ip_taxable_base.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-07"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "cf4fdd6ff6035e974ffce9bd7ebd16439519139e15457acfbd9bf95d4f9431fd",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Valoración de las deudas."
         },
         "art-26": {
@@ -14813,16 +14845,20 @@
           "kind": "art",
           "label": "art. 7",
           "line": 318,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_asset_attribution.catala_en.md",
-              "ticket_id": "W5-IP-06",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_asset_attribution",
+              "module_path": "src/ip/2026/ip_asset_attribution.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-06"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "ce46f9531dca211aee34b93adcda5ef98baf35d9896145e677ffca2b084fc173",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Titularidad de los elementos patrimoniales."
         },
         "art-8": {
@@ -14831,16 +14867,20 @@
           "kind": "art",
           "label": "art. 8",
           "line": 330,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_asset_attribution.catala_en.md",
-              "ticket_id": "W5-IP-06",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_asset_attribution",
+              "module_path": "src/ip/2026/ip_asset_attribution.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-06"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "88805473c8860d667e573cd923410ddf998b840cc4bdad2820adf6105c0f557b",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Bienes o derechos adquiridos con precio aplazado o reserva de dominio."
         },
         "art-9": {
@@ -14849,16 +14889,20 @@
           "kind": "art",
           "label": "art. 9",
           "line": 340,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ip/2026/ip_taxable_base.catala_en.md",
-              "ticket_id": "W5-IP-07",
-              "wave": "5"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Ip_taxable_base",
+              "module_path": "src/ip/2026/ip_taxable_base.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-07"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "27b218230e32deee161d1b9d93076da06b38e093ec645818e699479c32168901",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Concepto."
         }
       },
@@ -32549,6 +32593,37 @@
       "coverage_state": "contrastado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
+      "module_name": "Ip_asset_attribution",
+      "module_path": "src/ip/2026/ip_asset_attribution.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1991-14392",
+          "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
+          "legalize_path": "es/48/BOE-A-1991-14392.md",
+          "norm_id": "IP_19_1991",
+          "precepts": [
+            "art-7",
+            "art-8"
+          ],
+          "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W5-IP-06"
+      ],
+      "wave": "5"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
       "module_name": "Ip_business_and_shareholding_exemption",
       "module_path": "src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md",
       "norms": [
@@ -32600,6 +32675,38 @@
       ],
       "ticket_ids": [
         "W5-IP-14"
+      ],
+      "wave": "5"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Ip_deposits_and_fixed_income",
+      "module_path": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1991-14392",
+          "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
+          "legalize_path": "es/48/BOE-A-1991-14392.md",
+          "norm_id": "IP_19_1991",
+          "precepts": [
+            "art-12",
+            "art-13",
+            "art-14"
+          ],
+          "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W5-IP-09"
       ],
       "wave": "5"
     },
@@ -32849,6 +32956,37 @@
       "coverage_state": "contrastado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
+      "module_name": "Ip_real_estate_and_business_valuation",
+      "module_path": "src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1991-14392",
+          "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
+          "legalize_path": "es/48/BOE-A-1991-14392.md",
+          "norm_id": "IP_19_1991",
+          "precepts": [
+            "art-10",
+            "art-11"
+          ],
+          "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W5-IP-08"
+      ],
+      "wave": "5"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
       "module_name": "Ip_rights_and_options",
       "module_path": "src/ip/2026/ip_rights_and_options.catala_en.md",
       "norms": [
@@ -32870,6 +33008,68 @@
       ],
       "ticket_ids": [
         "W5-IP-13"
+      ],
+      "wave": "5"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Ip_shares_valuation",
+      "module_path": "src/ip/2026/ip_shares_valuation.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1991-14392",
+          "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
+          "legalize_path": "es/48/BOE-A-1991-14392.md",
+          "norm_id": "IP_19_1991",
+          "precepts": [
+            "art-15",
+            "art-16"
+          ],
+          "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W5-IP-10"
+      ],
+      "wave": "5"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Ip_taxable_base",
+      "module_path": "src/ip/2026/ip_taxable_base.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1991-14392",
+          "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
+          "legalize_path": "es/48/BOE-A-1991-14392.md",
+          "norm_id": "IP_19_1991",
+          "precepts": [
+            "art-25",
+            "art-9"
+          ],
+          "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W5-IP-07"
       ],
       "wave": "5"
     },
@@ -37048,42 +37248,42 @@
       "auditado_without_auditor_json": 70,
       "by_state": {
         "auditado": 425,
-        "contrastado": 27,
+        "contrastado": 32,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 38,
         "validado_aeat": 11
       },
-      "planned_without_src_file": 14,
+      "planned_without_src_file": 9,
       "skeletons_only": 4,
-      "total_in_src": 501,
-      "with_effective_catala": 497
+      "total_in_src": 506,
+      "with_effective_catala": 502
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 8.9,
-      "verified_of_total": 8.4,
-      "with_module_of_computational": 9.7,
-      "with_module_of_total": 9.1
+      "verified_of_computational": 9.1,
+      "verified_of_total": 8.5,
+      "with_module_of_computational": 9.9,
+      "with_module_of_total": 9.3
     },
     "precepts": {
       "auditado": 573,
       "auditado_with_auditor_report": 379,
       "computational": 6898,
-      "contrastado": 41,
+      "contrastado": 52,
       "en_curso": 2,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6282,
+      "pendiente": 6271,
       "pendiente_with_code": 46,
       "pendiente_with_module": 54,
-      "pendiente_without_module": 6228,
-      "planned_only": 17,
+      "pendiente_without_module": 6217,
+      "planned_only": 6,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 662,
-      "with_module": 670
+      "with_effective_catala": 673,
+      "with_module": 681
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",

@@ -110,6 +110,8 @@ declaration scope BizkaiaBenefitInKindValuation:
   # Art. 60.2.b): 20 % anual del coste y reducción del 30 % en vehículos eléctricos.
   input electric_or_fuel_cell_vehicle content boolean
   input months_of_use_for_particular_purposes content integer
+  # Art. 60.2.b): valoraciones acumuladas por el uso anterior cuando después se entrega el vehículo.
+  input prior_vehicle_use_valuation content money
   input particular_and_business_use content boolean
   # Art. 60.2.c): préstamos con tipos inferiores al legal del dinero, «la diferencia entre el
   # interés pagado y el interés legal del dinero vigente en el período», con suelo 0,00.
@@ -166,7 +168,7 @@ scope BizkaiaBenefitInKindValuation:
           (if employee_lives_in_the_same_property
            then Money.min of (property_tax_value * 8%), (other_gross_employment_income * 10%)
            else property_tax_value * 8%) + housing_consumption_costs)
-      -- VehicleDelivered: decimal of cost_for_the_payer
+      -- VehicleDelivered: Decimal.max of 0.0, ((decimal of cost_for_the_payer) - (decimal of prior_vehicle_use_valuation))
       -- VehicleForUse:
         (decimal of cost_for_the_payer) * annual_vehicle_percentage
           * ((decimal of months_of_use_for_particular_purposes) / 12.0)

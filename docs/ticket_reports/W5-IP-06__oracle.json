@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W5-IP-06",
+  "role": "oracle",
+  "module": "Ip_asset_attribution",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "7",
+      "summary": "Los bienes comunes se atribuyen por mitad salvo que se justifique otra cuota; el precio aplazado corresponde íntegro al adquirente y la deuda aplazada al adquirente, y el crédito al vendedor.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 5.96
+    },
+    {
+      "command": "clerk test --backend ocaml (no está disponible el módulo productor en esta rama Oracle)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

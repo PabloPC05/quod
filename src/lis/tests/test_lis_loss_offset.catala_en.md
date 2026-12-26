@@ -1002,4 +1002,31 @@ scope Test_Lis_Loss_Offset_Una_Sola_Base_Pendiente:
     [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $1,000.00 }]
   assertion result.applied_loss_offset = $1,000.00
   assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.00 }]
+
+#[test]
+declaration scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo:
+  # Art. 26.1 y 26.5: el reparto por elemento asigna el céntimo residual sin alterar el total.
+  definition result.prior_taxable_base equals $1.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $1.00 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $1.00 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $1.00 }]
+  assertion result.applied_loss_offset = $1.00
+  assertion result.remaining_negative_bases =
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.67 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.67 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.66 }]
+
 ```

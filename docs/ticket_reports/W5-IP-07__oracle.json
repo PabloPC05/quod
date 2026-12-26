@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W5-IP-07",
+  "role": "oracle",
+  "module": "Ip_taxable_base",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9 y 25",
+      "summary": "La base es la diferencia entre bienes y derechos y las cargas y deudas deducibles; las deudas solo se deducen si están justificadas y se excluyen las ligadas a bienes exentos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "25.3",
+      "summary": "El texto no concreta la base ni el nivel de agregación de la proporción para deudas ligadas a bienes parcialmente exentos; la spec usa el valor exento sobre el total computado (A-9, ADR 055).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 5.96
+    },
+    {
+      "command": "clerk test --backend ocaml (no está disponible el módulo productor en esta rama Oracle)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

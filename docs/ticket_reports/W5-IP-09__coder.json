@@ -1,0 +1,54 @@
+{
+  "ticket_id": "W5-IP-09",
+  "role": "coder",
+  "module": "Ip_deposits_and_fixed_income",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "12",
+      "summary": "El depósito toma el mayor entre el saldo al devengo y el saldo medio ajustado por retiradas aplicables y préstamos ingresados en el trimestre.",
+      "adr": null
+    },
+    {
+      "article": "13–14",
+      "summary": "Los valores negociados usan el precio medio del cuarto trimestre y los demás el nominal más las primas de amortización o reembolso.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ip/2026/ip_asset_attribution.catala_en.md --file src/ip/2026/ip_taxable_base.catala_en.md --file src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md --file src/ip/2026/ip_deposits_and_fixed_income.catala_en.md --file src/ip/2026/ip_shares_valuation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l304",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l304 --backend ocaml src/ip/tests/test_ip_asset_attribution.catala_en.md src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income.catala_en.md src/ip/tests/test_ip_shares_valuation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l304 --backend python src/ip/tests/test_ip_asset_attribution.catala_en.md src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income.catala_en.md src/ip/tests/test_ip_shares_valuation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l304 --backend c src/ip/tests/test_ip_asset_attribution.catala_en.md src/ip/tests/test_ip_taxable_base.catala_en.md src/ip/tests/test_ip_real_estate_and_business_valuation.catala_en.md src/ip/tests/test_ip_deposits_and_fixed_income.catala_en.md src/ip/tests/test_ip_shares_valuation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

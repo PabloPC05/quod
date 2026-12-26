@@ -17,9 +17,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 614/6898 (8.9%) | 670/6898 (9.7%) | 6898 | `validado_aeat`: 0 · `auditado`: 573 · `contrastado`: 41 · `en_curso`: 2 · `pendiente`: 6282 (54 en `src/`, 17 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 614/7343 (8.4%) | 670/7343 (9.1%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `██████████████████▓░` | 463/515 (89.9%) | 501/515 (97.3%) | 515 | `validado_aeat`: 11 · `auditado`: 425 (355 con `__auditor.json`, 70 heredados) · `pendiente`: 38 (34 con código, 4 esqueletos) · planif. sin `src/`: 14 |
+| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 625/6898 (9.1%) | 681/6898 (9.9%) | 6898 | `validado_aeat`: 0 · `auditado`: 573 · `contrastado`: 52 · `en_curso`: 2 · `pendiente`: 6271 (54 en `src/`, 6 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 625/7343 (8.5%) | 681/7343 (9.3%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `██████████████████▓░` | 468/515 (90.9%) | 506/515 (98.3%) | 515 | `validado_aeat`: 11 · `auditado`: 425 (355 con `__auditor.json`, 70 heredados) · `pendiente`: 38 (34 con código, 4 esqueletos) · planif. sin `src/`: 9 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -31,7 +31,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 348/354 (98.3%) | `████████████████████` | 348/354 (98.3%) | `val`: 0 · `aud`: 322 · `con`: 26 · `cur`: 0 · `pen`: 6 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `███████████▓▓▓▓▓▓▓░░` | 30/57 (52.6%) | `███████████▓▓▓▓▓▓▓░░` | 50/92 (54.3%) | `val`: 0 · `aud`: 50 · `con`: 0 · `cur`: 1 · `pen`: 41 |
-| Oleada 5 — ISD donaciones, IP e ITSGF | `███████████▓▓▓▓▓▓▓░░` | 23/42 (54.8%) | `███████████▓▓▓▓▓░░░░` | 31/56 (55.4%) | `val`: 0 · `aud`: 16 · `con`: 15 · `cur`: 1 · `pen`: 24 |
+| Oleada 5 — ISD donaciones, IP e ITSGF | `█████████████▓▓▓▓▓▓▓` | 28/42 (66.7%) | `███████████████▓▓▓▓▓` | 42/56 (75.0%) | `val`: 0 · `aud`: 16 · `con`: 26 · `cur`: 1 · `pen`: 13 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
@@ -56,7 +56,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
 | `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `████████░░░░░░░░░░░░` | 75/196 (38.3%) | 75/202 (37.1%) | 0/49/26/0/121 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
-| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `███████▓▓▓░░░░░░░░░░` | 15/44 (34.1%) | 15/47 (31.9%) | 0/0/15/0/29 |
+| `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `████████████▓▓▓░░░░░` | 26/44 (59.1%) | 26/47 (55.3%) | 0/0/26/0/18 |
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `████░░░░░░░░░░░░░░░░` | 9/47 (19.1%) | 9/53 (17.0%) | 0/9/0/0/38 |
 | `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `▓▓░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/21 (0.0%) | 0/0/0/1/11 |
 | `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `▓░░░░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
@@ -882,11 +882,11 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | W5-IP-03 | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | `contrastado` |
 | W5-IP-04 | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | `contrastado` |
 | W5-IP-05 | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | `contrastado` |
-| W5-IP-06 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | `pendiente` |
-| W5-IP-07 | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` | `pendiente` |
-| W5-IP-08 | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` | `pendiente` |
-| W5-IP-09 | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` | `pendiente` |
-| W5-IP-10 | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` | `pendiente` |
+| W5-IP-06 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | `contrastado` |
+| W5-IP-07 | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` | `contrastado` |
+| W5-IP-08 | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` | `contrastado` |
+| W5-IP-09 | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` | `contrastado` |
+| W5-IP-10 | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` | `contrastado` |
 | W5-IP-11 | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` | `contrastado` |
 | W5-IP-12 | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | `contrastado` |
 | W5-IP-13 | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` | `contrastado` |

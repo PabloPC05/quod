@@ -300,44 +300,70 @@ scope LisLossOffset:
         (Money.min of (total_pending_negative_bases,
            (Money.min of (positive_base, applicable_offset_limit))))
 
-  # Art. 26.1 con el art. 26.5, el ADR 011 §5 y el ADR 025 §2.4: saldo por elemento, aplicando primero
-  # las bases de generación más antigua. El importe que alcanza a un ejercicio es el que no han
-  # consumido los ejercicios anteriores, y el que alcanza a cada elemento es el del ejercicio repartido
-  # a prorrata de su importe: así el importe compensado se descuenta una sola vez por elemento y el
-  # total del ejercicio no depende de la posición en la lista (nota 9). El suelo de `$0` impide un
-  # saldo negativo (nota 10).
+  # Art. 26.1 con el art. 26.5 y el ADR 011 §5: las bases se aplican por año de generación,
+  # primero las más antiguas. Dentro del mismo año se reparte proporcionalmente en céntimos; el
+  # último elemento de ese año recibe el residuo de redondeo, para que la suma descontada sea
+  # exactamente applied_to_this_year y no altere los saldos futuros.
   definition remaining_negative_bases equals
-    map each carryforward among pending_negative_bases to
-      LisNegativeBaseCarryforward {
-        -- generation_tax_year: carryforward.generation_tax_year
-        -- pending_amount:
-          (let year_total equals
-             Money.sum of
-               (map each sibling among pending_negative_bases to
-                  (if sibling.generation_tax_year = carryforward.generation_tax_year
-                   then Money.max of $0, (sibling.pending_amount)
-                   else $0))
-           in
-           let applied_to_older_years equals
-             Money.min of (applied_loss_offset,
-               (Money.sum of
-                 (map each older among pending_negative_bases to
-                    (if older.generation_tax_year < carryforward.generation_tax_year
-                     then Money.max of $0, (older.pending_amount)
-                     else $0))))
-           in
-           let applied_to_this_year equals
-             Money.max of $0,
-               (Money.min of (year_total,
-                 (applied_loss_offset - applied_to_older_years)))
-           in
-           if year_total > $0
-           then
-             Money.max of $0,
-               ((Money.max of $0, (carryforward.pending_amount))
-                 * ((year_total - applied_to_this_year) / year_total))
-           else $0)
-      }
+    map each position among
+      (List.sequence of 1, ((number of pending_negative_bases) + 1)) to
+      (let carryforward equals List.nth_element of pending_negative_bases, position in
+       match carryforward with pattern
+       -- Absent: LisNegativeBaseCarryforward { -- generation_tax_year: 0 -- pending_amount: $0.00 }
+       -- Present content current:
+         (let year_total equals
+            Money.sum of
+              (map each sibling among pending_negative_bases to
+                 (if sibling.generation_tax_year = current.generation_tax_year
+                  then Money.max of $0, sibling.pending_amount
+                  else $0))
+          in
+          let applied_to_older_years equals
+            Money.min of (applied_loss_offset,
+              (Money.sum of
+                (map each older among pending_negative_bases to
+                   (if older.generation_tax_year < current.generation_tax_year
+                    then Money.max of $0, older.pending_amount
+                    else $0))))
+          in
+          let applied_to_this_year equals
+            Money.max of $0,
+              (Money.min of (year_total, applied_loss_offset - applied_to_older_years))
+          in
+          let earlier_allocations equals
+            Money.min of (applied_to_this_year,
+              (Money.sum of
+                (map each earlier_position among
+                  (List.sequence of 1, position) to
+                  (let earlier equals List.nth_element of pending_negative_bases, earlier_position in
+                   match earlier with pattern
+                   -- Absent: $0.00
+                   -- Present content prior:
+                     if prior.generation_tax_year = current.generation_tax_year
+                       and year_total > $0
+                     then $1.00 * ((decimal of (Money.max of $0, prior.pending_amount))
+                       * ((decimal of applied_to_this_year) / (decimal of year_total)))
+                     else $0.00))))
+          in
+          let is_last_of_year equals
+            not (exists later_position among
+              (List.sequence of (position + 1), ((number of pending_negative_bases) + 1)) such that
+              match (List.nth_element of pending_negative_bases, later_position) with pattern
+              -- Absent: false
+              -- Present content later:
+                later.generation_tax_year = current.generation_tax_year)
+          in
+          let allocated_to_current equals
+            if year_total = $0 then $0.00
+            else if is_last_of_year then Money.max of $0, (applied_to_this_year - earlier_allocations)
+            else Money.min of (Money.max of $0, (applied_to_this_year - earlier_allocations)),
+              ($1.00 * ((decimal of (Money.max of $0, current.pending_amount))
+                * ((decimal of applied_to_this_year) / (decimal of year_total))))
+          in
+          LisNegativeBaseCarryforward {
+            -- generation_tax_year: current.generation_tax_year
+            -- pending_amount: Money.max of $0, (current.pending_amount - allocated_to_current)
+          }))
 ```
 
 ## Artículo 25. Reserva de capitalización

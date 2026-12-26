@@ -1600,6 +1600,33 @@ scope Test_Oracle_IS_W4IS05_Remaining_Two_Entries_Same_Year:
       -- generation_tax_year: 2020
       -- pending_amount: $0.00
     }]
+
+#[test]
+declaration scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo_Oracle:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo_Oracle:
+  # Art. 26.1 y 26.5: el reparto por elemento asigna el céntimo residual sin alterar el total.
+  definition result.prior_taxable_base equals $1.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $1.00 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $1.00 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $1.00 }]
+  assertion result.applied_loss_offset = $1.00
+  assertion result.remaining_negative_bases =
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.67 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.67 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.66 }]
+
 ```
 
 ## 13. Cobertura de umbrales, clases de entrada y lo que no se puede probar aquí
@@ -1644,7 +1671,7 @@ por elemento del saldo con el ejercicio agotado en `$0.00` (§11 y §12), y el o
 preservado aunque la entrada llegue desordenada (§12).
 
 **Errores que esta red evita.** Un `clerk test` sobre este fichero no puede dar «0 fallos sobre cero
-casos»: los treinta y cinco escenarios llevan el atributo exacto `#[test]` dentro de un bloque `catala`.
+casos»: los treinta y seis escenarios llevan el atributo exacto `#[test]` dentro de un bloque `catala`.
 Ningún `money` del fichero lleva tres decimales ni el literal `€`, y ningún importe intermedio se
 encadena: los dos límites se escriben ya redondeados porque son importes legales (ADR 003 §3.c.2).
 
@@ -1687,12 +1714,9 @@ Quedan dos notas que no son discrepancias entre la spec y la ley, sino límites 
   ejercicio económico (art. 27.1) y el ejercicio no pasa de doce meses (art. 34.3 del Código de
   Comercio, que no está en `sources/`). Este fichero no prueba ningún período de más de 366 días.
 
-**Una observación que este fichero no asevera.** El ADR 025 §2.6 documenta un defecto del módulo que
-ninguna de las dos partes había probado: con **dos entradas del mismo ejercicio** y compensación
-**parcial**, el importe compensado se descuenta una vez por entrada y el saldo sale corto (con
-`[2020: $400,000.00; 2020: $400,000.00]` y `$400,000.00` compensados, el saldo correcto es
-`$400,000.00` y el módulo devuelve `$0.00`). La regla ya está fijada —§2.4.3, el importe se descuenta
-una sola vez— y `Remaining_Two_Entries_Same_Year` prueba el caso en que las dos entradas se agotan,
-donde el defecto no se manifiesta. La aserción del caso parcial no se escribe aquí porque el Coder no
-se relanza en esta ronda y el ADR no le pide esa corrección: queda como el caso que la auditoría
-*streaming* debe cruzar antes de fusionar.
+**Redondeo del reparto por elemento.** El residuo de céntimos se asigna al último elemento del
+mismo ejercicio en el orden de entrada. `Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo_Oracle`
+prueba tres saldos de `$1.00` y `$1.00` compensado: dos elementos absorben `$0.33` y el último `$0.34`,
+de modo que quedan `$0.67`, `$0.67` y `$0.66` y el saldo agregado conserva exactamente los `$2.00`.
+La misma regla hace que el reparto proporcional de entradas duplicadas de `Remaining_Two_Entries_Same_Year`
+no descuente el límite una vez por elemento.
