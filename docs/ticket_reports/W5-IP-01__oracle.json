@@ -1,0 +1,43 @@
+{
+  "ticket_id": "W5-IP-01",
+  "role": "oracle",
+  "module": "Ip_taxable_event",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "3",
+      "summary": "Se mantiene el signo del patrimonio neto; la presunción suma los bienes previos solo cuando no consta prueba de transmisión o pérdida.",
+      "adr": null
+    },
+    {
+      "article": "3",
+      "summary": "La suma de importes money ya redondeados no introduce operaciones compuestas; se conserva la precisión conforme a ADR 003 §3.d.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3, párrafo 2",
+      "summary": "El contrato publica la presunción y el valor presumido por separado; su uso canónico por el Integrador permanece abierto (duda A-7).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck / clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

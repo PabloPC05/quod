@@ -1,0 +1,75 @@
+{
+  "ticket_id": "W5-IP-21",
+  "role": "coder",
+  "module": "Itsgf_taxable_event",
+  "thresholds_verified": [
+    "$3,000,000.00",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "3.Uno y Tres",
+      "summary": "El umbral de sujeción es estrictamente superior a 3.000.000 euros; el sujeto debe ser persona física y sujeto del IP. La riqueza neta se publica separada de los bienes presumidos para que el integrador decida su uso.",
+      "adr": null
+    },
+    {
+      "article": "3.Tres",
+      "summary": "La continuidad presume el valor previo solo sin prueba de transmisión o pérdida; un valor de activos previo negativo queda en cero por el dominio de esa magnitud.",
+      "adr": "003"
+    },
+    {
+      "article": "3.Cuatro",
+      "summary": "Los bienes exentos del IP se publican por remisión, sin recalcular la exención.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3.Tres",
+      "summary": "El contrato expone por separado el valor de los bienes presumidos y no fija cómo se incorpora al patrimonio neto (duda A-7 del Planner).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3.Veintiocho",
+      "summary": "La vigencia futura del ITSGF queda fuera del cálculo del ejercicio 2026 (duda A-11 del Planner).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ip/2026/ip_insurance_and_market_assets.catala_en.md --file src/ip/2026/ip_art_and_residual_assets.catala_en.md --file src/ip/2026/ip_rights_and_options.catala_en.md --file src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md --file src/ip/2026/ip_assessment_regime.catala_en.md --file src/ip/2026/itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l307",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l307 --backend ocaml src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l307 --backend python src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l307 --backend c src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --build-dir /tmp/quod-build-l307 --backend ocaml src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md && clerk test --build-dir /tmp/quod-build-l307 --backend python src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md && clerk test --build-dir /tmp/quod-build-l307 --backend c src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

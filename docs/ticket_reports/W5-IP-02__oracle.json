@@ -1,0 +1,29 @@
+{
+  "ticket_id": "W5-IP-02",
+  "role": "oracle",
+  "module": "Ip_taxpayer",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "5.1.b)",
+      "summary": "Los valores no negociados se consideran situados en España desde una proporción inmobiliaria española de 50 % inclusive.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck / clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

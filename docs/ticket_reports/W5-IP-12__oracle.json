@@ -1,0 +1,34 @@
+{
+  "ticket_id": "W5-IP-12",
+  "role": "oracle",
+  "module": "Ip_art_and_residual_assets",
+  "thresholds_verified": [
+    "100 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "19",
+      "summary": "Una obra original de las clases enumeradas califica como objeto de arte. Una antigüedad exige más de cien años y que sus características originales fundamentales no se hayan alterado durante los cien últimos años.",
+      "adr": null
+    },
+    {
+      "article": "24",
+      "summary": "Los demás bienes y derechos de contenido económico atribuibles al sujeto pasivo se valoran por su precio de mercado en la fecha del devengo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "Cálculo manual de casos desde la spec congelada y el texto literal fijado de la LIP",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Catala 1.3.2 typecheck of this Oracle file against temporary public declarations reconstructed only from the frozen catala_metadata; no Coder implementation was read",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

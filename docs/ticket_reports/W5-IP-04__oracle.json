@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W5-IP-04",
+  "role": "oracle",
+  "module": "Ip_business_and_shareholding_exemption",
+  "thresholds_verified": [
+    "5 %",
+    "20 %",
+    "50 %",
+    "90 días"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.8.Dos.b)",
+      "summary": "Los umbrales de participación individual y familiar son inclusivos: al menos 5 % o 20 %, respectivamente.",
+      "adr": null
+    },
+    {
+      "article": "4.8.Dos.c)",
+      "summary": "La remuneración por dirección debe superar estrictamente el 50 %; la igualdad no cumple el requisito.",
+      "adr": null
+    },
+    {
+      "article": "4.8.Dos, párrafo 5",
+      "summary": "La proporción de activos netos necesarios se mantiene como decimal y se aplica en un único producto con money, según ADR 003 §3.d.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.8.Dos.a)",
+      "summary": "Los umbrales de 10 años y 90 % no tienen campos numéricos en la catala-metadata congelada, por lo que no se pueden probar por sus cuatro fronteras en este ticket.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck / clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

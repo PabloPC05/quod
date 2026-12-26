@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W5-IP-15",
+  "role": "coder",
+  "module": "Ip_assessment_regime",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "26",
+      "summary": "La estimación indirecta aplica cuando concurren los hechos del art. 50 LGT; en otro caso rige estimación directa.",
+      "adr": null
+    },
+    {
+      "article": "27",
+      "summary": "La tasación pericial queda disponible para las clases de los arts. 18, 19 y 24 y se excluye cuando se usan las tablas oficiales del art. 18.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ip/2026/ip_insurance_and_market_assets.catala_en.md --file src/ip/2026/ip_art_and_residual_assets.catala_en.md --file src/ip/2026/ip_rights_and_options.catala_en.md --file src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md --file src/ip/2026/ip_assessment_regime.catala_en.md --file src/ip/2026/itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l307",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l307 --backend ocaml src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l307 --backend python src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l307 --backend c src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md src/ip/tests/test_ip_art_and_residual_assets.catala_en.md src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md src/ip/tests/test_ip_assessment_regime.catala_en.md src/ip/tests/test_itsgf_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --build-dir /tmp/quod-build-l307 --backend ocaml src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md && clerk test --build-dir /tmp/quod-build-l307 --backend python src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md && clerk test --build-dir /tmp/quod-build-l307 --backend c src/ip/tests/test_ip_rights_and_options.catala_en.md src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

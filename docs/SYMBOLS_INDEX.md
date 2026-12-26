@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 490 |
-| Scopes | 1091 |
+| Módulos | 501 |
+| Scopes | 1107 |
 | Estructuras | 102 |
-| Enumeraciones | 126 |
-| Variantes de enumeración | 595 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10674 |
+| Enumeraciones | 129 |
+| Variantes de enumeración | 603 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10798 |
 
 ## 1. Resumen por módulo
 
@@ -383,15 +383,26 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Navarre_transparency` | `src/ccaa/2026/navarra/navarre_transparency.catala_en.md` | 1 | 0 | 0 | — |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` | 1 | 0 | 2 | — |
+| `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` | 1 | 0 | 1 | `Fiscal_types` |
 | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` | 3 | 0 | 0 | — |
 | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` | 2 | 0 | 0 | — |
 | `Itsgf_taxable_base` | `src/ip/2026/itsgf_taxable_base.catala_en.md` | 1 | 0 | 0 | — |
+| `Itsgf_taxable_event` | `src/ip/2026/itsgf_taxable_event.catala_en.md` | 2 | 0 | 0 | `Ip_taxpayer` |
 | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | 3 | 1 | 1 | — |
 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | 3 | 0 | 0 | — |
 | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` | 1 | 0 | 1 | — |
@@ -8106,6 +8117,102 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Ip_art_and_residual_assets` — `src/ip/2026/ip_art_and_residual_assets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpArtAndAntiquesValue`**
+
+- entradas: `age_years` (integer), `is_original_work` (boolean), `market_value` (money), `original_characteristics_unmodified` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `art_and_antiques_value` (money), `qualifies_as_art_or_antique` (boolean)
+
+**`IpResidualAssetsValue`**
+
+- entradas: `market_price` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `residual_assets_value` (money)
+
+### `Ip_assessment_regime` — `src/ip/2026/ip_assessment_regime.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpBaseAssessmentRegime`**
+
+- entradas: `article_50_lgt_circumstances_present` (boolean), `asset_class` (IpAssetClass), `uses_official_tables_article_18` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `assessment_regime` (IpAssessmentRegime), `pericial_valuation_available` (boolean)
+
+#### Enumeraciones
+
+**`IpAssessmentRegime`**
+
+- variantes: `Direct`, `Indirect`
+
+**`IpAssetClass`**
+
+- variantes: `MovableMarketValued`, `ArtAntiqueOrResidual`, `OtherAssets`
+
+### `Ip_business_and_shareholding_exemption` — `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpBusinessAssetsExemption`**
+
+- entradas: `activity_exercised_habitually_personally_and_directly` (boolean), `activity_income` (money), `business_assets_value` (money), `other_income_excluding_participation_remuneration` (money), `spouse_common_assets_used_in_activity` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `activity_is_main_income_source` (boolean), `business_assets_exempt_value` (money)
+
+**`IpShareholdingExemption`**
+
+- entradas: `asset_management_days` (integer), `business_and_professional_income` (money), `business_assets_net_of_debts_value` (money), `director_remuneration` (money), `entity_is_asset_management_company` (boolean), `entity_net_equity_value` (money), `family_group_member_directs_and_is_remunerated` (boolean), `family_group_stake` (decimal), `shareholding_value` (money), `shares_valued_per_article_16_1` (money), `taxpayer_directs_entity` (boolean), `taxpayer_individual_stake` (decimal)
+- internos: `shareholding_conditions_met_by_direction` (boolean), `shareholding_conditions_met_by_entity` (boolean), `shareholding_conditions_met_by_stake` (boolean)
+- sub-scopes: —
+- salidas: `exempt_proportion` (decimal), `shareholding_conditions_met` (boolean), `shareholding_exempt_value` (money)
+
+### `Ip_concessions_and_intangible_rights` — `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpAcquiredIntangibleRightsValue`**
+
+- entradas: `acquisition_value` (money), `rights_affected_to_business` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `acquired_intangible_rights_value` (money)
+
+**`IpConcessionsValue`**
+
+- entradas: `concession_value_per_itp` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `concessions_value` (money)
+
+### `Ip_exempt_assets` — `src/ip/2026/ip_exempt_assets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpExemptAssets`**
+
+- entradas: `art_objects_below_ley_16_1985_26_4_threshold` (boolean), `art_objects_deposited_in_museum` (boolean), `art_objects_value` (money), `artwork_owned_by_author` (boolean), `collective_insurance_pension_commitments_value` (money), `company_prevision_plan_rights_value` (money), `dependency_insurance_rights_value` (money), `deposit_years` (integer), `historical_heritage_asset_value` (money), `historical_heritage_registered` (boolean), `household_goods_value` (money), `industrial_property_affected_to_business` (boolean), `industrial_property_rights_value` (money), `insured_prevision_plan_rights_value` (money), `intellectual_property_rights_value` (money), `non_resident_exempt_securities_value` (money), `pan_european_pension_rights_value` (money), `pension_plan_rights_value` (money), `protected_by_urban_planning_or_catalogue` (boolean), `regional_historical_heritage_asset_value` (money), `regional_historical_heritage_registered` (boolean), `site_asset_age_years` (integer), `within_archaeological_zone_or_historic_site` (boolean)
+- internos: `art_objects_exempt_value` (money), `historical_heritage_exempt_value` (money), `social_security_instruments_exempt_value` (money)
+- sub-scopes: —
+- salidas: `exempt_assets_value` (money)
+
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Fiscal_types`
@@ -8166,6 +8273,26 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 - sub-scopes: —
 - salidas: `regional_scale_applied` (boolean), `scale_brackets` (list of Fiscal_math.ScaleBracket)
 
+### `Ip_insurance_and_market_assets` — `src/ip/2026/ip_insurance_and_market_assets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpInsuranceAndAnnuitiesValue`**
+
+- entradas: `annuity_capitalization_value` (money), `annuity_comes_from_life_insurance` (boolean), `mathematical_provision_value` (money), `policyholder_can_exercise_full_surrender` (boolean), `surrender_value` (money), `temporary_policy_only_death_or_disability` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `annuity_value` (money), `insurance_value` (money)
+
+**`IpMarketValuedMovables`**
+
+- entradas: `market_value` (money), `official_table_value` (money), `uses_official_used_vehicle_tables` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `movables_value` (money), `official_tables_applied` (boolean)
+
 ### `Ip_irpf_joint_limit` — `src/ip/2026/ip_irpf_joint_limit.catala_en.md`
 
 Dependencias: —
@@ -8198,6 +8325,64 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `liquidable_base` (money)
+
+### `Ip_primary_residence_exemption` — `src/ip/2026/ip_primary_residence_exemption.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpPrimaryResidenceExemption`**
+
+- entradas: `primary_residence_value` (money), `qualifies_as_primary_residence` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `exempt_value` (money), `taxable_value` (money)
+
+### `Ip_rights_and_options` — `src/ip/2026/ip_rights_and_options.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpRightsAndOptionsValue`**
+
+- entradas: `nude_property_value_per_itp` (money), `option_value_per_itp` (money), `underlying_asset_value` (money), `usufruct_value_per_itp` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `options_value` (money), `rights_value` (money)
+
+### `Ip_taxable_event` — `src/ip/2026/ip_taxable_event.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpTaxableEvent`**
+
+- entradas: `net_wealth` (money), `prior_accrual_assets_value` (money), `subject_is_natural_person` (boolean), `transmission_or_loss_proven` (boolean)
+- internos: `assets_to_presume` (money), `continuity_presumed` (boolean)
+- sub-scopes: —
+- salidas: `presumed_assets_value` (money), `presumption_of_continuity` (boolean), `subject_to_ip` (boolean), `taxable_net_wealth` (money)
+
+### `Ip_taxpayer` — `src/ip/2026/ip_taxpayer.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IpTaxpayerObligation`**
+
+- entradas: `holds_assets_situated_in_spain` (boolean), `is_state_representative_abroad` (boolean), `opt_to_keep_personal_obligation` (boolean), `residence_territory` (Fiscal_types.ResidenceTerritory), `shares_spanish_real_estate_ratio` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `obligation_type` (IpObligationType), `shares_located_in_spain` (boolean), `taxes_worldwide_wealth` (boolean)
+
+#### Enumeraciones
+
+**`IpObligationType`**
+
+- variantes: `Personal`, `Real`, `NoObligation`
 
 ### `Itsgf_gross_tax` — `src/ip/2026/itsgf_gross_tax.catala_en.md`
 
@@ -8292,6 +8477,26 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `net_wealth` (money), `taxable_base` (money)
+
+### `Itsgf_taxable_event` — `src/ip/2026/itsgf_taxable_event.catala_en.md`
+
+Dependencias: `Ip_taxpayer`
+
+#### Scopes
+
+**`ItsgfExemptAssets`**
+
+- entradas: `ip_exempt_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `exempt_assets_value` (money)
+
+**`ItsgfTaxableEvent`**
+
+- entradas: `ip_obligation_type` (Ip_taxpayer.IpObligationType), `net_wealth` (money), `prior_accrual_assets_value` (money), `subject_is_natural_person` (boolean), `transmission_or_loss_proven` (boolean)
+- internos: `assets_to_presume` (money), `continuity_presumed` (boolean)
+- sub-scopes: —
+- salidas: `meets_wealth_threshold` (boolean), `presumed_assets_value` (money), `subject_to_itsgf` (boolean), `taxable_net_wealth` (money)
 
 ### `Isd_donation_reductions` — `src/isd/2026/isd_donation_reductions.catala_en.md`
 
@@ -12947,14 +13152,31 @@ Dependencias: `Fiscal_types`
 | `InternationalDoubleTaxation` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `InternationalDoubleTaxation2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `IpAccrual` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
+| `IpAcquiredIntangibleRightsValue` | scope | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` |
+| `IpArtAndAntiquesValue` | scope | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` |
+| `IpAssessmentRegime` | enumeration | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
+| `IpAssetClass` | enumeration | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
+| `IpBaseAssessmentRegime` | scope | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
+| `IpBusinessAssetsExemption` | scope | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` |
 | `IpCeutaMelillaBonus` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
+| `IpConcessionsValue` | scope | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` |
+| `IpExemptAssets` | scope | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` |
 | `IpExemptMinimum` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
 | `IpFilingObligation` | scope | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` |
 | `IpForeignTaxDeduction` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
 | `IpGrossTax` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
+| `IpInsuranceAndAnnuitiesValue` | scope | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` |
 | `IpIrpfJointLimit` | scope | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` |
 | `IpLiquidableBase` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
+| `IpMarketValuedMovables` | scope | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` |
+| `IpObligationType` | enumeration | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` |
+| `IpPrimaryResidenceExemption` | scope | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` |
+| `IpResidualAssetsValue` | scope | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` |
+| `IpRightsAndOptionsValue` | scope | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` |
+| `IpShareholdingExemption` | scope | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` |
 | `IpStateScale` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
+| `IpTaxableEvent` | scope | `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` |
+| `IpTaxpayerObligation` | scope | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `IrregularWorkReduction2025` | scope | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
 | `IsdDonationAssetValue` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
@@ -12985,6 +13207,7 @@ Dependencias: `Fiscal_types`
 | `IsdTransferNature` | enumeration | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
 | `ItsgfAccrual` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
 | `ItsgfCeutaMelillaBonus` | scope | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` |
+| `ItsgfExemptAssets` | scope | `Itsgf_taxable_event` | `src/ip/2026/itsgf_taxable_event.catala_en.md` |
 | `ItsgfFilingObligation` | scope | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` |
 | `ItsgfForeignTaxDeduction` | scope | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` |
 | `ItsgfGrossTax` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
@@ -12993,6 +13216,7 @@ Dependencias: `Fiscal_types`
 | `ItsgfNetTaxableBase` | scope | `Itsgf_taxable_base` | `src/ip/2026/itsgf_taxable_base.catala_en.md` |
 | `ItsgfStateScale` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
 | `ItsgfTaxDue` | scope | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` |
+| `ItsgfTaxableEvent` | scope | `Itsgf_taxable_event` | `src/ip/2026/itsgf_taxable_event.catala_en.md` |
 | `IvaActivityAllocationDeduction` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
 | `IvaAffectationDeduction` | scope | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
 | `IvaAgricultureApplicability` | scope | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` |

@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W5-IP-02",
+  "role": "coder",
+  "module": "Ip_taxpayer",
+  "thresholds_verified": [
+    "50 %"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "5.1.b)",
+      "summary": "Los valores no negociados se consideran situados en España cuando la proporción de inmuebles españoles alcanza el 50 por 100; la residencia personal se conserva cuando se ejercita la opción legal.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.3",
+      "summary": "La entrada is_state_representative_abroad distingue un supuesto especial de representantes y funcionarios, pero el contrato no separa representantes españoles en el extranjero de personal extranjero en España ni aporta sus circunstancias IRPF; no se usa para inferir la clase de obligación.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ip/2026/ip_taxable_event.catala_en.md --file src/ip/2026/ip_taxpayer.catala_en.md --file src/ip/2026/ip_exempt_assets.catala_en.md --file src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md --file src/ip/2026/ip_primary_residence_exemption.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l302 --backend ocaml src/ip/tests/test_ip_taxable_event.catala_en.md src/ip/tests/test_ip_taxpayer.catala_en.md src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_primary_residence_exemption.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l302 --backend python src/ip/tests/test_ip_taxable_event.catala_en.md src/ip/tests/test_ip_taxpayer.catala_en.md src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_primary_residence_exemption.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l302 --backend c src/ip/tests/test_ip_taxable_event.catala_en.md src/ip/tests/test_ip_taxpayer.catala_en.md src/ip/tests/test_ip_exempt_assets.catala_en.md src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md src/ip/tests/test_ip_primary_residence_exemption.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l302",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

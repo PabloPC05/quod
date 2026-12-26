@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W5-IP-13",
+  "role": "oracle",
+  "module": "Ip_rights_and_options",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "20",
+      "summary": "Los valores de usufructo y nuda propiedad entran ya calculados según la remisión al ITP y AJD; el artículo no define en la LIP una fórmula numérica propia.",
+      "adr": "055"
+    },
+    {
+      "article": "23",
+      "summary": "El valor de la opción entra calculado según la remisión al ITP y AJD.",
+      "adr": "055"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "20",
+      "summary": "La spec incluye dos valores de derechos y el valor del bien subyacente, pero no define si `rights_value` publica uno de ellos, los suma o aplica otra relación. La LIP remite el cálculo al ITP y AJD y ADR 055 deja ese cálculo fuera de la oleada.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "Cálculo manual de los casos decidibles desde la spec congelada, ADR 055 y el texto literal fijado de la LIP",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Catala 1.3.2 typecheck of this Oracle file against temporary public declarations reconstructed only from the frozen catala_metadata; no Coder implementation was read",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
