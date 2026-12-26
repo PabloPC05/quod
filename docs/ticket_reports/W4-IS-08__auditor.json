@@ -13,42 +13,42 @@
   ],
   "decisions": [
     {
-      "article": "LIS 40.1 y 40.3",
-      "summary": "Las excepciones de obligación y modalidad se representan mediante label/exception; no se suprimen con condiciones negativas.",
-      "adr": "003"
+      "article": "40.1 y 40.3",
+      "summary": "Las excepciones a la obligación y a la modalidad se expresan con `label`/`exception`, con el umbral de seis millones y la excepción del art. 29.4 y 29.5.",
+      "adr": "011 §8"
     },
     {
-      "article": "LIS 40.2 y 40.3",
-      "summary": "El porcentaje de cinco séptimos se compone en decimal, multiplica la base y se convierte una vez al importe monetario final.",
-      "adr": "003"
+      "article": "40.2 y 40.3",
+      "summary": "El pago del apartado 2 resta deducciones, bonificaciones y retenciones; el del apartado 3 resta bonificaciones, retenciones, ingresos a cuenta y pagos previos. Cinco séptimos se compone en `decimal` y se convierte una vez al final.",
+      "adr": "011 §8; 003 §3.d"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` coincide literalmente con W4-IS-08 del backlog.",
+      "adr": null
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/lis/2026/lis_instalment_payment.catala_en.md",
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md --file src/lis/2026/lis_non_deductible_expenses.catala_en.md --file src/lis/2026/lis_related_party_transactions.catala_en.md --file src/lis/2026/lis_loss_offset.catala_en.md --file src/lis/2026/lis_taxable_base.catala_en.md --file src/lis/2026/lis_instalment_payment.catala_en.md",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 11.6
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend ocaml src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 20.4
     },
     {
-      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md src/iva/tests/test_iva_deduction_exercise.catala_en.md src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md src/iva/tests/test_iva_prorrata_special.catala_en.md src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md src/iva/tests/test_iva_refund.catala_en.md src/iva/tests/test_iva_refund_oracle.catala_en.md",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend python src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 17.2
     },
     {
-      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md src/iva/tests/test_iva_deduction_exercise.catala_en.md src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md src/iva/tests/test_iva_prorrata_special.catala_en.md src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md src/iva/tests/test_iva_refund.catala_en.md src/iva/tests/test_iva_refund_oracle.catala_en.md",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend c src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "LD_LIBRARY_PATH='' nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lgss/tests/test_ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md src/iva/tests/test_iva_deduction_exercise.catala_en.md src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md src/iva/tests/test_iva_prorrata_special.catala_en.md src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md src/iva/tests/test_iva_refund.catala_en.md src/iva/tests/test_iva_refund_oracle.catala_en.md",
-      "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 450.0
     }
   ]
 }

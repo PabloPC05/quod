@@ -1,0 +1,72 @@
+{
+  "ticket_id": "W4-IS-03",
+  "role": "auditor",
+  "module": "Lis_non_deductible_expenses",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "1 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "15.e)",
+      "summary": "El límite del 1 % opera sobre el agregado de atenciones a clientes o proveedores; los importes individuales se acotan antes de sumarse.",
+      "adr": "028 §7.3"
+    },
+    {
+      "article": "15.i)",
+      "summary": "La indemnización se calcula en `LisSeverancePaymentDeduction`, separada del scope general del art. 15, con el mayor entre un millón y la cuantía obligatoria por perceptor.",
+      "adr": "028 §7.1"
+    },
+    {
+      "article": "15.l)",
+      "summary": "La disminución deducible se limita al incremento previo integrado y el exceso queda no deducible.",
+      "adr": "028 §7.2"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` coincide literalmente con W4-IS-03 del backlog.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15.i), párrafo primero",
+      "summary": "El tope es por perceptor y extinción aunque los pagos abarquen varios períodos. El llamador tiene que pasar el importe acumulado; no hay historial de ejercicios en el contrato.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.i), ordinal 2.º",
+      "summary": "El scope recibe una sola cuantía obligatoria del Estatuto; si se procesan juntos perceptores con cuantías distintas, el llamador debe agruparlos o invocar el scope por grupo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md --file src/lis/2026/lis_non_deductible_expenses.catala_en.md --file src/lis/2026/lis_related_party_transactions.catala_en.md --file src/lis/2026/lis_loss_offset.catala_en.md --file src/lis/2026/lis_taxable_base.catala_en.md --file src/lis/2026/lis_instalment_payment.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 11.6
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend ocaml src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 20.4
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend python src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 17.2
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend c src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 450.0
+    }
+  ]
+}

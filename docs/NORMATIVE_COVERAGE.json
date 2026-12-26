@@ -750,8 +750,8 @@
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
-        "auditado": 21,
-        "contrastado": 18,
+        "auditado": 25,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -770,10 +770,10 @@
         "with_module_of_total": 37.1
       },
       "norm_precepts": {
-        "auditado": 42,
-        "auditado_with_auditor_report": 42,
+        "auditado": 49,
+        "auditado_with_auditor_report": 49,
         "computational": 196,
-        "contrastado": 33,
+        "contrastado": 26,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1493,10 +1493,10 @@
       "ccaa": "navarra",
       "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
       "counts": {
-        "auditado": 42,
-        "auditado_with_auditor_report": 42,
+        "auditado": 49,
+        "auditado_with_auditor_report": 49,
         "computational": 196,
-        "contrastado": 33,
+        "contrastado": 26,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -2089,17 +2089,17 @@
       "ccaa": null,
       "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
       "counts": {
-        "auditado": 2,
-        "auditado_with_auditor_report": 2,
+        "auditado": 9,
+        "auditado_with_auditor_report": 9,
         "computational": 197,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 16,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 3,
-        "pendiente": 195,
-        "pendiente_with_code": 11,
-        "pendiente_with_module": 11,
+        "pendiente": 188,
+        "pendiente_with_code": 4,
+        "pendiente_with_module": 4,
         "pendiente_without_module": 184,
         "planned_only": 0,
         "total": 213,
@@ -2114,8 +2114,8 @@
       "norm_id": "LIS_27_2014",
       "percentages": {
         "non_computational_of_total": 7.5,
-        "verified_of_computational": 1.0,
-        "verified_of_total": 0.9,
+        "verified_of_computational": 4.6,
+        "verified_of_total": 4.2,
         "with_module_of_computational": 6.6,
         "with_module_of_total": 6.1
       },
@@ -2642,8 +2642,8 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 324,
-        "contrastado": 20,
+        "auditado": 328,
+        "contrastado": 16,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -2656,8 +2656,8 @@
       "modules_with_effective_catala": 348,
       "planned_without_src_file": 6,
       "precepts_by_state": {
-        "auditado": 315,
-        "contrastado": 33,
+        "auditado": 322,
+        "contrastado": 26,
         "en_curso": 0,
         "pendiente": 6,
         "validado_aeat": 0
@@ -2670,29 +2670,29 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 21,
+        "auditado": 25,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 33,
+        "pendiente": 29,
         "validado_aeat": 0
       },
       "modules_in_src": 54,
-      "modules_progress_bar": "███████▓▓▓▓▓▓▓▓▓▓▓░░",
+      "modules_progress_bar": "█████████▓▓▓▓▓▓▓▓▓░░",
       "modules_total_scope": 57,
-      "modules_verified_pct": 36.8,
+      "modules_verified_pct": 43.9,
       "modules_with_effective_catala": 50,
       "planned_without_src_file": 3,
       "precepts_by_state": {
-        "auditado": 37,
+        "auditado": 44,
         "contrastado": 0,
         "en_curso": 1,
-        "pendiente": 54,
+        "pendiente": 47,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "████████▓▓▓▓▓▓▓▓▓▓░░",
-      "precepts_verified_pct": 40.2,
+      "precepts_progress_bar": "██████████▓▓▓▓▓▓▓▓░░",
+      "precepts_verified_pct": 47.8,
       "wave": "4"
     },
     "5": {
@@ -10711,7 +10711,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_double_taxation_deduction",
               "module_path": "src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md",
               "ticket_ids": [
@@ -10721,7 +10721,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2e808396312a4ac989c0d3adb7c289943792739b51374f0acc197ea0765db40a",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducción por doble imposición internacional."
         },
         "art-68": {
@@ -10733,7 +10733,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_pension_deductions",
               "module_path": "src/ccaa/2026/navarra/navarre_pension_deductions.catala_en.md",
               "ticket_ids": [
@@ -10743,7 +10743,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b7c8ccf2d3886b9494ae848c2875e78764228f00d36a976cd4e1b14a91a281a5",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducciones por pensiones de viudedad y por pensiones de jubilación contributivas."
         },
         "art-68-quater": {
@@ -10755,7 +10755,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_energy_and_birth_deductions",
               "module_path": "src/ccaa/2026/navarra/navarre_energy_and_birth_deductions.catala_en.md",
               "ticket_ids": [
@@ -10765,7 +10765,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1bb01c8ed733dfdcd45c062db1faea84703125d387abc9e135e7be78744e78fb",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducción por prestaciones por nacimiento y cuidado de menor."
         },
         "art-68-quinquies": {
@@ -10799,7 +10799,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_energy_and_birth_deductions",
               "module_path": "src/ccaa/2026/navarra/navarre_energy_and_birth_deductions.catala_en.md",
               "ticket_ids": [
@@ -10809,7 +10809,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "224919ea34d88615f14bd6fc2dc878ea92340f1575b85c798c1cd0f73dee2b41",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducción por las cuotas tributarias satisfechas por el Impuesto sobre el Valor de la Producción de la Energía Eléctrica."
         },
         "art-7": {
@@ -10975,7 +10975,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_tax_period_and_imputation",
               "module_path": "src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md",
               "ticket_ids": [
@@ -10985,7 +10985,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "fea966a4a83f05ec103989bab9182b95d67e108b61f6410139d50405975647f8",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Período impositivo y devengo del impuesto."
         },
         "art-77": {
@@ -10997,7 +10997,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_tax_period_and_imputation",
               "module_path": "src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md",
               "ticket_ids": [
@@ -11007,7 +11007,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4aaa70cbc0deb2667e9b1dc141012d240ca18dd392bb7c7c2da195e178bd2072",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Período impositivo inferior al año natural."
         },
         "art-78": {
@@ -11019,7 +11019,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_tax_period_and_imputation",
               "module_path": "src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md",
               "ticket_ids": [
@@ -11029,7 +11029,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "91d5d9644947474e47ddfd5d68a5d367e905dfa7f0a33be2d5a4502d613f9515",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Imputación temporal de ingresos y gastos."
         },
         "art-8": {
@@ -18755,7 +18755,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_value_corrections",
               "module_path": "src/lis/2026/lis_value_corrections.catala_en.md",
               "ticket_ids": [
@@ -18765,7 +18765,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9dc5b7f7c05fb9ebdc7f658e93ea211a16aeae60ac4c58a1fcbc04f98b62b23d",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Correcciones de valor: amortizaciones."
         },
         "art-13": {
@@ -18777,7 +18777,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_value_corrections",
               "module_path": "src/lis/2026/lis_value_corrections.catala_en.md",
               "ticket_ids": [
@@ -18787,7 +18787,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "802cf4ec15a8889e4055cd3c847d13ae6b7eb308a8e8cb6d2ff231a989ed4aa1",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Correcciones de valor: pérdida por deterioro del valor de los elementos patrimoniales."
         },
         "art-14": {
@@ -18821,7 +18821,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_non_deductible_expenses",
               "module_path": "src/lis/2026/lis_non_deductible_expenses.catala_en.md",
               "ticket_ids": [
@@ -18831,7 +18831,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6a94f299be38944a15a5e1d087d5927840739572e7a55c2c82f72d5b91a72131",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Gastos no deducibles."
         },
         "art-16": {
@@ -18843,7 +18843,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_related_party_transactions",
               "module_path": "src/lis/2026/lis_related_party_transactions.catala_en.md",
               "ticket_ids": [
@@ -18853,7 +18853,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "28ee15b7592e421484b3b0661a05ef6e4f5c5296bf5a361f9419ebc18c3da224",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Limitación en la deducibilidad de gastos financieros."
         },
         "art-17": {
@@ -18865,7 +18865,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_related_party_transactions",
               "module_path": "src/lis/2026/lis_related_party_transactions.catala_en.md",
               "ticket_ids": [
@@ -18875,7 +18875,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "818a16c899c6c0b6678243114dfe195593900cb032b1dfcc310c9ccbd13f2ea3",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Regla general y reglas especiales de valoración en los supuestos de transmisiones lucrativas y societarias."
         },
         "art-18": {
@@ -18887,7 +18887,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_related_party_transactions",
               "module_path": "src/lis/2026/lis_related_party_transactions.catala_en.md",
               "ticket_ids": [
@@ -18897,7 +18897,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3ed46a5d89484bf331be25b403e444cf3e7dd1d79670ba5314687a00cf54d7c4",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Operaciones vinculadas."
         },
         "art-26": {
@@ -18980,7 +18980,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_instalment_payment",
               "module_path": "src/lis/2026/lis_instalment_payment.catala_en.md",
               "ticket_ids": [
@@ -18990,7 +18990,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "796953e1646eb72931e270885b6f436606b46f9962e4e2edd16eafe8c9090931",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "El pago fraccionado."
         }
       },
@@ -31528,10 +31528,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_double_taxation_deduction",
@@ -31549,6 +31549,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31653,10 +31654,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_energy_and_birth_deductions",
@@ -31675,6 +31676,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32032,10 +32034,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_pension_deductions",
@@ -32053,6 +32055,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -32255,10 +32258,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_tax_period_and_imputation",
@@ -32278,6 +32281,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -36071,7 +36075,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_instalment_payment",
@@ -36156,10 +36160,10 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_non_deductible_expenses",
@@ -36177,6 +36181,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -36222,7 +36227,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_related_party_transactions",
@@ -36285,7 +36290,7 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
@@ -36307,6 +36312,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -36320,7 +36326,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_value_corrections",
@@ -36629,14 +36635,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 337,
+      "auditado_with_auditor_json": 345,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 407,
-        "contrastado": 20,
+        "auditado": 415,
+        "contrastado": 16,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 52,
+        "pendiente": 48,
         "validado_aeat": 11
       },
       "planned_without_src_file": 25,
@@ -36646,23 +36652,23 @@
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 8.4,
-      "verified_of_total": 7.9,
+      "verified_of_computational": 8.5,
+      "verified_of_total": 8.0,
       "with_module_of_computational": 9.5,
       "with_module_of_total": 8.9
     },
     "precepts": {
-      "auditado": 549,
-      "auditado_with_auditor_report": 360,
+      "auditado": 563,
+      "auditado_with_auditor_report": 374,
       "computational": 6898,
-      "contrastado": 33,
+      "contrastado": 26,
       "en_curso": 6,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6310,
-      "pendiente_with_code": 59,
-      "pendiente_with_module": 67,
+      "pendiente": 6303,
+      "pendiente_with_code": 52,
+      "pendiente_with_module": 60,
       "pendiente_without_module": 6243,
       "planned_only": 32,
       "total": 7343,
