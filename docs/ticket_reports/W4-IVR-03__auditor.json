@@ -1,0 +1,54 @@
+{
+  "ticket_id": "W4-IVR-03",
+  "role": "auditor",
+  "module": "Iva_agriculture_scope",
+  "thresholds_verified": [
+    "$250,000.00",
+    "$150,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "124, 126 y 127 LIVA; 43 a 46 RIVA",
+      "summary": "El texto legal del módulo coincide con las fuentes fijadas de 2026. Los límites de volumen se comparan con los importes de entrada; el límite del 20 % del art. 127.dos se compara en decimal como servicios ≤ volumen × 20 %, sin redondeo intermedio. Las condiciones booleanas de exclusión y renuncia representan hechos expresos de los artículos y no silencian conflictos Catala.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file src/iva/2026/iva_agriculture_scope.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_agriculture_scope.catala_en.md src/iva/tests/test_iva_agriculture_scope_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_agriculture_scope.catala_en.md src/iva/tests/test_iva_agriculture_scope_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_agriculture_scope.catala_en.md src/iva/tests/test_iva_agriculture_scope_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
