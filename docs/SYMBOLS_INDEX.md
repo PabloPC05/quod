@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 102 |
 | Enumeraciones | 131 |
 | Variantes de enumeración | 611 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11013 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11015 |
 
 ## 1. Resumen por módulo
 
@@ -6614,7 +6614,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
 **`IsdMadridTariff`**
 
 - entradas: `taxable_base` (money)
-- internos: —
+- internos: `nonnegative_taxable_base` (money), `unrounded_gross_tax` (decimal)
 - sub-scopes: `scale_scope` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money)
 

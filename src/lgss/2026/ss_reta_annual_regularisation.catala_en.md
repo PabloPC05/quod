@@ -96,10 +96,16 @@ scope SsRetaAnnualRegularisation:
   assertion months_of_the_regularised_period > 0
   definition definitive_monthly_quota equals
     Money.sum of (map each rate among contingency_rates to
-      (rate.employer_rate * definitive_contribution_base)
-      + (rate.employee_rate * definitive_contribution_base))
-  definition definitive_total_quota equals definitive_monthly_quota * months_of_the_regularised_period
-  definition regularisation_difference equals definitive_total_quota - provisional_quota * months_of_the_regularised_period
+      $1.00 * ((rate.employer_rate + rate.employee_rate) * (decimal of definitive_contribution_base)))
+  # La regularización anual conserva el producto de tipos, base y meses en decimal; convertir cada
+  # cuota mensual a money antes de multiplicar por los meses puede acumular un céntimo de error.
+  definition definitive_total_quota equals
+    $1.00 * ((Decimal.sum of (map each rate among contingency_rates to
+      (rate.employer_rate + rate.employee_rate) * (decimal of definitive_contribution_base)))
+      * (decimal of months_of_the_regularised_period))
+  definition regularisation_difference equals
+    $1.00 * ((decimal of definitive_total_quota)
+      - ((decimal of provisional_quota) * (decimal of months_of_the_regularised_period)))
   label no_amount_due_art_308_1_c_regla_4
   definition amount_due equals $0.00
   label positive_difference_due_art_308_1_c_regla_4

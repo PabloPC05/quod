@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W5-ISD-MD-03",
+  "role": "oracle",
+  "module": "Isd_madrid_inter_vivos_business_reductions",
+  "thresholds_verified": [
+    "$0",
+    "99 %",
+    "50 %",
+    "5 %",
+    "20 %",
+    "5 años",
+    "10 años",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "22.Tres",
+      "summary": "La reducción propia de empresa o negocio inter vivos es del 99 % del valor neto y requiere parentesco, actividad, mantenimiento y opción; el grupo IV tiene requisitos laborales y de dirección adicionales salvo colateral de cuarto grado.",
+      "adr": null
+    },
+    {
+      "article": "22.Cuatro",
+      "summary": "La reducción de participaciones es del 99 % del valor ya afecto a la actividad, con los requisitos de participación, dirección, actividad económica, conservación y opción.",
+      "adr": null
+    },
+    {
+      "article": "22",
+      "summary": "El producto monetario se redondea una vez al céntimo al aplicar el 99 % al valor neto.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 150.0
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -52,42 +52,51 @@
     "2,4"
   ],
   "edge_classes_verified": [
-    "negative_money",
-    "empty_and_singleton_list"
+    "negative_money"
   ],
   "decisions": [
     {
-      "article": null,
-      "summary": "VEREDICTO: APROBADO EN AUDITORÍA. Las tablas y el cálculo de exceso coinciden con la spec y los casos de implementación pasan; cierre general pendiente del Oracle.",
-      "adr": null
+      "article": "23",
+      "summary": "La cuota se toma de la cuota íntegra publicada para el tramo y se añade el tipo marginal sobre el resto en decimal, con una única conversión a money. En cada frontera exacta se usa la cuota de la nueva fila; los casos por debajo se calculan desde la fila anterior.",
+      "adr": "003"
     },
     {
-      "article": "23 y 24",
-      "summary": "La escala de dieciséis tramos, los coeficientes por grupo y los tramos patrimoniales coinciden con la tabla literal fijada; la corrección por exceso sigue el apartado 24.2. Literalidad, typecheck y 75 casos por backend pasan.",
+      "article": "24.1-2",
+      "summary": "Se usan los cuatro tramos madrileños de patrimonio preexistente y sus coeficientes por grupo; el exceso del apartado 24.2 se aplica solo sobre una cuota superior a la del coeficiente inmediato inferior.",
       "adr": "021"
     }
   ],
   "open_doubts": [
     {
-      "article": "23 y 24",
-      "summary": "El fichero Oracle de W5-ISD-MD-04 contiene solo «Pendiente» y Clerk informa que no se ejecutó ningún caso; falta el contraste ciego requerido para cerrar el ticket.",
+      "article": "23",
+      "summary": "La clase empty_and_singleton_list aparece en el backlog, pero las interfaces congeladas no reciben listas: la escala es interna y de longitud fija, por lo que esa clase no puede probarse desde estos tests sin cambiar el contrato.",
       "severity": "media",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "nix develop --command python3 scripts/check_legal_text.py --file <módulo> (ejecutado por separado para cada uno de los cuatro módulos)",
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l338",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend ocaml --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do for file in los 8 test_isd_madrid_*.catala_en.md; do clerk test --backend \"$backend\" --color=never \"$file\"; done; done' (4 suites de implementación pasaron en los tres backends; los 4 ficheros Oracle no tenían casos)",
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend python --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend c --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     }

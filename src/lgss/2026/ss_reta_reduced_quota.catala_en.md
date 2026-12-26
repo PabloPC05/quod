@@ -149,7 +149,10 @@ scope SsRetaReducedQuota:
     else if applicable_period = SecondPeriod and income_below_interprofessional_wage then
       if months_since_registration >= 24 then monthly_reduced_quota_from_twenty_fifth_month else monthly_reduced_quota
     else $0.00
-  definition cessation_of_activity_and_training_contribution_due equals applicable_period = OutsideReducedQuotaPeriod
+  # Art. 38 ter.1 exempts cessation and training only during the first period. The second period
+  # has no such exemption, and outside both periods all ordinary contributions are due.
+  definition cessation_of_activity_and_training_contribution_due equals
+    applicable_period = SecondPeriod or applicable_period = OutsideReducedQuotaPeriod
   definition contribution_base_for_benefits equals
     if applicable_period = OutsideReducedQuotaPeriod then $0.00 else Money.max of $0.00, first_general_table_bracket_minimum_base
   definition regularisation_applies equals

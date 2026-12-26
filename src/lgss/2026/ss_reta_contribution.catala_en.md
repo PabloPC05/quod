@@ -140,7 +140,6 @@ scope SsRetaContributionBase:
 scope SsRetaMonthlyQuota:
   definition monthly_quota_by_contingency equals
     map each rate among contingency_rates to
-      (rate.employer_rate * contribution_base)
-      + (rate.employee_rate * contribution_base)
+      $1.00 * ((rate.employer_rate + rate.employee_rate) * (decimal of contribution_base))
   definition monthly_quota equals Money.sum of monthly_quota_by_contingency
 ```

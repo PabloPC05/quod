@@ -15,6 +15,8 @@ declaration scope IsdMadridTariff:
   # La base liquidable llega del cierre de las reducciones del art. 20 de la Ley 29/1987.
   input taxable_base content money
   scale_scope scope Fiscal_math.ProgressiveScale
+  internal nonnegative_taxable_base content money
+  internal unrounded_gross_tax content decimal
   output applicable_scale content list of Fiscal_math.ScaleBracket
   output gross_tax content money
 
@@ -111,8 +113,46 @@ scope IsdMadridTariff:
     Fiscal_math.ScaleBracket { -- bracket_floor: $798,817.20 -- bracket_width: Absent -- applicable_rate: 34.00% }
   ]
   definition scale_scope.scale_brackets equals applicable_scale
-  definition scale_scope.base_amount equals Money.max of $0.00, taxable_base
-  definition gross_tax equals scale_scope.scale_gross_tax
+  definition nonnegative_taxable_base equals Money.max of $0.00, taxable_base
+  # Art. 23 publishes a cumulative quota for each bracket. Use that amount as the
+  # bracket's base quota, then add the marginal rate on the remainder. Keep the
+  # product and addition in decimal and round once at the final conversion to money.
+  definition unrounded_gross_tax equals
+    let base_amount equals decimal of nonnegative_taxable_base in
+    if nonnegative_taxable_base < $8,313.20 then
+      base_amount * 7.65%
+    else if nonnegative_taxable_base < $16,001.35 then
+      635.96 + ((base_amount - 8313.20) * 8.50%)
+    else if nonnegative_taxable_base < $24,002.01 then
+      1289.45 + ((base_amount - 16001.35) * 9.35%)
+    else if nonnegative_taxable_base < $32,002.70 then
+      2037.51 + ((base_amount - 24002.01) * 10.20%)
+    else if nonnegative_taxable_base < $40,003.36 then
+      2853.58 + ((base_amount - 32002.70) * 11.05%)
+    else if nonnegative_taxable_base < $48,004.04 then
+      3737.66 + ((base_amount - 40003.36) * 11.90%)
+    else if nonnegative_taxable_base < $56,004.71 then
+      4689.74 + ((base_amount - 48004.04) * 12.75%)
+    else if nonnegative_taxable_base < $64,005.39 then
+      5709.82 + ((base_amount - 56004.71) * 13.60%)
+    else if nonnegative_taxable_base < $72,006.05 then
+      6797.92 + ((base_amount - 64005.39) * 14.45%)
+    else if nonnegative_taxable_base < $80,006.73 then
+      7954.01 + ((base_amount - 72006.05) * 15.30%)
+    else if nonnegative_taxable_base < $119,947.58 then
+      9178.12 + ((base_amount - 80006.73) * 16.15%)
+    else if nonnegative_taxable_base < $159,888.45 then
+      15628.56 + ((base_amount - 119947.58) * 18.70%)
+    else if nonnegative_taxable_base < $239,770.16 then
+      23097.51 + ((base_amount - 159888.45) * 21.25%)
+    else if nonnegative_taxable_base < $399,408.59 then
+      40072.37 + ((base_amount - 239770.16) * 25.50%)
+    else if nonnegative_taxable_base < $798,817.20 then
+      80780.17 + ((base_amount - 399408.59) * 29.75%)
+    else
+      199604.23 + ((base_amount - 798817.20) * 34.00%)
+  definition scale_scope.base_amount equals nonnegative_taxable_base
+  definition gross_tax equals $1.00 * unrounded_gross_tax
 
 scope IsdMadridMultiplierCoefficient:
   definition applicable_coefficient equals

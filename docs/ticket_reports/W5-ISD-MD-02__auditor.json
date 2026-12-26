@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W5-ISD-MD-02",
+  "role": "auditor",
+  "module": "Isd_madrid_cash_donation_reduction",
+  "thresholds_verified": [
+    "$0",
+    "$10,000.00",
+    "$250,000.00",
+    "100 %",
+    "3 años",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "22 bis.Uno-Dos",
+      "summary": "La reducción se limita a la donación y a la capacidad restante hasta 250.000 euros; el destino admitido debe producirse en el plazo de un año y el parentesco incluye el colateral de segundo grado por consanguinidad.",
+      "adr": "021"
+    },
+    {
+      "article": "22 bis.Tres",
+      "summary": "El umbral de escritura pública es estrictamente superior a 10.000 euros y la formalización posterior al período voluntario excluye la reducción. Los importes compuestos se arrastran en decimal y se convierten una vez a money.",
+      "adr": "003"
+    },
+    {
+      "article": "22 bis.Tres",
+      "summary": "La revisión del alcance conserva la duda de si las donaciones previas no computables para el límite de reducción deben alimentar por separado el umbral de escritura pública.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "22 bis.Uno y Tres",
+      "summary": "El contrato congelado aporta un solo importe de donaciones previas para el límite de reducción y el umbral de escritura pública; el artículo 22 bis.Tres menciona todas las donaciones, mientras que el apartado Uno limita el cómputo a las destinadas a los fines del apartado Dos.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l338",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend ocaml --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend python --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend c --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

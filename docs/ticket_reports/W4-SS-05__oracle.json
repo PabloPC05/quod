@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W4-SS-05",
+  "role": "oracle",
+  "module": "Ss_reta_annual_regularisation",
+  "thresholds_verified": [
+    "$0",
+    "12 meses del período a regularizar",
+    "30 de abril del ejercicio siguiente"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "308.1.c) regla 3.ª",
+      "summary": "El rendimiento anual de 12.000 euros se distribuye entre 12 meses antes de comparar la base mensual resultante con los límites de tramo aportados.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) reglas 4.ª y 5.ª",
+      "summary": "Sin declaración de ingresos, la base definitiva esperada es la mínima de grupo 7 proporcionada; diferencias de cuota positivas y negativas se separan como ingreso y devolución.",
+      "adr": null
+    },
+    {
+      "article": "308.1.c), reglas 3.ª y 5.ª",
+      "summary": "ADR 068 §5 exige rechazar cero y períodos negativos mediante una aserción. El caso ejecutable del Oracle usa el mínimo válido de un mes; el cero queda documentado como rechazo esperado porque Catala no permite expresar #[expect_fail].",
+      "adr": "068"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "308.1.c) regla 4.ª",
+      "summary": "La interfaz congelada no recibe fecha de notificación ni fecha de comunicación tributaria, por lo que la fecha límite del último día del mes siguiente y la devolución antes del 30 de abril no pueden verificarse como fechas con este scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LGSS 308.1.c), reglas 3.ª y 5.ª",
+      "summary": "El valor cero no se ejecuta en una prueba #[test]: ADR 068 §5 exige que la aserción lo rechace y Catala no admite #[expect_fail]. El Oracle conserva la evidencia contractual y prueba el borde válido mínimo de un mes.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

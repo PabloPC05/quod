@@ -16,45 +16,52 @@
   ],
   "decisions": [
     {
-      "article": null,
-      "summary": "Verdicto: APROBADO EN AUDITORÍA. La literalidad de src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md pasa el comparador oficial; los tests de implementación y Oracle pasan en OCaml, Python y C. Las condiciones de exclusión son requisitos legales expresos y las excepciones están modeladas con label/exception donde hay concurrencia.",
-      "adr": "069"
-    },
-    {
-      "article": null,
-      "summary": "Las magnitudes compuestas mantienen las operaciones en decimal y convierten a money una vez al final, conforme a ADR 003 §3.d. No se detectaron cadenas de productos/divisiones redondeadas prematuramente.",
-      "adr": "003"
+      "article": "25.2.a)-b)",
+      "summary": "La bonificación del 100 % del apartado a) se aplica cuando la base imponible agregada computable no supera 1.000 euros; en otro caso se usa el porcentaje del grupo y se respetan los requisitos de fondos, escritura y proporción declarada.",
+      "adr": "021"
     },
     {
       "article": "25.2.a)",
-      "summary": "La exención de autoliquidación está condicionada a la precondición documentada en ADR 069: el llamador solo puede usarla cuando el bien no sea inscribible en registro público, ya que el contrato congelado no aporta ese hecho.",
+      "summary": "La exención de autoliquidación depende de la precondición del ADR 069: el llamador solo puede usarla cuando el bien no sea inscribible en un registro público, dato ausente de la interfaz congelada.",
       "adr": "069"
+    },
+    {
+      "article": "25.2.b)",
+      "summary": "La bonificación se aplica a la cuota no negativa y el producto tipo por proporción declarada se mantiene en decimal hasta el redondeo final.",
+      "adr": "003"
     }
   ],
-  "open_doubts": [],
+  "open_doubts": [
+    {
+      "article": "25.2.a)-b)",
+      "summary": "Para bases de hasta 1.000 euros concurren literalmente la bonificación general del 100 % de la letra a) y la bonificación por grupo de la letra b); se aplica la regla específica de la letra a), pero el texto no declara expresamente una prevalencia.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file <target_file> (por separado en cada uno de los 12 módulos)",
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md --file src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l338",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend ocaml --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never <los 24 test_file y oracle_test_file>",
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend python --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never <los 24 test_file y oracle_test_file>",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never <los 24 test_file y oracle_test_file>",
+      "command": "nix develop -c scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l338 --backend c --color=never src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     }
