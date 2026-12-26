@@ -15,6 +15,7 @@ scope Test_Oracle_Navarre_W2NA14_Threshold_1:
   definition result.deductible_expenses equals $0.00
   definition result.generation_period_years equals 3.0
   definition result.gross_income_of_irregular_income equals $0.00
+  definition result.net_business_income_attributable_to_irregular_income equals $0.00
   definition result.activity_regularly_obtains_irregular_income equals false
   definition result.income_collected_in_installments equals false
   definition result.forest_cutting_period_years equals 0
@@ -33,6 +34,7 @@ scope Test_Oracle_Navarre_W2NA14_Threshold_2:
   definition result.deductible_expenses equals $0.00
   definition result.generation_period_years equals 3.0
   definition result.gross_income_of_irregular_income equals $299,999.99
+  definition result.net_business_income_attributable_to_irregular_income equals $299,999.99
   definition result.activity_regularly_obtains_irregular_income equals false
   definition result.income_collected_in_installments equals false
   definition result.forest_cutting_period_years equals 0
@@ -51,6 +53,7 @@ scope Test_Oracle_Navarre_W2NA14_Threshold_3:
   definition result.deductible_expenses equals $0.00
   definition result.generation_period_years equals 3.0
   definition result.gross_income_of_irregular_income equals $300,000.00
+  definition result.net_business_income_attributable_to_irregular_income equals $300,000.00
   definition result.activity_regularly_obtains_irregular_income equals false
   definition result.income_collected_in_installments equals false
   definition result.forest_cutting_period_years equals 0
@@ -69,6 +72,7 @@ scope Test_Oracle_Navarre_W2NA14_Threshold_4:
   definition result.deductible_expenses equals $0.00
   definition result.generation_period_years equals 3.0
   definition result.gross_income_of_irregular_income equals $300,000.01
+  definition result.net_business_income_attributable_to_irregular_income equals $300,000.01
   definition result.activity_regularly_obtains_irregular_income equals false
   definition result.income_collected_in_installments equals false
   definition result.forest_cutting_period_years equals 0
@@ -87,6 +91,7 @@ scope Test_Oracle_Navarre_W2NA14_NegativeMoney:
   definition result.deductible_expenses equals $0.00
   definition result.generation_period_years equals 3.0
   definition result.gross_income_of_irregular_income equals $100.00
+  definition result.net_business_income_attributable_to_irregular_income equals $100.00
   definition result.activity_regularly_obtains_irregular_income equals false
   definition result.income_collected_in_installments equals false
   definition result.forest_cutting_period_years equals 0
@@ -105,10 +110,31 @@ scope Test_Oracle_Navarre_W2NA14_ZeroGenerationDivisor:
   definition result.deductible_expenses equals $0.00
   definition result.generation_period_years equals 0.0
   definition result.gross_income_of_irregular_income equals $100.00
+  definition result.net_business_income_attributable_to_irregular_income equals $100.00
   definition result.activity_regularly_obtains_irregular_income equals false
   definition result.income_collected_in_installments equals false
   definition result.forest_cutting_period_years equals 0
   definition result.is_forestry_activity equals false
   # Período cero no satisface «superior a dos años»; no hay división entre cero.
   assertion result.net_business_income = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Navarre_W2NA14_EligibleNetPortion:
+  output result scope Navarre_business_income.NavarreBusinessIncome
+scope Test_Oracle_Navarre_W2NA14_EligibleNetPortion:
+  definition result.business_income_amount equals $500,000.00
+  definition result.rental_with_full_time_employee equals false
+  definition result.employee_is_spouse_or_third_degree_relative equals false
+  definition result.deductible_expenses equals $0.00
+  definition result.generation_period_years equals 3.0
+  definition result.gross_income_of_irregular_income equals $400,000.00
+  definition result.net_business_income_attributable_to_irregular_income equals $100,000.00
+  definition result.activity_regularly_obtains_irregular_income equals false
+  definition result.income_collected_in_installments equals false
+  definition result.forest_cutting_period_years equals 0
+  definition result.is_forestry_activity equals false
+  # Art. 34.6.a): 300.000 / 400.000 limita la porción neta elegible de 100.000; reducción 22.500.
+  assertion result.net_business_income = $477,500.00
 ```

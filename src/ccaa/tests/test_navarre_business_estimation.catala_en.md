@@ -17,6 +17,7 @@ scope Test_W2NA15_mutualidad_premiums_U_Menos:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -36,6 +37,7 @@ scope Test_W2NA15_mutualidad_premiums_U:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -55,6 +57,7 @@ scope Test_W2NA15_mutualidad_premiums_U_Mas:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -74,6 +77,7 @@ scope Test_W2NA15_health_insurance_premium_U_Menos:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -93,6 +97,7 @@ scope Test_W2NA15_health_insurance_premium_U:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -112,6 +117,7 @@ scope Test_W2NA15_health_insurance_premium_U_Mas:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -131,6 +137,7 @@ scope Test_W2NA15_600000_U_Menos:
   definition result.net_turnover_previous_year equals $599,999.99
   definition result.simplified_modality_eligible_activity equals true
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -150,6 +157,7 @@ scope Test_W2NA15_600000_U:
   definition result.net_turnover_previous_year equals $600,000.00
   definition result.simplified_modality_eligible_activity equals true
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -169,6 +177,7 @@ scope Test_W2NA15_600000_U_Mas:
   definition result.net_turnover_previous_year equals $600,000.01
   definition result.simplified_modality_eligible_activity equals true
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -188,6 +197,7 @@ scope Test_W2NA15_350000_U_Menos:
   definition result.net_turnover_previous_year equals $349,999.99
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -207,6 +217,7 @@ scope Test_W2NA15_350000_U:
   definition result.net_turnover_previous_year equals $350,000.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -226,6 +237,7 @@ scope Test_W2NA15_350000_U_Mas:
   definition result.net_turnover_previous_year equals $350,000.01
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -245,6 +257,7 @@ scope Test_W2NA15_250000_U_Menos:
   definition result.net_turnover_previous_year equals $249,999.99
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals true
   definition result.non_exempt_subsidies equals $0.00
@@ -264,6 +277,7 @@ scope Test_W2NA15_250000_U:
   definition result.net_turnover_previous_year equals $250,000.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals true
   definition result.non_exempt_subsidies equals $0.00
@@ -283,6 +297,7 @@ scope Test_W2NA15_250000_U_Mas:
   definition result.net_turnover_previous_year equals $250,000.01
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals true
   definition result.non_exempt_subsidies equals $0.00
@@ -302,6 +317,7 @@ scope Test_W2NA15_Simplificada_Y_Subvencion:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals true
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $200.00
@@ -321,6 +337,7 @@ scope Test_W2NA15_Transporte:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals true
   definition result.non_exempt_subsidies equals $0.00
@@ -341,6 +358,7 @@ scope Test_W2NA15_Negative_Money:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -360,6 +378,7 @@ scope Test_W2NA15_Zero_Mutualidad:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -379,6 +398,7 @@ scope Test_W2NA15_Zero_Seguro:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -398,6 +418,7 @@ scope Test_W2NA15_Zero_Turnover_600000:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals true
   definition result.special_modality_eligible_activity equals false
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -417,6 +438,7 @@ scope Test_W2NA15_Zero_Turnover_350000:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals false
   definition result.non_exempt_subsidies equals $0.00
@@ -436,8 +458,30 @@ scope Test_W2NA15_Zero_Turnover_250000:
   definition result.net_turnover_previous_year equals $0.00
   definition result.simplified_modality_eligible_activity equals false
   definition result.special_modality_eligible_activity equals true
+  definition result.activity_volume_of_income equals $1,000.00
   definition result.positive_net_income equals $1,000.00
   definition result.activity_is_transport_of_goods equals true
   definition result.non_exempt_subsidies equals $0.00
   assertion result.reduction_rate = 0.45
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA15_Tope_Hosteleria_Volumen_Actividad:
+  output result scope Navarre_business_estimation.NavarreBusinessNetIncome
+scope Test_W2NA15_Tope_Hosteleria_Volumen_Actividad:
+  definition result.mutualidad_premiums equals $0.00
+  definition result.hospitality_and_travel_expenses equals $1,000.00
+  definition result.activity_volume_of_income equals $10,000.00
+  definition result.health_insurance_premium equals $0.00
+  definition result.insured_person_has_disability equals false
+  definition result.net_turnover_previous_year equals $0.00
+  definition result.simplified_modality_eligible_activity equals false
+  definition result.special_modality_eligible_activity equals false
+  definition result.positive_net_income equals $2,000.00
+  definition result.activity_is_transport_of_goods equals false
+  definition result.non_exempt_subsidies equals $0.00
+  # Art. 35.1.4.ª: el límite es el 5 % del volumen de ingresos (500), que reduce el rendimiento.
+  assertion result.deductible_business_expenses = $500.00
+  assertion result.net_business_income = $1,500.00
 ```

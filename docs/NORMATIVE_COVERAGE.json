@@ -750,8 +750,8 @@
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
-        "auditado": 15,
-        "contrastado": 18,
+        "auditado": 19,
+        "contrastado": 14,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -770,10 +770,10 @@
         "with_module_of_total": 32.2
       },
       "norm_precepts": {
-        "auditado": 36,
-        "auditado_with_auditor_report": 36,
+        "auditado": 38,
+        "auditado_with_auditor_report": 38,
         "computational": 196,
-        "contrastado": 29,
+        "contrastado": 27,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1493,10 +1493,10 @@
       "ccaa": "navarra",
       "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
       "counts": {
-        "auditado": 36,
-        "auditado_with_auditor_report": 36,
+        "auditado": 38,
+        "auditado_with_auditor_report": 38,
         "computational": 196,
-        "contrastado": 29,
+        "contrastado": 27,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -2642,8 +2642,8 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 316,
-        "contrastado": 22,
+        "auditado": 320,
+        "contrastado": 18,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -2656,8 +2656,8 @@
       "modules_with_effective_catala": 342,
       "planned_without_src_file": 12,
       "precepts_by_state": {
-        "auditado": 309,
-        "contrastado": 29,
+        "auditado": 311,
+        "contrastado": 27,
         "en_curso": 0,
         "pendiente": 16,
         "validado_aeat": 0
@@ -10566,7 +10566,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_employee_shareholding_deduction",
               "module_path": "src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md",
               "ticket_ids": [
@@ -10575,7 +10575,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_energy_investment_deductions",
               "module_path": "src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md",
               "ticket_ids": [
@@ -10627,7 +10627,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_deductions_limits",
               "module_path": "src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md",
               "ticket_ids": [
@@ -10637,7 +10637,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "0038ba430b04cdb9362ecadae6d046de03dd96c129a490225991a9a028a95b9b",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Normas de aplicación de las deducciones"
         },
         "art-66": {
@@ -11111,7 +11111,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_assisted_relative_deduction",
               "module_path": "src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md",
               "ticket_ids": [
@@ -11121,7 +11121,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "96c2a93c06916c67f2cfd5c4b25ffbccab746968557b5fee35b1262075dbe94e",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducción por familiares que tengan la consideración de personas asistidas."
         },
         "dt-15": {
@@ -31078,10 +31078,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_assisted_relative_deduction",
@@ -31099,6 +31099,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31298,10 +31299,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_deductions_limits",
@@ -31319,6 +31320,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31358,10 +31360,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_employee_shareholding_deduction",
@@ -31379,6 +31381,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31513,10 +31516,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_energy_investment_deductions",
@@ -31534,6 +31537,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -36397,11 +36401,11 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 325,
+      "auditado_with_auditor_json": 329,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 395,
-        "contrastado": 22,
+        "auditado": 399,
+        "contrastado": 18,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 56,
@@ -36420,10 +36424,10 @@
       "with_module_of_total": 8.8
     },
     "precepts": {
-      "auditado": 535,
-      "auditado_with_auditor_report": 346,
+      "auditado": 537,
+      "auditado_with_auditor_report": 348,
       "computational": 6898,
-      "contrastado": 29,
+      "contrastado": 27,
       "en_curso": 6,
       "no_computacional": 445,
       "no_computacional_auto": 420,

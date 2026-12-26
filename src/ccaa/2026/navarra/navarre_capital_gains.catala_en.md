@@ -257,5 +257,5 @@ scope NavarreCapitalGains:
 
   definition capital_gain_or_loss_amount equals $1 * gain_amount
   definition exempt_capital_gain equals $1 * exempt_gain
-  definition capital_gain_or_loss_balance equals capital_gain_or_loss_amount - exempt_capital_gain
+  definition capital_gain_or_loss_balance equals $1 * (gain_amount - exempt_gain)
 ```

@@ -117,6 +117,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Zero_Years:
   definition result.reincorporation_jornada_percentage equals 85%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -136,6 +138,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_67_Percent:
   definition result.reincorporation_jornada_percentage equals 85%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -155,6 +159,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_66_Percent:
   definition result.reincorporation_jornada_percentage equals 85%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -174,6 +180,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_68_Percent_Ineligible:
   definition result.reincorporation_jornada_percentage equals 85%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -193,6 +201,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_84_Percent:
   definition result.reincorporation_jornada_percentage equals 84%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -212,6 +222,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_85_Percent:
   definition result.reincorporation_jornada_percentage equals 85%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -231,6 +243,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_86_Percent:
   definition result.reincorporation_jornada_percentage equals 86%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -250,6 +264,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Multiple_Birth_Half_Share:
   definition result.reincorporation_jornada_percentage equals 85%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 2
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -269,6 +285,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Nine_Months_Not_Met:
   definition result.reincorporation_jornada_percentage equals 100%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals false
   definition result.twelve_months_without_paid_activity equals true
@@ -288,6 +306,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Twelve_Months_Not_Met:
   definition result.reincorporation_jornada_percentage equals 100%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals false
@@ -307,6 +327,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Zero_Parents_Divisor:
   definition result.reincorporation_jornada_percentage equals 100%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 0
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -323,6 +345,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_200_Zero_Years:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
@@ -341,6 +364,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_50_Percent_Minimum:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
@@ -359,6 +383,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_49_Percent_Full_Jornada:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 49%
   definition result.pause_days_in_the_period equals 365
@@ -377,6 +402,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_51_Percent_Full_Jornada:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 51%
   definition result.pause_days_in_the_period equals 365
@@ -395,6 +421,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_67_Percent_Zero_Reduction:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 67%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 100%
   definition result.pause_days_in_the_period equals 365
@@ -413,6 +440,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_Zero_Sharing_Divisor:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
@@ -434,6 +462,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Full_Year_1500:
   definition result.reincorporation_jornada_percentage equals 100%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -453,6 +483,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Multiple_Full_Year:
   definition result.reincorporation_jornada_percentage equals 100%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -485,6 +517,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_Full_Cessation_200:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 0%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 100%
   definition result.pause_days_in_the_period equals 365
@@ -503,6 +536,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_Nine_Months_Not_Met:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 0%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 100%
   definition result.pause_days_in_the_period equals 365
@@ -526,6 +560,8 @@ scope Test_Bizkaia_W2BI21_Reincorporation_Not_Woman:
   definition result.reincorporation_jornada_percentage equals 85%
   definition result.pause_days_in_the_period equals 365
   definition result.days_in_the_year equals 365
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.parents_coexisting_with_the_minor equals 1
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.twelve_months_without_paid_activity equals true
@@ -542,6 +578,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_Not_Man:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
   definition result.taxpayer_is_man equals false
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals true
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
@@ -560,6 +597,7 @@ scope Test_Bizkaia_W2BI21_Care_Pause_Minor_Not_Under_Four:
   definition result.multiple_birth_or_adoption equals false
   definition result.worked_jornada_percentage equals 50%
   definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals true
   definition result.minor_is_under_four equals false
   definition result.full_jornada_share_of_the_legal_jornada equals 50%
   definition result.pause_days_in_the_period equals 365
@@ -568,4 +606,71 @@ scope Test_Bizkaia_W2BI21_Care_Pause_Minor_Not_Under_Four:
   definition result.nine_months_registered_in_the_eighteen_previous_months equals true
   definition result.descendant_assimilation_by_tutela_acogimiento_or_guarda equals false
   assertion result.care_pause_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W2BI21_83ter_Adult:
+  output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
+scope Test_Oracle_W2BI21_83ter_Adult:
+  definition result.taxpayer_is_woman equals true
+  definition result.years_of_pause equals 1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.reduced_jornada_percentage equals 0%
+  definition result.reincorporation_jornada_percentage equals 85%
+  definition result.pause_days_in_the_period equals 365
+  definition result.days_in_the_year equals 365
+  definition result.parents_coexisting_with_the_minor equals 1
+  definition result.minor_is_under_age equals false
+  definition result.person_is_descendant_or_adopted equals true
+  definition result.nine_months_registered_in_the_eighteen_previous_months equals true
+  definition result.twelve_months_without_paid_activity equals true
+  definition result.reincorporated_within_the_window equals true
+  definition result.descendant_assimilation_by_tutela_acogimiento_or_guarda equals false
+  # El artículo 83 ter.1 exige que descendiente o adoptado sea menor de edad.
+  assertion result.reincorporation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W2BI21_83ter_TutelageAssimilation:
+  output result scope Bizkaia_care_deductions.BizkaiaReincorporationDeduction
+scope Test_Oracle_W2BI21_83ter_TutelageAssimilation:
+  definition result.taxpayer_is_woman equals true
+  definition result.years_of_pause equals 1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.reduced_jornada_percentage equals 0%
+  definition result.reincorporation_jornada_percentage equals 85%
+  definition result.pause_days_in_the_period equals 365
+  definition result.days_in_the_year equals 365
+  definition result.parents_coexisting_with_the_minor equals 1
+  definition result.minor_is_under_age equals true
+  definition result.person_is_descendant_or_adopted equals false
+  definition result.nine_months_registered_in_the_eighteen_previous_months equals true
+  definition result.twelve_months_without_paid_activity equals true
+  definition result.reincorporated_within_the_window equals true
+  definition result.descendant_assimilation_by_tutela_acogimiento_or_guarda equals true
+  # Art. 83 ter.6 equipara el vínculo formalizado a descendiente; 1.500 euros anuales.
+  assertion result.reincorporation_deduction = $1,500.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W2BI21_83quater_FosterAssimilation:
+  output result scope Bizkaia_care_deductions.BizkaiaCarePauseDeduction
+scope Test_Oracle_W2BI21_83quater_FosterAssimilation:
+  definition result.taxpayer_is_man equals true
+  definition result.person_is_descendant_or_adopted equals false
+  definition result.minor_is_under_four equals true
+  definition result.years_of_pause equals 1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.worked_jornada_percentage equals 0%
+  definition result.full_jornada_share_of_the_legal_jornada equals 100%
+  definition result.pause_days_in_the_period equals 365
+  definition result.days_in_the_year equals 365
+  definition result.taxpayers_sharing_the_deduction equals 1
+  definition result.nine_months_registered_in_the_eighteen_previous_months equals true
+  definition result.descendant_assimilation_by_tutela_acogimiento_or_guarda equals true
+  # Art. 83 quater.5 equipara el vínculo formalizado a descendiente; 200 euros anuales.
+  assertion result.care_pause_deduction = $200.00
 ```

@@ -8,6 +8,7 @@ declaration scope NavarreBusinessNetIncome:
   input mutualidad_premiums content money
   # Art. 35.1.4.ª: gastos de restauración, hostelería y viajes, 5 % del volumen de ingresos.
   input hospitality_and_travel_expenses content money
+  input activity_volume_of_income content money
   # Art. 35.1.5.ª: seguro de enfermedad, 500 euros por persona y 1.500 con discapacidad.
   input health_insurance_premium content money
   input insured_person_has_disability content boolean
@@ -30,8 +31,8 @@ declaration scope NavarreBusinessNetIncome:
 scope NavarreBusinessNetIncome:
   definition expenses_cap equals
     decimal of (Money.min of $4,500.00, mutualidad_premiums)
-    + decimal of (Money.min of hospitality_and_travel_expenses,
-        money of ((decimal of positive_net_income) * 0.05))
+    + Decimal.min of (decimal of hospitality_and_travel_expenses),
+        ((decimal of activity_volume_of_income) * 0.05)
     + decimal of (Money.min of health_insurance_premium,
         if insured_person_has_disability then $1,500.00 else $500.00)
 
@@ -51,9 +52,10 @@ scope NavarreBusinessNetIncome:
 
   definition net_business_income equals
     if positive_net_income > $0.00 then
-      money of ((decimal of positive_net_income - decimal of non_exempt_subsidies)
-        * (1.0 - applicable_reduction_rate) + decimal of non_exempt_subsidies)
-    else positive_net_income
+      money of (((decimal of positive_net_income) - decimal of deductible_business_expenses
+        - decimal of non_exempt_subsidies) * (1.0 - applicable_reduction_rate)
+        + decimal of non_exempt_subsidies)
+    else money of ((decimal of positive_net_income) - decimal of deductible_business_expenses)
 ```
 
 ## Texto legal literal (fuente fijada)

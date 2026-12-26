@@ -1,0 +1,43 @@
+{
+  "ticket_id": "W2-NA-33",
+  "role": "auditor",
+  "module": "Navarre_energy_investment_deductions",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$60,000.00",
+    "$35,000.00",
+    "$5,000.00",
+    "$10,000.00",
+    "$15,000.00",
+    "$25,000.00",
+    "$200,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_NAVARRA 62.12–14",
+      "summary": "Los incrementos porcentuales de la inversión renovable se acumulan hasta el máximo del 30 %; las deducciones de vehículo y punto de recarga aplican sus porcentajes y bases según categoría, renta y potencia.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md (incluido en ejecución global para todos los módulos y fuentes)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command bash -lc 'for b in ocaml python c; do scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l309 --backend \"$b\" src/ccaa/tests/test_navarre_employee_shareholding_deduction.catala_en.md src/ccaa/tests/test_navarre_employee_shareholding_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_energy_investment_deductions.catala_en.md src/ccaa/tests/test_navarre_energy_investment_deductions_oracle.catala_en.md src/ccaa/tests/test_navarre_energy_efficiency_deduction.catala_en.md src/ccaa/tests/test_navarre_energy_efficiency_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_primary_residence_investment_deduction.catala_en.md src/ccaa/tests/test_navarre_primary_residence_investment_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_assisted_relative_deduction.catala_en.md src/ccaa/tests/test_navarre_assisted_relative_deduction_oracle.catala_en.md src/ccaa/tests/test_navarre_deductions_limits.catala_en.md src/ccaa/tests/test_navarre_deductions_limits_oracle.catala_en.md || exit; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Revisión manual de src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md frente a docs/wave2_backlog/navarra.json y docs/ADR/075-dudas-forales-navarra.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

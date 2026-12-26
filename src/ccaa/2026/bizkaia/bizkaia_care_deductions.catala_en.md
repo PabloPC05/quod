@@ -43,6 +43,8 @@ declaration scope BizkaiaReincorporationDeduction:
   input pause_days_in_the_period content integer
   input days_in_the_year content integer
   input parents_coexisting_with_the_minor content integer
+  input minor_is_under_age content boolean
+  input person_is_descendant_or_adopted content boolean
   # Art. 83 ter.2: «Haber estado de alta en la seguridad social en calidad de persona trabajadora
   # por cuenta ajena o por cuenta propia, persona socia trabajadora de cooperativa o personal
   # funcionario, durante al menos 9 meses dentro de los 18 meses inmediatos y anteriores a la
@@ -61,6 +63,7 @@ declaration scope BizkaiaCarePauseDeduction:
   # Art. 83 quater: solo hombres, para descendientes o adoptados menores de cuatro años.
   input taxpayer_is_man content boolean
   input minor_is_under_four content boolean
+  input person_is_descendant_or_adopted content boolean
   # Art. 83 quater: hasta 200 euros por año, con el mismo incremento y los mismos prorrateos.
   input years_of_pause content integer
   input multiple_birth_or_adoption content boolean
@@ -95,14 +98,14 @@ scope BizkaiaReincorporationDeduction:
   definition reincorporation_deduction equals $0
   label reincorporation_deduction
   exception no_right_to_reincorporation_deduction
-  definition reincorporation_deduction under condition (taxpayer_is_woman and years_of_pause > 0 and reduced_jornada_percentage <= 67% and reincorporation_jornada_percentage >= 85% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and parents_coexisting_with_the_minor > 0 and nine_months_registered_in_the_eighteen_previous_months and twelve_months_without_paid_activity and reincorporated_within_the_window) consequence equals Money.max of $0, ($1.00 * (decimal of 1500 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - reduced_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of parents_coexisting_with_the_minor))
+  definition reincorporation_deduction under condition (taxpayer_is_woman and minor_is_under_age and (person_is_descendant_or_adopted or descendant_assimilation_by_tutela_acogimiento_or_guarda) and years_of_pause > 0 and reduced_jornada_percentage <= 67% and reincorporation_jornada_percentage >= 85% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and parents_coexisting_with_the_minor > 0 and nine_months_registered_in_the_eighteen_previous_months and twelve_months_without_paid_activity and reincorporated_within_the_window) consequence equals Money.max of $0, ($1.00 * (decimal of 1500 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - reduced_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of parents_coexisting_with_the_minor))
 
 scope BizkaiaCarePauseDeduction:
   label no_right_to_care_pause_deduction
   definition care_pause_deduction equals $0
   label care_pause_deduction
   exception no_right_to_care_pause_deduction
-  definition care_pause_deduction under condition (taxpayer_is_man and minor_is_under_four and years_of_pause > 0 and worked_jornada_percentage <= 67% and full_jornada_share_of_the_legal_jornada >= 50% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and taxpayers_sharing_the_deduction > 0 and nine_months_registered_in_the_eighteen_previous_months) consequence equals Money.max of $0, ($1.00 * (decimal of 200 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - worked_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of taxpayers_sharing_the_deduction))
+  definition care_pause_deduction under condition (taxpayer_is_man and minor_is_under_four and (person_is_descendant_or_adopted or descendant_assimilation_by_tutela_acogimiento_or_guarda) and years_of_pause > 0 and worked_jornada_percentage <= 67% and full_jornada_share_of_the_legal_jornada >= 50% and pause_days_in_the_period >= 0 and days_in_the_year > 0 and taxpayers_sharing_the_deduction > 0 and nine_months_registered_in_the_eighteen_previous_months) consequence equals Money.max of $0, ($1.00 * (decimal of 200 * (if multiple_birth_or_adoption then 150% else 100%) * (100% - worked_jornada_percentage) * decimal of pause_days_in_the_period / decimal of days_in_the_year / decimal of taxpayers_sharing_the_deduction))
 ```
 
 ## Texto literal

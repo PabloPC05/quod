@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 102 |
 | Enumeraciones | 124 |
 | Variantes de enumeración | 589 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10552 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10557 |
 
 ## 1. Resumen por módulo
 
@@ -2443,14 +2443,14 @@ Dependencias: `Fiscal_types`
 
 **`BizkaiaCarePauseDeduction`**
 
-- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `full_jornada_share_of_the_legal_jornada` (decimal), `minor_is_under_four` (boolean), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `pause_days_in_the_period` (integer), `taxpayer_is_man` (boolean), `taxpayers_sharing_the_deduction` (integer), `worked_jornada_percentage` (decimal), `years_of_pause` (integer)
+- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `full_jornada_share_of_the_legal_jornada` (decimal), `minor_is_under_four` (boolean), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `pause_days_in_the_period` (integer), `person_is_descendant_or_adopted` (boolean), `taxpayer_is_man` (boolean), `taxpayers_sharing_the_deduction` (integer), `worked_jornada_percentage` (decimal), `years_of_pause` (integer)
 - internos: —
 - sub-scopes: —
 - salidas: `care_pause_deduction` (money)
 
 **`BizkaiaReincorporationDeduction`**
 
-- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `parents_coexisting_with_the_minor` (integer), `pause_days_in_the_period` (integer), `reduced_jornada_percentage` (decimal), `reincorporated_within_the_window` (boolean), `reincorporation_jornada_percentage` (decimal), `taxpayer_is_woman` (boolean), `twelve_months_without_paid_activity` (boolean), `years_of_pause` (integer)
+- entradas: `days_in_the_year` (integer), `descendant_assimilation_by_tutela_acogimiento_or_guarda` (boolean), `minor_is_under_age` (boolean), `multiple_birth_or_adoption` (boolean), `nine_months_registered_in_the_eighteen_previous_months` (boolean), `parents_coexisting_with_the_minor` (integer), `pause_days_in_the_period` (integer), `person_is_descendant_or_adopted` (boolean), `reduced_jornada_percentage` (decimal), `reincorporated_within_the_window` (boolean), `reincorporation_jornada_percentage` (decimal), `taxpayer_is_woman` (boolean), `twelve_months_without_paid_activity` (boolean), `years_of_pause` (integer)
 - internos: —
 - sub-scopes: —
 - salidas: `reincorporation_deduction` (money)
@@ -7412,7 +7412,7 @@ Dependencias: —
 
 **`NavarreBusinessNetIncome`**
 
-- entradas: `activity_is_transport_of_goods` (boolean), `health_insurance_premium` (money), `hospitality_and_travel_expenses` (money), `insured_person_has_disability` (boolean), `mutualidad_premiums` (money), `net_turnover_previous_year` (money), `non_exempt_subsidies` (money), `positive_net_income` (money), `simplified_modality_eligible_activity` (boolean), `special_modality_eligible_activity` (boolean)
+- entradas: `activity_is_transport_of_goods` (boolean), `activity_volume_of_income` (money), `health_insurance_premium` (money), `hospitality_and_travel_expenses` (money), `insured_person_has_disability` (boolean), `mutualidad_premiums` (money), `net_turnover_previous_year` (money), `non_exempt_subsidies` (money), `positive_net_income` (money), `simplified_modality_eligible_activity` (boolean), `special_modality_eligible_activity` (boolean)
 - internos: `applicable_reduction_rate` (decimal), `expenses_cap` (decimal)
 - sub-scopes: —
 - salidas: `deductible_business_expenses` (money), `net_business_income` (money), `reduction_rate` (decimal)
@@ -7425,7 +7425,7 @@ Dependencias: —
 
 **`NavarreBusinessIncome`**
 
-- entradas: `activity_regularly_obtains_irregular_income` (boolean), `business_income_amount` (money), `deductible_expenses` (money), `employee_is_spouse_or_third_degree_relative` (boolean), `forest_cutting_period_years` (integer), `generation_period_years` (decimal), `gross_income_of_irregular_income` (money), `income_collected_in_installments` (boolean), `is_forestry_activity` (boolean), `rental_with_full_time_employee` (boolean)
+- entradas: `activity_regularly_obtains_irregular_income` (boolean), `business_income_amount` (money), `deductible_expenses` (money), `employee_is_spouse_or_third_degree_relative` (boolean), `forest_cutting_period_years` (integer), `generation_period_years` (decimal), `gross_income_of_irregular_income` (money), `income_collected_in_installments` (boolean), `is_forestry_activity` (boolean), `net_business_income_attributable_to_irregular_income` (money), `rental_with_full_time_employee` (boolean)
 - internos: `irregular_reduction_rate` (decimal), `net_amount` (decimal)
 - sub-scopes: —
 - salidas: `business_income_before_reduction` (money), `net_business_income` (money)

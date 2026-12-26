@@ -13,6 +13,7 @@ declaration scope NavarreBusinessIncome:
   input deductible_expenses content money
   input generation_period_years content decimal
   input gross_income_of_irregular_income content money
+  input net_business_income_attributable_to_irregular_income content money
   input activity_regularly_obtains_irregular_income content boolean
   input income_collected_in_installments content boolean
   # Art. 34.6.b): actividades forestales, 55 % y 65 % según el periodo de corte.
@@ -48,10 +49,10 @@ scope NavarreBusinessIncome:
     else 0.0
 
   definition net_amount equals
-    decimal of business_income_before_reduction
+    (decimal of business_income_amount) - (decimal of deductible_expenses)
 
   definition net_business_income equals
-    money of (net_amount - (net_amount * irregular_reduction_rate *
+    money of (net_amount - ((decimal of net_business_income_attributable_to_irregular_income) * irregular_reduction_rate *
       (if gross_income_of_irregular_income <= $300,000.00 then 1.0
        else if gross_income_of_irregular_income > $0.00 then
          300000.0 / (decimal of gross_income_of_irregular_income)

@@ -244,3 +244,29 @@ scope Test_W2NA17_Navarre_Negative_Capital_Loss:
   assertion result.exempt_capital_gain = $0.00
   assertion result.capital_gain_or_loss_balance = -$1,000.00
 ```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Navarre_W2NA17_OneFinalRounding:
+  output result scope Navarre_capital_gains.NavarreCapitalGains
+scope Test_Oracle_Navarre_W2NA17_OneFinalRounding:
+  definition result.alteration_arises_from_transmission equals false
+  definition result.exceeds_award_in_community_dissolution equals false
+  definition result.transmission_is_lucrative_inter_vivos_of_business equals false
+  definition result.transferor_exercised_activity_years equals 0
+  definition result.participations_acquired_years_ago equals 0
+  definition result.acquirer_maintenance_years equals 0
+  definition result.acquirer_worked_in_company_years equals 0
+  definition result.transferor_completed_age equals 0
+  definition result.acquirer_family_participation_percentage equals 0%
+  definition result.property_is_primary_residence equals $0.00
+  definition result.transferor_severely_or_greatly_dependent equals false
+  definition result.capital_gain_amount equals $0.01
+  definition result.prior_years_primary_residence_exemption_applied equals false
+  definition result.aggregate_annual_onerous_transmissions equals $0.01
+  definition result.taxable_gain_amount equals $0.01
+  definition result.transmission_value equals $0.00
+  definition result.acquisition_value equals $0.00
+  # El balance es 0,01 - 0,005 = 0,005; redondeado una sola vez queda en 0,01.
+  assertion result.capital_gain_or_loss_balance = $0.01
+```
