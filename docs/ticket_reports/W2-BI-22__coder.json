@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W2-BI-22",
+  "role": "coder",
+  "module": "Bizkaia_protected_assets_and_rent_deductions",
+  "thresholds_verified": [
+    "30 %",
+    "$3,000.00",
+    "20 %",
+    "35 %",
+    "$1,600.00",
+    "$2,800.00",
+    "$68,000.00",
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "86.6",
+      "summary": "La proporción judicial se aplica a las cantidades satisfechas y se conserva íntegro el límite individual de 1.600 o 2.800 euros, según la categoría aplicable.",
+      "adr": "076"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command clerk typecheck --build-dir /tmp/quod-build-l234 ccaa_2026",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md --file src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command clerk test --backend ocaml --build-dir /tmp/quod-build-l234 src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command clerk test --backend python --build-dir /tmp/quod-build-l234 src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command clerk test --backend c --build-dir /tmp/quod-build-l234 src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions.catala_en.md src/ccaa/tests/test_bizkaia_housing_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "skipped"
+    }
+  ]
+}

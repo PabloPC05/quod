@@ -1,0 +1,33 @@
+{
+  "ticket_id": "W2-BI-22",
+  "role": "oracle",
+  "module": "Bizkaia_protected_assets_and_rent_deductions",
+  "thresholds_verified": [
+    "30 %",
+    "$3,000.00",
+    "20 %",
+    "35 %",
+    "$1,600.00",
+    "$2,800.00",
+    "$68,000.00",
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "86.6",
+      "summary": "La proporción judicial se aplica a las cantidades satisfechas y se conserva íntegro el límite individual de 1.600 o 2.800 euros, según la categoría aplicable.",
+      "adr": "076"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
