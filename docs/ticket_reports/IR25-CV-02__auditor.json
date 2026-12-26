@@ -1,0 +1,38 @@
+{
+  "ticket_id": "IR25-CV-02",
+  "role": "auditor",
+  "module": "Valencia_minimum_2025",
+  "thresholds_verified": ["65 años", "75 años", "3 años", "33%", "65%", "$6,105", "$1,265", "$1,540", "$2,640", "$2,970", "$4,400", "$4,950", "$3,080", "$3,300", "$9,900"],
+  "edge_classes_verified": ["empty_and_singleton_list", "zero_divisor", "negative_money"],
+  "decisions": [
+    {
+      "article": "2 bis de la Ley 13/1997",
+      "summary": "Los importes implementados para contribuyente, descendientes, ascendientes y discapacidad coinciden con el texto literal vigente al cierre de 2025.",
+      "adr": null
+    },
+    {
+      "article": "61.1.ª LIRPF",
+      "summary": "El prorrateo por persona y la suma se mantienen en decimal y se convierten a money una sola vez al final, conforme a ADR 003 §3.c.1 y §3.d.",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "Los mínimos de descendientes y ascendientes fallecidos usan las cuantías estatales de 2.400 y 1.150 euros; la ley autonómica no establece importes propios para ese supuesto.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "La explicación de este módulo valenciano atribuye a la ley gallega la ausencia de una cuantía autonómica para fallecimiento. La implementación coincide con la fuente valenciana y el texto literal copiado; corregir la referencia evitaría confusión documental.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {"command": "python3 scripts/check_legal_text.py --file src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md", "status": "ok", "duration_seconds": null},
+    {"command": "Revisión manual de cuantías, supuestos, etiquetas, excepciones y redondeo frente a sources/ccaa/2025/comunitat_valenciana/BOE-A-1998-8202.md, sources/lirpf_35_2006/2025/BOE-A-2006-20764.md y ADR 003 §3.d", "status": "ok", "duration_seconds": null},
+    {"command": "nix develop --command bash -euo pipefail -c 'scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l286 --backend ocaml|python|c --color=never <12 tests autonómicos 2025 y 6 tests estatales 2025>'", "status": "ok", "duration_seconds": null},
+    {"command": "python3 scripts/collect_reports.py --strict", "status": "ok", "duration_seconds": null}
+  ]
+}

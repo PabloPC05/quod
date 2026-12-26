@@ -1,0 +1,49 @@
+{
+  "ticket_id": "IR24-01-EMP",
+  "role": "auditor",
+  "module": "Employment_net_2024",
+  "thresholds_verified": [
+    "19.747,50 €",
+    "6.500 €",
+    "14.852 €",
+    "17.673,52 €",
+    "7.302 €",
+    "2.364,34 €"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Revisados el texto fuente y los parámetros del ejercicio 2024; no se detectó una regla que silencie artificialmente conflictos y el redondeo respeta ADR 003 §3.d.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Las pruebas anuales asociadas pasan en OCaml, Python y C (346 aserciones por backend en el conjunto auditado).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2024/employment_net_2024.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend ocaml src/lirpf/tests/test_employment_net_2024.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend python src/lirpf/tests/test_employment_net_2024.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend c src/lirpf/tests/test_employment_net_2024.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

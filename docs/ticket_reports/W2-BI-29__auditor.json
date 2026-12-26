@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W2-BI-29",
+  "role": "auditor",
+  "module": "Bizkaia_settlement",
+  "thresholds_verified": [
+    "$10,000.00",
+    "3 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "95 y disposición adicional vigesimocuarta",
+      "summary": "La cuota diferencial conserva signo negativo y el gravamen opcional del 3 % se computa en cuota íntegra; la condición de valor conjunto inferior a 10.000 euros se aporta como dato del scope.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "comparación SHA-256 catala-metadata del módulo con planner_freeze en docs/wave2_backlog/bizkaia.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --build-dir /tmp/quod-build-l283 --backend ocaml [tests Coder + Oracle de W2-BI-29] (ejecutados dentro del lote de 18 ficheros)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --build-dir /tmp/quod-build-l283 --backend python [tests Coder + Oracle de W2-BI-29] (ejecutados dentro del lote de 18 ficheros)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --build-dir /tmp/quod-build-l283 --backend c [tests Coder + Oracle de W2-BI-29] (ejecutados dentro del lote de 18 ficheros)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

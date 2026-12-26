@@ -1,0 +1,69 @@
+{
+  "ticket_id": "W2-NA-02",
+  "role": "oracle",
+  "module": "Navarre_exempt_income",
+  "thresholds_verified": [
+    "$180,000.00",
+    "$60,000.00",
+    "$30,000.00",
+    "$20,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "7.c",
+      "summary": "La indemnización exenta se acota al menor entre lo satisfecho, la cuantía obligatoria del Estatuto y el máximo de $180,000.00; se prueban u-0.01, u, u+0.01 y el límite de la parte obligatoria.",
+      "adr": null
+    },
+    {
+      "article": "7.n",
+      "summary": "Los rendimientos de trabajos realizados en el extranjero se acotan al máximo de $60,000.00 anuales, con las cuatro fronteras.",
+      "adr": null
+    },
+    {
+      "article": "7.w",
+      "summary": "El premio por invención se acota a $30,000.00 por invención, con las cuatro fronteras.",
+      "adr": null
+    },
+    {
+      "article": "7.x",
+      "summary": "Los rendimientos destinados a adquirir participaciones se acotan a $20,000.00 anuales, con las cuatro fronteras.",
+      "adr": null
+    },
+    {
+      "article": "7.z",
+      "summary": "Los ordinales 1.º (FEAGA/FEADER) y 2.º (transformación de flotas) tienen cada uno su máximo y conjunto de $20,000.00; exempt_agricultural_aids es la suma de ambos importes acotados.",
+      "adr": null
+    },
+    {
+      "article": "7",
+      "summary": "exempt_income_total suma uncapped_exempt_income y capped_exempt_income. Las remisiones a cuantías externas (prestación máxima de la Seguridad Social del art. 7.a y k, IPREM) entran como datos del llamador conforme a D-1, ya registrada en el fragmento; el Oracle no abre dudas nuevas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md --file src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md --file src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md --file src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l277",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do clerk test --build-dir /tmp/quod-build-l277 --backend \"$backend\" src/ccaa/tests/test_navarre_employment_gross.catala_en.md src/ccaa/tests/test_navarre_employment_gross_oracle.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_exempt_income_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_scope.catala_en.md src/ccaa/tests/test_navarre_personal_scope_oracle.catala_en.md src/ccaa/tests/test_navarre_tax_bases.catala_en.md src/ccaa/tests/test_navarre_tax_bases_oracle.catala_en.md src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_taxable_event_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -6,17 +6,17 @@
       "indexed": true,
       "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
       "modules_by_state": {
-        "auditado": 12,
+        "auditado": 16,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 6,
+        "pendiente": 2,
         "validado_aeat": 0
       },
       "modules_in_src": 18,
-      "modules_progress_bar": "█████████████▓▓▓▓▓▓▓",
+      "modules_progress_bar": "██████████████████▓▓",
       "modules_total_scope": 18,
-      "modules_verified_pct": 66.7,
+      "modules_verified_pct": 88.9,
       "norm_id": "CCAA_ANDALUCIA",
       "norm_percentages": {
         "non_computational_of_total": 3.2,
@@ -150,8 +150,8 @@
       "indexed": false,
       "legalize_path": null,
       "modules_by_state": {
-        "auditado": 13,
-        "contrastado": 16,
+        "auditado": 19,
+        "contrastado": 10,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -366,31 +366,31 @@
       "indexed": true,
       "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
       "modules_by_state": {
-        "auditado": 13,
+        "auditado": 16,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 4,
+        "pendiente": 1,
         "validado_aeat": 0
       },
       "modules_in_src": 17,
-      "modules_progress_bar": "███████████████▓▓▓▓▓",
+      "modules_progress_bar": "███████████████████▓",
       "modules_total_scope": 17,
-      "modules_verified_pct": 76.5,
+      "modules_verified_pct": 94.1,
       "norm_id": "CCAA_CATALUNA",
       "norm_percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 9.9,
-        "verified_of_total": 9.6,
+        "verified_of_computational": 10.5,
+        "verified_of_total": 10.2,
         "with_module_of_computational": 11.1,
         "with_module_of_total": 10.8
       },
       "norm_precepts": {
-        "auditado": 16,
+        "auditado": 17,
         "auditado_with_auditor_report": 16,
         "computational": 162,
         "contrastado": 0,
-        "en_curso": 2,
+        "en_curso": 1,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
@@ -414,17 +414,17 @@
       "indexed": true,
       "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
       "modules_by_state": {
-        "auditado": 24,
+        "auditado": 28,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 6,
+        "pendiente": 2,
         "validado_aeat": 0
       },
       "modules_in_src": 30,
-      "modules_progress_bar": "████████████████▓▓▓▓",
+      "modules_progress_bar": "███████████████████▓",
       "modules_total_scope": 30,
-      "modules_verified_pct": 80.0,
+      "modules_verified_pct": 93.3,
       "norm_id": "CCAA_COMUNITAT_VALENCIANA",
       "norm_percentages": {
         "non_computational_of_total": 15.4,
@@ -510,17 +510,17 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
-        "auditado": 19,
+        "auditado": 21,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 10,
+        "pendiente": 8,
         "validado_aeat": 2
       },
       "modules_in_src": 31,
-      "modules_progress_bar": "██████████████▓▓▓▓▓▓",
+      "modules_progress_bar": "███████████████▓▓▓▓▓",
       "modules_total_scope": 31,
-      "modules_verified_pct": 67.7,
+      "modules_verified_pct": 74.2,
       "norm_id": "CCAA_GALICIA",
       "norm_percentages": {
         "non_computational_of_total": 10.9,
@@ -654,17 +654,17 @@
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "modules_by_state": {
-        "auditado": 19,
+        "auditado": 21,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 11,
+        "pendiente": 9,
         "validado_aeat": 2
       },
       "modules_in_src": 32,
-      "modules_progress_bar": "█████████████▓▓▓▓▓▓▓",
+      "modules_progress_bar": "██████████████▓▓▓▓▓▓",
       "modules_total_scope": 32,
-      "modules_verified_pct": 65.6,
+      "modules_verified_pct": 71.9,
       "norm_id": "CCAA_MADRID",
       "norm_percentages": {
         "non_computational_of_total": 7.4,
@@ -751,45 +751,45 @@
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
         "auditado": 0,
-        "contrastado": 0,
+        "contrastado": 11,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 0
       },
-      "modules_in_src": 0,
-      "modules_progress_bar": "░░░░░░░░░░░░░░░░░░░░",
+      "modules_in_src": 11,
+      "modules_progress_bar": "█████░░░░░░░░░░░░░░░",
       "modules_total_scope": 45,
-      "modules_verified_pct": 0.0,
+      "modules_verified_pct": 24.4,
       "norm_id": "CCAA_NAVARRA",
       "norm_percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 0.0,
-        "verified_of_total": 0.0,
-        "with_module_of_computational": 0.0,
-        "with_module_of_total": 0.0
+        "verified_of_computational": 13.8,
+        "verified_of_total": 13.4,
+        "with_module_of_computational": 13.8,
+        "with_module_of_total": 13.4
       },
       "norm_precepts": {
         "auditado": 0,
         "auditado_with_auditor_report": 0,
         "computational": 196,
-        "contrastado": 0,
+        "contrastado": 27,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 196,
+        "pendiente": 169,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 196,
-        "planned_only": 81,
+        "pendiente_without_module": 169,
+        "planned_only": 54,
         "total": 202,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
-        "with_module": 0
+        "with_effective_catala": 27,
+        "with_module": 27
       },
-      "norm_progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "planned_without_src_file": 45,
+      "norm_progress_bar_computational": "███░░░░░░░░░░░░░░░░░",
+      "planned_without_src_file": 34,
       "source_kind": "legalize_es_markdown"
     }
   },
@@ -1130,11 +1130,11 @@
       "ccaa": "cataluna",
       "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
       "counts": {
-        "auditado": 16,
+        "auditado": 17,
         "auditado_with_auditor_report": 16,
         "computational": 162,
         "contrastado": 0,
-        "en_curso": 2,
+        "en_curso": 1,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
@@ -1155,8 +1155,8 @@
       "norm_id": "CCAA_CATALUNA",
       "percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 9.9,
-        "verified_of_total": 9.6,
+        "verified_of_computational": 10.5,
+        "verified_of_total": 10.2,
         "with_module_of_computational": 11.1,
         "with_module_of_total": 10.8
       },
@@ -1496,36 +1496,36 @@
         "auditado": 0,
         "auditado_with_auditor_report": 0,
         "computational": 196,
-        "contrastado": 0,
+        "contrastado": 27,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 196,
+        "pendiente": 169,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 196,
-        "planned_only": 81,
+        "pendiente_without_module": 169,
+        "planned_only": 54,
         "total": 202,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
-        "with_module": 0
+        "with_effective_catala": 27,
+        "with_module": 27
       },
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "local_path": "sources/ccaa/2026/navarra/BON-n-2008-90013.md",
-      "modules_count": 0,
+      "modules_count": 11,
       "norm_id": "CCAA_NAVARRA",
       "percentages": {
         "non_computational_of_total": 3.0,
-        "verified_of_computational": 0.0,
-        "verified_of_total": 0.0,
-        "with_module_of_computational": 0.0,
-        "with_module_of_total": 0.0
+        "verified_of_computational": 13.8,
+        "verified_of_total": 13.4,
+        "with_module_of_computational": 13.8,
+        "with_module_of_total": 13.4
       },
-      "planned_tickets_count": 45,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "planned_tickets_count": 34,
+      "progress_bar_computational": "███░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "███░░░░░░░░░░░░░░░░░",
       "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2021,11 +2021,11 @@
       "ccaa": null,
       "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
       "counts": {
-        "auditado": 58,
+        "auditado": 72,
         "auditado_with_auditor_report": 4,
         "computational": 202,
         "contrastado": 0,
-        "en_curso": 28,
+        "en_curso": 14,
         "no_computacional": 25,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 12,
@@ -2046,14 +2046,14 @@
       "norm_id": "LIRPF_35_2006",
       "percentages": {
         "non_computational_of_total": 11.0,
-        "verified_of_computational": 28.7,
-        "verified_of_total": 25.6,
+        "verified_of_computational": 35.6,
+        "verified_of_total": 31.7,
         "with_module_of_computational": 42.6,
         "with_module_of_total": 37.9
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██████▓▓▓░░░░░░░░░░░",
-      "progress_bar_total": "█████▓▓▓░░░░░░░░░░░░",
+      "progress_bar_computational": "███████▓▓░░░░░░░░░░░",
+      "progress_bar_total": "██████▓▓░░░░░░░░░░░░",
       "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
       "snapshots": [
         {
@@ -2614,57 +2614,57 @@
     "1": {
       "label": "Oleada 1 — LIRPF / RIRPF estatal y Modelo 100",
       "modules_by_state": {
-        "auditado": 28,
+        "auditado": 34,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 12,
+        "pendiente": 6,
         "validado_aeat": 7
       },
       "modules_in_src": 47,
-      "modules_progress_bar": "███████████████▓▓▓▓▓",
+      "modules_progress_bar": "█████████████████▓▓▓",
       "modules_total_scope": 47,
-      "modules_verified_pct": 74.5,
+      "modules_verified_pct": 87.2,
       "modules_with_effective_catala": 47,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 150,
+        "auditado": 164,
         "contrastado": 0,
-        "en_curso": 27,
+        "en_curso": 13,
         "pendiente": 0,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 177,
-      "precepts_progress_bar": "█████████████████▓▓▓",
-      "precepts_verified_pct": 84.7,
+      "precepts_progress_bar": "███████████████████▓",
+      "precepts_verified_pct": 92.7,
       "wave": "1"
     },
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 261,
-        "contrastado": 16,
+        "auditado": 282,
+        "contrastado": 21,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 28,
+        "pendiente": 13,
         "validado_aeat": 4
       },
-      "modules_in_src": 309,
-      "modules_progress_bar": "████████████████▓░░░",
+      "modules_in_src": 320,
+      "modules_progress_bar": "█████████████████▓░░",
       "modules_total_scope": 354,
-      "modules_verified_pct": 79.4,
-      "modules_with_effective_catala": 309,
-      "planned_without_src_file": 45,
+      "modules_verified_pct": 86.7,
+      "modules_with_effective_catala": 320,
+      "planned_without_src_file": 34,
       "precepts_by_state": {
-        "auditado": 260,
-        "contrastado": 0,
-        "en_curso": 13,
-        "pendiente": 81,
+        "auditado": 261,
+        "contrastado": 27,
+        "en_curso": 12,
+        "pendiente": 54,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 354,
-      "precepts_progress_bar": "███████████████▓░░░░",
-      "precepts_verified_pct": 73.4,
+      "precepts_progress_bar": "████████████████▓░░░",
+      "precepts_verified_pct": 81.4,
       "wave": "2"
     },
     "4": {
@@ -3127,14 +3127,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Andalucia_scale_2024",
               "module_path": "src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Andalucia_scale_2025",
               "module_path": "src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -3170,14 +3170,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Andalucia_minimum_2024",
               "module_path": "src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Andalucia_minimum_2025",
               "module_path": "src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -6265,14 +6265,14 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Catalonia_scale_2024",
               "module_path": "src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Catalonia_scale_2025",
               "module_path": "src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -6289,7 +6289,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6e9a3a183aa8196f52c5bad1f6031a0adc486311172a1c1cce78484cdcd05421",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Escala autonómica."
         },
         "art-611-2": {
@@ -6308,7 +6308,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Catalonia_minimum_2025",
               "module_path": "src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -7309,7 +7309,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_scale_2024",
               "module_path": "src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md",
               "ticket_ids": []
@@ -7366,7 +7366,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_minimum_2024",
               "module_path": "src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md",
               "ticket_ids": []
@@ -8457,7 +8457,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_scale_2024",
               "module_path": "src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md",
               "ticket_ids": []
@@ -8866,7 +8866,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2024",
               "module_path": "src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md",
               "ticket_ids": []
@@ -8923,7 +8923,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2024",
               "module_path": "src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md",
               "ticket_ids": []
@@ -8973,7 +8973,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2024",
               "module_path": "src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md",
               "ticket_ids": []
@@ -9023,7 +9023,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Madrid_minimum_2024",
               "module_path": "src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md",
               "ticket_ids": []
@@ -9395,16 +9395,20 @@
           "kind": "art",
           "label": "art. 10",
           "line": 491,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
-              "ticket_id": "W2-NA-04",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_personal_scope",
+              "module_path": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-04"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "826062ea47cb5f74cda0e78145ddf1ba45a6ca5c4bdd42eed87911bfa11f5a14",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Sujetos pasivos."
         },
         "art-11": {
@@ -9413,16 +9417,20 @@
           "kind": "art",
           "label": "art. 11",
           "line": 503,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
-              "ticket_id": "W2-NA-04",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_personal_scope",
+              "module_path": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-04"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "6959c89c8aacdb7180a726039522f61e137e683d63fafdb0fb2af032e23193b6",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Atribución de rentas."
         },
         "art-12": {
@@ -9431,16 +9439,20 @@
           "kind": "art",
           "label": "art. 12",
           "line": 515,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
-              "ticket_id": "W2-NA-05",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_tax_bases",
+              "module_path": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-05"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "ea429ba8c4e3bd3c008e867fa0d9ab1a3eff4b9d112fec0aad04a6a7a220aa51",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Base imponible. Norma general."
         },
         "art-13": {
@@ -9449,16 +9461,20 @@
           "kind": "art",
           "label": "art. 13",
           "line": 529,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
-              "ticket_id": "W2-NA-06",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_employment_gross",
+              "module_path": "src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-06"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "bfb50502a83cab88a029a6d9d2555f7a84aef323ea9c4f54b47e95c0c66464cc",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimientos íntegros del trabajo."
         },
         "art-14": {
@@ -9467,16 +9483,20 @@
           "kind": "art",
           "label": "art. 14",
           "line": 533,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
-              "ticket_id": "W2-NA-06",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_employment_gross",
+              "module_path": "src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-06"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "644cbbdc1189ab0698a1138003412dfcb7365f2dead057daea7710864d1bc022",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Contraprestaciones o utilidades."
         },
         "art-15": {
@@ -9485,16 +9505,20 @@
           "kind": "art",
           "label": "art. 15",
           "line": 601,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md",
-              "ticket_id": "W2-NA-07",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_in_kind_employment",
+              "module_path": "src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-07"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "2022759042fe2ad63435d0e8dd9f773527143ccc9014e226a17a556918dc43a0",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Retribuciones no dinerarias o en especie."
         },
         "art-16": {
@@ -9503,16 +9527,20 @@
           "kind": "art",
           "label": "art. 16",
           "line": 677,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md",
-              "ticket_id": "W2-NA-07",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_in_kind_employment",
+              "module_path": "src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-07"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "a6db6923a5a27b4b20e6a372f01c0baeaa86994568480a1fd720b7c5e2c25daa",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Valoración de las retribuciones de trabajo no dinerarias o en especie."
         },
         "art-17": {
@@ -9521,16 +9549,20 @@
           "kind": "art",
           "label": "art. 17",
           "line": 723,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
-              "ticket_id": "W2-NA-08",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_employment_net",
+              "module_path": "src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-08"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "b7d5c3210740014920d9edd7f254b6942e84ea8d8723ba96934afd91ceeebbde",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimiento neto del trabajo."
         },
         "art-18": {
@@ -9539,16 +9571,20 @@
           "kind": "art",
           "label": "art. 18",
           "line": 755,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
-              "ticket_id": "W2-NA-08",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_employment_net",
+              "module_path": "src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-08"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "ae1fefc1a26ad77cd879124609a60cd9b8c1580d22141b19bd1a7a03e588fb1f",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Gastos deducibles."
         },
         "art-19": {
@@ -9575,16 +9611,20 @@
           "kind": "art",
           "label": "art. 20",
           "line": 781,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
-              "ticket_id": "W2-NA-09",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_capital_income",
+              "module_path": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-09"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "3665026f1d6393c085c95f79cc6f3409a91cf5624fbb5da22e9e315884917702",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimientos íntegros del capital."
         },
         "art-21": {
@@ -9593,16 +9633,20 @@
           "kind": "art",
           "label": "art. 21",
           "line": 793,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
-              "ticket_id": "W2-NA-09",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_capital_income",
+              "module_path": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-09"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "8fb06ced8e4cd2851b79e66ab3b705e611b2fb0fd80995896073ff7c14104313",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Valoración de las retribuciones no dinerarias o en especie."
         },
         "art-22": {
@@ -9611,16 +9655,20 @@
           "kind": "art",
           "label": "art. 22",
           "line": 803,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
-              "ticket_id": "W2-NA-09",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_capital_income",
+              "module_path": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-09"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "3c9e69c14ec1cb4ee80bdddb2d4a87cfdb4bc0eb772ff80defba390ee82786d6",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimiento neto del capital."
         },
         "art-23": {
@@ -9647,16 +9695,20 @@
           "kind": "art",
           "label": "art. 24",
           "line": 813,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
-              "ticket_id": "W2-NA-10",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_real_estate_income",
+              "module_path": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-10"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "bfb7c2ef1e9d54b5baabbf006a446f6c3bf480e7f08b0997f4946076636363c1",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimientos íntegros del capital inmobiliario."
         },
         "art-25": {
@@ -9665,16 +9717,20 @@
           "kind": "art",
           "label": "art. 25",
           "line": 819,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
-              "ticket_id": "W2-NA-10",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_real_estate_income",
+              "module_path": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-10"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "1d181530005cbce5a77e3133deb6f32a1a7137e5fa48d3dbe71ca02e090ea967",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimiento neto del capital inmobiliario."
         },
         "art-26": {
@@ -9683,16 +9739,20 @@
           "kind": "art",
           "label": "art. 26",
           "line": 863,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
-              "ticket_id": "W2-NA-10",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_real_estate_income",
+              "module_path": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-10"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "00489c24d8cf3b97d39f4047d8a20faaf469d7fd968a2d24ee42fbe2d796b23e",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Usufructo en caso de parentesco."
         },
         "art-27": {
@@ -9701,16 +9761,20 @@
           "kind": "art",
           "label": "art. 27",
           "line": 873,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
-              "ticket_id": "W2-NA-11",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_movable_capital_gross",
+              "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-11"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "e2613ff66b10c69469d623b40aadca9e2740c8170a811ce8a25abe590fa03e0c",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimientos íntegros del capital mobiliario."
         },
         "art-28": {
@@ -9719,16 +9783,20 @@
           "kind": "art",
           "label": "art. 28",
           "line": 883,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
-              "ticket_id": "W2-NA-11",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_movable_capital_gross",
+              "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-11"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "1ca3b5baac9f3c4eec32e14f9f67d676a0b24ff30498faeebfb25194d7e29ed1",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimientos obtenidos por la participación en fondos propios de cualquier tipo de entidad."
         },
         "art-29": {
@@ -9737,16 +9805,20 @@
           "kind": "art",
           "label": "art. 29",
           "line": 923,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
-              "ticket_id": "W2-NA-11",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_movable_capital_gross",
+              "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-11"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "612659cec99cc5adcdc9eda4b63190252b58a4f3c717ae449200f58ff646e19e",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimientos obtenidos por la cesión a terceros de capitales propios."
         },
         "art-30": {
@@ -9755,16 +9827,20 @@
           "kind": "art",
           "label": "art. 30",
           "line": 945,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
-              "ticket_id": "W2-NA-12",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_movable_capital_net",
+              "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-12"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "7ce144e0a3def95d980b32252f1bd00c0e468744c79bf3ddde529ef502a5e73f",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimientos provenientes de otros bienes muebles o derechos."
         },
         "art-31": {
@@ -9773,16 +9849,20 @@
           "kind": "art",
           "label": "art. 31",
           "line": 1023,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
-              "ticket_id": "W2-NA-12",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_movable_capital_net",
+              "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-12"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "9a3c72dc5e1e619df5eced700b0c7fdaa9848ba88e8059b609e67e335f1cb7c7",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Supuestos que no tienen la consideración de rendimientos del capital mobiliario."
         },
         "art-32": {
@@ -9791,16 +9871,20 @@
           "kind": "art",
           "label": "art. 32",
           "line": 1029,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
-              "ticket_id": "W2-NA-12",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_movable_capital_net",
+              "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-12"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "a11237d2ed8238a0d0067669e9b2f4dd8b2ad3ee6017ba0e86bda8f9b7aa7301",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rendimiento neto del capital mobiliario."
         },
         "art-33": {
@@ -9935,16 +10019,20 @@
           "kind": "art",
           "label": "art. 4",
           "line": 239,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
-              "ticket_id": "W2-NA-04",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_personal_scope",
+              "module_path": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-04"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "471c21370c647a057c366b15c406551d65e57ad5933ce9354b36ec0d5aa688c7",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Ámbito de aplicación."
         },
         "art-40": {
@@ -10133,16 +10221,20 @@
           "kind": "art",
           "label": "art. 5",
           "line": 249,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
-              "ticket_id": "W2-NA-01",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_taxable_event",
+              "module_path": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-01"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "89f9cb1cb294d11753892ac0542121e48672deb7530e6de43418271a735fd0cf",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Hecho imponible."
         },
         "art-51": {
@@ -10223,16 +10315,20 @@
           "kind": "art",
           "label": "art. 53",
           "line": 1957,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
-              "ticket_id": "W2-NA-05",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_tax_bases",
+              "module_path": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-05"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "70ac99387ee4accf8aa6b7b37a35a0b1f9079e6921a925345b1ca7c0694bc58a",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Parte general."
         },
         "art-54": {
@@ -10241,16 +10337,20 @@
           "kind": "art",
           "label": "art. 54",
           "line": 1983,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
-              "ticket_id": "W2-NA-05",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_tax_bases",
+              "module_path": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-05"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "33475e786082aca277a313713a934cef7782f1023e6048280bddfbbb8b8976bc",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Parte especial del ahorro."
         },
         "art-55": {
@@ -10349,16 +10449,20 @@
           "kind": "art",
           "label": "art. 6",
           "line": 267,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
-              "ticket_id": "W2-NA-01",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_taxable_event",
+              "module_path": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-01"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "37a3703803d9b6df37853a9b0c16422d1264bdeabfc8d09a82a090f374789b59",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rentas no sujetas."
         },
         "art-60": {
@@ -10577,16 +10681,20 @@
           "kind": "art",
           "label": "art. 7",
           "line": 271,
-          "modules": [],
-          "planned_tickets": [
+          "modules": [
             {
-              "target_file": "src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md",
-              "ticket_id": "W2-NA-02",
-              "wave": "2"
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Navarre_exempt_income",
+              "module_path": "src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md",
+              "ticket_ids": [
+                "W2-NA-02"
+              ]
             }
           ],
+          "planned_tickets": [],
           "precept_sha256": "54ab74cf86cda2a27e11c93b6665628e07469142c3e3df2273e69d204532b0bc",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Rentas exentas."
         },
         "art-70": {
@@ -11129,14 +11237,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Valencia_scale_2024",
               "module_path": "src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Valencia_scale_2025",
               "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -11172,14 +11280,14 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Valencia_minimum_2024",
               "module_path": "src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Valencia_minimum_2025",
               "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -15112,7 +15220,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_gross_2025",
               "module_path": "src/lirpf/2025/employment_gross_2025.catala_en.md",
               "ticket_ids": []
@@ -15129,7 +15237,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2e9339292c75485dc24a02173d8498ca4666235897073fe5fa9fd182ccf30e1b",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Rendimientos íntegros del trabajo."
         },
         "art-18": {
@@ -15141,7 +15249,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_gross_2025",
               "module_path": "src/lirpf/2025/employment_gross_2025.catala_en.md",
               "ticket_ids": []
@@ -15158,7 +15266,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "994ed86fb7d38f499952f6cab64be75f9fef6e0cfe7a0fdd5488da42c872c414",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Porcentajes de reducción aplicables a determinados rendimientos del trabajo."
         },
         "art-19": {
@@ -15184,7 +15292,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_net_2024",
               "module_path": "src/lirpf/2024/employment_net_2024.catala_en.md",
               "ticket_ids": []
@@ -15234,7 +15342,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_net_2024",
               "module_path": "src/lirpf/2024/employment_net_2024.catala_en.md",
               "ticket_ids": []
@@ -15717,7 +15825,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Capital_gains_exemptions_2025",
               "module_path": "src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md",
               "ticket_ids": []
@@ -15734,7 +15842,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ed2cee18b2d3ba7fc682d70f841d56547a4b9f42b421ffc0619adba5f229c5ea",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Ganancias excluidas de gravamen en supuestos de reinversión."
         },
         "art-39": {
@@ -15746,7 +15854,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Capital_gains_exemptions_2025",
               "module_path": "src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md",
               "ticket_ids": []
@@ -15763,7 +15871,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "57918f4f8587f033f67471eda132231d2e5d39d95fa278ee5542396a1581df17",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Ganancias patrimoniales no justificadas."
         },
         "art-4": {
@@ -15795,7 +15903,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_gross_2025",
               "module_path": "src/lirpf/2025/employment_gross_2025.catala_en.md",
               "ticket_ids": []
@@ -15812,7 +15920,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d7157cdd7cbce3b27e8e6c764d020803d964d496a1175de131bdb070b2c00c5b",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Rentas en especie."
         },
         "art-43": {
@@ -15824,7 +15932,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Employment_gross_2025",
               "module_path": "src/lirpf/2025/employment_gross_2025.catala_en.md",
               "ticket_ids": []
@@ -15841,7 +15949,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "0eb1724c06a0c58f7b245272968b0efaa0e3e8cf366077fe019b043965d30445",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Valoración de las rentas en especie."
         },
         "art-44": {
@@ -16278,7 +16386,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Minimo_personal_2024",
               "module_path": "src/lirpf/2024/minimo_personal_2024.catala_en.md",
               "ticket_ids": []
@@ -16346,7 +16454,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Minimo_personal_2024",
               "module_path": "src/lirpf/2024/minimo_personal_2024.catala_en.md",
               "ticket_ids": []
@@ -16423,7 +16531,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Minimo_personal_2024",
               "module_path": "src/lirpf/2024/minimo_personal_2024.catala_en.md",
               "ticket_ids": []
@@ -16473,7 +16581,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Minimo_personal_2024",
               "module_path": "src/lirpf/2024/minimo_personal_2024.catala_en.md",
               "ticket_ids": []
@@ -16561,7 +16669,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Minimo_personal_2024",
               "module_path": "src/lirpf/2024/minimo_personal_2024.catala_en.md",
               "ticket_ids": []
@@ -16627,7 +16735,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Minimo_personal_2024",
               "module_path": "src/lirpf/2024/minimo_personal_2024.catala_en.md",
               "ticket_ids": []
@@ -16677,7 +16785,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "State_gross_tax_2024",
               "module_path": "src/lirpf/2024/state_gross_tax_2024.catala_en.md",
               "ticket_ids": []
@@ -16736,7 +16844,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "State_gross_tax_2024",
               "module_path": "src/lirpf/2024/state_gross_tax_2024.catala_en.md",
               "ticket_ids": []
@@ -16786,7 +16894,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "State_gross_tax_2024",
               "module_path": "src/lirpf/2024/state_gross_tax_2024.catala_en.md",
               "ticket_ids": []
@@ -16845,7 +16953,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "State_gross_tax_2024",
               "module_path": "src/lirpf/2024/state_gross_tax_2024.catala_en.md",
               "ticket_ids": []
@@ -16904,7 +17012,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "State_gross_tax_2024",
               "module_path": "src/lirpf/2024/state_gross_tax_2024.catala_en.md",
               "ticket_ids": []
@@ -17946,7 +18054,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -17963,7 +18071,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6b8a0a7c76631a0260fcebfdc38f89e4ad61a6d12606475bb060e437d4b7f5d3",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Imputación de rentas inmobiliarias."
         },
         "art-86": {
@@ -17975,7 +18083,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -17992,7 +18100,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8142daa116313cf2be3fec6d14973c95b34bc3a60fccafa0d7eeed2627fcf15a",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Régimen de atribución de rentas."
         },
         "art-87": {
@@ -18004,7 +18112,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -18021,7 +18129,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "467dcbcb63716a41eb7c79d43b1c262b4a297216b795c96c5c5f820f3ead3297",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Entidades en régimen de atribución de rentas."
         },
         "art-88": {
@@ -18033,7 +18141,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -18050,7 +18158,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3c0ab2668497eabd93e0c79055737265621659777d017e4d58855a32d6799ffa",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Calificación de la renta atribuida."
         },
         "art-89": {
@@ -18062,7 +18170,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -18079,7 +18187,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8e0673c145187386aec77e8c13d5a31fee6827c0f9836b366659823b2b0a9e58",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Cálculo de la renta atribuible y pagos a cuenta."
         },
         "art-90": {
@@ -18091,7 +18199,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -18108,7 +18216,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5c85d6e3f2e675bd45102c2f767765defc0ee0e017fe5d45d598831a003db021",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Obligaciones de información de las entidades en régimen de atribución de rentas."
         },
         "art-91": {
@@ -18120,7 +18228,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -18137,7 +18245,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "bed8021cb32799c06b5c1d9b1514fece7f405f6647d4a6e1b2543162538bbadf",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Imputación de rentas en el régimen de transparencia fiscal internacional."
         },
         "art-92": {
@@ -18149,7 +18257,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Imputed_income_2025",
               "module_path": "src/lirpf/2025/imputed_income_2025.catala_en.md",
               "ticket_ids": []
@@ -18166,7 +18274,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9d3a0b13511c27006ce77d06e0bde9c31c4ec4dbc797507ae1a2f1716388d892",
-          "status": "en_curso",
+          "status": "auditado",
           "title": "Imputación de rentas por la cesión de derechos de imagen."
         },
         "art-93": {
@@ -20898,7 +21006,7 @@
       "auditor_report_present": false,
       "ccaa": "andalucia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Andalucia_minimum_2024",
@@ -20923,7 +21031,7 @@
       "auditor_report_present": false,
       "ccaa": "andalucia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Andalucia_scale_2024",
@@ -20973,7 +21081,7 @@
       "auditor_report_present": false,
       "ccaa": "cataluna",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Catalonia_scale_2024",
@@ -20998,7 +21106,7 @@
       "auditor_report_present": false,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Valencia_minimum_2024",
@@ -21023,7 +21131,7 @@
       "auditor_report_present": false,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Valencia_scale_2024",
@@ -21048,7 +21156,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_minimum_2024",
@@ -21073,7 +21181,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_scale_2024",
@@ -21098,7 +21206,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_minimum_2024",
@@ -21126,7 +21234,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_scale_2024",
@@ -21151,7 +21259,7 @@
       "auditor_report_present": false,
       "ccaa": "andalucia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Andalucia_minimum_2025",
@@ -21176,7 +21284,7 @@
       "auditor_report_present": false,
       "ccaa": "andalucia",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Andalucia_scale_2025",
@@ -21201,7 +21309,7 @@
       "auditor_report_present": false,
       "ccaa": "cataluna",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Catalonia_minimum_2025",
@@ -21226,7 +21334,7 @@
       "auditor_report_present": false,
       "ccaa": "cataluna",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Catalonia_scale_2025",
@@ -21251,7 +21359,7 @@
       "auditor_report_present": false,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Valencia_minimum_2025",
@@ -21276,7 +21384,7 @@
       "auditor_report_present": false,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Valencia_scale_2025",
@@ -22999,10 +23107,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_ascendants_and_disability_deduction",
@@ -23021,6 +23129,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23157,10 +23266,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_capital_gains",
@@ -23180,6 +23289,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23572,10 +23682,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_protected_assets_and_rent_deductions",
@@ -23594,6 +23704,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23603,10 +23714,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_real_estate_income",
@@ -23626,6 +23737,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23667,10 +23779,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_savings_capital_income",
@@ -23689,6 +23801,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23731,10 +23844,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_settlement",
@@ -23753,6 +23866,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -30798,6 +30912,352 @@
     },
     {
       "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_capital_income",
+      "module_path": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-20",
+            "art-21",
+            "art-22"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-09"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_employment_gross",
+      "module_path": "src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-13",
+            "art-14"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-06"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_employment_net",
+      "module_path": "src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-17",
+            "art-18"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-08"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_exempt_income",
+      "module_path": "src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-7"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-02"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_in_kind_employment",
+      "module_path": "src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-15",
+            "art-16"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-07"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_movable_capital_gross",
+      "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-27",
+            "art-28",
+            "art-29"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-11"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_movable_capital_net",
+      "module_path": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-30",
+            "art-31",
+            "art-32"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-12"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_personal_scope",
+      "module_path": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-10",
+            "art-11",
+            "art-4"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-04"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_real_estate_income",
+      "module_path": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-24",
+            "art-25",
+            "art-26"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-10"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_tax_bases",
+      "module_path": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-12",
+            "art-53",
+            "art-54"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-05"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "navarra",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Navarre_taxable_event",
+      "module_path": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BON-n-2008-90013",
+          "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+          "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+          "norm_id": "CCAA_NAVARRA",
+          "precepts": [
+            "art-5",
+            "art-6"
+          ],
+          "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle"
+      ],
+      "ticket_ids": [
+        "W2-NA-01"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "auditado",
@@ -32912,7 +33372,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Employment_net_2024",
@@ -32938,7 +33398,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Minimo_personal_2024",
@@ -32968,7 +33428,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "State_gross_tax_2024",
@@ -32997,7 +33457,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Capital_gains_exemptions_2025",
@@ -33080,7 +33540,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Employment_gross_2025",
@@ -33186,7 +33646,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Imputed_income_2025",
@@ -35076,46 +35536,46 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 292,
-      "auditado_without_auditor_json": 30,
+      "auditado_with_auditor_json": 298,
+      "auditado_without_auditor_json": 51,
       "by_state": {
-        "auditado": 322,
-        "contrastado": 16,
+        "auditado": 349,
+        "contrastado": 21,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 102,
+        "pendiente": 81,
         "validado_aeat": 11
       },
-      "planned_without_src_file": 64,
+      "planned_without_src_file": 53,
       "skeletons_only": 4,
-      "total_in_src": 451,
-      "with_effective_catala": 447
+      "total_in_src": 462,
+      "with_effective_catala": 458
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 6.5,
-      "verified_of_total": 6.1,
-      "with_module_of_computational": 8.4,
-      "with_module_of_total": 7.9
+      "verified_of_computational": 7.1,
+      "verified_of_total": 6.7,
+      "with_module_of_computational": 8.8,
+      "with_module_of_total": 8.3
     },
     "precepts": {
-      "auditado": 450,
+      "auditado": 465,
       "auditado_with_auditor_report": 301,
       "computational": 6898,
-      "contrastado": 0,
-      "en_curso": 46,
+      "contrastado": 27,
+      "en_curso": 31,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6402,
+      "pendiente": 6375,
       "pendiente_with_code": 76,
       "pendiente_with_module": 84,
-      "pendiente_without_module": 6318,
-      "planned_only": 107,
+      "pendiente_without_module": 6291,
+      "planned_only": 80,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 572,
-      "with_module": 580
+      "with_effective_catala": 599,
+      "with_module": 607
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",

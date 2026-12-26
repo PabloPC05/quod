@@ -1,0 +1,75 @@
+{
+  "ticket_id": "W2-NA-07",
+  "role": "oracle",
+  "module": "Navarre_in_kind_employment",
+  "thresholds_verified": [
+    "$1,500.00",
+    "$500.00",
+    "$12,000.00",
+    "$20,000.00",
+    "$1,000.00",
+    "$60,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "15.3.c",
+      "summary": "El transporte colectivo queda exento hasta 1.500 euros anuales por trabajador.",
+      "adr": null
+    },
+    {
+      "article": "15.3.d",
+      "summary": "El seguro de enfermedad se exime hasta 500 euros por persona, o 1.500 euros por persona con discapacidad; el exceso tributa.",
+      "adr": null
+    },
+    {
+      "article": "15.3.e",
+      "summary": "La entrega de acciones queda limitada a 12.000 euros si la participación posterior no supera el 5 por 100.",
+      "adr": null
+    },
+    {
+      "article": "15.3.f",
+      "summary": "La entrega de acciones vinculada al plan empresarial queda limitada a 20.000 euros anuales.",
+      "adr": null
+    },
+    {
+      "article": "16.1.b",
+      "summary": "La valoración por uso de vehículo es el 20 por 100 anual del coste, hasta cinco años; cero años produce cero años de valoración.",
+      "adr": null
+    },
+    {
+      "article": "16.1.g",
+      "summary": "Los descuentos comunes se limitan al 15 por 100 del precio ofertado y a 1.000 euros; con restantes contraprestaciones inferiores a 60.000 euros, la valoración queda limitada al 10 por 100 de estas.",
+      "adr": null
+    },
+    {
+      "article": "16.1.g)",
+      "summary": "Se descuentan primero los descuentos generales; el descuento adicional computable queda limitado al menor entre el 15 % del precio ajustado y 1.000 euros, y luego rige el techo del 10 % si las restantes contraprestaciones son inferiores a 60.000 euros. Se corrigen los dos casos Oracle que omitían el límite común de 1.000 euros.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "16.1.g)",
+      "summary": "Cerrada por ADR-075: el Oracle aplica el límite adicional del 15 por 100/1.000 euros y, bajo 60.000 euros de restantes contraprestaciones, el techo del 10 por 100; sus casos fueron corregidos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15.3.c)",
+      "summary": "Cerrada por ADR-075: una entrada negativa de transporte está fuera del supuesto legal de gasto satisfecho; el caso se conserva solo como robustez de entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

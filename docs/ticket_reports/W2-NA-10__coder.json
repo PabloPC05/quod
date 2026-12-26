@@ -1,0 +1,53 @@
+{
+  "ticket_id": "W2-NA-10",
+  "role": "coder",
+  "module": "Navarre_real_estate_income",
+  "thresholds_verified": [
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "24",
+      "summary": "Los importes satisfechos por el arrendatario se suman y se excluye el IVA con una conversión final a money.",
+      "adr": null
+    },
+    {
+      "article": "25.1",
+      "summary": "Los gastos del período se aplican antes que el exceso de ejercicios previos y el conjunto deducido se limita al rendimiento íntegro.",
+      "adr": "003"
+    },
+    {
+      "article": "25.2, 25.3 y 26",
+      "summary": "Se aplica la lectura provisional congelada en el ADR 2C: reducción de vivienda, mínimo por usufructo y después reducción por irregularidad, arrastrando la composición en decimal.",
+      "adr": "003"
+    },
+    {
+      "article": "25.2, 25.3 y DA 30",
+      "summary": "Las reducciones de 25.2.a) y b) son modalidades alternativas: intermediación pública aplica 70 %, o 90 % en zona tensionada; vivienda permanente tensionada sin esa intermediación aplica 50 %. La reducción de irregularidad va después. El estado de declaración de zonas es un hecho de entrada externo.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "25.2, 25.3 y DA 30",
+      "summary": "Cerrada por ADR-075: las modalidades 25.2.a) y b) son alternativas, 25.3 se aplica después, y la declaración de una zona es una entrada externa.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md --file src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md --file src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/ccaa/tests/test_navarre_real_estate_income.catala_en.md src/ccaa/tests/test_navarre_movable_capital_gross.catala_en.md src/ccaa/tests/test_navarre_movable_capital_net.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

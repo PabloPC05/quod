@@ -1,0 +1,54 @@
+{
+  "ticket_id": "W2-NA-08",
+  "role": "coder",
+  "module": "Navarre_employment_net",
+  "thresholds_verified": [
+    "$300,000.00",
+    "$300.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "17.1 y 18.1",
+      "summary": "Los gastos deducibles son las cotizaciones sociales, las cuotas profesionales aportadas ya acotadas por el llamador y los gastos de defensa jurídica limitados a 300 euros.",
+      "adr": null
+    },
+    {
+      "article": "17.2.a)",
+      "summary": "Se aplica una reducción del 30 % si el período de generación es superior a dos años, limitada a 300.000 euros, con cálculo decimal y una conversión final a money.",
+      "adr": "003"
+    },
+    {
+      "article": "17.2.b), c) y d)",
+      "summary": "El ticket solo cubre la reducción general del 30 % de 17.2.a). Las reducciones específicas de b), c) y d) requieren datos de prestación, aportaciones y forma de cobro que no están en la interfaz congelada; quedan fuera del contrato actual.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "17.2.b), c) y d)",
+      "summary": "Cerrada por ADR-075: este ticket solo implementa 17.2.a); las reducciones específicas de b), c) y d) quedan fuera por falta de hechos en la interfaz congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/ccaa/tests/test_navarre_in_kind_employment.catala_en.md src/ccaa/tests/test_navarre_employment_net.catala_en.md src/ccaa/tests/test_navarre_capital_income.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.5
+    }
+  ]
+}

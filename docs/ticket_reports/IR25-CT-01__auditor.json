@@ -1,0 +1,26 @@
+{
+  "ticket_id": "IR25-CT-01",
+  "role": "auditor",
+  "module": "Catalonia_scale_2025",
+  "thresholds_verified": ["$0", "$12,500", "$22,000", "$33,000", "$53,000", "$90,000", "$120,000", "$175,000"],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "611-1 del Decreto Legislativo 1/2024",
+      "summary": "Los ocho límites y tipos de la escala general coinciden con la instantánea oficial fijada para 2025. La cuota autonómica resta la cuota calculada sobre el mínimo de la cuota sobre la base general.",
+      "adr": null
+    },
+    {
+      "article": "56.3 LIRPF",
+      "summary": "La diferencia entre cuota sobre base y cuota sobre mínimo tiene suelo cero. No se usan condiciones negativas para silenciar conflictos.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {"command": "python3 scripts/check_legal_text.py --file src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md", "status": "ok", "duration_seconds": null},
+    {"command": "Revisión manual de umbrales, condiciones anti-conflicto y redondeo frente a sources/ccaa/2025/cataluna/BOE-A-2024-6951.md y ADR 003 §3.d", "status": "ok", "duration_seconds": null},
+    {"command": "nix develop --command bash -euo pipefail -c 'scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l286 --backend ocaml|python|c --color=never <12 tests autonómicos 2025 y 6 tests estatales 2025>'", "status": "ok", "duration_seconds": null},
+    {"command": "python3 scripts/collect_reports.py --strict", "status": "ok", "duration_seconds": null}
+  ]
+}

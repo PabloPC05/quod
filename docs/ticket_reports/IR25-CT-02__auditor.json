@@ -1,0 +1,21 @@
+{
+  "ticket_id": "IR25-CT-02",
+  "role": "auditor",
+  "module": "Catalonia_minimum_2025",
+  "thresholds_verified": ["$5,550"],
+  "edge_classes_verified": ["boundary_dates"],
+  "decisions": [
+    {
+      "article": "611-2 del Decreto Legislativo 1/2024",
+      "summary": "El importe general de 5.550 euros anuales implementado para el mínimo del contribuyente coincide con el texto vigente para 2025.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {"command": "python3 scripts/check_legal_text.py --file src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md", "status": "ok", "duration_seconds": null},
+    {"command": "Revisión manual de importe y alcance del módulo frente a sources/ccaa/2025/cataluna/BOE-A-2024-6951.md", "status": "ok", "duration_seconds": null},
+    {"command": "nix develop --command bash -euo pipefail -c 'scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l286 --backend ocaml|python|c --color=never <12 tests autonómicos 2025 y 6 tests estatales 2025>'", "status": "ok", "duration_seconds": null},
+    {"command": "python3 scripts/collect_reports.py --strict", "status": "ok", "duration_seconds": null}
+  ]
+}

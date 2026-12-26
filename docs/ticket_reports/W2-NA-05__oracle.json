@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W2-NA-05",
+  "role": "oracle",
+  "module": "Navarre_tax_bases",
+  "thresholds_verified": [
+    "$0.00",
+    "25 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "53.1.b)",
+      "summary": "La compensación del saldo negativo patrimonial contra el saldo positivo de la parte general queda limitada al 25 por 100 de este último; el caso con $1,000.00 positivo y $400.00 negativo compensa $250.00 y deja -$150.00 pendiente.",
+      "adr": null
+    },
+    {
+      "article": "54.2",
+      "summary": "Los saldos negativos de la misma naturaleza se compensan primero hasta agotar el saldo positivo; entre categorías distintas, la compensación queda limitada al 25 por 100 del saldo positivo de la otra. Con $1,000.00 de rendimientos y $300.00 de saldo previo de la misma categoría, la base es $700.00 y no queda saldo pendiente.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md --file src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md --file src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md --file src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l277",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do clerk test --build-dir /tmp/quod-build-l277 --backend \"$backend\" src/ccaa/tests/test_navarre_employment_gross.catala_en.md src/ccaa/tests/test_navarre_employment_gross_oracle.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_exempt_income_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_scope.catala_en.md src/ccaa/tests/test_navarre_personal_scope_oracle.catala_en.md src/ccaa/tests/test_navarre_tax_bases.catala_en.md src/ccaa/tests/test_navarre_tax_bases_oracle.catala_en.md src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_taxable_event_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

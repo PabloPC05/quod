@@ -1,0 +1,48 @@
+{
+  "ticket_id": "IR24-CT-01-SC",
+  "role": "auditor",
+  "module": "Catalonia_scale_2024",
+  "thresholds_verified": [
+    "12.450 €",
+    "17.707,20 €",
+    "33.007,20 €",
+    "53.407,20 €",
+    "120.000 €"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Revisados el texto fuente y los parámetros del ejercicio 2024; no se detectó una regla que silencie artificialmente conflictos y el redondeo respeta ADR 003 §3.d.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Las pruebas anuales asociadas pasan en OCaml, Python y C (346 aserciones por backend en el conjunto auditado).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend ocaml src/ccaa/tests/test_catalonia_2024_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend python src/ccaa/tests/test_catalonia_2024_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend c src/ccaa/tests/test_catalonia_2024_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "ticket_id": "W2-NA-08",
+  "role": "oracle",
+  "module": "Navarre_employment_net",
+  "thresholds_verified": [
+    "$300,000.00",
+    "$300.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "17.1",
+      "summary": "El rendimiento neto del trabajo es el íntegro menos los gastos deducibles enumerados en el artículo 18.",
+      "adr": null
+    },
+    {
+      "article": "17.2.a",
+      "summary": "La reducción del 30 por 100 se limita a 300.000 euros de rendimientos íntegros elegibles; el exceso no se reduce.",
+      "adr": null
+    },
+    {
+      "article": "18.1.c",
+      "summary": "La defensa jurídica directamente derivada de litigios laborales es deducible hasta 300 euros anuales.",
+      "adr": null
+    },
+    {
+      "article": "17.2.b), c) y d)",
+      "summary": "El ticket solo cubre la reducción general del 30 % de 17.2.a). Las reducciones específicas de b), c) y d) requieren datos de prestación, aportaciones y forma de cobro que no están en la interfaz congelada; quedan fuera del contrato actual.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "17.2.b), c) y d)",
+      "summary": "Cerrada por ADR-075: el alcance de este ticket es la reducción general de 17.2.a); las reducciones específicas requieren otro contrato Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

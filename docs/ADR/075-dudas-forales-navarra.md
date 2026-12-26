@@ -2,9 +2,39 @@
 
 - **Fecha:** 2026-12-26
 - **Estado:** Criterios del Planner cerrados con el texto fijado; se deben aplicar al revisar los cierres de los tickets indicados.
-- **Ámbito:** W2-NA-15, W2-NA-22 a W2-NA-24, W2-NA-28, W2-NA-29, W2-NA-31, W2-NA-35, W2-NA-37, W2-NA-39 y W2-NA-40.
+- **Ámbito:** W2-NA-07 a W2-NA-12, W2-NA-15, W2-NA-22 a W2-NA-24, W2-NA-28, W2-NA-29, W2-NA-31, W2-NA-35, W2-NA-37, W2-NA-39 y W2-NA-40.
 - **Fuente primaria:** `sources/ccaa/2026/navarra/BON-n-2008-90013.md`, Decreto Foral Legislativo 4/2008, texto consolidado fijado en `sources/MANIFEST.json#CCAA_NAVARRA`.
 - **Criterio de interpretación:** las citas entrecomilladas son literales de la fuente fijada. Las conclusiones identifican qué regla aplica; no añaden hechos al texto legal.
+
+## W2-NA-07 — arts. 15.3.c) y 16.1.g): descuento común y límite de valoración
+
+El artículo 16.1.g) fija el precio ofertado al público «deduciendo los descuentos ordinarios o comunes». Define como tales los ofrecidos a colectivos similares y los promocionales generales vigentes; para «cualquier otro distinto de los anteriores» limita la parte computable a la menor entre el 15 por 100 de aquel precio y 1.000 euros anuales. Si las restantes contraprestaciones son inferiores a 60.000 euros, la valoración final tampoco puede superar el 10 por 100 de estas.
+
+**Decisión.** Se descuentan primero del precio público los descuentos ordinarios o promocionales generales. Sobre el precio así obtenido, el descuento adicional del empleado solo reduce la valoración hasta el menor entre el 15 por 100 y 1.000 euros; después se aplica, cuando las restantes contraprestaciones sean inferiores a 60.000 euros, el límite del 10 por 100. Por ello, con precio público de 10.000 euros, descuento general de 999,99 euros y precio pagado de cero, la valoración es 8.000,01 euros; con 59.999,99 euros de restantes contraprestaciones y valoración previa de 100.000 euros, queda en 6.000 euros tras el redondeo monetario. El caso Oracle de 16.1.g) que omitía el límite común de 1.000 euros se corrige contra esta lectura literal. El comportamiento de una entrada negativa de transporte no es una regla fiscal: la prueba solo cubre robustez del dominio de entrada.
+
+## W2-NA-08 — arts. 17.2.b), c) y d): reducciones fuera de la interfaz
+
+El artículo 17.2.b) condiciona el 40 por 100 a determinadas prestaciones de los ordinales 1.º y 2.º del artículo 14.2.a) y a dos años desde la primera aportación. Las letras c) y d) remiten, respectivamente, a prestaciones por dependencia o invalidez «en los términos y grados que se fijen reglamentariamente» y a prestaciones por fallecimiento de ciertos seguros. El artículo 17.3 excluye las prestaciones percibidas en forma de renta.
+
+**Decisión.** W2-NA-08 implementa solo la reducción general del 30 por 100 del artículo 17.2.a), con las entradas congeladas `irregular_employment_income` y `generation_period_years`. Las reducciones de las letras b), c) y d), así como sus condiciones de prestación y forma de cobro, quedan fuera de ese contrato y no se infieren de la interfaz. No hay discrepancia normativa en el alcance elegido; ampliar el contrato exige otro ticket Planner.
+
+## W2-NA-10 — arts. 25.2, 25.3 y disposición adicional trigésima
+
+El artículo 25.2.a) establece el 70 por 100 para arrendamientos intermediados por la sociedad pública y eleva ese mismo porcentaje al 90 por 100 si la vivienda está en zona tensionada. La letra b) establece el 50 por 100 para vivienda permanente en zona tensionada. El artículo 25.3 ordena aplicar la reducción por irregularidad «una vez aplicada, en su caso, la reducción del apartado anterior». La disposición adicional trigésima suspende los porcentajes del 90 y 50 por 100 hasta el período en que las zonas estén declaradas y publicadas.
+
+**Decisión.** Las letras a) y b) describen modalidades alternativas de reducción del apartado 2. La modalidad específica de intermediación pública de la letra a) rige sus contratos (70 por 100 o 90 por 100 en zona tensionada); la letra b) rige los contratos permanentes tensionados que no se encuadren en la letra a) (50 por 100). No se acumulan ambos porcentajes. El 30 por 100 del apartado 3 se aplica después al rendimiento que cumpla sus requisitos, limitado a 300.000 euros íntegros elegibles y excluido si hay cobro fraccionado. La condición de zona tensionada se recibe como hecho externo; el módulo no afirma que una zona concreta estuviera declarada en un período concreto.
+
+## W2-NA-11 — arts. 28.d), 28.e) y 29.2: primas y especialidades no representadas
+
+El artículo 28.d) establece como regla general que la prima de emisión reduce el valor de adquisición hasta anularlo y que el exceso tributa. Para valores no admitidos a negociación añade el límite ligado a la diferencia positiva entre fondos propios del último ejercicio cerrado y valor de adquisición, con minoraciones expresas por reservas distribuidas e indisponibles. La letra e) exige cumulativamente las condiciones de sus ordinales a') a e'). El artículo 29.2 difiere la integración de pérdidas de activos homogéneos adquiridos dentro de los dos meses anteriores o posteriores, a medida que se transmitan los activos que permanecen.
+
+**Decisión.** W2-NA-11 conserva el modelo congelado de la prima ordinaria y deja `deferred_negative_income` como saldo negativo diferido, conforme al mandato temporal expreso del artículo 29.2. La entrada de W2-NA-11 para prima se limita al supuesto de valores no admitidos a negociación; su elegibilidad y los datos de fondos propios ya ajustados por reservas son precondiciones del llamador. El contrato no calcula la especialidad del artículo 28.e), porque no recibe todas sus condiciones cumulativas, ni la regla general de prima en valores negociados. Esos supuestos quedan fuera de alcance, no se presume que sus requisitos se cumplen.
+
+## W2-NA-12 — arts. 30.1.d), 32.1.b) y 32.2: límites del contrato
+
+El artículo 30.1.d) suma a cada porcentaje de anualidad la rentabilidad acumulada hasta constituir una renta diferida; para adquisiciones gratuitas inter vivos solo aplica el porcentaje de las letras b) o c). El artículo 32.1.b) permite gastos necesarios y deterioro para asistencia técnica, arrendamientos de muebles, negocios, minas y subarrendamientos. El artículo 32.2 limita a 300.000 euros los rendimientos íntegros elegibles, aplica el 30 por 100 y excluye el cobro fraccionado.
+
+**Decisión.** W2-NA-12 cubre el capital diferido y las rentas inmediatas de las letras 30.1.a), b) y c), además de los gastos de administración y depósito y la reducción general de irregularidad según su interfaz. No calcula las rentas diferidas de 30.1.d), los gastos del artículo 32.1.b) ni la reducción cuando existe fraccionamiento, porque el contrato no recibe los hechos necesarios. `irregular_mobiliary_income` se interpreta como el subconjunto elegible ya determinado por el llamador y no se suma de nuevo a `other_mobiliary_income`. Cada importe de anualidad se entiende como una anualidad del período, ya que el artículo aplica el porcentaje «a cada anualidad»; no se infiere periodicidad adicional.
 
 ## W2-NA-15 — D-6: coordinación de los artículos 34.6 y 36
 

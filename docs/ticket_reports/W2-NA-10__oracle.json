@@ -1,0 +1,89 @@
+{
+  "ticket_id": "W2-NA-10",
+  "role": "oracle",
+  "module": "Navarre_real_estate_income",
+  "thresholds_verified": [
+    "$300,000.00",
+    "30%",
+    "70%",
+    "90%",
+    "50%",
+    "grado 1 a 3",
+    "grado 4"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "24",
+      "summary": "El rendimiento íntegro se calcula como rent_amount + amounts_paid_by_tenant - vat_amount, según la metadata congelada y el texto fijado.",
+      "adr": null
+    },
+    {
+      "article": "25",
+      "summary": "El rendimiento neto tras gastos se acota a cero y el exceso de gastos sobre ingresos se conserva como exceso a compensar en ejercicios siguientes.",
+      "adr": null
+    },
+    {
+      "article": "25.2",
+      "summary": "Se aplica un único porcentaje de reducción: 70% con intermediación, 90% con intermediación y zona tensionada, o 50% con zona tensionada y vivienda permanente sin intermediación.",
+      "adr": null
+    },
+    {
+      "article": "25.3",
+      "summary": "La reducción del 30% se limita a rendimientos irregulares de hasta $300,000.00 y no se aplica cuando el cobro es fraccionado; los tests mantienen la parte irregular por debajo del rendimiento neto previo.",
+      "adr": null
+    },
+    {
+      "article": "26",
+      "summary": "El suelo por mínimo del impuesto sobre sucesiones y donaciones se aplica solo en grados de parentesco 1 a 3 y no en grado 4, en casos aislados sin otras reducciones.",
+      "adr": null
+    },
+    {
+      "article": "25.2, 25.3 y DA 30",
+      "summary": "Las reducciones de 25.2.a) y b) son modalidades alternativas: intermediación pública aplica 70 %, o 90 % en zona tensionada; vivienda permanente tensionada sin esa intermediación aplica 50 %. La reducción de irregularidad va después. El estado de declaración de zonas es un hecho de entrada externo.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "25.2",
+      "summary": "Cerrada por ADR-075: el 90 por 100 es la modalidad especial de intermediación pública en zona tensionada; el 50 por 100 cubre vivienda permanente tensionada sin esa modalidad. No se acumulan.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.56
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W2-NA-04",
+  "role": "oracle",
+  "module": "Navarre_personal_scope",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4",
+      "summary": "La residencia habitual en Navarra activa la aplicación del régimen foral navarro.",
+      "adr": null
+    },
+    {
+      "article": "10",
+      "summary": "La extensión a nacionales españoles que trasladan su residencia fiscal a un paraíso fiscal cubre el período del cambio y los cuatro períodos siguientes.",
+      "adr": null
+    },
+    {
+      "article": "11",
+      "summary": "La renta de las entidades enumeradas se atribuye a sus socios, herederos, comuneros o partícipes conforme a su participación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md --file src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md --file src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md --file src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l277",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do clerk test --build-dir /tmp/quod-build-l277 --backend \"$backend\" src/ccaa/tests/test_navarre_employment_gross.catala_en.md src/ccaa/tests/test_navarre_employment_gross_oracle.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_exempt_income_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_scope.catala_en.md src/ccaa/tests/test_navarre_personal_scope_oracle.catala_en.md src/ccaa/tests/test_navarre_tax_bases.catala_en.md src/ccaa/tests/test_navarre_tax_bases_oracle.catala_en.md src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_taxable_event_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

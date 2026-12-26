@@ -1,0 +1,94 @@
+{
+  "ticket_id": "W2-NA-12",
+  "role": "oracle",
+  "module": "Navarre_movable_capital_net",
+  "thresholds_verified": [
+    "$300,000.00",
+    "30%",
+    "3%",
+    "40 años",
+    "50 años",
+    "60 años",
+    "66 años",
+    "70 años",
+    "5 años",
+    "10 años",
+    "15 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "30",
+      "summary": "El capital diferido rinde capital_received - premiums_paid; la renta vitalicia inmediata aplica el porcentaje por edad (40%, 35%, 28%, 24%, 20% u 8%); la temporal aplica el porcentaje por duración (12%, 16%, 20% o 25%). Las rentas adquiridas mortis causa quedan excluidas y otros rendimientos se integran por su importe.",
+      "adr": null
+    },
+    {
+      "article": "31",
+      "summary": "La contraprestación por aplazamiento o fraccionamiento del precio en actividad empresarial o profesional habitual se excluye del rendimiento del capital mobiliario.",
+      "adr": null
+    },
+    {
+      "article": "32",
+      "summary": "Los gastos de administración y depósito se limitan al 3% de los ingresos íntegros de valores minorados en los exentos; la reducción por irregularidad es del 30% sobre min(irregular_mobiliary_income, $300,000.00).",
+      "adr": null
+    },
+    {
+      "article": "30",
+      "summary": "Se conserva el signo negativo de los rendimientos íntegros y netos; no se aplica suelo a cero al resultado final.",
+      "adr": null
+    },
+    {
+      "article": "30.1.d), 32.1.b) y 32.2",
+      "summary": "El contrato cubre capital diferido y anualidades inmediatas de 30.1.a), b) y c), gastos de administración y depósito, y la reducción general de irregularidad. Rentas diferidas, gastos de 32.1.b) y exclusión por cobro fraccionado quedan fuera por falta de entradas; el llamador aporta el subconjunto elegible y cada anualidad del período.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.2",
+      "summary": "Cerrada por ADR-075: irregular_mobiliary_income es el subconjunto elegible, no se suma de nuevo, y el cobro fraccionado queda fuera del contrato actual.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "30.1.b)",
+      "summary": "Cerrada por ADR-075: annuity_amount es el importe de cada anualidad del período, según la regla literal de aplicar el porcentaje a cada anualidad.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.56
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

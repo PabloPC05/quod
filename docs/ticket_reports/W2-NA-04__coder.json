@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W2-NA-04",
+  "role": "coder",
+  "module": "Navarre_personal_scope",
+  "thresholds_verified": [
+    "0 años",
+    "4 períodos impositivos",
+    "5 períodos impositivos"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4",
+      "summary": "La comprobación territorial compara la entrada con el constructor Navarre de Fiscal_types.ForalTerritory; en tributación conjunta, quien llama entrega el territorio del miembro con mayor base liquidable conforme al art. 4.2.",
+      "adr": null
+    },
+    {
+      "article": "10",
+      "summary": "El mantenimiento de la condición de sujeto pasivo cubre el período del cambio y los cuatro siguientes (años transcurridos entre 0 y 4); el llamador resuelve el paraíso fiscal.",
+      "adr": "003"
+    },
+    {
+      "article": "11",
+      "summary": "La atribución multiplica la renta de la entidad por la participación en decimal y convierte a money una vez.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "10",
+      "summary": "El texto fijado no identifica la norma ni la lista que define el paraíso fiscal; el llamador aporta el booleano resuelto según la lectura congelada. La entrada externa está resuelta por el llamador conforme a la metadata congelada; el módulo no introduce una interpretación ni un valor normativo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md --file src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md --file src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md --file src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l277",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do clerk test --build-dir /tmp/quod-build-l277 --backend \"$backend\" src/ccaa/tests/test_navarre_employment_gross.catala_en.md src/ccaa/tests/test_navarre_employment_gross_oracle.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_exempt_income_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_scope.catala_en.md src/ccaa/tests/test_navarre_personal_scope_oracle.catala_en.md src/ccaa/tests/test_navarre_tax_bases.catala_en.md src/ccaa/tests/test_navarre_tax_bases_oracle.catala_en.md src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_taxable_event_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

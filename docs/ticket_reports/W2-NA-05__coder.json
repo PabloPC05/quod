@@ -1,0 +1,58 @@
+{
+  "ticket_id": "W2-NA-05",
+  "role": "coder",
+  "module": "Navarre_tax_bases",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "25 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "12",
+      "summary": "Los componentes de renta general y de ahorro llegan ya clasificados desde sus productores según los artículos 53 y 54.",
+      "adr": null
+    },
+    {
+      "article": "53",
+      "summary": "El saldo general incluye los componentes sin límite y compensa el saldo patrimonial negativo hasta el 25 % del saldo positivo general, conservando el remanente negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "54",
+      "summary": "Los saldos negativos de la misma naturaleza se compensan primero sin que el resultado de esa compensación sea negativo; los saldos negativos de las dos categorías del ahorro se compensan de forma cruzada hasta el 25 por 100 del saldo positivo de la otra categoría.",
+      "adr": "003"
+    },
+    {
+      "article": "53 y 54",
+      "summary": "Las sumas y compensaciones se componen en decimal y cada salida money se convierte una vez al final.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md --file src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md --file src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md --file src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md --file src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l277",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for backend in ocaml python c; do clerk test --build-dir /tmp/quod-build-l277 --backend \"$backend\" src/ccaa/tests/test_navarre_employment_gross.catala_en.md src/ccaa/tests/test_navarre_employment_gross_oracle.catala_en.md src/ccaa/tests/test_navarre_exempt_income.catala_en.md src/ccaa/tests/test_navarre_exempt_income_oracle.catala_en.md src/ccaa/tests/test_navarre_personal_scope.catala_en.md src/ccaa/tests/test_navarre_personal_scope_oracle.catala_en.md src/ccaa/tests/test_navarre_tax_bases.catala_en.md src/ccaa/tests/test_navarre_tax_bases_oracle.catala_en.md src/ccaa/tests/test_navarre_taxable_event.catala_en.md src/ccaa/tests/test_navarre_taxable_event_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

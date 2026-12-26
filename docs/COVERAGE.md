@@ -17,9 +17,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/6898 (6.5%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 450 · `contrastado`: 0 · `en_curso`: 46 · `pendiente`: 6402 (84 en `src/`, 107 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 450/7343 (6.1%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `██████████████▓▓▓░░░` | 349/515 (67.8%) | 451/515 (87.6%) | 515 | `validado_aeat`: 11 · `auditado`: 322 (292 con `__auditor.json`, 30 heredados) · `pendiente`: 102 (98 con código, 4 esqueletos) · planif. sin `src/`: 64 |
+| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 492/6898 (7.1%) | 607/6898 (8.8%) | 6898 | `validado_aeat`: 0 · `auditado`: 465 · `contrastado`: 27 · `en_curso`: 31 · `pendiente`: 6375 (84 en `src/`, 80 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 492/7343 (6.7%) | 607/7343 (8.3%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `███████████████▓▓▓░░` | 381/515 (74.0%) | 462/515 (89.7%) | 515 | `validado_aeat`: 11 · `auditado`: 349 (298 con `__auditor.json`, 51 heredados) · `pendiente`: 81 (77 con código, 4 esqueletos) · planif. sin `src/`: 53 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -28,8 +28,8 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada | Módulos (barra) | Verificados / Alcance | Preceptos del alcance (barra) | Verificados / Alcance | Desglose preceptos |
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `███████████████▓▓▓▓▓` | 35/47 (74.5%) | `█████████████████▓▓▓` | 150/177 (84.7%) | `val`: 0 · `aud`: 150 · `con`: 0 · `cur`: 27 · `pen`: 0 |
-| Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████▓░░░` | 281/354 (79.4%) | `███████████████▓░░░░` | 260/354 (73.4%) | `val`: 0 · `aud`: 260 · `con`: 0 · `cur`: 13 · `pen`: 81 |
+| Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `█████████████████▓▓▓` | 41/47 (87.2%) | `███████████████████▓` | 164/177 (92.7%) | `val`: 0 · `aud`: 164 · `con`: 0 · `cur`: 13 · `pen`: 0 |
+| Oleada 2 — Capa autonómica y foral (17 CCAA) | `█████████████████▓░░` | 307/354 (86.7%) | `████████████████▓░░░` | 288/354 (81.4%) | `val`: 0 · `aud`: 261 · `con`: 27 · `cur`: 12 · `pen`: 54 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓▓▓▓▓░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓▓▓▓░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓▓▓▓▓▓▓░░░░░░░░` | 7/42 (16.7%) | `████▓▓▓▓▓▓▓░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
@@ -46,7 +46,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_CANTABRIA` | `es-cb/34/BOCT-c-2008-90028.md` | 34 | 3 | 31 | `█░░░░░░░░░░░░░░░░░░░` | 2/31 (6.5%) | 2/34 (5.9%) | 0/2/0/0/29 |
 | `CCAA_CASTILLA_LA_MANCHA` | `es-cm/98/BOE-A-2014-1368.md` | 59 | 8 | 51 | `███████████░░░░░░░░░` | 27/51 (52.9%) | 27/59 (45.8%) | 0/27/0/0/24 |
 | `CCAA_CASTILLA_Y_LEON` | `es-cl/9c/BOCL-h-2013-90254.md` | 88 | 23 | 65 | `███░░░░░░░░░░░░░░░░░` | 10/65 (15.4%) | 10/88 (11.4%) | 0/10/0/0/55 |
-| `CCAA_CATALUNA` | `es-ct/4a/BOE-A-2024-6951.md` | 167 | 5 | 162 | `██▓░░░░░░░░░░░░░░░░░` | 16/162 (9.9%) | 16/167 (9.6%) | 0/16/0/2/144 |
+| `CCAA_CATALUNA` | `es-ct/4a/BOE-A-2024-6951.md` | 167 | 5 | 162 | `██▓░░░░░░░░░░░░░░░░░` | 17/162 (10.5%) | 17/167 (10.2%) | 0/17/0/1/144 |
 | `CCAA_COMUNITAT_VALENCIANA` | `es-vc/d1/BOE-A-1998-8202.md` | 52 | 8 | 44 | `█▓░░░░░░░░░░░░░░░░░░` | 2/44 (4.5%) | 2/52 (3.8%) | 0/2/0/2/40 |
 | `CCAA_EXTREMADURA` | `es-ex/a1/BOE-A-2018-8159.md` | 133 | 12 | 121 | `████░░░░░░░░░░░░░░░░` | 25/121 (20.7%) | 25/133 (18.8%) | 0/25/0/0/96 |
 | `CCAA_GALICIA` | `es-ga/5e/BOE-A-2011-18161.md` | 55 | 6 | 49 | `█▓░░░░░░░░░░░░░░░░░░` | 3/49 (6.1%) | 3/55 (5.5%) | 0/3/0/3/43 |
@@ -54,7 +54,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) | 5/99 (5.1%) | 0/5/0/0/90 |
 | `CCAA_MADRID` | `es-md/c3/BOCM-m-2010-90068.md` | 94 | 7 | 87 | `██████▓▓░░░░░░░░░░░░` | 25/87 (28.7%) | 25/94 (26.6%) | 0/25/0/5/57 |
 | `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) | 3/33 (9.1%) | 0/3/0/0/27 |
-| `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) | 0/202 (0.0%) | 0/0/0/0/196 |
+| `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `███░░░░░░░░░░░░░░░░░` | 27/196 (13.8%) | 27/202 (13.4%) | 0/0/27/0/169 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
 | `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `▓▓▓▓░░░░░░░░░░░░░░░░` | 0/44 (0.0%) | 0/47 (0.0%) | 0/0/0/0/44 |
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `███▓░░░░░░░░░░░░░░░░` | 7/47 (14.9%) | 7/53 (13.2%) | 0/7/0/0/40 |
@@ -66,7 +66,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `LEY_49_2002_MECENAZGO` | `es/e7/BOE-A-2002-25039.md` | 54 | 4 | 50 | `░░░░░░░░░░░░░░░░░░░░` | 0/50 (0.0%) | 0/54 (0.0%) | 0/0/0/0/50 |
 | `LGSS_8_2015` | `es/e8/BOE-A-2015-11724.md` | 513 | 18 | 495 | `█▓░░░░░░░░░░░░░░░░░░` | 4/495 (0.8%) | 4/513 (0.8%) | 0/4/0/0/491 |
 | `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█▓░░░░░░░░░░░░░░░░░░` | 11/317 (3.5%) | 11/335 (3.3%) | 0/11/0/0/306 |
-| `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `██████▓▓▓░░░░░░░░░░░` | 58/202 (28.7%) | 58/227 (25.6%) | 0/58/0/28/116 |
+| `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `███████▓▓░░░░░░░░░░░` | 72/202 (35.6%) | 72/227 (31.7%) | 0/72/0/14/116 |
 | `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█▓░░░░░░░░░░░░░░░░░░` | 2/197 (1.0%) | 2/213 (0.9%) | 0/2/0/0/195 |
 | `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `█▓▓░░░░░░░░░░░░░░░░░` | 11/230 (4.8%) | 11/242 (4.5%) | 0/11/0/0/219 |
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█▓░░░░░░░░░░░░░░░░░░` | 8/603 (1.3%) | 8/628 (1.3%) | 0/8/0/0/595 |
@@ -83,7 +83,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | CCAA | Norma | Módulos (barra) | Módulos verif. / total | Preceptos norma (barra comp.) | Verif. / Comp. |
 | :--- | :--- | :--- | ---: | :--- | ---: |
-| `andalucia` | `CCAA_ANDALUCIA` | `█████████████▓▓▓▓▓▓▓` | 12/18 (66.7%) | `████▓░░░░░░░░░░░░░░░` | 17/91 (18.7%) |
+| `andalucia` | `CCAA_ANDALUCIA` | `██████████████████▓▓` | 16/18 (88.9%) | `████▓░░░░░░░░░░░░░░░` | 17/91 (18.7%) |
 | `aragon` | `CCAA_ARAGON` | `████████████████████` | 14/14 (100.0%) | `████░░░░░░░░░░░░░░░░` | 22/108 (20.4%) |
 | `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 20/20 (100.0%) | `███████░░░░░░░░░░░░░` | 32/91 (35.2%) |
 | `bizkaia` | `CCAA_BIZKAIA` | `████████████████████` | 29/29 (100.0%) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
@@ -91,15 +91,15 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `cantabria` | `CCAA_CANTABRIA` | `████████████████████` | 18/18 (100.0%) | `█░░░░░░░░░░░░░░░░░░░` | 2/31 (6.5%) |
 | `castilla_la_mancha` | `CCAA_CASTILLA_LA_MANCHA` | `████████████████████` | 14/14 (100.0%) | `███████████░░░░░░░░░` | 27/51 (52.9%) |
 | `castilla_y_leon` | `CCAA_CASTILLA_Y_LEON` | `████████████████████` | 15/15 (100.0%) | `███░░░░░░░░░░░░░░░░░` | 10/65 (15.4%) |
-| `cataluna` | `CCAA_CATALUNA` | `███████████████▓▓▓▓▓` | 13/17 (76.5%) | `██▓░░░░░░░░░░░░░░░░░` | 16/162 (9.9%) |
-| `comunitat_valenciana` | `CCAA_COMUNITAT_VALENCIANA` | `████████████████▓▓▓▓` | 24/30 (80.0%) | `█▓░░░░░░░░░░░░░░░░░░` | 2/44 (4.5%) |
+| `cataluna` | `CCAA_CATALUNA` | `███████████████████▓` | 16/17 (94.1%) | `██▓░░░░░░░░░░░░░░░░░` | 17/162 (10.5%) |
+| `comunitat_valenciana` | `CCAA_COMUNITAT_VALENCIANA` | `███████████████████▓` | 28/30 (93.3%) | `█▓░░░░░░░░░░░░░░░░░░` | 2/44 (4.5%) |
 | `extremadura` | `CCAA_EXTREMADURA` | `████████████████████` | 16/16 (100.0%) | `████░░░░░░░░░░░░░░░░` | 25/121 (20.7%) |
-| `galicia` | `CCAA_GALICIA` | `██████████████▓▓▓▓▓▓` | 21/31 (67.7%) | `█▓░░░░░░░░░░░░░░░░░░` | 3/49 (6.1%) |
+| `galicia` | `CCAA_GALICIA` | `███████████████▓▓▓▓▓` | 23/31 (74.2%) | `█▓░░░░░░░░░░░░░░░░░░` | 3/49 (6.1%) |
 | `illes_balears` | `CCAA_ILLES_BALEARS` | `████████████████████` | 15/15 (100.0%) | `████░░░░░░░░░░░░░░░░` | 28/149 (18.8%) |
 | `la_rioja` | `CCAA_LA_RIOJA` | `████████████████████` | 16/16 (100.0%) | `█░░░░░░░░░░░░░░░░░░░` | 5/95 (5.3%) |
-| `madrid` | `CCAA_MADRID` | `█████████████▓▓▓▓▓▓▓` | 21/32 (65.6%) | `██████▓▓░░░░░░░░░░░░` | 25/87 (28.7%) |
+| `madrid` | `CCAA_MADRID` | `██████████████▓▓▓▓▓▓` | 23/32 (71.9%) | `██████▓▓░░░░░░░░░░░░` | 25/87 (28.7%) |
 | `murcia` | `CCAA_MURCIA` | `████████████████████` | 18/18 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 3/30 (10.0%) |
-| `navarra` | `CCAA_NAVARRA` | `░░░░░░░░░░░░░░░░░░░░` | 0/45 (0.0%) | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) |
+| `navarra` | `CCAA_NAVARRA` | `█████░░░░░░░░░░░░░░░` | 11/45 (24.4%) | `███░░░░░░░░░░░░░░░░░` | 27/196 (13.8%) |
 <!-- END:NORMATIVE_COVERAGE_PROGRESS -->
 
 | Norma | Artículo | Descripción | Módulo Catala | Estado | Golden AEAT | Notas |
@@ -481,9 +481,9 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-BI-04 | `Bizkaia_employment_net` | `src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md` | `auditado` |
 | W2-BI-05 | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` | `auditado` |
 | W2-BI-06 | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` | `auditado` |
-| W2-BI-07 | `Bizkaia_real_estate_income` | `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md` | `contrastado` |
-| W2-BI-08 | `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` | `contrastado` |
-| W2-BI-09 | `Bizkaia_capital_gains` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md` | `contrastado` |
+| W2-BI-07 | `Bizkaia_real_estate_income` | `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md` | `auditado` |
+| W2-BI-08 | `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` | `auditado` |
+| W2-BI-09 | `Bizkaia_capital_gains` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md` | `auditado` |
 | W2-BI-10 | `Bizkaia_capital_gains_exemptions` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md` | `auditado` |
 | W2-BI-11 | `Bizkaia_benefit_in_kind` | `src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md` | `contrastado` |
 | W2-BI-12 | `Bizkaia_income_integration` | `src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md` | `contrastado` |
@@ -493,17 +493,33 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-BI-16 | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` | `auditado` |
 | W2-BI-17 | `Bizkaia_tax_liability` | `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md` | `auditado` |
 | W2-BI-18 | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` | `contrastado` |
-| W2-BI-19 | `Bizkaia_ascendants_and_disability_deduction` | `src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md` | `contrastado` |
+| W2-BI-19 | `Bizkaia_ascendants_and_disability_deduction` | `src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md` | `auditado` |
 | W2-BI-20 | `Bizkaia_age_deduction` | `src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md` | `contrastado` |
 | W2-BI-21 | `Bizkaia_care_deductions` | `src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md` | `contrastado` |
-| W2-BI-22 | `Bizkaia_protected_assets_and_rent_deductions` | `src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md` | `contrastado` |
+| W2-BI-22 | `Bizkaia_protected_assets_and_rent_deductions` | `src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md` | `auditado` |
 | W2-BI-23 | `Bizkaia_housing_deductions` | `src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md` | `contrastado` |
 | W2-BI-24 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | `contrastado` |
 | W2-BI-25 | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` | `auditado` |
 | W2-BI-26 | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` | `contrastado` |
 | W2-BI-27 | `Bizkaia_double_taxation_and_dues_deductions` | `src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md` | `auditado` |
 | W2-BI-28 | `Bizkaia_deduction_carryforward` | `src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md` | `contrastado` |
-| W2-BI-29 | `Bizkaia_settlement` | `src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md` | `contrastado` |
+| W2-BI-29 | `Bizkaia_settlement` | `src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md` | `auditado` |
+
+## Oleada 2C — navarra (régimen foral)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-NA-01 | `Navarre_taxable_event` | `src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md` | `contrastado` |
+| W2-NA-02 | `Navarre_exempt_income` | `src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md` | `contrastado` |
+| W2-NA-04 | `Navarre_personal_scope` | `src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md` | `contrastado` |
+| W2-NA-05 | `Navarre_tax_bases` | `src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md` | `contrastado` |
+| W2-NA-06 | `Navarre_employment_gross` | `src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md` | `contrastado` |
+| W2-NA-07 | `Navarre_in_kind_employment` | `src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md` | `contrastado` |
+| W2-NA-08 | `Navarre_employment_net` | `src/ccaa/2026/navarra/navarre_employment_net.catala_en.md` | `contrastado` |
+| W2-NA-09 | `Navarre_capital_income` | `src/ccaa/2026/navarra/navarre_capital_income.catala_en.md` | `contrastado` |
+| W2-NA-10 | `Navarre_real_estate_income` | `src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md` | `contrastado` |
+| W2-NA-11 | `Navarre_movable_capital_gross` | `src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md` | `contrastado` |
+| W2-NA-12 | `Navarre_movable_capital_net` | `src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md` | `contrastado` |
 
 ## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)
 
@@ -869,14 +885,14 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | IR25-05-RE | `Real_estate_income_2025` | `src/lirpf/2025/real_estate_income_2025.catala_en.md` | `auditado` |
 | IR25-05-INT | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` | `validado_aeat` |
 | IR25-05-RED | `Tax_base_reductions_2025` | `src/lirpf/2025/tax_base_reductions_2025.catala_en.md` | `validado_aeat` |
-| IR25-05 | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` | `pendiente` |
+| IR25-05-EG | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` | `auditado` |
 | IR25-05-MC | `Movable_capital_income_2025` | `src/lirpf/2025/movable_capital_income_2025.catala_en.md` | `auditado` |
 | IR25-05-JF | `Joint_filing_2025` | `src/lirpf/2025/joint_filing_2025.catala_en.md` | `validado_aeat` |
 | IR25-05-SD | `State_deductions_2025` | `src/lirpf/2025/state_deductions_2025.catala_en.md` | `validado_aeat` |
 | IR25-05-DD | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` | `auditado` |
 | IR25-05-CG | `Capital_gains_rules_2025` | `src/lirpf/2025/capital_gains_rules_2025.catala_en.md` | `auditado` |
-| IR25-05 | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` | `pendiente` |
-| IR25-05 | `Imputed_income_2025` | `src/lirpf/2025/imputed_income_2025.catala_en.md` | `pendiente` |
+| IR25-05-CGE | `Capital_gains_exemptions_2025` | `src/lirpf/2025/capital_gains_exemptions_2025.catala_en.md` | `auditado` |
+| IR25-05-IMP | `Imputed_income_2025` | `src/lirpf/2025/imputed_income_2025.catala_en.md` | `auditado` |
 | IR25-06-EX | `Exemptions_and_accrual_2025` | `src/lirpf/2025/exemptions_and_accrual_2025.catala_en.md` | `auditado` |
 | IR25-06-WH | `Withholdings_2025` | `src/lirpf/2025/withholdings_2025.catala_en.md` | `auditado` |
 | IR25-06-FO | `Filing_obligation_and_modelo100_2025` | `src/lirpf/2025/filing_obligation_and_modelo100_2025.catala_en.md` | `auditado` |
@@ -886,30 +902,30 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | IR25-MA-01-SC | `Madrid_scale_2025` | `src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md` | `validado_aeat` |
 | IR25-MA-01 | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` | `validado_aeat` |
 | IR25-MA-02 | `Madrid_regional_settlement_2025` | `src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md` | `auditado` |
-| IR25-AN-01 | `Andalucia_scale_2025` | `src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md` | `pendiente` |
-| IR25-AN-02 | `Andalucia_minimum_2025` | `src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md` | `pendiente` |
-| IR25-CT-01 | `Catalonia_scale_2025` | `src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md` | `pendiente` |
-| IR25-CT-02 | `Catalonia_minimum_2025` | `src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md` | `pendiente` |
-| IR25-CV-01 | `Valencia_scale_2025` | `src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md` | `pendiente` |
-| IR25-CV-02 | `Valencia_minimum_2025` | `src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md` | `pendiente` |
+| IR25-AN-01 | `Andalucia_scale_2025` | `src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md` | `auditado` |
+| IR25-AN-02 | `Andalucia_minimum_2025` | `src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md` | `auditado` |
+| IR25-CT-01 | `Catalonia_scale_2025` | `src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md` | `auditado` |
+| IR25-CT-02 | `Catalonia_minimum_2025` | `src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md` | `auditado` |
+| IR25-CV-01 | `Valencia_scale_2025` | `src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md` | `auditado` |
+| IR25-CV-02 | `Valencia_minimum_2025` | `src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md` | `auditado` |
 
 ## Ejercicios pasados no prescritos (2022–2024)
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| IR24-01 | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` | `pendiente` |
-| IR24-01 | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` | `pendiente` |
-| IR24-01 | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` | `pendiente` |
-| IR24-GA-01 | `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` | `pendiente` |
-| IR24-GA-01 | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` | `pendiente` |
-| IR24-MA-01 | `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` | `pendiente` |
-| IR24-MA-01 | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` | `pendiente` |
-| IR24-AN-01 | `Andalucia_scale_2024` | `src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md` | `pendiente` |
-| IR24-AN-01 | `Andalucia_minimum_2024` | `src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md` | `pendiente` |
-| IR24-CT-01 | `Catalonia_scale_2024` | `src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md` | `pendiente` |
+| IR24-01-SG | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` | `auditado` |
+| IR24-01-EMP | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` | `auditado` |
+| IR24-01-MIN | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` | `auditado` |
+| IR24-GA-01-SC | `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` | `auditado` |
+| IR24-GA-01-MIN | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` | `auditado` |
+| IR24-MA-01-SC | `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` | `auditado` |
+| IR24-MA-01-MIN | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` | `auditado` |
+| IR24-AN-01-SC | `Andalucia_scale_2024` | `src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md` | `auditado` |
+| IR24-AN-01-MIN | `Andalucia_minimum_2024` | `src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md` | `auditado` |
+| IR24-CT-01-SC | `Catalonia_scale_2024` | `src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md` | `auditado` |
 | IR24-CT-01 | `Catalonia_minimum_2024` | `src/ccaa/2024/cataluna/catalonia_minimum_2024.catala_en.md` | `pendiente` |
-| IR24-CV-01 | `Valencia_scale_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md` | `pendiente` |
-| IR24-CV-01 | `Valencia_minimum_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md` | `pendiente` |
+| IR24-CV-01-SC | `Valencia_scale_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md` | `auditado` |
+| IR24-CV-01-MIN | `Valencia_minimum_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md` | `auditado` |
 | IR23-01 | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` | `pendiente` |
 | IR23-01 | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` | `pendiente` |
 | IR23-01 | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` | `pendiente` |

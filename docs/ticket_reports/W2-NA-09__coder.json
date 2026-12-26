@@ -1,0 +1,44 @@
+{
+  "ticket_id": "W2-NA-09",
+  "role": "coder",
+  "module": "Navarre_capital_income",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "20",
+      "summary": "Las contraprestaciones de activos no afectos a actividades empresariales o profesionales y que no provienen de transmisión se reconocen como rendimientos íntegros del capital.",
+      "adr": null
+    },
+    {
+      "article": "21",
+      "summary": "El importe de mercado y los ingresos en especie llegan resueltos como la valoración fijada por el llamador; el módulo no reimplementa criterios reglamentarios.",
+      "adr": "003"
+    },
+    {
+      "article": "22",
+      "summary": "El rendimiento neto es la diferencia entre rendimientos íntegros y gastos deducibles y conserva su signo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/ccaa/tests/test_navarre_in_kind_employment.catala_en.md src/ccaa/tests/test_navarre_employment_net.catala_en.md src/ccaa/tests/test_navarre_capital_income.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.5
+    }
+  ]
+}

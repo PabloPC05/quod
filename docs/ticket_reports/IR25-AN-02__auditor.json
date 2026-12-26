@@ -1,0 +1,38 @@
+{
+  "ticket_id": "IR25-AN-02",
+  "role": "auditor",
+  "module": "Andalucia_minimum_2025",
+  "thresholds_verified": ["65 años", "75 años", "3 años", "33%", "65%", "$5,790", "$1,200", "$1,460", "$2,510", "$2,820", "$4,170", "$4,700", "$2,920", "$3,130", "$9,390"],
+  "edge_classes_verified": ["empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+  "decisions": [
+    {
+      "article": "23 bis del Decreto Legislativo 1/2011",
+      "summary": "Los importes implementados para contribuyente, descendientes, ascendientes y discapacidad coinciden con el texto literal vigente al cierre de 2025. Los comentarios de código que indican 5.789 y 1.199 euros contradicen la fuente (5.790 y 1.200); las expresiones ejecutables usan los valores correctos.",
+      "adr": null
+    },
+    {
+      "article": "61.1.ª LIRPF",
+      "summary": "El prorrateo por persona y la suma se mantienen en decimal y se convierten a money una sola vez al final, conforme a ADR 003 §3.c.1 y §3.d.",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "Los mínimos de descendientes y ascendientes fallecidos usan las cuantías estatales de 2.400 y 1.150 euros; la ley autonómica no establece importes propios para ese supuesto.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "23 bis.Uno y art. 61.4.ª LIRPF",
+      "summary": "Hay comentarios de implementación con importes 5.789/1.199 que no corresponden a la fuente 2025 y una referencia a la ley gallega dentro del módulo andaluz. Los valores ejecutables y el texto literal copiado sí coinciden; actualizar esos comentarios evitaría confusión en mantenimiento.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {"command": "python3 scripts/check_legal_text.py --file src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md", "status": "ok", "duration_seconds": null},
+    {"command": "Revisión manual de cuantías, supuestos, etiquetas, excepciones y redondeo frente a sources/ccaa/2025/andalucia/BOE-A-2021-17915.md, sources/lirpf_35_2006/2025/BOE-A-2006-20764.md y ADR 003 §3.d", "status": "ok", "duration_seconds": null},
+    {"command": "nix develop --command bash -euo pipefail -c 'scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l286 --backend ocaml|python|c --color=never <12 tests autonómicos 2025 y 6 tests estatales 2025>'", "status": "ok", "duration_seconds": null},
+    {"command": "python3 scripts/collect_reports.py --strict", "status": "ok", "duration_seconds": null}
+  ]
+}

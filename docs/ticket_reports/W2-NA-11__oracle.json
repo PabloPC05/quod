@@ -1,0 +1,82 @@
+{
+  "ticket_id": "W2-NA-11",
+  "role": "oracle",
+  "module": "Navarre_movable_capital_gross",
+  "thresholds_verified": [
+    "50%",
+    "20%",
+    "holding_years 5",
+    "group_participation_percentage 1%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "27",
+      "summary": "Los dividendos y participaciones se integran por su importe íntegro recibido; la retención y los gastos de custodia no reducen el rendimiento íntegro.",
+      "adr": null
+    },
+    {
+      "article": "28",
+      "summary": "La prima de emisión se calcula como D = valor de emisión - valor de adquisición; si D > 0 se grava min(P, D) + max(0, P - D - A) y se ajusta el valor de adquisición; si D <= 0 se grava max(0, P - A).",
+      "adr": null
+    },
+    {
+      "article": "29",
+      "summary": "El resultado de la transmisión es valor de transmisión - valor de adquisición - gastos accesorios; si es negativo y concurre la compra de valores homogéneos en los dos meses anteriores, se excluye del rendimiento íntegro y se traslada como importe negativo diferido.",
+      "adr": null
+    },
+    {
+      "article": "28.d), 28.e) y 29.2",
+      "summary": "La prima recibida por este contrato se limita al supuesto de valores no negociados, con elegibilidad y fondos propios ajustados como precondiciones del llamador. La letra 28.e) y la regla general para valores negociados quedan fuera por falta de entradas; la pérdida homogénea diferida se conserva como saldo negativo hasta la transmisión posterior.",
+      "adr": "075"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "28.d)",
+      "summary": "Cerrada por ADR-075: la entrada de prima se restringe a valores no negociados y recibe del llamador la elegibilidad y los fondos propios ajustados por reservas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "29.2",
+      "summary": "Cerrada por ADR-075: la pérdida homogénea se difiere como saldo negativo y se integra a medida que se transmitan los activos que permanecen.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.56
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

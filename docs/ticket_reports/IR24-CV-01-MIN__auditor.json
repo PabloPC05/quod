@@ -1,0 +1,50 @@
+{
+  "ticket_id": "IR24-CV-01-MIN",
+  "role": "auditor",
+  "module": "Valencia_minimum_2024",
+  "thresholds_verified": [
+    "6.105 €",
+    "2.640 €",
+    "2.970 €",
+    "4.400 €",
+    "4.950 €",
+    "3.300 €",
+    "9.900 €"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Revisados el texto fuente y los parámetros del ejercicio 2024; no se detectó una regla que silencie artificialmente conflictos y el redondeo respeta ADR 003 §3.d.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Las pruebas anuales asociadas pasan en OCaml, Python y C (346 aserciones por backend en el conjunto auditado).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend ocaml src/ccaa/tests/test_valencia_2024_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend python src/ccaa/tests/test_valencia_2024_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l287 --backend c src/ccaa/tests/test_valencia_2024_core.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
