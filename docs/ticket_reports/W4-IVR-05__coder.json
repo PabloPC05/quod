@@ -1,0 +1,62 @@
+{
+  "ticket_id": "W4-IVR-05",
+  "role": "coder",
+  "module": "Iva_retail_trader",
+  "thresholds_verified": [
+    "80 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "148 y 149",
+      "summary": "El porcentaje se satisface solo si la contraprestación supera estrictamente el 80 %; la excepción de actividad anterior se aplica solo a las dos circunstancias enumeradas por el art. 149.uno.2.º.",
+      "adr": "003"
+    },
+    {
+      "article": "149.uno.1.º",
+      "summary": "La condición se evalúa por conjunto homogéneo de productos: transformación y habitualidad son causas independientes.",
+      "adr": "027"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_retail_trader.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml (Coder + Oracle files)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python (Coder + Oracle files)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c (Coder + Oracle files)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
