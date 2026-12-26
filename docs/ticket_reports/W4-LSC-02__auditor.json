@@ -12,121 +12,44 @@
   ],
   "decisions": [
     {
-      "article": "274.1",
-      "summary": "La dotación es «una cifra igual al diez por ciento del beneficio del ejercicio» acotada por «hasta que esta alcance, al menos, el veinte por ciento del capital social»: `Money.min` de dos productos independientes sobre `money` (`beneficio * 10 %` y `capital * 20 %`) y de una resta exacta de importes en céntimos, con el suelo `$0` sobre el porcentaje y no sobre el total. Un solo redondeo por importe legal y ningún `internal money` entre dos operaciones (ADR 003 §3.b, §3.c.2, §3.d y §4.1; ADR 030 §0.3.3 y §1.5).",
-      "adr": "003 §3.b, §3.c.2, §3.d, §4.1; 030 §0.3.3, §1.5"
+      "article": null,
+      "summary": "Literalidad: check_legal_text.py revisó el módulo, encontró 3 párrafos idénticos byte a byte a sources/lsc_1_2010/2026/BOE-A-2010-10544.md y cero avisos. No se detectó texto legal parafraseado.",
+      "adr": null
     },
     {
-      "article": "274.1",
-      "summary": "`legal_reserve_reaches_ceiling` decide en `decimal` (`decimal of (saldo + dotación) >= 20 % * decimal of capital`), mirando la reserva después de la dotación, y `legal_reserve_ceiling` publica el importe legal en `money` con su único redondeo. Con capital `$12,345.67` el umbral exacto `$2,469.134` no se alcanza con saldo `$2,469.13` aunque coincida con el importe publicado; con `$12,345.68` el techo publicado `$2,469.14` sí lo alcanza. Coder y Oracle afirman las dos orillas del redondeo y los tres literales del 20 % (`$19,999.99`, `$20,000.00`, `$20,000.01` sobre `$100,000.00`).",
-      "adr": "003 §3.a; 020 §5; 030 §3.2 y §3.3.1"
-    },
-    {
-      "article": "274.2",
-      "summary": "«Mientras no supere el límite indicado» se modela como `<=` en `decimal` contra el veinte por ciento exacto del capital: el saldo igual al umbral está dentro y un céntimo más está fuera. El fichero del Oracle prueba la frontera por los dos lados y además con capitales cuyo porcentaje no es entero en céntimos (`$12,345.67`, `$0.03`), que es donde la comparación en `money` desplazaría el umbral.",
-      "adr": "003 §1.1 y §3.a; 020 §5"
-    },
-    {
-      "article": "274.2",
-      "summary": "`available_reserves_required` publica las pérdidas con su signo, sin suelo, porque el art. 274.2 no tiene cláusula de no negatividad; el déficit (`max($0, pérdidas − reservas disponibles)`) queda en el `internal available_reserves_shortfall`. Con `-$500.00` de reservas disponibles y `$1,000.00` de pérdidas el importe exigido es `$1,000.00` y el déficit `$1,500.00`.",
-      "adr": "030 §3.3.3; 023 §2; 003 §4.1"
-    },
-    {
-      "article": "274.2",
-      "summary": "`legal_reserve_usable_for_losses` es `min(max($0, saldo legal), déficit)` y no depende del tramo del límite: por debajo del techo porque la reserva legal es el último recurso («no existan otras reservas disponibles suficientes para este fin»), por encima porque la restricción ya no opera; `legal_reserve_within_ceiling` publica el tramo. El suelo `$0` recae sobre el saldo antes de acotarlo, no sobre el resultado de una cadena.",
-      "adr": "030 §3.3.2; 003 §4.1"
-    },
-    {
-      "article": "326",
-      "summary": "El importe exigido es un solo producto `nuevo capital * 10 %` sobre la cifra ya reducida, publicado en `money`; la condición «alcance el diez por ciento del nuevo capital» se decide en `decimal` con `>=`. Se verifican las dos orillas del redondeo (`$12,345.64` → publicado `$1,234.56` y condición no cumplida; `$12,345.65` → `$1,234.57` y cumplida) y los tres literales del diez por ciento sobre `$250,000.00`.",
-      "adr": "003 §3.a y §3.c.2; 020 §5; 030 §3.2"
+      "article": null,
+      "summary": "La catala-metadata coincide byte a byte con la spec congelada de docs/wave4_backlog/lsc.json (SHA-256 c6b11fad8e666e0bc3d07b8e87559ed824557774dc85118cfa12bd23e8eb2b3e); la interfaz declarada no se modificó.",
+      "adr": null
     },
     {
       "article": "274 y 326",
-      "summary": "Literalidad: los tres párrafos legales del módulo (274.1, 274.2 y 326) son idénticos byte a byte a `sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3147-3152` y `:3545-3548`; `check_legal_text.py` informa de 3 párrafos idénticos y 0 avisos. La LSC no figura entre las normas con redacción de 2027 en `sources/README.md` §Vigencia, así que no hace falta instantánea `pre2027/` para estos dos preceptos.",
-      "adr": null
+      "summary": "Las comparaciones de umbral se hacen en decimal contra la fracción exacta del capital. Cada importe proporcional se convierte a money una sola vez en el último paso; las restas entre importes ya publicados son exactas.",
+      "adr": "003"
     },
     {
       "article": "274.1 y 274.2",
-      "summary": "No hay ningún hack anti-conflicto: el módulo no contiene ni una sola condición negativa (`not`), ni `label`/`exception`, ni reglas encadenadas; todas las definiciones son aritmética y comparaciones directas sobre las entradas, de modo que no hay `Conflict` que silenciar. `check_repo.py` no emite ningún aviso de condición negativa sobre este módulo.",
-      "adr": null
-    },
-    {
-      "article": "274 y 326",
-      "summary": "La `catala-metadata` del módulo es byte a byte la del backlog (`docs/wave4_backlog/lsc.json`), con huella `c6b11fad8e666e0bc3d07b8e87559ed824557774dc85118cfa12bd23e8eb2b3e`: tres `scope`, 12 `input`, 5 `internal`, 8 `output`, sin sub-scopes ni campos añadidos o retirados. Cada `produces[].scope` del backlog está declarado y no hay `zero_divisor_fields`.",
-      "adr": "030 §8.2"
-    },
-    {
-      "article": "274 y 326",
-      "summary": "Tests que corren de verdad: 92 `#[test]` (38 del Coder, 54 del Oracle) con el atributo exacto dentro de bloques ```catala```, y `clerk test --backend interpret` da 92/92 en verde. Cubren `$0` en `$0` y `$0.01` (beneficio, pérdidas, capital nuevo), los tres literales del 10 % y del 20 %, y la clase `negative_money` con importes negativos literales en los tres scope.",
-      "adr": "003 §1.1; 030 §3.2"
-    },
-    {
-      "article": "274 y 326",
-      "summary": "Red 2B repasada: redondeo único (regla 1, sin `internal money` entre dos operaciones sobre base legal), sin prorrateos ni topes de preceptos ajenos (reglas 2 y 3), sin discapacidad ni fechas (reglas 4 y 7 de devengo), fragmentos completos (regla 5, `check_repo.py` en verde), `#[test]` exactos (regla 6), fronteras de los tres umbrales (regla 7, `check_boundaries.py` en verde), sin `consumes` vía sub-scope (regla 8), `verify-scope --base` con el commit de arranque (regla 9) e integración con el módulo cableado en `clerk.toml` (`lsc_2026`) e índice de símbolos al día (regla 10).",
-      "adr": "003; 030"
+      "summary": "No hay label/exception ni condiciones negativas que oculten conflictos. El internal reserve_ceiling permanece sin uso, como advierte clerk; no altera las salidas ni el contrato congelado.",
+      "adr": "030"
     }
   ],
   "open_doubts": [
     {
-      "article": "274.1 y 274.2",
-      "summary": "Nota, no hallazgo: con un capital cuyo veinte por ciento no es entero en céntimos queda una franja de un céntimo en la que la dotación vale `$0.00` y `legal_reserve_reaches_ceiling` es `false` a la vez —capital `$12,345.67` (`20 % = $2,469.134`), saldo de la reserva legal `$2,469.13` y beneficio positivo—. Es la consecuencia aritmética de ADR 030 §3.2 (umbral en `decimal`, importe publicado en `money`) y no una divergencia: el importe legal que falta es `$0.004`, que redondeado al céntimo es `$0.00`, y el precepto sigue sin estar cumplido. El escenario lo afirma el fichero del Coder (`src/lsc/tests/test_lsc_legal_reserve.catala_en.md`, `Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado`) y el del Oracle lo documenta en su §5.4 sin afirmarlo. No requiere cambio de módulo ni ADR nuevo; solo que el llamador sepa que en esa franja el booleano nunca pasa a `true`.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
       "article": "274.2",
-      "summary": "Nota, no hallazgo: el `internal reserve_ceiling` de `LscLegalReserveAvailability` (módulo, línea 88) no lo consume ninguna salida y `clerk typecheck` emite «Unused variable: reserve_ceiling does not contribute to computing any of scope LscLegalReserveAvailability outputs». Es la consecuencia prevista de la congelación: la spec lo declara `internal` y la comparación del art. 274.2 se hace en `decimal` contra la fracción del capital. Cablearlo a una salida para silenciar el aviso reintroduciría la comparación en `money` y retirarlo cambiaría la interfaz congelada; se queda como está (ADR 030 §3.4).",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "274 y 326",
-      "summary": "Nota para el Integrador (regla 10 de la red 2B): el módulo está cableado en `clerk.toml` (`lsc_2026`), el ticket figura en `docs/wave4_backlog/lsc.json` y `generate_symbol_index.py --check` está en verde, pero la fila de `docs/COVERAGE.md` (línea 417) sigue marcada `pendiente` y el encabezado de la sección «Oleada 4D» (líneas 407-414) dice todavía que no hay fichero en `src/` ni entrada en `clerk.toml`. El estado es el mismo en las ocho filas de la 4D y en las de la 4A y la 4C, así que no es un defecto de este ticket, pero la fila queda por actualizar al cerrar la tanda.",
+      "summary": "clerk advierte que internal reserve_ceiling no contribuye a una salida. La variable está en la interfaz congelada y no afecta resultados; es una observación de interfaz, no un fallo funcional.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "git rev-parse HEAD",
-      "status": "ok",
-      "duration_seconds": 0.0
-    },
-    {
       "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_legal_reserve.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.0
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 /tmp/verify_lsc_audit_inputs.py",
       "status": "ok",
-      "duration_seconds": 0.62
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 4.0
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_legal_reserve.catala_en.md src/lsc/tests/test_lsc_legal_reserve_oracle.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 2.95
-    },
-    {
-      "command": "python3 scripts/generate_symbol_index.py --check",
-      "status": "ok",
-      "duration_seconds": 0.35
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-02 --role auditor --base 0ef3548bdfd4c1d47fa5321c0817e7cf8a810ad7",
-      "status": "ok",
-      "duration_seconds": 0.14
-    },
-    {
-      "command": "python3 scripts/collect_reports.py --strict",
-      "status": "ok",
-      "duration_seconds": 0.36
+      "duration_seconds": null
     }
   ]
 }

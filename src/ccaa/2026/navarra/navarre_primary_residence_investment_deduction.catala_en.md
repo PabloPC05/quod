@@ -1,22 +1,23 @@
 > Module Navarre_primary_residence_investment_deduction
-Catala-metadata congelada por el Planner en `docs/wave2_backlog/navarra.json` (huella `a84c67b70625dc70d82a924feea8aa085e769869a2d73508f0a2948997503723`):
+Catala-metadata congelada por el Planner en `docs/wave2_backlog/navarra.json` (huella `e83f96e30eb67d943810e9380ea863060ccc7f8071f9c3d5db8251b84897dfc8`):
 
 ```catala-metadata
+declaration enumeration NavarreResidenceInvestmentCategory:
+  -- AcquisitionOrConstruction
+  -- Rehabilitation
+  -- AccessibilityWorks
+
 declaration scope NavarrePrimaryResidenceInvestmentDeduction:
-  # Disposición transitoria decimoquinta.1: cantidades satisfechas por la adquisición,
-  # rehabilitación, ampliación o construcción de la vivienda habitual, o por las obras de
-  # adecuación, iniciadas o abonadas antes del 1 de enero de 2013.
+  # Disposición transitoria decimoquinta.1: pagos por adquisición, rehabilitación, ampliación,
+  # construcción o adecuación de vivienda habitual en los supuestos iniciados antes de 2013.
   input amounts_paid_in_period content money
   input acquisition_or_works_before_2013 content boolean
-  # Disposición transitoria decimoquinta.2: base máxima de 7.000 euros en individual y de 15.000
-  # euros en conjunta.
+  # Disposición transitoria decimoquinta.2: base máxima según modalidad individual o conjunta.
   input joint_filing content boolean
-  # Disposiciones adicionales trigésima tercera y trigésima quinta: cinco puntos más (20 %, 23 % y
-  # 35 %) para viviendas de precio libre limitado y de protección oficial, solo los diez primeros
-  # períodos.
+  # Disposiciones adicionales 33.ª y 35.ª: incremento de cinco puntos en los primeros diez períodos.
   input price_limited_or_protected_housing content boolean
+  input investment_category content NavarreResidenceInvestmentCategory
   input periods_since_first_payment content integer
-  input financial_entity_financed_amount content money
   internal deduction_rate content decimal
   internal basis_cap content decimal
   output primary_residence_investment_deduction content money
@@ -63,17 +64,17 @@ scope NavarrePrimaryResidenceInvestmentDeduction:
   definition basis_cap equals
     if joint_filing then 15000.0 else 7000.0
   definition deduction_rate equals
-    if acquisition_or_works_before_2013
-      and price_limited_or_protected_housing
-      and periods_since_first_payment >= 0
-      and periods_since_first_payment < 10
-    then 20%
-    else if acquisition_or_works_before_2013 then 15% else 0%
+    if acquisition_or_works_before_2013 and price_limited_or_protected_housing and
+       periods_since_first_payment >= 0 and periods_since_first_payment < 10
+    then
+      if investment_category = AcquisitionOrConstruction then 20%
+      else if investment_category = Rehabilitation then 23% else 35%
+    else if acquisition_or_works_before_2013 then
+      if investment_category = AcquisitionOrConstruction then 15%
+      else if investment_category = Rehabilitation then 18% else 30%
+    else 0%
   definition primary_residence_investment_deduction equals
     $1.00 * (
       ((decimal of (Money.min of (Money.max of $0, amounts_paid_in_period), ($1.00 * basis_cap))) * deduction_rate)
-      + (if acquisition_or_works_before_2013
-         then ((decimal of (Money.min of (Money.min of (Money.max of $0, amounts_paid_in_period), ($1.00 * basis_cap)), (Money.max of $0, financial_entity_financed_amount))) * 3%)
-         else 0.0)
     )
 ```

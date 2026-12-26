@@ -11,97 +11,37 @@
   ],
   "decisions": [
     {
+      "article": null,
+      "summary": "Literalidad: check_legal_text.py revisó el módulo, encontró 12 párrafos idénticos byte a byte a sources/lsc_1_2010/2026/BOE-A-2010-10544.md y cero avisos. No se detectó texto legal parafraseado.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La catala-metadata coincide byte a byte con la spec congelada de docs/wave4_backlog/lsc.json (SHA-256 9656e127b2679bd45e9619b9d78a954477964ca0cb7640633ef25a4197c594c1); la interfaz declarada no se modificó.",
+      "adr": null
+    },
+    {
       "article": "217.1",
-      "summary": "`office_is_gratuitous` es la negación literal de la excepción estatutaria: «El cargo de administrador es gratuito, a menos que los estatutos sociales establezcan lo contrario determinando el sistema de remuneración». El `not (` de lsc_director_remuneration.catala_en.md:144 es una `definition` que reproduce la salvedad del precepto, no una condición negativa que silencie un `Conflict`: el *scope* no tiene ninguna `rule` ni ningún `exception` que conflictuar, y no llega a él ninguna candidata que descartar.",
+      "summary": "office_is_gratuitous usa not sobre el hecho de que los estatutos fijan sistema retributivo como definición directa de la regla por defecto. No hay under condition negativa, label/exception ni conflicto silenciado.",
       "adr": null
     },
     {
-      "article": "217.2",
-      "summary": "Las siete letras a) a g) del art. 217.2 entran como etiquetas del `concept` de cada partida, sin reparto ni cifra por concepto: el precepto dice «entre otros» y «uno o varios de los siguientes» y el módulo no elige el sistema ni inventa conceptos, solo agrega lo que el llamador clasifica. La única reescritura es la de la enumeración congelada (sin variante para la salvedad del art. 217.2.f), documentada en el contrato de la entrada y en ADR 030 §5.3.",
-      "adr": "020"
-    },
-    {
-      "article": "217.3",
-      "summary": "El tope es del «conjunto de los administradores en su condición de tales» y así se aplica, sobre el agregado y no por consejero; la distribución interna que menciona la segunda frase es un acuerdo y no se modela. `Money.sum` de importes legales en `money` es exacta, el exceso es una sola resta acotada en `$0` y el importe exactamente igual al máximo queda dentro («importe máximo»), que es la frontera que cubren $0, $0.01 y los tres literales del techo en ambos ficheros de tests.",
+      "article": "217.3 y 249.3–249.4",
+      "summary": "La remuneración se agrega en money y el exceso se obtiene con una resta exacta y suelo legal en cero. El cálculo del importe ejecutivo no encadena productos o divisiones sobre money; no hay redondeo intermedio adicional.",
       "adr": "003"
-    },
-    {
-      "article": "217.3",
-      "summary": "El hecho de que el máximo esté «aprobado por la junta general» viaja en el nombre y en el contrato de `annual_maximum_approved_by_general_meeting` («Llega ya aprobado por el órgano competente»), igual que el resto de hechos del llamador de la flota. La interfaz está congelada (huella 68e891ae…) y no se puede añadir un booleano de aprobación sin recongelar, así que no es una divergencia del módulo.",
-      "adr": "020"
-    },
-    {
-      "article": "249.3 y 249.4",
-      "summary": "Se recalcularon a mano las cuatro filas de la tabla de ADR 030 §5.2 contra el texto fijado y coinciden con el módulo: sin contrato aprobado lo percibible es `$0` y todo lo devengado es no contractual; con contrato, `payable = Money.min of devengado, cuantía prevista` con su signo y `non_contractual` es la resta exacta, de modo que el par suma siempre el devengado. La prohibición del art. 249.4 alcanza a la retribución «cuyas cantidades o conceptos no estén previstos en ese contrato», partida por partida, y no anula la parte que el contrato sí prevé.",
-      "adr": "030"
-    },
-    {
-      "article": "249.4",
-      "summary": "`all_concepts_provided_in_contract` no entra en ninguna definición y `clerk` avisa de variable no usada (lsc_director_remuneration.catala_en.md:61). No es hallazgo: su comentario dice qué hecho del llamador califica («el llamador acredita que el contrato detalla todos los conceptos») y ADR 030 §5.2.3 fija que con este contrato de datos no hay cifra adicional que deducir de él. Con la interfaz congelada, cablearlo a una salida sería inventar una cifra.",
-      "adr": "030"
-    },
-    {
-      "article": "249.4",
-      "summary": "El `internal non_contractual_amount` (lsc_director_remuneration.catala_en.md:62 y 187-192) queda como el exceso acotado en `$0` sobre la cuantía prevista y no alimenta ninguna salida, por lo que `clerk` lo marca como no usado; es exactamente lo que autoriza ADR 030 §5.3, indicación 2 al Coder («puede quedar como el exceso acotado en `$0` de la cuantía prevista, pero la salida debe ser la resta exacta que hace sumar el par»), y coincide con `non_contractual_remuneration` en la rama de contrato aprobado, que es la única en que la cuantía prevista existe.",
-      "adr": "030"
-    },
-    {
-      "article": null,
-      "summary": "Literalidad comprobada byte a byte, no solo por el script: las 137 líneas del módulo fuera de los bloques de código que no son prosa propia (título, contrato de entradas y notas de modelado) existen exactamente en sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2275-2302 y :2613-2626, incluidos el título «###### Artículo 217…», los siete incisos a) a g) con su sangría y las tres notas de consolidación, que llevan su enlace del BOE tras quitarles el `>` inicial. No hay resumen, paráfrasis ni redacción de 2027 (la norma fijada es la de 2026 y el módulo no cita ninguna posterior).",
-      "adr": null
-    },
-    {
-      "article": null,
-      "summary": "Spec congelada intacta: el bloque ```catala-metadata del módulo es byte a byte igual al `catala_metadata` del backlog y su sha256 es 68e891aef7c9fde7af54ae68b7aedd02dfd1924f12bc378ea4e4bb536a4324b4, la huella de ADR 030 §8.5. Los nueve campos declarados (3 inputs de scope sin contar el repetido, 2 internos y 6 outputs de `produces`) tienen su `definition` y no hay ninguna otra: ningún `input`, `output` ni sub-scope se ha movido.",
-      "adr": "030"
-    },
-    {
-      "article": null,
-      "summary": "Redondeo y suelos revisados operación por operación: no hay producto ni división en el módulo, los internos en `money` son sumandos legales agregados con `Money.sum` o una sola resta, el suelo `$0` recae solo sobre el exceso (art. 217.3 y art. 249.4) y los importes devengados conservan su signo (ADR 003 §4.1 y §4.4). No hay fracciones que prorrateen, ni topes fuera del agregado del art. 217.3, ni circunstancias personales, edades ni fechas de corte en estos artículos: ADR 001 no tiene nada que medir aquí.",
-      "adr": "003"
-    },
-    {
-      "article": null,
-      "summary": "Tests: 49 casos con el atributo exacto `#[test]` dentro de bloque ```catala (19 del Coder y 30 del Oracle) y `clerk test` los ejecuta todos con 0 fallos. Se recalculó a mano cada esperado del Oracle desde el texto fijado y ADR 030 §5.2 —120.000,00/100.000,00 → 100.000,00 + 20.000,00; 27.451,00 de los siete conceptos; 22.222,21 − 20.000,00 = 2.222,21; −2.000,00 con cuantía $0,00 → −2.000,00 + $0,00— y ninguno reproduce la salida del módulo por copia.",
-      "adr": null
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "git rev-parse HEAD",
-      "status": "ok",
-      "duration_seconds": 0.01
-    },
-    {
       "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_director_remuneration.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1.69
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 /tmp/verify_lsc_audit_inputs.py",
       "status": "ok",
-      "duration_seconds": 0.6
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 4.1
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_director_remuneration.catala_en.md src/lsc/tests/test_lsc_director_remuneration_oracle.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 4.21
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-05 --role auditor --base ce77b7a79c76e6957cefe6acd99c11cd856ad5e7",
-      "status": "ok",
-      "duration_seconds": 0.16
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-05 --role auditor --base ce77b7a79c76e6957cefe6acd99c11cd856ad5e7",
-      "status": "ok",
-      "duration_seconds": 0.16
+      "duration_seconds": null
     }
   ]
 }

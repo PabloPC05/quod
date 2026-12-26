@@ -13,9 +13,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Módulos | 490 |
 | Scopes | 1091 |
 | Estructuras | 102 |
-| Enumeraciones | 124 |
-| Variantes de enumeración | 589 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10673 |
+| Enumeraciones | 126 |
+| Variantes de enumeración | 595 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 10674 |
 
 ## 1. Resumen por módulo
 
@@ -360,7 +360,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Navarre_employment_gross` | `src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_employment_net` | `src/ccaa/2026/navarra/navarre_employment_net.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Navarre_energy_and_birth_deductions` | `src/ccaa/2026/navarra/navarre_energy_and_birth_deductions.catala_en.md` | 2 | 0 | 0 | — |
-| `Navarre_energy_efficiency_deduction` | `src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Navarre_energy_efficiency_deduction` | `src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md` | 1 | 0 | 1 | — |
 | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` | 3 | 0 | 1 | — |
 | `Navarre_exempt_income` | `src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Navarre_family_unit` | `src/ccaa/2026/navarra/navarre_family_unit.catala_en.md` | 1 | 0 | 2 | — |
@@ -374,7 +374,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Navarre_pension_deductions` | `src/ccaa/2026/navarra/navarre_pension_deductions.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_personal_and_family_minimum_deduction` | `src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Navarre_personal_scope` | `src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
-| `Navarre_primary_residence_investment_deduction` | `src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Navarre_primary_residence_investment_deduction` | `src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md` | 1 | 0 | 1 | — |
 | `Navarre_real_estate_income` | `src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md` | 1 | 0 | 0 | — |
 | `Navarre_tax_bases` | `src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md` | 2 | 0 | 0 | — |
 | `Navarre_tax_liability` | `src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md` | 1 | 0 | 0 | — |
@@ -7661,10 +7661,16 @@ Dependencias: —
 
 **`NavarreEnergyEfficiencyDeduction`**
 
-- entradas: `building_energy_reduction` (decimal), `dwelling_affected_to_business_activity` (boolean), `energy_rating_a_or_b` (boolean), `heating_and_cooling_demand_reduction` (decimal), `non_renewable_primary_energy_reduction` (decimal), `ownership_share_in_owners_community` (decimal), `prior_years_deducted_amount` (money), `section_1_amounts_paid` (money), `section_2_amounts_paid` (money), `section_3_amounts_paid` (money), `section_3_certificate_before_2028` (boolean), `sections_1_and_2_certificate_before_2027` (boolean)
+- entradas: `building_energy_reduction` (decimal), `dwelling_affected_to_business_activity` (boolean), `energy_rating_a_or_b` (boolean), `heating_and_cooling_demand_reduction` (decimal), `non_renewable_primary_energy_reduction` (decimal), `ownership_share_in_owners_community` (decimal), `prior_years_deducted_amount` (money), `section_1_amounts_paid` (money), `section_1_and_2_work_relationship` (NavarreEnergyEfficiencyWorkRelationship), `section_2_amounts_paid` (money), `section_3_amounts_paid` (money), `section_3_certificate_before_2028` (boolean), `sections_1_and_2_certificate_before_2027` (boolean)
 - internos: `section_1_deduction` (decimal), `section_2_deduction` (decimal), `section_3_deduction` (decimal)
 - sub-scopes: —
 - salidas: `energy_efficiency_deduction` (money)
+
+#### Enumeraciones
+
+**`NavarreEnergyEfficiencyWorkRelationship`**
+
+- variantes: `DistinctWorks`, `SameWorkSection1Selected`, `SameWorkSection2Selected`
 
 ### `Navarre_energy_investment_deductions` — `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md`
 
@@ -7922,10 +7928,16 @@ Dependencias: —
 
 **`NavarrePrimaryResidenceInvestmentDeduction`**
 
-- entradas: `acquisition_or_works_before_2013` (boolean), `amounts_paid_in_period` (money), `financial_entity_financed_amount` (money), `joint_filing` (boolean), `periods_since_first_payment` (integer), `price_limited_or_protected_housing` (boolean)
+- entradas: `acquisition_or_works_before_2013` (boolean), `amounts_paid_in_period` (money), `investment_category` (NavarreResidenceInvestmentCategory), `joint_filing` (boolean), `periods_since_first_payment` (integer), `price_limited_or_protected_housing` (boolean)
 - internos: `basis_cap` (decimal), `deduction_rate` (decimal)
 - sub-scopes: —
 - salidas: `primary_residence_investment_deduction` (money)
+
+#### Enumeraciones
+
+**`NavarreResidenceInvestmentCategory`**
+
+- variantes: `AcquisitionOrConstruction`, `Rehabilitation`, `AccessibilityWorks`
 
 ### `Navarre_real_estate_income` — `src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md`
 
@@ -13402,6 +13414,7 @@ Dependencias: `Fiscal_types`
 | `NavarreEmploymentIndividualization` | scope | `Navarre_income_individualization` | `src/ccaa/2026/navarra/navarre_income_individualization.catala_en.md` |
 | `NavarreEmploymentNet` | scope | `Navarre_employment_net` | `src/ccaa/2026/navarra/navarre_employment_net.catala_en.md` |
 | `NavarreEnergyEfficiencyDeduction` | scope | `Navarre_energy_efficiency_deduction` | `src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md` |
+| `NavarreEnergyEfficiencyWorkRelationship` | enumeration | `Navarre_energy_efficiency_deduction` | `src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md` |
 | `NavarreExemptIncome` | scope | `Navarre_exempt_income` | `src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md` |
 | `NavarreFamilyMinimumDeduction` | scope | `Navarre_personal_and_family_minimum_deduction` | `src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md` |
 | `NavarreFamilyUnit` | scope | `Navarre_family_unit` | `src/ccaa/2026/navarra/navarre_family_unit.catala_en.md` |
@@ -13426,6 +13439,7 @@ Dependencias: `Fiscal_types`
 | `NavarreReinvestmentExemption` | scope | `Navarre_capital_gains_exemptions` | `src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md` |
 | `NavarreRenewableEnergyDeduction` | scope | `Navarre_energy_investment_deductions` | `src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md` |
 | `NavarreResidenceCheck` | scope | `Navarre_personal_scope` | `src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md` |
+| `NavarreResidenceInvestmentCategory` | enumeration | `Navarre_primary_residence_investment_deduction` | `src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md` |
 | `NavarreSavingsTaxBase` | scope | `Navarre_tax_bases` | `src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md` |
 | `NavarreTaxLiability` | scope | `Navarre_tax_liability` | `src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md` |
 | `NavarreTaxPeriodAndImputation` | scope | `Navarre_tax_period_and_imputation` | `src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md` |

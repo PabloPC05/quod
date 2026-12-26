@@ -150,8 +150,8 @@
       "indexed": false,
       "legalize_path": null,
       "modules_by_state": {
-        "auditado": 25,
-        "contrastado": 4,
+        "auditado": 27,
+        "contrastado": 2,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -750,8 +750,8 @@
       "indexed": true,
       "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
       "modules_by_state": {
-        "auditado": 19,
-        "contrastado": 20,
+        "auditado": 21,
+        "contrastado": 18,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -770,10 +770,10 @@
         "with_module_of_total": 37.1
       },
       "norm_precepts": {
-        "auditado": 38,
-        "auditado_with_auditor_report": 38,
+        "auditado": 42,
+        "auditado_with_auditor_report": 42,
         "computational": 196,
-        "contrastado": 37,
+        "contrastado": 33,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1493,10 +1493,10 @@
       "ccaa": "navarra",
       "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
       "counts": {
-        "auditado": 38,
-        "auditado_with_auditor_report": 38,
+        "auditado": 42,
+        "auditado_with_auditor_report": 42,
         "computational": 196,
-        "contrastado": 37,
+        "contrastado": 33,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -2177,17 +2177,17 @@
       "ccaa": null,
       "commit": "71d07b76177e89a689b272407a8a08ec108cd77c",
       "counts": {
-        "auditado": 8,
-        "auditado_with_auditor_report": 8,
+        "auditado": 16,
+        "auditado_with_auditor_report": 16,
         "computational": 603,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 25,
         "no_computacional_auto": 25,
         "no_computacional_explicit": 0,
-        "pendiente": 595,
-        "pendiente_with_code": 8,
-        "pendiente_with_module": 8,
+        "pendiente": 587,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 587,
         "planned_only": 0,
         "total": 628,
@@ -2202,14 +2202,14 @@
       "norm_id": "LSC_1_2010",
       "percentages": {
         "non_computational_of_total": 4.0,
-        "verified_of_computational": 1.3,
-        "verified_of_total": 1.3,
+        "verified_of_computational": 2.7,
+        "verified_of_total": 2.5,
         "with_module_of_computational": 2.7,
         "with_module_of_total": 2.5
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2642,8 +2642,8 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 320,
-        "contrastado": 24,
+        "auditado": 324,
+        "contrastado": 20,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -2656,8 +2656,8 @@
       "modules_with_effective_catala": 348,
       "planned_without_src_file": 6,
       "precepts_by_state": {
-        "auditado": 311,
-        "contrastado": 37,
+        "auditado": 315,
+        "contrastado": 33,
         "en_curso": 0,
         "pendiente": 6,
         "validado_aeat": 0
@@ -2670,29 +2670,29 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 17,
+        "auditado": 21,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 37,
+        "pendiente": 33,
         "validado_aeat": 0
       },
       "modules_in_src": 54,
-      "modules_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓▓▓░░",
+      "modules_progress_bar": "███████▓▓▓▓▓▓▓▓▓▓▓░░",
       "modules_total_scope": 57,
-      "modules_verified_pct": 29.8,
+      "modules_verified_pct": 36.8,
       "modules_with_effective_catala": 50,
       "planned_without_src_file": 3,
       "precepts_by_state": {
-        "auditado": 29,
+        "auditado": 37,
         "contrastado": 0,
         "en_curso": 1,
-        "pendiente": 62,
+        "pendiente": 54,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "██████▓▓▓▓▓▓▓▓▓▓▓▓░░",
-      "precepts_verified_pct": 31.5,
+      "precepts_progress_bar": "████████▓▓▓▓▓▓▓▓▓▓░░",
+      "precepts_verified_pct": 40.2,
       "wave": "4"
     },
     "5": {
@@ -9948,7 +9948,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_business_estimation",
               "module_path": "src/ccaa/2026/navarra/navarre_business_estimation.catala_en.md",
               "ticket_ids": [
@@ -9958,7 +9958,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "be508e58d4f260b608a36c70664aa031625eb3e8cfb6992b53643a1c4c0bd222",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Normas para la determinación del rendimiento neto en estimación directa."
         },
         "art-36": {
@@ -9970,7 +9970,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_business_estimation",
               "module_path": "src/ccaa/2026/navarra/navarre_business_estimation.catala_en.md",
               "ticket_ids": [
@@ -9980,7 +9980,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5fa4dcade59d7ac44aea78cf9ac810ebe26075c0c676470ae448448136c43a08",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Determinación del rendimiento neto en estimación directa simplificada y en estimación directa especial."
         },
         "art-37": {
@@ -10036,7 +10036,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_capital_gains",
               "module_path": "src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md",
               "ticket_ids": [
@@ -10046,7 +10046,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "98a78d8ee5800122a2b114291894458c03dab4c772ec63e0a9d30b9421d33fde",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Concepto."
         },
         "art-4": {
@@ -10080,7 +10080,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Navarre_capital_gains",
               "module_path": "src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md",
               "ticket_ids": [
@@ -10090,7 +10090,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9ccaace29f2dccc2191f486c087eb65cab543dc58dd5cfcfcf4776f7a7f9645a",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Importe de los incrementos o disminuciones. Criterio general."
         },
         "art-41": {
@@ -19364,7 +19364,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_director_remuneration",
               "module_path": "src/lsc/2026/lsc_director_remuneration.catala_en.md",
               "ticket_ids": [
@@ -19374,7 +19374,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ed31d907cbce74f6954e288e4cfaa5cfdd462c024db2dcc7927bd3a2c4bc420a",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Remuneración de los administradores."
         },
         "art-218": {
@@ -19386,7 +19386,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_profit_sharing_remuneration",
               "module_path": "src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md",
               "ticket_ids": [
@@ -19396,7 +19396,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "341e7011153558426d8ea392d02014fb0a550ee769edc1b79c4074a4e59bf305",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Remuneración mediante participación en beneficios."
         },
         "art-219": {
@@ -19408,7 +19408,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_profit_sharing_remuneration",
               "module_path": "src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md",
               "ticket_ids": [
@@ -19418,7 +19418,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9c0076fcfc6bc85fa5967de2114dff9c203912ab361f8a60bd0236fa6647a762",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Remuneración vinculada a las acciones de la sociedad."
         },
         "art-249": {
@@ -19430,7 +19430,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_director_remuneration",
               "module_path": "src/lsc/2026/lsc_director_remuneration.catala_en.md",
               "ticket_ids": [
@@ -19440,7 +19440,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "0fac33d28a0457c197501244ef668ce32d2c3ddeb84d642461bcd2335ba6ce32",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Delegación de facultades del consejo de administración."
         },
         "art-273": {
@@ -19474,7 +19474,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_legal_reserve",
               "module_path": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
               "ticket_ids": [
@@ -19484,7 +19484,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "258c12dc067277c12ee4f1e191c1448d889bc5b2b98546f89044bddb3bdc9184",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Reserva legal."
         },
         "art-275": {
@@ -19540,7 +19540,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_legal_reserve",
               "module_path": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
               "ticket_ids": [
@@ -19550,7 +19550,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6d26bf38341b0bf024906274e0bf9ae9bea0da589d472e91360bb352e9b72714",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Condición para el reparto de dividendos."
         },
         "art-327": {
@@ -19562,7 +19562,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_losses_and_dissolution",
               "module_path": "src/lsc/2026/lsc_losses_and_dissolution.catala_en.md",
               "ticket_ids": [
@@ -19572,7 +19572,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "06d62b538b97325174a0242634558c5255b604ca50f8a71e7d4942da3065e8cd",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Carácter obligatorio de la reducción."
         },
         "art-363": {
@@ -19584,7 +19584,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lsc_losses_and_dissolution",
               "module_path": "src/lsc/2026/lsc_losses_and_dissolution.catala_en.md",
               "ticket_ids": [
@@ -19594,7 +19594,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5fc17f118a39c5dc7c897ee4868f474ed64c6911893370694e2f3a2866a473c7",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Causas de disolución."
         },
         "art-4": {
@@ -23436,10 +23436,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_business_investment_deductions",
@@ -23459,6 +23459,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -23534,10 +23535,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "bizkaia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Bizkaia_care_deductions",
@@ -23557,6 +23558,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31213,10 +31215,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_business_estimation",
@@ -31235,6 +31237,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -31275,10 +31278,10 @@
       "wave": "2"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "navarra",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Navarre_capital_gains",
@@ -31297,6 +31300,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle"
       ],
@@ -36349,7 +36353,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lsc_director_remuneration",
@@ -36447,7 +36451,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lsc_legal_reserve",
@@ -36480,7 +36484,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lsc_losses_and_dissolution",
@@ -36580,7 +36584,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lsc_profit_sharing_remuneration",
@@ -36625,14 +36629,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 329,
+      "auditado_with_auditor_json": 337,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 399,
-        "contrastado": 24,
+        "auditado": 407,
+        "contrastado": 20,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 56,
+        "pendiente": 52,
         "validado_aeat": 11
       },
       "planned_without_src_file": 25,
@@ -36642,23 +36646,23 @@
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 8.3,
-      "verified_of_total": 7.8,
+      "verified_of_computational": 8.4,
+      "verified_of_total": 7.9,
       "with_module_of_computational": 9.5,
       "with_module_of_total": 8.9
     },
     "precepts": {
-      "auditado": 537,
-      "auditado_with_auditor_report": 348,
+      "auditado": 549,
+      "auditado_with_auditor_report": 360,
       "computational": 6898,
-      "contrastado": 37,
+      "contrastado": 33,
       "en_curso": 6,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6318,
-      "pendiente_with_code": 67,
-      "pendiente_with_module": 75,
+      "pendiente": 6310,
+      "pendiente_with_code": 59,
+      "pendiente_with_module": 67,
       "pendiente_without_module": 6243,
       "planned_only": 32,
       "total": 7343,

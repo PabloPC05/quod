@@ -1,0 +1,55 @@
+{
+  "module": "NavarreBusinessNetIncome",
+  "thresholds_verified": [
+    "$4,500.00",
+    "$600,000.00",
+    "$350,000.00",
+    "$250,000.00",
+    "$500.00",
+    "5 %",
+    "10 %",
+    "35 %",
+    "45 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "35.1.4.ª",
+      "summary": "El límite de gastos de restauración, hostelería, viajes y desplazamientos es el 5 % del volumen de ingresos de cada actividad, conforme al campo congelado activity_volume_of_income.",
+      "adr": "003"
+    },
+    {
+      "article": "36.A).3, B).4 y D",
+      "summary": "Las reducciones se aplican sobre el rendimiento neto positivo que recibe el scope; las subvenciones no exentas se integran sin reducción, conforme al orden fijado en ADR 075.",
+      "adr": "075"
+    },
+    {
+      "article": "35 y 36",
+      "summary": "Los topes, gastos, subvenciones y reducción se calculan en decimal y cada importe final se convierte una sola vez a money, conforme a ADR 003 §3.d.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "ticket_id": "W2-NA-15",
+  "role": "auditor",
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l314 --backend ocaml src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_navarre_business_income.catala_en.md src/ccaa/tests/test_navarre_business_income_oracle.catala_en.md src/ccaa/tests/test_navarre_business_estimation.catala_en.md src/ccaa/tests/test_navarre_business_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains.catala_en.md src/ccaa/tests/test_navarre_capital_gains_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l314 --backend python src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_navarre_business_income.catala_en.md src/ccaa/tests/test_navarre_business_income_oracle.catala_en.md src/ccaa/tests/test_navarre_business_estimation.catala_en.md src/ccaa/tests/test_navarre_business_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains.catala_en.md src/ccaa/tests/test_navarre_capital_gains_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l314 --backend c src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md src/ccaa/tests/test_bizkaia_care_deductions_oracle.catala_en.md src/ccaa/tests/test_navarre_business_income.catala_en.md src/ccaa/tests/test_navarre_business_income_oracle.catala_en.md src/ccaa/tests/test_navarre_business_estimation.catala_en.md src/ccaa/tests/test_navarre_business_estimation_oracle.catala_en.md src/ccaa/tests/test_navarre_capital_gains.catala_en.md src/ccaa/tests/test_navarre_capital_gains_oracle.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

@@ -65,6 +65,11 @@ Mediante orden foral de la persona titular del departamento competente en materi
 <small>Se añade por el art. 1.23 de la Ley Foral 19/2021, de 29 de diciembre de 2021. [Ref. BOE-A-2022-2067](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-2067)</small>
 
 ```catala-metadata
+declaration enumeration NavarreEnergyEfficiencyWorkRelationship:
+  -- DistinctWorks
+  -- SameWorkSection1Selected
+  -- SameWorkSection2Selected
+
 declaration scope NavarreEnergyEfficiencyDeduction:
   # DA 65.1: base pagada por las obras de reducción de demanda de la vivienda.
   input section_1_amounts_paid content money
@@ -73,6 +78,8 @@ declaration scope NavarreEnergyEfficiencyDeduction:
   input section_2_amounts_paid content money
   input non_renewable_primary_energy_reduction content decimal
   input energy_rating_a_or_b content boolean
+  # DA 65.4: selección expresa cuando la misma obra cumple los apartados 1 y 2.
+  input section_1_and_2_work_relationship content NavarreEnergyEfficiencyWorkRelationship
   # DA 65.3: base pagada por rehabilitación energética del edificio.
   input section_3_amounts_paid content money
   input building_energy_reduction content decimal
@@ -92,13 +99,17 @@ declaration scope NavarreEnergyEfficiencyDeduction:
 scope NavarreEnergyEfficiencyDeduction:
   definition section_1_deduction equals
     if not dwelling_affected_to_business_activity and sections_1_and_2_certificate_before_2027 and
-       heating_and_cooling_demand_reduction >= 7%
+       heating_and_cooling_demand_reduction >= 7% and
+       (section_1_and_2_work_relationship = DistinctWorks or
+        section_1_and_2_work_relationship = SameWorkSection1Selected)
     then (Decimal.min of (Decimal.max of 0.00, (decimal of section_1_amounts_paid)), 5000.00) * 20%
     else 0.00
 
   definition section_2_deduction equals
     if not dwelling_affected_to_business_activity and sections_1_and_2_certificate_before_2027 and
-       (non_renewable_primary_energy_reduction >= 30% or energy_rating_a_or_b)
+       (non_renewable_primary_energy_reduction >= 30% or energy_rating_a_or_b) and
+       (section_1_and_2_work_relationship = DistinctWorks or
+        section_1_and_2_work_relationship = SameWorkSection2Selected)
     then (Decimal.min of (Decimal.max of 0.00, (decimal of section_2_amounts_paid)), 7500.00) * 40%
     else 0.00
 
