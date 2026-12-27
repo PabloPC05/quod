@@ -510,17 +510,17 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
-        "auditado": 23,
+        "auditado": 24,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 1,
+        "pendiente": 0,
         "validado_aeat": 7
       },
       "modules_in_src": 31,
-      "modules_progress_bar": "███████████████████▓",
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 31,
-      "modules_verified_pct": 96.8,
+      "modules_verified_pct": 100.0,
       "norm_id": "CCAA_GALICIA",
       "norm_percentages": {
         "non_computational_of_total": 10.9,
@@ -2089,7 +2089,7 @@
       "ccaa": null,
       "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
       "counts": {
-        "auditado": 12,
+        "auditado": 13,
         "auditado_with_auditor_report": 12,
         "computational": 197,
         "contrastado": 0,
@@ -2097,9 +2097,9 @@
         "no_computacional": 16,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 3,
-        "pendiente": 185,
-        "pendiente_with_code": 1,
-        "pendiente_with_module": 1,
+        "pendiente": 184,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 184,
         "planned_only": 0,
         "total": 213,
@@ -2114,14 +2114,14 @@
       "norm_id": "LIS_27_2014",
       "percentages": {
         "non_computational_of_total": 7.5,
-        "verified_of_computational": 6.1,
-        "verified_of_total": 5.6,
+        "verified_of_computational": 6.6,
+        "verified_of_total": 6.1,
         "with_module_of_computational": 6.6,
         "with_module_of_total": 6.1
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2670,45 +2670,45 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 47,
+        "auditado": 49,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 10,
+        "pendiente": 8,
         "validado_aeat": 0
       },
       "modules_in_src": 57,
-      "modules_progress_bar": "████████████████▓▓▓▓",
+      "modules_progress_bar": "█████████████████▓▓▓",
       "modules_total_scope": 57,
-      "modules_verified_pct": 82.5,
+      "modules_verified_pct": 86.0,
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 73,
+        "auditado": 74,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 19,
+        "pendiente": 18,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
       "precepts_progress_bar": "████████████████▓▓▓▓",
-      "precepts_verified_pct": 79.3,
+      "precepts_verified_pct": 80.4,
       "wave": "4"
     },
     "5": {
       "label": "Oleada 5 — ISD donaciones, IP e ITSGF",
       "modules_by_state": {
-        "auditado": 41,
+        "auditado": 42,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 1,
+        "pendiente": 0,
         "validado_aeat": 0
       },
       "modules_in_src": 42,
       "modules_progress_bar": "████████████████████",
       "modules_total_scope": 42,
-      "modules_verified_pct": 97.6,
+      "modules_verified_pct": 100.0,
       "modules_with_effective_catala": 42,
       "planned_without_src_file": 0,
       "precepts_by_state": {
@@ -7275,7 +7275,7 @@
             },
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -7579,7 +7579,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -19118,14 +19118,14 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_gross_tax",
               "module_path": "src/lis/2026/lis_gross_tax.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_net_tax",
               "module_path": "src/lis/2026/lis_net_tax.catala_en.md",
               "ticket_ids": []
@@ -19133,7 +19133,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c7c2a5977d145f6e04970f4568b2ce837d792e0458d23755ebee5577246e4699",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Cuota íntegra y cuota líquida."
         },
         "art-40": {
@@ -19176,7 +19176,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -19205,7 +19205,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -19234,7 +19234,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -19263,7 +19263,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -19292,7 +19292,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -19321,7 +19321,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -19394,7 +19394,7 @@
           "modules": [
             {
               "composes_only": true,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
               "ticket_ids": []
@@ -28616,7 +28616,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": true,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_isd_ordinary_liquidation",
@@ -37028,7 +37028,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Lis_gross_tax",
@@ -37116,7 +37116,7 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Lis_net_tax",
@@ -37646,13 +37646,13 @@
     "manifest_norms_total": 44,
     "modules": {
       "auditado_with_auditor_json": 423,
-      "auditado_without_auditor_json": 45,
+      "auditado_without_auditor_json": 48,
       "by_state": {
-        "auditado": 468,
+        "auditado": 471,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 11,
+        "pendiente": 8,
         "validado_aeat": 36
       },
       "planned_without_src_file": 0,
@@ -37668,7 +37668,7 @@
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 668,
+      "auditado": 669,
       "auditado_with_auditor_report": 474,
       "computational": 6898,
       "contrastado": 0,
@@ -37676,9 +37676,9 @@
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6230,
-      "pendiente_with_code": 19,
-      "pendiente_with_module": 19,
+      "pendiente": 6229,
+      "pendiente_with_code": 18,
+      "pendiente_with_module": 18,
       "pendiente_without_module": 6211,
       "planned_only": 0,
       "total": 7343,

@@ -103,7 +103,7 @@ def test_el_is_publica_integra_y_liquida_separadas_de_la_base(joint: smoke.Joint
         assert "Lis_gross_tax.LisGrossTax.outcome.gross_tax" in references
         assert "Lis_net_tax.LisNetTax.outcome.net_tax" in references
         coverage = {item.coverage_state for item in term.evidence if item.kind == "catala"}
-        assert "pendiente" in coverage, "la base está `pendiente` y el estado no se puede subir"
+        assert coverage == {"auditado"}, "todos los módulos de IS ejecutados están `auditado` y ninguno en `validado_aeat`"
 
 
 @BACKEND_TESTS
@@ -212,7 +212,7 @@ def test_la_donacion_genuina_se_liquida_con_el_adaptador_gallego(joint: smoke.Jo
     # El sujeto pasivo es un hecho: W5-ISD-02 sigue `pendiente` y el término lo dice.
     assert term.blocked_by == ("W5-ISD-02 (sujeto pasivo)",)
     coverage = {item.coverage_state for item in term.evidence if item.kind == "catala"}
-    assert coverage == {"pendiente"}
+    assert coverage == {"auditado"}
 
 
 # --------------------------------------------------------------------------- #

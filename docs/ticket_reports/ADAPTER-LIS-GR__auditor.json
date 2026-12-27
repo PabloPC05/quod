@@ -1,0 +1,70 @@
+{
+  "ticket_id": "ADAPTER-LIS-GR",
+  "role": "auditor",
+  "module": "Lis_gross_tax",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$50,000.00",
+    "$50,000.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "30.1",
+      "summary": "La cuota íntegra compone la base publicada por LisTaxableBase y el tipo o escala de LisTaxRate; con tipo único usa un único producto y con escala delega la suma por tramos a Fiscal_math.ProgressiveScale.",
+      "adr": "050"
+    },
+    {
+      "article": "30.1, párrafo segundo, y 105",
+      "summary": "Cuando se aplica la reserva de nivelación, el módulo declara el ajuste fuera de alcance y no calcula la cuota sobre una base del art. 10 que ya no sería la base aplicable.",
+      "adr": "050"
+    },
+    {
+      "article": "30.2",
+      "summary": "El módulo publica cuota íntegra, no cuota líquida; no incorpora bonificaciones ni deducciones sin modelar.",
+      "adr": "050"
+    },
+    {
+      "article": "003 §3.d",
+      "summary": "Se respeta el redondeo único: el producto de tipo único se redondea una vez y la escala se consume ya calculada, sin recomponerla ni redondearla de nuevo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_gross_tax.catala_en.md --file src/lis/2026/lis_net_tax.catala_en.md --file src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l384",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l384 --backend ocaml src/lis/tests/test_lis_gross_tax.catala_en.md src/lis/tests/test_lis_gross_tax_oracle.catala_en.md src/lis/tests/test_lis_net_tax.catala_en.md src/lis/tests/test_lis_net_tax_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l384 --backend python src/lis/tests/test_lis_gross_tax.catala_en.md src/lis/tests/test_lis_gross_tax_oracle.catala_en.md src/lis/tests/test_lis_net_tax.catala_en.md src/lis/tests/test_lis_net_tax_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l384 --backend c src/lis/tests/test_lis_gross_tax.catala_en.md src/lis/tests/test_lis_gross_tax_oracle.catala_en.md src/lis/tests/test_lis_net_tax.catala_en.md src/lis/tests/test_lis_net_tax_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

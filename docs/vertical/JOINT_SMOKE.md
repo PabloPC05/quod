@@ -10,9 +10,9 @@ una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en
 | :--- | :--- | :--- |
 | `Lis_taxable_base` | `auditado` | `92917b7e9450eb6cde8c70af68bcf8a6e8f51f8dd1765b9d134f18a33fc2317a` |
 | `Lis_tax_rate` | `auditado` | `557d75c876354f969cd64edbd45e81d26eec51544c626457f0e377641f5e77ad` |
-| `Lis_gross_tax` | `pendiente` | `2bea872f634c741e67512c1f9901e4539aa48f7412fa18eaf57f3daacd184fcf` |
-| `Lis_net_tax` | `pendiente` | `d7a5059f24710ab64cb5cc3d262408f59db4aaf04e369266988965d7daca5d7e` |
-| `Galicia_isd_ordinary_liquidation` | `pendiente` | `1c55734c9ab71e78f38bb1cf421d1b25e794f14d51f3fd710f2298f90810bfc1` |
+| `Lis_gross_tax` | `auditado` | `2bea872f634c741e67512c1f9901e4539aa48f7412fa18eaf57f3daacd184fcf` |
+| `Lis_net_tax` | `auditado` | `d7a5059f24710ab64cb5cc3d262408f59db4aaf04e369266988965d7daca5d7e` |
+| `Galicia_isd_ordinary_liquidation` | `auditado` | `1c55734c9ab71e78f38bb1cf421d1b25e794f14d51f3fd710f2298f90810bfc1` |
 
 Cobertura de los tickets legales relacionados, incluidos los que este smoke no ejecuta.
 
@@ -52,14 +52,14 @@ recomendación: el registro no ordena y no emite `Recommendation`.
 
 | Alternativa | Actor | Ejercicio | Impuesto | Estado | Importe | Evidencia |
 | :--- | :--- | :---: | :--- | :--- | ---: | :--- |
-| A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 23.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (auditado); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (auditado); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
+| A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 23.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (auditado); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (auditado); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (auditado); `Lis_net_tax.LisNetTax.outcome.net_tax` (auditado) |
 | A | socio_a | 2026 | irpf_autonomico | `determined` | 3.842,15 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | irpf_estatal | `determined` | 3.983,50 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | isd | `not_applicable` | — | hechos del caso: retribución del trabajo, sin liberalidad (hecho) |
-| B | sociedad_x | 2026 | impuesto_sociedades | `determined` | 33.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (auditado); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (auditado); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
+| B | sociedad_x | 2026 | impuesto_sociedades | `determined` | 33.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (auditado); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (auditado); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (auditado); `Lis_net_tax.LisNetTax.outcome.net_tax` (auditado) |
 | B | socio_a | 2026 | irpf_autonomico | `determined` | 0,00 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
 | B | socio_a | 2026 | irpf_estatal | `determined` | 0,00 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
-| B | socio_a | 2026 | isd | `determined` | 2.000,00 | `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base_after_reductions` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.gross_tax` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.tax_liability` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.multiplier_coefficient` (pendiente) |
+| B | socio_a | 2026 | isd | `determined` | 2.000,00 | `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base` (auditado); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base_after_reductions` (auditado); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.gross_tax` (auditado); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.tax_liability` (auditado); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.multiplier_coefficient` (auditado) |
 
 Flujos de caja que **no** se suman a la carga (`counted_in_burden = False`):
 

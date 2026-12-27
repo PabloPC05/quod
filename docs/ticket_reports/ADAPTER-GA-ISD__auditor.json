@@ -1,0 +1,74 @@
+{
+  "ticket_id": "ADAPTER-GA-ISD",
+  "role": "auditor",
+  "module": "Galicia_isd_ordinary_liquidation",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$100,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "3.1 y 3.2 ISD; 618, 619 y 623 CC",
+      "summary": "La naturaleza del negocio y la sujeción se derivan de los scopes subyacentes; las transmisiones onerosas, pagos de deuda y supuestos no sujetos no se convierten en donaciones liquidables.",
+      "adr": "042"
+    },
+    {
+      "article": "9.1.b) y 20 ISD",
+      "summary": "La base imponible y la base liquidable se componen de los módulos estatal y gallego correspondientes, trasladando sus importes y reducciones sin duplicar operaciones.",
+      "adr": "042"
+    },
+    {
+      "article": "21 ISD; 9 Galicia",
+      "summary": "Se selecciona exactamente una tarifa, gallega cuando rige la competencia autonómica y estatal en los demás casos; las dos cuotas no se suman.",
+      "adr": "042"
+    },
+    {
+      "article": "22 ISD; 10 Galicia",
+      "summary": "El coeficiente se selecciona separadamente de la tarifa según la aprobación normativa aplicable y se aplica una sola vez a la cuota íntegra elegida.",
+      "adr": "042"
+    },
+    {
+      "article": "003 §3.d",
+      "summary": "El adaptador solo selecciona importes publicados por sus sub-scopes y no introduce aritmética ni un redondeo adicional.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_gross_tax.catala_en.md --file src/lis/2026/lis_net_tax.catala_en.md --file src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l384",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l384 --backend ocaml src/lis/tests/test_lis_gross_tax.catala_en.md src/lis/tests/test_lis_gross_tax_oracle.catala_en.md src/lis/tests/test_lis_net_tax.catala_en.md src/lis/tests/test_lis_net_tax_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l384 --backend python src/lis/tests/test_lis_gross_tax.catala_en.md src/lis/tests/test_lis_gross_tax_oracle.catala_en.md src/lis/tests/test_lis_net_tax.catala_en.md src/lis/tests/test_lis_net_tax_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l384 --backend c src/lis/tests/test_lis_gross_tax.catala_en.md src/lis/tests/test_lis_gross_tax_oracle.catala_en.md src/lis/tests/test_lis_net_tax.catala_en.md src/lis/tests/test_lis_net_tax_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_ordinary_liquidation_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
