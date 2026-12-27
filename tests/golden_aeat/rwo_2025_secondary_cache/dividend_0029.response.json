@@ -1,0 +1,191 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_VMROm1d4Zc1WXHxTG4sF0A",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "MADRID"
+    },
+    "casillas": {
+      "0003": 30000,
+      "0013": 1950,
+      "0029": 500
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 4598.02,
+    "Total ingresos íntegros computables": 30000,
+    "Rendimiento neto": 26050,
+    "Rendimiento neto reducido": 26050,
+    "Base imponible general": 26050,
+    "Base liquidable general": 26050,
+    "Base liquidable general sometida a gravamen": 26050,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5956.65,
+    "Cuota íntegra estatal": 2463,
+    "Cuota íntegra autonómica": 2135.02,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 2463,
+    "Cuota líquida autonómica": 2135.02,
+    "Cuota líquida estatal incrementada": 2463,
+    "Cuota líquida autonómica incrementada": 2135.02,
+    "Cuota líquida incrementada total": 4598.02,
+    "Cuota resultante de la autoliquidación": 4598.02,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 4598.02,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 26050,
+    "0519": 5550,
+    "0520": 5956.65,
+    "0545": 2463,
+    "0546": 2135.02,
+    "0570": 2463,
+    "0571": 2135.02,
+    "0595": 4598.02,
+    "0609": 0
+  },
+  "cached": false,
+  "zkauPath": "/wlpl/PARE-RW25/rwda/zkau",
+  "widgets_summary": {
+    "total": 100,
+    "by_type": {
+      "zk.Desktop": 1,
+      "zul.wgt.Div": 23,
+      "zul.utl.Script": 14,
+      "zul.utl.Style": 2,
+      "zhtml.Widget": 8,
+      "zul.wgt.Html": 3,
+      "zhtml.Text": 9,
+      "zul.wgt.Label": 3,
+      "zul.wgt.Include": 5,
+      "zul.box.Vlayout": 1,
+      "zul.box.Hlayout": 4,
+      "zk.Macro": 5,
+      "zul.wgt.Button": 14,
+      "zul.wnd.Panel": 1,
+      "zul.wnd.Panelchildren": 1,
+      "zul.utl.Iframe": 1,
+      "zul.wnd.Window": 1,
+      "zul.box.Box": 2,
+      "zul.wgt.Separator": 2
+    },
+    "buttons": [
+      {
+        "uuid": "b4MMcb2",
+        "id": "btnVolverDecla",
+        "label": "Continuar con la declaración",
+        "tooltiptext": "Continuar con la declaración"
+      },
+      {
+        "uuid": "b4MMdb2",
+        "id": "btApartadosRes",
+        "label": "Apartados declaración",
+        "tooltiptext": "Apartados declaración"
+      },
+      {
+        "uuid": "b4MMeb2",
+        "id": "btDatosTrasDF",
+        "label": "Ver datos fiscales",
+        "tooltiptext": "Ver datos fiscales"
+      },
+      {
+        "uuid": "b4MMgb2",
+        "id": "btnAyuda",
+        "label": "Ayuda",
+        "tooltiptext": "Ayuda"
+      },
+      {
+        "uuid": "b4MMib2",
+        "id": "btnVideos"
+      },
+      {
+        "uuid": "b4MMkb2",
+        "id": "btnBuscarCasillaResCTRL",
+        "label": "Buscar casilla",
+        "tooltiptext": "Buscar casilla"
+      },
+      {
+        "uuid": "b4MMob2",
+        "id": "btMostrarSegFila",
+        "label": "Mostrar opciones",
+        "tooltiptext": "Mostrar opciones"
+      },
+      {
+        "uuid": "b4MMrb2",
+        "id": "btnIrDatPer",
+        "label": "Datos personales",
+        "tooltiptext": "Datos personales"
+      },
+      {
+        "uuid": "b4MMtb2",
+        "id": "boton",
+        "label": "Guardar",
+        "tooltiptext": "Guardar datos trabajo (.ses)"
+      },
+      {
+        "uuid": "b4MMvb2",
+        "id": "btnBuscarCasillaRes",
+        "label": "Buscar casilla",
+        "tooltiptext": "Buscar casilla"
+      },
+      {
+        "uuid": "b4MMxb2",
+        "id": "boton",
+        "label": "Notas",
+        "tooltiptext": "Notas"
+      },
+      {
+        "uuid": "b4MMyb2",
+        "id": "btnValidar",
+        "label": "Validar",
+        "tooltiptext": "Validar"
+      },
+      {
+        "uuid": "b4MM0b2",
+        "id": "btn2",
+        "label": "Corregir"
+      },
+      {
+        "uuid": "b4MM1b2",
+        "id": "btn1024",
+        "label": "Continuar"
+      }
+    ],
+    "inputs": [],
+    "radios": [],
+    "checkboxes": [],
+    "uploads": [],
+    "key_labels": [
+      {
+        "uuid": "b4MMp",
+        "id": "textoCabecera",
+        "text": "Impuesto sobre la Renta de las Personas Físicas. - Modelo 100"
+      },
+      {
+        "uuid": "b4MM1c2",
+        "text": "Resumen de declaraciones"
+      },
+      {
+        "uuid": "b4MMya2",
+        "id": "idLabel",
+        "text": "Para algún rendimiento no ha reflejado el importe de las retenciones"
+      }
+    ]
+  }
+}

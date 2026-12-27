@@ -1,0 +1,174 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_ceXYaJK6llw99iEeroA4WQ",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "MADRID"
+    },
+    "casillas": {
+      "0003": 30000,
+      "0013": 1950,
+      "0027": 800
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 4750.02,
+    "Total ingresos íntegros computables": 30000,
+    "Rendimiento neto": 26050,
+    "Rendimiento neto reducido": 800,
+    "Total ingresos íntegros": 800,
+    "Base imponible general": 26050,
+    "Base liquidable general": 26050,
+    "Base liquidable general sometida a gravamen": 26050,
+    "Base imponible del ahorro": 800,
+    "Base liquidable del ahorro": 800,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5956.65,
+    "Cuota íntegra estatal": 2539,
+    "Cuota íntegra autonómica": 2211.02,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 2539,
+    "Cuota líquida autonómica": 2211.02,
+    "Cuota líquida estatal incrementada": 2539,
+    "Cuota líquida autonómica incrementada": 2211.02,
+    "Cuota líquida incrementada total": 4750.02,
+    "Cuota resultante de la autoliquidación": 4750.02,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 4750.02,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 26050,
+    "0519": 5550,
+    "0520": 5956.65,
+    "0545": 2539,
+    "0546": 2211.02,
+    "0570": 2539,
+    "0571": 2211.02,
+    "0595": 4750.02,
+    "0609": 0
+  },
+  "cached": false,
+  "zkauPath": "/wlpl/PARE-RW25/rwda/zkau",
+  "widgets_summary": {
+    "total": 89,
+    "by_type": {
+      "zk.Desktop": 1,
+      "zul.wgt.Div": 21,
+      "zul.utl.Script": 13,
+      "zul.utl.Style": 2,
+      "zhtml.Widget": 8,
+      "zul.wgt.Html": 3,
+      "zhtml.Text": 9,
+      "zul.wgt.Label": 2,
+      "zul.wgt.Include": 5,
+      "zul.box.Vlayout": 1,
+      "zul.box.Hlayout": 4,
+      "zk.Macro": 5,
+      "zul.wgt.Button": 12,
+      "zul.wnd.Panel": 1,
+      "zul.wnd.Panelchildren": 1,
+      "zul.utl.Iframe": 1
+    },
+    "buttons": [
+      {
+        "uuid": "gPvEcb2",
+        "id": "btnVolverDecla",
+        "label": "Continuar con la declaración",
+        "tooltiptext": "Continuar con la declaración"
+      },
+      {
+        "uuid": "gPvEdb2",
+        "id": "btApartadosRes",
+        "label": "Apartados declaración",
+        "tooltiptext": "Apartados declaración"
+      },
+      {
+        "uuid": "gPvEeb2",
+        "id": "btDatosTrasDF",
+        "label": "Ver datos fiscales",
+        "tooltiptext": "Ver datos fiscales"
+      },
+      {
+        "uuid": "gPvEgb2",
+        "id": "btnAyuda",
+        "label": "Ayuda",
+        "tooltiptext": "Ayuda"
+      },
+      {
+        "uuid": "gPvEib2",
+        "id": "btnVideos"
+      },
+      {
+        "uuid": "gPvEkb2",
+        "id": "btnBuscarCasillaResCTRL",
+        "label": "Buscar casilla",
+        "tooltiptext": "Buscar casilla"
+      },
+      {
+        "uuid": "gPvEob2",
+        "id": "btMostrarSegFila",
+        "label": "Mostrar opciones",
+        "tooltiptext": "Mostrar opciones"
+      },
+      {
+        "uuid": "gPvErb2",
+        "id": "btnIrDatPer",
+        "label": "Datos personales",
+        "tooltiptext": "Datos personales"
+      },
+      {
+        "uuid": "gPvEtb2",
+        "id": "boton",
+        "label": "Guardar",
+        "tooltiptext": "Guardar datos trabajo (.ses)"
+      },
+      {
+        "uuid": "gPvEvb2",
+        "id": "btnBuscarCasillaRes",
+        "label": "Buscar casilla",
+        "tooltiptext": "Buscar casilla"
+      },
+      {
+        "uuid": "gPvExb2",
+        "id": "boton",
+        "label": "Notas",
+        "tooltiptext": "Notas"
+      },
+      {
+        "uuid": "gPvEyb2",
+        "id": "btnValidar",
+        "label": "Validar",
+        "tooltiptext": "Validar"
+      }
+    ],
+    "inputs": [],
+    "radios": [],
+    "checkboxes": [],
+    "uploads": [],
+    "key_labels": [
+      {
+        "uuid": "gPvEp",
+        "id": "textoCabecera",
+        "text": "Impuesto sobre la Renta de las Personas Físicas. - Modelo 100"
+      },
+      {
+        "uuid": "gPvE1c2",
+        "text": "Resumen de declaraciones"
+      }
+    ]
+  }
+}

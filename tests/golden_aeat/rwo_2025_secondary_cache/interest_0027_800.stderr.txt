@@ -1,0 +1,18 @@
+[simulate] opening https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025
+[simulate] setting indv=true (gPvE06)
+[simulate] Step A: clicking btDecVacia (gPvE7r)
+[simulate] Step B: sending 8 declarante events
+[simulate] Step C: clicking botonAceptar (gPvEyf)
+[simulate] opening casilla search for 0003 via btnBuscarCasillaRes (gPvEcs)
+[simulate] navigating to page for casilla 0003 (gPvE0g0)
+[simulate] opening popup botonTPDIN (gPvElj0) for casilla 0003
+[simulate] setting casilla 0003 = 30000,00 in gPvEwz0
+[simulate] casilla 0013 already visible on current page
+[simulate] opening popup botonTPGSS (gPvEhq0) for casilla 0013
+[simulate] setting casilla 0013 = 1950,00 in gPvE9c1
+[simulate] opening casilla search for 0027 via btnBuscarCasilla2 (gPvEut)
+[simulate] navigating to page for casilla 0027 (gPvEvn1)
+[simulate] opening popup botonB11 (gPvEqr1) for casilla 0027
+[simulate] setting casilla 0027 = 800,00 in gPvEm92
+[simulate] continuing after RWO's missing-withholding warning for casilla 0027
+[simulate] refreshing Resumen (gPvElt)

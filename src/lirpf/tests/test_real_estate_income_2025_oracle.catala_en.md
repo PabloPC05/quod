@@ -1,6 +1,10 @@
 > Module Test_real_estate_income_2025_oracle
 > Using Real_estate_income_2025
 
+Frontera Oracle de gastos financieros y de reparación del art. 23.1.a): `u = $100.00` de
+rendimiento íntegro. Los casos existentes prueban `u - $0.01`, `u` y `u + $0.01`, además
+del caso `0`; la deducción queda limitada al rendimiento íntegro.
+
 ```catala
 #[test]
 declaration scope Test_RealEstateOracle_2025:

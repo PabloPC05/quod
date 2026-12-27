@@ -7,7 +7,7 @@
  *   probe [--url URL] [--min-delay-ms N] [--json]
  *   simulate [--ses PATH | --input PATH] [--url URL] [--cache-dir PATH] [--min-delay-ms N] [--json]
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import {
   RENTA_TRABAJO_POPUPS,
@@ -15,6 +15,7 @@ import {
   ZkSession,
   computeCacheKey,
   findDatosResumenHtml,
+  findCasillaPopupButton,
   findWidgets,
   formatSpanishNumber,
   inputChangeData,
@@ -169,6 +170,7 @@ interface SimulateInput {
   descendiente_mayor?: { nombre?: string; nif?: string; fnac?: string; discapacidad?: string; volumen_rentas?: string };
   aportacion_plan_pensiones?: number | string;
   casillas?: Record<string, number | string>;
+  casilla_componentes?: Record<string, { retenciones?: number | string; gastos?: number | string }>;
   fields?: Record<string, string>;
   clicks?: string[];
   nif?: string;
@@ -243,9 +245,23 @@ function findModalAcceptButton(modal: ZkWidget): ZkWidget | undefined {
   )[0];
 }
 
+function findMissingWithholdingContinueButton(widgets: ZkWidget[]): ZkWidget | undefined {
+  const warning = findModalWindows(widgets).find((modal) =>
+    findWidgets([modal], (widget) =>
+      typeof widget.props.value === 'string' && /rendimiento.*retenciones|importe de las retenciones/i.test(widget.props.value),
+    ).length > 0,
+  );
+  if (!warning) return undefined;
+  return findWidgets(
+    [warning],
+    (widget) => widget.type === 'zul.wgt.Button' && typeof widget.props.label === 'string' && /^continuar$/i.test(widget.props.label.trim()),
+  )[0];
+}
+
 async function applyCasillas(
   session: ZkSession,
   casillasInput: Record<string, number | string>,
+  componentInput: SimulateInput['casilla_componentes'] = {},
 ): Promise<Record<string, number | string>> {
   const applied: Record<string, number | string> = {};
 
@@ -256,6 +272,7 @@ async function applyCasillas(
     const popupIdEarly = RENTA_TRABAJO_POPUPS[code];
     const alreadyOnPage =
       (popupIdEarly && findWidgets(session.widgets, (w) => w.props.id === popupIdEarly).length > 0) ||
+      Boolean(findCasillaPopupButton(session.widgets, code)) ||
       findWidgets(
         session.widgets,
         (w) =>
@@ -312,11 +329,12 @@ async function applyCasillas(
 
     // 3. Edit casilla via known popup button or direct input
     const popupId = RENTA_TRABAJO_POPUPS[code];
-    const popupBtn = popupId ? findWidgets(session.widgets, (w) => w.props.id === popupId)[0] : undefined;
+    const popupBtn = (popupId ? findWidgets(session.widgets, (w) => w.props.id === popupId)[0] : undefined) ??
+      findCasillaPopupButton(session.widgets, code);
 
     if (popupBtn) {
       const existingWindowUuids = new Set(findModalWindows(session.widgets).map((w) => w.uuid));
-      logStderr(`[simulate] opening popup ${popupId} (${popupBtn.uuid}) for casilla ${code}`);
+      logStderr(`[simulate] opening popup ${String(popupBtn.props.id ?? popupBtn.props.label ?? popupId)} (${popupBtn.uuid}) for casilla ${code}`);
       await session.sendEvents([{ uuid: popupBtn.uuid, cmd: 'onClick', data: {} }]);
 
       const windows = findModalWindows(session.widgets);
@@ -338,11 +356,39 @@ async function applyCasillas(
         { uuid: modalInput.uuid, cmd: 'onChange', data: { value: formatted, start: formatted.length } },
       ]);
 
+      const components = componentInput?.[code];
+      const inputId = typeof modalInput.props.id === 'string' ? modalInput.props.id : '';
+      const inputSuffix = inputId.match(/^IMP1D(.+)$/)?.[1];
+      if (components && inputSuffix) {
+        const componentEvents: ZkEvent[] = [];
+        for (const [component, index] of [['retenciones', '2'], ['gastos', '3']] as const) {
+          const value = components[component];
+          if (value === undefined) continue;
+          const target = findWidgets(session.widgets, (widget) => widget.props.id === `IMP${index}D${inputSuffix}`)[0];
+          if (!target) {
+            logStderr(`[simulate] warning: ${component} field not found for casilla ${code}`);
+            continue;
+          }
+          const componentFormatted = formatSpanishNumber(value);
+          componentEvents.push({
+            uuid: target.uuid,
+            cmd: 'onChange',
+            data: { value: componentFormatted, start: componentFormatted.length },
+          });
+        }
+        if (componentEvents.length > 0) await session.sendEvents(componentEvents);
+      }
+
       const acceptBtn = findModalAcceptButton(modal);
       if (acceptBtn) {
         await session.sendEvents([{ uuid: acceptBtn.uuid, cmd: 'onClick', data: {} }]);
       } else {
         logStderr(`[simulate] warning: modal Aceptar button not found for ${code}`);
+      }
+      const continueAfterWithholdingWarning = findMissingWithholdingContinueButton(session.widgets);
+      if (continueAfterWithholdingWarning) {
+        logStderr(`[simulate] continuing after RWO's missing-withholding warning for casilla ${code}`);
+        await session.sendEvents([{ uuid: continueAfterWithholdingWarning.uuid, cmd: 'onClick', data: {} }]);
       }
       applied[code] = rawValue;
       continue;
@@ -689,7 +735,8 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
     inputApplied.aportacion_plan_pensiones = inputData.aportacion_plan_pensiones;
   }
   if (Object.keys(requestedCasillas).length > 0) {
-    inputApplied.casillas = await applyCasillas(session, requestedCasillas);
+    inputApplied.casillas = await applyCasillas(session, requestedCasillas, inputData.casilla_componentes);
+    if (inputData.casilla_componentes) inputApplied.casilla_componentes = inputData.casilla_componentes;
   }
 
   const resumenHtml = findDatosResumenHtml(session.widgets);
@@ -715,6 +762,13 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
 
   if (cacheDir) {
     writeDiskCache(cacheDir, cacheKey, result);
+  }
+  if (typeof flags['trace-file'] === 'string') {
+    writeFileSync(flags['trace-file'], `${JSON.stringify({
+      endpoint_url: url,
+      minimum_delay_ms: minDelayMs,
+      requests: session.requestTrace,
+    }, null, 2)}\n`, 'utf8');
   }
 
   const human = [

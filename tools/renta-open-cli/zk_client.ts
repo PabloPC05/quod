@@ -92,6 +92,14 @@ export interface ZkSessionOptions {
   timeoutMs?: number;
 }
 
+export interface ZkRecordedRequest {
+  method: 'GET' | 'POST';
+  url: string;
+  request_body?: string;
+  status: number;
+  response_body: string;
+}
+
 const DEFAULT_USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -192,6 +200,50 @@ export const RENTA_TRABAJO_POPUPS: Record<string, string> = {
   '0015': 'botonTPCP',
   '0016': 'botonTPGDJ',
 };
+
+/** Find the navigation popup button attached to a numbered Renta WEB casilla. */
+export function findCasillaPopupButton(widgets: ZkWidget[], code: string): ZkWidget | undefined {
+  const padded = padCasillaCode(code);
+  const widgetByUuid = new Map<string, ZkWidget>();
+  walkWidgets(widgets, (widget) => widgetByUuid.set(widget.uuid, widget));
+  const casillaLabel = findWidgets(
+    widgets,
+    (widget) => widget.props.id === 'idcasilla' && padCasillaCode(String(widget.props.value ?? '')) === padded,
+  )[0];
+  if (casillaLabel) {
+    let parentUuid = casillaLabel.parentUuid;
+    while (parentUuid) {
+      const parent = widgetByUuid.get(parentUuid);
+      if (!parent) break;
+      const inputs = findWidgets(
+        [parent],
+        (widget) =>
+          (widget.type === 'zul.inp.Textbox' || widget.type === 'zul.inp.Decimalbox' || widget.type === 'zul.inp.Intbox') &&
+          typeof widget.props.id === 'string' && /^[A-Z][A-Z0-9]+$/.test(widget.props.id),
+      );
+      for (const input of inputs) {
+        const pairedButton = findWidgets(
+          [parent],
+          (widget) => widget.type === 'zul.wgt.Button' && widget.props.id === `boton${String(input.props.id)}`,
+        )[0];
+        if (pairedButton) return pairedButton;
+      }
+      parentUuid = parent.parentUuid;
+    }
+  }
+
+  const casillaPattern = new RegExp(`(?:^|\\D)${padded}(?:\\D|$)`);
+  return findWidgets(
+    widgets,
+    (widget) => {
+      if (widget.type !== 'zul.wgt.Button') return false;
+      const metadata = [widget.props.id, widget.props.label, widget.props.tooltiptext, widget.props.title]
+        .filter((value): value is string => typeof value === 'string')
+        .join(' ');
+      return casillaPattern.test(metadata);
+    },
+  )[0];
+}
 
 export interface ParsedDatosResumen {
   resumen: Record<string, number>;
@@ -937,6 +989,7 @@ export class ZkSession {
   entryUrl: string | null = null;
   title = '';
   lastRs: ZkAuCommand[] = [];
+  readonly requestTrace: ZkRecordedRequest[] = [];
 
   private readonly minDelayMs: number;
   private readonly cacheDir?: string;
@@ -1173,6 +1226,7 @@ export class ZkSession {
       });
       this.cookies.updateFromHeaders(res.headers);
       html = await res.text();
+      this.requestTrace.push({ method: 'GET', url, status: res.status, response_body: html });
     } catch (err) {
       if (err instanceof ZkError) throw err;
       throw new ZkError('NETWORK_ERROR', `Failed to GET ${url}: ${err instanceof Error ? err.message : String(err)}`);
@@ -1238,6 +1292,7 @@ export class ZkSession {
       });
       this.cookies.updateFromHeaders(res.headers);
       text = await res.text();
+      this.requestTrace.push({ method: 'POST', url: zkauUrl, request_body: form.toString(), status: res.status, response_body: text });
     } catch (err) {
       if (err instanceof ZkError) throw err;
       throw new ZkError('NETWORK_ERROR', `Failed to POST ${zkauUrl}: ${err instanceof Error ? err.message : String(err)}`);

@@ -1,5 +1,9 @@
 > Using Withholdings_2025
 
+Frontera Oracle del pago fraccionado del art. 110 RIRPF: `u = $100.00` de rendimiento neto
+del período. Los casos existentes prueban `u - $0.01`, `u` y `u + $0.01`, además del caso `0`;
+el porcentaje aplicable es el 20 %.
+
 # Oracle ciego 2025: tipos fijos y pagos fraccionados
 
 Tipos contrastados con el artículo 101 LIRPF; el pago fraccionado se calcula al 20 % del

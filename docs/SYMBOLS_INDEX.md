@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 512 |
-| Scopes | 1127 |
-| Estructuras | 102 |
-| Enumeraciones | 131 |
-| Variantes de enumeración | 611 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11024 |
+| Módulos | 515 |
+| Scopes | 1133 |
+| Estructuras | 108 |
+| Enumeraciones | 136 |
+| Variantes de enumeración | 627 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11072 |
 
 ## 1. Resumen por módulo
 
@@ -515,10 +515,13 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Joint_filing` |
 | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` | 3 | 0 | 0 | `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income` |
 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | 4 | 0 | 3 | `Fiscal_math`, `Fiscal_types` |
+| `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | 4 | 2 | 2 | `Fiscal_types` |
 | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | 1 | 1 | 1 | `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base` |
 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` | 1 | 1 | 2 | `Lis_gross_tax`, `Lis_taxable_base` |
+| `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | 1 | 4 | 3 | `Fiscal_types`, `Lis_non_deductible_expenses` |
 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | 6 | 0 | 0 | `Fiscal_types` |
@@ -12126,6 +12129,73 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - variantes: `EmploymentBoardMembership`, `CoursesConferencesAndSeminars`, `LiteraryArtisticOrScientificWorks`, `EmploymentArrearsPriorYears`, `MovableCapitalIncome`, `ProfessionalActivity`, `AgriculturalOrLivestockActivity`, `ForestryActivity`, `BusinessActivityUnderObjectiveEstimation`, `CollectiveInvestmentTransferGain`, `PublicForestryUsufructGain`, `SubscriptionRightsTransferGain`, `GamesPrizes`, `UrbanPropertyLease`, `IndustrialPropertyTechnicalAssistanceAndMovablePropertyLease`, `IntellectualPropertyRights`, `ImageExploitationRights`
 
+### `Lis_accounting_policy_change` — `src/lis/2026/lis_accounting_policy_change.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisAccountingPolicyChange`**
+
+- entradas: `arises_from_accounting_criterion_change` (boolean), `integrated_in_prior_period_taxable_base` (boolean), `relates_to_prior_period_income_or_expense` (boolean), `reserve_charge_or_credit_amount` (money)
+- internos: `excluded_by_prior_period_integration` (boolean), `within_scope_of_the_ordinal` (boolean)
+- sub-scopes: —
+- salidas: `amount_integrated_in_period` (money)
+
+### `Lis_deferred_price_open_interpretations` — `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisDeferredInstalmentCreditImpairment`**
+
+- entradas: `impairment_loss_amount` (money), `receivable_amount_corresponding_to_integrated_cost_or_rent` (money), `total_receivable_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `outcome` (LisDeferredCreditImpairmentOutcome)
+
+**`LisDeferredPriceAccrualElection`**
+
+- entradas: `accrual_option_elected_in_first_return` (boolean), `operation_accrual_date` (date), `operation_rent` (money), `period_end_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `rent_integrated_in_period` (money)
+
+**`LisDeferredPriceFinancialComponent`**
+
+- entradas: `commercial_transfer_rent` (money), `explicit_or_implicit_financial_component` (money), `financial_component_separable` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `outcome` (LisDeferredPriceFinancialOutcome)
+
+**`LisDeferredPricePartialEarlyRealisation`**
+
+- entradas: `amount_early_realised` (money), `deferred_price_pending` (money), `pending_rent_not_integrated` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `rent_integrated_on_early_realisation` (money)
+
+#### Estructuras
+
+**`LisDeferredCreditImpairmentOutcome`**
+
+- datos: `deductible_impairment_loss` (optional of money), `determination_status` (LisDeferredCreditImpairmentStatus)
+
+**`LisDeferredPriceFinancialOutcome`**
+
+- datos: `commercial_rent` (optional of money), `determination_status` (LisDeferredPriceFinancialStatus), `financial_component` (optional of money)
+
+#### Enumeraciones
+
+**`LisDeferredCreditImpairmentStatus`**
+
+- variantes: `ImpairmentDeductionDetermined`, `NoIntegratedCreditAmount`
+
+**`LisDeferredPriceFinancialStatus`**
+
+- variantes: `FinancialComponentSeparated`, `FinancialComponentNotSeparable`
+
 ### `Lis_gross_tax` — `src/lis/2026/lis_gross_tax.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base`
@@ -12225,6 +12295,51 @@ Dependencias: `Lis_gross_tax`, `Lis_taxable_base`
 **`LisNetTaxStatus`**
 
 - variantes: `NetTaxDetermined`, `GrossTaxNotDetermined`, `NetTaxAdjustmentsPresent`, `Article30BisNotModeled`
+
+### `Lis_non_deductible_expense_reversal` — `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Lis_non_deductible_expenses`
+
+#### Scopes
+
+**`LisNonDeductibleExpenseReversal`**
+
+- entradas: `reversals` (list of LisExpenseReversal)
+- internos: `outcome_when_determined` (LisReversalOutcome), `reversal_input_status` (LisReversalDeterminationStatus)
+- sub-scopes: —
+- salidas: `outcome` (LisReversalOutcome)
+
+#### Estructuras
+
+**`LisExpenseReversal`**
+
+- datos: `origin` (LisReversalOrigin), `reversal_amount` (money), `reversal_attribution` (LisReversalAttribution), `reversal_expense_class` (Lis_non_deductible_expenses.LisNonDeductibleExpenseClass)
+
+**`LisReversalAmounts`**
+
+- datos: `integrable_reversal_amount` (money), `non_integrated_reversal_amount` (money)
+
+**`LisReversalOrigin`**
+
+- datos: `already_reversed_deducted_amount` (money), `already_reversed_non_deducted_amount` (money), `origin_deducted_amount` (money), `origin_deduction_cap` (money), `origin_evidence` (LisReversalOriginEvidence), `origin_expense_amount` (money), `origin_non_deducted_amount` (money)
+
+**`LisReversalOutcome`**
+
+- datos: `amounts` (optional of LisReversalAmounts), `reversal_status` (LisReversalDeterminationStatus)
+
+#### Enumeraciones
+
+**`LisReversalAttribution`**
+
+- variantes: `AttributedToDeductedPart`, `AttributedToNonDeductedPart`, `AttributedToBothParts`, `AttributionNotTraceable`
+
+**`LisReversalDeterminationStatus`**
+
+- variantes: `ReversalDetermined`, `ReversalBlockedByMissingOriginEvidence`, `ReversalBlockedByUntraceableAttribution`, `ReversalBlockedByInconsistentAmounts`
+
+**`LisReversalOriginEvidence`**
+
+- variantes: `ReversalOriginDeterminedByExpenseClass`, `ReversalOriginEvidenced`, `ReversalOriginNotAvailable`, `ReversalOriginInconsistent`
 
 ### `Lis_non_deductible_expenses` — `src/lis/2026/lis_non_deductible_expenses.catala_en.md`
 
@@ -13658,6 +13773,7 @@ Dependencias: `Fiscal_types`
 | `LisAccountingImputationDetermination` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationStatus` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAccountingPolicyChange` | scope | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` |
 | `LisAccountingRecord` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingRecordExceptionStatus` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAdjustmentsCertification` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
@@ -13665,13 +13781,22 @@ Dependencias: `Fiscal_types`
 | `LisCapitalReductionIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisConstantPercentageDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisCreditImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisDeferredCreditImpairmentOutcome` | structure | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
+| `LisDeferredCreditImpairmentStatus` | enumeration | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
 | `LisDeferredInstalment` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDeferredInstalmentCreditImpairment` | scope | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
+| `LisDeferredPriceAccrualElection` | scope | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
+| `LisDeferredPriceFinancialComponent` | scope | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
+| `LisDeferredPriceFinancialOutcome` | structure | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
+| `LisDeferredPriceFinancialStatus` | enumeration | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
 | `LisDeferredPriceOperation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDeferredPricePartialEarlyRealisation` | scope | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` |
 | `LisDeferredRentAmounts` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisDeferredRentOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisDeferredRentStatus` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisDepreciationAssetClass` | enumeration | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisExpenseItem` | structure | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
+| `LisExpenseReversal` | structure | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
 | `LisFreeDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisGrossTax` | scope | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
 | `LisGrossTaxOutcome` | structure | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
@@ -13692,6 +13817,7 @@ Dependencias: `Fiscal_types`
 | `LisNetTaxOutcome` | structure | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
 | `LisNetTaxStatus` | enumeration | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
 | `LisNonDeductibleExpenseClass` | enumeration | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
+| `LisNonDeductibleExpenseReversal` | scope | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
 | `LisNonDeductibleExpenses` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
 | `LisPriorPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
@@ -13700,6 +13826,12 @@ Dependencias: `Fiscal_types`
 | `LisRelatedPartyDifferenceAllocation` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisRelatedPartyDocumentation` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisRelatedPartyProfessionalServices` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisReversalAmounts` | structure | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
+| `LisReversalAttribution` | enumeration | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
+| `LisReversalDeterminationStatus` | enumeration | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
+| `LisReversalOrigin` | structure | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
+| `LisReversalOriginEvidence` | enumeration | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
+| `LisReversalOutcome` | structure | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` |
 | `LisSeverancePaymentDeduction` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisStraightLineDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisSumOfDigitsDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |

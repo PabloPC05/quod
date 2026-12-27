@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "simulator": "AEAT Renta WEB Open 2025 (PARE-RW25)",
+  "cache_directory": "tests/golden_aeat/rwo_2025_secondary_cache",
+  "capture_date_utc": "2026-12-27",
+  "minimum_delay_ms": 2500,
+  "capture_limit": 8,
+  "capture_count": 5,
+  "profiles_fictitious": true,
+  "retry_policy": "No request retry. Each recorded capture is one sequential CLI session; incomplete captures are preserved and excluded from goldens.",
+  "stop_policy": "Abort on CAPTCHA, HTTP 429, AEAT 9003, or any other blocking response; no blocking response occurred.",
+  "successful_cases": [
+    {
+      "capture_id": "interest_0027_800",
+      "capture_status": "captured_and_applied",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "minimum_delay_ms": 2500,
+      "input_file": "interest_0027_800.input.json",
+      "input_sha256": "e757d34a880158a58984fcef3ef646e3425fef1897524ae667d7e60bcde69773",
+      "response_file": "interest_0027_800.response.json",
+      "response_sha256": "980838cccfa897493ae93c42a5abc1441daaa6b6c690e92f8c0008727ceb3be1",
+      "requests_file": "interest_0027_800.requests.json",
+      "requests_sha256": "6e298b70b79d69d24bb20eb66e3645dacf09b64476ca72e16a230e6eed75906f",
+      "request_count": 24,
+      "requested_casillas": {
+        "0003": 30000,
+        "0013": 1950,
+        "0027": 800
+      },
+      "input_applied": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950,
+          "0027": 800
+        }
+      },
+      "summary_casillas": {
+        "0505": 26050,
+        "0519": 5550,
+        "0520": 5956.65,
+        "0545": 2539,
+        "0546": 2211.02,
+        "0570": 2539,
+        "0571": 2211.02,
+        "0595": 4750.02,
+        "0609": 0
+      },
+      "captured_at_utc": "2026-12-27T12:30:23+00:00"
+    },
+    {
+      "capture_id": "interest_0027_withholding_100",
+      "capture_status": "captured_and_applied",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "minimum_delay_ms": 2500,
+      "input_file": "interest_0027_withholding_100.input.json",
+      "input_sha256": "c856aeac20b2be99dffa38577db578ed90bf1e384005c58ef8830b7feff35679",
+      "response_file": "interest_0027_withholding_100.response.json",
+      "response_sha256": "d206c0ed9a98ed66ac6fc5955357c767c0d5b8b98fe8ff2e97c7a1a7ee1c0e67",
+      "requests_file": "interest_0027_withholding_100.requests.json",
+      "requests_sha256": "dde513ea4eb9a6c04faa1ccff94e11e0852e7731fd0fe4a2c57f7c70067bd2d8",
+      "request_count": 24,
+      "requested_casillas": {
+        "0003": 30000,
+        "0013": 1950,
+        "0027": 800
+      },
+      "input_applied": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950,
+          "0027": 800
+        },
+        "casilla_componentes": {
+          "0027": {
+            "retenciones": 100
+          }
+        }
+      },
+      "summary_casillas": {
+        "0505": 26050,
+        "0519": 5550,
+        "0520": 5956.65,
+        "0545": 2539,
+        "0546": 2211.02,
+        "0570": 2539,
+        "0571": 2211.02,
+        "0595": 4750.02,
+        "0609": 100
+      },
+      "captured_at_utc": "2026-12-27T12:32:16+00:00"
+    },
+    {
+      "capture_id": "interest_0027_withholding_152",
+      "capture_status": "captured_and_applied",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "minimum_delay_ms": 2500,
+      "input_file": "interest_0027_withholding_152.input.json",
+      "input_sha256": "5939900b06d4a7e6bf0171bc5eae1f840ec722808aca89275d0c3c86fd18a14b",
+      "response_file": "interest_0027_withholding_152.response.json",
+      "response_sha256": "c0485714dcc7b72eff4d7b4c0fd627476052a779a0b07502efd70663d197812a",
+      "requests_file": "interest_0027_withholding_152.requests.json",
+      "requests_sha256": "db8d15bcfda3718bc3ef6b4c4811b9fb285c612db1e6a01eef2d40239796e803",
+      "request_count": 24,
+      "requested_casillas": {
+        "0003": 30000,
+        "0013": 1950,
+        "0027": 800
+      },
+      "input_applied": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950,
+          "0027": 800
+        },
+        "casilla_componentes": {
+          "0027": {
+            "retenciones": 152
+          }
+        }
+      },
+      "summary_casillas": {
+        "0505": 26050,
+        "0519": 5550,
+        "0520": 5956.65,
+        "0545": 2539,
+        "0546": 2211.02,
+        "0570": 2539,
+        "0571": 2211.02,
+        "0595": 4750.02,
+        "0609": 152
+      },
+      "captured_at_utc": "2026-12-27T12:34:16+00:00"
+    }
+  ],
+  "incomplete_captures": [
+    {
+      "capture_id": "capital_interest_0027",
+      "capture_status": "captured_input_incomplete",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "minimum_delay_ms": 2500,
+      "input_file": "capital_interest_0027.input.json",
+      "input_sha256": "e757d34a880158a58984fcef3ef646e3425fef1897524ae667d7e60bcde69773",
+      "response_file": "capital_interest_0027.response.json",
+      "response_sha256": "5e9493410dde0caa0d4f85967711fc9ebae9ec3a536fa1ff4045313216253968",
+      "requests_file": "capital_interest_0027.requests.json",
+      "requests_sha256": "7bb2a56d5079485ac81d44171db260572521a4ac72cb925c0cab217c2e2f247c",
+      "request_count": 20,
+      "requested_casillas": {
+        "0003": 30000,
+        "0013": 1950,
+        "0027": 800
+      },
+      "input_applied": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "summary_casillas": {
+        "0505": 26050,
+        "0519": 5550,
+        "0520": 5956.65,
+        "0545": 2463,
+        "0546": 2135.02,
+        "0570": 2463,
+        "0571": 2135.02,
+        "0595": 4598.02,
+        "0609": 0
+      },
+      "captured_at_utc": "2026-12-27T12:25:32+00:00",
+      "status_note": "Not promoted to a golden: input application was incomplete or the official result did not reflect the requested casilla."
+    },
+    {
+      "capture_id": "dividend_0029",
+      "capture_status": "captured_input_incomplete",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "minimum_delay_ms": 2500,
+      "input_file": "dividend_0029.input.json",
+      "input_sha256": "e3d340d43929279e5f0a6d989f2278479c6ed7bd5a7a2fa8d89a604c1a4e6aed",
+      "response_file": "dividend_0029.response.json",
+      "response_sha256": "d693a80a3293b360f6d9fe3e4371d28a22903d83b32a8d2331625c463c13c72f",
+      "requests_file": "dividend_0029.requests.json",
+      "requests_sha256": "044d1ea030d0a88cc32ca33fbcdd0957eca308d26e412cd2dd506e3d40bd8763",
+      "request_count": 23,
+      "requested_casillas": {
+        "0003": 30000,
+        "0013": 1950,
+        "0029": 500
+      },
+      "input_applied": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950,
+          "0029": 500
+        }
+      },
+      "summary_casillas": {
+        "0505": 26050,
+        "0519": 5550,
+        "0520": 5956.65,
+        "0545": 2463,
+        "0546": 2135.02,
+        "0570": 2463,
+        "0571": 2135.02,
+        "0595": 4598.02,
+        "0609": 0
+      },
+      "captured_at_utc": "2026-12-27T12:28:07+00:00",
+      "status_note": "Not promoted to a golden: input application was incomplete or the official result did not reflect the requested casilla."
+    }
+  ],
+  "golden_case": "../rwo_2025_sec_capital_interest_800_withholding_152.json",
+  "golden_case_status": "official_aeat_example"
+}

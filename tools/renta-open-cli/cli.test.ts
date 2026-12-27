@@ -8,6 +8,7 @@ import {
   ZkSession,
   computeCacheKey,
   extractTextNodes,
+  findCasillaPopupButton,
   findDatosResumenHtml,
   findWidgets,
   formatSpanishNumber,
@@ -62,6 +63,31 @@ test('parseZkHtml parses a self-contained ZK bootstrap fixture', () => {
   assert.equal(nifInput.length, 1);
   assert.equal(nifInput[0].type, 'zul.inp.Textbox');
   assert.equal(findWidgets(page.widgets, (w) => w.props.id === 'DPNIF_C').length, 1);
+});
+
+test('findCasillaPopupButton matches secondary casilla ids and labels without prefix collisions', () => {
+  const widgets = parseZkHtml(`<html><script>zkmx(['zk.Desktop','root',{dt:'d',uu:'/zkau'}, {}, [
+    ['zul.wgt.Button','interest',{id:'boton0027',label:'Intereses [0027]'}, {}, []],
+    ['zul.wgt.Button','dividend',{id:'boton0029',label:'Dividendos [0029]'}, {}, []],
+    ['zul.wgt.Button','withholding',{id:'boton0596',tooltiptext:'Retenciones casilla 0596'}, {}, []]
+  ]])</script></html>`).widgets;
+
+  assert.equal(findCasillaPopupButton(widgets, '27')?.uuid, 'interest');
+  assert.equal(findCasillaPopupButton(widgets, '0029')?.uuid, 'dividend');
+  assert.equal(findCasillaPopupButton(widgets, '596')?.uuid, 'withholding');
+  assert.equal(findCasillaPopupButton(widgets, '0028'), undefined);
+});
+
+test('findCasillaPopupButton follows the RWO casilla label to its paired botonBxx editor', () => {
+  const widgets = parseZkHtml(`<html><script>zkmx(['zk.Desktop','root',{dt:'d',uu:'/zkau'}, {}, [
+    ['zk.Macro','interest-row',{id:'lvb11'}, {}, [
+      ['zul.wgt.Label','casilla',{id:'idcasilla',value:'0027'}, {}, []],
+      ['zul.inp.Textbox','summary',{id:'B11',readonly:true}, {}, []],
+      ['zul.wgt.Button','edit',{id:'botonB11'}, {}, []]
+    ]]
+  ]])</script></html>`).widgets;
+
+  assert.equal(findCasillaPopupButton(widgets, '0027')?.uuid, 'edit');
 });
 
 test('ZkSession persists cookies, form-encodes sendEvents, and applies rs updates', async () => {
@@ -128,6 +154,11 @@ test('ZkSession persists cookies, form-encodes sendEvents, and applies rs update
   assert.equal(result.rs.length, 2);
   assert.equal(session.widgetMap.get('nif')?.props.value, '12345678Z');
   assert.equal(session.widgetMap.get('wNew1')?.props.value, '1234,56');
+  assert.equal(session.requestTrace.length, 2);
+  assert.equal(session.requestTrace[0].method, 'GET');
+  assert.equal(session.requestTrace[1].method, 'POST');
+  assert.equal(session.requestTrace[1].status, 200);
+  assert.match(session.requestTrace[1].request_body ?? '', /cmd_0=onChange/);
 });
 
 test('disk cache hits skip network requests', () => {

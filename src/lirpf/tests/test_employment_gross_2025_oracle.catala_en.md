@@ -1,5 +1,9 @@
 > Using Employment_gross_2025
 
+Frontera Oracle del límite de la reducción por rendimientos irregulares del art. 18.2:
+`u = $300,000.00`. Los casos existentes prueban `u - $0.01`, `u` y `u + $0.01`, además
+del caso `0`; la reducción máxima es el 30 % de `u`.
+
 # Oracle ciego 2025: arts. 18 y 42.3 LIRPF
 
 Casos calculados desde `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md`. La reducción del art. 18.2

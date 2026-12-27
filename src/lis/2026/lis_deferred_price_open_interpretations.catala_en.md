@@ -1,0 +1,171 @@
+> Module Lis_deferred_price_open_interpretations
+> Using Fiscal_types
+
+# W4-IS-10 — Operaciones a plazos: cuestiones interpretativas abiertas (componente financiero, medición del importe no integrado, opción por el devengo y anticipo parcial)
+
+Texto legal literal copiado de `sources/lis_27_2014/2026/BOE-A-2014-12328.md` (BOE-A-2014-12328; commit `c6bcc005446b5bcac10ac4994040d0e6d7af09c1`).
+
+```text
+###### Artículo 11. Imputación temporal. Inscripción contable de ingresos y gastos.
+
+1\. Los ingresos y gastos derivados de las transacciones o hechos económicos se imputarán al período impositivo en que se produzca su devengo, con arreglo a la normativa contable, con independencia de la fecha de su pago o de su cobro, respetando la debida correlación entre unos y otros.
+
+2\. La eficacia fiscal de los criterios de imputación temporal de ingresos y gastos, distintos de los previstos en el apartado anterior, utilizados excepcionalmente por el contribuyente para conseguir la imagen fiel del patrimonio, de la situación financiera y de los resultados, de acuerdo con lo previsto en los artículos 34.4 y 38.i) del Código de Comercio, estará supeditada a la aprobación por la Administración tributaria, en la forma que reglamentariamente se determine.
+
+3\. 1.º No serán fiscalmente deducibles los gastos que no se hayan imputado contablemente en la cuenta de pérdidas y ganancias o en una cuenta de reservas si así lo establece una norma legal o reglamentaria, a excepción de lo previsto en esta Ley respecto de los elementos patrimoniales que puedan amortizarse libremente o de forma acelerada.
+
+Los ingresos y los gastos imputados contablemente en la cuenta de pérdidas y ganancias o en una cuenta de reservas en un período impositivo distinto de aquel en el que proceda su imputación temporal, según lo previsto en los apartados anteriores, se imputarán en el período impositivo que corresponda de acuerdo con lo establecido en dichos apartados. No obstante, tratándose de gastos imputados contablemente en dichas cuentas en un período impositivo posterior a aquel en el que proceda su imputación temporal o de ingresos imputados en las mismas en un período impositivo anterior, la imputación temporal de unos y otros se efectuará en el período impositivo en el que se haya realizado la imputación contable, siempre que de ello no se derive una tributación inferior a la que hubiere correspondido por aplicación de las normas de imputación temporal prevista en los apartados anteriores.
+
+2.º Los cargos o abonos a partidas de reservas, registrados como consecuencia de cambios de criterios contables, se integrarán en la base imponible del período impositivo en que los mismos se realicen.
+
+No obstante, no se integrarán en la base imponible los referidos cargos y abonos a reservas que estén relacionados con ingresos o gastos, respectivamente, devengados y contabilizados de acuerdo con los criterios contables existentes en los períodos impositivos anteriores, siempre que se hubiesen integrado en la base imponible de dichos períodos. Tampoco se integrarán en la base imponible esos gastos e ingresos contabilizados de nuevo con ocasión de su devengo, de acuerdo con el cambio de criterio contable.
+
+4\. En el caso de operaciones a plazos o con precio aplazado, las rentas se entenderán obtenidas proporcionalmente a medida que sean exigibles los correspondientes cobros, excepto que la entidad decida aplicar el criterio del devengo.
+
+Se considerarán operaciones a plazos o con precio aplazado, aquellas cuya contraprestación sea exigible, total o parcialmente, mediante pagos sucesivos o mediante un solo pago, siempre que el período transcurrido entre el devengo y el vencimiento del último o único plazo sea superior al año.
+
+En caso de producirse el endoso, descuento o cobro anticipado de los importes aplazados, se entenderá obtenida, en dicho momento, la renta pendiente de imputación.
+
+No resultará fiscalmente deducible el deterioro de valor de los créditos respecto de aquel importe que no haya sido objeto de integración en la base imponible por aplicación del criterio establecido en este apartado, hasta que esta se realice.
+
+5\. No se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles.
+
+6\. La reversión de un deterioro o corrección de valor que haya sido fiscalmente deducible, se imputará en la base imponible del período impositivo en el que se haya producido dicha reversión, sea en la entidad que practicó la corrección o en otra vinculada con ella. La misma regla se aplicará en el supuesto de pérdidas derivadas de la transmisión de elementos patrimoniales que hubieren sido nuevamente adquiridos.
+
+7\. Cuando se eliminen provisiones, por no haberse aplicado a su finalidad, sin abono a una cuenta de ingresos del ejercicio, su importe se integrará en la base imponible de la entidad que las hubiese dotado, en la medida en que dicha dotación se hubiese considerado gasto deducible.
+
+8\. Cuando la entidad sea beneficiaria o tenga reconocido el derecho de rescate de contratos de seguro de vida en los que, además, asuma el riesgo de inversión, integrará en todo caso en la base imponible la diferencia entre el valor liquidativo de los activos afectos a la póliza al final y al comienzo de cada período impositivo.
+
+Lo dispuesto en este apartado no se aplicará a los seguros que instrumenten compromisos por pensiones asumidos por las empresas en los términos previstos en la Disposición adicional primera del Texto Refundido de la Ley de Regulación de los Planes y Fondos de Pensiones, aprobado por el Real Decreto Legislativo 1/2002, de 29 de noviembre, y en su normativa de desarrollo.
+
+El importe de las rentas imputadas minorará el rendimiento derivado de la percepción de cantidades de los contratos.
+
+9\. Las rentas negativas generadas en la transmisión de elementos del inmovilizado material, inversiones inmobiliarias, inmovilizado intangible y valores representativos de deuda, cuando el adquirente sea una entidad del mismo grupo de sociedades según los criterios establecidos en el artículo 42 del Código de Comercio, con independencia de la residencia y de la obligación de formular cuentas anuales consolidadas, se imputarán en el período impositivo en que dichos elementos patrimoniales sean dados de baja en el balance de la entidad adquirente, sean transmitidos a terceros ajenos al referido grupo de sociedades, o bien cuando la entidad transmitente o la adquirente dejen de formar parte del mismo.
+
+No obstante, en el caso de elementos patrimoniales amortizables, las rentas negativas se integrarán, con carácter previo a dichas circunstancias, en los períodos impositivos que restaran de vida útil a los elementos transmitidos, en función del método de amortización utilizado respecto de los referidos elementos.
+
+10\. Las rentas negativas derivadas de la transmisión de valores representativos de la participación en el capital o en los fondos propios de entidades, cuando el adquirente sea una entidad del mismo grupo de sociedades según los criterios establecidos en el artículo 42 del Código de Comercio, con independencia de la residencia y de la obligación de formular cuentas anuales consolidadas, se imputarán en el período impositivo en que dichos elementos patrimoniales sean transmitidos a terceros ajenos al referido grupo de sociedades, o bien cuando la entidad transmitente o la adquirente dejen de formar parte del mismo, minoradas en el importe de las rentas positivas obtenidas en dicha transmisión a terceros, siempre que, respecto de los valores transmitidos, se den las siguientes circunstancias:
+
+a) que, en ningún momento durante el año anterior al día en que se produzca la transmisión, se cumpla el requisito establecido en la letra a) del apartado 1 del artículo 21 de esta Ley, y
+
+b) que, en caso de participación en el capital o en los fondos propios de entidades no residentes en territorio español, en el período impositivo en que se produzca la transmisión se cumpla el requisito establecido en la letra b) del apartado 1 del citado artículo.
+
+Lo dispuesto en este apartado resultará de aplicación en el supuesto de transmisión de participaciones en una unión temporal de empresas o en formas de colaboración análogas a estas situadas en el extranjero.
+
+Lo dispuesto en este apartado no resultará de aplicación en el supuesto de extinción de la entidad participada, salvo que la misma sea consecuencia de una operación de reestructuración o se continúe en el ejercicio de la actividad bajo cualquier otra forma jurídica.
+
+11\. **(Derogado)**
+
+12\. Las dotaciones por deterioro de los créditos u otros activos derivadas de las posibles insolvencias de los deudores no vinculados con el contribuyente, no adeudados por entidades de derecho público y cuya deducibilidad no se produzca por aplicación de lo dispuesto en el artículo 13.1.a) de esta Ley, así como los derivados de la aplicación de los apartados 1 y 2 del artículo 14 de esta Ley, correspondientes a dotaciones o aportaciones a sistemas de previsión social y, en su caso, prejubilación, que hayan generado activos por impuesto diferido, a los que resulte de aplicación el derecho establecido en el artículo 130 de esta Ley, se integrarán en la base imponible de acuerdo con lo establecido en esta Ley, con el límite del 70 por ciento de la base imponible positiva previa a su integración, a la aplicación de la reserva de capitalización establecida en el artículo 25 de esta Ley y a la compensación de bases imponibles negativas.
+
+Las cantidades no integradas en un período impositivo serán objeto de integración en los períodos impositivos siguientes con el mismo límite. A estos efectos, se integrarán en primer lugar las dotaciones correspondientes a los períodos impositivos más antiguos.
+
+Si en un período impositivo se hubieran efectuado dotaciones por deterioro de los créditos u otros activos derivadas de las posibles insolvencias de los deudores no vinculados con el contribuyente, no adeudados por entidades de derecho público y cuya deducibilidad no se produzca por aplicación de lo dispuesto en el artículo 13.1.a) de esta Ley, así como los derivados de la aplicación de los apartados 1 y 2 del artículo 14 de esta Ley, correspondientes a dotaciones o aportaciones a sistemas de previsión social y, en su caso, prejubilación, que hayan generado activos por impuesto diferido, y el derecho establecido en el artículo 130 de esta Ley resultara de aplicación sólo a una parte de los mismos, se integrarán en la base imponible, en primer lugar, aquellas dotaciones correspondientes a los activos a los que no resulte de aplicación el referido derecho.
+
+13\. El ingreso correspondiente al registro contable de quitas y esperas consecuencia de la aplicación de la Ley 22/2003, de 9 de julio, Concursal, se imputará en la base imponible del deudor a medida que proceda registrar con posterioridad gastos financieros derivados de la misma deuda y hasta el límite del citado ingreso.
+
+No obstante, en el supuesto de que el importe del ingreso a que se refiere el párrafo anterior sea superior al importe total de gastos financieros pendientes de registrar, derivados de la misma deuda, la imputación de aquel en la base imponible se realizará proporcionalmente a los gastos financieros registrados en cada período impositivo respecto de los gastos financieros totales pendientes de registrar derivados de la misma deuda.
+
+> <small>Se modifica el apartado 10 y se deroga el 11, con efectos para los períodos impositivos que se inicien a partir del 1 de enero de 2017, por el art. 3.2.1 del Real Decreto-ley 3/2016, de 2 de diciembre [Ref. BOE-A-2016-11475#a3](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-11475).</small>
+
+> <small>Se modifica el apartado 12, con efectos para los períodos impositivos que se inicien a partir del 1 de enero de 2016, por el art. 65.1 de la Ley 48/2015, de 29 de octubre. [Ref. BOE-A-2015-11644](https://www.boe.es/buscar/doc.php?id=BOE-A-2015-11644).</small>
+
+### CAPÍTULO II. Limitación a la deducibilidad de gastos
+```
+
+La `catala-metadata` congelada por el Planner se reproduce íntegra y sin cambios; huella SHA-256 `643b3285c0dfb6b7e3f11518cc0eac8f2b665beec4a36f3197c361b422486e1f`.
+
+```catala-metadata
+declaration enumeration LisDeferredPriceFinancialStatus:
+  -- FinancialComponentSeparated
+  -- FinancialComponentNotSeparable
+
+declaration structure LisDeferredPriceFinancialOutcome:
+  data determination_status content LisDeferredPriceFinancialStatus
+  data commercial_rent content optional of money
+  data financial_component content optional of money
+
+declaration scope LisDeferredPriceFinancialComponent:
+  # Arts. 10.3 y 11.1 LIS: la remuneración financiera devenga con el tiempo y no forma parte
+  # de la renta comercial diferible del art. 11.4 (ADR 078 §1).
+  input commercial_transfer_rent content money
+  input financial_component_separable content boolean
+  input explicit_or_implicit_financial_component content money
+  output outcome content LisDeferredPriceFinancialOutcome
+
+declaration scope LisDeferredPriceAccrualElection:
+  # Art. 11.4, párrafo primero: la opción acreditada en la primera declaración es vinculante;
+  # si se ejerce, integra toda la renta en el período de devengo (ADR 078 §3).
+  input operation_rent content money
+  input operation_accrual_date content date
+  input period_end_date content date
+  input accrual_option_elected_in_first_return content boolean
+  output rent_integrated_in_period content money
+
+declaration enumeration LisDeferredCreditImpairmentStatus:
+  -- ImpairmentDeductionDetermined
+  -- NoIntegratedCreditAmount
+
+declaration structure LisDeferredCreditImpairmentOutcome:
+  data determination_status content LisDeferredCreditImpairmentStatus
+  data deductible_impairment_loss content optional of money
+
+declaration scope LisDeferredInstalmentCreditImpairment:
+  # Art. 11.4, párrafo cuarto: solo es susceptible de deterioro deducible la parte del crédito
+  # correspondiente al coste o renta ya integrada en base (ADR 078 §2).
+  input impairment_loss_amount content money
+  input total_receivable_amount content money
+  input receivable_amount_corresponding_to_integrated_cost_or_rent content money
+  output outcome content LisDeferredCreditImpairmentOutcome
+
+declaration scope LisDeferredPricePartialEarlyRealisation:
+  # Art. 11.4, párrafo tercero: el anticipo parcial rompe el diferimiento en la proporción
+  # anticipada respecto del precio aplazado pendiente; el total integra toda la renta pendiente.
+  input pending_rent_not_integrated content money
+  input deferred_price_pending content money
+  input amount_early_realised content money
+  output rent_integrated_on_early_realisation content money
+```
+
+```catala
+scope LisDeferredPriceFinancialComponent:
+  definition outcome equals
+    if financial_component_separable then
+      LisDeferredPriceFinancialOutcome {
+        -- determination_status: FinancialComponentSeparated
+        -- commercial_rent: Present content commercial_transfer_rent
+        -- financial_component: Present content explicit_or_implicit_financial_component }
+    else
+      LisDeferredPriceFinancialOutcome {
+        -- determination_status: FinancialComponentNotSeparable
+        -- commercial_rent: Absent
+        -- financial_component: Absent }
+
+scope LisDeferredPriceAccrualElection:
+  definition rent_integrated_in_period equals
+    if accrual_option_elected_in_first_return and operation_accrual_date <= period_end_date
+    then operation_rent else $0.00
+
+scope LisDeferredInstalmentCreditImpairment:
+  definition outcome equals
+    if total_receivable_amount = $0.00
+      or receivable_amount_corresponding_to_integrated_cost_or_rent = $0.00 then
+      LisDeferredCreditImpairmentOutcome {
+        -- determination_status: NoIntegratedCreditAmount
+        -- deductible_impairment_loss: Absent }
+    else
+      LisDeferredCreditImpairmentOutcome {
+        -- determination_status: ImpairmentDeductionDetermined
+        -- deductible_impairment_loss:
+          Present content ($1.00 * ((decimal of impairment_loss_amount)
+            * ((decimal of receivable_amount_corresponding_to_integrated_cost_or_rent)
+               / (decimal of total_receivable_amount)))) }
+
+scope LisDeferredPricePartialEarlyRealisation:
+  definition rent_integrated_on_early_realisation equals
+    if deferred_price_pending = $0.00 then $0.00
+    else if amount_early_realised >= deferred_price_pending then pending_rent_not_integrated
+    else $1.00 * (((decimal of pending_rent_not_integrated)
+      * ((decimal of amount_early_realised) / (decimal of deferred_price_pending))))
+
+```

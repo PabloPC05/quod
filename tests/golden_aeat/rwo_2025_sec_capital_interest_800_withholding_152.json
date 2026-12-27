@@ -1,0 +1,148 @@
+{
+  "id": "rwo_2025_sec_capital_interest_800_withholding_152",
+  "tax_year": 2025,
+  "source_exercise": 2025,
+  "source": "Consulta oficial AEAT Renta WEB Open 2025 (PARE-RW25), captura del 2026-12-27; respuesta normalizada `rwo_2025_secondary_cache/interest_0027_withholding_152.response.json`, SHA-256 c0485714dcc7b72eff4d7b4c0fd627476052a779a0b07502efd70663d197812a. La captura introdujo 800 € en casilla 0027 y 152 € de retención en el popup de capital mobiliario.",
+  "source_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "inputs": {
+    "Employment_net_2025.NetEmploymentIncome2025.gross_employment_income": 30000,
+    "Employment_net_2025.NetEmploymentIncome2025.irregular_work_reduction": 0,
+    "Employment_net_2025.NetEmploymentIncome2025.deductible_employment_expenses": 3950,
+    "Employment_net_2025.NetEmploymentIncome2025.employment_income_reduction": 0,
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_employment_income": 26050,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_general_movable_capital_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.business_net_income_after_reductions": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.imputed_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.cfc_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.image_rights_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.tax_haven_iic_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.corporate_transparency_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.excess_related_party_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_capital_gain_or_loss": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.pending_capital_losses_from_prior_years": 0,
+    "Joint_filing_2025.JointFilingReduction2025.filing_mode": "Individual",
+    "Joint_filing_2025.JointFilingReduction2025.family_unit_modality": "NotInFamilyUnit",
+    "Joint_filing_2025.JointFilingReduction2025.general_tax_base": 26050,
+    "Joint_filing_2025.JointFilingReduction2025.savings_tax_base": 800,
+    "Joint_filing_2025.JointFilingReduction2025.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions_2025.TaxableBases2025.general_tax_base": 26050,
+    "Tax_base_reductions_2025.TaxableBases2025.savings_tax_base": 800,
+    "Tax_base_reductions_2025.TaxableBases2025.filing_mode": "Individual",
+    "Tax_base_reductions_2025.TaxableBases2025.family_unit_modality": "NotInFamilyUnit",
+    "Tax_base_reductions_2025.TaxableBases2025.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions_2025.TaxableBases2025.prevision_social_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.disability_plan_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.protected_patrimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.compensatory_pension_and_alimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.professional_athletes_mutuality_reduction": 0,
+    "State_gross_tax_2025.StateGrossTax2025.general_taxable_base": 26050,
+    "State_gross_tax_2025.StateGrossTax2025.savings_taxable_base": 800,
+    "State_gross_tax_2025.StateGrossTax2025.state_personal_and_family_allowance": 5550,
+    "State_gross_tax_2025.StateGrossTax2025.food_annuities_to_children": 0,
+    "State_gross_tax_2025.StateGrossTax2025.children_entitled_to_descendants_allowance": false,
+    "State_deductions_2025.StateNetTaxLiability2025.state_gross_tax": 2539,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_1_deduction": 0,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_2_to_68_5_deductions": 0,
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
+    "Madrid_scale_2025.MadridGeneralScale2025.general_taxable_base": 26050,
+    "Madrid_scale_2025.MadridGeneralScale2025.minimum_in_general_base": 5956.65,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.profit_participation_income": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.share_premium_distribution_amount": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.share_acquisition_value": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.share_premium_from_unlisted_securities": false,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.equity_value_of_last_closed_year": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.benefits_distributed_from_equity_reserves": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.unavailable_reserves_generated_after_acquisition": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.interest_income": 800,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.price_deferral_consideration": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.deferred_price_in_habitual_economic_activity": false,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.debt_securities_transfer_value": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.debt_securities_acquisition_value": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.debt_securities_accessory_expenses": 0,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.transmission_by_reason_of_death": false,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.gratuitous_inter_vivos_transmission": false,
+    "Movable_capital_income_2025.SavingsMovableCapital2025.capitalization_insurance_and_annuity_income": 0,
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.gross_movable_capital_income": 800,
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.gross_general_movable_capital_income": 0,
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.administration_and_deposit_expenses": 0,
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.assistance_technical_and_lease_expenses": 0,
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.generation_period_exceeds_two_years": false,
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.irregularly_obtained_in_time": false,
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.accrued_in_single_tax_period": false,
+    "Tax_bases_integration_2025.SavingsTaxBase2025.net_movable_capital_income": 800,
+    "Tax_bases_integration_2025.SavingsTaxBase2025.excess_related_party_income": 0,
+    "Tax_bases_integration_2025.SavingsTaxBase2025.savings_capital_gain_or_loss": 0,
+    "Tax_bases_integration_2025.SavingsTaxBase2025.pending_movable_capital_income_loss_from_prior_years": 0,
+    "Tax_bases_integration_2025.SavingsTaxBase2025.pending_savings_capital_loss_from_prior_years": 0,
+    "Withholdings_2025.FixedWithholdings2025.income_class": "MovableCapitalIncome",
+    "Withholdings_2025.FixedWithholdings2025.payer_net_turnover": 0,
+    "Withholdings_2025.FixedWithholdings2025.prior_year_arts_works_gross_income": 0,
+    "Withholdings_2025.FixedWithholdings2025.prior_year_economic_and_employment_gross_income": 0,
+    "Withholdings_2025.FixedWithholdings2025.seven_percent_intellectual_property_rate_applies": false,
+    "Withholdings_2025.FixedWithholdings2025.professional_seven_percent_rate_applies": false,
+    "Withholdings_2025.FixedWithholdings2025.pork_or_poultry_fattening_livestock": false,
+    "Withholdings_2025.FixedWithholdings2025.capital_gain_not_computed_under_art_94_1_a": false,
+    "Withholdings_2025.FixedWithholdings2025.income_obtained_in_ceuta_or_melilla_with_deduction": false,
+    "Withholdings_2025.FixedWithholdings2025.payment_on_account_art_92_8": false
+  },
+  "expected_boxes": {
+    "Employment_net_2025.NetEmploymentIncome2025.net_employment_income": {
+      "value": 26050.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Rendimiento neto reducido (antes de la reducción por tributación conjunta)."
+    },
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.taxpayer_personal_allowance": {
+      "value": 5550.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0519: Mínimo personal y familiar. Parte estatal."
+    },
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_tax_base": {
+      "value": 26050.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Base imponible general antes de la reducción por tributación conjunta."
+    },
+    "Tax_base_reductions_2025.TaxableBases2025.general_taxable_base": {
+      "value": 26050.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0505: Base liquidable general sometida a gravamen."
+    },
+    "Joint_filing_2025.JointFilingReduction2025.joint_filing_reduction": {
+      "value": 0.0,
+      "aeat_line": "Renta WEB Open 2025: casillas 0505 y Base liquidable general antes de la tributación conjunta; diferencia 3.400 € en modalidad conjunta y 0 € en individual."
+    },
+    "State_gross_tax_2025.StateGrossTax2025.state_gross_tax": {
+      "value": 2539.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0545: Cuota íntegra estatal."
+    },
+    "State_deductions_2025.StateNetTaxLiability2025.state_net_tax_liability": {
+      "value": 2539.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0570: Cuota líquida estatal incrementada; sin deducciones estatales aplicadas."
+    },
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.regional_taxpayer_personal_allowance": {
+      "value": 5956.65,
+      "aeat_line": "Renta WEB Open 2025, casilla 0520: Mínimo personal y familiar. Parte autonómica."
+    },
+    "Madrid_scale_2025.MadridGeneralScale2025.regional_general_gross_tax": {
+      "value": 2135.02,
+      "aeat_line": "Renta WEB Open 2025, casilla 0546: Cuota íntegra autonómica."
+    },
+    "Movable_capital_income_2025.SavingsMovableCapital2025.gross_savings_movable_capital_income": {
+      "value": 800.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0027: intereses de cuentas, depósitos y activos financieros."
+    },
+    "Movable_capital_income_2025.NetMovableCapitalIncome2025.net_movable_capital_income": {
+      "value": 800.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Base imponible del ahorro, 800,00 €."
+    },
+    "Tax_bases_integration_2025.SavingsTaxBase2025.savings_tax_base": {
+      "value": 800.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Base liquidable del ahorro, 800,00 €."
+    },
+    "Withholdings_2025.FixedWithholdings2025.withholding_rate": {
+      "value": 0.19,
+      "aeat_line": "Renta WEB Open 2025, captura: 152,00 € de retención sobre 800,00 € en la casilla 0027; tipo fijo del capital mobiliario 19%."
+    }
+  },
+  "case_status": "official_aeat_example",
+  "purpose": "Contrastar capital mobiliario del ahorro y retención en origen desde un caso oficial Renta WEB Open 2025."
+}

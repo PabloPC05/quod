@@ -2089,10 +2089,10 @@
       "ccaa": null,
       "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
       "counts": {
-        "auditado": 12,
-        "auditado_with_auditor_report": 12,
+        "auditado": 11,
+        "auditado_with_auditor_report": 11,
         "computational": 197,
-        "contrastado": 0,
+        "contrastado": 1,
         "en_curso": 0,
         "no_computacional": 16,
         "no_computacional_auto": 13,
@@ -2110,7 +2110,7 @@
       "indexed": true,
       "legalize_path": "es/8b/BOE-A-2014-12328.md",
       "local_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
-      "modules_count": 10,
+      "modules_count": 13,
       "norm_id": "LIS_27_2014",
       "percentages": {
         "non_computational_of_total": 7.5,
@@ -2119,7 +2119,7 @@
         "with_module_of_computational": 6.6,
         "with_module_of_total": 6.1
       },
-      "planned_tickets_count": 3,
+      "planned_tickets_count": 0,
       "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "█▓░░░░░░░░░░░░░░░░░░",
       "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
@@ -2671,21 +2671,21 @@
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
         "auditado": 35,
-        "contrastado": 0,
+        "contrastado": 3,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 19,
         "validado_aeat": 0
       },
-      "modules_in_src": 54,
-      "modules_progress_bar": "████████████▓▓▓▓▓▓░░",
+      "modules_in_src": 57,
+      "modules_progress_bar": "█████████████▓▓▓▓▓▓░",
       "modules_total_scope": 57,
-      "modules_verified_pct": 61.4,
-      "modules_with_effective_catala": 50,
-      "planned_without_src_file": 3,
+      "modules_verified_pct": 66.7,
+      "modules_with_effective_catala": 53,
+      "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 56,
-        "contrastado": 0,
+        "auditado": 55,
+        "contrastado": 1,
         "en_curso": 0,
         "pendiente": 36,
         "validado_aeat": 0
@@ -18871,6 +18871,33 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Lis_accounting_policy_change",
+              "module_path": "src/lis/2026/lis_accounting_policy_change.catala_en.md",
+              "ticket_ids": [
+                "W4-IS-09"
+              ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Lis_deferred_price_open_interpretations",
+              "module_path": "src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md",
+              "ticket_ids": [
+                "W4-IS-10"
+              ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Lis_non_deductible_expense_reversal",
+              "module_path": "src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md",
+              "ticket_ids": [
+                "W4-IS-11"
+              ]
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Lis_taxable_base",
               "module_path": "src/lis/2026/lis_taxable_base.catala_en.md",
@@ -18879,25 +18906,9 @@
               ]
             }
           ],
-          "planned_tickets": [
-            {
-              "target_file": "src/lis/2026/lis_accounting_policy_change.catala_en.md",
-              "ticket_id": "W4-IS-09",
-              "wave": "4"
-            },
-            {
-              "target_file": "src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md",
-              "ticket_id": "W4-IS-10",
-              "wave": "4"
-            },
-            {
-              "target_file": "src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md",
-              "ticket_id": "W4-IS-11",
-              "wave": "4"
-            }
-          ],
+          "planned_tickets": [],
           "precept_sha256": "a3f55a5969f6f222eecff6992a18c95538c9c120765d65d926f1a576d59ab9d4",
-          "status": "auditado",
+          "status": "contrastado",
           "title": "Imputación temporal. Inscripción contable de ingresos y gastos."
         },
         "art-12": {
@@ -36940,6 +36951,68 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Lis_accounting_policy_change",
+      "module_path": "src/lis/2026/lis_accounting_policy_change.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-12328",
+          "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+          "legalize_path": "es/8b/BOE-A-2014-12328.md",
+          "norm_id": "LIS_27_2014",
+          "precepts": [
+            "art-11"
+          ],
+          "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W4-IS-09"
+      ],
+      "wave": "4"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Lis_deferred_price_open_interpretations",
+      "module_path": "src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-12328",
+          "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+          "legalize_path": "es/8b/BOE-A-2014-12328.md",
+          "norm_id": "LIS_27_2014",
+          "precepts": [
+            "art-11"
+          ],
+          "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W4-IS-10"
+      ],
+      "wave": "4"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
       "coverage_state": "pendiente",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
@@ -37047,6 +37120,37 @@
       ],
       "reports_present": [],
       "ticket_ids": [],
+      "wave": "4"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Lis_non_deductible_expense_reversal",
+      "module_path": "src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2014-12328",
+          "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+          "legalize_path": "es/8b/BOE-A-2014-12328.md",
+          "norm_id": "LIS_27_2014",
+          "precepts": [
+            "art-11"
+          ],
+          "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W4-IS-11"
+      ],
       "wave": "4"
     },
     {
@@ -37529,16 +37633,16 @@
       "auditado_without_auditor_json": 62,
       "by_state": {
         "auditado": 473,
-        "contrastado": 0,
+        "contrastado": 3,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 20,
         "validado_aeat": 19
       },
-      "planned_without_src_file": 3,
+      "planned_without_src_file": 0,
       "skeletons_only": 4,
-      "total_in_src": 512,
-      "with_effective_catala": 508
+      "total_in_src": 515,
+      "with_effective_catala": 511
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -37548,10 +37652,10 @@
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 651,
-      "auditado_with_auditor_report": 457,
+      "auditado": 650,
+      "auditado_with_auditor_report": 456,
       "computational": 6898,
-      "contrastado": 0,
+      "contrastado": 1,
       "en_curso": 0,
       "no_computacional": 445,
       "no_computacional_auto": 420,

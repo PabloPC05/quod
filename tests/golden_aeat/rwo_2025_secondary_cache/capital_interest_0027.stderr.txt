@@ -1,0 +1,16 @@
+[simulate] opening https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025
+[simulate] setting indv=true (uV3E06)
+[simulate] Step A: clicking btDecVacia (uV3E7r)
+[simulate] Step B: sending 8 declarante events
+[simulate] Step C: clicking botonAceptar (uV3Eyf)
+[simulate] opening casilla search for 0003 via btnBuscarCasillaRes (uV3Ecs)
+[simulate] navigating to page for casilla 0003 (uV3E0g0)
+[simulate] opening popup botonTPDIN (uV3Elj0) for casilla 0003
+[simulate] setting casilla 0003 = 30000,00 in uV3Ewz0
+[simulate] casilla 0013 already visible on current page
+[simulate] opening popup botonTPGSS (uV3Ehq0) for casilla 0013
+[simulate] setting casilla 0013 = 1950,00 in uV3E9c1
+[simulate] opening casilla search for 0027 via btnBuscarCasilla2 (uV3Eut)
+[simulate] navigating to page for casilla 0027 (uV3Evn1)
+[simulate] warning: no popup or direct input found for casilla 0027
+[simulate] refreshing Resumen (uV3Elt)
