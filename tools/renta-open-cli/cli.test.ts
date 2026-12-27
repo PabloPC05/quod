@@ -227,8 +227,9 @@ test('parseDatosResumenHtml maps key Renta WEB summary labels when codes are omi
     <tr><td>Mínimo personal y familiar. Parte estatal</td><td>5.550,00</td></tr>
     <tr><td>Cuota íntegra estatal</td><td>2.412,50</td></tr>
     <tr><td>Cuota íntegra autonómica</td><td>2.501,10</td></tr>
-    <tr><td>Cuota líquida estatal incrementada total</td><td>1.800,25</td></tr>
-    <tr><td>Cuota líquida autonómica incrementada total</td><td>1.910,75</td></tr>
+    <tr><td>Cuota líquida estatal incrementada</td><td>1.800,25</td></tr>
+    <tr><td>Cuota líquida autonómica incrementada</td><td>1.910,75</td></tr>
+    <tr><td>Cuota resultante de la autoliquidación</td><td>3.711,00</td></tr>
     <tr><td>Retenciones y demás pagos a cuenta</td><td>3.125,00</td></tr></table>`;
   const parsed = parseDatosResumenHtml(html);
   assert.deepEqual(parsed.casillas, {
@@ -238,7 +239,8 @@ test('parseDatosResumenHtml maps key Renta WEB summary labels when codes are omi
     '0546': 2501.1,
     '0570': 1800.25,
     '0571': 1910.75,
-    '0595': 3125,
+    '0595': 3711,
+    '0609': 3125,
   });
 });
 

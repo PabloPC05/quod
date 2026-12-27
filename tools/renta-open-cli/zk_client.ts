@@ -204,9 +204,10 @@ const RESUMEN_CASILLA_LABELS: Array<[RegExp, string]> = [
   [/^minimo personal y familiar\. parte autonomica\b/, '0520'],
   [/^cuota integra estatal\b/, '0545'],
   [/^cuota integra autonomica\b/, '0546'],
-  [/^cuota liquida estatal incrementada total\b/, '0570'],
-  [/^cuota liquida autonomica incrementada total\b/, '0571'],
-  [/^retenciones y demas pagos a cuenta\b/, '0595'],
+  [/^cuota liquida estatal incrementada(?:\s+total)?\b/, '0570'],
+  [/^cuota liquida autonomica incrementada(?:\s+total)?\b/, '0571'],
+  [/^cuota resultante de la autoliquidacion\b/, '0595'],
+  [/^retenciones y demas pagos a cuenta\b/, '0609'],
 ];
 
 function normalizedResumenLabel(label: string): string {

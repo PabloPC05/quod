@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W4-IS-11",
+  "role": "planner",
+  "module": "Lis_non_deductible_expense_reversal",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "LIS 11.5",
+      "adr": "078",
+      "summary": "Se aprueba la opción C del ADR 039: atribución por evidencia de origen, estado y bloque de importes opcional, con R1–R7 y cota R1."
+    },
+    {
+      "article": "LIS 15.e)",
+      "adr": "078",
+      "summary": "Con cifra neta de negocios menor o igual a cero, el techo del 1 % es cero; no se acota el gasto."
+    },
+    {
+      "article": "LIS 15",
+      "adr": "078",
+      "summary": "Se reutiliza LisNonDeductibleExpenseClass de W4-IS-03 mediante Using; no se duplica ni modifica Fiscal_types."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": []
+}
