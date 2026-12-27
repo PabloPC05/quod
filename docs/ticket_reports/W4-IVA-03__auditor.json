@@ -1,0 +1,72 @@
+{
+  "ticket_id": "W4-IVA-03",
+  "role": "auditor",
+  "module": "Iva_base_modification",
+  "thresholds_verified": [
+    "$50.00",
+    "$6,010,121.04",
+    "1 año",
+    "6 meses",
+    "2 meses"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "LIVA 80.tres",
+      "summary": "La reducción por concurso resta de la base la base imponible impagada indicada por separado; la cuota repercutida impagada solo acredita el requisito de impago. El caso con base de 100,00 € y cuota de 21,00 € reduce la base en 100,00 €.",
+      "adr": null
+    },
+    {
+      "article": "LIVA 80.cuatro",
+      "summary": "La proporción de impago divide el crédito impagado por el crédito total con IVA incluido y aplica esa proporción a la base imponible en decimal, con conversión única final a money. El divisor no positivo devuelve proporción cero; los casos de 1.210,00 €/1.210,00 € y 605,00 €/1.210,00 € reducen 1.000,00 € y 500,00 €, respectivamente.",
+      "adr": "003"
+    },
+    {
+      "article": "LIVA 80.cinco",
+      "summary": "Las condiciones negativas encontradas son expresiones booleanas de exclusión legal; el módulo no usa `label` ni `under condition` para ocultar conflictos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "comparación byte a byte de catala-metadata con docs/wave4_backlog/iva_nucleo.json y comprobación SHA-256",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l380",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l380 --backend ocaml src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l380 --backend python src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l380 --backend c src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -2133,10 +2133,10 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 18,
-        "auditado_with_auditor_report": 18,
+        "auditado": 19,
+        "auditado_with_auditor_report": 19,
         "computational": 230,
-        "contrastado": 1,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 10,
@@ -2670,8 +2670,8 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 41,
-        "contrastado": 1,
+        "auditado": 42,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 15,
@@ -2684,8 +2684,8 @@
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 63,
-        "contrastado": 1,
+        "auditado": 64,
+        "contrastado": 0,
         "en_curso": 0,
         "pendiente": 28,
         "validado_aeat": 0
@@ -20625,7 +20625,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_base_modification",
               "module_path": "src/iva/2026/iva_base_modification.catala_en.md",
               "ticket_ids": [
@@ -20635,7 +20635,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9317424691c0eff4d6517a73c4fb0dd3be5e18355569f74510918e3a809e12a4",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Modificación de la base imponible."
         },
         "art-90": {
@@ -33824,10 +33824,10 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_base_modification",
@@ -33845,6 +33845,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -37643,11 +37644,11 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 417,
+      "auditado_with_auditor_json": 418,
       "auditado_without_auditor_json": 45,
       "by_state": {
-        "auditado": 462,
-        "contrastado": 1,
+        "auditado": 463,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 16,
@@ -37666,10 +37667,10 @@
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 658,
-      "auditado_with_auditor_report": 464,
+      "auditado": 659,
+      "auditado_with_auditor_report": 465,
       "computational": 6898,
-      "contrastado": 1,
+      "contrastado": 0,
       "en_curso": 0,
       "no_computacional": 445,
       "no_computacional_auto": 420,
