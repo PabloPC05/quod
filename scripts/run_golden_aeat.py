@@ -1098,6 +1098,12 @@ class Catala:
         # Los módulos de IRPF 2025 y los autonómicos 2025 viven en targets
         # separados; los ejemplos 2026 conservan la ruta histórica.
         packages = (
+            "lirpf_2022",
+            "ccaa_2022",
+            "lirpf_2023",
+            "ccaa_2023",
+            "lirpf_2024",
+            "ccaa_2024",
             "lirpf_2025",
             "ccaa_2025",
             self._bridge.PACKAGE,

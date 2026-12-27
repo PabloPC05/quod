@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_gmoRpadfxCy5kidKh9FkoQ",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "MADRID"
+    },
+    "casillas": {
+      "0003": 16000,
+      "0013": 1040
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 810.91,
+    "Total ingresos íntegros computables": 16000,
+    "Rendimiento neto reducido": 10162.5,
+    "Base imponible general": 10162.5,
+    "Base liquidable general": 10162.5,
+    "Base liquidable general sometida a gravamen": 10162.5,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5777.55,
+    "Cuota íntegra estatal": 438.19,
+    "Cuota íntegra autonómica": 372.72,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 438.19,
+    "Cuota líquida autonómica": 372.72,
+    "Cuota líquida estatal incrementada": 438.19,
+    "Cuota líquida autonómica incrementada": 372.72,
+    "Cuota líquida incrementada total": 810.91,
+    "Cuota resultante de la autoliquidación": 810.91,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 810.91,
+    "Deducción por maternidad.": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Ampliación de la deducción por maternidad, ejercicios 2020 y 2021": 0,
+    "Deducción por descendientes con discapacidad a cargo.": 0,
+    "Deducción por ascendientes con discapacidad a cargo.": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa.": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos.": 0
+  },
+  "casillas": {
+    "0505": 10162.5,
+    "0519": 5550,
+    "0520": 5777.55,
+    "0545": 438.19,
+    "0546": 372.72,
+    "0570": 438.19,
+    "0571": 372.72,
+    "0595": 810.91,
+    "0609": 0
+  },
+  "cached": false
+}

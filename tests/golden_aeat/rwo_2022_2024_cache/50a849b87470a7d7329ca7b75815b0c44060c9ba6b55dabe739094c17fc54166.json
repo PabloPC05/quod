@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_hocVVy2t0jOQguE3r4Z7KA",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "COMUNITAT VALENCIANA"
+    },
+    "casillas": {
+      "0003": 30000,
+      "0013": 1950
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 4801.05,
+    "Total ingresos íntegros computables": 30000,
+    "Rendimiento neto reducido": 26050,
+    "Base imponible general": 26050,
+    "Base liquidable general": 26050,
+    "Base liquidable general sometida a gravamen": 26050,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 6105,
+    "Cuota íntegra estatal": 2463,
+    "Cuota íntegra autonómica": 2338.05,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 2463,
+    "Cuota líquida autonómica": 2338.05,
+    "Cuota líquida estatal incrementada": 2463,
+    "Cuota líquida autonómica incrementada": 2338.05,
+    "Cuota líquida incrementada total": 4801.05,
+    "Cuota resultante de la autoliquidación": 4801.05,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 4801.05,
+    "Deducción por maternidad.": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo.": 0,
+    "Deducción por ascendientes con discapacidad a cargo.": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa.": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos.": 0
+  },
+  "casillas": {
+    "0505": 26050,
+    "0519": 5550,
+    "0520": 6105,
+    "0545": 2463,
+    "0546": 2338.05,
+    "0570": 2463,
+    "0571": 2338.05,
+    "0595": 4801.05,
+    "0609": 0
+  },
+  "cached": false
+}

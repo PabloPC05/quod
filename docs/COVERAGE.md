@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 651/6898 (9.4%) | 687/6898 (10.0%) | 6898 | `validado_aeat`: 0 · `auditado`: 650 · `contrastado`: 1 · `en_curso`: 0 · `pendiente`: 6247 (36 en `src/`, 0 planif.) |
 | Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 651/7343 (8.9%) | 687/7343 (9.4%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `███████████████████▓` | 495/515 (96.1%) | 515/515 (100.0%) | 515 | `validado_aeat`: 19 · `auditado`: 473 (411 con `__auditor.json`, 62 heredados) · `pendiente`: 20 (16 con código, 4 esqueletos) · planif. sin `src/`: 0 |
+| Módulos Catala (`src/` + backlog planificado) | `███████████████████▓` | 495/515 (96.1%) | 515/515 (100.0%) | 515 | `validado_aeat`: 36 · `auditado`: 457 (412 con `__auditor.json`, 45 heredados) · `pendiente`: 20 (16 con código, 4 esqueletos) · planif. sin `src/`: 0 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -623,7 +623,7 @@ cruzado no es auditado, no hay golden AEAT, no hay fuzzing y no hay auditor inde
 | W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `auditado` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `auditado` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `auditado` |
-| W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `contrastado` |
+| W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `auditado` |
 | W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `contrastado` |
 | W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `contrastado` |
 | — (adaptador) | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | `pendiente` |
@@ -947,22 +947,22 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| IR24-01-SG | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` | `auditado` |
-| IR24-01-EMP | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` | `auditado` |
-| IR24-01-MIN | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` | `auditado` |
-| IR24-GA-01-SC | `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` | `auditado` |
-| IR24-GA-01-MIN | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` | `auditado` |
-| IR24-MA-01-SC | `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` | `auditado` |
-| IR24-MA-01-MIN | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` | `auditado` |
+| IR24-01-SG | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` | `validado_aeat` |
+| IR24-01-EMP | `Employment_net_2024` | `src/lirpf/2024/employment_net_2024.catala_en.md` | `validado_aeat` |
+| IR24-01-MIN | `Minimo_personal_2024` | `src/lirpf/2024/minimo_personal_2024.catala_en.md` | `validado_aeat` |
+| IR24-GA-01-SC | `Galicia_scale_2024` | `src/ccaa/2024/galicia/galicia_scale_2024.catala_en.md` | `validado_aeat` |
+| IR24-GA-01-MIN | `Galicia_minimum_2024` | `src/ccaa/2024/galicia/galicia_minimum_2024.catala_en.md` | `validado_aeat` |
+| IR24-MA-01-SC | `Madrid_scale_2024` | `src/ccaa/2024/madrid/madrid_scale_2024.catala_en.md` | `validado_aeat` |
+| IR24-MA-01-MIN | `Madrid_minimum_2024` | `src/ccaa/2024/madrid/madrid_minimum_2024.catala_en.md` | `validado_aeat` |
 | IR24-AN-01-SC | `Andalucia_scale_2024` | `src/ccaa/2024/andalucia/andalucia_scale_2024.catala_en.md` | `auditado` |
 | IR24-AN-01-MIN | `Andalucia_minimum_2024` | `src/ccaa/2024/andalucia/andalucia_minimum_2024.catala_en.md` | `auditado` |
 | IR24-CT-01-SC | `Catalonia_scale_2024` | `src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md` | `auditado` |
 | IR24-CT-01-MIN | `Catalonia_minimum_2024` | `src/ccaa/2024/cataluna/catalonia_minimum_2024.catala_en.md` | `auditado` |
 | IR24-CV-01-SC | `Valencia_scale_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_scale_2024.catala_en.md` | `auditado` |
 | IR24-CV-01-MIN | `Valencia_minimum_2024` | `src/ccaa/2024/comunitat_valenciana/valencia_minimum_2024.catala_en.md` | `auditado` |
-| IR23-01-SG | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` | `auditado` |
-| IR23-01-EMP | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` | `auditado` |
-| IR23-01-MIN | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` | `auditado` |
+| IR23-01-SG | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` | `validado_aeat` |
+| IR23-01-EMP | `Employment_net_2023` | `src/lirpf/2023/employment_net_2023.catala_en.md` | `validado_aeat` |
+| IR23-01-MIN | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` | `validado_aeat` |
 | IR23-GA-01-SC | `Galicia_scale_2023` | `src/ccaa/2023/galicia/galicia_scale_2023.catala_en.md` | `auditado` |
 | IR23-GA-01-MIN | `Galicia_minimum_2023` | `src/ccaa/2023/galicia/galicia_minimum_2023.catala_en.md` | `auditado` |
 | IR23-MA-01-SC | `Madrid_scale_2023` | `src/ccaa/2023/madrid/madrid_scale_2023.catala_en.md` | `auditado` |
@@ -971,13 +971,13 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | IR23-AN-01-MIN | `Andalucia_minimum_2023` | `src/ccaa/2023/andalucia/andalucia_minimum_2023.catala_en.md` | `auditado` |
 | IR23-CV-01-SC | `Valencia_scale_2023` | `src/ccaa/2023/comunitat_valenciana/valencia_scale_2023.catala_en.md` | `auditado` |
 | IR23-CV-01-MIN | `Valencia_minimum_2023` | `src/ccaa/2023/comunitat_valenciana/valencia_minimum_2023.catala_en.md` | `auditado` |
-| IR22-01-SG | `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` | `auditado` |
-| IR22-01-EMP | `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` | `auditado` |
-| IR22-01-MIN | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` | `auditado` |
-| IR22-GA-01-SC | `Galicia_scale_2022` | `src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md` | `auditado` |
-| IR22-GA-01-MIN | `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` | `auditado` |
-| IR22-MA-01-SC | `Madrid_scale_2022` | `src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md` | `auditado` |
-| IR22-MA-01-MIN | `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` | `auditado` |
+| IR22-01-SG | `State_gross_tax_2022` | `src/lirpf/2022/state_gross_tax_2022.catala_en.md` | `validado_aeat` |
+| IR22-01-EMP | `Employment_net_2022` | `src/lirpf/2022/employment_net_2022.catala_en.md` | `validado_aeat` |
+| IR22-01-MIN | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` | `validado_aeat` |
+| IR22-GA-01-SC | `Galicia_scale_2022` | `src/ccaa/2022/galicia/galicia_scale_2022.catala_en.md` | `validado_aeat` |
+| IR22-GA-01-MIN | `Galicia_minimum_2022` | `src/ccaa/2022/galicia/galicia_minimum_2022.catala_en.md` | `validado_aeat` |
+| IR22-MA-01-SC | `Madrid_scale_2022` | `src/ccaa/2022/madrid/madrid_scale_2022.catala_en.md` | `validado_aeat` |
+| IR22-MA-01-MIN | `Madrid_minimum_2022` | `src/ccaa/2022/madrid/madrid_minimum_2022.catala_en.md` | `validado_aeat` |
 
 ## Motor de optimización (Oleada 7) — cobertura exigida en producción
 

@@ -1,0 +1,69 @@
+{
+  "id": "rwo_2024_cataluna_30000",
+  "tax_year": 2024,
+  "source_exercise": 2024,
+  "source": "RWO 2024 Cataluna, capture 2026-12-27T12:27:26+00:00; normalized response rwo_2024_cataluna_30000.response.json SHA-256 04b3398d3d8e0dd01de40c89d25efde258547afc62ec36f23c4cd3a73cf21d13.",
+  "source_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+  "inputs": {
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.gross_employment_income": 30000,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.irregular_work_reduction": 0,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.social_security_contributions": 1950,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.passive_rights_deductions": 0,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.orphan_school_contributions": 0,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.union_fees": 0,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.professional_college_fees": 0,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.legal_defence_expenses": 0,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.disability_level": "None",
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.active_worker": true,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.requires_assistance_or_reduced_mobility": false,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.unemployed_registered_at_employment_office": false,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.relocation_requires_change_of_residence": false,
+    "Employment_net_2024.DeductibleEmploymentExpenses2024.relocation_period_offset": "Absent",
+    "Employment_net_2024.EmploymentIncomeReduction2024.gross_employment_income": 30000,
+    "Employment_net_2024.EmploymentIncomeReduction2024.irregular_work_reduction": 0,
+    "Employment_net_2024.EmploymentIncomeReduction2024.expenses_excluding_other_expenses": 1950,
+    "Employment_net_2024.EmploymentIncomeReduction2024.non_employment_income_excluding_exempt": 0,
+    "Employment_net_2024.NetEmploymentIncome2024.gross_employment_income": 30000,
+    "Employment_net_2024.NetEmploymentIncome2024.irregular_work_reduction": 0,
+    "Employment_net_2024.NetEmploymentIncome2024.deductible_employment_expenses": 3950,
+    "Employment_net_2024.NetEmploymentIncome2024.employment_income_reduction": 0,
+    "Minimo_personal_2024.TaxpayerPersonalAllowance2024.taxpayer_birth_date": "1990-01-01",
+    "Minimo_personal_2024.TaxpayerPersonalAllowance2024.accrual_date": "2024-12-31",
+    "Catalonia_minimum_2024.CataloniaTaxpayerAllowance2024.taxpayer_birth_date": "1990-01-01",
+    "Catalonia_minimum_2024.CataloniaTaxpayerAllowance2024.accrual_date": "2024-12-31",
+    "State_gross_tax_2024.StateGrossTax2024.general_taxable_base": 26050.0,
+    "State_gross_tax_2024.StateGrossTax2024.savings_taxable_base": 0,
+    "State_gross_tax_2024.StateGrossTax2024.state_personal_and_family_allowance": 5550.0,
+    "State_gross_tax_2024.StateGrossTax2024.food_annuities_to_children": 0,
+    "State_gross_tax_2024.StateGrossTax2024.children_entitled_to_descendants_allowance": false,
+    "Catalonia_scale_2024.CataloniaGeneralScale2024.general_taxable_base": 26050.0,
+    "Catalonia_scale_2024.CataloniaGeneralScale2024.minimum_in_general_base": 5550.0
+  },
+  "expected_boxes": {
+    "Employment_net_2024.NetEmploymentIncome2024.net_employment_income": {
+      "value": 26050,
+      "aeat_line": "Renta WEB Open 2024, resumen: Rendimiento neto reducido."
+    },
+    "Minimo_personal_2024.TaxpayerPersonalAllowance2024.taxpayer_personal_allowance": {
+      "value": 5550.0,
+      "aeat_line": "Renta WEB Open 2024, casilla 0519: Mínimo personal y familiar. Parte estatal."
+    },
+    "Catalonia_minimum_2024.CataloniaTaxpayerAllowance2024.regional_taxpayer_personal_allowance": {
+      "value": 5550.0,
+      "aeat_line": "Renta WEB Open 2024, casilla 0520: Mínimo personal y familiar. Parte autonómica."
+    },
+    "State_gross_tax_2024.StateGrossTax2024.state_gross_tax": {
+      "value": 2463.0,
+      "aeat_line": "Renta WEB Open 2024, casilla 0545: Cuota íntegra estatal."
+    },
+    "Catalonia_scale_2024.CataloniaGeneralScale2024.regional_general_gross_tax": {
+      "value": 2573.85,
+      "aeat_line": "Renta WEB Open 2024, casilla 0546: Cuota íntegra autonómica."
+    },
+    "State_gross_tax_2024.StateGrossTax2024.minimum_in_general_base": {
+      "value": 5550.0,
+      "aeat_line": "Renta WEB Open 2024, casilla 0519: mínimo imputado a base general según art. 56.2 LIRPF."
+    }
+  },
+  "case_status": "official_simulator_capture"
+}

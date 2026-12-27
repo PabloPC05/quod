@@ -1,0 +1,590 @@
+{
+  "simulator": "AEAT Renta WEB Open",
+  "capture_date_utc": "2026-12-27T12:23:40+00:00",
+  "minimum_delay_ms": 2500,
+  "retry_policy": "none",
+  "cases": [
+    {
+      "case_id": "rwo_2024_madrid_16000",
+      "tax_year": 2024,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+      "input_file": "rwo_2024_madrid_16000.json",
+      "input_sha256": "450d8e7836b4b403f700189151e156fdf0dde88e98c6192dbeb10802e208712e",
+      "response_file": "rwo_2024_madrid_16000.response.json",
+      "response_sha256": "1ef79d15569f2b9b75fe6272f697a13c14b7ddc1e815ffd91eeca4516fcd8034",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "casillas_cents": {
+        "0505": 584700,
+        "0519": 555000,
+        "0520": 595665,
+        "0545": 2822,
+        "0546": 0,
+        "0570": 2822,
+        "0571": 0,
+        "0595": 2822
+      },
+      "captured_at_utc": "2026-12-27T12:24:18+00:00",
+      "cache_file": "67ba5585a7ad0da6786de50cb864bc103cd9035a202d5ee34c380900776ca685.json",
+      "cache_sha256": "4e9279e290d95e0bf9085bec3dec655bf3ae33dbcd4bc301bf8db66ce6b7e6c4",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2024_madrid_30000",
+      "tax_year": 2024,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+      "input_file": "rwo_2024_madrid_30000.json",
+      "input_sha256": "4a67a897ccce3a02afac288a1c0a6f075ec9c23b36a60235750dbaaf18c88984",
+      "response_file": "rwo_2024_madrid_30000.response.json",
+      "response_sha256": "bf91efdd3827091785b77c055066eb6208060e9e1c0cb960eb3596650def976b",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 595665,
+        "0545": 246300,
+        "0546": 213502,
+        "0570": 246300,
+        "0571": 213502,
+        "0595": 459802
+      },
+      "captured_at_utc": "2026-12-27T12:24:55+00:00",
+      "cache_file": "6f5d9c3d08923ef948307feacbf919d106f82d31a535293424de94bbe5c24991.json",
+      "cache_sha256": "a1820f01d86dfefe05395a3094e5fae95247249b139aec79d354aa8267382714",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2024_galicia_16000",
+      "tax_year": 2024,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+      "input_file": "rwo_2024_galicia_16000.json",
+      "input_sha256": "6506c5eb9daf1e133c2ea36c0d2d8fbfcb953620a7b709cb3cffd679e767bded",
+      "response_file": "rwo_2024_galicia_16000.response.json",
+      "response_sha256": "b599e30eabae105a24ad8f6ac485c210fdb21f22f32652d8e012a2bd57a2d3ef",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "GALICIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "casillas_cents": {
+        "0505": 584700,
+        "0519": 555000,
+        "0520": 578900,
+        "0545": 2822,
+        "0546": 522,
+        "0570": 2822,
+        "0571": 522,
+        "0595": 3344
+      },
+      "captured_at_utc": "2026-12-27T12:25:33+00:00",
+      "cache_file": "205918763a5a4f83303d746aa86f0aa712632fb720b79288e76abd404d184446.json",
+      "cache_sha256": "f6904c9ecd1fe058835c528ca010e8b6de37b4b10d382dff1bdc1cef124181d2",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2024_galicia_30000",
+      "tax_year": 2024,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+      "input_file": "rwo_2024_galicia_30000.json",
+      "input_sha256": "aad00ca2e0ee48361ee25812976c590d794d8fab94674ed264472eddfdf23595",
+      "response_file": "rwo_2024_galicia_30000.response.json",
+      "response_sha256": "2fbdc8f1e2f61fa0f3776d144032f46ff435ab72a508a464b1adcd6cb83a1a3f",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "GALICIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 578900,
+        "0545": 246300,
+        "0546": 233160,
+        "0570": 246300,
+        "0571": 233160,
+        "0595": 479460
+      },
+      "captured_at_utc": "2026-12-27T12:26:11+00:00",
+      "cache_file": "de8baed0f6c5f91b11e436ef6f20b4c9c9d7cb65f8eeeb1d10b68e979d412c72.json",
+      "cache_sha256": "5be87104d230425bd6e771ab5500154d9ed7ecb71f66b46a2262c71c92be4d6f",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2024_andalucia_30000",
+      "tax_year": 2024,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+      "input_file": "rwo_2024_andalucia_30000.json",
+      "input_sha256": "e8544ee47fe6ba0e8543f7da445e26653624fc436739c5f45d79d11b9ba7fb07",
+      "response_file": "rwo_2024_andalucia_30000.response.json",
+      "response_sha256": "b884bb9b9fae02bf68d0f4fcc4aeae227bdeec567fb1143e1c6bbeb62f80f67c",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "ANDALUCIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 579000,
+        "0545": 246300,
+        "0546": 239945,
+        "0570": 246300,
+        "0571": 239945,
+        "0595": 486245
+      },
+      "captured_at_utc": "2026-12-27T12:26:49+00:00",
+      "cache_file": "5bf4faba9482b4b2bee347a01aac3b5d00d98e92534b11740a5cb36eef85a8f0.json",
+      "cache_sha256": "879fcb146213d4a3482d8142b7b0f5a84c202980a68c4a1ade15afcb869c9b47",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2024_cataluna_30000",
+      "tax_year": 2024,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+      "input_file": "rwo_2024_cataluna_30000.json",
+      "input_sha256": "83a47fb5e8240e22a99483e7c757c72e3af94f7aa4c66be718dac9e8398bde8c",
+      "response_file": "rwo_2024_cataluna_30000.response.json",
+      "response_sha256": "04b3398d3d8e0dd01de40c89d25efde258547afc62ec36f23c4cd3a73cf21d13",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "CATALUÑA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 257385,
+        "0570": 246300,
+        "0571": 257385,
+        "0595": 503685
+      },
+      "captured_at_utc": "2026-12-27T12:27:26+00:00",
+      "cache_file": "44aedb026b4b4318be0cfb114e7504675a33e323cf94eb9f4d9147d9b6673c73.json",
+      "cache_sha256": "b60433fea6c0e46e0a6800e8b9e602ff03d374fc8e304b117902a6df18a178dc",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2024_comunitat_valenciana_30000",
+      "tax_year": 2024,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW24/OPEN/index.zul?TACCESO=COLAB&EJER=2024",
+      "input_file": "rwo_2024_comunitat_valenciana_30000.json",
+      "input_sha256": "80b33cb9ac96d72a60fc6a680521ccdad66df8dab37a0fcecfa603d55bba49fb",
+      "response_file": "rwo_2024_comunitat_valenciana_30000.response.json",
+      "response_sha256": "f854a246d474229418361635db959b0c38bac4267766522c7fe92c05ae1794ea",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "COMUNITAT VALENCIANA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 610500,
+        "0545": 246300,
+        "0546": 233805,
+        "0570": 246300,
+        "0571": 233805,
+        "0595": 480105
+      },
+      "captured_at_utc": "2026-12-27T12:28:04+00:00",
+      "cache_file": "fbbbadcdffef2c49549ce5484ad279ccef5a93ffc7d8cbb3a27d5396dfd8ac06.json",
+      "cache_sha256": "f62bdd38c69511e38c27cd1a89d86d5696544500839720873df8d31dcfaadca2",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2023_madrid_30000",
+      "tax_year": 2023,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW23/OPEN/index.zul?TACCESO=COLAB&EJER=2023",
+      "input_file": "rwo_2023_madrid_30000.json",
+      "input_sha256": "4a67a897ccce3a02afac288a1c0a6f075ec9c23b36a60235750dbaaf18c88984",
+      "response_file": "rwo_2023_madrid_30000.response.json",
+      "response_sha256": "175262ff93289ce8a46d78d242f3cad88cbdc141018a8944d1c1fc8c2342f5da",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 595665,
+        "0545": 246300,
+        "0546": 213502,
+        "0570": 246300,
+        "0571": 213502,
+        "0595": 459802
+      },
+      "captured_at_utc": "2026-12-27T12:28:42+00:00",
+      "cache_file": "a14f5b32396926078ded07000638a8ceb12690c4a729c9dd3615508cb2e91253.json",
+      "cache_sha256": "68514e2bb2b3dd07126dd388d0e9258304d9d29f207003354ae18d1b6966dfb3",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2023_galicia_30000",
+      "tax_year": 2023,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW23/OPEN/index.zul?TACCESO=COLAB&EJER=2023",
+      "input_file": "rwo_2023_galicia_30000.json",
+      "input_sha256": "aad00ca2e0ee48361ee25812976c590d794d8fab94674ed264472eddfdf23595",
+      "response_file": "rwo_2023_galicia_30000.response.json",
+      "response_sha256": "044279316f3d7d5ee902b80046b0f6bbc5214b973c9b354e7336ea6a4d1cb8dd",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "GALICIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 578900,
+        "0545": 246300,
+        "0546": 233160,
+        "0570": 246300,
+        "0571": 233160,
+        "0595": 479460
+      },
+      "captured_at_utc": "2026-12-27T12:29:20+00:00",
+      "cache_file": "687e898db5673873977c2fa8e0ad5031c212df2debee18562a9b616fc65fb481.json",
+      "cache_sha256": "08b42af71cdeca6d12163e74bde5b4eb52fc173db7ed11caf622630c8b8b855b",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2023_andalucia_30000",
+      "tax_year": 2023,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW23/OPEN/index.zul?TACCESO=COLAB&EJER=2023",
+      "input_file": "rwo_2023_andalucia_30000.json",
+      "input_sha256": "e8544ee47fe6ba0e8543f7da445e26653624fc436739c5f45d79d11b9ba7fb07",
+      "response_file": "rwo_2023_andalucia_30000.response.json",
+      "response_sha256": "259d891ba919bcff474dbc972d4b5e94afe16bd7d16f3f9d37812c5a6f99ba0e",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "ANDALUCIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 579000,
+        "0545": 246300,
+        "0546": 239945,
+        "0570": 246300,
+        "0571": 239945,
+        "0595": 486245
+      },
+      "captured_at_utc": "2026-12-27T12:29:57+00:00",
+      "cache_file": "e85caac7783869345d6297d532693f272435a513098798c1209b8b80ab58874c.json",
+      "cache_sha256": "6ae00a84cc6ee4af1ccdaa3b5976bd0dc0073e325480403cbce6b1afe5cd449a",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2023_comunitat_valenciana_30000",
+      "tax_year": 2023,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW23/OPEN/index.zul?TACCESO=COLAB&EJER=2023",
+      "input_file": "rwo_2023_comunitat_valenciana_30000.json",
+      "input_sha256": "80b33cb9ac96d72a60fc6a680521ccdad66df8dab37a0fcecfa603d55bba49fb",
+      "response_file": "rwo_2023_comunitat_valenciana_30000.response.json",
+      "response_sha256": "3748c77e5d74338247c7252abf13b3a1796c52792c1af99fea4f442ee93a0da4",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "COMUNITAT VALENCIANA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 610500,
+        "0545": 246300,
+        "0546": 233805,
+        "0570": 246300,
+        "0571": 233805,
+        "0595": 480105
+      },
+      "captured_at_utc": "2026-12-27T12:30:35+00:00",
+      "cache_file": "50a849b87470a7d7329ca7b75815b0c44060c9ba6b55dabe739094c17fc54166.json",
+      "cache_sha256": "57decb08e22f9d33911213f3a2ef415e58944349a0fc4a0a428c6de7a16bf59b",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2022_madrid_16000",
+      "tax_year": 2022,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW22/OPEN/index.zul?TACCESO=COLAB&EJER=2022",
+      "input_file": "rwo_2022_madrid_16000.json",
+      "input_sha256": "450d8e7836b4b403f700189151e156fdf0dde88e98c6192dbeb10802e208712e",
+      "response_file": "rwo_2022_madrid_16000.response.json",
+      "response_sha256": "06b20d0473240a47698fc4fa3046af493f4245b71de864077bfecff8b4fbebec",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "casillas_cents": {
+        "0505": 1016250,
+        "0519": 555000,
+        "0520": 577755,
+        "0545": 43819,
+        "0546": 37272,
+        "0570": 43819,
+        "0571": 37272,
+        "0595": 81091
+      },
+      "captured_at_utc": "2026-12-27T12:31:13+00:00",
+      "cache_file": "645553afa60cb9ec3e8d565ef2cd47166d40146db86a42a7b2582a45c1db03c6.json",
+      "cache_sha256": "fb6a6adbdfdf8de87ab0879c5024d286d513d4a656b3b8bf7802a6ad0a7b8909",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2022_madrid_30000",
+      "tax_year": 2022,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW22/OPEN/index.zul?TACCESO=COLAB&EJER=2022",
+      "input_file": "rwo_2022_madrid_30000.json",
+      "input_sha256": "4a67a897ccce3a02afac288a1c0a6f075ec9c23b36a60235750dbaaf18c88984",
+      "response_file": "rwo_2022_madrid_30000.response.json",
+      "response_sha256": "c7a958474d188f932424db8e5a74d26080667108ad97900be711add2804b1c24",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "MADRID"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 577755,
+        "0545": 246300,
+        "0546": 217108,
+        "0570": 246300,
+        "0571": 217108,
+        "0595": 463408
+      },
+      "captured_at_utc": "2026-12-27T12:31:56+00:00",
+      "cache_file": "95f888092a1c73a096e1494a026f8fce1b199eaa8250c89ca95f183edf2f26c6.json",
+      "cache_sha256": "f1af315aa023300fb18e1c88d2e14d699aa7bbf4017c3073ee1a59b1c680aadf",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2022_galicia_16000",
+      "tax_year": 2022,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW22/OPEN/index.zul?TACCESO=COLAB&EJER=2022",
+      "input_file": "rwo_2022_galicia_16000.json",
+      "input_sha256": "6506c5eb9daf1e133c2ea36c0d2d8fbfcb953620a7b709cb3cffd679e767bded",
+      "response_file": "rwo_2022_galicia_16000.response.json",
+      "response_sha256": "a936441c3b1d9d5c7a665ed3123f1d6d3b545b3556c002dea899c1f5a7306d45",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "GALICIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "casillas_cents": {
+        "0505": 1016250,
+        "0519": 555000,
+        "0520": 578900,
+        "0545": 43819,
+        "0546": 39362,
+        "0570": 43819,
+        "0571": 39362,
+        "0595": 83181
+      },
+      "captured_at_utc": "2026-12-27T12:32:34+00:00",
+      "cache_file": "ab52f4af028c2a30cb3cbad74b95fd3fa891649816daf754064419c6fa866d59.json",
+      "cache_sha256": "1b02d28e29858778d4d1ee881a1bb80ddd2ce5b611c39b18feb81e50245e7fff",
+      "cli_reported_source_exercise": 2025
+    },
+    {
+      "case_id": "rwo_2022_galicia_30000",
+      "tax_year": 2022,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW22/OPEN/index.zul?TACCESO=COLAB&EJER=2022",
+      "input_file": "rwo_2022_galicia_30000.json",
+      "input_sha256": "aad00ca2e0ee48361ee25812976c590d794d8fab94674ed264472eddfdf23595",
+      "response_file": "rwo_2022_galicia_30000.response.json",
+      "response_sha256": "ab10d2d83952056ad925a0829786973d85913c22111aa8a4b99f384bedb49260",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "GALICIA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 578900,
+        "0545": 246300,
+        "0546": 233160,
+        "0570": 246300,
+        "0571": 233160,
+        "0595": 479460
+      },
+      "captured_at_utc": "2026-12-27T12:33:16+00:00",
+      "cache_file": "c743045c4b999dfc97efec5ce6866adc5097d013bf8651f5991c7d6f8eefd78a.json",
+      "cache_sha256": "b5eb4356e4122021f12f1624bacc4cdf36ef80f453081cc94c0a52d7838c1594",
+      "cli_reported_source_exercise": 2025
+    }
+  ],
+  "casilla_labels": {
+    "0505": "Base liquidable general sometida a gravamen",
+    "0519": "Mínimo personal y familiar. Parte estatal",
+    "0520": "Mínimo personal y familiar. Parte autonómica",
+    "0545": "Cuota íntegra estatal",
+    "0546": "Cuota íntegra autonómica",
+    "0570": "Cuota líquida estatal incrementada",
+    "0571": "Cuota líquida autonómica incrementada",
+    "0595": "Cuota resultante de la autoliquidación"
+  },
+  "capture_method": "Sequential node tools/renta-open-cli/cli.ts simulate --url <official historical URL> --input <JSON> --cache-dir tests/golden_aeat/rwo_2022_2024_cache --min-delay-ms 2500 --json; no retries.",
+  "response_metadata_note": "The CLI response payload labels source_exercise as 2025 because its normalized metadata is hard-coded. Each capture used the historical year-specific endpoint recorded per case; source_exercise in the golden is taken from that endpoint/year."
+}
