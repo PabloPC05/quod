@@ -13,45 +13,40 @@
   ],
   "decisions": [
     {
-      "article": null,
-      "summary": "Verdicto: APROBADO EN AUDITORÍA. La literalidad de src/ip/2026/itsgf_joint_limit.catala_en.md pasa el comparador oficial; los tests de implementación y Oracle pasan en OCaml, Python y C. Las condiciones de exclusión son requisitos legales expresos y las excepciones están modeladas con label/exception donde hay concurrencia.",
-      "adr": "067"
+      "article": "3.Doce.1 y 3.Doce.2",
+      "summary": "APROBADO: en tributación conjunta, la cuota ITSGF individual no se vuelve a restar como exclusión tras descontar la exclusión familiar agregada. La reducción se prorratea usando la cuota íntegra ITSGF individual sobre la suma de cuotas familiares.",
+      "adr": null
     },
     {
-      "article": null,
-      "summary": "Las magnitudes compuestas mantienen las operaciones en decimal y convierten a money una vez al final, conforme a ADR 003 §3.d. No se detectaron cadenas de productos/divisiones redondeadas prematuramente.",
+      "article": "3.Doce.1 y 3.Doce.2",
+      "summary": "La reducción familiar, su prorrateo individual y la cuota neta se calculan en decimal, con conversión a money en el último paso. El texto legal del módulo coincide literalmente con la fuente fijada y no se observan condiciones negativas artificiales para silenciar conflictos.",
       "adr": "003"
-    },
-    {
-      "article": null,
-      "summary": "Se aplica ADR 067: hechos excluidos de la interfaz se exigen como precondiciones explícitas del llamador; los cálculos del scope se limitan a magnitudes que su contrato recibe.",
-      "adr": "067"
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file <target_file> (por separado en cada uno de los 12 módulos)",
+      "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "python3 scripts/check_legal_text.py --file src/ip/2026/ip_irpf_joint_limit.catala_en.md --file src/ip/2026/itsgf_joint_limit.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never <los 24 test_file y oracle_test_file>",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l357 --backend ocaml src/ip/tests/test_ip_irpf_joint_limit.catala_en.md src/ip/tests/test_ip_irpf_joint_limit_oracle.catala_en.md src/ip/tests/test_itsgf_joint_limit.catala_en.md src/ip/tests/test_itsgf_joint_limit_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never <los 24 test_file y oracle_test_file>",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l357 --backend python src/ip/tests/test_ip_irpf_joint_limit.catala_en.md src/ip/tests/test_ip_irpf_joint_limit_oracle.catala_en.md src/ip/tests/test_itsgf_joint_limit.catala_en.md src/ip/tests/test_itsgf_joint_limit_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never <los 24 test_file y oracle_test_file>",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l357 --backend c src/ip/tests/test_ip_irpf_joint_limit.catala_en.md src/ip/tests/test_ip_irpf_joint_limit_oracle.catala_en.md src/ip/tests/test_itsgf_joint_limit.catala_en.md src/ip/tests/test_itsgf_joint_limit_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     }
