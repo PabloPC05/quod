@@ -27,47 +27,43 @@
   ],
   "decisions": [
     {
-      "article": null,
-      "summary": "Verdicto: APROBADO EN AUDITORÍA. La literalidad de src/ip/2026/ip_gross_tax.catala_en.md pasa el comparador oficial; los tests de implementación y Oracle pasan en OCaml, Python y C. Las condiciones de exclusión son requisitos legales expresos y las excepciones están modeladas con label/exception donde hay concurrencia.",
-      "adr": "067"
+      "article": "30.3",
+      "summary": "Aprobado. La tarifa estatal se selecciona tanto para obligación real como para no residentes con obligación personal, incluso si hay escala autonómica aprobada; reproduce el art. 30.3 LIP.",
+      "adr": null
+    },
+    {
+      "article": "30.2",
+      "summary": "Los ocho tramos y tasas coinciden con la escala fijada. No se hallaron condiciones negativas artificiales; la excepción de la escala autonómica usa label/exception.",
+      "adr": null
     },
     {
       "article": null,
-      "summary": "Las magnitudes compuestas mantienen las operaciones en decimal y convierten a money una vez al final, conforme a ADR 003 §3.d. No se detectaron cadenas de productos/divisiones redondeadas prematuramente.",
+      "summary": "Revisión de redondeo conforme a ADR 003 §3.d: el módulo selecciona escala y delega el cálculo al scope Fiscal_math.ProgressiveScale; no encadena productos o divisiones sobre money.",
       "adr": "003"
     },
     {
       "article": null,
-      "summary": "Se aplica ADR 067: hechos excluidos de la interfaz se exigen como precondiciones explícitas del llamador; los cálculos del scope se limitan a magnitudes que su contrato recibe.",
-      "adr": "067"
+      "summary": "APROBADO en reauditoría. Los tests Coder y Oracle existen y pasan en los tres backends.",
+      "adr": null
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/check_legal_text.py --file <target_file> (por separado en cada uno de los 12 módulos)",
-      "status": "ok",
-      "duration_seconds": null
+      "command": "python3 scripts/check_legal_text.py --file src/ip/2026/ip_gross_tax.catala_en.md --file src/ip/2026/ip_irpf_joint_limit.catala_en.md --file src/ip/2026/itsgf_joint_limit.catala_en.md",
+      "status": "ok"
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
-      "status": "ok",
-      "duration_seconds": null
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l355 --backend ocaml <los 6 ficheros de tests indicados>",
+      "status": "ok"
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never <los 24 test_file y oracle_test_file>",
-      "status": "ok",
-      "duration_seconds": null
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l355 --backend python <los 6 ficheros de tests indicados>",
+      "status": "ok"
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never <los 24 test_file y oracle_test_file>",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never <los 24 test_file y oracle_test_file>",
-      "status": "ok",
-      "duration_seconds": null
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l355 --backend c <los 6 ficheros de tests indicados>",
+      "status": "ok"
     }
   ]
 }

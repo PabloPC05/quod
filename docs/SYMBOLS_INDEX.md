@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 102 |
 | Enumeraciones | 131 |
 | Variantes de enumeración | 611 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11021 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11024 |
 
 ## 1. Resumen por módulo
 
@@ -8471,7 +8471,7 @@ Dependencias: —
 **`IpIrpfJointLimit`**
 
 - entradas: `assets_not_producing_irpf_income_value` (money), `family_unit_ip_gross_tax` (list of money), `family_unit_ip_gross_tax_on_assets_not_producing_irpf_income` (money), `ip_gross_tax` (money), `ip_gross_tax_on_assets_not_producing_irpf_income` (money), `irpf_general_taxable_base` (money), `irpf_gross_tax` (money), `irpf_gross_tax_on_long_term_gains` (money), `irpf_savings_taxable_base` (money), `joint_filing_in_family_unit` (boolean), `long_term_gains_in_savings_base` (money)
-- internos: `adjusted_bases_sum` (money), `adjusted_ip_gross_tax` (money), `adjusted_quotas` (money)
+- internos: `adjusted_bases_sum` (money), `adjusted_ip_gross_tax` (money), `adjusted_quotas` (money), `reduction_amount_decimal` (decimal)
 - sub-scopes: —
 - salidas: `excess_amount` (money), `limit_amount` (money), `net_gross_tax` (money), `quotas_considered` (money), `reduction_amount` (money), `reduction_share` (decimal)
 
@@ -8670,7 +8670,7 @@ Dependencias: —
 **`ItsgfJointLimit`**
 
 - entradas: `family_unit_ip_gross_tax` (list of money), `family_unit_ip_gross_tax_on_assets_not_producing_irpf_income` (money), `family_unit_itsgf_gross_tax` (list of money), `family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income` (money), `ip_gross_tax` (money), `ip_gross_tax_on_assets_not_producing_irpf_income` (money), `irpf_general_taxable_base` (money), `irpf_gross_tax` (money), `irpf_gross_tax_on_long_term_gains` (money), `irpf_savings_taxable_base` (money), `itsgf_gross_tax` (money), `itsgf_gross_tax_on_assets_not_producing_irpf_income` (money), `joint_filing_in_family_unit` (boolean), `long_term_gains_in_savings_base` (money)
-- internos: `adjusted_bases_sum` (money), `adjusted_itsgf_gross_tax` (money)
+- internos: `adjusted_bases_sum` (money), `adjusted_itsgf_gross_tax` (money), `family_reduction_amount_decimal` (decimal), `reduction_amount_decimal` (decimal)
 - sub-scopes: —
 - salidas: `excess_amount` (money), `limit_amount` (money), `net_gross_tax` (money), `reduction_amount` (money)
 

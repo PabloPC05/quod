@@ -1581,17 +1581,17 @@
       "ccaa": null,
       "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
       "counts": {
-        "auditado": 31,
-        "auditado_with_auditor_report": 31,
+        "auditado": 33,
+        "auditado_with_auditor_report": 33,
         "computational": 44,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
-        "pendiente": 13,
-        "pendiente_with_code": 3,
-        "pendiente_with_module": 3,
+        "pendiente": 11,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
         "pendiente_without_module": 10,
         "planned_only": 0,
         "total": 47,
@@ -1606,14 +1606,14 @@
       "norm_id": "IP_19_1991",
       "percentages": {
         "non_computational_of_total": 6.4,
-        "verified_of_computational": 70.5,
-        "verified_of_total": 66.0,
+        "verified_of_computational": 75.0,
+        "verified_of_total": 70.2,
         "with_module_of_computational": 77.3,
         "with_module_of_total": 72.3
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██████████████▓░░░░░",
-      "progress_bar_total": "█████████████▓░░░░░░",
+      "progress_bar_computational": "███████████████▓░░░░",
+      "progress_bar_total": "██████████████▓░░░░░",
       "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2698,29 +2698,29 @@
     "5": {
       "label": "Oleada 5 — ISD donaciones, IP e ITSGF",
       "modules_by_state": {
-        "auditado": 38,
+        "auditado": 39,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 4,
+        "pendiente": 3,
         "validado_aeat": 0
       },
       "modules_in_src": 42,
-      "modules_progress_bar": "██████████████████▓▓",
+      "modules_progress_bar": "███████████████████▓",
       "modules_total_scope": 42,
-      "modules_verified_pct": 90.5,
+      "modules_verified_pct": 92.9,
       "modules_with_effective_catala": 42,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 52,
+        "auditado": 54,
         "contrastado": 0,
         "en_curso": 1,
-        "pendiente": 3,
+        "pendiente": 1,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 56,
       "precepts_progress_bar": "███████████████████▓",
-      "precepts_verified_pct": 92.9,
+      "precepts_verified_pct": 96.4,
       "wave": "5"
     },
     "6": {
@@ -14649,7 +14649,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Ip_gross_tax",
               "module_path": "src/ip/2026/ip_gross_tax.catala_en.md",
               "ticket_ids": [
@@ -14659,7 +14659,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "cad1f20be61a8b1f409cc814ab37991790655ee753519d9ec7346ebfedf384f1",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Devengo del Impuesto."
         },
         "art-3": {
@@ -14693,7 +14693,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Ip_gross_tax",
               "module_path": "src/ip/2026/ip_gross_tax.catala_en.md",
               "ticket_ids": [
@@ -14703,7 +14703,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4187ae740adb52e6dca2ebc7c535c4fab4107f5c1a92029f108c56eeb9b5bff8",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Cuota íntegra."
         },
         "art-31": {
@@ -33063,7 +33063,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_gross_tax",
@@ -37525,14 +37525,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 407,
+      "auditado_with_auditor_json": 408,
       "auditado_without_auditor_json": 70,
       "by_state": {
-        "auditado": 477,
+        "auditado": 478,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 24,
+        "pendiente": 23,
         "validado_aeat": 11
       },
       "planned_without_src_file": 3,
@@ -37548,17 +37548,17 @@
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 645,
-      "auditado_with_auditor_report": 451,
+      "auditado": 647,
+      "auditado_with_auditor_report": 453,
       "computational": 6898,
       "contrastado": 0,
       "en_curso": 1,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6252,
-      "pendiente_with_code": 33,
-      "pendiente_with_module": 41,
+      "pendiente": 6250,
+      "pendiente_with_code": 31,
+      "pendiente_with_module": 39,
       "pendiente_without_module": 6211,
       "planned_only": 0,
       "total": 7343,

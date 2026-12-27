@@ -50,6 +50,8 @@ declaration scope ItsgfJointLimit:
   input family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income content money
   internal adjusted_bases_sum content money
   internal adjusted_itsgf_gross_tax content money
+  internal family_reduction_amount_decimal content decimal
+  internal reduction_amount_decimal content decimal
   output limit_amount content money
   output excess_amount content money
   output reduction_amount content money
@@ -98,26 +100,35 @@ scope ItsgfJointLimit:
                - Money.max of $0.00, family_unit_ip_gross_tax_on_assets_not_producing_irpf_income)
            else Money.max of $0.00,
              (ip_gross_tax - Money.max of $0.00, ip_gross_tax_on_assets_not_producing_irpf_income))
-        + (Money.max of (adjusted_itsgf_gross_tax - itsgf_gross_tax_on_assets_not_producing_irpf_income), $0.00)
+        + (Money.max of
+            (adjusted_itsgf_gross_tax
+              - (if joint_filing_in_family_unit
+                 then $0.00
+                 else Money.max of $0.00, itsgf_gross_tax_on_assets_not_producing_irpf_income)),
+            $0.00)
         - limit_amount)
-  definition reduction_amount equals
+  definition family_reduction_amount_decimal equals
     if adjusted_itsgf_gross_tax > $0.00
+    then Decimal.min of
+      (decimal of excess_amount),
+      (80% * (decimal of adjusted_itsgf_gross_tax))
+    else 0.0
+  definition reduction_amount_decimal equals
+    if joint_filing_in_family_unit
     then
-      if joint_filing_in_family_unit
-      then
-        money of
-          ((Decimal.min of
-              (decimal of excess_amount),
-              (80% * (decimal of adjusted_itsgf_gross_tax)))
-            * (decimal of (Money.max of $0.00, itsgf_gross_tax)
-              / decimal of adjusted_itsgf_gross_tax))
+      if Money.sum of (map each quota among family_unit_itsgf_gross_tax to
+        Money.max of $0.00, quota) = $0.00
+      then 0.0
       else
-        money of
-          (Decimal.min of
-            (decimal of excess_amount),
-            (80% * (decimal of adjusted_itsgf_gross_tax)))
-    else $0.00
-  definition net_gross_tax equals Money.max of (itsgf_gross_tax - reduction_amount), $0.00
+        family_reduction_amount_decimal
+          * (decimal of (Money.max of $0.00, itsgf_gross_tax)
+            / decimal of (Money.sum of (map each quota among family_unit_itsgf_gross_tax to
+                Money.max of $0.00, quota)))
+    else family_reduction_amount_decimal
+  definition reduction_amount equals money of reduction_amount_decimal
+  definition net_gross_tax equals
+    money of (Decimal.max of 0.0,
+      ((decimal of itsgf_gross_tax) - reduction_amount_decimal))
 
 scope ItsgfForeignTaxDeduction:
   # Art. 32.2 LIP manda expresar el tipo medio efectivo con dos decimales: el porcentaje se

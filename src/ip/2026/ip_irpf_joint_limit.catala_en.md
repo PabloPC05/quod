@@ -55,6 +55,7 @@ declaration scope IpIrpfJointLimit:
   internal adjusted_bases_sum content money
   internal adjusted_ip_gross_tax content money
   internal adjusted_quotas content money
+  internal reduction_amount_decimal content decimal
   output limit_amount content money
   output quotas_considered content money
   output excess_amount content money
@@ -106,9 +107,10 @@ scope IpIrpfJointLimit:
   definition excess_amount equals Money.max of $0, (quotas_considered - limit_amount)
 
   label maximum_ip_reduction_art_31_1_c
-  definition reduction_amount equals
-    Money.min of excess_amount,
-      ($1.00 * (80% * (decimal of adjusted_ip_gross_tax)))
+  definition reduction_amount_decimal equals
+    Decimal.min of (decimal of excess_amount),
+      (80% * (decimal of adjusted_ip_gross_tax))
+  definition reduction_amount equals money of reduction_amount_decimal
 
   # Para tributación conjunta, la cuota de cada sujeto se prorratea según su cuota íntegra
   # individual respecto de la suma familiar recibida (art. 31.dos).
@@ -125,13 +127,15 @@ scope IpIrpfJointLimit:
     else
       if adjusted_ip_gross_tax = $0
       then 0.0
-      else (decimal of reduction_amount) / (decimal of adjusted_ip_gross_tax)
+      else reduction_amount_decimal / (decimal of adjusted_ip_gross_tax)
 
   definition net_gross_tax equals
     if joint_filing_in_family_unit
     then
       Money.max of $0,
-        (ip_gross_tax - ($1.00 * ((decimal of reduction_amount) * reduction_share)))
+        money of (Decimal.max of 0.0,
+          ((decimal of ip_gross_tax) - (reduction_amount_decimal * reduction_share)))
     else
-      Money.max of $0, (ip_gross_tax - reduction_amount)
+      money of (Decimal.max of 0.0,
+        ((decimal of ip_gross_tax) - reduction_amount_decimal))
 ```

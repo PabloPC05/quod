@@ -245,3 +245,25 @@ scope Test_Joint_Filing_Excludes_Family_Nonproducing_Assets_Oracle:
   assertion result.reduction_amount = $800.00
   assertion result.net_gross_tax = $600.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W5IP19_Reparto_Centimos_Oracle:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_W5IP19_Reparto_Centimos_Oracle:
+  definition result.ip_gross_tax equals $0.02
+  definition result.irpf_gross_tax equals $0.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals true
+  definition result.family_unit_ip_gross_tax equals [$0.02; $0.01]
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  assertion result.reduction_amount = $0.02
+  assertion result.reduction_share = (2.0 / 3.0)
+  assertion result.net_gross_tax = $0.00
+```
