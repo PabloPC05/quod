@@ -6,13 +6,20 @@ una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en
 
 ## 1. Qué se ejecuta y con qué huella
 
-| Módulo | `sha256` del `.catala_en.md` |
-| :--- | :--- |
-| `Lis_taxable_base` | `92917b7e9450eb6cde8c70af68bcf8a6e8f51f8dd1765b9d134f18a33fc2317a` |
-| `Lis_tax_rate` | `557d75c876354f969cd64edbd45e81d26eec51544c626457f0e377641f5e77ad` |
-| `Lis_gross_tax` | `2bea872f634c741e67512c1f9901e4539aa48f7412fa18eaf57f3daacd184fcf` |
-| `Lis_net_tax` | `d7a5059f24710ab64cb5cc3d262408f59db4aaf04e369266988965d7daca5d7e` |
-| `Galicia_isd_ordinary_liquidation` | `1c55734c9ab71e78f38bb1cf421d1b25e794f14d51f3fd710f2298f90810bfc1` |
+| Módulo | Estado | `sha256` del `.catala_en.md` |
+| :--- | :--- | :--- |
+| `Lis_taxable_base` | `auditado` | `92917b7e9450eb6cde8c70af68bcf8a6e8f51f8dd1765b9d134f18a33fc2317a` |
+| `Lis_tax_rate` | `auditado` | `557d75c876354f969cd64edbd45e81d26eec51544c626457f0e377641f5e77ad` |
+| `Lis_gross_tax` | `pendiente` | `2bea872f634c741e67512c1f9901e4539aa48f7412fa18eaf57f3daacd184fcf` |
+| `Lis_net_tax` | `pendiente` | `d7a5059f24710ab64cb5cc3d262408f59db4aaf04e369266988965d7daca5d7e` |
+| `Galicia_isd_ordinary_liquidation` | `pendiente` | `1c55734c9ab71e78f38bb1cf421d1b25e794f14d51f3fd710f2298f90810bfc1` |
+
+Cobertura de los tickets legales relacionados, incluidos los que este smoke no ejecuta.
+
+- `auditado` → W4-IS-01, W4-IS-02, W4-IS-03, W4-IS-04, W4-IS-05, W4-IS-06, W4-IS-07, W4-IS-08, W4-IS-09, W4-IS-10, W4-IS-11
+- `auditado` → W5-ISD-01, W5-ISD-02, W5-ISD-03, W5-ISD-04, W5-ISD-05
+- `auditado` → W5-ISD-GA-01, W5-ISD-GA-02, W5-ISD-GA-03, W5-ISD-GA-04, W5-ISD-GA-05, W5-ISD-GA-06
+- `auditado` → W4-SS-01, W4-SS-02, W4-SS-03, W4-SS-04, W4-SS-05, W4-SS-06, W4-SS-07
 
 Backend: `python` del build de Catala (`_target/python`). Comandos:
 
@@ -45,11 +52,11 @@ recomendación: el registro no ordena y no emite `Recommendation`.
 
 | Alternativa | Actor | Ejercicio | Impuesto | Estado | Importe | Evidencia |
 | :--- | :--- | :---: | :--- | :--- | ---: | :--- |
-| A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 23.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
+| A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 23.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (auditado); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (auditado); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
 | A | socio_a | 2026 | irpf_autonomico | `determined` | 3.842,15 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | irpf_estatal | `determined` | 3.983,50 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | isd | `not_applicable` | — | hechos del caso: retribución del trabajo, sin liberalidad (hecho) |
-| B | sociedad_x | 2026 | impuesto_sociedades | `determined` | 33.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
+| B | sociedad_x | 2026 | impuesto_sociedades | `determined` | 33.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (auditado); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (auditado); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
 | B | socio_a | 2026 | irpf_autonomico | `determined` | 0,00 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
 | B | socio_a | 2026 | irpf_estatal | `determined` | 0,00 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | B | socio_a | 2026 | isd | `determined` | 2.000,00 | `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base_after_reductions` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.gross_tax` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.tax_liability` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.multiplier_coefficient` (pendiente) |
@@ -58,7 +65,7 @@ Flujos de caja que **no** se suman a la carga (`counted_in_burden = False`):
 
 | Alternativa | Actor | Ejercicio | Concepto | Importe | Detalle |
 | :--- | :--- | :---: | :--- | ---: | :--- |
-| A | sociedad_x | 2026 | cotizacion_ss | 2.000,00 | coste real de la Seguridad Social del hecho: la sociedad lo paga una sola vez junto al salario y no se vuelve a sumar como término ni como carga; su cuota marginal (RETA/Régimen General, W4-SS-02/03/07) no está implementada |
+| A | sociedad_x | 2026 | cotizacion_ss | 2.000,00 | coste real de la Seguridad Social del hecho: la sociedad lo paga una sola vez junto al salario y no se vuelve a sumar como término ni como carga; su cuota marginal queda fuera de este smoke |
 
 El coste real de la Seguridad Social se cuenta **una sola vez**: en A forma parte de la
 caja de la sociedad (`-(salario + cotización) = -42.000,00`)
@@ -115,9 +122,9 @@ queda fuera, y por qué el total no se publica:
 | Pieza fuera del perímetro | Por qué no está |
 | :--- | :--- |
 | cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2 | la ruta solo publica la líquida ordinaria cuando el hecho acredita que no procede ninguna bonificación ni deducción y que la entidad no tributa al art. 30 bis; el resto del art. 30.2 no está modelado |
-| cuota diferencial del IS, pagos a cuenta y retenciones | arts. 17, 40 y 41: ningún *scope* los publica, así que la cuota líquida determinada no es la cuota a ingresar y no se suma como si lo fuera |
-| cuota marginal de Seguridad Social (RETA y Régimen General) | W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste real acreditado ya está dentro del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja |
-| IVA | el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios, y los módulos de deducción siguen en esqueleto |
+| cuota diferencial del IS, pagos a cuenta y retenciones | el smoke no integra los pagos fraccionados de W4-IS-08. La cuota líquida determinada no es la cuota a ingresar y no se suma como si lo fuera |
+| cuota marginal de Seguridad Social (RETA y Régimen General) | este hecho laboral carece de los datos del administrador para RETA. El coste real ya está dentro del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja |
+| IVA | el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios. Los hechos tampoco acreditan IVA deducible |
 | el donante como contribuyente | el donante del hecho B no es actor de este perímetro: el smoke no le liquida el ISD ni declara por él |
 | cuota líquida y cuota diferencial del ISD | el adaptador gallego no aplica deducciones ni retenciones propias del impuesto |
 | IP/ITSGF, ITPAJD y tributos locales | los hechos no acreditan patrimonio, inmuebles ni actividad sujeta a esos tributos |
@@ -154,7 +161,7 @@ no declara equivalencia entre dos hechos distintos.
 - ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual
 - la cuota íntegra del IS (art. 30.1) y la líquida ordinaria del art. 30.2 se publican solo en el caso acreditado nulo de bonificaciones y deducciones; las bonificaciones, las deducciones, la cuota líquida mínima del art. 30 bis, la cuota diferencial y los pagos a cuenta no están modelados, así que la líquida publicada no es la cuota a ingresar
 - el perímetro es **deliberadamente parcial**: faltan la cuota diferencial del IS, los pagos a cuenta, la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los términos presentes estén determinados, y el subtotal no es la carga completa
-- la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; `W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente
+- la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; el smoke no ejecuta por separado `W5-ISD-02` para acreditar al contribuyente
 - la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`
 - el coste real de la Seguridad Social se cuenta una sola vez: dentro de la caja de la sociedad y la cotización del trabajador dentro del rendimiento neto; no se suma otra vez como término ni como flujo contado
 - el perfil es sintético y genérico; no hay datos de personas ni sociedades reales

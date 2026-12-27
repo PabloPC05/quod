@@ -1183,7 +1183,7 @@ def assess(case: Case) -> Assessment:
         )
     if social_security_flow_cents:
         # Canal factura: la cotización la paga el propio contribuyente y es un flujo de caja, no
-        # una carga añadida. La cuota marginal de RETA sigue sin módulo (G-05): aquí solo se
+        # una carga añadida. El RETA societario de G-05 va por otro canal. Aquí solo se
         # publica el importe que los hechos acreditan.
         flows.append(
             states.Flow(
@@ -1194,7 +1194,7 @@ def assess(case: Case) -> Assessment:
                 counted_in_burden=False,
                 detail=(
                     "cotización acreditada por los hechos: es caja del actor y gasto de la actividad; "
-                    "la cuota marginal de RETA sigue bloqueada (G-05)"
+                    "el cálculo marginal del administrador no cubre el canal factura (G-05)"
                 ),
             )
         )

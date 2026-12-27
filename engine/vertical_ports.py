@@ -118,7 +118,7 @@ class UnavailableCompanyTaxPort:
         return PortResult(
             state=states.State.UNAVAILABLE,
             reason=(
-                "sin W4-IS-07 no hay base imponible del art. 10 LIS ni renta imputable por período "
+                "sin los hechos de W4-IS-07 no hay base imponible del art. 10 LIS ni renta imputable por período "
                 "del art. 11: la cuota del IS no es un tipo fijo y no se estima"
             ),
             blocked_by=self.blocked_by,
@@ -138,7 +138,7 @@ class UnavailableCompanyTaxPort:
 
 @dataclass(frozen=True)
 class UnavailableGiftTaxPort:
-    """ISD: la donación genuina no tiene cadena estatal cerrada ni auditoría independiente."""
+    """ISD sin hechos suficientes para la liquidación gallega."""
 
     blocked_by: tuple[str, ...] = ("W5-ISD-01", "W5-ISD-02", "W5-ISD-03", "W5-ISD-04")
 
@@ -146,9 +146,7 @@ class UnavailableGiftTaxPort:
         return PortResult(
             state=states.State.UNAVAILABLE,
             reason=(
-                "la donación solo entra con acto gratuito separable y la cadena estatal del ISD "
-                "(arts. 9, 16, 17, 20, 21 y 22) sigue pendiente; W5-ISD-04 está fusionado pero sin "
-                "auditoría independiente nueva"
+                "faltan los hechos de calificación, base y reducciones de la donación gallega"
             ),
             blocked_by=self.blocked_by,
             evidence=(
@@ -952,7 +950,7 @@ class CatalaGiftTaxPort:
     `Determined` no entregan importe.
 
     El sujeto pasivo del art. 5.b) entra como hecho (`recipient_is_physical_person`) y **no** como
-    acreditación de `W5-ISD-02`, que sigue `pendiente`: la cuota es la del adaptador, no una firma
+    acreditación de `W5-ISD-02`: la cuota es la del adaptador, no una firma
     del contribuyente.
     """
 

@@ -32,6 +32,7 @@ engine/vertical_scenarios.py    catálogo S1…S7, admisibilidad y huella econó
 engine/vertical_delta.py        Δcuota por Δrenta, por actor y ejercicio
 engine/vertical_ports.py        puertos de IS (W4-IS-07) e ISD (W5-ISD-04) + sus contratos,
                                 con las dos implementaciones que ejecutan Catala
+engine/vertical_pazos.py        regularización, RETA societario y controles mercantiles de S7
 engine/vertical_joint_smoke.py  smoke conjunto de dos alternativas sintéticas (IS + donación gallega)
 engine/vertical_gaps.py         matriz de huecos (genera GAP_MATRIX.md)
 engine/vertical_report.py       informe, comparaciones, orden y validador de publicación
@@ -102,10 +103,39 @@ Tres consecuencias del caso, todas del módulo y no de este código:
   período: la cuota de 2027 se queda sin cifra (G-04). Si la descartara, no habría cuota que publicar
   en 2027 y la imputación de 2026 no cambiaría.
 
+### Entradas opcionales de Pazos en 2026
+
+`vertical_report.build(case)` activa los puertos con los siguientes campos de `Case`. El perfil
+sintético por defecto conserva las ausencias. Los ejemplos reproducibles están en
+[`test_vertical_pazos_catala.py`](../../tests/engine/test_vertical_pazos_catala.py).
+
+| Campo | Qué aporta el llamador | Qué publica la ruta |
+| :--- | :--- | :--- |
+| `company_tax_facts` | `CompanyTaxFacts` del período y sociedad del caso | Cuota líquida ordinaria de IS si se acredita el supuesto sin ajustes de cuota ni tributación mínima. Queda abierta la diferencial. |
+| `gift_tax_facts` | `GiftTaxFacts` de la donación separable de S5 con el socio como donatario | Cuota tributaria de la liquidación ordinaria gallega. No se ejecuta ante encubrimiento. |
+| `regularisation` | `RegularisationFacts` y el indicador de trabajo encubierto | `S6.accessories` contiene el recargo tras la posible reducción y el interés hasta la presentación. La deuda principal se aporta como hecho. |
+| `corporate_reta` | `CorporateRetaFacts` y retribución de administrador exigible en el ejercicio, sin cotización ya incluida | `cotizaciones_ss` recoge el incremento anual de las cuotas mensuales por añadir la retribución a la renta de partida. |
+| `corporate_action` | Una operación de S7 con sus datos societarios | `S7.corporate_decision` recoge los controles de Catala. La huella solo incorpora caja cuando el reparto o la adquisición son admisibles y se conoce el importe. |
+
+S6 cubre la autoliquidación extemporánea ordinaria sin requerimiento previo ni dispensa.
+El llamador declara los meses completos y, si hay devengo, el tipo aplicable uniforme.
+El recargo lo calcula W6-LGT-02 y el interés W6-LGT-01. W6-LGT-07 trata la interrupción de
+la prescripción. Quedan fuera las sanciones, la vía ejecutiva y los cambios de tipo.
+
+RETA cubre alta ordinaria durante todo 2026 con base mínima en ambos cálculos. El llamador
+declara la base mínima del grupo 7 y los rendimientos previos, excluida la retribución que
+se añade. Se reutilizan las tablas y tipos de la Orden PJC/297/2026 de `vertical_autonomos`.
+
+S7 admite dividendos ordinarios y a cuenta de SL y la adquisición de participaciones propias
+por un precio declarado. En reducciones, W4-LSC-02 y W4-LSC-08 solo comprueban reserva
+y obligación de reducir capital. La restitución y la caja quedan sin determinar.
+El JSON de la versión 1 muestra las salidas y la cobertura en `scenarios[].conditions`.
+Los accesorios de S6 y los controles mercantiles de S7 quedan fuera de la suma de impuestos.
+
 ## 6. Orden: cuándo no se ordena
 
 `Ordering.allowed` es `False` en cuanto un término del perímetro no está `determined` o una
-comparación queda abierta. En esta ruta siempre ocurre —falta el IS, el ISD y el coste de caja— y por
+comparación queda abierta. El caso sintético deja abiertos el IS y el coste de caja. Por
 eso el informe publica la comparación **desglosada** con sus motivos, que es lo que el caso permite:
 
 El primer par que se publica es el del caso: **venta directa** (`S1`) frente a **retribución real
@@ -144,11 +174,11 @@ bloqueaba. Hoy ninguna ejecución puede estar validada (ningún módulo está en
 ## 7. Huecos
 
 La matriz completa, con estado de la fuente y desbloqueo, está en
-[`GAP_MATRIX.md`](GAP_MATRIX.md). Los contratos de los dos puertos que faltan, en
+[`GAP_MATRIX.md`](GAP_MATRIX.md). Los contratos originales de IS e ISD se conservan en
 [`IS07_PORT_CONTRACT.md`](IS07_PORT_CONTRACT.md) y [`ISD_PORT_CONTRACT.md`](ISD_PORT_CONTRACT.md).
 El registro del smoke sintético de Catala, con el SHA de cada dependencia ejecutada, en
 [`SMOKE_CATALA.md`](SMOKE_CATALA.md), y el del smoke conjunto de las dos alternativas —con la base y
-el tipo del IS determinados, la cuota del IS ausente y la donación gallega liquidada— en
+las cuotas íntegra y líquida ordinaria del IS y la donación gallega liquidada— en
 [`JOINT_SMOKE.md`](JOINT_SMOKE.md).
 
 ## 8. Canal factura y renta de actividad
@@ -168,8 +198,9 @@ factura**. Ahí la renta es de actividad profesional (arts. 27-32 LIRPF) y la ru
 
 ## 9. Límites
 
-- **Nada está validado**: ningún módulo de la ruta está en `validado_aeat`; el informe escribe
-  `auditado` y el adaptador de carga total se niega a publicarlo como `catala` (ADR 010 §6).
+- **Nada está validado**: ningún módulo de la ruta está en `validado_aeat`; los módulos legales figuran
+  como `auditado`. Los adaptadores de cuota de IS y liquidación gallega siguen en `pendiente`.
+  El adaptador de carga total rechaza su publicación como `catala` (ADR 010 §6).
 - **Sin `Recommendation`**: la conversión al contrato de carga total está retirada. Publicar una
   propuesta exige dos escenarios completos y reales —no dos copias del mismo informe— y evidencia
   oficial identificable en cada término; hoy no se cumple ninguna de las dos cosas.

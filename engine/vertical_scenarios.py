@@ -24,7 +24,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import vertical_catala as vc
+import vertical_pazos as pazos
 from vertical_facts import Case
+from vertical_ports import PortRequest, PortResult
+from vertical_states import Evidence, State
 
 
 @dataclass(frozen=True)
@@ -113,6 +117,16 @@ class Scenario:
     rejection: tuple[str, ...] = ()
     conditions: tuple[str, ...] = ()
     taxes: tuple[str, ...] = ()
+    accessories: PortResult | None = None
+    corporate_decision: pazos.CorporateDecision | None = None
+
+    @property
+    def evidence(self) -> tuple[Evidence, ...]:
+        if self.accessories:
+            return self.accessories.evidence
+        if self.corporate_decision:
+            return self.corporate_decision.evidence
+        return ()
 
     @property
     def evaluable(self) -> bool:
@@ -310,7 +324,7 @@ def _s4(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
         rejection=blocked,
         conditions=(
             "el gasto de la sociedad y la renta del socio pueden caer en ejercicios distintos",
-            "el ejercicio de la sociedad exige W4-IS-07, que está bloqueado",
+            "el ejercicio de la sociedad exige los hechos de W4-IS-07",
         ),
         taxes=("irpf_estatal", "irpf_autonomico", "impuesto_sociedades", "cotizaciones_ss"),
     )
@@ -350,8 +364,8 @@ def _s5(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
             ),
         )
     signature = EconomicSignature(
-        cash=((case.person.id, case.exercise, -(g.amount_cents or 0)),),
-        end_units=((case.person.id, case.transmission.total_units if case.transmission else 0),),
+        cash=((case.person.id, case.exercise, g.amount_cents),) if g.amount_cents is not None else (),
+        end_units=((case.person.id, case.transmission.total_units),) if case.transmission else (),
         channels=("donacion",),
     )
     blocked = tuple(f"{gap.field}: {gap.why}" for gap in case.gaps() if "isd" in gap.blocks)
@@ -363,7 +377,7 @@ def _s5(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
         signature,
         admissible=not blocked,
         rejection=blocked,
-        conditions=("la cuota del ISD va por `UnavailableGiftTaxPort` hasta que cierre su auditoría",),
+        conditions=("el ISD requiere los hechos de la donación gallega y la identificación del donatario",),
         taxes=("isd",),
     )
 
@@ -379,34 +393,57 @@ def _s6(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
             admissible=False,
             rejection=("los hechos no declaran una calificación previa discutible que regularizar",),
         )
+    result = PortResult(State.UNAVAILABLE, reason="faltan hechos de regularización (W6-LGT-01/02)")
+    if case.regularisation is not None:
+        try:
+            result = pazos.CatalaRegularisationPort(case.regularisation).regularisation(
+                PortRequest(case.person.id, case.exercise)
+            )
+        except (vc.BridgeUnavailable, vc.ScopeError) as error:
+            result = PortResult(State.UNAVAILABLE, reason=str(error))
+    conditions = ["W6-LGT-01/02 calculan accesorios, la deuda principal se declara aparte"]
+    if result.reason:
+        conditions.append(result.reason)
+    if result.amount_cents is not None:
+        conditions.append(f"recargo e interés de demora suman {result.amount_cents} céntimos")
     return Scenario(
-        "S6",
-        "Regularización",
-        "hecho ya realizado con calificación discutible: cuota, recargo (art. 27 LGT) e intereses (art. 26 LGT)",
-        case,
-        EconomicSignature(),
-        admissible=True,
-        conditions=(
-            "el interés de demora (W6-LGT-01) no está implementado: el coste completo no es calculable",
-        ),
+        "S6", "Regularización", "regularización del trabajo ya realizado (arts. 26 y 27 LGT)",
+        case, EconomicSignature(), admissible=True, conditions=tuple(conditions),
         taxes=("irpf_estatal", "irpf_autonomico", "impuesto_sociedades"),
+        accessories=result,
     )
 
 
 def _s7(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
-    reason = (
-        "no hay hechos de reparto de dividendos, reducción de capital ni autocartera, y la carga de "
-        "la sociedad (W4-IS-07) sigue bloqueada: sin resultado económico equivalente no se compara"
-    )
+    decision = None
+    signature = EconomicSignature()
+    if rejected_by_cover_up:
+        reason = COVER_UP_REASON
+    elif case.corporate_action is None:
+        reason = "sin hechos societarios ni caja no se acredita un resultado económico equivalente"
+    elif case.exercise != 2026:
+        reason = "la ruta societaria solo cubre 2026"
+    else:
+        try:
+            decision = pazos.corporate_action(case.corporate_action)
+            reason = decision.reason
+        except (vc.BridgeUnavailable, vc.ScopeError) as error:
+            reason = str(error)
+        if decision and not reason:
+            signature = EconomicSignature(
+                cash=((case.person.id, case.exercise, decision.partner_cash_cents),
+                      (case.company.id, case.exercise, -decision.company_outflow_cents)),
+                end_units=((case.person.id, decision.end_units),),
+                channels=(decision.channel,),
+            )
     return Scenario(
-        "S7",
-        "Reparto de dividendos / reducción de capital / autocartera",
-        "solo si el resultado económico es equivalente a la disposición de caja que se busca",
-        None,
-        EconomicSignature(),
-        admissible=False,
-        rejection=(COVER_UP_REASON,) if rejected_by_cover_up else (reason,),
+        "S7", "Reparto de dividendos / reducción de capital / autocartera",
+        decision.channel if decision else "operación societaria",
+        case if not reason else None, signature, admissible=not reason,
+        rejection=(reason,) if reason else (),
+        conditions=("la admisibilidad mercantil no acredita equivalencia económica ni liquida IRPF o IS",),
         taxes=("irpf_estatal", "irpf_autonomico", "impuesto_sociedades"),
+        corporate_decision=decision,
     )
 
 
@@ -431,7 +468,7 @@ def combined(first: Scenario, second: Scenario, scenario_id: str, name: str) -> 
 FIRST_PAIR = ("S1", "S1+S2")
 
 
-def first_pair(case: Case) -> tuple[Scenario, Scenario]:
+def first_pair(case: Case, scenarios: tuple[Scenario, ...] | None = None) -> tuple[Scenario, Scenario]:
     """«Venta directa» frente a «retribución real + transmisión», con la equivalencia de los hechos.
 
     Los dos escenarios son admisibles por separado y el de la derecha no es una variante del
@@ -439,7 +476,7 @@ def first_pair(case: Case) -> tuple[Scenario, Scenario]:
     comparación publica la diferencia y **no** ordena; si coincidiera, sería el mismo resultado por
     dos caminos y seguiría sin ordenarse mientras falte el coste de caja (G-09).
     """
-    catalog_ = catalog(case)
+    catalog_ = scenarios if scenarios is not None else catalog(case)
     sale = find(catalog_, FIRST_PAIR[0])
     work = find(catalog_, "S2")
     return sale, combined(

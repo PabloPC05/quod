@@ -13,6 +13,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from datetime import date
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from vertical_pazos import CorporateActionFacts, CorporateRetaFacts, RegularisationFacts
+    from vertical_ports import CompanyTaxFacts, GiftTaxFacts
 
 
 # Territorios con cierre autonómico ejecutable en `vertical_irpf.assess`. Se mantiene el registro
@@ -281,6 +286,11 @@ class Case:
     family_unit_modality: str = "NotInFamilyUnit"
     lives_with_parent_of_a_member_child: bool = False
     notes: tuple[str, ...] = field(default=())
+    company_tax_facts: CompanyTaxFacts | None = None
+    gift_tax_facts: GiftTaxFacts | None = None
+    regularisation: RegularisationFacts | None = None
+    corporate_reta: CorporateRetaFacts | None = None
+    corporate_action: CorporateActionFacts | None = None
 
     # ------------------------------------------------------------------ #
     # Validación de hechos esenciales

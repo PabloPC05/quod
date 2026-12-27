@@ -38,6 +38,7 @@ import vertical_coverage as coverage
 import vertical_delta as delta
 import vertical_gaps as gaps
 import vertical_irpf as irpf
+import vertical_pazos as pazos
 import vertical_ports as ports
 import vertical_scenarios as scen
 import vertical_states as states
@@ -237,7 +238,11 @@ class Report:
                     "classification": s.classification,
                     "admissible": s.admissible,
                     "rejection": list(s.rejection),
-                    "conditions": list(s.conditions),
+                    "conditions": list(s.conditions) + [
+                        f"{e.reference} ({e.coverage_state}) · {e.detail}"
+                        + (f" = {e.value_cents} céntimos" if e.value_cents is not None else "")
+                        for e in s.evidence
+                    ],
                     "taxes": list(s.taxes),
                     "signature": {
                         "cash": [list(item) for item in s.signature.cash],
@@ -458,9 +463,16 @@ def build(
     increment_cents: int = 100_000,
     assess=irpf.assess,
 ) -> Report:
-    """Construye el informe de la ruta con los puertos declarados (por defecto, el hueco)."""
-    company_port = company_tax or ports.UnavailableCompanyTaxPort()
-    gift_port = gift_tax or ports.UnavailableGiftTaxPort()
+    """Los hechos activan los puertos de Catala salvo inyección explícita del llamador."""
+    scenarios = scen.catalog(case)
+    company_port = company_tax or (
+        ports.CatalaCompanyTaxPort(case.company_tax_facts)
+        if case.company_tax_facts is not None else ports.UnavailableCompanyTaxPort()
+    )
+    gift_port = gift_tax or (
+        ports.CatalaGiftTaxPort(case.gift_tax_facts)
+        if case.gift_tax_facts is not None else ports.UnavailableGiftTaxPort()
+    )
 
     term_list: list[states.Term] = []
     flow_list: list[states.Flow] = []
@@ -585,19 +597,27 @@ def build(
     # ------------------------------------------------------------------ #
     # Resto de impuestos del socio
     # ------------------------------------------------------------------ #
-    term_list.append(
-        _zero_term(
-            "cotizaciones_ss",
-            case.person.id,
-            case.exercise,
-            "la cotización empresarial acreditada por los hechos ya está **dentro** del rendimiento "
-            "neto del trabajo (art. 19.2.a LIRPF para la del trabajador) y del gasto de la sociedad: "
-            "no se suma otra vez como término ni como flujo contado, se cuenta una sola vez; la "
-            "cuota marginal de RETA o Régimen General no está implementada, y una cuota marginal "
-            "ausente no es cero",
-            blocked_by=("W4-SS-02", "W4-SS-03", "W4-SS-07"),
-        )
-    )
+    compensation = case.compensation
+    if (case.corporate_reta is not None and compensation is not None
+            and compensation.contract_kind == "administrador" and compensation.work_performed
+            and compensation.gross_cents is not None and compensation.social_security_cents == 0
+            and compensation.exigibility_date and compensation.exigibility_date.year == case.exercise):
+        try:
+            contribution = pazos.CatalaCorporateRetaPort(case.corporate_reta).contribution(
+                ports.PortRequest(case.person.id, case.exercise), compensation.gross_cents
+            )
+        except (vc.BridgeUnavailable, vc.ScopeError) as error:
+            contribution = ports.PortResult(states.State.UNAVAILABLE, reason=str(error))
+        term_list.append(contribution.as_term(
+            "cotizaciones_ss", case.person.id, case.exercise, "RETA marginal anual del administrador"
+        ))
+    else:
+        term_list.append(_zero_term(
+            "cotizaciones_ss", case.person.id, case.exercise,
+            "la cotización acreditada ya está dentro del gasto y no se suma otra vez. La cuota marginal "
+            "exige hechos de administrador en RETA, retribución exigible y sin cotización ya incluida",
+            blocked_by=("W4-SS-02", "W4-SS-03", "W4-SS-04", "W4-SS-07"),
+        ))
     if case.professional_activity_applicable:
         term_list.append(
             _zero_term(
@@ -646,14 +666,25 @@ def build(
         exercise=case.exercise,
         facts=(("gift_declared", str(case.gift is not None)),),
     )
-    gift_result = gift_port.gift_tax(gift_request)
-    if case.gift is None or not case.gift.separable_from_business:
+    gift_scenario = scen.find(scenarios, "S5")
+    if case.gift is None or not case.gift.separable_from_business or case.paid_work_under_sale_or_gift_label:
         gift_reason = (
             "los hechos no declaran una donación separable del negocio: sin acto gratuito no hay "
             "hecho imponible del ISD (G-02)"
         )
         term_list.append(_not_applicable("isd", case.person.id, case.exercise, gift_reason))
+    elif not gift_scenario.admissible:
+        term_list.append(_zero_term("isd", case.person.id, case.exercise, ", ".join(gift_scenario.rejection)))
+    elif isinstance(gift_port, ports.CatalaGiftTaxPort) and (
+        case.person.residence != "GA" or case.exercise != 2026
+        or gift_port.facts.asset_value_cents not in (None, case.gift.amount_cents)
+        or gift_port.facts.recipient_is_physical_person is False
+        or gift_port.facts.recipient_is_legal_person is True
+    ):
+        term_list.append(_zero_term("isd", case.person.id, case.exercise,
+                                    "importe, donatario o territorio incompatibles con la donación gallega de 2026"))
     else:
+        gift_result = gift_port.gift_tax(gift_request)
         term_list.append(gift_result.as_term("isd", case.person.id, case.exercise, "ISD de la donación"))
 
     # ------------------------------------------------------------------ #
@@ -663,15 +694,23 @@ def build(
         actor=case.company.id,
         exercise=case.exercise,
         facts=(
-            ("prior_year_net_turnover_cents", str(case.company.prior_year_net_turnover_cents or 0)),
+            ("prior_year_net_turnover_cents", str(case.company.prior_year_net_turnover_cents)),
             ("registered_office", case.company.registered_office),
         ),
     )
-    term_list.append(
-        company_port.company_tax(company_request).as_term(
-            "impuesto_sociedades", case.company.id, case.exercise, "cuota del Impuesto sobre Sociedades"
-        )
-    )
+    if isinstance(company_port, ports.CatalaCompanyTaxPort) and (
+        case.company.registered_office != "comun" or case.exercise != 2026
+        or (company_port.facts.tax_period_end_date and company_port.facts.tax_period_end_date.year != case.exercise)
+        or (case.company.prior_year_net_turnover_cents is not None and
+            company_port.facts.net_turnover_previous_period_cents not in (None, case.company.prior_year_net_turnover_cents))
+    ):
+        company_result = ports.PortResult(states.State.UNAVAILABLE,
+                                          reason="territorio, período o cifra de negocios incompatibles con el IS del caso")
+    else:
+        company_result = company_port.company_tax(company_request)
+    term_list.append(company_result.as_term(
+        "impuesto_sociedades", case.company.id, case.exercise, "cuota líquida ordinaria del IS"
+    ))
     for tax, reason in (
         (
             "iva",
@@ -688,7 +727,6 @@ def build(
     # ------------------------------------------------------------------ #
     # Escenarios, comparaciones y delta marginal
     # ------------------------------------------------------------------ #
-    scenarios = scen.catalog(case)
     baseline_case = case.with_compensation(None)
     baseline_terms: tuple[states.Term, ...] = ()
     if assessment is not None and case.compensation is not None:
@@ -697,7 +735,7 @@ def build(
         except (irpf.FactsIncomplete, vc.BridgeUnavailable, vc.ScopeError):  # pragma: no cover
             baseline_terms = ()
 
-    sale, both = scen.first_pair(case)
+    sale, both = scen.first_pair(case, scenarios)
     work = scen.find(scenarios, "S2")
     deferred_sale = scen.find(scenarios, "S3")
     deferred_work = scen.find(scenarios, "S4")
@@ -924,8 +962,11 @@ def validate(report: Report) -> ReportCheck:
             )
 
     # 5. Evidencia `catala` completa y sin rebajar la cobertura.
-    for term in report.terms:
-        for evidence in term.evidence:
+    sources = [(f"{t.tax}/{t.actor}/{t.exercise}", t.evidence) for t in report.terms]
+    sources.extend((scenario.id, scenario.evidence) for scenario in report.scenarios)
+    entries = coverage.load()
+    for source, items in sources:
+        for evidence in items:
             if evidence.kind != "catala":
                 continue
             for name, value in (
@@ -936,28 +977,28 @@ def validate(report: Report) -> ReportCheck:
                 ("backend", evidence.backend),
             ):
                 if not value:
-                    check.errors.append(f"{term.tax}/{term.actor}/{term.exercise}: evidencia catala sin {name}")
-            declared = coverage.state_of(evidence.module) if evidence.module.startswith("src/") else None
+                    check.errors.append(f"{source}: evidencia catala sin {name}")
+            declared = coverage.state_of(evidence.module, entries) if evidence.module.startswith("src/") else None
             if declared is None:
                 check.errors.append(
-                    f"{term.tax}/{term.actor}/{term.exercise}: la evidencia cita `{evidence.module}`, "
+                    f"{source}: la evidencia cita `{evidence.module}`, "
                     "que no está en docs/COVERAGE.md"
                 )
             elif declared != evidence.coverage_state:
                 check.errors.append(
-                    f"{term.tax}/{term.actor}/{term.exercise}: la evidencia declara "
+                    f"{source}: la evidencia declara "
                     f"`{evidence.coverage_state}` y docs/COVERAGE.md dice `{declared}`"
                 )
             if evidence.module_sha256:
                 actual = vc.module_sha256(_module_name(evidence.module))
                 if actual and actual != evidence.module_sha256:
                     check.errors.append(
-                        f"{term.tax}/{term.actor}/{term.exercise}: el sha256 de `{evidence.module}` no "
+                        f"{source}: el sha256 de `{evidence.module}` no "
                         "coincide con el fichero (procedencia falsa)"
                     )
             elif evidence.kind == "catala":
                 check.errors.append(
-                    f"{term.tax}/{term.actor}/{term.exercise}: evidencia `catala` sin sha256 del módulo"
+                    f"{source}: evidencia `catala` sin sha256 del módulo"
                 )
 
     # 6. Delta: la diferencia se publica con su signo y tiene que ser la resta de sus dos bases.
@@ -1047,6 +1088,7 @@ def _perimeter(report: Report) -> list[tuple[str, int, tuple[str, ...]]]:
 
 def coverage_snapshot() -> dict[str, str | None]:
     """Estado de los módulos que la ruta cita, para publicarlo junto al informe."""
+    entries = coverage.load()
     out: dict[str, str | None] = {}
     for module in (
         "src/lirpf/2026/capital_gains_rules.catala_en.md",
@@ -1059,5 +1101,13 @@ def coverage_snapshot() -> dict[str, str | None]:
         "src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md",
         "src/lis/2026/lis_taxable_base.catala_en.md",
     ):
-        out[module] = coverage.state_of(module)
+        out[module] = coverage.state_of(module, entries)
+    for name in (
+        "Lis_tax_rate", "Lis_gross_tax", "Lis_net_tax", "Galicia_isd_ordinary_liquidation",
+        pazos.SURCHARGE, pazos.INTEREST, pazos.CORPORATE, pazos.INCOME, pazos.CONTRIBUTION,
+        pazos.DIVIDEND, "Lsc_interim_dividend", "Lsc_legal_reserve", "Lsc_own_shares",
+        "Lsc_losses_and_dissolution",
+    ):
+        path = vc.relative_module_path(name)
+        out[path] = coverage.state_of(path, entries)
     return out

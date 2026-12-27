@@ -5,7 +5,7 @@ fuente** (leído de `docs/COVERAGE.md`, no escrito a mano) y **qué hace la ruta
 `docs/vertical/GAP_MATRIX.md` es la misma matriz renderizada, y el test comprueba que no divergen.
 
 Un hueco no se cierra bajando una puerta: se cierra con el módulo auditado y su *golden*. Mientras
-tanto el término se publica `unavailable` y no se suma.
+tanto pueden publicarse resultados parciales con su procedencia y sus límites.
 """
 
 from __future__ import annotations
@@ -26,8 +26,16 @@ class Gap:
     unlocks: str
 
     def source_status(self, entries: dict[str, coverage.CoverageEntry] | None = None) -> str:
-        state = coverage.state_of(self.module, entries) if self.module else None
-        return state or "no declarado en docs/COVERAGE.md"
+        table = coverage.load() if entries is None else entries
+        by_ticket = {row.ticket: row.state for row in table.values() if row.ticket}
+        missing = "no declarado en docs/COVERAGE.md"
+        # La primera fila del IRPF se indexa por ruta y no lleva el ticket en celda propia.
+        if len(self.tickets) == 1 and self.module:
+            return coverage.state_of(self.module, table) or missing
+        states = {ticket: by_ticket.get(ticket, missing) for ticket in self.tickets}
+        if len(set(states.values())) == 1:
+            return next(iter(states.values()))
+        return ", ".join(f"{ticket} {state}" for ticket, state in states.items())
 
     def as_json(self, entries: dict[str, coverage.CoverageEntry] | None = None) -> dict[str, object]:
         return {
@@ -46,21 +54,20 @@ GAPS: tuple[Gap, ...] = (
     Gap(
         id="G-01",
         title="Base imponible y cuota del Impuesto sobre Sociedades",
-        tickets=("W4-IS-07",),
+        tickets=tuple(f"W4-IS-{n:02}" for n in range(1, 12)),
         module="src/lis/2026/lis_taxable_base.catala_en.md",
         blocks=("impuesto_sociedades",),
         route_behaviour=(
-            "la ruta por defecto entra por `UnavailableCompanyTaxPort`; el smoke conjunto ejecuta "
-            "`CatalaCompanyTaxPort`, que publica la base del art. 10, el régimen de tipos del art. 29 "
+            "con `company_tax_facts`, `CatalaCompanyTaxPort` publica la base del art. 10 y el régimen del art. 29 "
             "—tipo único cuando `single_tax_rate_applies`, escala real tramo a tramo cuando "
             "`scale_applies`, nunca el 25 % testigo—, la cuota íntegra del art. 30.1 y, cuando el "
             "llamador acredita el caso nulo de bonificaciones y deducciones y la no sujeción al "
             "art. 30 bis, la cuota líquida ordinaria del art. 30.2. Siguen fuera el resto del "
             "art. 30.2, la cuota líquida mínima del art. 30 bis y la cuota diferencial con los pagos "
-            "a cuenta, así que la líquida publicada no es la cuota a ingresar"
+            "a cuenta. Los adaptadores `Lis_gross_tax` y `Lis_net_tax` siguen en `pendiente`"
         ),
         unlocks=(
-            "un *scope* de la cuota diferencial y de los pagos a cuenta (arts. 17, 40 y 41) y, para "
+            "integrar los pagos fraccionados de W4-IS-08 y cerrar la diferencial. Para "
             "el resto del art. 30.2, los módulos de bonificaciones y deducciones y el de la "
             "tributación mínima; la líquida ordinaria no se sustituye por la íntegra"
         ),
@@ -68,34 +75,27 @@ GAPS: tuple[Gap, ...] = (
     Gap(
         id="G-02",
         title="Cuota del ISD de una donación genuina",
-        tickets=("W5-ISD-01", "W5-ISD-02", "W5-ISD-03", "W5-ISD-04", "W5-ISD-GA-01"),
-        # La fila de COVERAGE que mide el hueco es la del sujeto pasivo: las demás están
-        # `auditado`, pero la cadena no se puede cerrar sin ella, y W5-ISD-04 sigue sin auditoría
-        # independiente nueva (el cierre vigente es un rechazo anterior al ADR 031).
+        tickets=tuple(f"W5-ISD-{n:02}" for n in range(1, 6)) + tuple(f"W5-ISD-GA-{n:02}" for n in range(1, 7)),
         module="src/isd/2026/isd_donation_taxpayer.catala_en.md",
         blocks=("isd",),
         route_behaviour=(
-            "la donación se cae por admisibilidad si el acto no es separable; si lo es, la ruta por "
-            "defecto entra por `UnavailableGiftTaxPort` y el smoke conjunto ejecuta "
-            "`CatalaGiftTaxPort`, que liquida con el adaptador gallego y publica el sujeto pasivo del "
-            "art. 5.b) como hecho, no como acreditación de W5-ISD-02"
+            "S5 exige un acto gratuito separable. Con `gift_tax_facts`, `CatalaGiftTaxPort` ejecuta "
+            "la liquidación gallega ordinaria. Su adaptador sigue en `pendiente`. El sujeto pasivo y "
+            "las reducciones aplicables se aportan como hechos"
         ),
-        unlocks=(
-            "cerrar W5-ISD-02 (sujeto pasivo) y una pasada de auditor independiente nueva sobre la "
-            "cadena estatal 01-03"
-        ),
+        unlocks="acreditar el sujeto pasivo en la ruta y completar la cuota líquida y diferencial",
     ),
     Gap(
         id="G-03",
-        title="Interés de demora de la regularización",
-        tickets=("W6-LGT-01", "W6-LGT-07"),
+        title="Recargo e interés de demora de la regularización",
+        tickets=("W6-LGT-01", "W6-LGT-02"),
         module="src/lgt/2026/lgt_late_payment_interest.catala_en.md",
         blocks=("regularizacion",),
         route_behaviour=(
-            "S6 se admite como escenario, pero su coste completo no se publica: sin interés no hay "
-            "comparación con los demás"
+            "S6 ejecuta `CatalaRegularisationPort` para la autoliquidación extemporánea ordinaria. "
+            "Publica recargo tras reducción e interés hasta la presentación por separado de la deuda principal"
         ),
-        unlocks="W6-LGT-07 en verificación y después el cálculo del art. 26 LGT",
+        unlocks="aportar fechas, deuda y tipo del tramo cuando proceda. Quedan fuera dispensas, vía ejecutiva y cambios de tipo",
     ),
     Gap(
         id="G-04",
@@ -115,14 +115,15 @@ GAPS: tuple[Gap, ...] = (
     Gap(
         id="G-05",
         title="Cotizaciones sociales marginales (RETA y Régimen General)",
-        tickets=("W4-SS-02", "W4-SS-03", "W4-SS-07"),
-        module="src/lgss/2026/ss_reta_computable_income.catala_en.md",
+        tickets=("W4-SS-02", "W4-SS-03", "W4-SS-04", "W4-SS-07"),
+        module="src/lgss/2026/ss_autonomo_societario.catala_en.md",
         blocks=("cotizaciones_ss",),
         route_behaviour=(
-            "la cotización aplicada al hecho entra como gasto del trabajo ya dentro del rendimiento "
-            "neto; la cuota marginal no se estima"
+            "`CatalaCorporateRetaPort` verifica el control y calcula el incremento anual de RETA con "
+            "y sin la retribución del administrador, a base mínima con las tablas de la Orden PJC/297/2026. "
+            "Excluye la cotización ya contabilizada"
         ),
-        unlocks="cerrar `ss_reta_contribution`, `ss_reta_annual_regularisation` y `ss_autonomo_societario`",
+        unlocks="aportar `corporate_reta` y la retribución. Quedan fuera el Régimen General, las altas parciales y la regularización anual",
     ),
     Gap(
         id="G-06",
@@ -170,25 +171,25 @@ GAPS: tuple[Gap, ...] = (
         id="G-09",
         title="Coste de caja del aplazamiento",
         tickets=("W6-LGT-01",),
-        module="",
+        module="src/lgt/2026/lgt_late_payment_interest.catala_en.md",
         blocks=("orden",),
         route_behaviour=(
             "S1 y S3 tienen el mismo resultado económico con distinto reparto temporal: la ruta "
             "publica la diferencia y **no ordena** mientras el tiempo no cueste nada"
         ),
-        unlocks="tipo de descuento declarado como hecho o interés de demora del art. 26 LGT",
+        unlocks="tipo de descuento declarado como hecho. El interés de demora de S6 no valora un aplazamiento pactado",
     ),
     Gap(
         id="G-10",
         title="Carga de la sociedad en dividendos, reducción de capital y autocartera",
-        tickets=("W4-LSC-03", "W4-LSC-04", "W4-LSC-07"),
+        tickets=("W4-LSC-02", "W4-LSC-03", "W4-LSC-04", "W4-LSC-07", "W4-LSC-08"),
         module="src/lsc/2026/lsc_dividend_distribution.catala_en.md",
         blocks=("irpf_estatal", "impuesto_sociedades"),
         route_behaviour=(
-            "S7 no entra: sin hechos de caja por dividendos y sin la carga de la sociedad no hay "
-            "resultado económico equivalente que comparar"
+            "S7 controla dividendos ordinarios y a cuenta y autocartera de la SL con `corporate_action`. "
+            "En reducción solo comprueba obligación y reserva posterior, sin presumir restitución"
         ),
-        unlocks="cerrar los módulos de LSC y la base del IS de G-01",
+        unlocks="acreditar la caja de la reducción, liquidar IRPF e IS por operación y verificar la equivalencia económica",
     ),
 )
 
@@ -235,7 +236,7 @@ def render_markdown() -> str:
         )
     lines.append("")
     lines.append(
-        "Los estados se leen de `docs/COVERAGE.md` en el momento de generar la tabla: `auditado` es"
+        "Los estados de los tickets se leen de `docs/COVERAGE.md` al generar la tabla. `auditado` es"
     )
     lines.append(
         "el techo actual y ninguna fila está en `validado_aeat`. Un hueco no se cierra bajando la"

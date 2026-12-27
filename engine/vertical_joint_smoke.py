@@ -31,7 +31,7 @@ Tres reglas que el código hace mecánicas:
    suma solo lo determinado y se llama subtotal.
 2. **Una ausencia no es un cero.** El ISD de A es `not_applicable` (no hay acto gratuito), no `$0`;
    el de B es la cuota que devuelve el adaptador, con el sujeto pasivo del art. 5.b) como hecho y
-   `W5-ISD-02` todavía `pendiente`.
+   sin ejecutar por separado `W5-ISD-02`.
 3. **Las etiquetas de cobertura se leen, no se suben.** La evidencia de cada *scope* cita el estado
    de `docs/COVERAGE.md` tal cual (`pendiente` en los módulos que lo están) y su `sha256`, que
    `MODULE_SHA256` registra para que la prueba lo verifique contra el fichero real.
@@ -65,6 +65,7 @@ if str(ENGINE_DIR) not in sys.path:  # pragma: no cover - depende de cómo se im
     sys.path.insert(0, str(ENGINE_DIR))
 
 import vertical_catala as vc  # noqa: E402
+import vertical_coverage as coverage  # noqa: E402
 import vertical_delta as delta  # noqa: E402
 import vertical_facts as case_facts  # noqa: E402
 import vertical_irpf as irpf  # noqa: E402
@@ -108,18 +109,18 @@ OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
     ),
     (
         "cuota diferencial del IS, pagos a cuenta y retenciones",
-        "arts. 17, 40 y 41: ningún *scope* los publica, así que la cuota líquida determinada no es "
+        "el smoke no integra los pagos fraccionados de W4-IS-08. La cuota líquida determinada no es "
         "la cuota a ingresar y no se suma como si lo fuera",
     ),
     (
         "cuota marginal de Seguridad Social (RETA y Régimen General)",
-        "W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste real acreditado ya está dentro "
+        "este hecho laboral carece de los datos del administrador para RETA. El coste real ya está dentro "
         "del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja",
     ),
     (
         "IVA",
-        "el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios, y los "
-        "módulos de deducción siguen en esqueleto",
+        "el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios. Los "
+        "hechos tampoco acreditan IVA deducible",
     ),
     (
         "el donante como contribuyente",
@@ -150,8 +151,7 @@ SS_CENTS = 200_000
 GIFT_CENTS = 4_000_000
 ACCOUNTING_RESULT_CENTS = 9_000_000
 ACCOUNTING_RESULT_WITHOUT_SALARY_CENTS = 13_000_000
-# Corrección sintética de prueba: la procedencia se nombra porque su dueño (W4-IS-03) sigue
-# `pendiente`; no se presenta como una corrección calculada por un módulo fusionado.
+# La corrección sintética es una entrada de prueba, sin ejecución de W4-IS-03.
 TEST_ADJUSTMENT = ("W4-IS-03 (entrada de prueba sintética)", 500_000)
 NET_TURNOVER_CENTS = 120_000_000
 # Período impositivo de los hechos sintéticos: un ejercicio natural, con sus dos cierres acreditados
@@ -170,7 +170,7 @@ LIMITS: tuple[str, ...] = (
     "la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los "
     "términos presentes estén determinados, y el subtotal no es la carga completa",
     "la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; "
-    "`W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente",
+    "el smoke no ejecuta por separado `W5-ISD-02` para acreditar al contribuyente",
     "la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`",
     "el coste real de la Seguridad Social se cuenta una sola vez: dentro de la caja de la sociedad y "
     "la cotización del trabajador dentro del rendimiento neto; no se suma otra vez como término ni "
@@ -414,7 +414,7 @@ def salary_alternative() -> Alternative:
 
     La caja de la sociedad incluye el coste real del hecho **una sola vez** —salario y cotización—:
     `-(SALARY_CENTS + SS_CENTS)`. La cotización no se vuelve a sumar como término ni como flujo
-    contado; su cuota marginal (RETA/Régimen General) no está implementada y el documento lo dice.
+    contado; su cuota marginal (RETA/Régimen General) queda fuera de este perímetro.
     """
     compensation = case_facts.Compensation(
         contract_kind="laboral",
@@ -616,7 +616,7 @@ def run_alternative(alternative: Alternative) -> AlternativeRun:
                 detail=(
                     "coste real de la Seguridad Social del hecho: la sociedad lo paga una sola vez "
                     "junto al salario y no se vuelve a sumar como término ni como carga; su cuota "
-                    "marginal (RETA/Régimen General, W4-SS-02/03/07) no está implementada"
+                    "marginal queda fuera de este smoke"
                 ),
             )
         )
@@ -810,10 +810,19 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         "",
         "## 1. Qué se ejecuta y con qué huella",
         "",
-        "| Módulo | `sha256` del `.catala_en.md` |",
-        "| :--- | :--- |",
+        "| Módulo | Estado | `sha256` del `.catala_en.md` |",
+        "| :--- | :--- | :--- |",
     ]
-    lines += [f"| `{name}` | `{digest}` |" for name, digest in MODULE_SHA256.items()]
+    entries = coverage.load()
+    for name, digest in MODULE_SHA256.items():
+        state = coverage.state_of(vc.relative_module_path(name), entries)
+        lines.append(f"| `{name}` | `{state}` | `{digest}` |")
+    lines += ["", "Cobertura de los tickets legales relacionados, incluidos los que este smoke no ejecuta.", ""]
+    for prefix in ("W4-IS-", "W5-ISD-", "W5-ISD-GA-", "W4-SS-"):
+        group = [e for e in entries.values() if e.ticket.startswith(prefix) and e.ticket.removeprefix(prefix).isdigit()]
+        for state in sorted({e.state for e in group}):
+            tickets = ", ".join(sorted(e.ticket for e in group if e.state == state))
+            lines.append(f"- `{state}` → {tickets}")
     lines += [
         "",
         "Backend: `" + vc.BACKEND + "` del build de Catala (`_target/python`). Comandos:",
