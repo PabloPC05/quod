@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -197,6 +198,212 @@ def autonomos(payload: dict[str, Any]) -> dict[str, Any]:
     backend_name, _ = _backend_for(vertical_autonomos.LGSS)
     assessment = vertical_autonomos.evaluate_autonomo(case, backend=backend_name)
     return {"backend": backend_name, "assessment": _assessment_json(assessment), "comparison": vertical_autonomos.compare_reta_base_min_vs_max(case, backend=backend_name), "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def _autonomos_case(payload: dict[str, Any], *, estimation_method: str | None = None,
+                    reduced_quota: bool | None = None) -> tuple[vertical_autonomos.AutonomousCase, str]:
+    """Normalize the browser's euro inputs to the cents-based vertical contract."""
+    territory = payload.get("territory", "GA")
+    if not isinstance(territory, str) or territory.strip().upper() not in facts.SUPPORTED_IRPF_RESIDENCES:
+        raise ValueError("territory no soportado; elija una de las 15 comunidades disponibles")
+    euro_fields = {
+        "gross_business_income": "gross_business_income_cents",
+        "deductible_business_expenses": "deductible_business_expenses_cents",
+        "net_income_before_provisions": "net_income_before_provisions_cents",
+        "withheld": "withheld_cents", "quarter_net_income": "quarter_net_income_cents",
+        "prior_year_net_income": "prior_year_net_income_cents",
+        "social_security_contributions": "social_security_contributions_cents",
+        "iva_sales_taxable_base": "iva_sales_taxable_base_cents",
+        "iva_deductible_vat": "iva_deductible_vat_cents",
+        "iva_pending_compensation": "iva_pending_compensation_cents",
+    }
+    data: dict[str, Any] = {"case_id": str(payload.get("case_id", "web-autonomos"))}
+    for source, target in euro_fields.items():
+        # Also accept explicit *_cents values for clients using existing vertical endpoints.
+        if target in payload:
+            value = payload[target]
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{target} debe ser un entero de céntimos igual o superior a cero")
+            data[target] = value
+        else:
+            data[target] = _integer(payload, source) * EURO
+    for source, target in (("chosen_base", "chosen_base_cents"),
+                           ("provisional_contribution_base", "provisional_contribution_base_cents"),
+                           ("provisional_monthly_quota", "provisional_monthly_quota_cents")):
+        if source in payload:
+            data[target] = _integer(payload, source) * EURO
+    for key in ("days_registered", "annual_period_months", "applicable_bracket_index", "months_of_second_period_affected_by_reduction"):
+        if key in payload:
+            value = payload[key]
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{key} debe ser un entero igual o superior a cero")
+            data[key] = value
+    for key in ("chosen_base_cents", "provisional_contribution_base_cents", "provisional_monthly_quota_cents"):
+        if key in payload:
+            value = payload[key]
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{key} debe ser un entero de céntimos igual o superior a cero")
+            data[key] = value
+    for key in ("reduced_deduction_worker", "ex_officio_registration", "provisional_quota_paid_in_voluntary_period",
+                "income_tax_return_filed_with_declared_income", "second_period_spans_two_natural_years",
+                "prior_natural_year_income_below_interprofessional_wage"):
+        if key in payload:
+            if not isinstance(payload[key], bool): raise ValueError(f"{key} debe ser booleano")
+            data[key] = payload[key]
+    if data.get("annual_period_months", 12) not in range(1, 13):
+        raise ValueError("annual_period_months debe estar entre 1 y 12")
+    method = estimation_method or payload.get("estimation_method", "simplified")
+    if method not in {"normal", "simplified"}:
+        raise ValueError("estimation_method debe ser 'normal' o 'simplified'")
+    data["estimation_method"] = method
+    data["professional_activity"] = payload.get("professional_activity", True)
+    if not isinstance(data["professional_activity"], bool):
+        raise ValueError("professional_activity debe ser booleano")
+    flat = payload.get("reduced_quota_eligible", payload.get("tarifa_plana", False)) if reduced_quota is None else reduced_quota
+    if not isinstance(flat, bool):
+        raise ValueError("tarifa_plana debe ser booleano")
+    data["reduced_quota_eligible"] = flat
+    if flat and "applicable_bracket_index" not in payload:
+        data["applicable_bracket_index"] = 0
+    data["iva_sales_taxable_base_cents"] = data.get("iva_sales_taxable_base_cents", 0)
+    data["iva_deductible_vat_cents"] = data.get("iva_deductible_vat_cents", 0)
+    data["iva_pending_compensation_cents"] = data.get("iva_pending_compensation_cents", 0)
+    return vertical_autonomos.AutonomousCase(**data), territory.strip().upper()
+
+
+def _module_coverage(module: str) -> dict[str, Any]:
+    coverage = (ROOT / "docs" / "COVERAGE.md").read_text(encoding="utf-8")
+    state = None
+    for line in coverage.splitlines():
+        if module in line and line.lstrip().startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            found = next((cell.strip("`") for cell in cells if cell.strip("`") in vertical_coverage.STATES), None)
+            if found is not None:
+                state = found
+                break
+    return {"coverage_state": state, "auditado": state in {"auditado", "validado_aeat"},
+            "validado_aeat": state == "validado_aeat"}
+
+
+def autonomos_evaluate(payload: dict[str, Any]) -> dict[str, Any]:
+    case, territory = _autonomos_case(payload)
+    prorrata = payload.get("iva_prorrata_percent", 100)
+    if isinstance(prorrata, bool) or not isinstance(prorrata, int) or not 0 <= prorrata <= 100:
+        raise ValueError("iva_prorrata_percent debe ser un entero entre 0 y 100")
+    # Apply the declared percentage once to the VAT quota; Catala receives the resulting cents.
+    case = replace(case, iva_deductible_vat_cents=(case.iva_deductible_vat_cents * prorrata + 50) // 100)
+    iva_rate = payload.get("iva_rate_bps", 2100)
+    if isinstance(iva_rate, bool) or iva_rate not in {0, 400, 1000, 2100}:
+        raise ValueError("iva_rate_bps debe ser 0, 400, 1000 o 2100")
+    quarter = payload.get("quarter", 1)
+    if isinstance(quarter, bool) or not isinstance(quarter, int) or quarter not in range(1, 5):
+        raise ValueError("quarter debe ser un entero entre 1 y 4")
+    backend_name, backend = _backend_for(vertical_autonomos.LGSS, vertical_autonomos.LIRPF, vertical_autonomos.IVA)
+    assessment = vertical_autonomos.evaluate_autonomo(case, backend=backend_name)
+    values = assessment.values
+    # The existing IRPF vertical accepts net activity income as an explicit fact. This route
+    # reports its complete quota only when the caller supplied the facts needed for professional withholding.
+    irpf_result: dict[str, Any] = {"status": "unavailable", "reason": "la integración IRPF completa requiere los hechos personales y de retención profesional del Modelo 100"}
+    irpf_input = payload.get("irpf")
+    if isinstance(irpf_input, dict) and isinstance(irpf_input.get("professional_withholding"), dict):
+        from vertical_facts import ProfessionalWithholdingFacts
+        base = _case({"territory": territory, "birth_date": irpf_input.get("birth_date", "1985-06-15"), "salary": 0, "social_security": 0})
+        h = irpf_input["professional_withholding"]
+        withholding_facts = ProfessionalWithholdingFacts(
+            start_up_tax_period_index=h.get("start_up_tax_period_index", 5),
+            activity_exercised_in_year_before_start=h.get("activity_exercised_in_year_before_start", True),
+            start_up_conditions_communicated_to_payer=h.get("start_up_conditions_communicated_to_payer", False),
+            ceuta_or_melilla_deduction=False, four_supports_seven_percent=h.get("four_supports_seven_percent", False))
+        comp = replace(base.compensation, contract_kind="factura", gross_cents=case.gross_business_income_cents,
+                       professional_withholding=withholding_facts)
+        pension_cents = _integer(payload, "pension_plan_contribution") * EURO
+        irpf_case = replace(base, compensation=comp, business_income_cents=values["irpf_activity_net_income"],
+                            prevision_social_reduction_cents=pension_cents)
+        irpf_assessment = vertical_irpf.assess(irpf_case)
+        irpf_result = {"status": "calculated", "state_tax_cents": irpf_assessment.value("state_net_tax_liability"),
+                       "regional_tax_cents": irpf_assessment.value("regional_net_tax_liability"),
+                       "total_tax_cents": irpf_assessment.value("modelo100_total_net_tax_liability"),
+                       "box_traceability": _box_traceability(irpf_assessment), "notes": list(irpf_assessment.notes)}
+    iva_row = {"row": {"id": case.case_id, "inputs": {"scope": "vat_quarter", "quarter": payload.get("quarter", 1),
+        "rate_bps": iva_rate, "sales": [case.iva_sales_taxable_base_cents],
+        "intra_eu": [], "domestic_purchases": [case.iva_deductible_vat_cents * 10_000 // iva_rate] if iva_rate else [0],
+        "imports": 0, "surcharge_subset": 0, "carry": case.iva_pending_compensation_cents,
+        "apply_credit": case.iva_pending_compensation_cents > 0}, "boxes": {}}}
+    iva_result = vertical_iva_303.assess(iva_row, backend=bridge if backend_name == "c" else vertical_autonomos.vc)
+    reta_annual = values["reta_monthly_quota"] * case.annual_period_months
+    mod130 = {"obliged": values["mod130_obliged"], "payment_cents": values["mod130_payment"],
+              "period": "trimestral", "article": "LIRPF art. 99.7 y RIRPF arts. 109–112", "casilla": "Modelo 130"}
+    iva_json = _assessment_json(iva_result)
+    total_irpf = irpf_result.get("total_tax_cents")
+    return {"backend": backend_name, "territory": territory, "irpf_activity_net_income_cents": values["irpf_activity_net_income"],
+        "simplified_expenses_cents": values["irpf_simplified_expenses"],
+        "irpf": irpf_result, "modelo130": mod130,
+        "reta": {"computable_income_cents": values["reta_net_computable_income"], "monthly_average_cents": values["reta_monthly_average"],
+          "bracket_table": "reduced" if values["reta_reduced_table_applies"] else "general",
+          "bracket_index_parameter": case.applicable_bracket_index,
+          "bracket_selection_source": "parámetro explícito del caso; las tablas actuales son sintéticas",
+          "monthly_provisional_quota_cents": values["reta_monthly_quota"],
+          "monthly_definitive_quota_cents": values["reta_definitive_monthly_quota"], "annual_paid_cents": reta_annual,
+          "regularisation_difference_cents": values["reta_regularisation_difference"], "amount_due_cents": values["reta_amount_due"],
+          "refund_due_cents": values["reta_refund_due"], "reduced_quota_applies": case.reduced_quota_eligible,
+          "synthetic_parameters": True, "article": "LGSS arts. 308 y 38 ter LETA"},
+        "iva303": iva_json, "iva_prorrata_percent": prorrata,
+        "annual_iva_result_available": False,
+        "total_load": {"irpf_cents": total_irpf, "reta_annual_cents": reta_annual,
+          "iva_cash_impact_cents": iva_result.executed.get("amount_to_pay"),
+          "total_cents": None if total_irpf is None else total_irpf + reta_annual + iva_result.executed.get("amount_to_pay", 0)},
+        "module_verification": {"irpf": _module_coverage("business_direct_estimation.catala_en.md"),
+          "reta": {name: _module_coverage(f"src/lgss/2026/{name}.catala_en.md") for name in
+                   ("ss_reta_computable_income", "ss_reta_contribution", "ss_reta_annual_regularisation", "ss_reta_reduced_quota")},
+          "iva303": {name: _module_coverage(f"src/iva/2026/{name}.catala_en.md") for name in
+                     ("iva_tax_rate", "iva_period_settlement")}},
+        "traceability": {"business_net": "LIRPF arts. 27–30; Business_direct_estimation", "modelo130": "LIRPF art. 99.7; RIRPF arts. 109–112",
+          "reta": "LGSS art. 308; LETA art. 38 ter", "iva303": list(iva_result.scope_outputs)},
+        "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def autonomos_plan(payload: dict[str, Any]) -> dict[str, Any]:
+    base = dict(payload)
+    pension = _integer(payload, "pension_plan_contribution") * EURO
+    scenarios = {}
+    for method, reduced, name in (("simplified", False, "simplified_general"), ("normal", False, "normal_general"),
+                                  ("simplified", True, "simplified_reduced_quota")):
+        input_case = {**base, "estimation_method": method, "tarifa_plana": reduced,
+                      "pension_plan_contribution": pension // EURO}
+        evaluated = autonomos_evaluate(input_case)
+        backend_name = evaluated["backend"]
+        scenarios[name] = {"business_net_income_cents": evaluated["irpf_activity_net_income_cents"],
+            "simplified_expenses_cents": evaluated["simplified_expenses_cents"],
+            "irpf_total_cents": evaluated["irpf"].get("total_tax_cents"),
+            "reta_monthly_quota_cents": evaluated["reta"]["monthly_provisional_quota_cents"],
+            "modelo130_payment_cents": evaluated["modelo130"]["payment_cents"],
+            "iva_settlement_cents": evaluated["iva303"]["executed"].get("result"),
+            "pension_plan_contribution_cents": pension}
+    return {"backend": backend_name, "scenarios": scenarios, "cash_flow_note": "Modelo 130 es pago a cuenta del IRPF; el IVA se presenta como flujo de tesorería, no como coste fiscal definitivo.",
+            "validado_aeat": False, "validation_notice": VALIDATION_NOTICE}
+
+
+def import_autonomos(payload: dict[str, Any]) -> dict[str, Any]:
+    """Accept a small JSON export or typed Model 130/303 figures, then run the same evaluation."""
+    source = payload.get("data", payload)
+    if not isinstance(source, dict):
+        raise ValueError("data debe ser un objeto JSON")
+    merged = dict(source)
+    modelo130 = payload.get("modelo130")
+    modelo303 = payload.get("modelo303")
+    if modelo130 is not None:
+        if not isinstance(modelo130, dict): raise ValueError("modelo130 debe ser un objeto")
+        for field in ("quarter_net_income", "withheld", "gross_business_income"):
+            if field in modelo130: merged[field] = modelo130[field]
+    if modelo303 is not None:
+        if not isinstance(modelo303, dict): raise ValueError("modelo303 debe ser un objeto")
+        mapping = {"sales_taxable_base": "iva_sales_taxable_base", "deductible_vat": "iva_deductible_vat",
+                   "pending_compensation": "iva_pending_compensation", "rate_bps": "iva_rate_bps", "quarter": "quarter"}
+        for source_key, target in mapping.items():
+            if source_key in modelo303: merged[target] = modelo303[source_key]
+        if "prorrata_percent" in modelo303: merged["iva_prorrata_percent"] = modelo303["prorrata_percent"]
+    return {"imported": True, "source_sections": [name for name, value in (("modelo130", modelo130), ("modelo303", modelo303)) if value is not None],
+            "evaluation": autonomos_evaluate(merged)}
 
 
 def iva303(payload: dict[str, Any]) -> dict[str, Any]:
@@ -549,7 +756,9 @@ class Handler(BaseHTTPRequestHandler):
                   "/api/compare-filing": compare_filing, "/api/import-modelo100": import_modelo100,
                   "/api/review-past-return": review_return, "/api/historical-irpf": historical_irpf,
                   "/api/review-past-returns": review_returns,
-                  "/api/autonomos": autonomos, "/api/iva303": iva303, "/api/socios-sl": socios_sl,
+                  "/api/autonomos": autonomos, "/api/autonomos/evaluate": autonomos_evaluate,
+                  "/api/autonomos/plan": autonomos_plan, "/api/autonomos/import": import_autonomos,
+                  "/api/iva303": iva303, "/api/socios-sl": socios_sl,
                   "/api/patrimonio": patrimonio, "/api/donaciones": donaciones}
         if path not in routes:
             self._json(404, {"error": "ruta no encontrada"})

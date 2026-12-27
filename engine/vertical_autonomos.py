@@ -59,6 +59,7 @@ class AutonomousCase:
     net_income_before_provisions_cents: int = 60_000_00
     opts_for_art_26_reduction: bool = False
     professional_activity: bool = True
+    estimation_method: str = "simplified"
     withheld_percentage: str = "0.00"
     withheld_cents: int = 0
     quarter_net_income_cents: int = 10_000_00
@@ -153,13 +154,15 @@ def _rates(api: Any, rows: tuple[ContributionRate, ...], backend: str) -> Any:
 
 
 def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | bool]:
+    if case.estimation_method not in {"normal", "simplified"}:
+        raise ValueError("estimation_method debe ser 'normal' o 'simplified'")
     api.ensure(LGSS)
     api.ensure(LIRPF)
     api.ensure(IVA)
     business = api.run(
         "Business_direct_estimation", "DirectBusinessNetIncome", LIRPF,
         gross_business_income=api.money(case.gross_business_income_cents),
-        deductible_business_expenses=api.money(case.deductible_business_expenses_cents), simplified_modality_applies=api.boolean(True),
+        deductible_business_expenses=api.money(case.deductible_business_expenses_cents), simplified_modality_applies=api.boolean(case.estimation_method == "simplified"),
         opts_for_art_26_1_reduction=api.boolean(case.opts_for_art_26_reduction),
     )
     direct = _enum(api, "Ss_reta_computable_income", "SsIncomeEstimationMethod", "DirectEstimation", LGSS)
@@ -239,6 +242,10 @@ def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | b
         income_tax_return_filed_with_declared_income=api.boolean(case.income_tax_return_filed_with_declared_income),
         general_regime_group_7_minimum_base=api.money(case.general_regime_group_7_minimum_base_cents),
     )
+    definitive_quota = api.run(
+        "Ss_reta_contribution", "SsRetaMonthlyQuota", LGSS,
+        contribution_base=definitive.definitive_contribution_base, contingency_rates=rates,
+    )
     regularisation = api.run(
         "Ss_reta_annual_regularisation", "SsRetaAnnualRegularisation", LGSS,
         provisional_contribution_base=api.money(provisional_base),
@@ -246,11 +253,13 @@ def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | b
         contingency_rates=rates, months_of_the_regularised_period=api.integer(case.annual_period_months),
         provisional_quota_paid_in_the_voluntary_period=api.boolean(case.provisional_quota_paid_in_voluntary_period),
     )
-    simplified_expenses = api.run(
-        "Business_direct_estimation", "SimplifiedDirectExpenses", LIRPF,
-        net_income_before_provisions=api.money(case.net_income_before_provisions_cents),
-        opts_for_art_26_1_reduction=api.boolean(case.opts_for_art_26_reduction),
-    )
+    simplified_expenses = None
+    if case.estimation_method == "simplified":
+        simplified_expenses = api.run(
+            "Business_direct_estimation", "SimplifiedDirectExpenses", LIRPF,
+            net_income_before_provisions=api.money(case.net_income_before_provisions_cents),
+            opts_for_art_26_1_reduction=api.boolean(case.opts_for_art_26_reduction),
+        )
     mod130 = api.run(
         "Withholdings", "QuarterlyInstallmentsMod130", LIRPF,
         professional_activity=api.boolean(case.professional_activity),
@@ -292,11 +301,12 @@ def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | b
         "reta_monthly_quota": monthly_quota,
         "reta_reduced_quota_regularisation_applies": bool(reduced.regularisation_applies),
         "reta_definitive_base": _cents(definitive.definitive_contribution_base),
+        "reta_definitive_monthly_quota": _cents(definitive_quota.monthly_quota),
         "reta_regularisation_difference": _cents(regularisation.regularisation_difference),
         "reta_amount_due": _cents(regularisation.amount_due),
         "reta_refund_due": _cents(regularisation.refund_due),
         "irpf_activity_net_income": _cents(business.direct_business_net_income),
-        "irpf_simplified_expenses": _cents(simplified_expenses.provisions_and_hard_to_justify_expenses),
+        "irpf_simplified_expenses": 0 if simplified_expenses is None else _cents(simplified_expenses.provisions_and_hard_to_justify_expenses),
         "mod130_obliged": bool(mod130.installment_obliged),
         "mod130_payment": _cents(mod130.installment_payment),
         "iva_accrued_quota": _cents(iva_tax.accrued_vat_amount),
@@ -343,7 +353,7 @@ def compare_reta_base_min_vs_max(case: AutonomousCase, *, backend: str = "python
             "Business_direct_estimation", "DirectBusinessNetIncome", LIRPF,
             gross_business_income=api.money(case.gross_business_income_cents),
             deductible_business_expenses=api.money(case.deductible_business_expenses_cents + annual),
-            simplified_modality_applies=api.boolean(True),
+            simplified_modality_applies=api.boolean(case.estimation_method == "simplified"),
             opts_for_art_26_1_reduction=api.boolean(case.opts_for_art_26_reduction),
         )
         result[label] = {

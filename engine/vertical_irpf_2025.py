@@ -18,6 +18,9 @@ CCAA = "ccaa_2025"
 _REGIONS = {
     "GA": ("Galicia_scale_2025", "GaliciaGeneralScale2025", "Galicia_minimum_2025", "GaliciaTaxpayerAllowance2025"),
     "MD": ("Madrid_scale_2025", "MadridGeneralScale2025", "Madrid_minimum_2025", "MadridTaxpayerPersonalAllowance2025"),
+    "AN": ("Andalucia_scale_2025", "AndaluciaGeneralScale2025", "Andalucia_minimum_2025", "AndaluciaTaxpayerAllowance2025"),
+    "CT": ("Catalonia_scale_2025", "CataloniaGeneralScale2025", "Catalonia_minimum_2025", "CataloniaTaxpayerAllowance2025"),
+    "VC": ("Valencia_scale_2025", "ValenciaGeneralScale2025", "Valencia_minimum_2025", "ValenciaTaxpayerAllowance2025"),
 }
 
 
@@ -54,7 +57,10 @@ def _inputs(case_or_input: Any) -> dict[str, Any]:
         day, month, year = (int(part) for part in raw_birth.split("/"))
         birth = date(year, month, day)
         return {
-            "region": {"GALICIA": "GA", "MADRID": "MD"}.get(taxpayer.get("ccaa", "").upper(), taxpayer.get("ccaa", "")),
+            "region": {
+                "GALICIA": "GA", "MADRID": "MD", "ANDALUCÍA": "AN", "ANDALUCIA": "AN",
+                "CATALUÑA": "CT", "CATALUNA": "CT", "COMUNITAT VALENCIANA": "VC",
+            }.get(taxpayer.get("ccaa", "").upper(), taxpayer.get("ccaa", "")),
             "birth_date": birth,
             "gross_employment_cents": _box_cents(boxes.get("0003", 0)),
             "social_security_cents": _box_cents(boxes.get("0013", 0)),
@@ -232,11 +238,15 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         professional_athletes_mutuality_reduction=zero,
     )
     scale_mod, scale_scope, min_mod, min_scope = _REGIONS[region]
-    regional_minimum = chosen.run(
-        min_mod, min_scope, CCAA,
-        taxpayer_birth_date=chosen.date(birth.year, birth.month, birth.day),
-        accrual_date=chosen.date(accrual.year, accrual.month, accrual.day),
-    )
+    minimum_inputs = {} if region == "CT" else {
+        "taxpayer_birth_date": chosen.date(birth.year, birth.month, birth.day),
+        "accrual_date": chosen.date(accrual.year, accrual.month, accrual.day),
+    }
+    # Catalonia's 2025 taxpayer-minimum scope is a no-input constant. The C bridge only exposes
+    # scopes with generated input structs, so read this one scope through the Python target in C
+    # parity runs, then compare its plain integer output in the shared vertical calculation.
+    minimum_backend = vc if region == "CT" and backend == "c" else chosen
+    regional_minimum = minimum_backend.run(min_mod, min_scope, CCAA, **minimum_inputs)
     state_allowance = _value(taxpayer.taxpayer_personal_allowance)
     region_allowance = _value(regional_minimum.regional_taxpayer_personal_allowance)
     state_gross = chosen.run(

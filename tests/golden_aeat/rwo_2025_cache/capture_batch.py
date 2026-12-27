@@ -51,6 +51,15 @@ def spouse_case(income: int, ss: int, individual: bool) -> dict:
 
 
 CASES = [
+    ("andalucia_16000", taxpayer("ANDALUCÍA", 16000, 1040)),
+    ("andalucia_30000", taxpayer("ANDALUCÍA", 30000, 1950)),
+    ("andalucia_65000", taxpayer("ANDALUCÍA", 65000, 4225)),
+    ("cataluna_16000", taxpayer("CATALUÑA", 16000, 1040)),
+    ("cataluna_30000", taxpayer("CATALUÑA", 30000, 1950)),
+    ("cataluna_65000", taxpayer("CATALUÑA", 65000, 4225)),
+    ("valencia_16000", taxpayer("COMUNITAT VALENCIANA", 16000, 1040)),
+    ("valencia_30000", taxpayer("COMUNITAT VALENCIANA", 30000, 1950)),
+    ("valencia_65000", taxpayer("COMUNITAT VALENCIANA", 65000, 4225)),
     ("galicia_30000_pension_1500", {
         **taxpayer("GALICIA", 30000, 1950), "aportacion_plan_pensiones": 1500,
     }),
@@ -90,10 +99,11 @@ def write_manifest(manifest: dict) -> None:
 
 
 def main() -> None:
-    if MIN_DELAY_MS != 2500 or len(CASES) > MAX_CASES:
-        raise RuntimeError("Capture guard failed: delay must be 2500 ms and batch <= 12 cases")
     manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
     existing = {item["case_id"]: item for item in manifest["cases"]}
+    pending = [case_id for case_id, _ in CASES if case_id not in existing]
+    if MIN_DELAY_MS < 2500 or len(pending) > MAX_CASES:
+        raise RuntimeError("Capture guard failed: delay must be >= 2500 ms and pending batch <= 12 cases")
 
     manifest["minimum_delay_ms"] = MIN_DELAY_MS
     manifest["capture_batch_limit"] = MAX_CASES
@@ -214,6 +224,7 @@ def main() -> None:
             values[code] = cents(summary[label])
         entry = {
             "case_id": case_id, "input": input_data, "input_file": input_path.name,
+            "input_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest(),
             "cache_key": next(iter(new_cache_keys)),
             "response_file": response_path.name,
             "response_sha256": hashlib.sha256(response_bytes).hexdigest(),
@@ -228,7 +239,7 @@ def main() -> None:
             entry["status_note"] = "The CLI recorded the requested contribution field, but input_applied.casillas omitted 0465 and 0505 matched the no-pension baseline; do not use this as pension evidence."
         manifest["cases"].append(entry)
         write_manifest(manifest)
-        cache_file.unlink(missing_ok=True)
+        (ROOT / f"{entry['cache_key']}.json").unlink(missing_ok=True)
         print(f"captured {case_id}: {values}", flush=True)
 
 

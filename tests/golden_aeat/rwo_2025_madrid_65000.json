@@ -49,7 +49,12 @@
     "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
     "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
     "Madrid_scale_2025.MadridGeneralScale2025.general_taxable_base": 58775,
-    "Madrid_scale_2025.MadridGeneralScale2025.minimum_in_general_base": 5956.65
+    "Madrid_scale_2025.MadridGeneralScale2025.minimum_in_general_base": 5956.65,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.general_taxable_base": 58775.0,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.savings_taxable_base": 0,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.regional_personal_and_family_allowance": 5956.65,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.article_68_2_to_68_5_deductions": 0,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.regional_deductions": []
   },
   "expected_boxes": {
     "Employment_net_2025.NetEmploymentIncome2025.net_employment_income": {
@@ -87,6 +92,10 @@
     "Madrid_scale_2025.MadridGeneralScale2025.regional_general_gross_tax": {
       "value": 7442.97,
       "aeat_line": "Renta WEB Open 2025, casilla 0546: Cuota íntegra autonómica."
+    },
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.regional_net_tax_liability": {
+      "value": 7442.97,
+      "aeat_line": "Renta WEB Open 2025, casilla 0571: Cuota líquida autonómica incrementada."
     }
   },
   "case_status": "official_aeat_example"

@@ -6,12 +6,12 @@
       "indexed": true,
       "legalize_path": "es-an/ea/BOE-A-2021-17915.md",
       "modules_by_state": {
-        "auditado": 18,
+        "auditado": 16,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 0
+        "validado_aeat": 2
       },
       "modules_in_src": 18,
       "modules_progress_bar": "████████████████████",
@@ -366,12 +366,12 @@
       "indexed": true,
       "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
       "modules_by_state": {
-        "auditado": 17,
+        "auditado": 15,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 0
+        "validado_aeat": 2
       },
       "modules_in_src": 17,
       "modules_progress_bar": "████████████████████",
@@ -414,12 +414,12 @@
       "indexed": true,
       "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
       "modules_by_state": {
-        "auditado": 30,
+        "auditado": 28,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 0
+        "validado_aeat": 2
       },
       "modules_in_src": 30,
       "modules_progress_bar": "████████████████████",
@@ -510,12 +510,12 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
-        "auditado": 28,
+        "auditado": 27,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 1,
-        "validado_aeat": 2
+        "validado_aeat": 3
       },
       "modules_in_src": 31,
       "modules_progress_bar": "███████████████████▓",
@@ -654,12 +654,12 @@
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "modules_by_state": {
-        "auditado": 30,
+        "auditado": 29,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 2
+        "validado_aeat": 3
       },
       "modules_in_src": 32,
       "modules_progress_bar": "████████████████████",
@@ -2089,17 +2089,17 @@
       "ccaa": null,
       "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
       "counts": {
-        "auditado": 10,
-        "auditado_with_auditor_report": 10,
+        "auditado": 12,
+        "auditado_with_auditor_report": 12,
         "computational": 197,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 16,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 3,
-        "pendiente": 187,
-        "pendiente_with_code": 3,
-        "pendiente_with_module": 3,
+        "pendiente": 185,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 1,
         "pendiente_without_module": 184,
         "planned_only": 0,
         "total": 213,
@@ -2114,8 +2114,8 @@
       "norm_id": "LIS_27_2014",
       "percentages": {
         "non_computational_of_total": 7.5,
-        "verified_of_computational": 5.1,
-        "verified_of_total": 4.7,
+        "verified_of_computational": 6.1,
+        "verified_of_total": 5.6,
         "with_module_of_computational": 6.6,
         "with_module_of_total": 6.1
       },
@@ -2642,12 +2642,12 @@
     "2": {
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
-        "auditado": 350,
+        "auditado": 342,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 4
+        "validado_aeat": 12
       },
       "modules_in_src": 354,
       "modules_progress_bar": "████████████████████",
@@ -2670,29 +2670,29 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 34,
+        "auditado": 35,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 20,
+        "pendiente": 19,
         "validado_aeat": 0
       },
       "modules_in_src": 54,
       "modules_progress_bar": "████████████▓▓▓▓▓▓░░",
       "modules_total_scope": 57,
-      "modules_verified_pct": 59.6,
+      "modules_verified_pct": 61.4,
       "modules_with_effective_catala": 50,
       "planned_without_src_file": 3,
       "precepts_by_state": {
-        "auditado": 54,
+        "auditado": 56,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 38,
+        "pendiente": 36,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
       "precepts_progress_bar": "████████████▓▓▓▓▓▓░░",
-      "precepts_verified_pct": 58.7,
+      "precepts_verified_pct": 60.9,
       "wave": "4"
     },
     "5": {
@@ -3134,7 +3134,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Andalucia_scale_2025",
               "module_path": "src/ccaa/2025/andalucia/andalucia_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -3177,7 +3177,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Andalucia_minimum_2025",
               "module_path": "src/ccaa/2025/andalucia/andalucia_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -6272,7 +6272,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Catalonia_scale_2025",
               "module_path": "src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -6308,7 +6308,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Catalonia_minimum_2025",
               "module_path": "src/ccaa/2025/cataluna/catalonia_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -7323,7 +7323,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Galicia_tax_liability_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md",
               "ticket_ids": []
@@ -7380,7 +7380,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Galicia_tax_liability_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md",
               "ticket_ids": []
@@ -8464,7 +8464,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_regional_settlement_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md",
               "ticket_ids": []
@@ -8880,7 +8880,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_regional_settlement_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md",
               "ticket_ids": []
@@ -11484,7 +11484,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Valencia_scale_2025",
               "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_scale_2025.catala_en.md",
               "ticket_ids": []
@@ -11527,7 +11527,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Valencia_minimum_2025",
               "module_path": "src/ccaa/2025/comunitat_valenciana/valencia_minimum_2025.catala_en.md",
               "ticket_ids": []
@@ -17868,14 +17868,14 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Galicia_tax_liability_2025",
               "module_path": "src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md",
               "ticket_ids": []
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Madrid_regional_settlement_2025",
               "module_path": "src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md",
               "ticket_ids": []
@@ -18849,7 +18849,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_taxable_base",
               "module_path": "src/lis/2026/lis_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -18859,7 +18859,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "be474b6d7c06a519d6c95cae43558328968faadd71935b9d4c1139e7b391ca2a",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Concepto y determinación de la base imponible."
         },
         "art-11": {
@@ -18871,7 +18871,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Lis_taxable_base",
               "module_path": "src/lis/2026/lis_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -18897,7 +18897,7 @@
             }
           ],
           "precept_sha256": "a3f55a5969f6f222eecff6992a18c95538c9c120765d65d926f1a576d59ab9d4",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Imputación temporal. Inscripción contable de ingresos y gastos."
         },
         "art-12": {
@@ -21614,7 +21614,7 @@
       "auditor_report_present": false,
       "ccaa": "andalucia",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Andalucia_minimum_2025",
@@ -21639,7 +21639,7 @@
       "auditor_report_present": false,
       "ccaa": "andalucia",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Andalucia_scale_2025",
@@ -21664,7 +21664,7 @@
       "auditor_report_present": false,
       "ccaa": "cataluna",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Catalonia_minimum_2025",
@@ -21689,7 +21689,7 @@
       "auditor_report_present": false,
       "ccaa": "cataluna",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Catalonia_scale_2025",
@@ -21714,7 +21714,7 @@
       "auditor_report_present": false,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Valencia_minimum_2025",
@@ -21739,7 +21739,7 @@
       "auditor_report_present": false,
       "ccaa": "comunitat_valenciana",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Valencia_scale_2025",
@@ -21814,7 +21814,7 @@
       "auditor_report_present": false,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Galicia_tax_liability_2025",
@@ -21878,7 +21878,7 @@
       "auditor_report_present": false,
       "ccaa": "madrid",
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_regional_settlement_2025",
@@ -37183,7 +37183,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_taxable_base",
@@ -37525,15 +37525,15 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 410,
-      "auditado_without_auditor_json": 70,
+      "auditado_with_auditor_json": 411,
+      "auditado_without_auditor_json": 62,
       "by_state": {
-        "auditado": 480,
+        "auditado": 473,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 21,
-        "validado_aeat": 11
+        "pendiente": 20,
+        "validado_aeat": 19
       },
       "planned_without_src_file": 3,
       "skeletons_only": 4,
@@ -37543,22 +37543,22 @@
     "percentages": {
       "non_computational_of_total": 6.1,
       "verified_of_computational": 9.4,
-      "verified_of_total": 8.8,
+      "verified_of_total": 8.9,
       "with_module_of_computational": 10.0,
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 649,
-      "auditado_with_auditor_report": 455,
+      "auditado": 651,
+      "auditado_with_auditor_report": 457,
       "computational": 6898,
       "contrastado": 0,
       "en_curso": 0,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6249,
-      "pendiente_with_code": 30,
-      "pendiente_with_module": 38,
+      "pendiente": 6247,
+      "pendiente_with_code": 28,
+      "pendiente_with_module": 36,
       "pendiente_without_module": 6211,
       "planned_only": 0,
       "total": 7343,

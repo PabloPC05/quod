@@ -8,60 +8,70 @@
   ],
   "edge_classes_verified": [
     "negative_money",
-    "boundary_dates",
+    "zero_divisor",
     "empty_and_singleton_list",
-    "zero_divisor"
+    "boundary_dates"
   ],
   "decisions": [
     {
       "article": "10.1 y 10.3",
-      "summary": "La base devuelve un estado discriminado y publica importes solo con entradas certificadas; un estado indeterminado no se sustituye por cero.",
-      "adr": "038 §17.2"
+      "summary": "El módulo suma las correcciones al resultado contable y resta la compensación de BIN, preservando importes negativos. El estado discriminado solo publica amounts cuando ambas certificaciones están acreditadas, conforme a ADR 038 §17.2.",
+      "adr": "038 §17.2; 003 §4.1"
     },
     {
       "article": "11.4",
-      "summary": "La renta del período se deriva de la renta fiscal y los vencimientos exigibles; el ajuste temporal resta la renta contabilizada del período. Las magnitudes compuestas permanecen en `decimal` hasta la conversión final.",
-      "adr": "038 §1, §3 y §4 bis; 003 §3.d"
+      "summary": "La elegibilidad exige más de un año medido desde el devengo de la operación; la proporción se calcula sobre la contraprestación exigible y se aplica a operation_rent. Los acumulados convierten cada producto money × decimal una sola vez, y el importe del período resta acumulados ya redondeados.",
+      "adr": "038 §1–4; 003 §2.1, §2.2 y §3.d"
     },
     {
       "article": "11.3.1.º",
-      "summary": "El ordinal 2.º deriva el conjunto de períodos afectados y requiere evidencia completa; sin ella no publica cifra. La reversión del 11.5 queda excluida y conserva propietario único.",
-      "adr": "038 §17 y §18; 039 §5"
+      "summary": "La excepción contable compara los cierres de los períodos impositivos derivados de las fechas y exige evidencia completa solo para la dirección asimétrica. La reversión de los arts. 11.5 y 11.6 queda fuera del módulo y conserva propietario único en W4-IS-11.",
+      "adr": "038 §17.3, §17.9 y §18; 039 §5"
     },
     {
       "article": null,
-      "summary": "La `catala-metadata` y la huella r7 de W4-IS-07 coinciden con la revisión congelada del backlog.",
+      "summary": "La catala-metadata embebida conserva exactamente la huella r7 congelada en el backlog: e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4.",
       "adr": "038 §18"
     }
   ],
   "open_doubts": [
     {
-      "article": "11.4, párrafo segundo, y 10.5",
-      "summary": "Si coinciden varias entradas incoherentes, se publica el estado de la primera condición evaluada. El orden está documentado y no cambia resultados para entradas coherentes.",
+      "article": "10.1 y 10.3",
+      "summary": "No se fija en los tests la prioridad del estado cuando faltan a la vez la certificación de correcciones y la del límite de compensación. El código publica AdjustmentsNotCertifiedComplete primero; en ambos órdenes amounts permanece Absent, por lo que no cambia una cifra consumible.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md --file src/lis/2026/lis_non_deductible_expenses.catala_en.md --file src/lis/2026/lis_related_party_transactions.catala_en.md --file src/lis/2026/lis_loss_offset.catala_en.md --file src/lis/2026/lis_taxable_base.catala_en.md --file src/lis/2026/lis_instalment_payment.catala_en.md",
+      "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
-      "duration_seconds": 11.6
+      "duration_seconds": 76.47
     },
     {
-      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend ocaml src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_taxable_base.catala_en.md",
       "status": "ok",
-      "duration_seconds": 20.4
+      "duration_seconds": 1.56
     },
     {
-      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend python src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l363 --backend ocaml src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": 17.2
+      "duration_seconds": 3.27
     },
     {
-      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l316 --backend c src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md src/lis/tests/test_lis_loss_offset_oracle.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md src/lis/tests/test_lis_instalment_payment.catala_en.md src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l363 --backend python src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": 450.0
+      "duration_seconds": 3.27
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l363 --backend c src/lis/tests/test_lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.73
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

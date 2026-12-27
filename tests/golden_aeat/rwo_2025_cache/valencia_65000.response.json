@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_6IJGQteqndxUi-aVP7W9Rg",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "COMUNITAT VALENCIANA"
+    },
+    "casillas": {
+      "0003": 65000,
+      "0013": 4225
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 16701.81,
+    "Total ingresos íntegros computables": 65000,
+    "Rendimiento neto": 58775,
+    "Rendimiento neto reducido": 58775,
+    "Base imponible general": 58775,
+    "Base liquidable general": 58775,
+    "Base liquidable general sometida a gravamen": 58775,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 6105,
+    "Cuota íntegra estatal": 8196.88,
+    "Cuota íntegra autonómica": 8504.93,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 8196.88,
+    "Cuota líquida autonómica": 8504.93,
+    "Cuota líquida estatal incrementada": 8196.88,
+    "Cuota líquida autonómica incrementada": 8504.93,
+    "Cuota líquida incrementada total": 16701.81,
+    "Cuota resultante de la autoliquidación": 16701.81,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 16701.81,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 58775,
+    "0519": 5550,
+    "0520": 6105,
+    "0545": 8196.88,
+    "0546": 8504.93,
+    "0595": 0
+  },
+  "cached": false
+}

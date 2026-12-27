@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_tXbJuD24JW0LX7RWJuEyzA",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "CATALUÑA"
+    },
+    "casillas": {
+      "0003": 16000,
+      "0013": 1040
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 56.44,
+    "Total ingresos íntegros computables": 16000,
+    "Rendimiento neto": 12960,
+    "Rendimiento neto reducido": 5847,
+    "Base imponible general": 5847,
+    "Base liquidable general": 5847,
+    "Base liquidable general sometida a gravamen": 5847,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5550,
+    "Cuota íntegra estatal": 28.22,
+    "Cuota íntegra autonómica": 28.22,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 28.22,
+    "Cuota líquida autonómica": 28.22,
+    "Cuota líquida estatal incrementada": 28.22,
+    "Cuota líquida autonómica incrementada": 28.22,
+    "Cuota líquida incrementada total": 56.44,
+    "Cuota resultante de la autoliquidación": 56.44,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 56.44,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 5847,
+    "0519": 5550,
+    "0520": 5550,
+    "0545": 28.22,
+    "0546": 28.22,
+    "0595": 0
+  },
+  "cached": false
+}

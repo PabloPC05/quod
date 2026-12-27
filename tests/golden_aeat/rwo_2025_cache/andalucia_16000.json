@@ -1,0 +1,15 @@
+{
+  "declarante": {
+    "nif": "12345678Z",
+    "nombre": "PRUEBA QUOD",
+    "ecivil": "SOLTERO/A",
+    "fnac": "01/01/1990",
+    "sexo": "H",
+    "ccaa": "ANDALUCÍA"
+  },
+  "individual": true,
+  "casillas": {
+    "0003": 16000,
+    "0013": 1040
+  }
+}

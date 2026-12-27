@@ -1,4 +1,4 @@
-# Interfaz local de Quod para particulares
+# Interfaz local de Quod para particulares y autónomos
 
 Servidor HTTP y página autocontenida, sin dependencias externas. Desde la raíz del repositorio:
 
@@ -67,6 +67,34 @@ Las verticales integradas admiten JSON con importes en céntimos (salvo los endp
 existentes, cuyos perfiles usan euros enteros). El campo `backend` identifica `c` o `python`; las
 respuestas nuevas incluyen `validado_aeat: false` y `validation_notice`.
 
+## Autónomos · Fase 2
+
+La pestaña **Autónomos (Fase 2)** acepta importes en euros enteros y permite elegir estimación
+directa normal/simplificada, residencia en una de las 15 CCAA de régimen común, actividad profesional,
+retenciones, datos RETA, cuota reducida, prorrata declarada y datos trimestrales de IVA. Los botones de ejemplo cargan
+un profesional con retención, comercio sin retención y alta nueva con cuota reducida.
+
+`POST /api/autonomos/evaluate` devuelve actividad neta, estado de IRPF estatal/autonómico, Modelo 130,
+RETA (tramo paramétrico, cuota provisional, regularización anual) e IVA 303 con casillas disponibles.
+Importes de entrada normales son euros; también se aceptan los campos explícitos `*_cents` como
+céntimos. El bloque opcional `irpf.professional_withholding` aporta los hechos del art. 95.1 RIRPF;
+si falta, la respuesta deja la cuota IRPF como `unavailable` en vez de inferirla.
+
+`POST /api/autonomos/plan` compara estimación directa simplificada y normal, cuota reducida frente a
+régimen general y el efecto del pago Modelo 130 en caja. Acepta `pension_plan_contribution` en euros.
+`POST /api/autonomos/import` acepta `data`, `modelo130` y `modelo303` como objetos JSON; adapta las
+casillas de resumen y devuelve la misma evaluación. El resultado anual del IVA se marca como no
+disponible hasta recibir los cuatro períodos; no se presenta el trimestre como total anual.
+
+La cadena RETA sigue usando los parámetros sintéticos definidos por `engine/vertical_autonomos.py`;
+no son tablas oficiales 2026. La liquidación de IVA presenta las casillas producidas por los scopes
+conectados y deja el resto como `null`/gaps. El estado de verificación se publica módulo a módulo y
+`validado_aeat` permanece falso.
+
+```bash
+curl -s http://127.0.0.1:8765/api/autonomos/evaluate -H 'Content-Type: application/json' -d '{"territory":"GA","estimation_method":"simplified","gross_business_income":52000,"deductible_business_expenses":14000,"net_income_before_provisions":38000,"quarter_net_income":9500,"iva_sales_taxable_base":13000,"iva_deductible_vat":1900,"iva_rate_bps":2100,"professional_activity":true,"irpf":{"birth_date":"1985-06-15","professional_withholding":{"start_up_tax_period_index":5,"activity_exercised_in_year_before_start":true,"start_up_conditions_communicated_to_payer":false,"four_supports_seven_percent":false}}}'
+```
+
 ```bash
 curl -s http://127.0.0.1:8765/api/historical-irpf -H 'Content-Type: application/json' -d '{"tax_year":2022,"region":"MD","gross_employment_cents":4200000,"social_security_cents":270000}'
 curl -s http://127.0.0.1:8765/api/autonomos -H 'Content-Type: application/json' -d '{"case_id":"ejemplo","gross_business_income_cents":3600000,"net_income_before_provisions_cents":6000000,"quarter_net_income_cents":1000000}'
@@ -79,5 +107,6 @@ curl -s http://127.0.0.1:8765/api/donaciones -H 'Content-Type: application/json'
 Endpoints: `GET /`, `GET /api/health`, `GET /api/territories`, `POST /api/evaluate`,
 `POST /api/optimize`, `POST /api/compare-filing`, `POST /api/import-modelo100`,
 `POST /api/review-past-return`, `POST /api/historical-irpf`, `POST /api/autonomos`,
+`POST /api/autonomos/evaluate`, `POST /api/autonomos/plan`, `POST /api/autonomos/import`,
 `POST /api/review-past-returns`,
 `POST /api/iva303`, `POST /api/socios-sl`, `POST /api/patrimonio` y `POST /api/donaciones`.

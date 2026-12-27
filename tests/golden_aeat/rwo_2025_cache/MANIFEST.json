@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "simulator": "AEAT Renta WEB Open 2025 (PARE-RW25)",
-  "capture_date_utc": "2026-12-23",
+  "capture_date_utc": "2026-12-27",
   "minimum_delay_ms": 2500,
   "cache_directory": "tests/golden_aeat/rwo_2025_cache",
-  "case_count": 17,
+  "case_count": 26,
   "cases": [
     {
       "case_id": "galicia_30000",
@@ -641,6 +641,321 @@
       },
       "capture_status": "blocked_or_incomplete_rwo_result",
       "status_note": "Input was recorded by the CLI, but RWO returned 0505=0 and zero quotas, unlike the 30,000 € no-descendant baseline; the valid-NIF live widget summary included 'Contenido improcedente'. Do not use this as a tax comparison."
+    },
+    {
+      "case_id": "andalucia_16000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "ANDALUCÍA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "input_file": "andalucia_16000.json",
+      "input_sha256": "b8490840cf51a0c6d52f9af2749dd94458a5b179d73b4944d7b308574f095a46",
+      "cache_key": "5cb9c6c7763281a271cdfd5659eb647834213c0dfa7e56b32facdc34f75490c0",
+      "response_file": "andalucia_16000.response.json",
+      "response_sha256": "f72aefd212fe953df99cca860283de6d0a6bd948c4395325aae5078246f5d74e",
+      "captured_at_utc": "2026-12-27T11:52:15+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 584700,
+        "0519": 555000,
+        "0520": 579000,
+        "0545": 2822,
+        "0546": 542,
+        "0570": 2822,
+        "0571": 542,
+        "0595": 3364
+      }
+    },
+    {
+      "case_id": "andalucia_30000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "ANDALUCÍA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "input_file": "andalucia_30000.json",
+      "input_sha256": "2ca5685e408868d4581f807f59fb1feba59cdadc8ed07badf06a39283f44efd1",
+      "cache_key": "521310ce61183cba5d919eb901a64c4bb3851d7ec2258f274c771c0d4f86d929",
+      "response_file": "andalucia_30000.response.json",
+      "response_sha256": "74dde17c79ef80147c739b075fb3621a91678af1bab3556a5b61ee0db50b9684",
+      "captured_at_utc": "2026-12-27T11:53:12+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 579000,
+        "0545": 246300,
+        "0546": 239945,
+        "0570": 246300,
+        "0571": 239945,
+        "0595": 486245
+      }
+    },
+    {
+      "case_id": "andalucia_65000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "ANDALUCÍA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 65000,
+          "0013": 4225
+        }
+      },
+      "input_file": "andalucia_65000.json",
+      "input_sha256": "796ceff4e25a9acac0e9bdd17fd3bf0a4a6a90fb697d71e746c5fac562bfb959",
+      "cache_key": "f102880895e86ab9ee96f54d92cd34bfd736acd5df4643e285170c2ef1980df4",
+      "response_file": "andalucia_65000.response.json",
+      "response_sha256": "a0ee1d7ecd1a421d0467c5efe715a7058b199bcadb3c7ab6bd9dd101fa9fc21f",
+      "captured_at_utc": "2026-12-27T11:53:50+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 5877500,
+        "0519": 555000,
+        "0520": 579000,
+        "0545": 819688,
+        "0546": 813333,
+        "0570": 819688,
+        "0571": 813333,
+        "0595": 1633021
+      }
+    },
+    {
+      "case_id": "cataluna_16000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "CATALUÑA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "input_file": "cataluna_16000.json",
+      "input_sha256": "28c22ba0cf7a2757ec90fff4a61bc392cf3633e04a5911b31fe03f685fe5cdfd",
+      "cache_key": "d6ce36a977738f4b4c178c27f1375d91e49430af75304cbe4cebf2bc31de43b5",
+      "response_file": "cataluna_16000.response.json",
+      "response_sha256": "bf9bc54031634621e9a6a93acdb9b664f9ae8cccc028462fcaa7ac903579c8c7",
+      "captured_at_utc": "2026-12-27T11:54:28+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 584700,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 2822,
+        "0546": 2822,
+        "0570": 2822,
+        "0571": 2822,
+        "0595": 5644
+      }
+    },
+    {
+      "case_id": "cataluna_30000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "CATALUÑA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "input_file": "cataluna_30000.json",
+      "input_sha256": "83a47fb5e8240e22a99483e7c757c72e3af94f7aa4c66be718dac9e8398bde8c",
+      "cache_key": "f852c332bf08ece155b9a30c643439c456f9098835e5d806e8fbf752d5374caf",
+      "response_file": "cataluna_30000.response.json",
+      "response_sha256": "a00cb910d1c5c3db28efd308edbb4dd2af7ff4505d22f5962225690341723a6e",
+      "captured_at_utc": "2026-12-27T11:55:05+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 249575,
+        "0570": 246300,
+        "0571": 249575,
+        "0595": 495875
+      }
+    },
+    {
+      "case_id": "cataluna_65000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "CATALUÑA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 65000,
+          "0013": 4225
+        }
+      },
+      "input_file": "cataluna_65000.json",
+      "input_sha256": "3a68ec8ef93d75b2b71fb753426655de6d05edb8412053b1694030f6ac606f7e",
+      "cache_key": "adbc43220934f87f914169a9be687623396f73bde44f4317959a66d4c917ce65",
+      "response_file": "cataluna_65000.response.json",
+      "response_sha256": "59f6e55838246d3ea328e64196c61cb3a778abc5e9e55afd33eee4d0a65cad2f",
+      "captured_at_utc": "2026-12-27T11:55:43+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 5877500,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 819688,
+        "0546": 864938,
+        "0570": 819688,
+        "0571": 864938,
+        "0595": 1684626
+      }
+    },
+    {
+      "case_id": "valencia_16000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "COMUNITAT VALENCIANA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 16000,
+          "0013": 1040
+        }
+      },
+      "input_file": "valencia_16000.json",
+      "input_sha256": "c268bc537c924cd39b93b88969d0f4b9e421ed4b2390b881917a31d12d9a5874",
+      "cache_key": "1f02a882b8e627d7732ff57a4b3c3a275615fe58bddbd6bf8eeb7cde711ffb3f",
+      "response_file": "valencia_16000.response.json",
+      "response_sha256": "64f4fba4bf6064d8d9ce42ac6c83f4f79cc1e2eb1b757238da92602c844a8930",
+      "captured_at_utc": "2026-12-27T11:56:21+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 584700,
+        "0519": 555000,
+        "0520": 610500,
+        "0545": 2822,
+        "0546": 0,
+        "0570": 2822,
+        "0571": 0,
+        "0595": 2822
+      }
+    },
+    {
+      "case_id": "valencia_30000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "COMUNITAT VALENCIANA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 30000,
+          "0013": 1950
+        }
+      },
+      "input_file": "valencia_30000.json",
+      "input_sha256": "80b33cb9ac96d72a60fc6a680521ccdad66df8dab37a0fcecfa603d55bba49fb",
+      "cache_key": "1f9df210c36f38805d2559a6eac6b138c3480e3fb957868795a0e551eb29e8bc",
+      "response_file": "valencia_30000.response.json",
+      "response_sha256": "61a62b16bcf79fdbfdeb489e524bbc623681357a9ecdfc6e2f5cbb2189a3f3d6",
+      "captured_at_utc": "2026-12-27T11:56:58+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 610500,
+        "0545": 246300,
+        "0546": 233805,
+        "0570": 246300,
+        "0571": 233805,
+        "0595": 480105
+      }
+    },
+    {
+      "case_id": "valencia_65000",
+      "input": {
+        "declarante": {
+          "nif": "12345678Z",
+          "nombre": "PRUEBA QUOD",
+          "ecivil": "SOLTERO/A",
+          "fnac": "01/01/1990",
+          "sexo": "H",
+          "ccaa": "COMUNITAT VALENCIANA"
+        },
+        "individual": true,
+        "casillas": {
+          "0003": 65000,
+          "0013": 4225
+        }
+      },
+      "input_file": "valencia_65000.json",
+      "input_sha256": "d027a3f4d0d9ee14b1a3b4c328018348c76b644d0b36834a0c447fcf81a589ab",
+      "cache_key": "0db3c0ef18ab52ec679f78f8f25ceb82e308a3936f5b69067ab1792b4f67f90b",
+      "response_file": "valencia_65000.response.json",
+      "response_sha256": "e015774ae920bc44715e877b3ac5d525a6d6e5c4c0f6c5fd72f5d3655bbbcea4",
+      "captured_at_utc": "2026-12-27T11:57:36+00:00",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 5877500,
+        "0519": 555000,
+        "0520": 610500,
+        "0545": 819688,
+        "0546": 850493,
+        "0570": 819688,
+        "0571": 850493,
+        "0595": 1670181
+      }
     }
   ],
   "casilla_extraction": {
@@ -666,14 +981,14 @@
       "covered_facts": [
         "Modalidad individual/conjunta con cónyuge residente en Madrid; importes de trabajo y SS indicados en input"
       ],
-      "limitations": [
-        "La captura 50.000 € cada uno representa 100.000 € y 8.450 € de SS en casillas agregadas de la declaración conjunta; la UI no atribuye esos importes por separado a cada cónyuge.",
-        "Los casos individuales de cónyuges capturan al declarante; no se suma una segunda autoliquidación individual."
-      ],
       "blocked_or_incomplete": {
         "pension_plan_contribution": "For all three pension attempts, input_applied recorded the requested amount separately but casillas lacked 0465; 0505 matched the no-pension baseline. These responses are preserved but not treated as pension evidence.",
         "minimum_allocation": "RWO's normalized result for the three descendant attempts has base 0505 and quotas at 0 despite input_applied listing income, SS and family fields; one live widget summary exposed the label 'Contenido improcedente'. These responses are preserved but not treated as valid tax results."
-      }
+      },
+      "limitations": [
+        "La captura 50.000 € cada uno representa 100.000 € y 8.450 € de SS en casillas agregadas de la declaración conjunta; la UI no atribuye esos importes por separado a cada cónyuge.",
+        "Los casos individuales de cónyuges capturan al declarante; no se suma una segunda autoliquidación individual."
+      ]
     }
   },
   "capture_batch_limit": 12,
