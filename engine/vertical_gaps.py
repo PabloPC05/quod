@@ -62,14 +62,14 @@ GAPS: tuple[Gap, ...] = (
             "—tipo único cuando `single_tax_rate_applies`, escala real tramo a tramo cuando "
             "`scale_applies`, nunca el 25 % testigo—, la cuota íntegra del art. 30.1 y, cuando el "
             "llamador acredita el caso nulo de bonificaciones y deducciones y la no sujeción al "
-            "art. 30 bis, la cuota líquida ordinaria del art. 30.2. Siguen fuera el resto del "
-            "art. 30.2, la cuota líquida mínima del art. 30 bis y la cuota diferencial con los pagos "
-            "a cuenta. Los adaptadores `Lis_gross_tax` y `Lis_net_tax` siguen en `pendiente`"
+            "art. 30 bis, la cuota líquida ordinaria del art. 30.2. Con `payments_on_account`, "
+            "W4-IS-08 contrasta los pagos fraccionados del art. 40.2 o 40.3. El puerto resta los "
+            "pagos acreditados y las retenciones anuales para publicar la diferencial aparte de la carga. "
+            "Los adaptadores `Lis_gross_tax` y `Lis_net_tax` siguen en `pendiente`"
         ),
         unlocks=(
-            "integrar los pagos fraccionados de W4-IS-08 y cerrar la diferencial. Para "
-            "el resto del art. 30.2, los módulos de bonificaciones y deducciones y el de la "
-            "tributación mínima; la líquida ordinaria no se sustituye por la íntegra"
+            "declarar los pagos completos y la modalidad. Quedan fuera la DA 14.ª, el art. 40.3 "
+            "sin tipo único, los ajustes del art. 30.2 y la cuota mínima del art. 30 bis"
         ),
     ),
     Gap(
@@ -104,12 +104,13 @@ GAPS: tuple[Gap, ...] = (
         module="src/lirpf/2026/exemptions_and_accrual.catala_en.md",
         blocks=("irpf_estatal", "irpf_autonomico"),
         route_behaviour=(
-            "`TemporalImputation` publica la condición del aplazamiento y la fecha de imputación, "
-            "pero no el importe de cada período: la ruta no prorratea por su cuenta"
+            "con opción expresa y plazo superior a un año comprobado por `TemporalImputation`, "
+            "la ruta contrasta el reparto declarado con la ganancia y los cobros. Catala liquida "
+            "el IRPF por ejercicio. A partir de 2027 proyecta solo la venta con los módulos de 2026"
         ),
         unlocks=(
-            "una salida de renta imputable por período en el contrato del art. 14.2.d) o el reparto "
-            "declarado como hecho con su prueba"
+            "aportar `deferred_price_election` y `deferred_gain_schedule_cents`. Para liquidaciones "
+            "definitivas posteriores hacen falta los hechos y la normativa de cada ejercicio"
         ),
     ),
     Gap(
@@ -174,10 +175,10 @@ GAPS: tuple[Gap, ...] = (
         module="src/lgt/2026/lgt_late_payment_interest.catala_en.md",
         blocks=("orden",),
         route_behaviour=(
-            "S1 y S3 tienen el mismo resultado económico con distinto reparto temporal: la ruta "
-            "publica la diferencia y **no ordena** mientras el tiempo no cueste nada"
+            "la comparación S1/S3 publica el punto `van` de cobros menos IRPF e IS común, "
+            "descontados por ejercicio al año de la venta. Los demás huecos mantienen cerrado el orden global"
         ),
-        unlocks="tipo de descuento declarado como hecho. El interés de demora de S6 no valora un aplazamiento pactado",
+        unlocks="declarar el tipo anual `discount_rate` y determinar todas las cuotas de ambos escenarios",
     ),
     Gap(
         id="G-10",

@@ -109,7 +109,7 @@ OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
     ),
     (
         "cuota diferencial del IS, pagos a cuenta y retenciones",
-        "el smoke no integra los pagos fraccionados de W4-IS-08. La cuota líquida determinada no es "
+        "las alternativas no aportan los pagos acreditados de W4-IS-08. La cuota líquida determinada no es "
         "la cuota a ingresar y no se suma como si lo fuera",
     ),
     (
@@ -163,8 +163,8 @@ LIMITS: tuple[str, ...] = (
     "ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual",
     "la cuota íntegra del IS (art. 30.1) y la líquida ordinaria del art. 30.2 se publican solo en el "
     "caso acreditado nulo de bonificaciones y deducciones; las bonificaciones, las deducciones, la "
-    "cuota líquida mínima del art. 30 bis, la cuota diferencial y los pagos a cuenta no están "
-    "modelados, así que la líquida publicada no es la cuota a ingresar",
+    "cuota líquida mínima del art. 30 bis quedan fuera. Sin hechos de pagos a cuenta el puerto "
+    "mantiene pendiente la diferencial en las dos alternativas",
     "el perímetro es **deliberadamente parcial**: faltan la cuota diferencial del IS, los pagos a "
     "cuenta, la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y "
     "la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los "

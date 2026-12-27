@@ -122,7 +122,7 @@ queda fuera, y por qué el total no se publica:
 | Pieza fuera del perímetro | Por qué no está |
 | :--- | :--- |
 | cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2 | la ruta solo publica la líquida ordinaria cuando el hecho acredita que no procede ninguna bonificación ni deducción y que la entidad no tributa al art. 30 bis; el resto del art. 30.2 no está modelado |
-| cuota diferencial del IS, pagos a cuenta y retenciones | el smoke no integra los pagos fraccionados de W4-IS-08. La cuota líquida determinada no es la cuota a ingresar y no se suma como si lo fuera |
+| cuota diferencial del IS, pagos a cuenta y retenciones | las alternativas no aportan los pagos acreditados de W4-IS-08. La cuota líquida determinada no es la cuota a ingresar y no se suma como si lo fuera |
 | cuota marginal de Seguridad Social (RETA y Régimen General) | este hecho laboral carece de los datos del administrador para RETA. El coste real ya está dentro del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja |
 | IVA | el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios. Los hechos tampoco acreditan IVA deducible |
 | el donante como contribuyente | el donante del hecho B no es actor de este perímetro: el smoke no le liquida el ISD ni declara por él |
@@ -159,7 +159,7 @@ no declara equivalencia entre dos hechos distintos.
 ## 8. Límites
 
 - ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual
-- la cuota íntegra del IS (art. 30.1) y la líquida ordinaria del art. 30.2 se publican solo en el caso acreditado nulo de bonificaciones y deducciones; las bonificaciones, las deducciones, la cuota líquida mínima del art. 30 bis, la cuota diferencial y los pagos a cuenta no están modelados, así que la líquida publicada no es la cuota a ingresar
+- la cuota íntegra del IS (art. 30.1) y la líquida ordinaria del art. 30.2 se publican solo en el caso acreditado nulo de bonificaciones y deducciones; las bonificaciones, las deducciones, la cuota líquida mínima del art. 30 bis quedan fuera. Sin hechos de pagos a cuenta el puerto mantiene pendiente la diferencial en las dos alternativas
 - el perímetro es **deliberadamente parcial**: faltan la cuota diferencial del IS, los pagos a cuenta, la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los términos presentes estén determinados, y el subtotal no es la carga completa
 - la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; el smoke no ejecuta por separado `W5-ISD-02` para acreditar al contribuyente
 - la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`

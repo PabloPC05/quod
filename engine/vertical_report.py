@@ -29,8 +29,10 @@ declararon y lo que los hechos dicen, y aplica las reglas de publicación.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from fractions import Fraction
 
 import trust_budget as trust
 import vertical_catala as vc
@@ -57,6 +59,7 @@ PERSON_TAXES = (
     "tributos_locales",
 )
 COMPANY_TAXES = ("impuesto_sociedades", "iva", "tributos_locales")
+IRPF = ("irpf_estatal", "irpf_autonomico")
 
 
 @dataclass(frozen=True)
@@ -68,6 +71,11 @@ class Comparison:
     timing_differences: tuple[str, ...]
     points: tuple[delta.DeltaPoint, ...]
     reasons: tuple[str, ...]
+
+    @property
+    def van(self) -> delta.DeltaPoint | None:
+        """VAN conjunto en la misma estructura de importes y diferencia del contrato JSON."""
+        return next((p for p in self.points if p.tax == "van"), None)
 
     def as_json(self) -> dict[str, object]:
         return {
@@ -455,6 +463,16 @@ def _not_applicable(tax: str, actor: str, exercise: int, detail: str) -> states.
     )
 
 
+def _projection(case: Case, year: int) -> Case:
+    """Solo la venta. No repetir nóminas, pérdidas, reducciones ni retenciones de origen."""
+    return Case(
+        exercise=year, accrual_date=date(year, 12, 31), person=replace(case.person, exercise=year),
+        company=case.company, transmission=case.transmission, collections=case.collections,
+        deferred_price_election=case.deferred_price_election,
+        deferred_gain_schedule_cents=case.deferred_gain_schedule_cents,
+    )
+
+
 def build(
     case: Case,
     *,
@@ -523,21 +541,19 @@ def build(
                 )
             notes.append(f"cadena del IRPF no ejecutada: {error}")
 
-    # Ejercicios que el caso roza y no están modelados (imputación temporal)
-    extra_exercises: list[tuple[int, str]] = []
+    # Imputación temporal. Una proyección solo acredita los dos términos del IRPF.
+    extra_exercises: dict[int, str] = {}
+    projected_terms: tuple[states.Term, ...] = ()
     imputation_note: str | None = None
     deferred: irpf.Imputation | None = None
     try:
         if case.compensation is not None and case.compensation.exigibility_date is not None:
             imputation = irpf.impute_income(case, case.compensation.exigibility_date)
             if imputation.imputed_tax_year != case.exercise:
-                extra_exercises.append(
-                    (
-                        imputation.imputed_tax_year,
-                        "art. 14.1 LIRPF: la retribución se imputa al ejercicio de exigibilidad "
-                        f"({case.compensation.exigibility_date.isoformat()}); ese ejercicio no está "
-                        "en los hechos aportados (G-04)",
-                    )
+                extra_exercises[imputation.imputed_tax_year] = (
+                    "art. 14.1 LIRPF: la retribución se imputa al ejercicio de exigibilidad "
+                    f"({case.compensation.exigibility_date.isoformat()}); ese ejercicio no está "
+                    "en los hechos aportados (G-04)"
                 )
                 imputation_note = imputation.detail
         deferred = irpf.installment_condition(case)
@@ -550,38 +566,50 @@ def build(
         )
         if case.deferred_price_election is True:
             for exercise in later:
-                extra_exercises.append(
-                    (
-                        exercise,
+                if exercise in extra_exercises:
+                    # Otra renta pendiente en ese mismo año impide liquidar solo la venta.
+                    continue
+                if case.scheduled_gain:
+                    extra_exercises[exercise] = "G-04: no se pudo comprobar el reparto de la ganancia"
+                    if assessment is None:
+                        continue
+                    try:
+                        projection = assess(_projection(case, exercise))
+                    except (irpf.FactsIncomplete, vc.BridgeUnavailable, vc.ScopeError) as error:
+                        extra_exercises[exercise] = f"G-04: {error}"
+                        continue
+                    projected_terms += projection.terms
+                    notes.append(f"{exercise} · proyección del IRPF de la venta con módulos de 2026, "
+                                 "misma residencia y sin otras rentas ni deducciones del ejercicio de origen")
+                    extra_exercises[exercise] = "el calendario solo acredita la ganancia del art. 14.2.d)"
+                else:
+                    extra_exercises[exercise] = (
                         "art. 14.2.d) LIRPF: la opción está ejercida y la condición del aplazamiento se "
                         "cumple, pero el reparto de la renta por períodos no está en la salida del "
-                        "módulo (G-04)",
+                        "módulo (G-04)"
                     )
-                )
         elif case.deferred_price_election is None:
             for exercise in later:
-                extra_exercises.append(
-                    (
-                        exercise,
-                        "art. 14.2.d) LIRPF: la opción de imputar por cobros la ejerce el "
-                        "contribuyente y los hechos no dicen si se ejerció; además, aunque se "
-                        "ejerciera, el reparto de la renta por períodos no está en la salida del "
-                        "módulo (G-04)",
-                    )
+                extra_exercises.setdefault(
+                    exercise,
+                    "art. 14.2.d) LIRPF: la opción de imputar por cobros la ejerce el "
+                    "contribuyente y los hechos no dicen si se ejerció; además, aunque se "
+                    "ejerciera, el reparto de la renta por períodos no está en la salida del "
+                    "módulo (G-04)",
                 )
         else:
             notes.append(
                 "art. 14.2.d) descartado por el contribuyente: el precio aplazado no cambia la "
                 f"imputación de {case.exercise} y no hay cuota que publicar en {', '.join(str(y) for y in later)}"
             )
-    seen: set[tuple[int, str]] = set()
-    for exercise, reason in extra_exercises:
-        if (exercise, reason) in seen:
-            continue
-        seen.add((exercise, reason))
+    for exercise, reason in extra_exercises.items():
         # El perímetro de ese ejercicio se publica completo: si solo se nombraran los dos IRPF, el
         # resto de impuestos del socio se leería como inexistente en un ejercicio que no es el suyo.
         for tax in PERSON_TAXES:
+            projected = next((t for t in projected_terms if t.exercise == exercise and t.tax == tax), None)
+            if projected is not None:
+                term_list.append(projected)
+                continue
             extra_reason = reason
             if tax not in {"irpf_estatal", "irpf_autonomico"}:
                 extra_reason = (
@@ -708,9 +736,17 @@ def build(
                                           reason="territorio, período o cifra de negocios incompatibles con el IS del caso")
     else:
         company_result = company_port.company_tax(company_request)
-    term_list.append(company_result.as_term(
+    company_term = company_result.as_term(
         "impuesto_sociedades", case.company.id, case.exercise, "cuota líquida ordinaria del IS"
-    ))
+    )
+    term_list.append(company_term)
+    for item in company_result.determinations:
+        if (item.name == "impuesto_sociedades.cuota_diferencial" and item.amount_cents is not None
+                and company_term.amount_cents is not None):
+            flow_list.append(states.Flow(
+                case.company.id, case.exercise, "pago_a_cuenta", company_term.amount_cents - item.amount_cents,
+                detail="retenciones, ingresos a cuenta y pagos fraccionados acreditados del IS",
+            ))
     for tax, reason in (
         (
             "iva",
@@ -727,13 +763,19 @@ def build(
     # ------------------------------------------------------------------ #
     # Escenarios, comparaciones y delta marginal
     # ------------------------------------------------------------------ #
-    baseline_case = case.with_compensation(None)
+    cash_case = replace(case, collections=None, deferred_price_election=False, deferred_gain_schedule_cents=None)
+    combined_terms = tuple(term_list)
     baseline_terms: tuple[states.Term, ...] = ()
-    if assessment is not None and case.compensation is not None:
+    if assessment is not None and (case.compensation is not None or case.discount_rate is not None or case.scheduled_gain):
         try:
-            baseline_terms = assess(baseline_case).terms
+            baseline_terms = assess(cash_case.with_compensation(None)).terms
+            if case.scheduled_gain:
+                # El primer par compara S1 con S1+S2. No mezclar la imputación de S3.
+                combined_terms = assess(cash_case).terms + tuple(
+                    t for t in term_list if t.exercise == case.exercise and t.tax not in IRPF
+                )
         except (irpf.FactsIncomplete, vc.BridgeUnavailable, vc.ScopeError):  # pragma: no cover
-            baseline_terms = ()
+            combined_terms = ()
 
     sale, both = scen.first_pair(case, scenarios)
     work = scen.find(scenarios, "S2")
@@ -745,11 +787,14 @@ def build(
     # es equivalente si los hechos lo permiten (misma caja por actor, mismas participaciones y mismo
     # canal); cuando no lo es, se publica la diferencia y no se ordena.
     comparisons.append(
-        _compare_scenarios(sale, both, baseline_terms, tuple(term_list))
+        _compare_scenarios(sale, both, baseline_terms, combined_terms)
     )
-    # Mismo hecho (la venta) con distinto reparto temporal: el resultado es equivalente y el orden
-    # depende del coste de caja y del reparto por períodos, que no están.
-    comparisons.append(_compare_scenarios(sale, deferred_sale, baseline_terms, ()))
+    if case.discount_rate is None and not case.scheduled_gain:
+        comparisons.append(_compare_scenarios(sale, deferred_sale, baseline_terms, ()))
+    else:
+        comparisons.append(_sale_comparison(
+            case, sale, deferred_sale, baseline_terms, projected_terms, company_term, deferred, assess,
+        ))
     # Misma retribución con distinta exigibilidad: el socio y la sociedad no coinciden de ejercicio.
     comparisons.append(_compare_scenarios(work, deferred_work, (), ()))
 
@@ -825,11 +870,70 @@ def _delta_points(
     return tuple(points)
 
 
+def _sale_comparison(
+    case: Case, sale: scen.Scenario, deferred_sale: scen.Scenario,
+    baseline: tuple[states.Term, ...], projected: tuple[states.Term, ...],
+    company: states.Term, condition: irpf.Imputation | None, assess,
+) -> Comparison:
+    """S1 y S3 excluyen el trabajo de S2. El IS declarado del ejercicio es común a ambos."""
+    candidate: tuple[states.Term, ...] = ()
+    plan = case.collections
+    ready = (
+        sale.admissible and deferred_sale.admissible and sale.signature.same_result_as(deferred_sale.signature)
+        and condition is not None and condition.imputed_tax_year == case.exercise and plan is not None
+        and (not condition.deferral_exceeds_one_year or case.deferred_price_election is False or case.scheduled_gain)
+        and all(day.year >= case.exercise and type(cents) is int and cents > 0 for day, cents in plan.instalments)
+    )
+    expected = {("impuesto_sociedades", case.company.id, case.exercise)}
+    if ready:
+        years = {case.exercise}
+        try:
+            if case.scheduled_gain:
+                years.update(day.year for day, _ in plan.instalments)
+                candidate = assess(case.with_compensation(None)).terms + projected
+                # El contrafactual al contado no tiene transmisión en años posteriores.
+                for year in sorted(years - {case.exercise}):
+                    empty = _projection(case, year)
+                    baseline += assess(replace(empty, transmission=None, collections=None,
+                                               deferred_price_election=False, deferred_gain_schedule_cents=None)).terms
+            else:
+                candidate = baseline
+        except (irpf.FactsIncomplete, vc.BridgeUnavailable, vc.ScopeError):
+            ready = False
+        expected.update((tax, case.person.id, year) for year in years for tax in IRPF)
+    baseline += (company,)
+    candidate += (company,)
+    for terms in (baseline, candidate):
+        keys = {(t.tax, t.actor, t.exercise) for t in terms}
+        if keys != expected or len(keys) != len(terms) or any(t.state is not states.State.DETERMINED for t in terms):
+            ready = False
+    if not ready or case.discount_rate is None:
+        return _compare_scenarios(sale, deferred_sale, baseline, candidate, missing_sale_terms=not ready)
+    factor = 1 + Fraction(Decimal(str(case.discount_rate)))
+
+    def present_value(scenario: scen.Scenario, terms: tuple[states.Term, ...]) -> int:
+        # La huella solo distingue ejercicios. Caja y cuotas se valoran al año de origen,
+        # sin un segundo descuento de retenciones ni redondeo por flujo.
+        receipts = sum(cents / factor ** (year - case.exercise) for _, year, cents in scenario.signature.cash)
+        taxes = sum(t.amount_cents / factor ** (t.exercise - case.exercise) for t in terms)
+        return round(receipts - taxes)
+
+    van = delta.DeltaPoint(
+        "van", f"{case.person.id} + {case.company.id}", case.exercise,
+        present_value(sale, baseline), present_value(deferred_sale, candidate), states.State.DETERMINED,
+        f"VAN de cobros menos IRPF e IS común, sin S2, al tipo anual declarado {case.discount_rate}",
+    )
+    return _compare_scenarios(sale, deferred_sale, baseline, candidate, van=van)
+
+
 def _compare_scenarios(
     baseline: scen.Scenario,
     candidate: scen.Scenario,
     baseline_terms: tuple[states.Term, ...],
     candidate_terms: tuple[states.Term, ...],
+    *,
+    van: delta.DeltaPoint | None = None,
+    missing_sale_terms: bool = False,
 ) -> Comparison:
     reasons: list[str] = []
     if not baseline.admissible or not candidate.admissible:
@@ -844,11 +948,15 @@ def _compare_scenarios(
         reasons.append(
             "resultado económico distinto: se publica la diferencia, no se ordena"
         )
-    if timing:
+    if missing_sale_terms:
+        reasons.append("G-09: faltan hechos o cuotas determinadas de S1 y S3 para calcular el VAN")
+    elif timing and van is None:
         reasons.append(
             "mismo resultado con distinto reparto temporal y sin coste de caja declarado (G-09)"
         )
     points = _delta_points(baseline_terms, candidate_terms)
+    if van is not None:
+        points += (van,)
     if any(p.state is states.State.UNAVAILABLE for p in points):
         reasons.append("hay términos sin cifra en la comparación (G-01, G-02 o G-04)")
     return Comparison(

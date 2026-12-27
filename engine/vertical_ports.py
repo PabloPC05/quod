@@ -29,8 +29,8 @@ rige es la escala del art. 29.1, y ese valor es el 25 por ciento testigo. El pue
 **La íntegra y la líquida se publican por separado.** La cuota íntegra del art. 30.1 la calcula
 `LisGrossTax` y la líquida ordinaria del art. 30.2 la calcula `LisNetTax` solo en el caso acreditado
 nulo de bonificaciones y deducciones; ninguna se multiplica ni se minora en Python. La líquida
-publicada tampoco es la cuota a ingresar: la diferencial, los pagos a cuenta y las retenciones no
-tienen *scope*.
+publicada tampoco es la cuota a ingresar. La diferencial concilia la líquida con las retenciones
+declaradas y los pagos acreditados contrastados con W4-IS-08.
 
 Los contratos `IS07_CONTRACT` y `ISD_CONTRACT` de este módulo no son documentación suelta: son la
 lista de entradas y salidas que la ruta necesita, y `vertical_gaps` los publica tal cual en
@@ -41,7 +41,7 @@ los tres digan lo mismo).
 from __future__ import annotations
 
 import calendar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any, Protocol, Sequence
 
@@ -273,6 +273,37 @@ COMPANY_FACT_TICKETS: dict[str, tuple[str, ...]] = {
 
 
 @dataclass(frozen=True)
+class PriorPeriodInstalment:
+    """Art. 40.2. El llamador completa, en su caso, los doce meses de referencia."""
+
+    paid_cents: int
+    prior_period_gross_tax_cents: int
+    prior_period_deductions_and_bonuses_cents: int
+    prior_period_withholdings_and_payments_on_account_cents: int
+
+
+@dataclass(frozen=True)
+class PeriodInstalment:
+    """Art. 40.3. Magnitudes acumuladas hasta el vencimiento."""
+
+    paid_cents: int
+    partial_period_taxable_base_cents: int
+    period_bonuses_cents: int
+    withholdings_and_payments_on_account_cents: int
+
+
+@dataclass(frozen=True)
+class CompanyPayments:
+    """Relación completa de pagos acreditados, en orden, y retenciones anuales sin fraccionados."""
+
+    withholdings_and_payments_on_account_cents: int
+    net_turnover_previous_twelve_months_cents: int
+    entity_under_article_29_4_or_5: bool
+    period_instalment_option_exercised: bool
+    instalments: tuple[PriorPeriodInstalment | PeriodInstalment, ...]
+
+
+@dataclass(frozen=True)
 class CompanyTaxFacts:
     """Hechos del Impuesto sobre Sociedades que los *scope* del ticket necesitan.
 
@@ -325,6 +356,7 @@ class CompanyTaxFacts:
     # Art. 30 bis: la entidad está obligada a la tributación mínima. `None` es «no consta» y no
     # autoriza a publicar la líquida ordinaria como cuota del ejercicio.
     entity_subject_to_article_30_bis: bool | None = None
+    payments_on_account: CompanyPayments | None = None
 
     def __post_init__(self) -> None:
         # Solo contradicciones: dos hechos que no pueden ser verdad a la vez, o un importe que no
@@ -569,7 +601,7 @@ class CatalaCompanyTaxPort:
     módulo y el estado de `docs/COVERAGE.md`. La cuota **líquida** del art. 30.2 solo se determina en
     el caso acreditado nulo de bonificaciones y deducciones (`LisNetTax`); fuera de él el término se
     publica `unavailable` con `cuota_liquida_is` y la íntegra sigue publicada como `determinations`.
-    El puerto no multiplica ni minora nada en Python: cada magnitud sale de su *scope*.
+    W4-IS-08 contrasta cada pago acreditado. El saldo se publica aparte de la carga.
 
     **La íntegra no es la líquida.** La cuota del art. 30.1 se publica con nombre propio
     (`impuesto_sociedades.cuota_integra`) y **nunca** como importe del término mientras falte la
@@ -929,15 +961,98 @@ class CatalaCompanyTaxPort:
             net_cents,
             evidence=(net_evidence,),
         )
-        return PortResult(
+        ordinary = PortResult(
             state=states.State.DETERMINED,
             amount_cents=net_cents,
-            # La cuota diferencial y los pagos a cuenta siguen sin *scope*: la líquida publicada no
-            # es la cuota a ingresar y el término lo dice con la pieza que falta.
             blocked_by=("cuota_diferencial_is",),
             evidence=evidence_with_gross + (net_evidence,),
             determinations=determinations_with_gross + (net_determination,),
         )
+        payments = self.facts.payments_on_account
+        if payments is None:
+            return ordinary
+        try:
+            paid, proof = _lis_payments(payments, rate)
+        except (vc.BridgeUnavailable, vc.ScopeError) as error:
+            return replace(ordinary, reason=f"sin diferencial del IS: {error}",
+                           blocked_by=("cuota_diferencial_is", "W4-IS-08"))
+        balance = net_cents - paid
+        # El saldo es una conciliación, no una salida ficticia del módulo del modelo 202.
+        reconciliation = states.Evidence(
+            "contrato", "impuesto_sociedades.cuota_diferencial",
+            f"cuota líquida ordinaria ({net_cents}) menos pagos acreditados ({paid}), en céntimos",
+            value_cents=balance,
+        )
+        differential = Determination(
+            reconciliation.reference, states.State.DETERMINED, balance,
+            evidence=(net_evidence, *proof, reconciliation),
+        )
+        return replace(ordinary, blocked_by=(), evidence=(*ordinary.evidence, *proof, reconciliation),
+                       determinations=(*ordinary.determinations, differential))
+
+
+def _lis_payments(facts: CompanyPayments, rate: Any) -> tuple[int, tuple[states.Evidence, ...]]:
+    module = "Lis_instalment_payment"
+    scope = "LisInstalmentPaymentObligation"
+    withheld = facts.withholdings_and_payments_on_account_cents
+    turnover = facts.net_turnover_previous_twelve_months_cents
+    if (type(withheld) is not int or type(turnover) is not int
+            or type(facts.entity_under_article_29_4_or_5) is not bool
+            or type(facts.period_instalment_option_exercised) is not bool or facts.instalments is None):
+        raise vc.ScopeError("faltan hechos del art. 40 o retenciones del ejercicio")
+    if min(withheld, turnover) < 0 or len(facts.instalments) > 3:
+        raise PortIncoherent("retenciones, cifra de negocios o número de pagos fuera de dominio")
+    obligation = vc.run(
+        module, scope, LIS_PACKAGE,
+        entity_under_article_29_4_or_5=vc.boolean(facts.entity_under_article_29_4_or_5),
+        net_turnover_previous_twelve_months=vc.money(turnover),
+        period_instalment_option_exercised=vc.boolean(facts.period_instalment_option_exercised),
+    )
+    required = obligation.instalment_payment_required.value
+    current = obligation.period_instalment_modality_applies.value
+    proof = [
+        states.Evidence("hecho", "payments_on_account.withholdings_and_payments_on_account_cents",
+                        "retenciones e ingresos a cuenta del ejercicio", value_cents=withheld),
+        vc.evidence(module, scope, "instalment_payment_required", f"obligación de pago = {required}"),
+        vc.evidence(module, scope, "period_instalment_modality_applies", f"art. 40.3 = {current}"),
+    ]
+    if not required and facts.instalments:
+        raise PortIncoherent("pagos declarados para una entidad exenta del art. 40.1")
+    if current and turnover >= 1_000_000_000:
+        raise vc.ScopeError("la DA 14.ª queda fuera del contrato de W4-IS-08")
+    paid = 0
+    for index, item in enumerate(facts.instalments, 1):
+        if not isinstance(item, PeriodInstalment if current else PriorPeriodInstalment):
+            raise PortIncoherent("el pago declarado contradice la modalidad del art. 40")
+        if any(type(value) is not int for value in vars(item).values()):
+            raise vc.ScopeError(f"faltan importes del pago fraccionado {index}")
+        if isinstance(item, PeriodInstalment):
+            if not rate.single_tax_rate_applies or rate.scale_applies:
+                raise vc.ScopeError("el art. 40.3 necesita un tipo único, no el testigo de la escala")
+            scope = "LisPeriodInstalmentPayment"
+            result = vc.run(
+                module, scope, LIS_PACKAGE,
+                partial_period_taxable_base=vc.money(item.partial_period_taxable_base_cents),
+                applicable_tax_rate=rate.single_tax_rate,
+                period_bonuses=vc.money(item.period_bonuses_cents),
+                withholdings_and_payments_on_account=vc.money(item.withholdings_and_payments_on_account_cents),
+                prior_instalments_of_the_period=vc.money(paid),
+            )
+        else:
+            scope = "LisPriorPeriodInstalmentPayment"
+            result = vc.run(
+                module, scope, LIS_PACKAGE,
+                prior_period_gross_tax=vc.money(item.prior_period_gross_tax_cents),
+                prior_period_deductions_and_bonuses=vc.money(item.prior_period_deductions_and_bonuses_cents),
+                prior_period_withholdings_and_payments_on_account=vc.money(
+                    item.prior_period_withholdings_and_payments_on_account_cents),
+            )
+        payment = vc.reading(module, scope, result, "instalment_payment_amount")
+        if item.paid_cents < 0 or item.paid_cents != payment.value:
+            raise PortIncoherent(f"el pago acreditado {index} no concuerda con W4-IS-08")
+        paid += item.paid_cents
+        proof.append(payment.evidence(f"pago fraccionado {index} acreditado"))
+    return withheld + paid, tuple(proof)
 
 
 @dataclass(frozen=True)
@@ -1408,13 +1523,15 @@ IS07_CONTRACT: dict[str, object] = {
         "LisTaxRate",
         "LisGrossTax",
         "LisNetTax",
+        "LisInstalmentPaymentObligation",
+        "LisPriorPeriodInstalmentPayment",
+        "LisPeriodInstalmentPayment",
     ),
     "status": (
         "módulos fusionados en `main` y ejecutados por `CatalaCompanyTaxPort`: la base del art. 10 "
         "(W4-IS-07), el régimen de tipos del art. 29 (W4-IS-06), la cuota íntegra del art. 30.1 "
         "(W4-IS-30) y la cuota líquida ordinaria del art. 30.2 en el caso acreditado nulo "
-        "(`Lis_net_tax`), con los hechos declarados uno a uno (`None` es «no consta»); la cuota "
-        "diferencial y los pagos a cuenta siguen sin *scope*"
+        "(`Lis_net_tax`) y los pagos fraccionados de W4-IS-08 con hechos declarados"
     ),
     "required_inputs": (
         "resultado contable del ejercicio y agregado de correcciones con su procedencia: sin ellos "
@@ -1436,6 +1553,9 @@ IS07_CONTRACT: dict[str, object] = {
         "art. 30.2 y art. 30 bis: acreditación declarada de que no procede ninguna bonificación ni "
         "deducción sobre la cuota íntegra y de que la entidad no está obligada a la tributación "
         "mínima; sin esos dos hechos la cuota líquida no se publica y la íntegra sí",
+        "para la diferencial, `payments_on_account` declara retenciones e ingresos a cuenta anuales, "
+        "cifra de negocios de doce meses, exclusión y opción del art. 40 y lista completa de pagos "
+        "acreditados en orden con los datos del art. 40.2 o 40.3. Una lista vacía acredita ausencia de pagos",
     ),
     "required_outputs": (
         "renta del período antes de compensar: la publica `LisTaxableBase` como "
@@ -1450,24 +1570,25 @@ IS07_CONTRACT: dict[str, object] = {
         "cuota líquida ordinaria del art. 30.2: la publica `LisNetTax` como "
         "`impuesto_sociedades.cuota_liquida` y es el importe del término, solo en el caso acreditado "
         "nulo de bonificaciones y deducciones y con la entidad no sujeta al art. 30 bis",
-        "cuota diferencial, pagos a cuenta y retenciones del IS: ningún *scope* las publica todavía",
+        "`impuesto_sociedades.cuota_diferencial` concilia la líquida con las retenciones e ingresos "
+        "a cuenta y los pagos fraccionados contrastados con `Lis_instalment_payment`",
     ),
     "current_gap": (
-        "la cuota diferencial del IS y sus pagos a cuenta no tienen *scope* propio: la cuota líquida "
-        "ordinaria que publica `Lis_net_tax` no es la cuota a ingresar y el puerto no la presenta "
-        "como tal. Fuera del caso acreditado nulo, el resto del art. 30.2 (bonificaciones y "
+        "la diferencial es una conciliación de importes con evidencia de sus componentes. W4-IS-08 "
+        "no cubre la DA 14.ª y la modalidad del art. 40.3 requiere un tipo único. Fuera del caso "
+        "acreditado nulo, el resto del art. 30.2 (bonificaciones y "
         "deducciones) y la tributación mínima del art. 30 bis siguen sin módulo, y la líquida se "
         "declara ausente con su nombre en vez de aproximarse"
     ),
     "unlocked_by": (
-        "un *scope* de la cuota diferencial y de los pagos a cuenta (arts. 17, 40 y 41) y, para el "
+        "hechos completos y pagos coincidentes con W4-IS-08 y, para el "
         "resto del art. 30.2, los módulos de bonificaciones y deducciones y el de la tributación "
         "mínima; la líquida ordinaria no se sustituye por la íntegra ni al revés"
     ),
     "route_behaviour": (
         "El término `impuesto_sociedades` es `determined` con la cuota líquida ordinaria cuando el "
         "llamador acredita el caso nulo del art. 30.2 y la entidad no tributa al art. 30 bis, con "
-        "`cuota_diferencial_is` en `blocked_by` porque la líquida no es la cuota a ingresar. Cuando "
+        "`cuota_diferencial_is` en `blocked_by` mientras falten los pagos acreditados. Cuando "
         "la cuota íntegra está determinada y la líquida no (ajustes presentes o no acreditados, "
         "art. 30 bis o falta `missing_net_tax_facts()`), el término es `unavailable` con "
         "`cuota_liquida_is` y **con** las magnitudes determinadas en `determinations`: "

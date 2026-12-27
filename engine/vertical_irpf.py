@@ -16,7 +16,7 @@ Límites que el módulo no resuelve y publica como tales:
 
 - El reparto de la renta por períodos del art. 14.2.d) (precio aplazado) no está en la salida de
   `TemporalImputation`: el *scope* publica la condición y la fecha de imputación, no el importe de
-  cada período. `installment_allocation()` lo dice en vez de prorratear por su cuenta.
+  cada período. Solo se acepta el calendario proporcional declarado y conciliado con la ganancia.
 - El tipo marginal de la sociedad y la cuota del IS no se calculan aquí: van por `vertical_ports`.
 """
 
@@ -296,6 +296,35 @@ def installment_condition(case: Case) -> Imputation | None:
     )
 
 
+def _scheduled_gain(case: Case, gain: int) -> tuple[int, states.Evidence]:
+    """Comprobar el reparto aportado, sin generar vencimientos ni redondear cuotas."""
+    plan, sale = case.collections, case.transmission
+    condition = installment_condition(case)
+    if (condition is None or not condition.deferral_exceeds_one_year or plan is None
+            or sale is None or sale.transmission_date is None or not sale.price_cents
+            or plan.delivery_date != sale.transmission_date):
+        raise FactsIncomplete("G-04: entrega, precio o plazo incompatible con el art. 14.2.d)")
+    receipts: dict[int, int] = {}
+    for day, cents in plan.instalments:
+        if day < plan.delivery_date or type(cents) is not int or cents <= 0:
+            raise FactsIncomplete("G-04: cobro fuera del calendario de la venta")
+        receipts[day.year] = receipts.get(day.year, 0) + cents
+    schedule = case.deferred_gain_schedule_cents
+    if not schedule or any(type(y) is not int or type(c) is not int for y, c in schedule):
+        raise FactsIncomplete("G-04: faltan importes en céntimos del calendario")
+    amounts = dict(schedule)
+    # Se admite el residuo de céntimos del reparto, nunca un céntimo completo de desviación.
+    price = plan.total_cents
+    if (price != sale.price_cents or len(amounts) != len(schedule) or amounts.keys() != receipts.keys()
+            or sum(amounts.values()) != gain
+            or any(abs(amounts[y] * price - gain * cash) >= price
+                   for y, cash in receipts.items())):
+        raise FactsIncomplete("G-04: reparto incompatible con los cobros o con la ganancia de Catala")
+    if case.exercise not in amounts and case.exercise != condition.imputed_tax_year:
+        raise FactsIncomplete("G-04: ejercicio fuera del calendario")
+    return amounts.get(case.exercise, 0), condition.run.evidence(condition.detail)
+
+
 # --------------------------------------------------------------------------- #
 # Retención de la actividad profesional (W1-18 → W4-PF-03)
 # --------------------------------------------------------------------------- #
@@ -548,6 +577,9 @@ def assess(case: Case) -> Assessment:
     # 2. Ganancia patrimonial con el mínimo del art. 37.1.b)
     # ------------------------------------------------------------------ #
     gain_cents = 0
+    gain_evidence: tuple[states.Evidence, ...] = ()
+    if case.scheduled_gain and case.transmission is None:
+        raise FactsIncomplete("G-04: reparto sin transmisión")
     if case.transmission is not None:
         t = case.transmission
         result = vc.run(
@@ -581,6 +613,14 @@ def assess(case: Case) -> Assessment:
             "ganancia patrimonial de la transmisión onerosa de participaciones no cotizadas "
             f"({gain_cents / 100:.2f}) con el mínimo del art. 37.1.b) aplicado por el módulo"
         )
+        if case.scheduled_gain:
+            gain_cents, condition = _scheduled_gain(case, gain_cents)
+            gain_evidence = (
+                condition,
+                values["capital_gain_or_loss"].evidence("ganancia total de la venta antes del reparto"),
+                states.Evidence("hecho", "deferred_gain_schedule_cents",
+                                f"art. 14.2.d) · ganancia imputada en {case.exercise}", value_cents=gain_cents),
+            )
     for loss_facts in (case.loss_compensation_loss, case.loss_harvesting):
         if loss_facts is None:
             continue
@@ -1147,6 +1187,7 @@ def assess(case: Case) -> Assessment:
             state=states.State.DETERMINED,
             amount_cents=int(state_net.state_net_tax_liability),
             evidence=(
+                *gain_evidence,
                 values["state_gross_tax"].evidence(f"art. 62-66: cuota íntegra estatal. {basis}"),
                 values["state_net_tax_liability"].evidence("art. 67-70: cuota líquida estatal"),
             ),
@@ -1159,6 +1200,7 @@ def assess(case: Case) -> Assessment:
             state=states.State.DETERMINED,
             amount_cents=_cents(regional.regional_net_tax_liability),
             evidence=(
+                *gain_evidence,
                 values["regional_general_gross_tax"].evidence(f"arts. 73-77 LIRPF y normativa de {region.name}. {basis}"),
                 values["regional_net_tax_liability"].evidence(f"art. 77: cuota líquida autonómica de {region.name}"),
             ),

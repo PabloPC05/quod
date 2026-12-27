@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from datetime import date
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -291,6 +292,22 @@ class Case:
     regularisation: RegularisationFacts | None = None
     corporate_reta: CorporateRetaFacts | None = None
     corporate_action: CorporateActionFacts | None = None
+    # Ganancia de la transmisión por año de exigibilidad, en céntimos (no el precio).
+    deferred_gain_schedule_cents: tuple[tuple[int, int], ...] | None = None
+    # Fracción anual declarada. Cero es un tipo explícito y None deja la comparación abierta.
+    discount_rate: Decimal | float | None = None
+
+    def __post_init__(self) -> None:
+        if self.discount_rate is not None:
+            if type(self.discount_rate) not in (int, float, Decimal):
+                raise ValueError("discount_rate debe ser un tipo anual numérico")
+            rate = Decimal(str(self.discount_rate))
+            if not rate.is_finite() or rate <= -1:
+                raise ValueError("discount_rate debe ser finito y superior a -1")
+
+    @property
+    def scheduled_gain(self) -> bool:
+        return self.deferred_price_election is True and self.deferred_gain_schedule_cents is not None
 
     # ------------------------------------------------------------------ #
     # Validación de hechos esenciales
