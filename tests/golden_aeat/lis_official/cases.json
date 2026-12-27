@@ -1,0 +1,157 @@
+{
+  "tax_year": 2026,
+  "units": "Importes en céntimos enteros, tipos en porcentaje y cálculos explicativos en euros.",
+  "provenance": "Los tres pagos de M son cifras publicadas por la AEAT. El resto son supuestos propios con esperados calculados desde las normas y tablas citadas. Ninguno procede de Sociedades WEB Open.",
+  "lis": {
+    "id": "LIS_27_2014",
+    "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328",
+    "articles": {
+      "base": "Art. 10.1 y 10.3, #a10",
+      "bin": "Art. 26.1, #a26",
+      "large": "DA 15.ª.1, #dadecimoquinta",
+      "rates": "Art. 29.1, #a29 y art. 101.1 a 4, #a101",
+      "transitional": "DT 44.ª.2, #dt-6, introducida por la DF 8.ª.Ocho de la Ley 7/2024, https://www.boe.es/buscar/act.php?id=BOE-A-2024-26694#df-8",
+      "tax": "Art. 30.1 y 30.2, #a30 y art. 30 bis.1, #a3-3",
+      "payments": "Art. 40.1 a 3, #a40"
+    }
+  },
+  "aeat": {
+    "rates": {
+      "section": "Manual práctico de Sociedades 2025, novedades, tipos de gravamen, columna 2026",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/principales-novedades-impuesto-sobre-sociedades-2025/tipos-gravamen.html",
+      "html_sha256": "bdf2919029896e8e03e684e3b1cdd7df2f2f3667178998a2bba80ff959cdd137"
+    },
+    "bin": {
+      "section": "Manual práctico de Sociedades 2025, cap. 5, límites a la compensación de BIN",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-05-liquidacion-is-determinacion-imponible/bi-despues-reserva-capitalizac-compensac-00552/compensacion-bi-negativas-periodos-anteriores/limites-compensacion-bi-negativas.html",
+      "html_sha256": "97921095ebc9d7c1c97233ed798863dc954682b085bf84f99d7a68362dcaea9a"
+    },
+    "prior": {
+      "section": "Manual práctico de Sociedades 2025, cap. 15, pagos de 2026, apartado A, ejemplo de la SL M, casillas 01 y 03",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-15-pago-fraccionado-is-2026/pago-fraccionado-is-2026/calculo-importe-pago-fraccionado/a-calculo-pago-fraccionado-modalidad-lis.html",
+      "html_sha256": "e9a053a72f2ab975593f1b35388b1b6e80caeeafcc9bcb348521c0298321396d"
+    },
+    "period": {
+      "section": "Instrucciones del modelo 202, 2025 y siguientes, claves 16 a 18, 27 a 32 y 34",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones.html",
+      "html_sha256": "26927749f38398bd03462057567eba868bfff2a3aa75088403bfaadbd1dc9f7d"
+    }
+  },
+  "annual_assumptions": "Año natural, actividad económica, sin grupo, régimen especial, prórroga del art. 101.4, ajustes, reservas, BIN, bonificaciones o deducciones. INCN del período anterior. El gasto de Pazos es deducible por hipótesis y se contabiliza una sola vez. Arts. 10, 29, 30 y 101 LIS, tabla AEAT rates.",
+  "micro_scale": [
+    {"floor": 0, "width": 5000000, "percent": 19},
+    {"floor": 5000000, "width": null, "percent": 21}
+  ],
+  "annual": [
+    {
+      "id": "general_10m",
+      "calculation": "Art. 29.1. 100.000,04 × 25 % = 25.000,01.",
+      "turnover": 1000000000, "article_101": false, "profit": 10000004,
+      "rate_percent": 25,
+      "expected": {"income_before_loss_offset": 10000004, "taxable_base": 10000004, "gross_tax": 2500001, "net_tax": 2500001}
+    },
+    {
+      "id": "micro_inferior",
+      "calculation": "DT 44.ª.2.a.i. 32.000,40 × 19 % = 6.080,076 → 6.080,08.",
+      "turnover": 99999999, "article_101": true, "profit": 3200040,
+      "rate_percent": null,
+      "expected": {"income_before_loss_offset": 3200040, "taxable_base": 3200040, "gross_tax": 608008, "net_tax": 608008}
+    },
+    {
+      "id": "micro_50000",
+      "calculation": "DT 44.ª.2.a.i. 50.000 × 19 % = 9.500.",
+      "turnover": 90000000, "article_101": true, "profit": 5000000,
+      "rate_percent": null,
+      "expected": {"income_before_loss_offset": 5000000, "taxable_base": 5000000, "gross_tax": 950000, "net_tax": 950000}
+    },
+    {
+      "id": "pazos_sin_gasto",
+      "calculation": "DT 44.ª.2.a.i y ii. 50.000 × 19 % + 100.000 × 21 % = 30.500.",
+      "turnover": 90000000, "article_101": true, "profit": 15000000,
+      "rate_percent": null,
+      "expected": {"income_before_loss_offset": 15000000, "taxable_base": 15000000, "gross_tax": 3050000, "net_tax": 3050000}
+    },
+    {
+      "id": "pazos_con_gasto",
+      "calculation": "DT 44.ª.2.a.i y ii. 150.000 − 24.064 = 125.936. 9.500 + 75.936 × 21 % = 25.446,56. Ahorro de 24.064 × 21 % = 5.053,44.",
+      "turnover": 90000000, "article_101": true, "profit": 15000000, "expense": 2406400,
+      "rate_percent": null, "savings": 505344,
+      "expected": {"income_before_loss_offset": 12593600, "taxable_base": 12593600, "gross_tax": 2544656, "net_tax": 2544656}
+    },
+    {
+      "id": "erd_1m",
+      "calculation": "Art. 101.1 y DT 44.ª.2.b. 150.000 × 23 % = 34.500.",
+      "turnover": 100000000, "article_101": true, "profit": 15000000,
+      "rate_percent": 23,
+      "expected": {"income_before_loss_offset": 15000000, "taxable_base": 15000000, "gross_tax": 3450000, "net_tax": 3450000}
+    },
+    {
+      "id": "nueva_primera_base_positiva",
+      "calculation": "Art. 29.1. Actividad nueva iniciada en 2025, primera base positiva en 2026, sin exclusiones. 80.000 × 15 % = 12.000.",
+      "turnover": 80000000, "article_101": true, "profit": 8000000, "new_entity": true,
+      "rate_percent": 15,
+      "expected": {"income_before_loss_offset": 8000000, "taxable_base": 8000000, "gross_tax": 1200000, "net_tax": 1200000}
+    }
+  ],
+  "loss_assumptions": "Año natural, BIN de 2025 compensable al máximo, sin quitas, extinción, adquisición ni nueva creación. INCN de los 12 meses previos. Art. 26.1, DA 15.ª.1 y AEAT bin.",
+  "loss": [
+    {
+      "id": "bin_minimo",
+      "calculation": "Art. 26.1. 1.200.000 × 70 % = 840.000. Prevalece 1.000.000. Quedan 500.000. Arts. 29 y 30. 200.000 × 25 % = 50.000.",
+      "turnover": 1200000000, "prior_taxable_base": 120000000, "pending": 150000000,
+      "article_101": false, "rate_percent": 25,
+      "annual_expected": {"income_before_loss_offset": 120000000, "taxable_base": 20000000, "gross_tax": 5000000, "net_tax": 5000000},
+      "expected": {"applied_loss_offset": 100000000, "remaining": 50000000}
+    },
+    {
+      "id": "bin_70",
+      "calculation": "Art. 26.1. 6.000.000 × 70 % = 4.200.000. Quedan 800.000. Arts. 29 y 30. 1.800.000 × 25 % = 450.000.",
+      "turnover": 1999999999, "prior_taxable_base": 600000000, "pending": 500000000,
+      "article_101": false, "rate_percent": 25,
+      "annual_expected": {"income_before_loss_offset": 600000000, "taxable_base": 180000000, "gross_tax": 45000000, "net_tax": 45000000},
+      "expected": {"applied_loss_offset": 420000000, "remaining": 80000000}
+    },
+    {
+      "id": "bin_50",
+      "calculation": "DA 15.ª.1, primer tramo. 6.000.000 × 50 % = 3.000.000. Quedan 2.000.000.",
+      "turnover": 2000000000, "prior_taxable_base": 600000000, "pending": 500000000,
+      "expected": {"applied_loss_offset": 300000000, "remaining": 200000000}
+    },
+    {
+      "id": "bin_25",
+      "calculation": "DA 15.ª.1, segundo tramo. 6.000.000 × 25 % = 1.500.000. Quedan 3.500.000.",
+      "turnover": 6000000000, "prior_taxable_base": 600000000, "pending": 500000000,
+      "expected": {"applied_loss_offset": 150000000, "remaining": 350000000}
+    }
+  ],
+  "prior_assumptions": "Art. 40.2 y ejemplo AEAT prior. M no opta ni está obligada al art. 40.3. El manual no cuantifica su INCN. Se usa 6 M€ como valor representativo no superior al umbral, solo para comprobar la modalidad.",
+  "prior": [
+    {
+      "id": "M_abril",
+      "calculation": "Cuota 2024. (12.000 − 2.000) × 18 % = 1.800.",
+      "gross": 1200000, "deductions": 0, "withholdings": 200000,
+      "expected": {"01": 1000000, "03": 180000}
+    },
+    {
+      "id": "M_octubre",
+      "calculation": "Cuota 2025. (3.000 − 500) × 18 % = 450.",
+      "gross": 300000, "deductions": 0, "withholdings": 50000,
+      "expected": {"01": 250000, "03": 45000}
+    },
+    {
+      "id": "M_diciembre",
+      "calculation": "Cuota 2025. (3.000 − 500) × 18 % = 450.",
+      "gross": 300000, "deductions": 0, "withholdings": 50000,
+      "expected": {"01": 250000, "03": 45000}
+    }
+  ],
+  "prior_total": 270000,
+  "period": {
+    "id": "erd_octubre",
+    "calculation": "Art. 40.3 y AEAT period. Nueve meses, 100 % Estado, sin complementaria. ERD, DT 44.ª.2.b. Clave 17 = entero inferior de 23 × 5/7 = 16 %. 70.000 × 16 % = 11.200. Menos 200, 300 y 2.000 = 8.700. Sin mínimo de la DA 14.ª.",
+    "turnover": 700000000, "article_101": true, "rate_percent": 23,
+    "partial_period_taxable_base": 7000000, "bonuses": 20000, "withholdings": 30000, "prior_instalments": 200000,
+    "expected": {"18": 1120000, "32": 870000, "34": 870000}
+  }
+}

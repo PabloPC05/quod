@@ -1,0 +1,175 @@
+{
+  "tax_year": 2026,
+  "case_status": "synthetic_hand_computed_from_boe",
+  "scope": "Donaciones ordinarias aceptadas por personas físicas residentes, con normativa gallega, en pleno dominio, sin cargas, deudas ni acumulaciones. Cada caso es independiente. Grupo II hijo adulto, III hermano, IV socio sin parentesco.",
+  "method": "Importes enteros en céntimos y coeficientes exactos. Cálculos en euros desde la cuota fija de la fila publicada más el tipo marginal sobre el exceso. Se redondea la cuota íntegra al céntimo antes de multiplicar. Las cuotas son cálculos propios para 2026. Los ejemplos históricos de ATRIGA solo acreditan las bases indicadas.",
+  "sources": {
+    "ISD_29_1987": {
+      "sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
+      "articles": ["9.1.b", "20.1", "20.2.a", "20.5", "20.6", "21.1", "22.1", "22.2", "22.3"]
+    },
+    "CCAA_GALICIA": {
+      "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+      "articles": ["6.Dos", "8.Uno", "8.Dos", "8.Tres", "8.Cuatro", "9.a", "9.b", "9.c", "10"],
+      "exclusions": "El art. 12 regula contratos de vitalicio. El art. 14 corresponde a transmisiones patrimoniales onerosas. Ninguno determina las tarifas de estas donaciones."
+    }
+  },
+  "atriga": {
+    "document": "Instrucciones del modelo 651, edición 01.01.2026, pp. 15-18",
+    "url": "https://www.atriga.gal/documents/20632401/21069652/MK651-instrucciones-es-%2B01012026.pdf/547c5b49-43e2-4bd3-8bb4-7283e4694c9b",
+    "sha256": "2c8d9116c93a84c032eefd3dedb63a3430831e581ea24d9df5d426d1747f56ff",
+    "boxes": {"23": "taxable_base", "27": "taxable_base_after_reductions", "30": "gross_tax", "31": "multiplier_coefficient", "32": "tax_liability"},
+    "limit": "El adaptador termina en [32]. La deducción por exceso [33] y la cuota ajustada [34] quedan fuera de sus salidas. Véase el caso iii_sobre_limite."
+  },
+  "cases": [
+    {
+      "id": "ii_pazos",
+      "inputs": {"asset_value": 4000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true},
+      "derivation": "9.b y 10. 40.000 × 5 % = 2.000",
+      "expected": {"taxable_base": 4000000, "taxable_base_after_reductions": 4000000, "gross_tax": 200000, "multiplier_coefficient": "1.0000", "tax_liability": 200000}
+    },
+    {
+      "id": "ii_vivienda_pleno_dominio",
+      "inputs": {"asset_value": 12000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true},
+      "source_example": "ATRIGA p. 15, ejemplo 1, primera donación de 2019. Base liquidable publicada de 120.000 €. Se reproduce únicamente esa adquisición con el valor fiscal indicado, sin la posterior acumulación.",
+      "derivation": "9.b y 10. 120.000 × 5 % = 6.000",
+      "expected": {"taxable_base": 12000000, "taxable_base_after_reductions": 12000000, "gross_tax": 600000, "multiplier_coefficient": "1.0000", "tax_liability": 600000}
+    },
+    {
+      "id": "ii_limite_200000",
+      "tariff_source_line": 1153,
+      "inputs": {"asset_value": 20000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true},
+      "derivation": "9.b y 10. Cuota fija publicada para 200.000 = 10.000",
+      "expected": {"taxable_base": 20000000, "taxable_base_after_reductions": 20000000, "gross_tax": 1000000, "multiplier_coefficient": "1.0000", "tax_liability": 1000000}
+    },
+    {
+      "id": "ii_inicio_segundo_tramo",
+      "inputs": {"asset_value": 20000001, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true},
+      "derivation": "9.b y 10. 10.000 + 0,01 × 7 % = 10.000,0007",
+      "expected": {"taxable_base": 20000001, "taxable_base_after_reductions": 20000001, "gross_tax": 1000000, "multiplier_coefficient": "1.0000", "tax_liability": 1000000}
+    },
+    {
+      "id": "ii_segundo_tramo",
+      "inputs": {"asset_value": 35000000, "relationship_group": "GroupII", "preexisting_wealth": 50000000, "public_deed": true},
+      "derivation": "9.b y 10. 10.000 + 150.000 × 7 % = 20.500. Segundo tramo patrimonial gallego, coeficiente 1.",
+      "expected": {"taxable_base": 35000000, "taxable_base_after_reductions": 35000000, "gross_tax": 2050000, "multiplier_coefficient": "1.0000", "tax_liability": 2050000}
+    },
+    {
+      "id": "ii_limite_600000",
+      "tariff_source_line": 1154,
+      "inputs": {"asset_value": 60000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true},
+      "derivation": "9.b y 10. Cuota fija publicada para 600.000 = 38.000",
+      "expected": {"taxable_base": 60000000, "taxable_base_after_reductions": 60000000, "gross_tax": 3800000, "multiplier_coefficient": "1.0000", "tax_liability": 3800000}
+    },
+    {
+      "id": "ii_inicio_tercer_tramo",
+      "inputs": {"asset_value": 60000001, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true},
+      "derivation": "9.b y 10. 38.000 + 0,01 × 9 % = 38.000,0009",
+      "expected": {"taxable_base": 60000001, "taxable_base_after_reductions": 60000001, "gross_tax": 3800000, "multiplier_coefficient": "1.0000", "tax_liability": 3800000}
+    },
+    {
+      "id": "ii_tercer_tramo",
+      "inputs": {"asset_value": 80000000, "relationship_group": "GroupII", "preexisting_wealth": 500000000, "public_deed": true},
+      "derivation": "9.b y 10. 38.000 + 200.000 × 9 % = 56.000. Cuarto tramo patrimonial gallego, coeficiente 1.",
+      "expected": {"taxable_base": 80000000, "taxable_base_after_reductions": 80000000, "gross_tax": 5600000, "multiplier_coefficient": "1.0000", "tax_liability": 5600000}
+    },
+    {
+      "id": "ii_sin_escritura",
+      "inputs": {"asset_value": 35000000, "relationship_group": "GroupII", "preexisting_wealth": 50000000, "public_deed": false},
+      "derivation": "9.b, último párrafo, remite al 9.a. 23.500 + 50.000 × 11 % = 29.000. Art. 10, coeficiente 1.",
+      "expected": {"taxable_base": 35000000, "taxable_base_after_reductions": 35000000, "gross_tax": 2900000, "multiplier_coefficient": "1.0000", "tax_liability": 2900000}
+    },
+    {
+      "id": "ii_sin_escritura_50000",
+      "tariff_source_line": 1142,
+      "inputs": {"asset_value": 5000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": false},
+      "derivation": "9.b, último párrafo, y 9.a. Cuota fija publicada por ATRIGA en la p. 16. Art. 10, coeficiente 1.",
+      "expected": {"taxable_base": 5000000, "taxable_base_after_reductions": 5000000, "gross_tax": 250000, "multiplier_coefficient": "1.0000", "tax_liability": 250000}
+    },
+    {
+      "id": "ii_sin_escritura_125000",
+      "tariff_source_line": 1143,
+      "inputs": {"asset_value": 12500000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": false},
+      "derivation": "9.b, último párrafo, y 9.a. Cuota fija publicada por ATRIGA en la p. 16. Art. 10, coeficiente 1.",
+      "expected": {"taxable_base": 12500000, "taxable_base_after_reductions": 12500000, "gross_tax": 775000, "multiplier_coefficient": "1.0000", "tax_liability": 775000}
+    },
+    {
+      "id": "ii_sin_escritura_300000",
+      "tariff_source_line": 1144,
+      "inputs": {"asset_value": 30000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": false},
+      "derivation": "9.b, último párrafo, y 9.a. Cuota fija publicada por ATRIGA en la p. 16. Art. 10, coeficiente 1.",
+      "expected": {"taxable_base": 30000000, "taxable_base_after_reductions": 30000000, "gross_tax": 2350000, "multiplier_coefficient": "1.0000", "tax_liability": 2350000}
+    },
+    {
+      "id": "ii_sin_escritura_800000",
+      "tariff_source_line": 1145,
+      "inputs": {"asset_value": 80000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": false},
+      "derivation": "9.b, último párrafo, y 9.a. Cuota fija publicada por ATRIGA en la p. 16. Art. 10, coeficiente 1.",
+      "expected": {"taxable_base": 80000000, "taxable_base_after_reductions": 80000000, "gross_tax": 7850000, "multiplier_coefficient": "1.0000", "tax_liability": 7850000}
+    },
+    {
+      "id": "ii_sin_escritura_1600000",
+      "tariff_source_line": 1146,
+      "inputs": {"asset_value": 160000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": false},
+      "derivation": "9.b, último párrafo, y 9.a. Cuota fija publicada por ATRIGA en la p. 16. Art. 10, coeficiente 1.",
+      "expected": {"taxable_base": 160000000, "taxable_base_after_reductions": 160000000, "gross_tax": 19850000, "multiplier_coefficient": "1.0000", "tax_liability": 19850000}
+    },
+    {
+      "id": "iii_bajo_limite",
+      "inputs": {"asset_value": 4000000, "relationship_group": "GroupIII", "preexisting_wealth": 40267810, "public_deed": true},
+      "derivation": "9.c y 10. 3.734,59 + 56,74 × 11,90 % → 3.741,34 × 1,5882 → 5.942,00",
+      "expected": {"taxable_base": 4000000, "taxable_base_after_reductions": 4000000, "gross_tax": 374134, "multiplier_coefficient": "1.5882", "tax_liability": 594200}
+    },
+    {
+      "id": "iii_en_limite",
+      "inputs": {"asset_value": 4000000, "relationship_group": "GroupIII", "preexisting_wealth": 40267811, "public_deed": true},
+      "derivation": "9.c y 10. 3.734,59 + 56,74 × 11,90 % → 3.741,34 × 1,5882 → 5.942,00",
+      "expected": {"taxable_base": 4000000, "taxable_base_after_reductions": 4000000, "gross_tax": 374134, "multiplier_coefficient": "1.5882", "tax_liability": 594200}
+    },
+    {
+      "id": "iii_sobre_limite",
+      "inputs": {"asset_value": 4000000, "relationship_group": "GroupIII", "preexisting_wealth": 40267812, "public_deed": true},
+      "derivation": "9.c y 10. 3.734,59 + 56,74 × 11,90 % → 3.741,34 × 1,6676 → 6.239,06",
+      "outside_scope": "ATRIGA p. 18 y art. 22.2 LISD. [33] = (6.239,06 − 5.942,00) − 0,01 = 297,05 €. [34] = 5.942,01 €. Usar [32] como importe ajustado sobreestimaría en 297,05 €.",
+      "expected": {"taxable_base": 4000000, "taxable_base_after_reductions": 4000000, "gross_tax": 374134, "multiplier_coefficient": "1.6676", "tax_liability": 623906}
+    },
+    {
+      "id": "iv_limite_7993_46",
+      "tariff_source_line": 1164,
+      "inputs": {"asset_value": 799346, "relationship_group": "GroupIV", "preexisting_wealth": 0, "public_deed": true},
+      "derivation": "9.c y 10. Cuota fija publicada por ATRIGA en la p. 17. 611,50 × 2 = 1.223",
+      "expected": {"taxable_base": 799346, "taxable_base_after_reductions": 799346, "gross_tax": 61150, "multiplier_coefficient": "2.0000", "tax_liability": 122300}
+    },
+    {
+      "id": "iv_socios",
+      "inputs": {"asset_value": 10000000, "relationship_group": "GroupIV", "preexisting_wealth": 0, "public_deed": true},
+      "derivation": "9.c y 10. 9.166,06 + 20.119,48 × 16,15 % → 12.415,36 × 2 = 24.830,72",
+      "expected": {"taxable_base": 10000000, "taxable_base_after_reductions": 10000000, "gross_tax": 1241536, "multiplier_coefficient": "2.0000", "tax_liability": 2483072}
+    },
+    {
+      "id": "iv_socios_patrimonio_alto",
+      "inputs": {"asset_value": 10000000, "relationship_group": "GroupIV", "preexisting_wealth": 500000000, "public_deed": true},
+      "derivation": "9.c y 10. 9.166,06 + 20.119,48 × 16,15 % → 12.415,36 × 2,4 → 29.796,86",
+      "expected": {"taxable_base": 10000000, "taxable_base_after_reductions": 10000000, "gross_tax": 1241536, "multiplier_coefficient": "2.4000", "tax_liability": 2979686}
+    },
+    {
+      "id": "ii_primera_vivienda",
+      "inputs": {"asset_value": 6000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true, "reduction": "first_home"},
+      "source_example": "ATRIGA p. 15, ejemplo 2, primera donación de 2019. Publica 60.000 €, 95 % y base liquidable de 3.000 €. Se completan los requisitos del hijo para 2026 y se excluyen las operaciones posteriores.",
+      "derivation": "8.Tres, 9.b y 10. 60.000 − 57.000 = 3.000. 3.000 × 5 % = 150",
+      "expected": {"taxable_base": 6000000, "reduction": 5700000, "taxable_base_after_reductions": 300000, "gross_tax": 15000, "multiplier_coefficient": "1.0000", "tax_liability": 15000}
+    },
+    {
+      "id": "ii_primera_vivienda_exceso",
+      "inputs": {"asset_value": 6000001, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true, "reduction": "first_home"},
+      "derivation": "8.Tres.b, 9.b y 10. Al superar 60.000 no procede reducción alguna. 60.000,01 × 5 % = 3.000,0005",
+      "expected": {"taxable_base": 6000001, "reduction": 0, "taxable_base_after_reductions": 6000001, "gross_tax": 300000, "multiplier_coefficient": "1.0000", "tax_liability": 300000}
+    },
+    {
+      "id": "ii_empresa_familiar",
+      "inputs": {"asset_value": 35000000, "relationship_group": "GroupII", "preexisting_wealth": 0, "public_deed": true, "reduction": "family_business"},
+      "derivation": "8.Uno, Dos y Cuatro, 9.b y 10. Empresa íntegramente exenta en IP. Se solicita solo la reducción gallega del 99 %. 350.000 − 346.500 = 3.500. 3.500 × 5 % = 175",
+      "expected": {"taxable_base": 35000000, "reduction": 34650000, "taxable_base_after_reductions": 350000, "gross_tax": 17500, "multiplier_coefficient": "1.0000", "tax_liability": 17500}
+    }
+  ]
+}
