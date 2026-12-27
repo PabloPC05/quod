@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W7-SUC-02",
+  "role": "planner",
+  "module": "Isd_inheritance_reductions",
+  "thresholds_verified": [
+    "$0",
+    "21 años",
+    "$15,956.87",
+    "$3,990.72",
+    "$47,858.59",
+    "$7,993.46",
+    "33 %",
+    "65 %",
+    "$150,253.03",
+    "100 %",
+    "$9,195.49",
+    "95 %",
+    "$122,606.47",
+    "$129,059.44",
+    "65 años",
+    "2 años",
+    "10 años",
+    "3.er grado"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "ISD 20.2",
+      "summary": "Separar parentesco, discapacidad y los dos regímenes de seguro. El tope ordinario se consume una vez por persona. Terrorismo y misiones cualificadas quedan fuera de ese tope.",
+      "adr": "079"
+    },
+    {
+      "article": "ISD 20.2",
+      "summary": "Vivienda y empresa al 95 % con requisitos distintos. Solo la vivienda tiene tope por sujeto. Limitar a cero la base liquidable estatal (ADR 079 §3).",
+      "adr": "079"
+    },
+    {
+      "article": "ADR 079 §1",
+      "summary": "Metadatos congelados en UTF-8 con SHA-256 f4f0e40186f22b727e4723a846499edba893db89e10280adcf0ff5300ceccfb9. El Planner identifica las fronteras. Coder y Oracle las probarán de forma independiente.",
+      "adr": "079"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "PYTHONPATH=scripts python3 -c 'from pathlib import Path; import backlog_fragments as b, check_repo as c; b.FRAGMENT_DIRS=(Path(\"docs/wave7_backlog\"),); e,w=[],[]; c.check_planner_fragments(Path.cwd(),e,w); assert len(b.fragment_paths())==3 and not e+w,(e,w)'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "PYTHONPATH=scripts python3 -c 'import json,glob,wire_wave2 as w,orchestrate_wave2 as o; pairs=[(p,json.load(open(p))) for p in glob.glob(\"docs/wave7_backlog/*.json\")]; checks=[w.freeze_interface_problems(t,d)==([],[]) and not o.require_launchable(t,o.wrap_backlog(d,p),role=r) for p,d in pairs for t in d[\"tickets\"] for r in (\"coder\",\"oracle\")]; assert len(checks)==14 and all(checks)'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

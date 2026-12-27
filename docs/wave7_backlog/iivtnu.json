@@ -1,0 +1,782 @@
+{
+  "wave": "7",
+  "tax": "IIVTNU",
+  "identifier": "iivtnu",
+  "source_norm": "TRLRHL_2_2004",
+  "norm_ids": [
+    "TRLRHL_2_2004",
+    "TRLRHL_2_2004_ENE2026"
+  ],
+  "source": {
+    "local_path": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md",
+    "boe_id": "BOE-A-2004-4214",
+    "commit": "5ff27c7b74a8837d591657e8813cc924725c55bf",
+    "sha256": "b37bbc689478d7ca35080cac93d6c743f884d1743d1d2cb4051590e212faed85",
+    "tax_year": 2026,
+    "title": "Real Decreto Legislativo 2/2004, de 5 de marzo, por el que se aprueba el texto refundido de la Ley Reguladora de las Haciendas Locales",
+    "companion_sources": [
+      {
+        "norm_id": "TRLRHL_2_2004_ENE2026",
+        "local_path": "sources/trlrhl_2_2004/2026/enero/BOE-A-2004-4214.enero-c66771591f14.md",
+        "boe_id": "BOE-A-2004-4214",
+        "commit": "c66771591f14bfcb220e0b73d59c19bdc3cfac87",
+        "sha256": "3559ea67ab33529a106d682a74a14d9848a0c280238e97be517b4d352d9791ed",
+        "tax_year": 2026,
+        "title": "Real Decreto Legislativo 2/2004, de 5 de marzo, por el que se aprueba el texto refundido de la Ley Reguladora de las Haciendas Locales"
+      }
+    ]
+  },
+  "planner_freeze": {
+    "catala_metadata": "# Separar naturaleza IBI y título, exclusiones de los apartados 3 y 4 y prueba del apartado 5. Una\n# diferencia nula o negativa solo excluye por el apartado 5 si se acredita (ADR 079 §7).\n# Comparar título o valor declarado en ISD con comprobado en cada extremo. Aplicar a la diferencia\n# la misma fracción de suelo al devengo, sin gastos ni tributos.\n# real_increase_exact se expresa en euros decimales con signo. Comparar sin redondear.\n# real_increase solo se usa para presentación.\n\ndeclaration scope IivtnuRealIncrease:\n  # Urbano o de características especiales a efectos del IBI con independencia de su alta\n  # catastral.\n  input urban_or_special_land content boolean\n  # Transmisión de propiedad o constitución o transmisión de derecho real de goce limitativo del\n  # dominio.\n  input ownership_or_enjoyment_transfer content boolean\n  # Exclusión acreditada de los apartados 3 o 4 del art. 104.\n  input statutory_exclusion content boolean\n  # Importe del título de adquisición sin gastos ni impuestos.\n  input acquisition_title_value content money\n  # Declarado en ISD para adquisición lucrativa. Absent solo para adquisición onerosa.\n  input acquisition_isd_value content optional of money\n  # Valor comprobado por la Administración para la adquisición, si lo hay.\n  input assessed_acquisition_value content optional of money\n  # Importe del título de transmisión sin gastos ni impuestos.\n  input transfer_title_value content money\n  # Declarado en ISD para transmisión lucrativa. Absent solo para transmisión onerosa.\n  input transfer_isd_value content optional of money\n  # Valor comprobado por la Administración para la transmisión, si lo hay.\n  input assessed_transfer_value content optional of money\n  # Hay suelo y construcción. Para solar sin construcción la proporción es uno.\n  input includes_building content boolean\n  # Valor catastral del suelo al devengo antes de reducciones de ordenanza.\n  input land_cadastral_value content money\n  # Valor catastral total al mismo devengo. Si es cero en finca edificada, método real\n  # indeterminado.\n  input total_cadastral_value content money\n  # El interesado ha declarado la transmisión.\n  input transfer_declared content boolean\n  # Aportados los títulos de adquisición y transmisión con valores acreditados.\n  input titles_provided content boolean\n  internal acquisition_value content money\n  internal transfer_value content money\n  output land_share content optional of decimal\n  output real_increase_exact content optional of decimal\n  output real_increase content optional of money\n  output evidence_complete content boolean\n  output no_increase_established content boolean\n  output subject_to_iivtnu content boolean\n\n# Elegir tabla por devengo y fila por años completos con saturación a los veinte. Limitar el\n# coeficiente municipal al máximo legal antes de prorratear por meses completos si no llega al año\n# (ADR 079 §8).\n# Publicar el mínimo automático y la base exigible. El método real requiere incremento inferior,\n# solicitud y prueba. La bonificación mortis causa solo rige con ordenanza y parentesco\n# habilitante (ADR 079 §9).\n# Valor de suelo ajustado, prorrata, bases comparadas y cuota se componen en decimal. Redondear\n# separadamente las salidas monetarias sin reutilizar las de presentación.\n\n# Arts. 107 y 108 TRLRHL. Devengos de 2026.\ndeclaration scope IivtnuObjectiveBaseAndTax:\n  # subject_to_iivtnu ⟵ W7-PLV-01.IivtnuRealIncrease.subject_to_iivtnu\n  input subject_to_iivtnu content boolean\n  # evidence_complete ⟵ W7-PLV-01.IivtnuRealIncrease.evidence_complete\n  input evidence_complete content boolean\n  # real_increase_exact ⟵ W7-PLV-01.IivtnuRealIncrease.real_increase_exact\n  input real_increase_exact content optional of decimal\n  # Instancia del sujeto pasivo para aplicar el art. 107.5.\n  input real_method_requested content boolean\n  # Fecha de devengo del art. 109 dentro de 2026. Determina la versión de la tabla.\n  input accrual_date content date\n  # Total de meses completos desde el inicio legal del período de generación, con la continuidad\n  # que proceda según arts. 104 y 107.4.\n  input completed_months content integer\n  # Valor del suelo a efectos del IBI, determinado al devengo. El mismo de W7-PLV-01, sin\n  # reducciones.\n  input land_cadastral_value content money\n  # Uno para pleno dominio íntegro o fracción que representa la cuota o el derecho valorado\n  # conforme al art. 107.2.b.\n  input right_value_share content decimal\n  # Reductor facultativo de ordenanza del art. 107.2.a, entre cero y 0,15.\n  input municipal_cadastral_reduction content decimal\n  # Valor del suelo anterior a la valoración colectiva general, obligatorio si se aplica el art.\n  # 107.3.\n  input previous_land_value content optional of money\n  # Año ordinal desde la eficacia de la revisión. Cero sin revisión.\n  input revaluation_year content integer\n  # Reducción de ordenanza para ese año, entre cero y 0,60. Cero si no se ha establecido.\n  input revaluation_reduction content decimal\n  # Coeficiente anual de ordenanza para la fila pertinente antes de límite y prorrata.\n  input municipal_coefficient content decimal\n  # Tipo municipal para el período, entre cero y 0,30.\n  input municipal_rate content decimal\n  # Transmisión lucrativa por causa de muerte del art. 108.4.\n  input mortis_causa_transfer content boolean\n  # Descendiente o adoptado, cónyuge, ascendiente o adoptante.\n  input qualifying_relative content boolean\n  # La finca cumple el concepto de vivienda habitual de la ordenanza.\n  input habitual_home content boolean\n  # La ordenanza exige vivienda habitual para el beneficio.\n  input ordinance_requires_habitual_home content boolean\n  # Cumplidos los demás requisitos sustantivos y formales locales.\n  input ordinance_conditions_met content boolean\n  # Bonificación aprobada de cero a 0,95. Absent si no existe tal beneficio.\n  input inheritance_rebate_rate content optional of decimal\n  internal adjusted_land_value content decimal\n  internal objective_base_exact content decimal\n  internal taxable_base_exact content decimal\n  internal gross_tax_exact content decimal\n  output generation_years content integer\n  output maximum_coefficient content decimal\n  output applicable_coefficient content decimal\n  output objective_base content money\n  output minimum_base content money\n  output real_method_applies content boolean\n  output taxable_base content money\n  output gross_tax content money\n  output inheritance_rebate content money\n  output net_tax content money",
+    "catala_metadata_sha256": "04dd13421b0193a4c016832e2f7dec36d26bbf2970afa5b69a22ff70944438c3",
+    "module_order": [
+      "Iivtnu_real_increase",
+      "Iivtnu_objective_base_and_tax"
+    ],
+    "frozen_at": "2026-12-27",
+    "rule": "Concatenar catala_metadata de los tickets en module_order con dos LF entre bloques y sin LF final. Calcular SHA-256 de los bytes UTF-8 sin normalizar. Cada módulo usa su bloque individual."
+  },
+  "batch_order": {
+    "W7-C": "Trabajo paralelo con archivos disjuntos. Los enlaces entre tickets se pasan como entradas tipadas al integrar (ADR 079 §1)."
+  },
+  "closing_interface": {
+    "ticket": "W7-PLV-02",
+    "module_name": "Iivtnu_objective_base_and_tax",
+    "scope": "IivtnuObjectiveBaseAndTax",
+    "outputs": [
+      {
+        "name": "generation_years",
+        "type": "integer"
+      },
+      {
+        "name": "maximum_coefficient",
+        "type": "decimal"
+      },
+      {
+        "name": "applicable_coefficient",
+        "type": "decimal"
+      },
+      {
+        "name": "objective_base",
+        "type": "money"
+      },
+      {
+        "name": "minimum_base",
+        "type": "money"
+      },
+      {
+        "name": "real_method_applies",
+        "type": "boolean"
+      },
+      {
+        "name": "taxable_base",
+        "type": "money"
+      },
+      {
+        "name": "gross_tax",
+        "type": "money"
+      },
+      {
+        "name": "inheritance_rebate",
+        "type": "money"
+      },
+      {
+        "name": "net_tax",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Transmisión urbana familiar en municipio con impuesto establecido. Mostrar el mínimo posible y liquidar solo la base procedente."
+    ]
+  },
+  "conventions": [
+    "Ejercicio 2026. ADR 079 §1 fija las versiones del BOE y las rutas de integración. Solo se transcribe el literal verificado por SHA-256.",
+    "Los hechos calificados y las ordenanzas los acredita el llamador. Un tipo opcional ausente significa que consta la falta de tipo propio. Un dato desconocido impide liquidar.",
+    "Tipos en fracción decimal. ADR 003 §3.d exige un redondeo por magnitud legal. Modelar salvedades con label y exception.",
+    "Oracle ciego. Probar 0, u−0,01, u y u+0,01 en dinero, vecinos enteros en edades y períodos, víspera, día y día siguiente en fechas. Cubrir cada variante y las entradas inválidas de ADR 079 §1."
+  ],
+  "incompatibilities": [
+    "Separar la no sujeción acreditada del art. 104.5 y la sustitución a instancia del sujeto pasivo del art. 107.5."
+  ],
+  "global_caps": [
+    "Coeficiente máximo según fecha y período, tipo municipal hasta el 30 % y bonificación mortis causa hasta el 95 %."
+  ],
+  "excluded_2027_notes": [],
+  "excluded_2027_notes_note": "Solo rigen las redacciones con efectos en 2026 para el devengo. Véase ADR 079 §1.",
+  "open_doubts": [],
+  "decisions": [
+    {
+      "article": "TRLRHL 104, TRLRHL 107.5",
+      "summary": "Separar naturaleza IBI y título, exclusiones de los apartados 3 y 4 y prueba del apartado 5. Una diferencia nula o negativa solo excluye por el apartado 5 si se acredita (ADR 079 §7).",
+      "adr": "079"
+    },
+    {
+      "article": "TRLRHL 104, TRLRHL 107.5",
+      "summary": "Comparar título o valor declarado en ISD con comprobado en cada extremo. Aplicar a la diferencia la misma fracción de suelo al devengo, sin gastos ni tributos.",
+      "adr": "079"
+    },
+    {
+      "article": "TRLRHL 107, TRLRHL 108",
+      "summary": "Elegir tabla por devengo y fila por años completos con saturación a los veinte. Limitar el coeficiente municipal al máximo legal antes de prorratear por meses completos si no llega al año (ADR 079 §8).",
+      "adr": "079"
+    },
+    {
+      "article": "TRLRHL 107, TRLRHL 108",
+      "summary": "Publicar el mínimo automático y la base exigible. El método real requiere incremento inferior, solicitud y prueba. La bonificación mortis causa solo rige con ordenanza y parentesco habilitante (ADR 079 §9).",
+      "adr": "079"
+    }
+  ],
+  "out_of_scope": [
+    "Ordenanza de cada municipio y prueba documental, exenciones del art. 105, sujeto pasivo, supuestos especiales de expropiación y vuelo, beneficios del art. 108.5 y gestión.",
+    "El valor de derechos reales y el cómputo civil de períodos sucesivos se aportan conforme a ADR 079 §7."
+  ],
+  "tickets": [
+    {
+      "id": "W7-PLV-01",
+      "wave": "7",
+      "batch": "W7-C",
+      "depends_on": [],
+      "title": "Hecho imponible, inexistencia acreditada de incremento y método real",
+      "module_name": "Iivtnu_real_increase",
+      "module_header": "> Module Iivtnu_real_increase",
+      "target_file": "src/iivtnu/2026/iivtnu_real_increase.catala_en.md",
+      "test_file": "src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md",
+      "oracle_test_file": "src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md",
+      "articles": [
+        "TRLRHL 104",
+        "TRLRHL 107.5"
+      ],
+      "additional_articles": [
+        "TRLRHL 106"
+      ],
+      "source_lines": {
+        "hecho_imponible": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2038-2056",
+        "inexistencia": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2058-2068",
+        "interesados": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2120-2134",
+        "estimacion_directa": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2232-2232"
+      },
+      "scopes": [
+        "IivtnuRealIncrease"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "100 %"
+      ],
+      "threshold_articles": {
+        "$0": "TRLRHL 104.5",
+        "100 %": "TRLRHL 104.5"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "total_cadastral_value"
+      ],
+      "produces": [
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "land_share",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "real_increase_exact",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "real_increase",
+          "type": "optional of money"
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "evidence_complete",
+          "type": "boolean"
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "no_increase_established",
+          "type": "boolean"
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "subject_to_iivtnu",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "urban_or_special_land",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Urbano o de características especiales a efectos del IBI con independencia de su alta catastral."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "ownership_or_enjoyment_transfer",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Transmisión de propiedad o constitución o transmisión de derecho real de goce limitativo del dominio."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "statutory_exclusion",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Exclusión acreditada de los apartados 3 o 4 del art. 104."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "acquisition_title_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe del título de adquisición sin gastos ni impuestos."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "acquisition_isd_value",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Declarado en ISD para adquisición lucrativa. Absent solo para adquisición onerosa."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "assessed_acquisition_value",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor comprobado por la Administración para la adquisición, si lo hay."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "transfer_title_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe del título de transmisión sin gastos ni impuestos."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "transfer_isd_value",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Declarado en ISD para transmisión lucrativa. Absent solo para transmisión onerosa."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "assessed_transfer_value",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor comprobado por la Administración para la transmisión, si lo hay."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "includes_building",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hay suelo y construcción. Para solar sin construcción la proporción es uno."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "land_cadastral_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor catastral del suelo al devengo antes de reducciones de ordenanza."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "total_cadastral_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor catastral total al mismo devengo. Si es cero en finca edificada, método real indeterminado."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "transfer_declared",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "El interesado ha declarado la transmisión."
+        },
+        {
+          "scope": "IivtnuRealIncrease",
+          "name": "titles_provided",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Aportados los títulos de adquisición y transmisión con valores acreditados."
+        }
+      ],
+      "rounding_notes": [
+        "real_increase_exact se expresa en euros decimales con signo. Comparar sin redondear. real_increase solo se usa para presentación."
+      ],
+      "notes": [
+        "Separar naturaleza IBI y título, exclusiones de los apartados 3 y 4 y prueba del apartado 5. Una diferencia nula o negativa solo excluye por el apartado 5 si se acredita (ADR 079 §7).",
+        "Comparar título o valor declarado en ISD con comprobado en cada extremo. Aplicar a la diferencia la misma fracción de suelo al devengo, sin gastos ni tributos.",
+        "Probar suelo puro, inmueble construido, comprobación de cada extremo, adquisición lucrativa, pérdida, igualdad, falta de títulos y total catastral cero."
+      ],
+      "catala_metadata": "# Separar naturaleza IBI y título, exclusiones de los apartados 3 y 4 y prueba del apartado 5. Una\n# diferencia nula o negativa solo excluye por el apartado 5 si se acredita (ADR 079 §7).\n# Comparar título o valor declarado en ISD con comprobado en cada extremo. Aplicar a la diferencia\n# la misma fracción de suelo al devengo, sin gastos ni tributos.\n# real_increase_exact se expresa en euros decimales con signo. Comparar sin redondear.\n# real_increase solo se usa para presentación.\n\ndeclaration scope IivtnuRealIncrease:\n  # Urbano o de características especiales a efectos del IBI con independencia de su alta\n  # catastral.\n  input urban_or_special_land content boolean\n  # Transmisión de propiedad o constitución o transmisión de derecho real de goce limitativo del\n  # dominio.\n  input ownership_or_enjoyment_transfer content boolean\n  # Exclusión acreditada de los apartados 3 o 4 del art. 104.\n  input statutory_exclusion content boolean\n  # Importe del título de adquisición sin gastos ni impuestos.\n  input acquisition_title_value content money\n  # Declarado en ISD para adquisición lucrativa. Absent solo para adquisición onerosa.\n  input acquisition_isd_value content optional of money\n  # Valor comprobado por la Administración para la adquisición, si lo hay.\n  input assessed_acquisition_value content optional of money\n  # Importe del título de transmisión sin gastos ni impuestos.\n  input transfer_title_value content money\n  # Declarado en ISD para transmisión lucrativa. Absent solo para transmisión onerosa.\n  input transfer_isd_value content optional of money\n  # Valor comprobado por la Administración para la transmisión, si lo hay.\n  input assessed_transfer_value content optional of money\n  # Hay suelo y construcción. Para solar sin construcción la proporción es uno.\n  input includes_building content boolean\n  # Valor catastral del suelo al devengo antes de reducciones de ordenanza.\n  input land_cadastral_value content money\n  # Valor catastral total al mismo devengo. Si es cero en finca edificada, método real\n  # indeterminado.\n  input total_cadastral_value content money\n  # El interesado ha declarado la transmisión.\n  input transfer_declared content boolean\n  # Aportados los títulos de adquisición y transmisión con valores acreditados.\n  input titles_provided content boolean\n  internal acquisition_value content money\n  internal transfer_value content money\n  output land_share content optional of decimal\n  output real_increase_exact content optional of decimal\n  output real_increase content optional of money\n  output evidence_complete content boolean\n  output no_increase_established content boolean\n  output subject_to_iivtnu content boolean",
+      "catala_metadata_sha256": "7c8f2b246a45e0745efd819ada46040116493c01d0257fb90f1b6cccb11a674a",
+      "scope_count": 1
+    },
+    {
+      "id": "W7-PLV-02",
+      "wave": "7",
+      "batch": "W7-C",
+      "depends_on": [],
+      "title": "Método objetivo, elección del método, cuota municipal y bonificación sucesoria",
+      "module_name": "Iivtnu_objective_base_and_tax",
+      "module_header": "> Module Iivtnu_objective_base_and_tax",
+      "target_file": "src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md",
+      "test_file": "src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md",
+      "oracle_test_file": "src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md",
+      "articles": [
+        "TRLRHL 107",
+        "TRLRHL 108"
+      ],
+      "additional_articles": [
+        "TRLRHL 104.5",
+        "TRLRHL 109"
+      ],
+      "source_lines": {
+        "valor_del_terreno": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2136-2166",
+        "periodo": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2168-2174",
+        "enero_hasta_27": "sources/trlrhl_2_2004/2026/enero/BOE-A-2004-4214.enero-c66771591f14.md:2142-2172",
+        "enero_28_a_noviembre": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2202-2226",
+        "diciembre": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2176-2200",
+        "vigencia_y_minimo": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2228-2244",
+        "cuotas": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2262-2276",
+        "devengo": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2280-2286",
+        "prueba": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md:2058-2068"
+      },
+      "scopes": [
+        "IivtnuObjectiveBaseAndTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "0 meses",
+        "1 mes",
+        "11 meses",
+        "<1 año",
+        "1 año",
+        "2 años",
+        "3 años",
+        "4 años",
+        "5 años",
+        "6 años",
+        "7 años",
+        "8 años",
+        "9 años",
+        "10 años",
+        "11 años",
+        "12 años",
+        "13 años",
+        "14 años",
+        "15 años",
+        "16 años",
+        "17 años",
+        "18 años",
+        "19 años",
+        "20 años o más",
+        "15 %",
+        "60 %",
+        "2026-01-01",
+        "2026-01-28",
+        "2026-12-01",
+        "2026-12-31",
+        "30 %",
+        "95 %",
+        "0,09",
+        "0,10",
+        "0,11",
+        "0,12",
+        "0,13",
+        "0,14",
+        "0,15",
+        "0,16",
+        "0,17",
+        "0,18",
+        "0,19",
+        "0,20",
+        "0,21",
+        "0,22",
+        "0,23",
+        "0,24",
+        "0,25",
+        "0,30",
+        "0,35",
+        "0,40"
+      ],
+      "threshold_articles": {
+        "$0": "TRLRHL 107.1 y 107.4",
+        "0 meses": "TRLRHL 107.1 y 107.4",
+        "1 mes": "TRLRHL 107.1 y 107.4",
+        "11 meses": "TRLRHL 107.1 y 107.4",
+        "<1 año": "TRLRHL 107.1 y 107.4",
+        "1 año": "TRLRHL 107.1 y 107.4",
+        "2 años": "TRLRHL 107.1 y 107.4",
+        "3 años": "TRLRHL 107.1 y 107.4",
+        "4 años": "TRLRHL 107.1 y 107.4",
+        "5 años": "TRLRHL 107.3.a y 107.4",
+        "6 años": "TRLRHL 107.1 y 107.4",
+        "7 años": "TRLRHL 107.1 y 107.4",
+        "8 años": "TRLRHL 107.1 y 107.4",
+        "9 años": "TRLRHL 107.1 y 107.4",
+        "10 años": "TRLRHL 107.1 y 107.4",
+        "11 años": "TRLRHL 107.1 y 107.4",
+        "12 años": "TRLRHL 107.1 y 107.4",
+        "13 años": "TRLRHL 107.1 y 107.4",
+        "14 años": "TRLRHL 107.1 y 107.4",
+        "15 años": "TRLRHL 107.1 y 107.4",
+        "16 años": "TRLRHL 107.1 y 107.4",
+        "17 años": "TRLRHL 107.1 y 107.4",
+        "18 años": "TRLRHL 107.1 y 107.4",
+        "19 años": "TRLRHL 107.1 y 107.4",
+        "20 años o más": "TRLRHL 107.1 y 107.4",
+        "15 %": "TRLRHL 107.2.a",
+        "60 %": "TRLRHL 107.3",
+        "2026-01-01": "TRLRHL 107.4, cambios de tabla",
+        "2026-01-28": "TRLRHL 107.4, cambios de tabla",
+        "2026-12-01": "TRLRHL 107.4, cambios de tabla",
+        "2026-12-31": "TRLRHL 107.4, cambios de tabla",
+        "30 %": "TRLRHL 108.1 y 4",
+        "95 %": "TRLRHL 108.1 y 4",
+        "0,09": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,10": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,11": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,12": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,13": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,14": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,15": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,16": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,17": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,18": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,19": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,20": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,21": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,22": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,23": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,24": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,25": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,30": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,35": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)",
+        "0,40": "TRLRHL 107.4, máximo anual según período y fecha (ADR 079 §8)"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "generation_years",
+          "type": "integer"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "maximum_coefficient",
+          "type": "decimal"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "applicable_coefficient",
+          "type": "decimal"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "objective_base",
+          "type": "money"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "minimum_base",
+          "type": "money"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "real_method_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "inheritance_rebate",
+          "type": "money"
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "net_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "subject_to_iivtnu",
+          "type": "boolean",
+          "from": "W7-PLV-01",
+          "from_scope": "IivtnuRealIncrease",
+          "from_name": "subject_to_iivtnu",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "evidence_complete",
+          "type": "boolean",
+          "from": "W7-PLV-01",
+          "from_scope": "IivtnuRealIncrease",
+          "from_name": "evidence_complete",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "real_increase_exact",
+          "type": "optional of decimal",
+          "from": "W7-PLV-01",
+          "from_scope": "IivtnuRealIncrease",
+          "from_name": "real_increase_exact",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "real_method_requested",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Instancia del sujeto pasivo para aplicar el art. 107.5."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo del art. 109 dentro de 2026. Determina la versión de la tabla."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "completed_months",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Total de meses completos desde el inicio legal del período de generación, con la continuidad que proceda según arts. 104 y 107.4."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "land_cadastral_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor del suelo a efectos del IBI, determinado al devengo. El mismo de W7-PLV-01, sin reducciones."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "right_value_share",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Uno para pleno dominio íntegro o fracción que representa la cuota o el derecho valorado conforme al art. 107.2.b."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "municipal_cadastral_reduction",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Reductor facultativo de ordenanza del art. 107.2.a, entre cero y 0,15."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "previous_land_value",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor del suelo anterior a la valoración colectiva general, obligatorio si se aplica el art. 107.3."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "revaluation_year",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Año ordinal desde la eficacia de la revisión. Cero sin revisión."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "revaluation_reduction",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Reducción de ordenanza para ese año, entre cero y 0,60. Cero si no se ha establecido."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "municipal_coefficient",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Coeficiente anual de ordenanza para la fila pertinente antes de límite y prorrata."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "municipal_rate",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo municipal para el período, entre cero y 0,30."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "mortis_causa_transfer",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Transmisión lucrativa por causa de muerte del art. 108.4."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "qualifying_relative",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Descendiente o adoptado, cónyuge, ascendiente o adoptante."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "habitual_home",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "La finca cumple el concepto de vivienda habitual de la ordenanza."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "ordinance_requires_habitual_home",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "La ordenanza exige vivienda habitual para el beneficio."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "ordinance_conditions_met",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cumplidos los demás requisitos sustantivos y formales locales."
+        },
+        {
+          "scope": "IivtnuObjectiveBaseAndTax",
+          "name": "inheritance_rebate_rate",
+          "type": "optional of decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Bonificación aprobada de cero a 0,95. Absent si no existe tal beneficio."
+        }
+      ],
+      "rounding_notes": [
+        "Valor de suelo ajustado, prorrata, bases comparadas y cuota se componen en decimal. Redondear separadamente las salidas monetarias sin reutilizar las de presentación."
+      ],
+      "notes": [
+        "Elegir tabla por devengo y fila por años completos con saturación a los veinte. Limitar el coeficiente municipal al máximo legal antes de prorratear por meses completos si no llega al año (ADR 079 §8).",
+        "Publicar el mínimo automático y la base exigible. El método real requiere incremento inferior, solicitud y prueba. La bonificación mortis causa solo rige con ordenanza y parentesco habilitante (ADR 079 §9).",
+        "Filas en orden <1, 1, …, 19, ≥20 años. Ensayar las 21 filas en cada versión, cambios de fecha, meses 0/1/11/12, 239/240/241, igualdad de métodos, falta de solicitud y ordenanza sin bonificación.",
+        "1 a 27 de enero de 2026. 0,16 · 0,15 · 0,15 · 0,15 · 0,16 · 0,18 · 0,20 · 0,22 · 0,23 · 0,21 · 0,16 · 0,13 · 0,11 · 0,10 · 0,10 · 0,10 · 0,10 · 0,12 · 0,16 · 0,22 · 0,35",
+        "28 de enero a 30 de noviembre de 2026. 0,15 · 0,15 · 0,14 · 0,14 · 0,16 · 0,18 · 0,19 · 0,20 · 0,19 · 0,15 · 0,12 · 0,10 · 0,09 · 0,09 · 0,09 · 0,09 · 0,10 · 0,13 · 0,17 · 0,23 · 0,40",
+        "Desde el 1 de diciembre de 2026. 0,17 · 0,16 · 0,16 · 0,17 · 0,17 · 0,19 · 0,21 · 0,23 · 0,24 · 0,25 · 0,22 · 0,18 · 0,14 · 0,12 · 0,11 · 0,11 · 0,11 · 0,11 · 0,13 · 0,20 · 0,30"
+      ],
+      "catala_metadata": "# Elegir tabla por devengo y fila por años completos con saturación a los veinte. Limitar el\n# coeficiente municipal al máximo legal antes de prorratear por meses completos si no llega al año\n# (ADR 079 §8).\n# Publicar el mínimo automático y la base exigible. El método real requiere incremento inferior,\n# solicitud y prueba. La bonificación mortis causa solo rige con ordenanza y parentesco\n# habilitante (ADR 079 §9).\n# Valor de suelo ajustado, prorrata, bases comparadas y cuota se componen en decimal. Redondear\n# separadamente las salidas monetarias sin reutilizar las de presentación.\n\n# Arts. 107 y 108 TRLRHL. Devengos de 2026.\ndeclaration scope IivtnuObjectiveBaseAndTax:\n  # subject_to_iivtnu ⟵ W7-PLV-01.IivtnuRealIncrease.subject_to_iivtnu\n  input subject_to_iivtnu content boolean\n  # evidence_complete ⟵ W7-PLV-01.IivtnuRealIncrease.evidence_complete\n  input evidence_complete content boolean\n  # real_increase_exact ⟵ W7-PLV-01.IivtnuRealIncrease.real_increase_exact\n  input real_increase_exact content optional of decimal\n  # Instancia del sujeto pasivo para aplicar el art. 107.5.\n  input real_method_requested content boolean\n  # Fecha de devengo del art. 109 dentro de 2026. Determina la versión de la tabla.\n  input accrual_date content date\n  # Total de meses completos desde el inicio legal del período de generación, con la continuidad\n  # que proceda según arts. 104 y 107.4.\n  input completed_months content integer\n  # Valor del suelo a efectos del IBI, determinado al devengo. El mismo de W7-PLV-01, sin\n  # reducciones.\n  input land_cadastral_value content money\n  # Uno para pleno dominio íntegro o fracción que representa la cuota o el derecho valorado\n  # conforme al art. 107.2.b.\n  input right_value_share content decimal\n  # Reductor facultativo de ordenanza del art. 107.2.a, entre cero y 0,15.\n  input municipal_cadastral_reduction content decimal\n  # Valor del suelo anterior a la valoración colectiva general, obligatorio si se aplica el art.\n  # 107.3.\n  input previous_land_value content optional of money\n  # Año ordinal desde la eficacia de la revisión. Cero sin revisión.\n  input revaluation_year content integer\n  # Reducción de ordenanza para ese año, entre cero y 0,60. Cero si no se ha establecido.\n  input revaluation_reduction content decimal\n  # Coeficiente anual de ordenanza para la fila pertinente antes de límite y prorrata.\n  input municipal_coefficient content decimal\n  # Tipo municipal para el período, entre cero y 0,30.\n  input municipal_rate content decimal\n  # Transmisión lucrativa por causa de muerte del art. 108.4.\n  input mortis_causa_transfer content boolean\n  # Descendiente o adoptado, cónyuge, ascendiente o adoptante.\n  input qualifying_relative content boolean\n  # La finca cumple el concepto de vivienda habitual de la ordenanza.\n  input habitual_home content boolean\n  # La ordenanza exige vivienda habitual para el beneficio.\n  input ordinance_requires_habitual_home content boolean\n  # Cumplidos los demás requisitos sustantivos y formales locales.\n  input ordinance_conditions_met content boolean\n  # Bonificación aprobada de cero a 0,95. Absent si no existe tal beneficio.\n  input inheritance_rebate_rate content optional of decimal\n  internal adjusted_land_value content decimal\n  internal objective_base_exact content decimal\n  internal taxable_base_exact content decimal\n  internal gross_tax_exact content decimal\n  output generation_years content integer\n  output maximum_coefficient content decimal\n  output applicable_coefficient content decimal\n  output objective_base content money\n  output minimum_base content money\n  output real_method_applies content boolean\n  output taxable_base content money\n  output gross_tax content money\n  output inheritance_rebate content money\n  output net_tax content money",
+      "catala_metadata_sha256": "416880ef7e5b9f16ae598a7b4dd5f060c64add7284a1074cae1459ed24685abc",
+      "scope_count": 1
+    }
+  ]
+}

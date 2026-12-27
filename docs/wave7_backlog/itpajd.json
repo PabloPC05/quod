@@ -1,0 +1,789 @@
+{
+  "wave": "7",
+  "tax": "ITPAJD",
+  "identifier": "itpajd",
+  "source_norm": "ITPAJD_1_1993",
+  "norm_ids": [
+    "ITPAJD_1_1993",
+    "LEY_2_1994",
+    "LEY_22_2009_FINANCIACION_CCAA"
+  ],
+  "source": {
+    "local_path": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md",
+    "boe_id": "BOE-A-1993-25359",
+    "commit": "c2cc9ecb6242d1373af936120148aeb96a6d8b77",
+    "sha256": "44ebc70ab3e55c2e282d61dc6596bf2bdf6a8fdd6977750e173da3e93fc7291c",
+    "tax_year": 2026,
+    "title": "Real Decreto Legislativo 1/1993, de 24 de septiembre, por el que se aprueba el Texto refundido de la Ley del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados",
+    "companion_sources": [
+      {
+        "norm_id": "LEY_2_1994",
+        "local_path": "sources/aux/2026/BOE-A-1994-7556.md",
+        "boe_id": "BOE-A-1994-7556",
+        "commit": "0c7309796e823dace8d4069f79549ea7bd812e64",
+        "sha256": "e31d895213c47afa594b9b9aba1645b67866de69fe03c56d1a1fc090771366a5",
+        "tax_year": 2026,
+        "title": "Ley 2/1994, de 30 de marzo, sobre subrogación y modificación de préstamos hipotecarios"
+      },
+      {
+        "norm_id": "LEY_22_2009_FINANCIACION_CCAA",
+        "local_path": "sources/aux/2026/BOE-A-2009-20375.md",
+        "boe_id": "BOE-A-2009-20375",
+        "commit": "52f471acaaa29b4edb7a2f2d197186acfdeebf6e",
+        "sha256": "b9eebc93e7446148ad837859e21d08c3ff0ae638905a14d4d1e72f4940a39edf",
+        "tax_year": 2026,
+        "title": "Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común"
+      }
+    ]
+  },
+  "planner_freeze": {
+    "catala_metadata": "# El vendedor empresario en ejercicio o la sujeción al IVA desplazan TPO con las dos salvedades\n# inmobiliarias del art. 7.5. Separar sujeción y exención (ADR 079 §5).\n# Comparar valor declarado y precio con referencia certificable para inmuebles o con mercado en su\n# defecto. Conservar tipo autonómico expreso cero y aplicar el estatal solo en ausencia\n# acreditada.\n# Restar solo las cargas acreditadas al valor aplicable. La cuota requiere un producto único de\n# base y tipo.\n\n# Arts. 7.1.A, 7.5, 10.1-2 y 11.1.a del TRLITPAJD.\ndeclaration scope ItpajdOnerousTransfer:\n  # Compraventa onerosa entre vivos dentro del ámbito territorial, sin sujeción a OS.\n  input onerous_inter_vivos_transfer content boolean\n  # Inmueble. Para muebles, incluidos semovientes, false. Una transmisión homogénea por llamada.\n  input assets_are_real_estate content boolean\n  # El transmitente actúa en el ejercicio empresarial o profesional.\n  input transfer_in_business_activity content boolean\n  # Entrega sujeta al IVA, incluso si está exenta.\n  input subject_to_vat content boolean\n  # Exención de IVA efectiva tras considerar la renuncia. Exige sujeción al IVA.\n  input effective_vat_exemption content boolean\n  # Bien integrado en una transmisión de patrimonio empresarial o profesional no sujeta al IVA.\n  input non_taxable_business_transfer content boolean\n  # Beneficio TPO total acreditado, independiente de la exención de IVA.\n  input tpo_exemption_applies content boolean\n  # Valor de mercado libre de cargas en la fecha del devengo.\n  input market_value content money\n  # Valor declarado por los interesados, si existe.\n  input declared_value content optional of money\n  # Precio o contraprestación pactada.\n  input agreed_price content money\n  # Valor de referencia certificable al devengo. Absent si falta, no es certificable o se trata de\n  # un mueble.\n  input cadastral_reference_value content optional of money\n  # Cargas que disminuyen el valor sin incluir deudas garantizadas ni cantidades ya descontadas.\n  input deductible_charges content money\n  # Tipo proporcional autonómico aplicable conforme al art. 49 de la Ley 22/2009. Absent activa el\n  # tipo estatal.\n  input regional_rate content optional of decimal\n  output subject_to_tpo content boolean\n  output asset_value content money\n  output taxable_base content money\n  output applicable_rate content decimal\n  output tax_liability content money\n\n# Liquidar primero OS. La constitución y la ampliación sujetas están exentas. La reducción y la\n# disolución tributan al 1 % del valor entregado sin deducir deudas ni gastos (ADR 079 §6).\n# La sujeción a OS, TPO o ISD excluye la gradual. Mantener el timbre fijo aun con exención de\n# vivienda protegida, cancelación o novación cualificada. La copia simple no paga.\n# La cuota fija multiplica unidades por un solo timbre. Cada cuota proporcional se calcula sobre\n# su base legal con un único redondeo.\n\ndeclaration enumeration ItpajdCorporateTransaction:\n  -- OutsideCorporateDuty\n  -- Incorporation\n  -- CapitalIncrease\n  -- CapitalReduction\n  -- Dissolution\n\ndeclaration enumeration ItpajdNotarialDocument:\n  -- NoNotarialDocument\n  -- OriginalInstrument\n  -- FirstCertifiedCopy\n  -- LaterCertifiedCopy\n  -- SimpleCopy\n  -- NotarialTestimony\n\ndeclaration scope ItpajdCorporateDuty:\n  # Acto calificado conforme a los arts. 19 a 24. Las no sujeciones del art. 19.2 son\n  # OutsideCorporateDuty.\n  input corporate_transaction content ItpajdCorporateTransaction\n  # Valor art. 10 entregado a este socio por reducción o disolución. Cero si no hay restitución.\n  input delivered_assets_value content money\n  # Art. 25.1 y 2. Nominal y prima o aportación neta según régimen para constitución o aumento.\n  # Cero en los demás casos.\n  input contribution_base content money\n  output subject_to_corporate_duty content boolean\n  output corporate_exemption_applies content boolean\n  output corporate_taxable_base content money\n  output corporate_duty content money\n\ndeclaration scope ItpajdNotarialDuty:\n  # Clase documental del art. 31.1. Cada llamada liquida un documento y una convención.\n  input notarial_document content ItpajdNotarialDocument\n  # Número no negativo de unidades en la única modalidad de papel elegida.\n  input stamped_units content integer\n  # Verdadero para pliegos y falso para folios. No cobrar ambos.\n  input uses_double_sheets content boolean\n  # Objeto cuantificable conforme al art. 30.3.\n  input valuable_object content boolean\n  # Acto inscribible en uno de los registros del art. 31.2, aunque no se inscriba.\n  input registrable_act content boolean\n  # Sujeción de la misma convención, incluso con cuota cero. Fuera de compraventas la califica el\n  # llamador.\n  input subject_to_tpo content boolean\n  # Sujeción al ISD de la misma convención, incluso exenta.\n  input subject_to_inheritance_and_gift_tax content boolean\n  # subject_to_corporate_duty ⟵ W7-ITP-02.ItpajdCorporateDuty.subject_to_corporate_duty\n  input subject_to_corporate_duty content boolean\n  # Valor de la convención, con comprobación si procede. En una modificación no exenta, importe\n  # valuable de la modificación.\n  input declared_value content money\n  # Valor mínimo del art. 10 si la base depende del inmueble. Absent en los demás casos.\n  input real_estate_value_floor content optional of money\n  # Escritura de préstamo con garantía hipotecaria, para los arts. 29 y 30.\n  input mortgage_loan content boolean\n  # Constitución de préstamo hipotecario, que activa el cálculo de responsabilidad garantizada.\n  # Exige mortgage_loan.\n  input mortgage_loan_creation content boolean\n  # Responsabilidad total expresa por capital y todos los accesorios. Absent si no consta.\n  input secured_amount content optional of money\n  # Capital del préstamo hipotecario.\n  input loan_principal content money\n  # Intereses de un año para la regla de los tres años.\n  input annual_interest_amount content money\n  # Vivienda de protección oficial con calificación definitiva o protección autonómica equivalente\n  # del art. 45.I.B.12.\n  input protected_housing_qualified content boolean\n  # Escritura de primera transmisión de vivienda ya calificada.\n  input first_housing_transfer content boolean\n  # Préstamo hipotecario para adquisición exclusiva de vivienda protegida y anejos inseparables.\n  input loan_exclusively_for_protected_home content boolean\n  # Precio de adquisición de la vivienda protegida.\n  input housing_price content money\n  # Máximo legal para esa vivienda protegida, según su régimen.\n  input maximum_housing_price content money\n  # Responsabilidad hipotecaria imputable al principal protegido si el préstamo supera el precio.\n  # En ese caso exigir desglose acreditado entre cero y la base garantizada.\n  input certified_exempt_secured_amount content optional of money\n  # Escritura de cancelación de hipoteca del art. 45.I.B.18.\n  input mortgage_cancellation content boolean\n  # Novación modificativa de préstamo hipotecario por acuerdo entre deudor y acreedor del art. 1\n  # de la Ley 2/1994.\n  input agreed_novation_with_eligible_lender content boolean\n  # La modificación solo afecta a interés, plazo o ambos. Calificar aparte las convenciones\n  # adicionales.\n  input interest_or_term_only content boolean\n  # Tipo gradual autonómico aprobado. Absent si rige el supletorio del art. 31.2.\n  input regional_rate content optional of decimal\n  output lender_is_taxpayer content boolean\n  output fixed_duty content money\n  output subject_to_variable_duty content boolean\n  output variable_duty_exempt content boolean\n  output exempt_variable_base content money\n  output variable_taxable_base content money\n  output applicable_rate content decimal\n  output variable_duty content money\n  output notarial_duty content money",
+    "catala_metadata_sha256": "3f22a6910d33b6e2a65d4f22e86dffe09a168229c803efc3512dfc66271e660a",
+    "module_order": [
+      "Itpajd_onerous_transfer",
+      "Itpajd_notarial_and_corporate_duties"
+    ],
+    "frozen_at": "2026-12-27",
+    "rule": "Concatenar catala_metadata de los tickets en module_order con dos LF entre bloques y sin LF final. Calcular SHA-256 de los bytes UTF-8 sin normalizar. Cada módulo usa su bloque individual."
+  },
+  "batch_order": {
+    "W7-B": "Trabajo paralelo con archivos disjuntos. Los enlaces entre tickets se pasan como entradas tipadas al integrar (ADR 079 §1)."
+  },
+  "closing_interface": {
+    "ticket": "W7-ITP-02",
+    "module_name": "Itpajd_notarial_and_corporate_duties",
+    "scope": "ItpajdNotarialDuty",
+    "outputs": [
+      {
+        "name": "lender_is_taxpayer",
+        "type": "boolean"
+      },
+      {
+        "name": "fixed_duty",
+        "type": "money"
+      },
+      {
+        "name": "subject_to_variable_duty",
+        "type": "boolean"
+      },
+      {
+        "name": "variable_duty_exempt",
+        "type": "boolean"
+      },
+      {
+        "name": "exempt_variable_base",
+        "type": "money"
+      },
+      {
+        "name": "variable_taxable_base",
+        "type": "money"
+      },
+      {
+        "name": "applicable_rate",
+        "type": "decimal"
+      },
+      {
+        "name": "variable_duty",
+        "type": "money"
+      },
+      {
+        "name": "notarial_duty",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Liquidación por convención. Integrar la cuota de OS con la fija y gradual de ItpajdNotarialDuty y la cuota TPO de ItpajdOnerousTransfer en sus hechos respectivos."
+    ]
+  },
+  "conventions": [
+    "Ejercicio 2026. ADR 079 §1 fija las versiones del BOE y las rutas de integración. Solo se transcribe el literal verificado por SHA-256.",
+    "Los hechos calificados y las ordenanzas los acredita el llamador. Un tipo opcional ausente significa que consta la falta de tipo propio. Un dato desconocido impide liquidar.",
+    "Tipos en fracción decimal. ADR 003 §3.d exige un redondeo por magnitud legal. Modelar salvedades con label y exception.",
+    "Oracle ciego. Probar 0, u−0,01, u y u+0,01 en dinero, vecinos enteros en edades y períodos, víspera, día y día siguiente en fechas. Cubrir cada variante y las entradas inválidas de ADR 079 §1."
+  ],
+  "incompatibilities": [
+    "La misma convención no tributa simultáneamente por TPO y OS. La sujeción a ISD, TPO u OS excluye AJD gradual incluso con exención. La fija sigue su propia regla."
+  ],
+  "global_caps": [],
+  "excluded_2027_notes": [
+    "Art. 45.I.B.38 con efectos de 25 de enero de 2027. Se fija la versión anterior del TRLITPAJD."
+  ],
+  "excluded_2027_notes_note": "Solo rigen las redacciones con efectos en 2026 para el devengo. Véase ADR 079 §1.",
+  "open_doubts": [],
+  "decisions": [
+    {
+      "article": "ITPAJD 7, ITPAJD 10, ITPAJD 11",
+      "summary": "El vendedor empresario en ejercicio o la sujeción al IVA desplazan TPO con las dos salvedades inmobiliarias del art. 7.5. Separar sujeción y exención (ADR 079 §5).",
+      "adr": "079"
+    },
+    {
+      "article": "ITPAJD 7, ITPAJD 10, ITPAJD 11",
+      "summary": "Comparar valor declarado y precio con referencia certificable para inmuebles o con mercado en su defecto. Conservar tipo autonómico expreso cero y aplicar el estatal solo en ausencia acreditada.",
+      "adr": "079"
+    },
+    {
+      "article": "ITPAJD 26, ITPAJD 31, ITPAJD 45",
+      "summary": "Liquidar primero OS. La constitución y la ampliación sujetas están exentas. La reducción y la disolución tributan al 1 % del valor entregado sin deducir deudas ni gastos (ADR 079 §6).",
+      "adr": "079"
+    },
+    {
+      "article": "ITPAJD 26, ITPAJD 31, ITPAJD 45",
+      "summary": "La sujeción a OS, TPO o ISD excluye la gradual. Mantener el timbre fijo aun con exención de vivienda protegida, cancelación o novación cualificada. La copia simple no paga.",
+      "adr": "079"
+    }
+  ],
+  "out_of_scope": [
+    "Regímenes especiales de valoración, arrendamientos, valores, derechos reales, tablas regionales progresivas, actos de protesto, timbre mercantil y documentos administrativos.",
+    "La calificación de reestructuraciones, beneficios regionales y los supuestos societarios distintos de los enumerados corresponden al llamador."
+  ],
+  "tickets": [
+    {
+      "id": "W7-ITP-01",
+      "wave": "7",
+      "batch": "W7-B",
+      "depends_on": [],
+      "title": "Sujeción, valoración y cuota TPO de compraventas",
+      "module_name": "Itpajd_onerous_transfer",
+      "module_header": "> Module Itpajd_onerous_transfer",
+      "target_file": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
+      "test_file": "src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md",
+      "oracle_test_file": "src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md",
+      "articles": [
+        "ITPAJD 7",
+        "ITPAJD 10",
+        "ITPAJD 11"
+      ],
+      "additional_articles": [
+        "ITPAJD 1",
+        "Ley 22/2009 49"
+      ],
+      "source_lines": {
+        "incompatibilidad": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:76-86",
+        "transmisiones": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:142-168",
+        "base_y_referencia": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:210-222",
+        "tipos": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:268-280",
+        "competencias": "sources/aux/2026/BOE-A-2009-20375.md:1298-1312"
+      },
+      "scopes": [
+        "ItpajdOnerousTransfer"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "6 %",
+        "4 %"
+      ],
+      "threshold_articles": {
+        "$0": "ITPAJD 10.1 y 10.2",
+        "6 %": "ITPAJD 11.1.a",
+        "4 %": "ITPAJD 11.1.a"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "subject_to_tpo",
+          "type": "boolean"
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "asset_value",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "applicable_rate",
+          "type": "decimal"
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "onerous_inter_vivos_transfer",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Compraventa onerosa entre vivos dentro del ámbito territorial, sin sujeción a OS."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "assets_are_real_estate",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Inmueble. Para muebles, incluidos semovientes, false. Una transmisión homogénea por llamada."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "transfer_in_business_activity",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "El transmitente actúa en el ejercicio empresarial o profesional."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "subject_to_vat",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Entrega sujeta al IVA, incluso si está exenta."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "effective_vat_exemption",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Exención de IVA efectiva tras considerar la renuncia. Exige sujeción al IVA."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "non_taxable_business_transfer",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Bien integrado en una transmisión de patrimonio empresarial o profesional no sujeta al IVA."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "tpo_exemption_applies",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Beneficio TPO total acreditado, independiente de la exención de IVA."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "market_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor de mercado libre de cargas en la fecha del devengo."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "declared_value",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor declarado por los interesados, si existe."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "agreed_price",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Precio o contraprestación pactada."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "cadastral_reference_value",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor de referencia certificable al devengo. Absent si falta, no es certificable o se trata de un mueble."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "deductible_charges",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cargas que disminuyen el valor sin incluir deudas garantizadas ni cantidades ya descontadas."
+        },
+        {
+          "scope": "ItpajdOnerousTransfer",
+          "name": "regional_rate",
+          "type": "optional of decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo proporcional autonómico aplicable conforme al art. 49 de la Ley 22/2009. Absent activa el tipo estatal."
+        }
+      ],
+      "rounding_notes": [
+        "Restar solo las cargas acreditadas al valor aplicable. La cuota requiere un producto único de base y tipo."
+      ],
+      "notes": [
+        "El vendedor empresario en ejercicio o la sujeción al IVA desplazan TPO con las dos salvedades inmobiliarias del art. 7.5. Separar sujeción y exención (ADR 079 §5).",
+        "Comparar valor declarado y precio con referencia certificable para inmuebles o con mercado en su defecto. Conservar tipo autonómico expreso cero y aplicar el estatal solo en ausencia acreditada.",
+        "Probar referencia inferior, igual y superior al precio, declaración superior a ambos, referencia no certificable, mercado mayor con referencia vigente, exención de IVA y renuncia efectiva."
+      ],
+      "catala_metadata": "# El vendedor empresario en ejercicio o la sujeción al IVA desplazan TPO con las dos salvedades\n# inmobiliarias del art. 7.5. Separar sujeción y exención (ADR 079 §5).\n# Comparar valor declarado y precio con referencia certificable para inmuebles o con mercado en su\n# defecto. Conservar tipo autonómico expreso cero y aplicar el estatal solo en ausencia\n# acreditada.\n# Restar solo las cargas acreditadas al valor aplicable. La cuota requiere un producto único de\n# base y tipo.\n\n# Arts. 7.1.A, 7.5, 10.1-2 y 11.1.a del TRLITPAJD.\ndeclaration scope ItpajdOnerousTransfer:\n  # Compraventa onerosa entre vivos dentro del ámbito territorial, sin sujeción a OS.\n  input onerous_inter_vivos_transfer content boolean\n  # Inmueble. Para muebles, incluidos semovientes, false. Una transmisión homogénea por llamada.\n  input assets_are_real_estate content boolean\n  # El transmitente actúa en el ejercicio empresarial o profesional.\n  input transfer_in_business_activity content boolean\n  # Entrega sujeta al IVA, incluso si está exenta.\n  input subject_to_vat content boolean\n  # Exención de IVA efectiva tras considerar la renuncia. Exige sujeción al IVA.\n  input effective_vat_exemption content boolean\n  # Bien integrado en una transmisión de patrimonio empresarial o profesional no sujeta al IVA.\n  input non_taxable_business_transfer content boolean\n  # Beneficio TPO total acreditado, independiente de la exención de IVA.\n  input tpo_exemption_applies content boolean\n  # Valor de mercado libre de cargas en la fecha del devengo.\n  input market_value content money\n  # Valor declarado por los interesados, si existe.\n  input declared_value content optional of money\n  # Precio o contraprestación pactada.\n  input agreed_price content money\n  # Valor de referencia certificable al devengo. Absent si falta, no es certificable o se trata de\n  # un mueble.\n  input cadastral_reference_value content optional of money\n  # Cargas que disminuyen el valor sin incluir deudas garantizadas ni cantidades ya descontadas.\n  input deductible_charges content money\n  # Tipo proporcional autonómico aplicable conforme al art. 49 de la Ley 22/2009. Absent activa el\n  # tipo estatal.\n  input regional_rate content optional of decimal\n  output subject_to_tpo content boolean\n  output asset_value content money\n  output taxable_base content money\n  output applicable_rate content decimal\n  output tax_liability content money",
+      "catala_metadata_sha256": "72a027a634801fe59be35e84d750c63147e3cb9b91957d91c164c049a2481878",
+      "scope_count": 1
+    },
+    {
+      "id": "W7-ITP-02",
+      "wave": "7",
+      "batch": "W7-B",
+      "depends_on": [],
+      "title": "Cuotas compatibles de una escritura y su operación societaria",
+      "module_name": "Itpajd_notarial_and_corporate_duties",
+      "module_header": "> Module Itpajd_notarial_and_corporate_duties",
+      "target_file": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
+      "test_file": "src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md",
+      "oracle_test_file": "src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md",
+      "articles": [
+        "ITPAJD 26",
+        "ITPAJD 31",
+        "ITPAJD 45"
+      ],
+      "additional_articles": [
+        "ITPAJD 1",
+        "ITPAJD 4",
+        "ITPAJD 19",
+        "ITPAJD 20",
+        "ITPAJD 21",
+        "ITPAJD 22",
+        "ITPAJD 23",
+        "ITPAJD 24",
+        "ITPAJD 25",
+        "ITPAJD 28",
+        "ITPAJD 29",
+        "ITPAJD 30",
+        "Ley 2/1994 9",
+        "Ley 22/2009 49"
+      ],
+      "source_lines": {
+        "modalidades": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:76-86",
+        "convenciones": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:100-102",
+        "operaciones": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:420-486",
+        "base_y_tipo_os": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:490-508",
+        "documentos_y_sujeto": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:532-544",
+        "base_y_cuotas": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:548-574",
+        "sociedades_y_vpo": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:826-840",
+        "cancelacion": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:856-856",
+        "limites_exencion": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md:968-970",
+        "entidades": "sources/aux/2026/BOE-A-1994-7556.md:73-77",
+        "novacion": "sources/aux/2026/BOE-A-1994-7556.md:179-181",
+        "competencias": "sources/aux/2026/BOE-A-2009-20375.md:1298-1312"
+      },
+      "scopes": [
+        "ItpajdCorporateDuty",
+        "ItpajdNotarialDuty"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "1 %",
+        "3 años",
+        "$0.30",
+        "$0.15",
+        "0,50 %"
+      ],
+      "threshold_articles": {
+        "$0": "ITPAJD 25.4 y 26",
+        "1 %": "ITPAJD 25.4 y 26",
+        "3 años": "ITPAJD 30.1",
+        "$0.30": "ITPAJD 31.1",
+        "$0.15": "ITPAJD 31.1",
+        "0,50 %": "ITPAJD 31.2"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "ItpajdCorporateDuty",
+          "name": "subject_to_corporate_duty",
+          "type": "boolean"
+        },
+        {
+          "scope": "ItpajdCorporateDuty",
+          "name": "corporate_exemption_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "ItpajdCorporateDuty",
+          "name": "corporate_taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdCorporateDuty",
+          "name": "corporate_duty",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "lender_is_taxpayer",
+          "type": "boolean"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "fixed_duty",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "subject_to_variable_duty",
+          "type": "boolean"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "variable_duty_exempt",
+          "type": "boolean"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "exempt_variable_base",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "variable_taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "applicable_rate",
+          "type": "decimal"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "variable_duty",
+          "type": "money"
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "notarial_duty",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ItpajdCorporateDuty",
+          "name": "corporate_transaction",
+          "type": "ItpajdCorporateTransaction",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Acto calificado conforme a los arts. 19 a 24. Las no sujeciones del art. 19.2 son OutsideCorporateDuty."
+        },
+        {
+          "scope": "ItpajdCorporateDuty",
+          "name": "delivered_assets_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor art. 10 entregado a este socio por reducción o disolución. Cero si no hay restitución."
+        },
+        {
+          "scope": "ItpajdCorporateDuty",
+          "name": "contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 25.1 y 2. Nominal y prima o aportación neta según régimen para constitución o aumento. Cero en los demás casos."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "notarial_document",
+          "type": "ItpajdNotarialDocument",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Clase documental del art. 31.1. Cada llamada liquida un documento y una convención."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "stamped_units",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Número no negativo de unidades en la única modalidad de papel elegida."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "uses_double_sheets",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Verdadero para pliegos y falso para folios. No cobrar ambos."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "valuable_object",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Objeto cuantificable conforme al art. 30.3."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "registrable_act",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Acto inscribible en uno de los registros del art. 31.2, aunque no se inscriba."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "subject_to_tpo",
+          "type": "boolean",
+          "from": "W7-ITP-01",
+          "from_scope": "ItpajdOnerousTransfer",
+          "from_name": "subject_to_tpo",
+          "status": null,
+          "note": "Sujeción de la misma convención, incluso con cuota cero. Fuera de compraventas la califica el llamador."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "subject_to_inheritance_and_gift_tax",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Sujeción al ISD de la misma convención, incluso exenta."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "subject_to_corporate_duty",
+          "type": "boolean",
+          "from": "W7-ITP-02",
+          "from_scope": "ItpajdCorporateDuty",
+          "from_name": "subject_to_corporate_duty",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "declared_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor de la convención, con comprobación si procede. En una modificación no exenta, importe valuable de la modificación."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "real_estate_value_floor",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor mínimo del art. 10 si la base depende del inmueble. Absent en los demás casos."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "mortgage_loan",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Escritura de préstamo con garantía hipotecaria, para los arts. 29 y 30."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "mortgage_loan_creation",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Constitución de préstamo hipotecario, que activa el cálculo de responsabilidad garantizada. Exige mortgage_loan."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "secured_amount",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Responsabilidad total expresa por capital y todos los accesorios. Absent si no consta."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "loan_principal",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Capital del préstamo hipotecario."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "annual_interest_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Intereses de un año para la regla de los tres años."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "protected_housing_qualified",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Vivienda de protección oficial con calificación definitiva o protección autonómica equivalente del art. 45.I.B.12."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "first_housing_transfer",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Escritura de primera transmisión de vivienda ya calificada."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "loan_exclusively_for_protected_home",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Préstamo hipotecario para adquisición exclusiva de vivienda protegida y anejos inseparables."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "housing_price",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Precio de adquisición de la vivienda protegida."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "maximum_housing_price",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Máximo legal para esa vivienda protegida, según su régimen."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "certified_exempt_secured_amount",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Responsabilidad hipotecaria imputable al principal protegido si el préstamo supera el precio. En ese caso exigir desglose acreditado entre cero y la base garantizada."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "mortgage_cancellation",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Escritura de cancelación de hipoteca del art. 45.I.B.18."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "agreed_novation_with_eligible_lender",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Novación modificativa de préstamo hipotecario por acuerdo entre deudor y acreedor del art. 1 de la Ley 2/1994."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "interest_or_term_only",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "La modificación solo afecta a interés, plazo o ambos. Calificar aparte las convenciones adicionales."
+        },
+        {
+          "scope": "ItpajdNotarialDuty",
+          "name": "regional_rate",
+          "type": "optional of decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo gradual autonómico aprobado. Absent si rige el supletorio del art. 31.2."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota fija multiplica unidades por un solo timbre. Cada cuota proporcional se calcula sobre su base legal con un único redondeo."
+      ],
+      "notes": [
+        "Liquidar primero OS. La constitución y la ampliación sujetas están exentas. La reducción y la disolución tributan al 1 % del valor entregado sin deducir deudas ni gastos (ADR 079 §6).",
+        "La sujeción a OS, TPO o ISD excluye la gradual. Mantener el timbre fijo aun con exención de vivienda protegida, cancelación o novación cualificada. La copia simple no paga.",
+        "Cruzar matriz, primera y segunda copia, copia simple y testimonio con pliegos o folios. Probar préstamo sin responsabilidad expresa, préstamo VPO dentro y fuera de límites, novación de interés, plazo, ambos y concepto ajeno."
+      ],
+      "catala_metadata": "# Liquidar primero OS. La constitución y la ampliación sujetas están exentas. La reducción y la\n# disolución tributan al 1 % del valor entregado sin deducir deudas ni gastos (ADR 079 §6).\n# La sujeción a OS, TPO o ISD excluye la gradual. Mantener el timbre fijo aun con exención de\n# vivienda protegida, cancelación o novación cualificada. La copia simple no paga.\n# La cuota fija multiplica unidades por un solo timbre. Cada cuota proporcional se calcula sobre\n# su base legal con un único redondeo.\n\ndeclaration enumeration ItpajdCorporateTransaction:\n  -- OutsideCorporateDuty\n  -- Incorporation\n  -- CapitalIncrease\n  -- CapitalReduction\n  -- Dissolution\n\ndeclaration enumeration ItpajdNotarialDocument:\n  -- NoNotarialDocument\n  -- OriginalInstrument\n  -- FirstCertifiedCopy\n  -- LaterCertifiedCopy\n  -- SimpleCopy\n  -- NotarialTestimony\n\ndeclaration scope ItpajdCorporateDuty:\n  # Acto calificado conforme a los arts. 19 a 24. Las no sujeciones del art. 19.2 son\n  # OutsideCorporateDuty.\n  input corporate_transaction content ItpajdCorporateTransaction\n  # Valor art. 10 entregado a este socio por reducción o disolución. Cero si no hay restitución.\n  input delivered_assets_value content money\n  # Art. 25.1 y 2. Nominal y prima o aportación neta según régimen para constitución o aumento.\n  # Cero en los demás casos.\n  input contribution_base content money\n  output subject_to_corporate_duty content boolean\n  output corporate_exemption_applies content boolean\n  output corporate_taxable_base content money\n  output corporate_duty content money\n\ndeclaration scope ItpajdNotarialDuty:\n  # Clase documental del art. 31.1. Cada llamada liquida un documento y una convención.\n  input notarial_document content ItpajdNotarialDocument\n  # Número no negativo de unidades en la única modalidad de papel elegida.\n  input stamped_units content integer\n  # Verdadero para pliegos y falso para folios. No cobrar ambos.\n  input uses_double_sheets content boolean\n  # Objeto cuantificable conforme al art. 30.3.\n  input valuable_object content boolean\n  # Acto inscribible en uno de los registros del art. 31.2, aunque no se inscriba.\n  input registrable_act content boolean\n  # Sujeción de la misma convención, incluso con cuota cero. Fuera de compraventas la califica el\n  # llamador.\n  input subject_to_tpo content boolean\n  # Sujeción al ISD de la misma convención, incluso exenta.\n  input subject_to_inheritance_and_gift_tax content boolean\n  # subject_to_corporate_duty ⟵ W7-ITP-02.ItpajdCorporateDuty.subject_to_corporate_duty\n  input subject_to_corporate_duty content boolean\n  # Valor de la convención, con comprobación si procede. En una modificación no exenta, importe\n  # valuable de la modificación.\n  input declared_value content money\n  # Valor mínimo del art. 10 si la base depende del inmueble. Absent en los demás casos.\n  input real_estate_value_floor content optional of money\n  # Escritura de préstamo con garantía hipotecaria, para los arts. 29 y 30.\n  input mortgage_loan content boolean\n  # Constitución de préstamo hipotecario, que activa el cálculo de responsabilidad garantizada.\n  # Exige mortgage_loan.\n  input mortgage_loan_creation content boolean\n  # Responsabilidad total expresa por capital y todos los accesorios. Absent si no consta.\n  input secured_amount content optional of money\n  # Capital del préstamo hipotecario.\n  input loan_principal content money\n  # Intereses de un año para la regla de los tres años.\n  input annual_interest_amount content money\n  # Vivienda de protección oficial con calificación definitiva o protección autonómica equivalente\n  # del art. 45.I.B.12.\n  input protected_housing_qualified content boolean\n  # Escritura de primera transmisión de vivienda ya calificada.\n  input first_housing_transfer content boolean\n  # Préstamo hipotecario para adquisición exclusiva de vivienda protegida y anejos inseparables.\n  input loan_exclusively_for_protected_home content boolean\n  # Precio de adquisición de la vivienda protegida.\n  input housing_price content money\n  # Máximo legal para esa vivienda protegida, según su régimen.\n  input maximum_housing_price content money\n  # Responsabilidad hipotecaria imputable al principal protegido si el préstamo supera el precio.\n  # En ese caso exigir desglose acreditado entre cero y la base garantizada.\n  input certified_exempt_secured_amount content optional of money\n  # Escritura de cancelación de hipoteca del art. 45.I.B.18.\n  input mortgage_cancellation content boolean\n  # Novación modificativa de préstamo hipotecario por acuerdo entre deudor y acreedor del art. 1\n  # de la Ley 2/1994.\n  input agreed_novation_with_eligible_lender content boolean\n  # La modificación solo afecta a interés, plazo o ambos. Calificar aparte las convenciones\n  # adicionales.\n  input interest_or_term_only content boolean\n  # Tipo gradual autonómico aprobado. Absent si rige el supletorio del art. 31.2.\n  input regional_rate content optional of decimal\n  output lender_is_taxpayer content boolean\n  output fixed_duty content money\n  output subject_to_variable_duty content boolean\n  output variable_duty_exempt content boolean\n  output exempt_variable_base content money\n  output variable_taxable_base content money\n  output applicable_rate content decimal\n  output variable_duty content money\n  output notarial_duty content money",
+      "catala_metadata_sha256": "bff05667740ab0c695074f0eb94bd14fd996113c7d2415de264d1f528d9c43ba",
+      "scope_count": 2
+    }
+  ]
+}
