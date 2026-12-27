@@ -37,6 +37,7 @@ class WealthCase:
     ip_exempt_minimum_cents: int = 70_000_000
     regional_ip_scale_approved: bool = False
     regional_ip_scale: tuple[Any, ...] = ()
+    taxpayer_is_non_resident_under_personal_obligation: bool = False
     regional_ip_tax_bonus_cents: int = 0
     irpf_gross_tax_cents: int = 0
     irpf_general_base_cents: int = 0
@@ -53,6 +54,8 @@ class WealthCase:
     joint_filing: bool = False
     family_ip_gross_tax_cents: tuple[int, ...] = ()
     family_itsgf_gross_tax_cents: tuple[int, ...] = ()
+    family_ip_gross_tax_on_nonproducing_assets_cents: int = 0
+    family_itsgf_gross_tax_on_nonproducing_assets_cents: int = 0
     ip_revenue_ceded: bool = True
     # Optional asset facts. `assets_cents` remains the compatibility input for callers that
     # already supply a consolidated portfolio; these facts are added through their Catala scopes.
@@ -174,7 +177,9 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
         scale = vc.run("Ip_gross_tax", "IpStateScale", IP,
                        regional_scale_approved=vc.boolean(case.regional_ip_scale_approved),
                        regional_scale_brackets=vc.array(list(case.regional_ip_scale)),
-                       taxes_under_real_obligation=vc.boolean(False))
+                       taxes_under_real_obligation=vc.boolean(False),
+                       taxpayer_is_non_resident_under_personal_obligation=vc.boolean(
+                           case.taxpayer_is_non_resident_under_personal_obligation))
         ip_gross = vc.run("Ip_gross_tax", "IpGrossTax", IP,
                           liquidable_base=ip_base.liquidable_base, scale_brackets=scale.scale_brackets)
         ip_limit = vc.run("Ip_irpf_joint_limit", "IpIrpfJointLimit", IP,
@@ -186,7 +191,9 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
                           assets_not_producing_irpf_income_value=_money(case.assets_not_producing_irpf_cents),
                           ip_gross_tax_on_assets_not_producing_irpf_income=_money(case.ip_tax_on_nonproducing_assets_cents),
                           joint_filing_in_family_unit=vc.boolean(case.joint_filing),
-                          family_unit_ip_gross_tax=vc.array([_money(x) for x in case.family_ip_gross_tax_cents]))
+                          family_unit_ip_gross_tax=vc.array([_money(x) for x in case.family_ip_gross_tax_cents]),
+                          family_unit_ip_gross_tax_on_assets_not_producing_irpf_income=_money(
+                              case.family_ip_gross_tax_on_nonproducing_assets_cents))
         ip_foreign = vc.run("Ip_foreign_tax_and_ceuta_bonus", "IpForeignTaxDeduction", IP,
                             foreign_tax_paid=_money(case.foreign_tax_paid_cents), gross_tax=ip_limit.net_gross_tax,
                             liquidable_base=ip_base.liquidable_base,
@@ -215,8 +222,14 @@ def evaluate_wealth_and_itsgf(case: WealthCase, backend: object = vc) -> WealthA
                              long_term_gains_in_savings_base=_money(case.long_term_gains_cents),
                              irpf_gross_tax_on_long_term_gains=_money(case.irpf_tax_on_long_term_gains_cents),
                              itsgf_gross_tax_on_assets_not_producing_irpf_income=_money(case.itsgf_tax_on_nonproducing_assets_cents),
+                             ip_gross_tax_on_assets_not_producing_irpf_income=_money(case.ip_tax_on_nonproducing_assets_cents),
                              joint_filing_in_family_unit=vc.boolean(case.joint_filing),
-                             family_unit_itsgf_gross_tax=vc.array([_money(x) for x in case.family_itsgf_gross_tax_cents]))
+                             family_unit_itsgf_gross_tax=vc.array([_money(x) for x in case.family_itsgf_gross_tax_cents]),
+                             family_unit_ip_gross_tax=vc.array([_money(x) for x in case.family_ip_gross_tax_cents]),
+                             family_unit_ip_gross_tax_on_assets_not_producing_irpf_income=_money(
+                                 case.family_ip_gross_tax_on_nonproducing_assets_cents),
+                             family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income=_money(
+                                 case.family_itsgf_gross_tax_on_nonproducing_assets_cents))
         foreign = vc.run("Itsgf_joint_limit", "ItsgfForeignTaxDeduction", IP,
                          foreign_tax_paid=_money(case.foreign_tax_paid_cents), gross_tax=itsgf_limit.net_gross_tax,
                          liquidable_base=ex.liquidable_base, foreign_taxed_liquidable_base=_money(case.foreign_taxed_base_cents))

@@ -28,6 +28,7 @@ scope Test_W5IP17_Escala_Vacia_Oracle:
   definition result.regional_scale_approved equals false
   definition result.regional_scale_brackets equals []
   definition result.taxes_under_real_obligation equals false
+  definition result.taxpayer_is_non_resident_under_personal_obligation equals false
   assertion result.regional_scale_applied = false
 ```
 
@@ -293,6 +294,21 @@ scope Test_W5IP17_Escala_Singleton_Oracle:
   definition result.regional_scale_approved equals true
   definition result.regional_scale_brackets equals [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 1.0% }]
   definition result.taxes_under_real_obligation equals false
+  definition result.taxpayer_is_non_resident_under_personal_obligation equals false
   assertion result.scale_brackets = [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 1.0% }]
   assertion result.regional_scale_applied = true
+```
+
+```catala
+#[test]
+declaration scope Test_Nonresident_Personal_Obligation_Uses_State_Scale_Oracle:
+  output result scope Ip_gross_tax.IpStateScale
+
+scope Test_Nonresident_Personal_Obligation_Uses_State_Scale_Oracle:
+  definition result.regional_scale_approved equals true
+  definition result.regional_scale_brackets equals [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 10% }]
+  definition result.taxes_under_real_obligation equals false
+  definition result.taxpayer_is_non_resident_under_personal_obligation equals true
+  assertion result.regional_scale_applied = false
+  assertion result.scale_brackets = [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Present content $167129.45 -- applicable_rate: 0.2% }; Fiscal_math.ScaleBracket { -- bracket_floor: $167129.45 -- bracket_width: Present content $167123.43 -- applicable_rate: 0.3% }; Fiscal_math.ScaleBracket { -- bracket_floor: $334252.88 -- bracket_width: Present content $334246.87 -- applicable_rate: 0.5% }; Fiscal_math.ScaleBracket { -- bracket_floor: $668499.75 -- bracket_width: Present content $668499.76 -- applicable_rate: 0.9% }; Fiscal_math.ScaleBracket { -- bracket_floor: $1336999.51 -- bracket_width: Present content $1336999.50 -- applicable_rate: 1.3% }; Fiscal_math.ScaleBracket { -- bracket_floor: $2673999.01 -- bracket_width: Present content $2673999.02 -- applicable_rate: 1.7% }; Fiscal_math.ScaleBracket { -- bracket_floor: $5347998.03 -- bracket_width: Present content $5347998.03 -- applicable_rate: 2.1% }; Fiscal_math.ScaleBracket { -- bracket_floor: $10695996.06 -- bracket_width: Absent -- applicable_rate: 3.5% }]
 ```

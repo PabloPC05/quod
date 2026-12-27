@@ -17,6 +17,10 @@ scope Test_ItsgfJointLimit_60PercentBelow:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.limit_amount = $59,999.99
   assertion result.excess_amount = $40,000.01
   assertion result.reduction_amount = $40,000.00
@@ -36,6 +40,10 @@ scope Test_ItsgfJointLimit_60PercentAt:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.limit_amount = $60,000.00
   assertion result.excess_amount = $40,000.00
   assertion result.reduction_amount = $40,000.00
@@ -55,6 +63,10 @@ scope Test_ItsgfJointLimit_60PercentAbove:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.limit_amount = $60,000.01
   assertion result.excess_amount = $39,999.99
   assertion result.reduction_amount = $39,999.99
@@ -74,6 +86,10 @@ scope Test_ItsgfJointLimit_80PercentBelow:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.reduction_amount = $40,000.00
 
 #[test]
@@ -90,6 +106,10 @@ scope Test_ItsgfJointLimit_80PercentAtAndAbove:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.reduction_amount = $40,000.00
   assertion result.net_gross_tax = $10,000.00
 #[test]
@@ -106,6 +126,10 @@ scope Test_ItsgfJointLimit_80PercentMinusCent:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.excess_amount = $39,999.99
   assertion result.reduction_amount = $39,999.99
 
@@ -123,6 +147,10 @@ scope Test_ItsgfJointLimit_80PercentExact:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.excess_amount = $40,000.00
   assertion result.reduction_amount = $40,000.00
 
@@ -140,6 +168,10 @@ scope Test_ItsgfJointLimit_80PercentPlusCent:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.excess_amount = $40,000.01
   assertion result.reduction_amount = $40,000.00
 
@@ -157,6 +189,10 @@ scope Test_ItsgfJointLimit_Zero:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.excess_amount = $0.00
   assertion result.reduction_amount = $0.00
   assertion result.net_gross_tax = $0.00
@@ -175,6 +211,10 @@ scope Test_ItsgfJointLimit_ZeroPlusCent:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.excess_amount = $0.01
   assertion result.reduction_amount = $0.01
   assertion result.net_gross_tax = $0.00
@@ -193,6 +233,10 @@ scope Test_ItsgfJointLimit_NegativeMoney:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.limit_amount = $0.00
   assertion result.excess_amount = $0.00
   assertion result.reduction_amount = $0.00
@@ -212,6 +256,10 @@ scope Test_ItsgfJointLimit_FamilyReductionProratesAfterFamilyCap:
   definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   definition result.joint_filing_in_family_unit equals true
   definition result.family_unit_itsgf_gross_tax equals [$50,000.00; $50,000.00]
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals [$10,000.00; $0.00]
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
   assertion result.excess_amount = $70,000.00
   assertion result.reduction_amount = $35,000.00
   assertion result.net_gross_tax = $15,000.00
@@ -269,4 +317,29 @@ scope Test_ItsgfForeignTaxDeduction_RoundsEffectiveRateBeforeApplying:
   definition result.foreign_taxed_liquidable_base equals $810,000.00
   assertion result.effective_average_rate = 12.35
   assertion result.deduction_amount = $100,035.00
+```
+
+```catala
+#[test]
+declaration scope Test_Itsgf_Joint_Filing_Excludes_Family_Nonproducing_Assets:
+  output result scope Itsgf_joint_limit.ItsgfJointLimit
+
+scope Test_Itsgf_Joint_Filing_Excludes_Family_Nonproducing_Assets:
+  definition result.itsgf_gross_tax equals $50000.00
+  definition result.ip_gross_tax equals $10000.00
+  definition result.irpf_gross_tax equals $0.00
+  definition result.irpf_general_taxable_base equals $100000.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals true
+  definition result.family_unit_itsgf_gross_tax equals [$50000.00; $50000.00]
+  definition result.family_unit_ip_gross_tax equals [$10000.00; $10000.00]
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $40000.00
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $5000.00
+  assertion result.excess_amount = $15000.00
+  assertion result.reduction_amount = $12500.00
+  assertion result.net_gross_tax = $37500.00
 ```

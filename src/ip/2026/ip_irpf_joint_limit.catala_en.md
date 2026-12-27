@@ -49,6 +49,9 @@ declaration scope IpIrpfJointLimit:
   # cuotas del IP y prorrateo de la reducción «en proporción a sus respectivas cuotas íntegras».
   input joint_filing_in_family_unit content boolean
   input family_unit_ip_gross_tax content list of money
+  # Art. 31.uno.b) LIP: la parte excluida de las cuotas íntegras familiares de IP se aporta
+  # agregada para los miembros de la unidad familiar.
+  input family_unit_ip_gross_tax_on_assets_not_producing_irpf_income content money
   internal adjusted_bases_sum content money
   internal adjusted_ip_gross_tax content money
   internal adjusted_quotas content money
@@ -71,14 +74,16 @@ scope IpIrpfJointLimit:
   definition adjusted_ip_gross_tax equals
     if joint_filing_in_family_unit
     then
-      (Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
-        Money.max of $0, family_ip_quota))
-        - (Money.max of $0, ip_gross_tax)
-        + Money.max of $0,
-          (ip_gross_tax -
-          (if assets_not_producing_irpf_income_value > $0
-           then Money.max of $0, ip_gross_tax_on_assets_not_producing_irpf_income
-           else $0))
+      Money.max of $0,
+        ((Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
+            Money.max of $0, family_ip_quota)
+          - Money.max of $0, family_unit_ip_gross_tax_on_assets_not_producing_irpf_income
+          - Money.max of $0, ip_gross_tax)
+          + Money.max of $0,
+              (ip_gross_tax -
+                (if assets_not_producing_irpf_income_value > $0
+                 then Money.max of $0, ip_gross_tax_on_assets_not_producing_irpf_income
+                 else $0)))
     else
       Money.max of $0,
         (ip_gross_tax -

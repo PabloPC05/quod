@@ -390,6 +390,7 @@ scope Test_IpJointLimit_ExcessAndReduction_Oracle:
       -- ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
       -- joint_filing_in_family_unit: false
       -- family_unit_ip_gross_tax: []
+      -- family_unit_ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
     }
   assertion (res.limit_amount = $60,000.00)
   assertion (res.quotas_considered = $80,000.00)
@@ -415,6 +416,7 @@ scope Test_IpJointLimit_NoExcess_Oracle:
       -- ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
       -- joint_filing_in_family_unit: false
       -- family_unit_ip_gross_tax: []
+      -- family_unit_ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
     }
   assertion (res.limit_amount = $60,000.00)
   assertion (res.excess_amount = $0.00)

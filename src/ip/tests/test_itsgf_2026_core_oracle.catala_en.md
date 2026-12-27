@@ -171,8 +171,12 @@ scope Test_ItsgfJointLimit_Excess_Oracle:
       -- long_term_gains_in_savings_base: $0.00
       -- irpf_gross_tax_on_long_term_gains: $0.00
       -- itsgf_gross_tax_on_assets_not_producing_irpf_income: $0.00
+      -- ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
       -- joint_filing_in_family_unit: false
       -- family_unit_itsgf_gross_tax: []
+      -- family_unit_ip_gross_tax: []
+      -- family_unit_ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
+      -- family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income: $0.00
     }
   assertion (res.limit_amount = $60,000.00)
   assertion (res.excess_amount = $20,000.00)
@@ -196,6 +200,10 @@ scope Test_ItsgfJointLimit_EightyPercentCeiling_Oracle:
       -- itsgf_gross_tax_on_assets_not_producing_irpf_income: $0.00
       -- joint_filing_in_family_unit: false
       -- family_unit_itsgf_gross_tax: []
+      -- ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
+      -- family_unit_ip_gross_tax: []
+      -- family_unit_ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
+      -- family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income: $0.00
     }
   assertion (res.limit_amount = $60,000.00)
   assertion (res.excess_amount = $50,000.00)
@@ -219,6 +227,10 @@ scope Test_ItsgfJointLimit_FamilyProration_Oracle:
       -- itsgf_gross_tax_on_assets_not_producing_irpf_income: $0.00
       -- joint_filing_in_family_unit: true
       -- family_unit_itsgf_gross_tax: [$50,000.00; $30,000.00]
+      -- ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
+      -- family_unit_ip_gross_tax: [$10,000.00; $0.00]
+      -- family_unit_ip_gross_tax_on_assets_not_producing_irpf_income: $0.00
+      -- family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income: $0.00
     }
   assertion (res.limit_amount = $60,000.00)
   assertion (res.excess_amount = $50,000.00)

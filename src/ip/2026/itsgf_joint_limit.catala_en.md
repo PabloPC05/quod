@@ -41,6 +41,13 @@ declaration scope ItsgfJointLimit:
   # del IP y del ITSGF y prorrateo «en proporción a sus respectivas cuotas íntegras en este impuesto».
   input joint_filing_in_family_unit content boolean
   input family_unit_itsgf_gross_tax content list of money
+  # Art. 3.Doce.1 y 3.Doce.2 L38/2022, por remisión al art. 31.uno.b) LIP: se excluyen las partes
+  # familiares de las cuotas de IP e ITSGF correspondientes a bienes no susceptibles de producir
+  # rendimientos gravados por IRPF.
+  input ip_gross_tax_on_assets_not_producing_irpf_income content money
+  input family_unit_ip_gross_tax content list of money
+  input family_unit_ip_gross_tax_on_assets_not_producing_irpf_income content money
+  input family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income content money
   internal adjusted_bases_sum content money
   internal adjusted_itsgf_gross_tax content money
   output limit_amount content money
@@ -77,13 +84,20 @@ scope ItsgfJointLimit:
     + Money.max of $0.00, (irpf_savings_taxable_base - long_term_gains_in_savings_base)
   definition adjusted_itsgf_gross_tax equals
     if joint_filing_in_family_unit
-    then Money.sum of family_unit_itsgf_gross_tax
+    then Money.max of $0.00,
+      (Money.sum of (map each quota among family_unit_itsgf_gross_tax to Money.max of $0.00, quota)
+        - Money.max of $0.00, family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income)
     else itsgf_gross_tax
   definition limit_amount equals $1.00 * (60% * (decimal of adjusted_bases_sum))
   definition excess_amount equals
     Money.max of $0.00,
       ((Money.max of (irpf_gross_tax - irpf_gross_tax_on_long_term_gains), $0.00)
-        + (Money.max of $0.00, ip_gross_tax)
+        + (if joint_filing_in_family_unit
+           then Money.max of $0.00,
+             (Money.sum of (map each quota among family_unit_ip_gross_tax to Money.max of $0.00, quota)
+               - Money.max of $0.00, family_unit_ip_gross_tax_on_assets_not_producing_irpf_income)
+           else Money.max of $0.00,
+             (ip_gross_tax - Money.max of $0.00, ip_gross_tax_on_assets_not_producing_irpf_income))
         + (Money.max of (adjusted_itsgf_gross_tax - itsgf_gross_tax_on_assets_not_producing_irpf_income), $0.00)
         - limit_amount)
   definition reduction_amount equals

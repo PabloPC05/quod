@@ -33083,6 +33083,7 @@
       ],
       "reports_present": [
         "auditor",
+        "coder",
         "oracle"
       ],
       "ticket_ids": [
@@ -33145,6 +33146,7 @@
       ],
       "reports_present": [
         "auditor",
+        "coder",
         "oracle"
       ],
       "ticket_ids": [
@@ -33458,6 +33460,7 @@
       ],
       "reports_present": [
         "auditor",
+        "coder",
         "oracle"
       ],
       "ticket_ids": [

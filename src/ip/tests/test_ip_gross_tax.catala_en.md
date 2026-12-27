@@ -317,6 +317,7 @@ scope Test_Regional_Scale_Selection:
   definition result.regional_scale_approved equals true
   definition result.regional_scale_brackets equals [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 10% }]
   definition result.taxes_under_real_obligation equals false
+  definition result.taxpayer_is_non_resident_under_personal_obligation equals false
   assertion result.regional_scale_applied = true
 
 #[test]
@@ -327,5 +328,20 @@ scope Test_Real_Obligation_Uses_State_Scale:
   definition result.regional_scale_approved equals true
   definition result.regional_scale_brackets equals []
   definition result.taxes_under_real_obligation equals true
+  definition result.taxpayer_is_non_resident_under_personal_obligation equals false
   assertion result.regional_scale_applied = false
+```
+
+```catala
+#[test]
+declaration scope Test_Nonresident_Personal_Obligation_Uses_State_Scale:
+  output result scope Ip_gross_tax.IpStateScale
+
+scope Test_Nonresident_Personal_Obligation_Uses_State_Scale:
+  definition result.regional_scale_approved equals true
+  definition result.regional_scale_brackets equals [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 10% }]
+  definition result.taxes_under_real_obligation equals false
+  definition result.taxpayer_is_non_resident_under_personal_obligation equals true
+  assertion result.regional_scale_applied = false
+  assertion result.scale_brackets = [Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Present content $167,129.45 -- applicable_rate: 0.2% }; Fiscal_math.ScaleBracket { -- bracket_floor: $167,129.45 -- bracket_width: Present content $167,123.43 -- applicable_rate: 0.3% }; Fiscal_math.ScaleBracket { -- bracket_floor: $334,252.88 -- bracket_width: Present content $334,246.87 -- applicable_rate: 0.5% }; Fiscal_math.ScaleBracket { -- bracket_floor: $668,499.75 -- bracket_width: Present content $668,499.76 -- applicable_rate: 0.9% }; Fiscal_math.ScaleBracket { -- bracket_floor: $1,336,999.51 -- bracket_width: Present content $1,336,999.50 -- applicable_rate: 1.3% }; Fiscal_math.ScaleBracket { -- bracket_floor: $2,673,999.01 -- bracket_width: Present content $2,673,999.02 -- applicable_rate: 1.7% }; Fiscal_math.ScaleBracket { -- bracket_floor: $5,347,998.03 -- bracket_width: Present content $5,347,998.03 -- applicable_rate: 2.1% }; Fiscal_math.ScaleBracket { -- bracket_floor: $10,695,996.06 -- bracket_width: Absent -- applicable_rate: 3.5% }]
 ```

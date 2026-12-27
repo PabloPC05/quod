@@ -42,6 +42,9 @@ declaration scope IpStateScale:
   # Art. 30.3 LIP: «En el caso de obligación real de contribuir, la tarifa aplicable será la
   # establecida en el apartado anterior», y lo mismo para los no residentes por obligación personal.
   input taxes_under_real_obligation content boolean
+  # Art. 30.3 LIP: «La misma tarifa será aplicable en el caso de sujetos pasivos no residentes que
+  # tributen por obligación personal de contribuir».
+  input taxpayer_is_non_resident_under_personal_obligation content boolean
   output scale_brackets content list of Fiscal_math.ScaleBracket
   output regional_scale_applied content boolean
 
@@ -60,7 +63,11 @@ scope IpAccrual:
 
 scope IpStateScale:
   label regional_scale_when_approved_art_30_1
-  definition regional_scale_applied equals regional_scale_approved and not (taxes_under_real_obligation)
+  definition regional_scale_applied equals regional_scale_approved
+  exception regional_scale_when_approved_art_30_1
+  definition regional_scale_applied
+  under condition taxes_under_real_obligation or taxpayer_is_non_resident_under_personal_obligation
+  consequence equals false
   definition scale_brackets equals
     if regional_scale_applied
     then regional_scale_brackets
