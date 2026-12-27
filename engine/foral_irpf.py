@@ -1,0 +1,421 @@
+"""IRPF foral 2026 individual para trabajo ordinario y ahorro, en céntimos.
+
+La residencia y la edad al devengo vienen determinadas por el llamador. El ahorro
+es rendimiento mobiliario neto ya clasificado. Se excluyen pérdidas, rendimientos
+irregulares, otras rentas, reducciones de base y deducciones ajenas al perfil.
+Solo se necesita el paquete ccaa_2026 de clerk build.
+"""
+
+from __future__ import annotations
+
+import importlib
+from dataclasses import dataclass
+from typing import Any, Literal
+
+import vertical_catala as vc
+import vertical_coverage as coverage
+from vertical_states import Evidence
+
+Territory = Literal["BI", "NA"]
+_PACKAGE = "ccaa_2026"
+
+
+class UnsupportedForalTerritory(ValueError):
+    """El territorio solicitado carece de una cadena foral conectada."""
+
+
+def _nonnegative(name: str, value: int) -> None:
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{name} debe ser un entero no negativo")
+
+
+@dataclass(frozen=True)
+class _EmploymentFacts:
+    gross_employment_income_cents: int
+    taxpayer_age: int
+    social_security_contributions_cents: int = 0
+    savings_income_cents: int = 0
+    withholdings_cents: int = 0
+
+    def __post_init__(self) -> None:
+        _nonnegative("gross_employment_income_cents", self.gross_employment_income_cents)
+        _nonnegative("taxpayer_age", self.taxpayer_age)
+        _nonnegative("social_security_contributions_cents", self.social_security_contributions_cents)
+        _nonnegative("savings_income_cents", self.savings_income_cents)
+        _nonnegative("withholdings_cents", self.withholdings_cents)
+        if self.social_security_contributions_cents > self.gross_employment_income_cents:
+            raise ValueError("El perfil no admite cotizaciones superiores al salario")
+
+
+@dataclass(frozen=True)
+class BizkaiaIrpfFacts(_EmploymentFacts):
+    """Descendientes convivientes sin rentas, declaración propia ni discapacidad."""
+
+    descendant_ages: tuple[int, ...] = ()
+    ascendants_sharing_the_deduction: int = 1
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        for age in self.descendant_ages:
+            _nonnegative("descendant_ages", age)
+        _nonnegative("ascendants_sharing_the_deduction", self.ascendants_sharing_the_deduction)
+        if not self.ascendants_sharing_the_deduction:
+            raise ValueError("Se necesita al menos un ascendiente")
+
+
+@dataclass(frozen=True)
+class NavarraDescendant:
+    """Descendiente soltero conviviente, sin discapacidad, del grado más cercano."""
+
+    age: int
+    ordinal: int
+    under_three_or_adopted: bool
+    income_cents: int = 0
+    international_adoption: bool = False
+    taxpayers_sharing_deduction: int = 1
+
+    def __post_init__(self) -> None:
+        _nonnegative("age", self.age)
+        _nonnegative("income_cents", self.income_cents)
+        _nonnegative("ordinal", self.ordinal)
+        _nonnegative("taxpayers_sharing_deduction", self.taxpayers_sharing_deduction)
+        if not self.ordinal or not self.taxpayers_sharing_deduction:
+            raise ValueError("El ordinal y el número de contribuyentes deben ser positivos")
+        if not all(type(v) is bool for v in (self.under_three_or_adopted, self.international_adoption)):
+            raise TypeError("Las circunstancias del descendiente deben ser booleanas")
+
+
+@dataclass(frozen=True)
+class NavarraIrpfFacts(_EmploymentFacts):
+    """Trabajo activo. El IPREM anual es un dato externo si hay descendientes."""
+
+    disability_level: Literal["None", "Between33And65", "AtLeast65"] = "None"
+    descendants: tuple[NavarraDescendant, ...] = ()
+    iprem_cents: int | None = None
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.iprem_cents is not None:
+            _nonnegative("iprem_cents", self.iprem_cents)
+        if self.descendants and not self.iprem_cents:
+            raise ValueError("Se requiere iprem_cents para el mínimo familiar")
+
+
+@dataclass(frozen=True)
+class ForalIrpfResult:
+    """Importes de los scopes. None identifica conceptos ajenos al territorio."""
+
+    territory: Territory
+    coverage_state: Literal["auditado"]
+    trace: tuple[Evidence, ...]
+    gross_employment_income_cents: int
+    net_employment_income_cents: int
+    general_tax_base_cents: int
+    savings_tax_base_cents: int
+    general_taxable_base_cents: int
+    savings_taxable_base_cents: int
+    general_gross_tax_cents: int
+    savings_gross_tax_cents: int
+    gross_tax_cents: int
+    total_deductions_cents: int
+    net_tax_cents: int
+    differential_tax_cents: int
+    employment_bonus_cents: int | None = None
+    gross_tax_after_reduction_cents: int | None = None
+    age_deduction_cents: int | None = None
+    descendants_deduction_cents: int | None = None
+    work_deduction_cents: int | None = None
+    personal_minimum_deduction_cents: int | None = None
+    family_minimum_deduction_cents: int | None = None
+
+
+class _Chain:
+    """Una lectura de la matriz por liquidación y evidencia por salida monetaria."""
+
+    coverage_state: Literal["auditado"]
+
+    def __init__(self) -> None:
+        vc.ensure(_PACKAGE)
+        # Los constructores vc.money y vc.enum requieren además lirpf_2026.
+        self.rt = importlib.import_module("catala_runtime")
+        self.types = vc.module("Fiscal_types", _PACKAGE)
+        self.money = vc.module("Money_en", _PACKAGE)
+        self.entries = coverage.load()
+        self.trace: list[Evidence] = []
+
+    def enum(self, cls: Any, label: str) -> Any:
+        for member in cls.Code:
+            if member.label == label:
+                return cls(member, self.rt.Unit())
+        raise ValueError(f"Variante desconocida de {cls.name}: {label!r}")
+
+    def total(self, *amounts: Any) -> Any:
+        return self.money.sum(self.rt.Array(amounts))
+
+    def run(self, module: str, scope: str, **inputs: Any) -> Any:
+        state = coverage.state_of(vc.relative_module_path(module), self.entries)
+        if state != "auditado":
+            raise vc.ScopeError(f"{module}: se requiere cobertura auditado, consta {state!r}")
+        result = vc.run(module, scope, _PACKAGE, **inputs)
+        self.coverage_state = state
+        for output in result.fields:
+            value = getattr(result, output)
+            if isinstance(value, self.rt.Money):
+                run = vc.ScopeRun(module, scope, output, int(value), coverage_state=state)
+                self.trace.append(run.evidence("IRPF foral individual 2026"))
+        return result
+
+
+def assess_bizkaia_irpf(facts: BizkaiaIrpfFacts) -> ForalIrpfResult:
+    if not isinstance(facts, BizkaiaIrpfFacts):
+        raise TypeError("BI requiere BizkaiaIrpfFacts")
+    chain = _Chain()
+    rt = chain.rt
+    zero, no = rt.Money(0), rt.Bool(False)
+    age = rt.Integer(facts.taxpayer_age)
+    savings = rt.Money(facts.savings_income_cents)
+    employment = vc.module("Bizkaia_employment_income", _PACKAGE)
+    # El scope no distingue un tipo «salario». La marca periódica activa la integración íntegra.
+    salary = employment.BizkaiaEmploymentIncomeItem(
+        kind=chain.enum(employment.BizkaiaEmploymentIncomeKind, "IrregularEmploymentIncome"),
+        gross_amount=rt.Money(facts.gross_employment_income_cents),
+        generation_period_years=rt.Integer(1), notoriously_irregular=no,
+        periodic_or_recurring=rt.Bool(True), stock_option_exercise=no,
+    )
+    gross = chain.run(
+        "Bizkaia_employment_income", "BizkaiaEmploymentGrossIncome",
+        taxpayer_age=age, employment_income_items=rt.Array([salary]),
+        first_contribution_more_than_two_years_ago=no, premiums_more_than_two_years_ago=no,
+        premiums_more_than_five_years_ago=no, more_than_eight_years_since_first_premium=no,
+        disability_degree_qualifies=no, regulatory_limit_per_generation_year=zero,
+    )
+    net = chain.run(
+        "Bizkaia_employment_net", "BizkaiaEmploymentNetIncome",
+        gross_employment_income=gross.gross_employment_income,
+        social_security_contributions=rt.Money(facts.social_security_contributions_cents),
+        mandatory_political_organization_contributions=zero, public_office_is_main_income_source=no,
+        non_employment_income_in_tax_base=savings,
+        disability_level=chain.enum(chain.types.DisabilityLevel, "None"), reduced_mobility=no,
+    )
+    bases = chain.run(
+        "Bizkaia_income_integration", "BizkaiaIncomeIntegration",
+        net_employment_income=net.net_employment_income, net_business_income=zero,
+        net_real_estate_income=zero, net_movable_capital_income=zero,
+        capital_gain_or_loss=zero, imputed_income=zero, savings_income_balance=savings,
+        savings_capital_gain_or_loss_balance=zero, prior_years_business_income_loss=zero,
+        prior_years_general_capital_loss=zero, prior_years_savings_income_loss=zero,
+        prior_years_savings_capital_loss=zero,
+    )
+    taxable = chain.run(
+        "Bizkaia_taxable_base", "BizkaiaTaxableBase",
+        general_tax_base=bases.general_tax_base, savings_tax_base=bases.savings_tax_base,
+        compensatory_pension_and_alimony_payments=zero, payer_and_recipient_live_together=no,
+        social_security_reduction=zero, disabled_person_reduction=zero,
+        joint_filing_reduction=zero, prior_years_negative_general_taxable_base=zero,
+    )
+    general = chain.run(
+        "Bizkaia_scale", "BizkaiaGeneralScale", general_taxable_base=taxable.general_taxable_base,
+    )
+    saving = chain.run(
+        "Bizkaia_scale", "BizkaiaSavingsScale", savings_taxable_base=taxable.savings_taxable_base,
+    )
+    tax = chain.run(
+        "Bizkaia_scale", "BizkaiaGrossTax", general_gross_tax=general.general_gross_tax,
+        savings_gross_tax=saving.savings_gross_tax, listed_securities_special_levy=zero,
+    )
+    senior = chain.run(
+        "Bizkaia_age_deduction", "BizkaiaAgeDeduction", taxpayer_age=age,
+        tax_base=chain.total(bases.general_tax_base, bases.savings_tax_base),
+        joint_filing_elected=no,
+    )
+    family = vc.module("Bizkaia_descendants_deduction", _PACKAGE)
+    children = [
+        family.BizkaiaDescendant(
+            age=rt.Integer(child_age), coexists_with_taxpayer=rt.Bool(True),
+            income_above_minimum_wage=no, files_own_tax_return=no,
+            generates_disability_deduction=no, shares_family_unit_with_high_income=no,
+            alimony_paid=zero, alimony_ordinal_amount=zero,
+        )
+        for child_age in facts.descendant_ages
+    ]
+    descendants = chain.run(
+        "Bizkaia_descendants_deduction", "BizkaiaDescendantsDeduction",
+        # El scope usa el indicador de renta de cada descendiente (aquí, sin rentas).
+        descendants=rt.Array(children), minimum_wage=zero,
+        ascendants_sharing_the_deduction=rt.Integer(facts.ascendants_sharing_the_deduction),
+    )
+    deductions = chain.total(senior.age_deduction, descendants.descendants_deduction)
+    liability = chain.run(
+        "Bizkaia_tax_liability", "BizkaiaTaxLiability", gross_tax=tax.gross_tax,
+        general_scale_gross_tax=general.general_gross_tax, total_deductions=deductions,
+    )
+    settlement = chain.run(
+        "Bizkaia_settlement", "BizkaiaSettlement", net_tax=liability.net_tax,
+        withholdings_and_payments_on_account=rt.Money(facts.withholdings_cents),
+        non_resident_tax_paid_on_residence_change=zero,
+        territory=chain.enum(chain.types.BasqueHistoricalTerritory, "Bizkaia"),
+    )
+    return ForalIrpfResult(
+        territory="BI", coverage_state=chain.coverage_state, trace=tuple(chain.trace),
+        gross_employment_income_cents=int(gross.gross_employment_income),
+        net_employment_income_cents=int(net.net_employment_income),
+        employment_bonus_cents=int(net.employment_bonus),
+        general_tax_base_cents=int(bases.general_tax_base),
+        savings_tax_base_cents=int(bases.savings_tax_base),
+        general_taxable_base_cents=int(taxable.general_taxable_base),
+        savings_taxable_base_cents=int(taxable.savings_taxable_base),
+        general_gross_tax_cents=int(general.general_gross_tax),
+        savings_gross_tax_cents=int(saving.savings_gross_tax),
+        gross_tax_cents=int(tax.gross_tax),
+        gross_tax_after_reduction_cents=int(liability.gross_tax_after_reduction),
+        age_deduction_cents=int(senior.age_deduction),
+        descendants_deduction_cents=int(descendants.descendants_deduction),
+        total_deductions_cents=int(deductions),
+        net_tax_cents=int(liability.net_tax),
+        differential_tax_cents=int(settlement.differential_tax),
+    )
+
+
+def _navarra_family_minimum(chain: _Chain, facts: NavarraIrpfFacts, income: Any) -> Any:
+    rt = chain.rt
+    zero, no = rt.Money(0), rt.Bool(False)
+    amounts = []
+    for child in facts.descendants:
+        deduction = chain.run(
+            "Navarre_personal_and_family_minimum_deduction", "NavarreFamilyMinimumDeduction",
+            ascendant_completed_age=rt.Integer(0), ascendant_income=zero,
+            ascendant_gives_right_to_disability_deduction=no,
+            descendant_completed_age=rt.Integer(child.age),
+            descendant_ordinal=rt.Integer(child.ordinal),
+            descendant_income=rt.Money(child.income_cents),
+            descendant_under_three_or_adopted=rt.Bool(child.under_three_or_adopted),
+            international_adoption=rt.Bool(child.international_adoption),
+            relative_disability_level=chain.enum(chain.types.DisabilityLevel, "None"),
+            relative_income=rt.Money(child.income_cents),
+            taxpayer_income_including_exempt=income,
+            taxpayers_sharing_deduction=rt.Integer(child.taxpayers_sharing_deduction),
+            closest_degree_holder_income=zero, taxpayer_is_closest_degree_holder=rt.Bool(True),
+            iprem=rt.Money(facts.iprem_cents),
+        )
+        amounts.append(deduction.family_minimum_deduction)
+    return chain.total(*amounts)
+
+
+def assess_navarra_irpf(facts: NavarraIrpfFacts) -> ForalIrpfResult:
+    if not isinstance(facts, NavarraIrpfFacts):
+        raise TypeError("NA requiere NavarraIrpfFacts")
+    chain = _Chain()
+    rt = chain.rt
+    zero, no = rt.Money(0), rt.Bool(False)
+    age = rt.Integer(facts.taxpayer_age)
+    disability = chain.enum(chain.types.DisabilityLevel, facts.disability_level)
+    gross = chain.run(
+        "Navarre_employment_gross", "NavarreEmploymentGrossIncome",
+        salary_and_complements=rt.Money(facts.gross_employment_income_cents),
+        in_kind_income=zero, public_pension_received=zero, director_fees=zero,
+        scholarship_under_labour_relation=zero, alimony_annuity_received=zero,
+    )
+    net = chain.run(
+        "Navarre_employment_net", "NavarreEmploymentNet",
+        employment_income_gross=gross.employment_income_gross,
+        social_security_contributions=rt.Money(facts.social_security_contributions_cents),
+        professional_body_fees=zero, legal_defence_expenses=zero,
+        irregular_employment_income=zero, generation_period_years=rt.Decimal("1"),
+    )
+    base = chain.run(
+        "Navarre_tax_bases", "NavarreGeneralTaxBase",
+        net_employment_income=net.net_employment_income, net_real_estate_income=zero,
+        net_movable_capital_income=zero, net_business_income=zero,
+        capital_gain_or_loss_balance=zero, attributed_and_imputed_income=zero,
+        prior_years_negative_capital_balance=zero,
+    )
+    savings = chain.run(
+        "Navarre_tax_bases", "NavarreSavingsTaxBase",
+        savings_mobiliary_income=rt.Money(facts.savings_income_cents),
+        savings_capital_variation=zero, prior_years_negative_savings_balance=zero,
+    )
+    taxable = chain.run(
+        "Navarre_taxable_base_reductions", "NavarreTaxableBases",
+        general_tax_base=base.general_tax_base, savings_tax_base=savings.savings_tax_base,
+        prior_years_negative_taxable_base=zero, pension_plan_contributions=zero,
+        employer_contributions=zero, mutualidad_contributions=zero,
+        severe_dependency_insurance_premiums=zero, employer_collective_dependency_premiums=zero,
+        net_employment_and_business_income=net.net_employment_income,
+        participant_completed_age=age, company_employment_income=gross.employment_income_gross,
+        sectoral_plan_contributions=zero, spouse_contributions=zero, spouse_net_income=zero,
+        spousal_compensation_payments=zero, alimony_annuities_not_for_children=zero,
+    )
+    # NavarreGrossTax llama internamente a las escalas y solo publica su suma.
+    general_inputs = dict(
+        general_taxable_base=taxable.general_taxable_base, alimentary_annuities_to_children=zero,
+        shared_custody=no, child_has_disability_at_least_33=no, annuity_justified_by_bank_document=no,
+    )
+    general = chain.run("Navarre_scale", "NavarreGeneralScale", **general_inputs)
+    saving = chain.run(
+        "Navarre_scale", "NavarreSavingsScale", savings_taxable_base=taxable.savings_taxable_base,
+    )
+    tax = chain.run(
+        "Navarre_scale", "NavarreGrossTax", **general_inputs,
+        savings_taxable_base=taxable.savings_taxable_base,
+    )
+    work = chain.run(
+        "Navarre_work_and_activity_deduction", "NavarreWorkDeduction",
+        net_employment_income=net.net_employment_income, disability_level=disability,
+        active_worker=rt.Bool(True), general_scale_brackets=general.general_scale_brackets,
+    )
+    # Sin exenciones, pérdidas ni reducciones, las dos bases recogen toda la renta.
+    income = chain.total(base.general_tax_base, savings.savings_tax_base)
+    personal = chain.run(
+        "Navarre_personal_and_family_minimum_deduction", "NavarrePersonalMinimumDeduction",
+        taxpayer_completed_age=age, disability_level=disability, taxpayer_income=income,
+    )
+    family = _navarra_family_minimum(chain, facts, income)
+    deductions = chain.run(
+        "Navarre_deductions_limits", "NavarreDeductionsAgainstGrossTax",
+        work_deduction=work.work_deduction, business_activity_deduction=zero,
+        personal_minimum_deduction=personal.personal_minimum_deduction,
+        family_minimum_deduction=family, housing_lease_deduction=zero,
+        union_dues_deduction=zero, political_party_deduction=zero, care_deduction=zero,
+        employee_shareholding_deduction=zero, renewable_energy_deduction=zero,
+        electric_vehicle_deduction=zero, charging_point_deduction=zero,
+        energy_efficiency_deduction=zero, primary_residence_investment_deduction=zero,
+        assisted_relative_deduction=zero,
+    )
+    liability = chain.run(
+        "Navarre_tax_liability", "NavarreTaxLiability", gross_tax=tax.gross_tax,
+        total_deductions=deductions.total_deductions, double_taxation_deduction=zero,
+        withholdings_and_payments_on_account=rt.Money(facts.withholdings_cents),
+        installment_payments=zero, transparency_and_image_rights_deductions=zero,
+        nonresident_tax_paid_on_residence_change=zero,
+    )
+    return ForalIrpfResult(
+        territory="NA", coverage_state=chain.coverage_state, trace=tuple(chain.trace),
+        gross_employment_income_cents=int(gross.employment_income_gross),
+        net_employment_income_cents=int(net.net_employment_income),
+        general_tax_base_cents=int(base.general_tax_base),
+        savings_tax_base_cents=int(savings.savings_tax_base),
+        general_taxable_base_cents=int(taxable.general_taxable_base),
+        savings_taxable_base_cents=int(taxable.savings_taxable_base),
+        general_gross_tax_cents=int(general.general_gross_tax),
+        savings_gross_tax_cents=int(saving.savings_gross_tax),
+        gross_tax_cents=int(tax.gross_tax),
+        work_deduction_cents=int(work.work_deduction),
+        personal_minimum_deduction_cents=int(personal.personal_minimum_deduction),
+        family_minimum_deduction_cents=int(family),
+        total_deductions_cents=int(deductions.total_deductions),
+        net_tax_cents=int(liability.net_tax_liability),
+        differential_tax_cents=int(liability.differential_tax_due),
+    )
+
+
+def assess_foral_irpf(
+    territory: Territory, facts: BizkaiaIrpfFacts | NavarraIrpfFacts,
+) -> ForalIrpfResult:
+    if territory == "BI" and isinstance(facts, BizkaiaIrpfFacts):
+        return assess_bizkaia_irpf(facts)
+    if territory == "NA" and isinstance(facts, NavarraIrpfFacts):
+        return assess_navarra_irpf(facts)
+    if territory in ("BI", "NA"):
+        raise TypeError(f"Datos incompatibles con {territory}: {type(facts).__name__}")
+    name = {"VI": "Álava", "SS": "Gipuzkoa"}.get(territory, "desconocido")
+    raise UnsupportedForalTerritory(f"IRPF foral 2026 no disponible para {territory} ({name})")
