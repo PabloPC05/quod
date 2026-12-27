@@ -2133,17 +2133,17 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 24,
-        "auditado_with_auditor_report": 24,
+        "auditado": 27,
+        "auditado_with_auditor_report": 27,
         "computational": 230,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 10,
         "no_computacional_explicit": 2,
-        "pendiente": 206,
-        "pendiente_with_code": 21,
-        "pendiente_with_module": 21,
+        "pendiente": 203,
+        "pendiente_with_code": 18,
+        "pendiente_with_module": 18,
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
@@ -2158,8 +2158,8 @@
       "norm_id": "LIVA_37_1992",
       "percentages": {
         "non_computational_of_total": 5.0,
-        "verified_of_computational": 10.4,
-        "verified_of_total": 9.9,
+        "verified_of_computational": 11.7,
+        "verified_of_total": 11.2,
         "with_module_of_computational": 19.6,
         "with_module_of_total": 18.6
       },
@@ -2670,29 +2670,29 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 46,
+        "auditado": 47,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 11,
+        "pendiente": 10,
         "validado_aeat": 0
       },
       "modules_in_src": 57,
       "modules_progress_bar": "████████████████▓▓▓▓",
       "modules_total_scope": 57,
-      "modules_verified_pct": 80.7,
+      "modules_verified_pct": 82.5,
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 70,
+        "auditado": 73,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 22,
+        "pendiente": 19,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "███████████████▓▓▓▓▓",
-      "precepts_verified_pct": 76.1,
+      "precepts_progress_bar": "████████████████▓▓▓▓",
+      "precepts_verified_pct": 79.3,
       "wave": "4"
     },
     "5": {
@@ -19899,7 +19899,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_prorrata_general",
               "module_path": "src/iva/2026/iva_prorrata_general.catala_en.md",
               "ticket_ids": [
@@ -19909,7 +19909,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1ee098165733fe14b9be2bcde698dc4e9fbbf0cb700df15b074bfa33841aafc7",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Regla de prorrata."
         },
         "art-103": {
@@ -19921,7 +19921,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_prorrata_general",
               "module_path": "src/iva/2026/iva_prorrata_general.catala_en.md",
               "ticket_ids": [
@@ -19931,7 +19931,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "babe3ea34f443b94603a4be8b73ed1909210938fef1fc23881973928dda3d1d8",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Clases de prorrata y criterios de aplicación."
         },
         "art-104": {
@@ -19943,7 +19943,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_prorrata_general",
               "module_path": "src/iva/2026/iva_prorrata_general.catala_en.md",
               "ticket_ids": [
@@ -19953,7 +19953,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b7d4e08edbb97080e077e14a36098f48ec009f4488f87041cb0b1b8fac992d35",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "La prorrata general."
         },
         "art-105": {
@@ -34186,10 +34186,10 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_prorrata_general",
@@ -34209,6 +34209,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -37644,14 +37645,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 422,
+      "auditado_with_auditor_json": 423,
       "auditado_without_auditor_json": 45,
       "by_state": {
-        "auditado": 467,
+        "auditado": 468,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 12,
+        "pendiente": 11,
         "validado_aeat": 36
       },
       "planned_without_src_file": 0,
@@ -37661,23 +37662,23 @@
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 9.6,
+      "verified_of_computational": 9.7,
       "verified_of_total": 9.1,
       "with_module_of_computational": 10.0,
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 665,
-      "auditado_with_auditor_report": 471,
+      "auditado": 668,
+      "auditado_with_auditor_report": 474,
       "computational": 6898,
       "contrastado": 0,
       "en_curso": 0,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6233,
-      "pendiente_with_code": 22,
-      "pendiente_with_module": 22,
+      "pendiente": 6230,
+      "pendiente_with_code": 19,
+      "pendiente_with_module": 19,
       "pendiente_without_module": 6211,
       "planned_only": 0,
       "total": 7343,
