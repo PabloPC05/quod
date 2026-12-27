@@ -150,6 +150,11 @@ class SecurityDisposalRecord(Record):
 
 
 @dataclass(frozen=True, kw_only=True)
+class FundReimbursementRecord(SecurityDisposalRecord):
+    """Reembolso identificado por el texto, con el mismo contrato y FIFO que una transmisión."""
+
+
+@dataclass(frozen=True, kw_only=True)
 class SecurityTradeRecord(Record):
     """Operación suelta (compra o venta) para el FIFO global del art. 37.2 LIRPF."""
 
@@ -195,6 +200,7 @@ class MortgagePaymentRecord(Record):
     deed_date: str | None = _f("date", default=None)
     principal_cents: int = _f("money")
     interest_cents: int = _f("money", default=0)
+    commission_cents: int = _f("money", default=0)
 
 
 @dataclass(frozen=True, kw_only=True)

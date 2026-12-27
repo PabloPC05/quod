@@ -10,6 +10,7 @@ from typing import Any, Mapping, Protocol, Sequence, runtime_checkable
 
 from .amounts import parse_cents, parse_date, parse_quantity
 from .normalizer import NormalizedDocument
+from .pdf_heuristic import extract_pdf_heuristic
 from .pii import Redactor
 from .schema import (
     EXTRACTION_JSON_SCHEMA, ISIN_RE, ExtractedDocument, Issue, Record, SchemaError, record_from_dict,
@@ -231,3 +232,23 @@ def extract_structured(document: NormalizedDocument) -> ExtractedDocument:
     if not recognised:
         issues.append(Issue("unrecognized_structure", "sin cabeceras reconocibles", "warning", document.file_name))
     return ExtractedDocument(document.file_sha256, document.file_name, tuple(records), tuple(issues))
+
+
+_TABULAR = ("csv", "xlsx", "xml", "json")
+
+
+def extract_document(
+    document: NormalizedDocument, backend: SemanticBackend | None = None, *, allow_unredacted_images: bool = False
+) -> ExtractedDocument:
+    """Lee tablas localmente y usa las heurísticas de PDF y texto si se omite el backend."""
+    if document.media_type in _TABULAR:
+        result = extract_structured(document)
+        if backend is None or not any(i.code == "unrecognized_structure" for i in result.issues):
+            return result
+    if backend is None and document.media_type in ("application/pdf", "pdf", "text", "text/plain"):
+        return extract_pdf_heuristic(document)
+    if backend is None:
+        issue = Issue("no_semantic_backend", "documento no tabular y sin backend: no se ha extraído nada",
+                      "error", document.file_name)
+        return ExtractedDocument(document.file_sha256, document.file_name, (), (issue,))
+    return extract_semantic(document, backend, allow_unredacted_images=allow_unredacted_images)

@@ -45,6 +45,7 @@
               (pkgs.python3.withPackages (
                 ps: [
                   ps.hypothesis
+                  ps.pymupdf
                   ps.pytest
                   # `pytest -n auto` en `tests/fuzzing/`: reparte los tests
                   # entre los núcleos (local y paso de CI).

@@ -368,3 +368,257 @@ def test_wealth_case_values_each_deposit_separately():
 def test_public_records_are_exposed():
     assert {AccountBalanceRecord.KIND, InterestIncomeRecord.KIND, SecurityTradeRecord.KIND} == {
         "account_balance", "interest_income", "security_trade"}
+
+
+# ------------------------------------------------------------------ extracción local de PDF y texto
+
+
+def local_dossier(source, **options):
+    document = normalize(source)
+    result = ingest_documents([document], backend=None, **options)
+    assert not result.rejected_records
+    assert not {"quote_not_found", "ungrounded_value"} & set(codes(result.issues))
+    for record in (*result.records, *result.held_records):
+        ref = record.provenance
+        assert ref.file_sha256 == document.file_sha256
+        if ref.extractor_layer == "geometric":
+            assert ref.raw_quote and ref.raw_quote in document.pages[ref.page - 1].text
+    return result
+
+
+@pytest.mark.parametrize("street", ["CL", "Calle", "C/", "Avda.", "Avenida", "Plaza", "Pza", "Paseo",
+                                    "Ronda", "Camino", "Travesía"])
+def test_redaction_context_and_contracts(street):
+    text = (
+        f"TITULAR: EJEMPLO FICTICIO\nTITULARES: OTRA PRUEBA\nHola Sintética:\n"
+        f"Contribuyente: Persona de Prueba\nOrdenante: Inventada\n"
+        f"FICTICIA DE ENSAYO NIF: {NIF}\n{NIE}  OTRO EJEMPLO\n"
+        f"{street} Imaginaria, 123 2º A\n00000 Municipio Imaginario\n"
+        "Contrato 1234-567-890123-45 y 1234 5678 9012\n"
+        "DATOS PERSONALES\nINFORMACIÓN FISCAL\nRENDIMIENTO ÍNTEGRO\nTOTALES\n"
+        f"{ISIN_A} 31-12-2025 30-09-2025 1.234,56 EUR [NIF_1]"
+    )
+    masked, redactor = redact(text)
+    for secret in ("EJEMPLO", "PRUEBA", "Sintética", "Persona", "Inventada", "ENSAYO", NIF, NIE,
+                   "Imaginaria", "Municipio", "1234-567", "5678"):
+        assert secret not in masked
+    for retained in ("DATOS PERSONALES", "INFORMACIÓN FISCAL", "RENDIMIENTO ÍNTEGRO", "TOTALES",
+                     ISIN_A, "31-12-2025 30-09-2025 1.234,56 EUR"):
+        assert retained in masked
+    assert restore(masked, redactor) == text
+
+
+def test_permission_encrypted_pdf_with_empty_user_password():
+    pymupdf = pytest.importorskip("pymupdf")
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((50, 50), "Saldo a 31/12/2025: 500,00 EUR")
+        raw = pdf.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="synthetic", user_pw="", permissions=0)
+    document = normalize(("restricted.pdf", raw))
+    assert not document.warnings
+    assert local_dossier(document).records[0].balance_dec31_cents == 50000
+
+
+@pytest.mark.parametrize("note, expected", [
+    ("Importes totales por contrato", [225000]),
+    ("Ya se ha imputado a cada titular su importe proporcional", [450000]),
+    ("Se muestra la parte proporcional", [450000]),
+    ("Sin instrucciones de reparto", []),
+])
+def test_local_balance_and_ownership(note, expected):
+    result = local_dossier(doc("cuentas.pdf", "NÚMERO DE TITULARES: 2", note,
+                               "SALDO A 31-12-2025 ....... 4.500,00", "Saldo medio último trimestre: 3.000,00"))
+    assert [r.balance_dec31_cents for r in result.records] == expected
+    if expected:
+        assert result.records[0].q4_average_balance_cents == expected[0] * 2 // 3
+    else:
+        assert result.held_records[0].ownership_basis == "unknown"
+        assert codes(result.pending_confirmations) == ["ownership_basis_unknown"]
+
+
+def test_local_balances_reconstructed_from_positions():
+    content = (at(40, 700, "Cuenta") + at(40, 680, "A") + at(40, 660, "B")
+               + at(180, 700, "Saldo 31/12") + at(180, 680, "-5,00") + at(180, 660, "600,10")
+               + at(340, 700, "Saldo medio") + at(340, 680, "65,00") + at(340, 660, "42,00"))
+    result = local_dossier(("saldos.pdf", make_pdf(content)))
+    assert [(r.balance_dec31_cents, r.q4_average_balance_cents) for r in result.records] == [
+        (-500, 6500), (60010, 4200)]
+
+
+def test_local_income_totals_and_mortgage_exception():
+    result = local_dossier(doc(
+        "fiscal.pdf", "NÚMERO DE TITULARES: 2", "Se indica la parte proporcional de cada titular,",
+        "excepto los préstamos hipotecarios, que se presentan por el total.",
+        "Dividendos", "ISIN  Rendimiento íntegro  Retención  Gastos",
+        f"{ISIN_A}  100,00  19,00  2,00", f"{ISIN_B}  200,00  38,00  3,00",
+        "TOTALES  300,00  57,00  5,00", "Cuenta  Intereses  Retención  Gastos",
+        "A  50,00  9,50  1,00", "TOTALES  50,00  9,50  1,00",
+        "Préstamo hipotecario", "Capital amortizado  Intereses  Comisiones", "600,00  70,00  2,00",
+    ))
+    assert not result.issues and not result.pending_confirmations
+    a, b, interest_row, mortgage = result.records
+    assert [a.isin, b.isin] == [ISIN_A, ISIN_B]
+    assert (a.gross_cents, b.spanish_withholding_cents, b.custody_expenses_cents) == (10000, 3800, 300)
+    assert a.provenance.section_subtotal_cents == b.provenance.section_subtotal_cents == 30000
+    assert (interest_row.gross_cents, interest_row.withholding_cents, interest_row.expenses_cents) == (5000, 950, 100)
+    assert (mortgage.principal_cents, mortgage.interest_cents, mortgage.commission_cents) == (30000, 3500, 100)
+
+
+def test_local_mortgage_block_and_coupon():
+    result = local_dossier(doc("pagos.pdf", "Hipoteca", "Capital amortizado: 500,00",
+                               "Intereses: 80,00", "Comisiones: 3,00", "Renta fija",
+                               "Clase de valor  Rendimiento íntegro  Retención  Gastos", "Cupón  40,00  7,60  1,00"))
+    mortgage, coupon = result.records
+    assert (mortgage.principal_cents, mortgage.interest_cents, mortgage.commission_cents) == (50000, 8000, 300)
+    assert coupon.income_kind == "fixed_income" and coupon.gross_cents == 4000
+
+
+def test_local_subtotal_discrepancy_and_incomplete_rows():
+    result = local_dossier(doc("incompleto.pdf", "Interest  Withholding  Fees", "100.00  19.00  2.00",
+                               "20.00  1.00", "TOTAL  120.00  20.00  2.00"))
+    assert [r.gross_cents for r in result.records] == [10000]
+    assert "subtotal_mismatch" in codes(result.pending_confirmations)
+    assert "skipped_row" in codes(result.issues)
+
+
+def fund_pdf():
+    return doc("fondos.pdf", "Reembolso de fondos de inversión",
+               "ISIN  Fecha adquisición  Valor adquisición  Fecha transmisión  Valor transmisión  Retención 19 %",
+               f"{ISIN_A}  01/05/2024  1.000,00  30/06/2026  1.200,00  38,00")
+
+
+def test_local_fund_redemption():
+    from ingest import FundReimbursementRecord, SecurityDisposalRecord
+
+    result = local_dossier(fund_pdf())
+    assert len(result.of_type(FundReimbursementRecord)) == len(result.of_type(SecurityDisposalRecord)) == 1
+    sale, = result.records
+    assert (sale.isin, sale.acquisition_date, sale.disposal_date) == (ISIN_A, "2024-05-01", "2026-06-30")
+    assert (sale.acquisition_value_cents, sale.disposal_value_cents, sale.withholding_cents) == (100000, 120000, 3800)
+    assert result.lots[0].gain_cents == 20000
+
+
+def test_local_trades_and_fx():
+    result = local_dossier(doc("operaciones.pdf", "ISIN  Fecha  Operación  Títulos  Importe  Comisión  Retención",
+                               f"{ISIN_A}  01/01/2025  Compra  5  250,00  1,00  0,00",
+                               f"{ISIN_A}  02/01/2026  Venta  5  300,00  1,00  0,00",
+                               "Interest  Withholding  Currency", "50.00  1.90  USD"))
+    assert [r.side for r in result.records] == ["buy", "sell"]
+    assert result.lots[0].gain_cents == 4800
+    assert result.held_records[0].currency == "USD"
+
+
+@pytest.mark.parametrize("as_pdf", [True, False])
+def test_local_aeat_keys_and_boxes(as_pdf):
+    lines = ("DATOS FISCALES AEAT 2026", "A001 Trabajo Retribuciones 30.000,00 Retenciones 4.500,00 Cotizaciones 1.900,00",
+             "B001 Intereses 100,00 Retención 19,00", "I001 Inmueble Valor catastral: 10.000,00",
+             "P001 Aportaciones 400,00", "Casilla 0027 Rendimiento íntegro 100,00", "[0609] Resultado -20,50")
+    result = local_dossier(doc("datos.pdf", *lines) if as_pdf else csv("datos.txt", *lines))
+    inputs = to_irpf_inputs(result)
+    assert {r.box: r.amount_cents for r in inputs.aeat_boxes} == {
+        "A001": 3000000, "B001": 10000, "I001": 1000000, "P001": 40000, "0027": 10000, "0609": -2050}
+    assert (inputs.employment_gross_cents, inputs.employment_withholding_cents,
+            inputs.employment_social_security_cents) == (3000000, 450000, 190000)
+    assert inputs.interest_cents == 10000
+    assert [r.cadastral_value_cents for r in result.records if r.KIND == "real_estate"] == [1000000]
+
+
+def test_local_scanned_pdf_and_supplied_ocr():
+    raw = ("sin-texto.pdf", make_pdf("0 0 100 100 re f\n"))
+    result = local_dossier(raw)
+    assert not result.records and codes(result.issues) == ["scanned_pdf_needs_ocr_or_vlm"]
+    checked = local_dossier(raw, ocr=lambda data, page: "Saldo a 31/12: 25,00")
+    assert checked.records[0].balance_dec31_cents == 2500
+    assert checked.records[0].provenance.extractor_layer == "ocr_vlm"
+
+
+@needs_build
+def test_local_pdf_reaches_catala():
+    result = ingest_documents([fund_pdf(), doc("cuenta.pdf", "Intereses brutos: 100,00", "Retención: 19,00")],
+                              backend=None)
+    inputs = to_irpf_inputs(result)
+    assert inputs.savings_withholding_cents == 5700
+    assessment = inputs.evaluate_savings()
+    assert assessment.computable_capital_gain_cents == 20000
+    assert assessment.net_movable_capital_income_cents == 10000
+    assert assessment.savings_tax_base_cents == 30000
+
+
+def test_redaction_does_not_split_identifiers_or_cover_currency():
+    text = (f"TITULAR: {NIE}\nTITULAR: {IBAN}\nTITULARES: PRUEBA UNO / PRUEBA DOS\n"
+            f"TITULAR: FICTICIA {ISIN_A}\n12345 EUR\nCL. Imaginaria 10A")
+    masked, redactor = redact(text)
+    assert "[NIF_1]" in masked and "[IBAN_1]" in masked
+    assert "PRUEBA" not in masked and "Imaginaria" not in masked
+    assert ISIN_A in masked and "12345 EUR" in masked
+    assert restore(masked, redactor) == text
+
+
+def test_local_ownership_per_contract_and_consecutive_blocks():
+    result = local_dossier(doc("varios.pdf", "Importes totales por contrato", "Nº de titulares: 1",
+                               "Saldo 31/12: 100,00", "Intereses: 20,00", "Retención: 3,80",
+                               "Nº de titulares: 2", "Saldo 31/12: 300,00", "Intereses: 50,00",
+                               "Retención: 9,50"))
+    assert [r.balance_dec31_cents for r in result.of_type(AccountBalanceRecord)] == [10000, 15000]
+    assert [r.gross_cents for r in result.of_type(InterestIncomeRecord)] == [2000, 2500]
+
+
+def test_local_policy_spans_pages_and_skips_ambiguous_rows():
+    content = (at(40, 700, "Dividendos") + at(40, 680, "ISIN  Rendimiento íntegro  Retención")
+               + at(40, 660, f"{ISIN_A}  50,00  9,50") + at(40, 640, "ilegible  60,00  11,40"))
+    first = (at(40, 700, "Número de titulares: 2")
+             + at(40, 680, "Cifras obtenidas al dividir los importes totales entre todos los titulares."))
+    result = local_dossier(("varias.pdf", make_pdf(first, content)))
+    row, = result.records
+    assert row.provenance.page == 2 and row.gross_cents == 5000 and row.holders_count == 2
+    assert row.ownership_basis == "prorated_per_holder"
+    assert codes(result.issues) == ["skipped_row"]
+
+
+def test_local_security_disposal_with_quantity():
+    result = local_dossier(doc("venta.pdf", "Transmisiones de valores",
+                               "ISIN  Títulos  Fecha compra  Valor compra  Fecha venta  Valor venta  Retención",
+                               f"{ISIN_A}  2,50  01/01/2025  250,00  30/06/2026  300,00  0,00"))
+    sale, = result.records
+    assert sale.KIND == "security_disposal" and sale.quantity == "2.50"
+    assert result.lots[0].gain_cents == 5000
+
+
+def test_local_empty_and_unrelated_text_do_not_create_records():
+    result = local_dossier(doc("otros.pdf", "DATOS PERSONALES", "2026  500,00", "19,00 %", "TOTALES  50,00"))
+    assert not result.records and codes(result.issues) == ["unrecognized_structure"]
+
+
+def test_local_aeat_table_and_numeric_box_are_not_summed_twice():
+    result = local_dossier(doc("tabla.pdf", "Datos fiscales", "Rendimientos del trabajo",
+                               "Clave  Retenciones  Retribuciones dinerarias  Seguridad Social",
+                               "A001  400,00  2.000,00  100,00", "TOTALES  400,00  2.000,00  100,00",
+                               "Casilla 0027  500,00"))
+    assert not result.issues
+    inputs = to_irpf_inputs(result)
+    assert inputs.employment_gross_cents == 200000
+    assert [(r.box, r.amount_cents) for r in inputs.aeat_boxes] == [("A001", 200000), ("0027", 50000)]
+
+
+def test_local_crlf_and_negative_balance_preserve_verbatim_quote():
+    raw = "SALDO A 31 DE DICIEMBRE ... (50,00)\r\nSaldo medio ... 200,00"
+    result = local_dossier(("cantidades.txt", raw.encode()))
+    balance, = result.records
+    assert balance.provenance.raw_quote == raw
+    assert balance.balance_dec31_cents == -5000 and balance.q4_average_balance_cents == 20000
+
+
+def test_local_explicit_backend_takes_precedence_for_pdf():
+    backend = Backend(interest(2000, "Otros 20,00"))
+    result = ingest_documents([doc("cuenta.pdf", "Intereses 100,00 Retención 19,00", "Otros 20,00")], backend)
+    assert [r.gross_cents for r in result.records] == [2000]
+    assert len(backend.prompts) == 1
+
+
+def test_local_combined_balance_and_income_have_independent_subtotals():
+    result = local_dossier(doc("mixto.pdf", "Cuenta  Saldo 31/12  Saldo medio  Intereses  Retención",
+                               "A  500,00  300,00  20,00  3,80", "B  800,00  750,00  50,00  9,50",
+                               "TOTALES  1.300,00  1.050,00  70,00  13,30"))
+    assert not result.issues
+    assert [r.balance_dec31_cents for r in result.of_type(AccountBalanceRecord)] == [50000, 80000]
+    assert [r.gross_cents for r in result.of_type(InterestIncomeRecord)] == [2000, 5000]
+    assert {r.provenance.section_subtotal_cents for r in result.records} == {130000, 7000}

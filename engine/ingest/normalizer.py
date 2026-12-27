@@ -191,8 +191,7 @@ def _decode_text(data: bytes) -> str:
     return data.decode("cp1252", "replace")
 
 
-def _csv(data: bytes) -> list[Page]:
-    text = _decode_text(data)
+def _csv(text: str) -> list[Page]:
     sample = text[:5000]
     delimiter = max((";", "\t", "|", ","), key=lambda d: (sample.count(d) > 0) * (1 if d == "," else 2))
     return [_table_page(1, list(csv.reader(io.StringIO(text), delimiter=delimiter)))]
@@ -317,7 +316,12 @@ def normalize_bytes(data: bytes, file_name: str) -> NormalizedDocument:
                 payload = next((v for v in payload.values() if isinstance(v, list)), [payload])
             pages = [_table_page(1, _records_to_rows([r for r in payload if isinstance(r, dict)]))]
         elif b"\x00" not in data[:1000] or data[:2] in (b"\xff\xfe", b"\xfe\xff"):
-            media, pages = "csv", _csv(data)
+            text = _decode_text(data)
+            # La coma decimal de un extracto de texto no es un separador de columnas.
+            if suffix == ".txt" and not re.search(r"[;|\t]|(?<!\d),", text.partition("\n")[0]):
+                media, pages = "text", [Page(1, text, tuple(text.splitlines()), bool(text.strip()))]
+            else:
+                media, pages = "csv", _csv(text)
         else:
             media, pages = "unknown", []
             warnings.append("formato no reconocido")

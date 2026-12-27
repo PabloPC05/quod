@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
@@ -64,10 +65,16 @@ def parse_date(text: str) -> str | None:
         return None
 
 
-_DECIMAL_TOKEN = re.compile(
-    r"(?<![\w.,])(\d{1,3}(?:\.\d{3})+,\d{1,2}|\d{1,3}(?:,\d{3})+\.\d{1,2}|\d+[.,]\d{1,2})(?![\d]|[.,]\d|\s?%)"
+_AMOUNT = re.compile(
+    r"(?<![\w.,])("
+    r"(?:\d{1,3}(?:\.\d{3})+,\d{1,2}|\d{1,3}(?:,\d{3})+\.\d{1,2}|\d+[.,]\d{1,2})(?!\d|[.,]\d|\s*%)"
+    r"|(?:\d{1,3}(?:\.\d{3})+|\d+)(?=\s?(?:€|EUR\b)))"
 )
-_CURRENCY_INTEGER = re.compile(r"(?<![\w.,])(\d{1,3}(?:\.\d{3})+|\d+)\s?(?:€|EUR\b)")
+
+
+def amount_tokens(text: str) -> Iterator[re.Match[str]]:
+    """Importes con posición en orden de aparición, según las reglas de anclaje del cortafuegos."""
+    return _AMOUNT.finditer(text)
 
 
 def amounts_in_text(text: str) -> set[int]:
@@ -75,10 +82,4 @@ def amounts_in_text(text: str) -> set[int]:
 
     Un entero suelto no cuenta salvo que lleve divisa: fechas y ejercicios no anclan importes.
     """
-    found: set[int] = set()
-    for pattern in (_DECIMAL_TOKEN, _CURRENCY_INTEGER):
-        for match in pattern.finditer(text):
-            cents = parse_cents(match.group(1))
-            if cents is not None:
-                found.add(abs(cents))
-    return found
+    return {abs(value) for token in amount_tokens(text) if (value := parse_cents(token[1])) is not None}
