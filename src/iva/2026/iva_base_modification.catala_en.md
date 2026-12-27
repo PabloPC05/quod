@@ -120,6 +120,8 @@ declaration scope IvaInsolvencyBaseReduction:
   # Art. 80.tres: reducción por auto de declaración de concurso.
   input taxable_base_before_reduction content money
   input unpaid_repercutied_vat_amount content money
+  # Base imponible correspondiente a esas cuotas repercutidas impagadas.
+  input unpaid_taxable_base_amount content money
   input insolvency_order_date content date
   input accrual_date content date
   input insolvency_debtor_report_deadline_end_date content date
@@ -149,6 +151,8 @@ declaration scope IvaUncollectibleCreditReduction:
   input annual_volume_of_operations_previous_year content money
   input uncollectible_term content IvaUncollectibleCreditTerm
   input unpaid_credit_amount content money
+  # Importe total del crédito, incluida la cuota repercutida; protege el divisor.
+  input total_credit_amount content money
   input credit_recorded_in_required_ledgers content boolean
   input recipient_is_business_or_professional content boolean
   input taxable_base_of_operation_without_vat content money
@@ -212,7 +216,7 @@ scope IvaInsolvencyBaseReduction:
   definition two_month_period_end equals Date.add_round_down of insolvency_debtor_report_deadline_end_date, 2 month
   definition reduction_deadline equals two_month_period_end
   definition reduction_applies equals taxpayer_elects_reduction and unpaid_repercutied_vat_amount > $0 and insolvency_order_date > accrual_date and reduction_request_date <= reduction_deadline
-  definition modified_taxable_base equals if reduction_applies then Money.max of $0, (taxable_base_before_reduction - (unpaid_repercutied_vat_amount / 1.0)) else taxable_base_before_reduction
+  definition modified_taxable_base equals if reduction_applies then Money.max of $0, (taxable_base_before_reduction - unpaid_taxable_base_amount) else taxable_base_before_reduction
   definition reinstatement_required equals reduction_applies and (insolvency_conclusion_ground = Article176OneFirst or insolvency_conclusion_ground = Article176OneFourth or insolvency_conclusion_ground = Article176OneFifth)
 
 scope IvaUncollectibleCreditReduction:
@@ -221,7 +225,7 @@ scope IvaUncollectibleCreditReduction:
   definition term_end_date equals if uncollectible_term = SixMonths then Date.add_round_down of term_start_date, 6 month else Date.add_round_down of term_start_date, 1 year
   definition modification_deadline equals Date.add_round_down of term_end_date, 6 month
   definition uncollectibility_conditions_met equals credit_recorded_in_required_ledgers and (recipient_is_business_or_professional or taxable_base_of_operation_without_vat > $50) and (if credit_owed_by_public_entity then public_entity_certificate_provided else collection_claimed_judicially_notarially_or_by_other_means)
-  definition uncollectible_share equals if taxable_base_before_reduction <= $0 then 0.0 else Decimal.max of (0.0, Decimal.min of (1.0, (decimal of (Money.max of $0, unpaid_credit_amount)) / (decimal of taxable_base_before_reduction)))
+  definition uncollectible_share equals if total_credit_amount <= $0 then 0.0 else Decimal.max of (0.0, Decimal.min of (1.0, (decimal of (Money.max of $0, unpaid_credit_amount)) / (decimal of total_credit_amount)))
   definition uncollectible_credit_amount equals $1.00 * ((decimal of taxable_base_before_reduction) * uncollectible_share)
   definition reduction_applies equals uncollectibility_conditions_met and repercutied_vat_amount > $0 and (uncollectible_term = OneYear or six_month_term_available) and reduction_request_date >= term_end_date and reduction_request_date <= modification_deadline
   definition reduction_deadline equals modification_deadline

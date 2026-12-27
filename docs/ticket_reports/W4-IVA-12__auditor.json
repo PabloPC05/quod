@@ -1,0 +1,59 @@
+{
+  "ticket_id": "W4-IVA-12",
+  "role": "auditor",
+  "module": "Iva_investment_goods_delivery",
+  "thresholds_verified": [
+    "$0",
+    "año de entrega incluido",
+    "último año del período incluido"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "110",
+      "summary": "El texto legal y los scopes corresponden al art. 110; la metadata y su SHA-256 coinciden con la congelación del ticket.",
+      "adr": null
+    },
+    {
+      "article": "110",
+      "summary": "La diferencia deducible se limita a la cuota devengada por la entrega y los resultados se publican en money; no se encadenan operaciones monetarias de precisión.",
+      "adr": "003"
+    },
+    {
+      "article": "110",
+      "summary": "Los ocho ficheros pasan; se cubren el último año incluido, año posterior, cuota cero y negativa, y las ramas de entrega exenta o no sujeta.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py (0 avisos en los cuatro módulos auditados; 29 avisos globales ajenos a estos módulos)",
+      "status": "ok",
+      "duration_seconds": 74.34
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l378 --backend ocaml src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md src/iva/tests/test_iva_deduction_right.catala_en.md src/iva/tests/test_iva_deduction_right_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_delivery.catala_en.md src/iva/tests/test_iva_investment_goods_delivery_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l378 --backend python src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md src/iva/tests/test_iva_deduction_right.catala_en.md src/iva/tests/test_iva_deduction_right_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_delivery.catala_en.md src/iva/tests/test_iva_investment_goods_delivery_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l378 --backend c src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md src/iva/tests/test_iva_deduction_right.catala_en.md src/iva/tests/test_iva_deduction_right_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_delivery.catala_en.md src/iva/tests/test_iva_investment_goods_delivery_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Comparación literal con sources/liva_37_1992/2026/BOE-A-1992-28740.md; extracción byte a byte de catala-metadata y SHA-256 contra docs/wave4_backlog/iva_nucleo.json; revisión de excepciones y redondeo",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

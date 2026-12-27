@@ -2133,10 +2133,10 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 11,
-        "auditado_with_auditor_report": 11,
+        "auditado": 18,
+        "auditado_with_auditor_report": 18,
         "computational": 230,
-        "contrastado": 8,
+        "contrastado": 1,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 10,
@@ -2670,8 +2670,8 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 38,
-        "contrastado": 4,
+        "auditado": 41,
+        "contrastado": 1,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 15,
@@ -2684,8 +2684,8 @@
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 56,
-        "contrastado": 8,
+        "auditado": 63,
+        "contrastado": 1,
         "en_curso": 0,
         "pendiente": 28,
         "validado_aeat": 0
@@ -20009,7 +20009,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -20019,7 +20019,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f17c193d510e0e2f537c56418f6dabae3a4428d21fdc7479f0b3efacf34644b8",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Regularización de deducciones por bienes de inversión."
         },
         "art-108": {
@@ -20031,7 +20031,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -20041,7 +20041,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c3a90179417573451789bbab4747e83d3b91b42ada94f8ca6de32725c2392160",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Concepto de bienes de inversión."
         },
         "art-109": {
@@ -20053,7 +20053,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -20063,7 +20063,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f9a27cf6d2c916ef72a08bfa4d9814fc5ae9fa146ea0018c8479d8cb2f0ed38c",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Procedimiento para practicar la regularización de deducciones por bienes de inversión."
         },
         "art-110": {
@@ -20075,7 +20075,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_investment_goods_delivery",
               "module_path": "src/iva/2026/iva_investment_goods_delivery.catala_en.md",
               "ticket_ids": [
@@ -20085,7 +20085,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9a60f6106dab9e6ff51f551bb972b305367811cccc5183b3182ae1bad520c012",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Entregas de bienes de inversión durante el período de regularización."
         },
         "art-115": {
@@ -20691,7 +20691,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -20701,7 +20701,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a38f223d9a231f3e63c76f87069f1e0832a0395d3ca3e8fce4c1d06232b4595c",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Cuotas tributarias deducibles."
         },
         "art-93": {
@@ -20713,7 +20713,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -20723,7 +20723,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4fce36b724feb23c74f26de1e1fbd92f1313a091e747420fa6dc856172bd4134",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Requisitos subjetivos de la deducción."
         },
         "art-94": {
@@ -20735,7 +20735,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -20745,7 +20745,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "e8bbe25c88c93e3e270d4975d34dab6d2f9b8ced38f3ff0a03b79054d0fd36b5",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Operaciones cuya realización origina el derecho a la deducción."
         },
         "art-95": {
@@ -34053,10 +34053,10 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_deduction_right",
@@ -34076,6 +34076,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -34086,10 +34087,10 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_investment_goods_delivery",
@@ -34107,6 +34108,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -34117,10 +34119,10 @@
       "wave": "4"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_investment_goods_regularisation",
@@ -34140,6 +34142,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -37640,11 +37643,11 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 414,
+      "auditado_with_auditor_json": 417,
       "auditado_without_auditor_json": 45,
       "by_state": {
-        "auditado": 459,
-        "contrastado": 4,
+        "auditado": 462,
+        "contrastado": 1,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 16,
@@ -37663,10 +37666,10 @@
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 651,
-      "auditado_with_auditor_report": 457,
+      "auditado": 658,
+      "auditado_with_auditor_report": 464,
       "computational": 6898,
-      "contrastado": 8,
+      "contrastado": 1,
       "en_curso": 0,
       "no_computacional": 445,
       "no_computacional_auto": 420,

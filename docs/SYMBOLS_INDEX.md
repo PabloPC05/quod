@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 108 |
 | Enumeraciones | 136 |
 | Variantes de enumeración | 627 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11073 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11075 |
 
 ## 1. Resumen por módulo
 
@@ -8949,7 +8949,7 @@ Dependencias: `Fiscal_types`
 
 **`IvaInsolvencyBaseReduction`**
 
-- entradas: `accrual_date` (date), `insolvency_conclusion_ground` (IvaInsolvencyConclusionGround), `insolvency_debtor_report_deadline_end_date` (date), `insolvency_order_date` (date), `reduction_request_date` (date), `taxable_base_before_reduction` (money), `taxpayer_elects_reduction` (boolean), `unpaid_repercutied_vat_amount` (money)
+- entradas: `accrual_date` (date), `insolvency_conclusion_ground` (IvaInsolvencyConclusionGround), `insolvency_debtor_report_deadline_end_date` (date), `insolvency_order_date` (date), `reduction_request_date` (date), `taxable_base_before_reduction` (money), `taxpayer_elects_reduction` (boolean), `unpaid_repercutied_vat_amount` (money), `unpaid_taxable_base_amount` (money)
 - internos: `reduction_deadline` (date), `two_month_period_end` (date)
 - sub-scopes: —
 - salidas: `modified_taxable_base` (money), `reduction_applies` (boolean), `reinstatement_required` (boolean)
@@ -8970,7 +8970,7 @@ Dependencias: `Fiscal_types`
 
 **`IvaUncollectibleCreditReduction`**
 
-- entradas: `accrual_date` (date), `annual_volume_of_operations_previous_year` (money), `cash_basis_accrual_date` (date), `cash_basis_regime_applies` (boolean), `collection_claimed_judicially_notarially_or_by_other_means` (boolean), `credit_owed_by_public_entity` (boolean), `credit_recorded_in_required_ledgers` (boolean), `last_or_only_instalment_due_date` (date), `operation_is_deferred_price_with_period_over_one_year` (boolean), `public_entity_certificate_provided` (boolean), `recipient_is_business_or_professional` (boolean), `reduction_request_date` (date), `repercutied_vat_amount` (money), `taxable_base_before_reduction` (money), `taxable_base_of_operation_without_vat` (money), `uncollectible_term` (IvaUncollectibleCreditTerm), `unpaid_credit_amount` (money)
+- entradas: `accrual_date` (date), `annual_volume_of_operations_previous_year` (money), `cash_basis_accrual_date` (date), `cash_basis_regime_applies` (boolean), `collection_claimed_judicially_notarially_or_by_other_means` (boolean), `credit_owed_by_public_entity` (boolean), `credit_recorded_in_required_ledgers` (boolean), `last_or_only_instalment_due_date` (date), `operation_is_deferred_price_with_period_over_one_year` (boolean), `public_entity_certificate_provided` (boolean), `recipient_is_business_or_professional` (boolean), `reduction_request_date` (date), `repercutied_vat_amount` (money), `taxable_base_before_reduction` (money), `taxable_base_of_operation_without_vat` (money), `total_credit_amount` (money), `uncollectible_term` (IvaUncollectibleCreditTerm), `unpaid_credit_amount` (money)
 - internos: `modification_deadline` (date), `six_month_term_available` (boolean), `term_end_date` (date), `term_start_date` (date), `uncollectibility_conditions_met` (boolean), `uncollectible_share` (decimal)
 - sub-scopes: —
 - salidas: `modified_taxable_base` (money), `reduction_applies` (boolean), `reduction_deadline` (date), `uncollectible_credit_amount` (money)
