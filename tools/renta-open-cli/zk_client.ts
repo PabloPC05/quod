@@ -1048,6 +1048,10 @@ export class ZkSession {
       throw new ZkError('CAPTCHA', `CAPTCHA challenge detected at ${url}`, status);
     }
 
+    if (/contenido improcedente|solicitud bloqueada|acceso denegado|actividad sospechosa|servicio temporalmente no disponible/i.test(body)) {
+      throw new ZkError('STATE_ERROR', `Blocking AEAT response detected at ${url}`, status);
+    }
+
     if (status < 200 || status >= 300) {
       throw new ZkError('HTTP_ERROR', `Unexpected HTTP ${status} from ${url}`, status);
     }
@@ -1097,8 +1101,24 @@ export class ZkSession {
         case 'setAttrs': {
           const [ref, attrs] = args;
           const target = this.resolveTarget(ref);
-          if (target && attrs && typeof attrs === 'object' && !Array.isArray(attrs)) {
-            Object.assign(target.props, attrs as Record<string, unknown>);
+          if (target && attrs && typeof attrs === 'object') {
+            const values: Record<string, unknown> = Array.isArray(attrs)
+              ? Object.fromEntries(Array.from({ length: Math.floor(attrs.length / 2) }, (_, index) => [attrs[index * 2], attrs[index * 2 + 1]]))
+              : attrs as Record<string, unknown>;
+            Object.assign(target.props, values);
+            if (Array.isArray(values.itemsInvalid_)) {
+              for (const child of target.children.filter((widget) => widget.type === 'zul.sel.Listitem')) {
+                this.dropSubtreeFromMap(child);
+              }
+              target.children = target.children.filter((widget) => widget.type !== 'zul.sel.Listitem');
+              for (const rawItem of values.itemsInvalid_) {
+                const item = this.parseAuWidget(rawItem, target.uuid);
+                if (item) {
+                  target.children.push(item);
+                  this.indexWidget(item, target.uuid);
+                }
+              }
+            }
           }
           break;
         }

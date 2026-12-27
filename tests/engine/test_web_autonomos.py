@@ -82,7 +82,7 @@ def test_tarifa_plana_y_regularizacion_reta_anual(http_server):
         reduced_quota_eligible=True))
     assert status == 200, data
     assert data["reta"]["reduced_quota_applies"] is True
-    assert data["reta"]["monthly_provisional_quota_cents"] == 8000
+    assert data["reta"]["monthly_provisional_quota_cents"] == 8856
     assert data["reta"]["monthly_definitive_quota_cents"] >= 0
     assert "regularisation_difference_cents" in data["reta"]
     assert "amount_due_cents" in data["reta"] and "refund_due_cents" in data["reta"]

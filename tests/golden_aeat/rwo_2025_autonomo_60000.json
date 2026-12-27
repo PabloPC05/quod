@@ -1,0 +1,104 @@
+{
+  "id": "rwo_2025_autonomo_60000",
+  "tax_year": 2025,
+  "source_exercise": 2025,
+  "source": "Consulta oficial AEAT Renta WEB Open 2025 (PARE-RW25), captura del 2026-12-27; ver `rwo_2025_autonomos_cache/MANIFEST.json` y la respuesta con SHA-256 incluida en la captura.",
+  "source_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "inputs": {
+    "Employment_net_2025.NetEmploymentIncome2025.gross_employment_income": 0,
+    "Employment_net_2025.NetEmploymentIncome2025.irregular_work_reduction": 0,
+    "Employment_net_2025.NetEmploymentIncome2025.deductible_employment_expenses": 0,
+    "Employment_net_2025.NetEmploymentIncome2025.employment_income_reduction": 0,
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_employment_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_general_movable_capital_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.business_net_income_after_reductions": 58000,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.imputed_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.cfc_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.image_rights_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.tax_haven_iic_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.corporate_transparency_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.excess_related_party_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_capital_gain_or_loss": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.pending_capital_losses_from_prior_years": 0,
+    "Joint_filing_2025.JointFilingReduction2025.filing_mode": "Individual",
+    "Joint_filing_2025.JointFilingReduction2025.family_unit_modality": "NotInFamilyUnit",
+    "Joint_filing_2025.JointFilingReduction2025.general_tax_base": 58000,
+    "Joint_filing_2025.JointFilingReduction2025.savings_tax_base": 0,
+    "Joint_filing_2025.JointFilingReduction2025.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions_2025.TaxableBases2025.general_tax_base": 58000,
+    "Tax_base_reductions_2025.TaxableBases2025.savings_tax_base": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.filing_mode": "Individual",
+    "Tax_base_reductions_2025.TaxableBases2025.family_unit_modality": "NotInFamilyUnit",
+    "Tax_base_reductions_2025.TaxableBases2025.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions_2025.TaxableBases2025.prevision_social_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.disability_plan_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.protected_patrimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.compensatory_pension_and_alimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.professional_athletes_mutuality_reduction": 0,
+    "State_gross_tax_2025.StateGrossTax2025.general_taxable_base": 58000,
+    "State_gross_tax_2025.StateGrossTax2025.savings_taxable_base": 0,
+    "State_gross_tax_2025.StateGrossTax2025.state_personal_and_family_allowance": 5550,
+    "State_gross_tax_2025.StateGrossTax2025.food_annuities_to_children": 0,
+    "State_gross_tax_2025.StateGrossTax2025.children_entitled_to_descendants_allowance": false,
+    "State_deductions_2025.StateNetTaxLiability2025.state_gross_tax": 8053.5,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_1_deduction": 0,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_2_to_68_5_deductions": 0,
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Madrid_minimum_2025.MadridTaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
+    "Madrid_scale_2025.MadridGeneralScale2025.general_taxable_base": 58000,
+    "Madrid_scale_2025.MadridGeneralScale2025.minimum_in_general_base": 5956.65,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.general_taxable_base": 58000.0,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.savings_taxable_base": 0,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.regional_personal_and_family_allowance": 5956.65,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.article_68_2_to_68_5_deductions": 0,
+    "Madrid_regional_settlement_2025.MadridRegionalSettlement2025.regional_deductions": [],
+    "Business_direct_estimation.DirectBusinessNetIncome.gross_business_income": 60000,
+    "Business_direct_estimation.DirectBusinessNetIncome.deductible_business_expenses": 0,
+    "Business_direct_estimation.DirectBusinessNetIncome.simplified_modality_applies": true,
+    "Business_direct_estimation.DirectBusinessNetIncome.opts_for_art_26_1_reduction": false,
+    "Business_direct_estimation.SimplifiedDirectExpenses.net_income_before_provisions": 60000,
+    "Business_direct_estimation.SimplifiedDirectExpenses.opts_for_art_26_1_reduction": false
+  },
+  "expected_boxes": {
+    "Business_direct_estimation.DirectBusinessNetIncome.direct_business_net_income": {
+      "value": 58000,
+      "aeat_line": "RWO 2025, casilla 0226 / rendimiento neto reducido de actividades económicas en estimación directa."
+    },
+    "Business_direct_estimation.SimplifiedDirectExpenses.five_percent_of_net_income": {
+      "value": 3000.0,
+      "derivation": "60000 × 5 % = 3000.0; art. 30, regla 2.ª RIRPF."
+    },
+    "Business_direct_estimation.SimplifiedDirectExpenses.provisions_and_hard_to_justify_expenses": {
+      "value": 2000,
+      "derivation": "min(3000.0, 2.000) = 2000; art. 30.2.4.ª LIRPF."
+    },
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_tax_base": {
+      "value": 58000,
+      "aeat_line": "RWO 2025, resumen: Base imponible general antes de reducciones."
+    },
+    "Tax_base_reductions_2025.TaxableBases2025.general_taxable_base": {
+      "value": 58000,
+      "aeat_line": "RWO 2025, casilla 0505: Base liquidable general sometida a gravamen."
+    },
+    "State_gross_tax_2025.StateGrossTax2025.state_gross_tax": {
+      "value": 8053.5,
+      "aeat_line": "RWO 2025, casilla 0545: Cuota íntegra estatal."
+    },
+    "Madrid_scale_2025.MadridGeneralScale2025.regional_general_gross_tax": {
+      "value": 7284.1,
+      "aeat_line": "RWO 2025, casilla 0546: Cuota íntegra autonómica."
+    }
+  },
+  "case_status": "official_aeat_example",
+  "source_sections": [
+    "RWO 2025: casilla 0171, Ingresos de explotación",
+    "RWO 2025: casilla 0168, modalidad S (estimación directa simplificada)",
+    "RWO 2025: resumen casillas 0505, 0545 y 0546",
+    "Art. 30, regla 2.ª RIRPF: 5 % del rendimiento neto antes de esta minoración",
+    "Art. 30.2.4.ª LIRPF: límite anual de 2.000 €"
+  ],
+  "note": "Las capturas introducen ingreso de explotación en 0171, actividad A05/IAE 899 y modalidad S en 0168. RWO no ofreció una entrada de gastos ordinarios que el cliente pudiera aplicar limpiamente; por ello se contrasta el cálculo del 5 % con gastos ordinarios 0. No hay divergencia de un céntimo en el rendimiento neto ni en las cuotas estatal y autonómica."
+}

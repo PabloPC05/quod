@@ -169,6 +169,7 @@ interface SimulateInput {
   hijo_menor?: { nombre?: string; nif?: string; fnac?: string; discapacidad?: string };
   descendiente_mayor?: { nombre?: string; nif?: string; fnac?: string; discapacidad?: string; volumen_rentas?: string };
   aportacion_plan_pensiones?: number | string;
+  actividad_economica?: { tipo: string; epigrafe: string };
   casillas?: Record<string, number | string>;
   casilla_componentes?: Record<string, { retenciones?: number | string; gastos?: number | string }>;
   fields?: Record<string, string>;
@@ -179,6 +180,68 @@ interface SimulateInput {
   fnac?: string;
   sexo?: 'H' | 'M';
   ccaa?: string;
+}
+
+async function configureBusinessActivity(
+  session: ZkSession,
+  activity: NonNullable<SimulateInput['actividad_economica']>,
+): Promise<boolean> {
+  const code = '0180';
+  let popupBtn = findCasillaPopupButton(session.widgets, code);
+  if (!popupBtn) {
+    const searchTrigger = findWidgets(session.widgets, (w) => w.props.id === 'btnBuscarCasillaRes')[0] ??
+      findWidgets(session.widgets, (w) => w.props.id === 'btnBuscarCasilla')[0] ??
+      findWidgets(session.widgets, (w) => w.type === 'zul.wgt.Button' && typeof w.props.label === 'string' && /buscar casilla/i.test(w.props.label))[0];
+    if (!searchTrigger) return false;
+    await session.sendEvents([{ uuid: searchTrigger.uuid, cmd: 'onClick', data: {} }]);
+    const searchInput = findWidgets(session.widgets, (w) => w.props.id === 'tbNumCasilla')[0];
+    const searchButton = findWidgets(session.widgets, (w) => w.props.id === 'btSearchCasilla')[0];
+    if (!searchInput || !searchButton) return false;
+    await session.sendEvents([{ uuid: searchInput.uuid, cmd: 'onChange', data: { value: code, start: code.length } }]);
+    await session.sendEvents([{ uuid: searchButton.uuid, cmd: 'onClick', data: {} }]);
+    const goPage = findWidgets(session.widgets, (w) => w.props.id === 'btAceptar')[0];
+    if (!goPage) return false;
+    await session.sendEvents([{ uuid: goPage.uuid, cmd: 'onClick', data: {} }]);
+    popupBtn = findCasillaPopupButton(session.widgets, code);
+  }
+  if (!popupBtn) return false;
+
+  logStderr(`[simulate] opening activity setup for casilla 0180 (${popupBtn.uuid})`);
+  await session.sendEvents([{ uuid: popupBtn.uuid, cmd: 'onClick', data: {} }]);
+  const combo = findWidgets(session.widgets, (w) => w.props.id === 'castact')[0];
+  if (!combo) return false;
+  const item = findComboItem(combo, activity.tipo);
+  if (!item) return false;
+  const label = String(item.props.label ?? activity.tipo);
+  await session.sendEvents([
+    { uuid: combo.uuid, cmd: 'onChange', data: { value: label, start: label.length } },
+    { uuid: combo.uuid, cmd: 'onSelect', data: { items: [item.uuid], reference: item.uuid } },
+  ]);
+  const epigrafe = findWidgets(session.widgets, (w) => w.props.id === 'casclave')[0];
+  if (!epigrafe) return false;
+  await session.sendEvents([{ uuid: epigrafe.uuid, cmd: 'onChange', data: { value: activity.epigrafe, start: activity.epigrafe.length } }]);
+  const descriptionList = findWidgets(session.widgets, (w) => w.props.id === 'lbdescripcion')[0];
+  const matchingDescription = descriptionList && findWidgets(
+    [descriptionList],
+    (widget) => widget.type === 'zul.sel.Listitem' && JSON.stringify(widget).includes(activity.epigrafe),
+  )[0];
+  if (!descriptionList || !matchingDescription) return false;
+  await session.sendEvents([{
+    uuid: descriptionList.uuid,
+    cmd: 'onSelect',
+    data: { items: [matchingDescription.uuid], reference: matchingDescription.uuid },
+  }]);
+  const accept = findWidgets(session.widgets, (w) => w.props.id === 'btAceptar')[0];
+  if (!accept) return false;
+  await session.sendEvents([{ uuid: accept.uuid, cmd: 'onClick', data: {} }]);
+  const modality = findWidgets(session.widgets, (w) => w.props.id === 'xxxe1med')[0];
+  const simplified = modality && findComboItem(modality, 'S');
+  if (!modality || !simplified) return false;
+  await session.sendEvents([
+    { uuid: modality.uuid, cmd: 'onChange', data: { value: 'S', start: 1 } },
+    { uuid: modality.uuid, cmd: 'onSelect', data: { items: [simplified.uuid], reference: simplified.uuid } },
+  ]);
+  return true;
 }
 
 function normalizeLabel(value: string): string {
@@ -246,14 +309,12 @@ function findModalAcceptButton(modal: ZkWidget): ZkWidget | undefined {
 }
 
 function findMissingWithholdingContinueButton(widgets: ZkWidget[]): ZkWidget | undefined {
-  const warning = findModalWindows(widgets).find((modal) =>
-    findWidgets([modal], (widget) =>
-      typeof widget.props.value === 'string' && /rendimiento.*retenciones|importe de las retenciones/i.test(widget.props.value),
-    ).length > 0,
-  );
-  if (!warning) return undefined;
+  const warningVisible = findWidgets(widgets, (widget) =>
+    typeof widget.props.value === 'string' && /rendimiento.*retenciones|importe de las retenciones|si le han efectuado retenciones/i.test(widget.props.value),
+  ).length > 0;
+  if (!warningVisible) return undefined;
   return findWidgets(
-    [warning],
+    widgets,
     (widget) => widget.type === 'zul.wgt.Button' && typeof widget.props.label === 'string' && /^continuar$/i.test(widget.props.label.trim()),
   )[0];
 }
@@ -270,9 +331,12 @@ async function applyCasillas(
     const formatted = formatSpanishNumber(rawValue);
 
     const popupIdEarly = RENTA_TRABAJO_POPUPS[code];
+    const popupEarly = (popupIdEarly ? findWidgets(session.widgets, (w) => w.props.id === popupIdEarly)[0] : undefined) ??
+      findCasillaPopupButton(session.widgets, code);
+    const usablePopupEarly = code !== '0180' && popupEarly?.props.id === 'botonIAE' ? undefined : popupEarly;
     const alreadyOnPage =
       (popupIdEarly && findWidgets(session.widgets, (w) => w.props.id === popupIdEarly).length > 0) ||
-      Boolean(findCasillaPopupButton(session.widgets, code)) ||
+      Boolean(usablePopupEarly) ||
       findWidgets(
         session.widgets,
         (w) =>
@@ -329,8 +393,10 @@ async function applyCasillas(
 
     // 3. Edit casilla via known popup button or direct input
     const popupId = RENTA_TRABAJO_POPUPS[code];
-    const popupBtn = (popupId ? findWidgets(session.widgets, (w) => w.props.id === popupId)[0] : undefined) ??
+    const popupCandidate = (popupId ? findWidgets(session.widgets, (w) => w.props.id === popupId)[0] : undefined) ??
       findCasillaPopupButton(session.widgets, code);
+    // RWO's botonIAE opens activity registration; it is not an editor for other boxes.
+    const popupBtn = code !== '0180' && popupCandidate?.props.id === 'botonIAE' ? undefined : popupCandidate;
 
     if (popupBtn) {
       const existingWindowUuids = new Set(findModalWindows(session.widgets).map((w) => w.uuid));
@@ -377,6 +443,19 @@ async function applyCasillas(
           });
         }
         if (componentEvents.length > 0) await session.sendEvents(componentEvents);
+      }
+      if (components?.retenciones !== undefined && code === '0171') {
+        const withholdingInput = findWidgets(session.widgets, (widget) => widget.props.id === 'RETENED')[0];
+        if (withholdingInput) {
+          const value = formatSpanishNumber(components.retenciones);
+          await session.sendEvents([{
+            uuid: withholdingInput.uuid,
+            cmd: 'onChange',
+            data: { value, start: value.length },
+          }]);
+        } else {
+          logStderr('[simulate] warning: professional withholding field not found for casilla 0171');
+        }
       }
 
       const acceptBtn = findModalAcceptButton(modal);
@@ -690,7 +769,14 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
     }
   }
 
-  // Fill any extra fields by widget id
+  if (inputData.actividad_economica) {
+    const configured = await configureBusinessActivity(session, inputData.actividad_economica);
+    inputApplied.actividad_economica = inputData.actividad_economica;
+    inputApplied.actividad_economica_configurada = configured;
+    if (!configured) logStderr('[simulate] warning: business activity setup was incomplete');
+  }
+
+  // Fill any extra fields by widget id; activity fields only exist after activity setup.
   if (inputData.fields && Object.keys(inputData.fields).length > 0) {
     const events: ZkEvent[] = [];
     for (const [id, value] of Object.entries(inputData.fields)) {
@@ -730,6 +816,10 @@ async function cmdSimulate(flags: Record<string, string | boolean>, asJson: bool
 
   // Navigate to and edit input casillas if provided
   const requestedCasillas = { ...(inputData.casillas ?? {}) };
+  if (inputData.actividad_economica && requestedCasillas['0180'] !== undefined) {
+    logStderr('[simulate] warning: ignoring casilla 0180 because it is a calculated total; set activity income in its component casillas');
+    delete requestedCasillas['0180'];
+  }
   if (inputData.aportacion_plan_pensiones !== undefined) {
     requestedCasillas['0465'] = inputData.aportacion_plan_pensiones;
     inputApplied.aportacion_plan_pensiones = inputData.aportacion_plan_pensiones;

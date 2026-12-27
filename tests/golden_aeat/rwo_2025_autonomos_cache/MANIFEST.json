@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "simulator": "AEAT Renta WEB Open 2025 (PARE-RW25)",
+  "cache_directory": "tests/golden_aeat/rwo_2025_autonomos_cache",
+  "capture_date_utc": "2026-12-27",
+  "minimum_delay_ms": 2500,
+  "capture_limit": 8,
+  "capture_count": 2,
+  "profiles_fictitious": true,
+  "retry_policy": "No request retry. Each recorded capture is one sequential CLI session.",
+  "stop_policy": "Abort on CAPTCHA, HTTP 429, AEAT 9003, or any other blocking response; no blocking response occurred.",
+  "input_limit_note": "RWO exposed box 0171 through its activity popup and applied the simplified 5% deduction (capped at €2,000). Ordinary expense inputs were disabled on the activity summary page and had no clean input popup; these captures therefore use €0 ordinary expenses.",
+  "successful_cases": [
+    {
+      "capture_id": "autonomo_20000",
+      "capture_status": "captured_and_applied",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "minimum_delay_ms": 2500,
+      "input_file": "autonomo_20000.input.json",
+      "input_sha256": "fcf9db8b3c408abb3b0b7f4f9255ec612c46be7a8cd504a0c4e73ed7f52fd83a",
+      "response_file": "autonomo_20000.response.json",
+      "response_sha256": "dcbb58bb19648d2cae78f4b8742cabb7c23e761f7aaa3db861345062b686490e",
+      "requests_file": "autonomo_20000.requests.json",
+      "requests_sha256": "9d55524f4952ec9d8a37d5d4d3c2b5032ac33bf7b584cc002f158a59d37f9637",
+      "request_count": 23,
+      "requested_casillas": {
+        "0171": 20000
+      },
+      "activity": {
+        "tipo": "A05",
+        "epigrafe": "899"
+      },
+      "simplified_modality": "S",
+      "ordinary_deductible_expenses": 0,
+      "summary_casillas": {
+        "0505": 19000,
+        "0519": 5550,
+        "0520": 5956.65,
+        "0545": 1441.5,
+        "0546": 1232.71,
+        "0570": 1441.5,
+        "0571": 1232.71,
+        "0595": 2674.21,
+        "0609": 0
+      },
+      "captured_at_utc": "2026-12-27"
+    },
+    {
+      "capture_id": "autonomo_60000",
+      "capture_status": "captured_and_applied",
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "minimum_delay_ms": 2500,
+      "input_file": "autonomo_60000.input.json",
+      "input_sha256": "4cf89c092eb33efa77967f9895f79df0c2f32fe479f1e3498fb9282a1942f752",
+      "response_file": "autonomo_60000.response.json",
+      "response_sha256": "9ff5e131c53359f988ad340d7c6fe8f635d3df72aef28d716ae704aecff4c517",
+      "requests_file": "autonomo_60000.requests.json",
+      "requests_sha256": "3ee3175d16ae961456180e0ce8ab7a2f974e879e2793a19cb4a9500abe297422",
+      "request_count": 19,
+      "requested_casillas": {
+        "0171": 60000
+      },
+      "activity": {
+        "tipo": "A05",
+        "epigrafe": "899"
+      },
+      "simplified_modality": "S",
+      "ordinary_deductible_expenses": 0,
+      "summary_casillas": {
+        "0505": 58000,
+        "0519": 5550,
+        "0520": 5956.65,
+        "0545": 8053.5,
+        "0546": 7284.1,
+        "0570": 8053.5,
+        "0571": 7284.1,
+        "0595": 15337.6,
+        "0609": 0
+      },
+      "captured_at_utc": "2026-12-27"
+    }
+  ]
+}

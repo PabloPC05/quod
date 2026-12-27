@@ -1,7 +1,8 @@
 """Cadena vertical RETA + actividad económica + pagos fraccionados.
 
-Las tablas de bases y tipos son datos declarados por el caso llamador. Toda regla se ejecuta en
-los scopes Catala compilados; este archivo solo prepara sus entradas y conecta sus salidas.
+Tablas RETA 2026: art. 18.1 y 18.2 Orden PJC/297/2026, de 30 de marzo,
+BOE-A-2026-7296 (https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7296).
+Las reglas se ejecutan en los scopes Catala compilados; este archivo prepara sus entradas.
 """
 
 from __future__ import annotations
@@ -31,8 +32,7 @@ class ContributionRate:
     employee_rate: str = "0"
 
 
-# Datos sintéticos explícitos para permitir un caso autocontenido. Sustituir por la tabla del
-# ejercicio y sus tipos oficiales al evaluar un caso real; la ley delega ambos en la LPGE.
+# Compatibilidad con casos históricos autocontenidos; no son los defaults de AutonomousCase.
 SYNTHETIC_TABLE = (
     RetaBracket(100_000, 116_666, 95_000, 116_666),
     RetaBracket(116_667, 170_000, 116_667, 170_000),
@@ -43,6 +43,36 @@ SYNTHETIC_REDUCED_TABLE = (
     RetaBracket(67_001, 99_999, 70_000, 99_999),
 )
 SYNTHETIC_RATES = (ContributionRate("CommonContingencies", "0.28"),)
+
+# Orden PJC/297/2026, art. 18.1. Rendimientos y bases en céntimos; los límites
+# representan intervalos inclusivos al céntimo, según los signos > y ≤ del BOE.
+OFFICIAL_RETA_2026_REDUCED_TABLE = (
+    # El primer tramo no tiene límite inferior; Catala recibe un valor monetario finito.
+    RetaBracket(-(10**30), 67_000, 65_359, 71_894),
+    RetaBracket(67_001, 90_000, 71_895, 90_000),
+    RetaBracket(90_001, 116_669, 84_967, 116_670),
+)
+OFFICIAL_RETA_2026_GENERAL_TABLE = (
+    RetaBracket(116_670, 130_000, 95_098, 130_000),
+    RetaBracket(130_001, 150_000, 96_078, 150_000),
+    RetaBracket(150_001, 170_000, 96_078, 170_000),
+    RetaBracket(170_001, 185_000, 114_379, 185_000),
+    RetaBracket(185_001, 203_000, 120_915, 203_000),
+    RetaBracket(203_001, 233_000, 127_451, 233_000),
+    RetaBracket(233_001, 276_000, 135_621, 276_000),
+    RetaBracket(276_001, 319_000, 143_791, 319_000),
+    RetaBracket(319_001, 362_000, 151_961, 362_000),
+    RetaBracket(362_001, 405_000, 160_131, 405_000),
+    RetaBracket(405_001, 600_000, 173_203, 510_120),
+    RetaBracket(600_001, None, 192_810, 510_120),
+)
+OFFICIAL_RETA_2026_RATES = (
+    ContributionRate("CommonContingencies", "0.283"),
+    ContributionRate("ProfessionalContingencies", "0.013"),
+    ContributionRate("CessationOfActivity", "0.009"),
+    ContributionRate("VocationalTraining", "0.001"),
+    ContributionRate("CommonContingencies", "0.009"),  # MEI
+)
 
 
 @dataclass(frozen=True)
@@ -64,13 +94,13 @@ class AutonomousCase:
     withheld_cents: int = 0
     quarter_net_income_cents: int = 10_000_00
     prior_year_net_income_cents: int = 20_000_00
-    general_table: tuple[RetaBracket, ...] = SYNTHETIC_TABLE
-    reduced_table: tuple[RetaBracket, ...] = SYNTHETIC_REDUCED_TABLE
-    contribution_rates: tuple[ContributionRate, ...] = SYNTHETIC_RATES
+    general_table: tuple[RetaBracket, ...] = OFFICIAL_RETA_2026_GENERAL_TABLE
+    reduced_table: tuple[RetaBracket, ...] = OFFICIAL_RETA_2026_REDUCED_TABLE
+    contribution_rates: tuple[ContributionRate, ...] = OFFICIAL_RETA_2026_RATES
     chosen_base_cents: int | None = None
-    general_regime_minimum_base_cents: int = 100_000
+    general_regime_minimum_base_cents: int = 116_670
     general_regime_group_7_minimum_base_cents: int = 100_000
-    applicable_bracket_index: int = 2
+    applicable_bracket_index: int | None = None
     ex_officio_registration: bool = False
     provisional_contribution_base_cents: int | None = None
     provisional_monthly_quota_cents: int | None = None
@@ -83,8 +113,9 @@ class AutonomousCase:
     annual_minimum_interprofessional_wage_cents: int = 15_876_00
     prior_natural_year_income_below_interprofessional_wage: bool = True
     second_period_spans_two_natural_years: bool = False
-    monthly_reduced_quota_cents: int = 8_000
-    monthly_reduced_quota_from_twenty_fifth_month_cents: int = 8_000
+    # 80 € de cuota reducida más el MEI (0,90 % de la base mínima general: 950,98 €).
+    monthly_reduced_quota_cents: int = 8_856
+    monthly_reduced_quota_from_twenty_fifth_month_cents: int = 8_856
     months_of_second_period_affected_by_reduction: int = 0
     iva_sales_taxable_base_cents: int = 3_000_00
     iva_deductible_vat_cents: int = 0
@@ -136,6 +167,10 @@ def _bracket_value(api: Any, row: RetaBracket, backend: str) -> Any:
 
 def _rates(api: Any, rows: tuple[ContributionRate, ...], backend: str) -> Any:
     module = "Ss_contribution_quota"
+    # RETA's five 2026 components apply to the same base. Pass their exact combined rate as one
+    # row so Catala rounds the final monthly quota once (e.g. 849.67 € × 31.50 % = 267.65 €).
+    if rows == OFFICIAL_RETA_2026_RATES:
+        rows = (ContributionRate("CommonContingencies", "0.315"),)
     if backend == "python":
         cls = getattr(api.module(module, LGSS), "SsContingencyRate")
         return api.array([cls(
@@ -151,6 +186,18 @@ def _rates(api: Any, rows: tuple[ContributionRate, ...], backend: str) -> Any:
         employee_rate=api.decimal(row.employee_rate),
         applies_to_overtime_remuneration=api.boolean(False),
     ) for row in rows])
+
+
+def _bracket_index(rows: tuple[RetaBracket, ...], income_cents: int, override: int | None) -> int:
+    """Return the income's position in the selected table, preserving legacy explicit cases."""
+    if override is not None:
+        if not 0 <= override < len(rows):
+            raise ValueError("applicable_bracket_index fuera de la tabla seleccionada")
+        return override
+    for index, row in enumerate(rows):
+        if income_cents >= row.floor_cents and (row.ceiling_cents is None or income_cents <= row.ceiling_cents):
+            return index
+    raise ValueError(f"rendimiento {income_cents} céntimos fuera de los tramos RETA")
 
 
 def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | bool]:
@@ -194,10 +241,11 @@ def _evaluate(case: AutonomousCase, api: Any, backend: str) -> dict[str, int | b
         general_regime_minimum_contribution_base=api.money(case.general_regime_minimum_base_cents),
     )
     selected_rows = case.reduced_table if bool(bracket.reduced_table_applies) else case.general_table
-    selected_bracket = _bracket_value(api, selected_rows[case.applicable_bracket_index], backend)
+    applicable_index = _bracket_index(selected_rows, _cents(average.monthly_average_net_income), case.applicable_bracket_index)
+    selected_bracket = _bracket_value(api, selected_rows[applicable_index], backend)
     chosen = case.chosen_base_cents
     if chosen is None:
-        chosen = selected_rows[case.applicable_bracket_index].minimum_base_cents
+        chosen = selected_rows[applicable_index].minimum_base_cents
     base = api.run(
         "Ss_reta_contribution", "SsRetaContributionBase", LGSS,
         chosen_contribution_base=api.money(chosen), applicable_bracket=selected_bracket,
@@ -340,7 +388,7 @@ def compare_reta_base_min_vs_max(case: AutonomousCase, *, backend: str = "python
     # La salida pública de la evaluación da la base elegida. Obtiene los extremos con el mismo
     # scope de tramo y construye dos evaluaciones completas cambiando solo la elección.
     rows = case.reduced_table if values["reta_reduced_table_applies"] else case.general_table
-    selected = rows[case.applicable_bracket_index]
+    selected = rows[_bracket_index(rows, values["reta_monthly_average"], case.applicable_bracket_index)]
     minimum = selected.minimum_base_cents
     maximum = selected.maximum_base_cents
     result: dict[str, dict[str, int]] = {}

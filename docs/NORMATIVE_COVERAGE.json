@@ -2136,19 +2136,19 @@
         "auditado": 11,
         "auditado_with_auditor_report": 11,
         "computational": 230,
-        "contrastado": 0,
+        "contrastado": 8,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 10,
         "no_computacional_explicit": 2,
-        "pendiente": 219,
+        "pendiente": 211,
         "pendiente_with_code": 26,
-        "pendiente_with_module": 34,
+        "pendiente_with_module": 26,
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
         "validado_aeat": 0,
-        "with_effective_catala": 37,
+        "with_effective_catala": 45,
         "with_module": 45
       },
       "indexed": true,
@@ -2158,14 +2158,14 @@
       "norm_id": "LIVA_37_1992",
       "percentages": {
         "non_computational_of_total": 5.0,
-        "verified_of_computational": 4.8,
-        "verified_of_total": 4.5,
+        "verified_of_computational": 8.3,
+        "verified_of_total": 7.9,
         "with_module_of_computational": 19.6,
         "with_module_of_total": 18.6
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "█▓▓░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "█▓▓░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██▓▓░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██▓▓░░░░░░░░░░░░░░░░",
       "sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2671,28 +2671,28 @@
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
         "auditado": 38,
-        "contrastado": 0,
+        "contrastado": 4,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 19,
+        "pendiente": 15,
         "validado_aeat": 0
       },
       "modules_in_src": 57,
-      "modules_progress_bar": "█████████████▓▓▓▓▓▓░",
+      "modules_progress_bar": "███████████████▓▓▓▓▓",
       "modules_total_scope": 57,
-      "modules_verified_pct": 66.7,
-      "modules_with_effective_catala": 53,
+      "modules_verified_pct": 73.7,
+      "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 56,
-        "contrastado": 0,
+        "contrastado": 8,
         "en_curso": 0,
-        "pendiente": 36,
+        "pendiente": 28,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "████████████▓▓▓▓▓▓░░",
-      "precepts_verified_pct": 60.9,
+      "precepts_progress_bar": "██████████████▓▓▓▓▓▓",
+      "precepts_verified_pct": 69.6,
       "wave": "4"
     },
     "5": {
@@ -20009,7 +20009,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -20019,7 +20019,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f17c193d510e0e2f537c56418f6dabae3a4428d21fdc7479f0b3efacf34644b8",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Regularización de deducciones por bienes de inversión."
         },
         "art-108": {
@@ -20031,7 +20031,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -20041,7 +20041,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c3a90179417573451789bbab4747e83d3b91b42ada94f8ca6de32725c2392160",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Concepto de bienes de inversión."
         },
         "art-109": {
@@ -20053,7 +20053,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -20063,7 +20063,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f9a27cf6d2c916ef72a08bfa4d9814fc5ae9fa146ea0018c8479d8cb2f0ed38c",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Procedimiento para practicar la regularización de deducciones por bienes de inversión."
         },
         "art-110": {
@@ -20075,7 +20075,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_investment_goods_delivery",
               "module_path": "src/iva/2026/iva_investment_goods_delivery.catala_en.md",
               "ticket_ids": [
@@ -20085,7 +20085,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9a60f6106dab9e6ff51f551bb972b305367811cccc5183b3182ae1bad520c012",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Entregas de bienes de inversión durante el período de regularización."
         },
         "art-115": {
@@ -20625,7 +20625,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_base_modification",
               "module_path": "src/iva/2026/iva_base_modification.catala_en.md",
               "ticket_ids": [
@@ -20635,7 +20635,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9317424691c0eff4d6517a73c4fb0dd3be5e18355569f74510918e3a809e12a4",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Modificación de la base imponible."
         },
         "art-90": {
@@ -20691,7 +20691,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -20701,7 +20701,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a38f223d9a231f3e63c76f87069f1e0832a0395d3ca3e8fce4c1d06232b4595c",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Cuotas tributarias deducibles."
         },
         "art-93": {
@@ -20713,7 +20713,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -20723,7 +20723,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4fce36b724feb23c74f26de1e1fbd92f1313a091e747420fa6dc856172bd4134",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Requisitos subjetivos de la deducción."
         },
         "art-94": {
@@ -20735,7 +20735,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "contrastado",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -20745,7 +20745,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "e8bbe25c88c93e3e270d4975d34dab6d2f9b8ced38f3ff0a03b79054d0fd36b5",
-          "status": "pendiente",
+          "status": "contrastado",
           "title": "Operaciones cuya realización origina el derecho a la deducción."
         },
         "art-95": {
@@ -33827,8 +33827,8 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_base_modification",
       "module_path": "src/iva/2026/iva_base_modification.catala_en.md",
@@ -33845,6 +33845,8 @@
         }
       ],
       "reports_present": [
+        "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -34054,8 +34056,8 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_deduction_right",
       "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
@@ -34074,6 +34076,8 @@
         }
       ],
       "reports_present": [
+        "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -34085,8 +34089,8 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_investment_goods_delivery",
       "module_path": "src/iva/2026/iva_investment_goods_delivery.catala_en.md",
@@ -34103,6 +34107,8 @@
         }
       ],
       "reports_present": [
+        "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -34114,8 +34120,8 @@
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_investment_goods_regularisation",
       "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
@@ -34134,6 +34140,8 @@
         }
       ],
       "reports_present": [
+        "coder",
+        "oracle",
         "planner"
       ],
       "ticket_ids": [
@@ -37636,21 +37644,21 @@
       "auditado_without_auditor_json": 45,
       "by_state": {
         "auditado": 459,
-        "contrastado": 0,
+        "contrastado": 4,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 20,
+        "pendiente": 16,
         "validado_aeat": 36
       },
       "planned_without_src_file": 0,
-      "skeletons_only": 4,
+      "skeletons_only": 0,
       "total_in_src": 515,
-      "with_effective_catala": 511
+      "with_effective_catala": 515
     },
     "percentages": {
       "non_computational_of_total": 6.1,
-      "verified_of_computational": 9.4,
-      "verified_of_total": 8.9,
+      "verified_of_computational": 9.6,
+      "verified_of_total": 9.0,
       "with_module_of_computational": 10.0,
       "with_module_of_total": 9.4
     },
@@ -37658,19 +37666,19 @@
       "auditado": 651,
       "auditado_with_auditor_report": 457,
       "computational": 6898,
-      "contrastado": 0,
+      "contrastado": 8,
       "en_curso": 0,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6247,
+      "pendiente": 6239,
       "pendiente_with_code": 28,
-      "pendiente_with_module": 36,
+      "pendiente_with_module": 28,
       "pendiente_without_module": 6211,
       "planned_only": 0,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 679,
+      "with_effective_catala": 687,
       "with_module": 687
     },
     "primary_norms_total": 40,

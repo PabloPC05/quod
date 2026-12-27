@@ -82,7 +82,7 @@ MONEY_RE = re.compile(r"\$\s*(-?\d[\d.,]*)")
 
 CATALA_FENCE_RE = re.compile(r"^```catala[ \t]*$(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 
-NEGATIVE_MONEY_RE = re.compile(r"-[ \t]*\$[ \t]*\d")
+NEGATIVE_MONEY_RE = re.compile(r"(?:-[ \t]*\$[ \t]*\d|\(\$[ \t]*0(?:\.00)?[ \t]*-[ \t]*\$[ \t]*\d)")
 
 ZERO_LITERAL = r"(?:\$\s*0(?:[.,]0{1,2})?|0(?:[.,]0+)?)"
 
@@ -117,7 +117,7 @@ ZERO_DIVISOR_FIELDS_KEY = "zero_divisor_fields"
 EMPTY_LIST_RE = re.compile(r"\[\s*\]")
 SINGLETON_LIST_RE = re.compile(r"(?<!#)\[(?!\s*\])([^\[\];]*)\]")
 
-DATE_RE = re.compile(r"\|(\d{4})-(\d{2})-(\d{2})\|")
+DATE_RE = re.compile(r"\|(\d{4})-(\d{2})-(\d{2})\||Date\.of_year_month_day of \((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)")
 
 EDGE_CLASSES = (
     "negative_money",
@@ -305,7 +305,8 @@ def has_empty_and_singleton_list(code: str) -> bool:
 def has_boundary_date(code: str) -> bool:
     """Una fecha literal que sea fin de mes (incluye el 29 de febrero bisiesto)."""
     for match in DATE_RE.finditer(code):
-        year, month, day = (int(group) for group in match.groups())
+        values = match.groups()
+        year, month, day = (int(group) for group in (values[:3] if values[0] else values[3:]))
         if not 1 <= month <= 12:
             continue
         if day == calendar.monthrange(year, month)[1]:

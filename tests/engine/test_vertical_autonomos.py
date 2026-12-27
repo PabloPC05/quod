@@ -29,8 +29,8 @@ CASES = (
                       prior_natural_year_income_below_interprofessional_wage=False,
                       applicable_bracket_index=2, months_of_second_period_affected_by_reduction=1),
     va.AutonomousCase("regularizacion-ingreso", gross_business_income_cents=60_000_00,
-                      provisional_contribution_base_cents=950_000,
-                      provisional_monthly_quota_cents=100_000, applicable_bracket_index=2),
+                      provisional_contribution_base_cents=90_000,
+                      provisional_monthly_quota_cents=10_000, applicable_bracket_index=2),
     va.AutonomousCase("regularizacion-devolucion", gross_business_income_cents=8_000_00,
                       provisional_contribution_base_cents=1_000_000,
                       provisional_monthly_quota_cents=400_000, applicable_bracket_index=1),
@@ -55,8 +55,8 @@ def test_vertical_autonomos_edges() -> None:
     assert high["reta_contribution_base"] >= middle["reta_contribution_base"]
 
     first, second_under, second_over = (va.evaluate_autonomo(case).values for case in CASES[3:6])
-    assert first["reta_monthly_quota"] == 8_000
-    assert second_under["reta_monthly_quota"] == 8_000
+    assert first["reta_monthly_quota"] == 8_856
+    assert second_under["reta_monthly_quota"] == 8_856
     assert second_over["reta_monthly_quota"] == 0
     assert second_over["reta_reduced_quota_regularisation_applies"] is True
 

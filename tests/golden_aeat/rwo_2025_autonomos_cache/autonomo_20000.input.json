@@ -1,0 +1,18 @@
+{
+  "declarante": {
+    "nif": "12345678Z",
+    "nombre": "PRUEBA QUOD AUTONOMO A",
+    "ecivil": "SOLTERO/A",
+    "fnac": "01/01/1990",
+    "sexo": "H",
+    "ccaa": "MADRID"
+  },
+  "actividad_economica": {
+    "tipo": "A05",
+    "epigrafe": "899"
+  },
+  "casillas": {
+    "0171": 20000,
+    "0217": 5000
+  }
+}

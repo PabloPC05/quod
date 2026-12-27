@@ -197,6 +197,14 @@ test('ZkSession aborts cleanly on HTTP 429 and AEAT error 9003', async () => {
     () => s9003.open('https://example.invalid/open'),
     (err: unknown) => err instanceof ZkError && err.code === 'AEAT_9003',
   );
+
+  const fetchBlocked: typeof fetch = async () =>
+    new Response('<html><body>Contenido improcedente</body></html>', { status: 200 });
+  const blocked = new ZkSession({ minDelayMs: 0, fetchImpl: fetchBlocked });
+  await assert.rejects(
+    () => blocked.open('https://example.invalid/open'),
+    (err: unknown) => err instanceof ZkError && err.code === 'STATE_ERROR',
+  );
 });
 
 test('parseSpanishNumber and formatSpanishNumber handle AEAT formats', () => {
@@ -333,4 +341,28 @@ test('applyRs unwraps {$u: uuid} targets in outer, setAttr, and preserves same-U
   const html2 = findDatosResumenHtml(session.widgets);
   assert.ok(html2);
   assert.equal(parseDatosResumenHtml(html2).casillas['0670'], 1234.56);
+});
+
+test('applyRs indexes Listitems delivered through ZK setAttrs itemsInvalid_', async () => {
+  const mockFetch: typeof fetch = async (_input, init) => {
+    if ((init?.method ?? 'GET') === 'GET') {
+      const html = SAMPLE_HTML.replace(
+        "['zul.wgt.Div','summary-container',{id:'summaryContainer'}, {}, []]",
+        "['zul.sel.Listbox','summary-container',{id:'lbdescripcion'}, {}, []]",
+      );
+      return new Response(html, { status: 200 });
+    }
+    return new Response(JSON.stringify({ rs: [[
+      'setAttrs', [{ $u: 'summary-container' }, ['itemsInvalid_', [[
+        'zul.sel.Listitem', 'activity-899', { _loaded: true, _index: 0 }, {}, [
+          ['zul.sel.Listcell', 'activity-code', { label: '899' }, {}, []],
+        ],
+      ]], '_lastoffset', 0]],
+    ]] }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const session = new ZkSession({ minDelayMs: 0, fetchImpl: mockFetch });
+  await session.open('https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025');
+  await session.sendEvents([{ uuid: 'w39Pyf', cmd: 'onClick', data: {} }]);
+  assert.equal(session.widgetMap.get('activity-899')?.parentUuid, 'summary-container');
+  assert.equal(findWidgets(session.widgets, (widget) => widget.props.label === '899').length, 1);
 });

@@ -1,0 +1,66 @@
+{
+  "ticket_id": "W4-IVA-03",
+  "role": "coder",
+  "module": "Iva_base_modification",
+  "thresholds_verified": [
+    "$50.00",
+    "$6,010,121.04",
+    "1 año",
+    "6 meses",
+    "2 meses"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "LIVA 80",
+      "summary": "La lógica implementa los scopes congelados y conserva los cálculos compuestos en decimal hasta su conversión final a money.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-l377",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l377 --backend ocaml src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md src/iva/tests/test_iva_deduction_right.catala_en.md src/iva/tests/test_iva_deduction_right_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_delivery.catala_en.md src/iva/tests/test_iva_investment_goods_delivery_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l377 --backend python src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md src/iva/tests/test_iva_deduction_right.catala_en.md src/iva/tests/test_iva_deduction_right_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_delivery.catala_en.md src/iva/tests/test_iva_investment_goods_delivery_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l377 --backend c src/iva/tests/test_iva_base_modification.catala_en.md src/iva/tests/test_iva_base_modification_oracle.catala_en.md src/iva/tests/test_iva_deduction_right.catala_en.md src/iva/tests/test_iva_deduction_right_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation.catala_en.md src/iva/tests/test_iva_investment_goods_regularisation_oracle.catala_en.md src/iva/tests/test_iva_investment_goods_delivery.catala_en.md src/iva/tests/test_iva_investment_goods_delivery_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

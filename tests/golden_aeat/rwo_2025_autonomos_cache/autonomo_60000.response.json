@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD AUTONOMO B",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "MADRID"
+    },
+    "actividad_economica": {
+      "tipo": "A05",
+      "epigrafe": "899"
+    },
+    "actividad_economica_configurada": true,
+    "casillas": {
+      "0171": 60000
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 15337.6,
+    "Suma de rendimientos netos reducidos": 58000,
+    "Rendimiento neto reducido total": 58000,
+    "Base imponible general": 58000,
+    "Base liquidable general": 58000,
+    "Base liquidable general sometida a gravamen": 58000,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5956.65,
+    "Cuota íntegra estatal": 8053.5,
+    "Cuota íntegra autonómica": 7284.1,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 8053.5,
+    "Cuota líquida autonómica": 7284.1,
+    "Cuota líquida estatal incrementada": 8053.5,
+    "Cuota líquida autonómica incrementada": 7284.1,
+    "Cuota líquida incrementada total": 15337.6,
+    "Cuota resultante de la autoliquidación": 15337.6,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 15337.6,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 58000,
+    "0519": 5550,
+    "0520": 5956.65,
+    "0545": 8053.5,
+    "0546": 7284.1,
+    "0570": 8053.5,
+    "0571": 7284.1,
+    "0595": 15337.6,
+    "0609": 0
+  },
+  "cached": false,
+  "dtid": "z_Dnnj-0DOsurhJpvU-5T_yw",
+  "zkauPath": "/wlpl/PARE-RW25/rwda/zkau"
+}
