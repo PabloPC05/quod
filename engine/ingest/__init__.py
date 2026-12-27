@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable
 
+from .backends import OpenAICompatibleBackend, make_tesseract_ocr, ollama_backend
 from .bridge import IrpfInputs, SavingsAssessment, WealthInputs, to_irpf_inputs, to_wealth_case
 from .extractor import (
     Attachment, SemanticBackend, build_extraction_prompt, extract_document, extract_pdf_heuristic,

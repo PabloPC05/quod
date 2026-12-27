@@ -6,7 +6,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass
-from typing import Any, Mapping, Protocol, Sequence, runtime_checkable
+from typing import Any, Iterator, Mapping, Protocol, Sequence, runtime_checkable
 
 from .amounts import parse_cents, parse_date, parse_quantity
 from .normalizer import NormalizedDocument
@@ -64,55 +64,82 @@ Reglas:
 {body}"""
 
 
+def _page_chunks(
+    pages: Sequence[tuple[int, str | None]], limit: int,
+) -> Iterator[list[tuple[int, str | None]]]:
+    """Agrupa por longitud del texto. Una página que exceda el límite va sola, sin truncarla."""
+    chunk = []
+    size = 0
+    for number, text in pages:
+        length = len(text or "")
+        if chunk and size + length > limit:
+            yield chunk
+            chunk = []
+            size = 0
+        chunk.append((number, text))
+        size += length
+    if chunk:
+        yield chunk
+
+
 def extract_semantic(
     document: NormalizedDocument,
     backend: SemanticBackend,
     *,
     redactor: Redactor | None = None,
     allow_unredacted_images: bool = False,
+    max_chars_per_chunk: int = 12000,
 ) -> ExtractedDocument:
+    """El límite cuenta el texto de las páginas tras anonimizar, sin el esquema ni las imágenes."""
+    if max_chars_per_chunk <= 0:
+        raise ValueError("max_chars_per_chunk debe ser positivo")
     redactor = redactor or Redactor()
     issues: list[Issue] = []
     local = bool(getattr(backend, "is_local", False))
-    texts = [
-        (p.page_num, p.text if local else redactor.redact(p.text))
-        for p in document.pages if p.has_text_layer
-    ]
-    image_pages = tuple(p.page_num for p in document.pages if not p.has_text_layer)
-    attachments: tuple[Attachment, ...] = ()
-    if image_pages:
-        if local or allow_unredacted_images:
-            attachments = (Attachment(document.media_type, document.raw_bytes, image_pages),)
+    pages: list[tuple[int, str | None]] = []
+    blocked = []
+    for page in document.pages:
+        if page.has_text_layer:
+            pages.append((page.page_num, page.text if local else redactor.redact(page.text)))
+        elif local or allow_unredacted_images:
+            pages.append((page.page_num, None))
         else:
-            issues.append(Issue(
-                "ocr_requires_consent",
-                f"páginas {list(image_pages)} sin capa de texto: enviarlas a un modelo externo las expone sin "
-                "anonimizar; usa un backend local o allow_unredacted_images=True",
-                "error", document.file_name,
-            ))
-            image_pages = ()
-    if not texts and not attachments:
-        return ExtractedDocument(document.file_sha256, document.file_name, (), tuple(issues))
-    records: list[Record] = []
-    try:
-        payload = backend.extract(build_extraction_prompt(texts, image_pages), EXTRACTION_JSON_SCHEMA, attachments)
-        if isinstance(payload, str):
-            payload = json.loads(payload)
-        items = redactor.restore(payload["records"])
-        if not isinstance(items, list):
-            raise TypeError("records no es una lista")
-    except Exception as exc:  # noqa: BLE001 (un backend ajeno no puede tumbar la ingesta)
-        issues.append(Issue("backend_error", f"{type(exc).__name__}", "error", document.file_name))
-        items = []
-    valid_pages = {p.page_num: p for p in document.pages}
-    for item in items:
+            blocked.append(page.page_num)
+    if blocked:
+        issues.append(Issue(
+            "ocr_requires_consent",
+            f"páginas {blocked} sin capa de texto: enviarlas a un modelo externo las expone sin "
+            "anonimizar; usa un backend local o allow_unredacted_images=True",
+            "error", document.file_name,
+        ))
+
+    items = []
+    for chunk in _page_chunks(pages, max_chars_per_chunk):
+        texts = [(number, text) for number, text in chunk if text is not None]
+        image_pages = tuple(number for number, text in chunk if text is None)
+        attachments = (Attachment(document.media_type, document.raw_bytes, image_pages),) if image_pages else ()
         try:
-            page = valid_pages.get(item.get("page")) if isinstance(item, Mapping) else None
+            prompt = build_extraction_prompt(texts, image_pages)
+            payload = backend.extract(prompt, EXTRACTION_JSON_SCHEMA, attachments)
+            if isinstance(payload, str):
+                payload = json.loads(payload)
+            if not isinstance(payload["records"], list):
+                raise TypeError("records no es una lista")
+            items.extend(payload["records"])
+        except Exception as exc:  # noqa: BLE001 (un fallo no descarta los demás bloques)
+            issues.append(Issue("backend_error", type(exc).__name__, "error", document.file_name, chunk[0][0]))
+
+    records: list[Record] = []
+    valid_pages = {p.page_num: p for p in document.pages}
+    for item in redactor.restore(items):
+        try:
+            number = item.get("page") if isinstance(item, Mapping) else None
+            page = valid_pages.get(number) if type(number) is int else None
             layer = "geometric" if page is not None and page.has_text_layer else "ocr_vlm"
             records.append(record_from_dict(
                 item, file_sha256=document.file_sha256, file_name=document.file_name, extractor_layer=layer,
             ))
-        except SchemaError as exc:
+        except (SchemaError, TypeError) as exc:
             issues.append(Issue("invalid_record", str(exc), "error", document.file_name))
     return ExtractedDocument(document.file_sha256, document.file_name, tuple(records), tuple(issues))
 
