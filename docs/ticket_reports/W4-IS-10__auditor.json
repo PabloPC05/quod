@@ -1,0 +1,42 @@
+{
+  "ticket_id": "W4-IS-10",
+  "role": "auditor",
+  "module": "Lis_deferred_price_open_interpretations",
+  "thresholds_verified": ["$0"],
+  "edge_classes_verified": ["negative_money", "zero_divisor"],
+  "decisions": [
+    {
+      "article": "11.4",
+      "summary": "La opción acreditada por el devengo imputa operation_rent solo si operation_accrual_date cae entre tax_period_start_date y period_end_date, ambos inclusive; fuera de ese período devuelve $0.00.",
+      "adr": "078"
+    },
+    {
+      "article": "11.4",
+      "summary": "El texto legal del módulo coincide con la fuente LIS fijada en el manifiesto. El cálculo compuesto de deterioro usa decimal y convierte a money al final, conforme a ADR 003 §3.d.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 77.39
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l372 --backend ocaml src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l372 --backend python src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l372 --backend c src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

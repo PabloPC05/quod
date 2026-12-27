@@ -1,0 +1,42 @@
+{
+  "ticket_id": "W4-IS-11",
+  "role": "auditor",
+  "module": "Lis_non_deductible_expense_reversal",
+  "thresholds_verified": ["$0"],
+  "edge_classes_verified": ["negative_money", "empty_and_singleton_list"],
+  "decisions": [
+    {
+      "article": "11.5; 15.l)",
+      "summary": "ADR 039 §3.2 R4 is implemented: for FairValueDecreases with evidenced origin, origin_deducted_amount above origin_deduction_cap raises the explicit exception and returns ReversalBlockedByInconsistentAmounts with amounts Absent.",
+      "adr": "039"
+    },
+    {
+      "article": "11.5",
+      "summary": "The R4 exception preserves the conflict through label and exception; amount validation does not silence it with a negative condition. No chained compound money operations were found.",
+      "adr": "078"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 77.39
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l372 --backend ocaml src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l372 --backend python src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-l372 --backend c src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal.catala_en.md src/lis/tests/test_lis_non_deductible_expense_reversal_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
