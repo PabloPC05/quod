@@ -401,14 +401,14 @@ scope Test_Oracle_IVA_W4IVA09_103_Option_With_Excess:
 
 La fracción que el scope compone, con las dos decisiones del ADR 014 §6:
 
-- numerador = `operations_granting_deduction_amount` + `consideration_to_taxable_base_adjustment_granting`
-- denominador = numerador + `operations_not_granting_deduction_amount` +
-  `consideration_to_taxable_base_adjustment_not_granting` − `operations_not_computable_amount`
+- numerador = `operations_granting_deduction_amount` + `consideration_to_taxable_base_adjustment_granting` −
+  `operations_not_computable_granting_amount`
+- denominador = los cuatro agregados originales − `operations_not_computable_amount`
 - porcentaje = techo de 100 × numerador ÷ denominador, y `Absent` si el denominador es cero.
 
 Cada caso elige agregados cuyo cociente distingue esa lectura de sus vecinas: si el módulo sumara el
-ajuste del apartado cuatro al término equivocado, o restara el importe no computable de los dos
-términos, el porcentaje esperado cambia y el caso falla.
+ajuste del apartado cuatro al término equivocado, o dejara en el numerador una operación excluida,
+el porcentaje esperado cambia y el caso falla.
 
 ### 5.1 Denominador nulo — clase `zero_divisor`
 
@@ -429,6 +429,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Zero_Denominator_Absent:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Absent
   assertion result.deduction_percentage_defined = false
 ```
@@ -446,6 +447,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Zero_Denominator_After_Article_104_Three:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $1,000.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Absent
   assertion result.deduction_percentage_defined = false
 ```
@@ -463,6 +465,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Denominator_One_Cent:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 100
   assertion result.deduction_percentage_defined = true
 ```
@@ -483,6 +486,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Zero_Percent_Exact:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 0
   assertion result.deduction_percentage_defined = true
 ```
@@ -500,6 +504,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Zero_Percent_Plus_One_Cent:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 1
   assertion result.deduction_percentage_defined = true
 ```
@@ -519,6 +524,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Hundred_Percent_Exact:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 100
   assertion result.deduction_percentage_defined = true
 ```
@@ -536,6 +542,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Hundred_Percent_Minus_One_Cent:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 100
   assertion result.deduction_percentage_defined = true
 ```
@@ -553,6 +560,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Hundred_Percent_Plus_One_Cent:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 100
   assertion result.deduction_percentage_defined = true
 ```
@@ -575,6 +583,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Integer_Exact_Sixty_Three:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 63
   assertion result.deduction_percentage_defined = true
 ```
@@ -592,6 +601,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Integer_Just_Above_Sixty_Three:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 64
   assertion result.deduction_percentage_defined = true
 ```
@@ -609,6 +619,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Integer_Exact_Ninety_Nine:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 99
   assertion result.deduction_percentage_defined = true
 ```
@@ -626,6 +637,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Integer_Just_Above_Ninety_Nine:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 100
   assertion result.deduction_percentage_defined = true
 ```
@@ -646,6 +658,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Adjustment_In_Numerator:
   definition result.consideration_to_taxable_base_adjustment_granting equals $20.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 100
   assertion result.deduction_percentage_defined = true
 ```
@@ -663,11 +676,12 @@ scope Test_Oracle_IVA_W4IVA09_104_Adjustment_In_Denominator:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $100.00
   definition result.operations_not_computable_amount equals $0
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 91
   assertion result.deduction_percentage_defined = true
 ```
 
-### 5.6 Art. 104.tres: el importe no computable se resta del denominador
+### 5.6 Art. 104.tres: se excluyen ambos términos con el desglose de origen
 
 ```catala
 #[test]
@@ -683,6 +697,7 @@ scope Test_Oracle_IVA_W4IVA09_104_Not_Computable_From_Denominator:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $100.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 90
   assertion result.deduction_percentage_defined = true
 ```
@@ -701,7 +716,27 @@ scope Test_Oracle_IVA_W4IVA09_104_Not_Computable_Neutralises_Excluded_Operations
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $100.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage = Present content 100
+  assertion result.deduction_percentage_defined = true
+```
+
+
+```catala
+#[test]
+declaration scope Test_Oracle_IVA_W4IVA09_104_Not_Computable_From_Numerator:
+  output result scope Iva_prorrata_general.IvaGeneralProrrataPercentage
+
+scope Test_Oracle_IVA_W4IVA09_104_Not_Computable_From_Numerator:
+  # 1.000,00 con derecho − 200,00 no computables = 800,00; denominador 2.000,00 − 200,00
+  # = 1.800,00; 100 × 800,00 ÷ 1.800,00 = 44,44… → 45. Sin excluirlo del numerador sería 56.
+  definition result.operations_granting_deduction_amount equals $1,000.00
+  definition result.operations_not_granting_deduction_amount equals $1,000.00
+  definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
+  definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
+  definition result.operations_not_computable_amount equals $200.00
+  definition result.operations_not_computable_granting_amount equals $200.00
+  assertion result.deduction_percentage = Present content 45
   assertion result.deduction_percentage_defined = true
 ```
 

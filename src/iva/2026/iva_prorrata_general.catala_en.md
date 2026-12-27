@@ -71,7 +71,7 @@ Decisiones de modelado que la letra de los tres artículos no cierra y que se ap
     `operations_not_granting_deduction_amount`, y el módulo no reclasifica operaciones.
 
 Esta es la `catala-metadata` congelada por el Planner (`docs/wave4_backlog/iva_nucleo.json`, ticket
-`W4-IVA-09`, huella `7e9bbd2edd0748a5c0ad3f3752f5a7c83cd85d94c5f71fcd1afd8251426a11c1`). No se
+`W4-IVA-09`, huella `a41beb59bcd52c816c7b7757feb6432f379e08b9f2358b31cebee05ef77b3f69`). No se
 modifica sin pasar por el Planner.
 
 ```catala-metadata
@@ -81,6 +81,10 @@ declaration scope IvaProrrataApplicability:
   input carries_out_operations_not_granting_deduction content boolean
   input operation_is_self_consumption_of_stocks_or_under_article_9_one_d content boolean
   output prorrata_rule_applies content boolean
+  # `full_deduction_applies` publica la dispensa del art. 102.dos —que presupone la regla del
+  # apartado uno y el destino a los autoconsumos del art. 9.1.º c) y d)—, no la deducción
+  # íntegra como resultado: sin prorrata la deducción ya es íntegra por el régimen general
+  # (ADR 026 §5.3).
   output full_deduction_applies content boolean
 
 declaration scope IvaProrrataClass:
@@ -98,7 +102,21 @@ declaration scope IvaGeneralProrrataPercentage:
   input operations_not_granting_deduction_amount content money
   input consideration_to_taxable_base_adjustment_granting content money
   input consideration_to_taxable_base_adjustment_not_granting content money
+  # Art. 104.tres: el agregado de las seis clases que «no se computarán en ninguno de los
+  # términos de la relación» —establecimientos permanentes fuera del territorio, cuotas del
+  # Impuesto, entregas de bienes de inversión, operaciones inmobiliarias o financieras que no
+  # sean actividad habitual «incluidas las que no gocen de exención», operaciones no sujetas
+  # del art. 7 y autoconsumos del art. 9.1.º d)—. Se resta de los DOS términos y no solo del
+  # denominador (ADR 026 §5.2).
   input operations_not_computable_amount content money
+  # Parte de ese mismo agregado que, sin el art. 104.tres, figuraría en el numerador: las
+  # operaciones financieras del número 4.º «incluidas las que no gocen de exención», que por
+  # el art. 94.uno.1.º a) sí originan el derecho a deducir, y las entregas de bienes de
+  # inversión del número 3.º. Es un dato del llamador, comprendido entre $0 y
+  # `operations_not_computable_amount`; el resto del agregado es la parte que solo figuraba en
+  # el denominador. Sin este reparto el precepto no se puede aplicar, porque el mismo importe
+  # excluido cambia la fracción según el término del que sale (ADR 026 §5.2).
+  input operations_not_computable_granting_amount content money
   internal numerator_amount content money
   internal denominator_amount content money
   internal prorrata_fraction content decimal
@@ -298,21 +316,25 @@ scope IvaGeneralProrrataPercentage:
   # Contrato del llamador (art. 104.tres): agregado de las seis clases de operaciones que «no se
   # computarán en ninguno de los términos de la relación».
   # -- operations_not_computable_amount: agregado no computable del art. 104.tres.
+  # Parte del agregado que originalmente figuraba en el numerador.
+  # -- operations_not_computable_granting_amount: parte excluida del numerador.
 
-  # Art. 104.dos.1.º con el ajuste del art. 104.cuatro: el numerador. Cada sumando entra acotado
-  # en `$0` (nota 7 y ADR 003 §4.1).
+  # Art. 104.dos.1.º, 104.tres y 104.cuatro: el numerador resta la parte del agregado no
+  # computable que figuraría en operaciones con derecho. Cada sumando entra acotado en `$0`.
   definition numerator_amount equals
-    Money.max of $0, (operations_granting_deduction_amount)
-      + Money.max of $0, (consideration_to_taxable_base_adjustment_granting)
+    Money.max of $0,
+      (Money.max of $0, (operations_granting_deduction_amount)
+        + Money.max of $0, (consideration_to_taxable_base_adjustment_granting)
+        - Money.max of $0, (operations_not_computable_granting_amount))
 
-  # Art. 104.dos.2.º con los apartados tres y cuatro: el denominador suma las operaciones que no
-  # originan derecho y su ajuste, y resta el agregado no computable, que no entra en ninguno de
-  # los dos términos (nota 4). El suelo de `$0` del final evita un denominador negativo cuando el
-  # agregado no computable supera al término de las operaciones sin derecho.
+  # Art. 104.dos.2.º con los apartados tres y cuatro: el denominador suma los cuatro agregados
+  # originales y resta una sola vez el total no computable, excluido de ambos términos. El suelo
+  # de `$0` evita un denominador negativo (ADR 026 §5.1).
   definition denominator_amount equals
     Money.max of $0,
-      (numerator_amount
+      (Money.max of $0, (operations_granting_deduction_amount)
         + Money.max of $0, (operations_not_granting_deduction_amount)
+        + Money.max of $0, (consideration_to_taxable_base_adjustment_granting)
         + Money.max of $0, (consideration_to_taxable_base_adjustment_not_granting)
         - Money.max of $0, (operations_not_computable_amount))
 

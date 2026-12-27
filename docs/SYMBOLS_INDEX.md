@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 108 |
 | Enumeraciones | 136 |
 | Variantes de enumeración | 627 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11075 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11076 |
 
 ## 1. Resumen por módulo
 
@@ -9403,7 +9403,7 @@ Dependencias: `Fiscal_types`
 
 **`IvaGeneralProrrataPercentage`**
 
-- entradas: `consideration_to_taxable_base_adjustment_granting` (money), `consideration_to_taxable_base_adjustment_not_granting` (money), `operations_granting_deduction_amount` (money), `operations_not_computable_amount` (money), `operations_not_granting_deduction_amount` (money)
+- entradas: `consideration_to_taxable_base_adjustment_granting` (money), `consideration_to_taxable_base_adjustment_not_granting` (money), `operations_granting_deduction_amount` (money), `operations_not_computable_amount` (money), `operations_not_computable_granting_amount` (money), `operations_not_granting_deduction_amount` (money)
 - internos: `denominator_amount` (money), `numerator_amount` (money), `prorrata_fraction` (decimal)
 - sub-scopes: —
 - salidas: `deduction_percentage` (optional of integer), `deduction_percentage_defined` (boolean)

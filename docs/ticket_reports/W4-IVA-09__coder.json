@@ -36,7 +36,7 @@
     },
     {
       "article": "LIVA 104.dos, 104.tres y 104.cuatro",
-      "summary": "La fracción se compone de cinco agregados ya clasificados por el llamador: el numerador suma las operaciones que originan derecho y su ajuste del apartado cuatro; el denominador suma además las que no lo originan con su ajuste y resta el agregado del apartado tres, que «no se computarán en ninguno de los términos de la relación». El ajuste del apartado cuatro entra separado por término porque el precepto no dice a cuál de los dos va el importe sustituido.",
+      "summary": "La fracción se compone de cinco agregados del llamador y el desglose de la parte no computable que figuraría en el numerador. El numerador resta operations_not_computable_granting_amount; el denominador suma los cuatro agregados originales y resta una vez operations_not_computable_amount. Se conserva decimal hasta la conversión final y el porcentaje se redondea hacia arriba.",
       "adr": "014"
     },
     {
@@ -87,39 +87,39 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_prorrata_general.catala_en.md'",
+      "command": "nix develop --build-dir /tmp/quod-build-l382 --command scripts/clerk_slot.sh clerk typecheck",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_prorrata_general.catala_en.md'",
+      "command": "nix develop --build-dir /tmp/quod-build-l382 --command scripts/clerk_slot.sh clerk test --backend ocaml src/iva/tests/test_iva_prorrata_general.catala_en.md src/iva/tests/test_iva_prorrata_general_oracle.catala_en.md",
       "status": "ok",
-      "duration_seconds": 198.24
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-l382 --command scripts/clerk_slot.sh clerk test --backend python src/iva/tests/test_iva_prorrata_general.catala_en.md src/iva/tests/test_iva_prorrata_general_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-l382 --command scripts/clerk_slot.sh clerk test --backend c src/iva/tests/test_iva_prorrata_general.catala_en.md src/iva/tests/test_iva_prorrata_general_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_prorrata_general.catala_en.md",
       "status": "ok",
-      "duration_seconds": 4.72
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 14.65
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.2
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
-      "duration_seconds": 1.29
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-09 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.21
+      "duration_seconds": null
     }
   ]
 }

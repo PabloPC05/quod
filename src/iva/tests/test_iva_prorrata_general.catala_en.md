@@ -27,7 +27,7 @@ Las fronteras del techo del art. 104.dos se fijan además en el porcentaje exact
 siguiente, como exige el ADR 014 §2: `$6,300.00` sobre `$10,000.00` es un 63,00 por ciento y se
 queda en `63`, mientras que `$63,000.10` sobre `$100,000.00` es un 63,0001 por ciento y sube a
 `64`. Los divisores del ticket (`operations_not_granting_deduction_amount` y
-`operations_not_computable_amount`) se prueban en `$0.00`, y el suelo de `$0` de cada sumando con
+`operations_not_computable_amount` y `operations_not_computable_granting_amount`) se prueban en `$0.00`, y el suelo de `$0` de cada sumando con
 un ajuste negativo del art. 104.cuatro.
 
 ## 1. Artículo 102 — procedencia de la regla de prorrata y deducción íntegra
@@ -183,6 +183,7 @@ scope Test_Iva_Prorrata_104_Cien_Por_Ciento:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 100
 
@@ -196,6 +197,7 @@ scope Test_Iva_Prorrata_104_Cien_Por_Ciento_Nueve_Con_Noventa_Y_Nueve:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 100
 
@@ -209,6 +211,7 @@ scope Test_Iva_Prorrata_104_Cero_Por_Ciento:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 0
 
@@ -222,6 +225,7 @@ scope Test_Iva_Prorrata_104_Cero_Por_Ciento_Un_Centimo:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 1
 
@@ -235,6 +239,7 @@ scope Test_Iva_Prorrata_104_Denominador_Cero:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = false
   assertion result.deduction_percentage = Absent
 
@@ -248,6 +253,7 @@ scope Test_Iva_Prorrata_104_Porcentaje_Entero_Exacto_Sesenta_Y_Tres:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 63
 
@@ -261,6 +267,7 @@ scope Test_Iva_Prorrata_104_Porcentaje_Un_Centimo_Por_Encima_Del_Entero:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 64
 
@@ -274,6 +281,7 @@ scope Test_Iva_Prorrata_104_No_Computable_Resta_Del_Denominador:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $3,000.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 84
 
@@ -287,6 +295,7 @@ scope Test_Iva_Prorrata_104_Ajuste_De_La_Base_Imponible:
   definition result.consideration_to_taxable_base_adjustment_granting equals $500.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 60
 
@@ -300,6 +309,7 @@ scope Test_Iva_Prorrata_104_Ajuste_Negativo_Se_Acota_En_Cero:
   definition result.consideration_to_taxable_base_adjustment_granting equals -$1,234.56
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $0.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 50
 
@@ -313,6 +323,7 @@ scope Test_Iva_Prorrata_104_Fraccion_Por_Encima_De_La_Unidad:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $1,000.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = true
   assertion result.deduction_percentage = Present content 100
 
@@ -326,8 +337,28 @@ scope Test_Iva_Prorrata_104_Denominador_Anulado_Por_El_No_Computable:
   definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
   definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
   definition result.operations_not_computable_amount equals $5,000.00
+  definition result.operations_not_computable_granting_amount equals $0.00
   assertion result.deduction_percentage_defined = false
   assertion result.deduction_percentage = Absent
+```
+
+
+```catala
+#[test]
+declaration scope Test_Iva_Prorrata_104_No_Computable_Resta_Del_Numerador:
+  output result scope Iva_prorrata_general.IvaGeneralProrrataPercentage
+
+scope Test_Iva_Prorrata_104_No_Computable_Resta_Del_Numerador:
+  # Numerador: 1.000,00 − 200,00 = 800,00; denominador: 2.000,00 − 200,00 = 1.800,00.
+  # 100 × 800 ÷ 1.800 = 44,44…; el techo legal es 45 (sin la resta del numerador sería 56).
+  definition result.operations_granting_deduction_amount equals $1,000.00
+  definition result.operations_not_granting_deduction_amount equals $1,000.00
+  definition result.consideration_to_taxable_base_adjustment_granting equals $0.00
+  definition result.consideration_to_taxable_base_adjustment_not_granting equals $0.00
+  definition result.operations_not_computable_amount equals $200.00
+  definition result.operations_not_computable_granting_amount equals $200.00
+  assertion result.deduction_percentage_defined = true
+  assertion result.deduction_percentage = Present content 45
 ```
 
 ## 4. Artículo 104.uno — cuotas deducibles del período con el porcentaje de prorrata

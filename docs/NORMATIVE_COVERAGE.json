@@ -2133,17 +2133,17 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 19,
-        "auditado_with_auditor_report": 19,
+        "auditado": 24,
+        "auditado_with_auditor_report": 24,
         "computational": 230,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 10,
         "no_computacional_explicit": 2,
-        "pendiente": 211,
-        "pendiente_with_code": 26,
-        "pendiente_with_module": 26,
+        "pendiente": 206,
+        "pendiente_with_code": 21,
+        "pendiente_with_module": 21,
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
@@ -2158,8 +2158,8 @@
       "norm_id": "LIVA_37_1992",
       "percentages": {
         "non_computational_of_total": 5.0,
-        "verified_of_computational": 8.3,
-        "verified_of_total": 7.9,
+        "verified_of_computational": 10.4,
+        "verified_of_total": 9.9,
         "with_module_of_computational": 19.6,
         "with_module_of_total": 18.6
       },
@@ -2542,17 +2542,17 @@
       "ccaa": null,
       "commit": "4e90a689cede4a4fd9acced448678cc731698503",
       "counts": {
-        "auditado": 0,
-        "auditado_with_auditor_report": 0,
+        "auditado": 1,
+        "auditado_with_auditor_report": 1,
         "computational": 134,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 11,
         "no_computacional_auto": 11,
         "no_computacional_explicit": 0,
-        "pendiente": 134,
-        "pendiente_with_code": 1,
-        "pendiente_with_module": 1,
+        "pendiente": 133,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 133,
         "planned_only": 0,
         "total": 145,
@@ -2567,14 +2567,14 @@
       "norm_id": "RIVA_1624_1992",
       "percentages": {
         "non_computational_of_total": 7.6,
-        "verified_of_computational": 0.0,
-        "verified_of_total": 0.0,
+        "verified_of_computational": 0.7,
+        "verified_of_total": 0.7,
         "with_module_of_computational": 0.7,
         "with_module_of_total": 0.7
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "▓░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "▓░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "169fb7ce1ed9a621dd5633f6496075ea297e7830618b97db16355ea5b55b443f",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2670,29 +2670,29 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 42,
+        "auditado": 46,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 15,
+        "pendiente": 11,
         "validado_aeat": 0
       },
       "modules_in_src": 57,
-      "modules_progress_bar": "███████████████▓▓▓▓▓",
+      "modules_progress_bar": "████████████████▓▓▓▓",
       "modules_total_scope": 57,
-      "modules_verified_pct": 73.7,
+      "modules_verified_pct": 80.7,
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 64,
+        "auditado": 70,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 28,
+        "pendiente": 22,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 92,
-      "precepts_progress_bar": "██████████████▓▓▓▓▓▓",
-      "precepts_verified_pct": 69.6,
+      "precepts_progress_bar": "███████████████▓▓▓▓▓",
+      "precepts_verified_pct": 76.1,
       "wave": "4"
     },
     "5": {
@@ -18818,7 +18818,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_period_settlement",
               "module_path": "src/iva/2026/iva_period_settlement.catala_en.md",
               "ticket_ids": [
@@ -18828,7 +18828,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3cf8883ca44294f388003392d8990b91144a343349f68395cc9b6adc378e638c",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Liquidación del Impuesto. Normas generales."
         }
       },
@@ -19877,7 +19877,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_deduction_exercise",
               "module_path": "src/iva/2026/iva_deduction_exercise.catala_en.md",
               "ticket_ids": [
@@ -19887,7 +19887,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c11b626ac55883a749933be181dacbf590da681b41c2ebeb0988057b69be0fe1",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Caducidad del derecho a la deducción."
         },
         "art-102": {
@@ -19965,7 +19965,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_prorrata_special",
               "module_path": "src/iva/2026/iva_prorrata_special.catala_en.md",
               "ticket_ids": [
@@ -19975,7 +19975,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "679604af581d46509805ec5352364d04659e07d28941da33869189f1f735c1b7",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Procedimiento de la prorrata general."
         },
         "art-106": {
@@ -19987,7 +19987,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_prorrata_special",
               "module_path": "src/iva/2026/iva_prorrata_special.catala_en.md",
               "ticket_ids": [
@@ -19997,7 +19997,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "fce8862f8f240f638816d18ca1cf0b4869c4813025ec7f7a2f8f8de3664e6f40",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "La prorrata especial."
         },
         "art-107": {
@@ -20097,7 +20097,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_refund",
               "module_path": "src/iva/2026/iva_refund.catala_en.md",
               "ticket_ids": [
@@ -20107,7 +20107,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "db9d0a05043f213e7c25c1864f25086bc7724d9357e934777fbd8f3bf4490599",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Supuestos generales de devolución."
         },
         "art-122": {
@@ -20845,7 +20845,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_deduction_exercise",
               "module_path": "src/iva/2026/iva_deduction_exercise.catala_en.md",
               "ticket_ids": [
@@ -20855,7 +20855,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "bf3076b49e1a62d410c6bb3d9288de75b84dbac06f45ce8610ced74c1571eb52",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Ejercicio del derecho a la deducción."
         }
       },
@@ -33959,7 +33959,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_deduction_exercise",
@@ -34157,7 +34157,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_period_settlement",
@@ -34222,7 +34222,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_prorrata_special",
@@ -34254,7 +34254,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_refund",
@@ -37644,14 +37644,14 @@
     },
     "manifest_norms_total": 44,
     "modules": {
-      "auditado_with_auditor_json": 418,
+      "auditado_with_auditor_json": 422,
       "auditado_without_auditor_json": 45,
       "by_state": {
-        "auditado": 463,
+        "auditado": 467,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 16,
+        "pendiente": 12,
         "validado_aeat": 36
       },
       "planned_without_src_file": 0,
@@ -37662,22 +37662,22 @@
     "percentages": {
       "non_computational_of_total": 6.1,
       "verified_of_computational": 9.6,
-      "verified_of_total": 9.0,
+      "verified_of_total": 9.1,
       "with_module_of_computational": 10.0,
       "with_module_of_total": 9.4
     },
     "precepts": {
-      "auditado": 659,
-      "auditado_with_auditor_report": 465,
+      "auditado": 665,
+      "auditado_with_auditor_report": 471,
       "computational": 6898,
       "contrastado": 0,
       "en_curso": 0,
       "no_computacional": 445,
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
-      "pendiente": 6239,
-      "pendiente_with_code": 28,
-      "pendiente_with_module": 28,
+      "pendiente": 6233,
+      "pendiente_with_code": 22,
+      "pendiente_with_module": 22,
       "pendiente_without_module": 6211,
       "planned_only": 0,
       "total": 7343,
