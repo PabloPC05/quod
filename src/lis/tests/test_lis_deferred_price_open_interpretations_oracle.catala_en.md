@@ -63,6 +63,7 @@ declaration scope Test_W4IS10_AccrualElection_ElectedInAccrualPeriod_Oracle:
 scope Test_W4IS10_AccrualElection_ElectedInAccrualPeriod_Oracle:
   definition result.operation_rent equals $500.00
   definition result.operation_accrual_date equals |2026-03-01|
+  definition result.tax_period_start_date equals |2026-01-01|
   definition result.period_end_date equals |2026-12-31|
   definition result.accrual_option_elected_in_first_return equals true
   assertion result.rent_integrated_in_period = $500.00
@@ -74,6 +75,7 @@ declaration scope Test_W4IS10_AccrualElection_NotElected_Oracle:
 scope Test_W4IS10_AccrualElection_NotElected_Oracle:
   definition result.operation_rent equals $500.00
   definition result.operation_accrual_date equals |2026-03-01|
+  definition result.tax_period_start_date equals |2026-01-01|
   definition result.period_end_date equals |2026-12-31|
   definition result.accrual_option_elected_in_first_return equals false
   assertion result.rent_integrated_in_period = $0.00
@@ -85,6 +87,19 @@ declaration scope Test_W4IS10_AccrualElection_OutsidePeriod_Oracle:
 scope Test_W4IS10_AccrualElection_OutsidePeriod_Oracle:
   definition result.operation_rent equals $500.00
   definition result.operation_accrual_date equals |2027-01-01|
+  definition result.tax_period_start_date equals |2026-01-01|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.accrual_option_elected_in_first_return equals true
+  assertion result.rent_integrated_in_period = $0.00
+
+#[test]
+declaration scope Test_W4IS10_AccrualElection_AccrualInPriorPeriod_Oracle:
+  output result scope Lis_deferred_price_open_interpretations.LisDeferredPriceAccrualElection
+
+scope Test_W4IS10_AccrualElection_AccrualInPriorPeriod_Oracle:
+  definition result.operation_rent equals $500.00
+  definition result.operation_accrual_date equals |2025-12-31|
+  definition result.tax_period_start_date equals |2026-01-01|
   definition result.period_end_date equals |2026-12-31|
   definition result.accrual_option_elected_in_first_return equals true
   assertion result.rent_integrated_in_period = $0.00
@@ -96,6 +111,7 @@ declaration scope Test_W4IS10_AccrualElection_ZeroThreshold_Oracle:
 scope Test_W4IS10_AccrualElection_ZeroThreshold_Oracle:
   definition result.operation_rent equals $0.00
   definition result.operation_accrual_date equals |2026-03-01|
+  definition result.tax_period_start_date equals |2026-01-01|
   definition result.period_end_date equals |2026-12-31|
   definition result.accrual_option_elected_in_first_return equals true
   assertion result.rent_integrated_in_period = $0.00

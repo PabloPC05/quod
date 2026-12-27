@@ -73,7 +73,7 @@ No obstante, en el supuesto de que el importe del ingreso a que se refiere el p�
 ### CAPÍTULO II. Limitación a la deducibilidad de gastos
 ```
 
-La `catala-metadata` congelada por el Planner se reproduce íntegra y sin cambios; huella SHA-256 `643b3285c0dfb6b7e3f11518cc0eac8f2b665beec4a36f3197c361b422486e1f`.
+La `catala-metadata` congelada por el Planner se reproduce íntegra; huella SHA-256 `2c0929492102fa118dd6d3d2a944e297d3fbb0c86d2285fe15e83f6e3b3a9869`.
 
 ```catala-metadata
 declaration enumeration LisDeferredPriceFinancialStatus:
@@ -98,6 +98,7 @@ declaration scope LisDeferredPriceAccrualElection:
   # si se ejerce, integra toda la renta en el período de devengo (ADR 078 §3).
   input operation_rent content money
   input operation_accrual_date content date
+  input tax_period_start_date content date
   input period_end_date content date
   input accrual_option_elected_in_first_return content boolean
   output rent_integrated_in_period content money
@@ -143,7 +144,9 @@ scope LisDeferredPriceFinancialComponent:
 
 scope LisDeferredPriceAccrualElection:
   definition rent_integrated_in_period equals
-    if accrual_option_elected_in_first_return and operation_accrual_date <= period_end_date
+    if accrual_option_elected_in_first_return
+      and tax_period_start_date <= operation_accrual_date
+      and operation_accrual_date <= period_end_date
     then operation_rent else $0.00
 
 scope LisDeferredInstalmentCreditImpairment:

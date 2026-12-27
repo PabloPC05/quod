@@ -587,3 +587,25 @@ scope Test_W4IS11_ClassDeterminesUnconditionalNonDeductibility_Oracle:
 
     }
 ```
+
+```catala
+#[test]
+declaration scope Test_W4IS11_FairValueDecrease_OriginDeductedAmountAboveCap_Oracle:
+  output result scope Lis_non_deductible_expense_reversal.LisNonDeductibleExpenseReversal
+
+scope Test_W4IS11_FairValueDecrease_OriginDeductedAmountAboveCap_Oracle:
+  definition result.reversals equals [Lis_non_deductible_expense_reversal.LisExpenseReversal {
+    -- reversal_amount: -$50.00
+    -- reversal_expense_class: Lis_non_deductible_expenses.LisNonDeductibleExpenseClass.FairValueDecreases
+    -- reversal_attribution: AttributedToDeductedPart
+    -- origin: Lis_non_deductible_expense_reversal.LisReversalOrigin {
+      -- origin_expense_amount: $500.00
+      -- origin_deducted_amount: $200.00
+      -- origin_non_deducted_amount: $300.00
+      -- origin_deduction_cap: $100.00
+      -- already_reversed_deducted_amount: $0.00
+      -- already_reversed_non_deducted_amount: $0.00
+      -- origin_evidence: ReversalOriginEvidenced } }]
+  assertion result.outcome.reversal_status = ReversalBlockedByInconsistentAmounts
+  assertion result.outcome.amounts = Absent
+```

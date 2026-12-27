@@ -34,6 +34,7 @@ declaration scope Test_W4IS10_Accrual_Election_Applies:
 scope Test_W4IS10_Accrual_Election_Applies:
   definition result.operation_rent equals $1,234.56
   definition result.operation_accrual_date equals |2026-06-30|
+  definition result.tax_period_start_date equals |2026-01-01|
   definition result.period_end_date equals |2026-12-31|
   definition result.accrual_option_elected_in_first_return equals true
   assertion result.rent_integrated_in_period = $1,234.56
@@ -45,8 +46,21 @@ declaration scope Test_W4IS10_Accrual_Election_Not_Exercised:
 scope Test_W4IS10_Accrual_Election_Not_Exercised:
   definition result.operation_rent equals $1,234.56
   definition result.operation_accrual_date equals |2026-06-30|
+  definition result.tax_period_start_date equals |2026-01-01|
   definition result.period_end_date equals |2026-12-31|
   definition result.accrual_option_elected_in_first_return equals false
+  assertion result.rent_integrated_in_period = $0.00
+
+#[test]
+declaration scope Test_W4IS10_Accrual_Election_Accrual_In_Prior_Period:
+  output result scope Lis_deferred_price_open_interpretations.LisDeferredPriceAccrualElection
+
+scope Test_W4IS10_Accrual_Election_Accrual_In_Prior_Period:
+  definition result.operation_rent equals $1,234.56
+  definition result.operation_accrual_date equals |2025-12-31|
+  definition result.tax_period_start_date equals |2026-01-01|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.accrual_option_elected_in_first_return equals true
   assertion result.rent_integrated_in_period = $0.00
 
 #[test]

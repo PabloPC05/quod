@@ -199,6 +199,7 @@ declaration scope LisNonDeductibleExpenseReversal:
 
 ```catala
 scope LisNonDeductibleExpenseReversal:
+  label reversal_input_status_with_general_amount_checks
   definition reversal_input_status equals
     if number of reversals = 0 then ReversalDetermined
     else if number of (list of reversal among reversals such that
@@ -241,6 +242,18 @@ scope LisNonDeductibleExpenseReversal:
                 - reversal.origin.already_reversed_non_deducted_amount <= $0.00)))) > 0
     then ReversalBlockedByInconsistentAmounts
     else ReversalDetermined
+
+  # ADR 039 §3.2 R4: si la disminución de valor razonable tiene un techo conocido,
+  # la parte deducida de origen no puede excederlo. La excepción conserva el conflicto
+  # como ReversalBlockedByInconsistentAmounts y consume explícitamente el techo.
+  label reversal_input_status_rejected_by_fair_value_decrease_cap
+  exception reversal_input_status_with_general_amount_checks
+  definition reversal_input_status
+  under condition number of (list of reversal among reversals such that
+      reversal.origin.origin_evidence = ReversalOriginEvidenced
+      and reversal.reversal_expense_class = Lis_non_deductible_expenses.LisNonDeductibleExpenseClass.FairValueDecreases
+      and reversal.origin.origin_deducted_amount > reversal.origin.origin_deduction_cap) > 0
+  consequence equals ReversalBlockedByInconsistentAmounts
 
   definition outcome_when_determined equals
     LisReversalOutcome {

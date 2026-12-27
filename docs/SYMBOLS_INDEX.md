@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 108 |
 | Enumeraciones | 136 |
 | Variantes de enumeración | 627 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11072 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11073 |
 
 ## 1. Resumen por módulo
 
@@ -12157,7 +12157,7 @@ Dependencias: `Fiscal_types`
 
 **`LisDeferredPriceAccrualElection`**
 
-- entradas: `accrual_option_elected_in_first_return` (boolean), `operation_accrual_date` (date), `operation_rent` (money), `period_end_date` (date)
+- entradas: `accrual_option_elected_in_first_return` (boolean), `operation_accrual_date` (date), `operation_rent` (money), `period_end_date` (date), `tax_period_start_date` (date)
 - internos: —
 - sub-scopes: —
 - salidas: `rent_integrated_in_period` (money)
