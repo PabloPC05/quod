@@ -1,0 +1,39 @@
+{
+  "ticket_id": "W7-IPC-03",
+  "role": "planner",
+  "module": "Ip_asturias",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00",
+    "$167,129.45",
+    "$334,252.88",
+    "$668,499.75",
+    "$1,336,999.51",
+    "$2,673,999.01",
+    "$5,347,998.03",
+    "$10,695,996.06",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ASTURIAS 15, CCAA_ASTURIAS 16",
+      "summary": "Mínimo estatal y escala propia. El 99 % afecta solo a la cuota proporcional a los bienes del patrimonio protegido de la Ley 41/2003 incluidos en base.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}

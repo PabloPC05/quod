@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W7-IPC-17",
+  "role": "planner",
+  "module": "Ip_cataluna_bonuses",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "95 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 622-1, CCAA_CATALUNA_PRE2027_A 622-2",
+      "summary": "Aplicar por separado el 99 % al patrimonio protegido de la Ley 41/2003 o la Ley catalana 25/2010 y el 95 % a fincas forestales con instrumento aprobado, incluidas las construcciones de uso exclusivo.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}

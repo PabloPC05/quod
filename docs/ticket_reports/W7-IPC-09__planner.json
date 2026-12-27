@@ -1,0 +1,38 @@
+{
+  "ticket_id": "W7-IPC-09",
+  "role": "planner",
+  "module": "Ip_cataluna",
+  "thresholds_verified": [
+    "$0.00",
+    "$500,000.00",
+    "$167,129.45",
+    "$334,252.88",
+    "$668,499.75",
+    "$1,336,999.75",
+    "$2,673,999.01",
+    "$5,347,998.03",
+    "$10,695,996.06",
+    "$20,000,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 621-1, CCAA_CATALUNA_PRE2027_A 621-2, CCAA_CATALUNA_PRE2027_A DT 1",
+      "summary": "Rige la tarifa de la DT 1 en lugar de la ordinaria del art. 621-2. El último tramo comienza en 20.000.000 € al 3,480 %.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}

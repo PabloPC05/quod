@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W7-IPC-14",
+  "role": "planner",
+  "module": "Ip_madrid",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 19, CCAA_MADRID 20, CCAA_MADRID DT 7",
+      "summary": "Mínimo propio y escala estatal. La DT 7 sustituye el 100 % del art. 20 por la diferencia opcional mientras siga vigente el ITSGF.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}

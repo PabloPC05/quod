@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W7-IPC-05",
+  "role": "planner",
+  "module": "Ip_canarias",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 28, CCAA_CANARIAS 29, CCAA_CANARIAS 29 bis",
+      "summary": "El mínimo propio se descuenta una sola vez en W5-IP-16. Excluir previamente el patrimonio protegido de la Ley 41/2003 al determinar los activos computables.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}

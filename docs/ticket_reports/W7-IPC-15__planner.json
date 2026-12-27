@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W7-IPC-15",
+  "role": "planner",
+  "module": "Ip_murcia",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00",
+    "$167,129.45",
+    "$334,252.88",
+    "$668,499.75",
+    "$1,336,999.51",
+    "$2,673,999.01",
+    "$5,347,998.03",
+    "$10,695,996.06",
+    "100 %",
+    "2027-01-01",
+    "2027-12-31"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MURCIA 13, CCAA_MURCIA 13 Bis, CCAA_MURCIA DT 2",
+      "summary": "La DA 8 solo alcanza a 2023 y 2024. Mínimo estatal, escala propia desde 2025, deducción por proyectos y diferencia opcional de la DT 2.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}

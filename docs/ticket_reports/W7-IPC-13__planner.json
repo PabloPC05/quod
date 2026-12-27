@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W7-IPC-13",
+  "role": "planner",
+  "module": "Ip_la_rioja",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 33, CCAA_LA_RIOJA 33 bis, CCAA_LA_RIOJA DA 4",
+      "summary": "Mínimo propio y escala estatal. La DA 4 sustituye el 100 % del art. 33 bis por la diferencia opcional y el art. 33 ter está suprimido.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}

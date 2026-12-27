@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W7-IPC-12",
+  "role": "planner",
+  "module": "Ip_galicia",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00",
+    "$167,129.45",
+    "$334,252.88",
+    "$668,499.75",
+    "$1,336,999.51",
+    "$2,673,999.01",
+    "$5,347,998.03",
+    "$10,695,996.06",
+    "50 %",
+    "75 %",
+    "$4,000.00",
+    "100 %",
+    "5 años",
+    "20 %",
+    "mitad del año natural"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_GALICIA 13, CCAA_GALICIA 13 ter, CCAA_GALICIA DT 3",
+      "summary": "La DT 3 suspende los arts. 13 bis y 13 quater. Escala hasta el 3,50 % y reducción por el ITSGF provisional primero del 50 % y después de las deducciones del art. 13 ter.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok"
+    }
+  ]
+}
