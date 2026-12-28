@@ -16,7 +16,8 @@ import vertical_catala as vc
 import vertical_coverage as coverage
 from vertical_states import Evidence
 
-Territory = Literal["BI", "NA"]
+Territory = Literal["BI", "NA", "VI"]
+CoverageState = Literal["auditado", "contrastado"]
 _PACKAGE = "ccaa_2026"
 
 
@@ -48,9 +49,7 @@ class _EmploymentFacts:
 
 
 @dataclass(frozen=True)
-class BizkaiaIrpfFacts(_EmploymentFacts):
-    """Descendientes convivientes sin rentas, declaración propia ni discapacidad."""
-
+class _BasqueIrpfFacts(_EmploymentFacts):
     descendant_ages: tuple[int, ...] = ()
     ascendants_sharing_the_deduction: int = 1
 
@@ -61,6 +60,30 @@ class BizkaiaIrpfFacts(_EmploymentFacts):
         _nonnegative("ascendants_sharing_the_deduction", self.ascendants_sharing_the_deduction)
         if not self.ascendants_sharing_the_deduction:
             raise ValueError("Se necesita al menos un ascendiente")
+
+
+@dataclass(frozen=True)
+class BizkaiaIrpfFacts(_BasqueIrpfFacts):
+    """Descendientes convivientes sin rentas, declaración propia ni discapacidad."""
+
+
+@dataclass(frozen=True)
+class AlavaIrpfFacts(_BasqueIrpfFacts):
+    """Devengo el 31 de diciembre, sin viudedad, discapacidad ni ventajas rurales.
+
+    Descendientes convivientes en orden familiar, sin rentas, declaración propia
+    ni obligación de declarar, con derecho por grado. Si hay descendientes, el
+    llamador debe aportar el SMI anual (ADR 081).
+    """
+
+    minimum_wage_cents: int | None = None
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.minimum_wage_cents is not None:
+            _nonnegative("minimum_wage_cents", self.minimum_wage_cents)
+        if self.minimum_wage_cents == 0 or (self.descendant_ages and self.minimum_wage_cents is None):
+            raise ValueError("Se requiere minimum_wage_cents positivo para la deducción familiar")
 
 
 @dataclass(frozen=True)
@@ -106,7 +129,7 @@ class ForalIrpfResult:
     """Importes de los scopes. None identifica conceptos ajenos al territorio."""
 
     territory: Territory
-    coverage_state: Literal["auditado"]
+    coverage_state: CoverageState
     trace: tuple[Evidence, ...]
     gross_employment_income_cents: int
     net_employment_income_cents: int
@@ -132,8 +155,6 @@ class ForalIrpfResult:
 class _Chain:
     """Una lectura de la matriz por liquidación y evidencia por salida monetaria."""
 
-    coverage_state: Literal["auditado"]
-
     def __init__(self) -> None:
         vc.ensure(_PACKAGE)
         # Los constructores vc.money y vc.enum requieren además lirpf_2026.
@@ -142,6 +163,13 @@ class _Chain:
         self.money = vc.module("Money_en", _PACKAGE)
         self.entries = coverage.load()
         self.trace: list[Evidence] = []
+        self._coverage_state: CoverageState | None = None
+
+    @property
+    def coverage_state(self) -> CoverageState:
+        if self._coverage_state is None:
+            raise vc.ScopeError("No se ha ejecutado ningún scope foral")
+        return self._coverage_state
 
     def enum(self, cls: Any, label: str) -> Any:
         for member in cls.Code:
@@ -154,16 +182,188 @@ class _Chain:
 
     def run(self, module: str, scope: str, **inputs: Any) -> Any:
         state = coverage.state_of(vc.relative_module_path(module), self.entries)
-        if state != "auditado":
-            raise vc.ScopeError(f"{module}: se requiere cobertura auditado, consta {state!r}")
+        if state != "auditado" and not (state == "contrastado" and module.startswith("Alava_")):
+            raise vc.ScopeError(f"{module}: cobertura no admitida {state!r}")
         result = vc.run(module, scope, _PACKAGE, **inputs)
-        self.coverage_state = state
+        # Una auditoría posterior en la cadena no eleva el estado de los demás módulos.
+        if self._coverage_state is None or state == "contrastado":
+            self._coverage_state = state
         for output in result.fields:
             value = getattr(result, output)
             if isinstance(value, self.rt.Money):
                 run = vc.ScopeRun(module, scope, output, int(value), coverage_state=state)
                 self.trace.append(run.evidence("IRPF foral individual 2026"))
         return result
+
+
+def _alava_birth_date(rt: Any, age: int) -> Any:
+    # Fecha representativa de la edad cumplida al 31 de diciembre, único devengo del perfil.
+    return rt.Date((2026 - age, 12, 31))
+
+
+def _alava_family_deductions(
+    chain: _Chain, facts: AlavaIrpfFacts, accrual: Any, income: Any,
+) -> tuple[Any, Any]:
+    rt = chain.rt
+    zero, no = rt.Money(0), rt.Bool(False)
+    if facts.minimum_wage_cents is None:
+        # Sin descendientes ni discapacidad, no hay partidas familiares que aportar.
+        return zero, zero
+    family = vc.module("Alava_family_deductions", _PACKAGE)
+
+    def member(age: int, *, taxpayer: bool = False) -> Any:
+        return family.AlavaFamilyMember(
+            relation=chain.enum(family.AlavaFamilyRelation, "Taxpayer" if taxpayer else "Descendant"),
+            birth_date=_alava_birth_date(rt, age), deceased_on=rt.Option(None),
+            coexists_with_taxpayer=rt.Bool(not taxpayer),
+            annual_non_exempt_income=income if taxpayer else zero,
+            other_family_unit_above_minimum_wage=no, files_own_tax_return=rt.Bool(taxpayer),
+            must_file_tax_return=no, entitled_ascendant_degree=rt.Bool(not taxpayer),
+            ascendants_sharing_the_deduction=rt.Integer(facts.ascendants_sharing_the_deduction),
+            judicial_support_exclusive=no, judicial_support_shared=no,
+            disability_percentage=rt.Decimal("0"), dependency_grade=rt.Integer(0),
+            kinship_degree=rt.Integer(0 if taxpayer else 1), eligible_residential_care_paid=no,
+            disability_deduction_assigned_here=no, taxpayers_sharing_the_deduction=rt.Integer(1),
+        )
+
+    members = [member(facts.taxpayer_age, taxpayer=True), *(member(a) for a in facts.descendant_ages)]
+    result = chain.run(
+        "Alava_family_deductions", "AlavaFamilyDeductions",
+        accrual_date=accrual, family_members=rt.Array(members),
+        minimum_wage=rt.Money(facts.minimum_wage_cents),
+        residence_in_alava_municipality=rt.Bool(True), municipality_population=rt.Integer(0),
+        main_interests_in_municipality=no,
+    )
+    return result.descendants_deduction, result.disability_or_dependency_deduction
+
+
+def assess_alava_irpf(facts: AlavaIrpfFacts) -> ForalIrpfResult:
+    if not isinstance(facts, AlavaIrpfFacts):
+        raise TypeError("VI requiere AlavaIrpfFacts")
+    chain = _Chain()
+    rt = chain.rt
+    zero, no = rt.Money(0), rt.Bool(False)
+    accrual = rt.Date((2026, 12, 31))
+    birth = _alava_birth_date(rt, facts.taxpayer_age)
+    age = chain.run(
+        "Fiscal_types", "CompletedAge", birth_date=birth, reference_date=accrual,
+    ).completed_age
+    savings = rt.Money(facts.savings_income_cents)
+    pay = chain.run(
+        "Alava_employment_pay", "AlavaEmploymentPay",
+        ordinary_cash_pay=rt.Money(facts.gross_employment_income_cents),
+        telework_reimbursement=zero, collective_agreement_limit=zero,
+        market_value_of_telework_expenses=zero, other_taxable_benefits=zero,
+        public_transport_under_agreement=zero, loan_interest_benefit=zero,
+        qualifying_loan_interest_benefit=zero, shares_under_g=zero, shares_under_k=zero,
+        housing_months=rt.Array([]),
+    )
+    gross = chain.run(
+        "Alava_employment_income", "AlavaEmploymentGrossIncome",
+        ordinary_employment_income=pay.ordinary_employment_income,
+        employment_income_items=rt.Array([]), regulatory_limit_per_generation_year=zero,
+    )
+    net = chain.run(
+        "Alava_employment_net", "AlavaEmploymentNetIncome",
+        gross_employment_income=gross.gross_employment_income,
+        social_security_contributions=rt.Money(facts.social_security_contributions_cents),
+        mandatory_political_organization_contributions=zero, public_office_income=zero,
+        public_office_is_main_income_source=no, included_in_information_return=no,
+        relocation_date=rt.Option(None), taxpayer_age=age, three_years_outside_basque_country=no,
+        three_year_residence_requirement_met=no, qualifying_job_change_in_time=no,
+        qualification_level=rt.Integer(0), work_related_to_qualification=no,
+        displaced_worker_regime=no, non_employment_income_in_tax_base=savings, active_worker=rt.Bool(True),
+        disability_percentage=rt.Decimal("0"), mobility_limitation_percentage=rt.Decimal("0"),
+    )
+    listed = chain.run(
+        "Alava_listed_securities", "AlavaListedSecuritiesSpecialLevy",
+        transmission_value_of_listed_securities=zero, ordinary_listed_capital_gain_or_loss=zero,
+        option_for_the_special_levy=no,
+    )
+    bases = chain.run(
+        "Alava_income_integration", "AlavaIncomeIntegration",
+        net_employment_income=net.net_employment_income, other_general_income_and_imputations=zero,
+        net_business_income=zero, general_capital_gain_or_loss=zero,
+        savings_income_balance=savings, other_savings_capital_gain_or_loss=zero,
+        listed_gain_or_loss_in_savings=listed.listed_gain_or_loss_in_savings,
+        prior_years_business_income_loss=zero, prior_years_general_capital_loss=zero,
+        prior_years_savings_income_loss=zero, prior_years_savings_capital_loss=zero,
+    )
+    reductions = chain.run(
+        "Alava_social_security_reductions", "AlavaSocialSecurityReductions",
+        personal_contributions=zero, capital_benefit_limited_contributions=zero,
+        integrated_capital_benefit_limit=zero, employment_contributions=zero,
+        entrepreneur_contributions=zero, proportional_contributions=no,
+        self_employed_contributions=zero, retired_before_period=no,
+        spouse_general_income=zero, spouse_contributions=zero,
+        spouse_retired_before_period=no, prior_personal_excess=zero, prior_employment_excess=zero,
+        prior_self_employed_excess=zero, prior_spouse_excess=zero, retired_at_accrual=no,
+        spouse_retired_at_accrual=no, disability_plans=rt.Array([]),
+    )
+    taxable = chain.run(
+        "Alava_taxable_base", "AlavaTaxableBase",
+        general_tax_base=bases.general_tax_base, savings_tax_base=bases.savings_tax_base,
+        judicial_spousal_pension_paid=zero, judicial_non_child_alimony_paid=zero,
+        social_security_reduction=reductions.social_security_reduction,
+        disabled_person_reduction=reductions.disabled_person_reduction,
+        prior_years_negative_general_taxable_base=zero,
+    )
+    general = chain.run(
+        "Alava_scale", "AlavaGeneralScale", general_taxable_base=taxable.general_taxable_base,
+        corporate_tax_rate=rt.Decimal("0"), business_gains_in_positive_net_income=zero,
+        business_losses_already_deducted=zero, business_loss_offset=bases.business_loss_offset,
+    )
+    saving = chain.run(
+        "Alava_scale", "AlavaSavingsScale", savings_taxable_base=taxable.savings_taxable_base,
+    )
+    tax = chain.run(
+        "Alava_gross_tax", "AlavaGrossTax", general_gross_tax=general.general_gross_tax,
+        savings_gross_tax=saving.savings_gross_tax,
+        business_tax_reduction=general.business_tax_reduction,
+        listed_securities_special_levy=listed.listed_securities_special_levy,
+        habitual_residence_in_rural_area=no, rural_area_population=rt.Integer(0),
+    )
+    descendants, disability = _alava_family_deductions(
+        chain, facts, accrual, chain.total(bases.general_tax_base, bases.savings_tax_base),
+    )
+    senior = chain.run(
+        "Alava_age_deduction", "AlavaAgeDeduction", birth_date=birth, accrual_date=accrual,
+        general_tax_base=bases.general_tax_base, savings_tax_base=bases.savings_tax_base,
+        compensatory_pension_and_alimony_reduction=taxable.compensatory_pension_and_alimony_reduction,
+        widow_or_widower=no, final_gender_violence_conviction=no, elect_widowhood_if_both=no,
+    )
+    liability = chain.run(
+        "Alava_settlement", "AlavaTaxLiability", gross_tax=tax.gross_tax,
+        descendants_deduction=descendants, disability_or_dependency_deduction=disability,
+        age_deduction=senior.age_deduction, widowhood_deduction=senior.widowhood_deduction,
+        other_admissible_deductions=zero, taxpayer_age=age, pending_descendant_deductions=rt.Array([]),
+    )
+    settlement = chain.run(
+        "Alava_settlement", "AlavaSettlement", net_tax=liability.net_tax,
+        withholdings=rt.Money(facts.withholdings_cents), payments_on_account=zero,
+        instalment_payments=zero, special_withholdings=zero, acquired_residence_during_period=no,
+        residence_change_withholdings_and_payments=zero,
+        non_resident_tax_paid_on_residence_change=zero,
+    )
+    return ForalIrpfResult(
+        territory="VI", coverage_state=chain.coverage_state, trace=tuple(chain.trace),
+        gross_employment_income_cents=int(gross.gross_employment_income),
+        net_employment_income_cents=int(net.net_employment_income),
+        employment_bonus_cents=int(net.employment_bonus),
+        general_tax_base_cents=int(bases.general_tax_base),
+        savings_tax_base_cents=int(bases.savings_tax_base),
+        general_taxable_base_cents=int(taxable.general_taxable_base),
+        savings_taxable_base_cents=int(taxable.savings_taxable_base),
+        general_gross_tax_cents=int(general.general_gross_tax),
+        savings_gross_tax_cents=int(saving.savings_gross_tax),
+        gross_tax_after_reduction_cents=int(tax.gross_tax_after_reduction),
+        gross_tax_cents=int(tax.gross_tax),
+        age_deduction_cents=int(senior.age_deduction),
+        descendants_deduction_cents=int(descendants),
+        total_deductions_cents=int(liability.total_deductions),
+        net_tax_cents=int(liability.net_tax),
+        differential_tax_cents=int(settlement.differential_tax),
+    )
 
 
 def assess_bizkaia_irpf(facts: BizkaiaIrpfFacts) -> ForalIrpfResult:
@@ -409,13 +609,16 @@ def assess_navarra_irpf(facts: NavarraIrpfFacts) -> ForalIrpfResult:
 
 
 def assess_foral_irpf(
-    territory: Territory, facts: BizkaiaIrpfFacts | NavarraIrpfFacts,
+    territory: Territory | Literal["SS"], facts: AlavaIrpfFacts | BizkaiaIrpfFacts | NavarraIrpfFacts,
 ) -> ForalIrpfResult:
+    if territory == "VI" and isinstance(facts, AlavaIrpfFacts):
+        return assess_alava_irpf(facts)
     if territory == "BI" and isinstance(facts, BizkaiaIrpfFacts):
         return assess_bizkaia_irpf(facts)
     if territory == "NA" and isinstance(facts, NavarraIrpfFacts):
         return assess_navarra_irpf(facts)
-    if territory in ("BI", "NA"):
+    if territory in ("BI", "NA", "VI"):
         raise TypeError(f"Datos incompatibles con {territory}: {type(facts).__name__}")
-    name = {"VI": "Álava", "SS": "Gipuzkoa"}.get(territory, "desconocido")
-    raise UnsupportedForalTerritory(f"IRPF foral 2026 no disponible para {territory} ({name})")
+    if territory == "SS":
+        raise UnsupportedForalTerritory("IRPF foral 2026 no disponible para SS (Gipuzkoa)")
+    raise ValueError(f"Territorio foral desconocido: {territory}")
