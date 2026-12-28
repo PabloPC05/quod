@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W7-IPC-14",
+  "role": "coder",
+  "module": "Ip_madrid",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 19, CCAA_MADRID 20, CCAA_MADRID DT 7",
+      "summary": "Se aplica la DT 7 durante la vigencia del ITSGF. La renuncia anula la bonificación por diferencia y conserva las deducciones y bonificaciones estatales.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a16b",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a16b --backend ocaml src/ip/tests/test_ip_cataluna.catala_en.md src/ip/tests/test_ip_comunitat_valenciana.catala_en.md src/ip/tests/test_ip_extremadura.catala_en.md src/ip/tests/test_ip_galicia.catala_en.md src/ip/tests/test_ip_la_rioja.catala_en.md src/ip/tests/test_ip_madrid.catala_en.md src/ip/tests/test_ip_murcia.catala_en.md src/ip/tests/test_ip_cantabria_bonuses.catala_en.md src/ip/tests/test_ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a16b --backend python src/ip/tests/test_ip_cataluna.catala_en.md src/ip/tests/test_ip_comunitat_valenciana.catala_en.md src/ip/tests/test_ip_extremadura.catala_en.md src/ip/tests/test_ip_galicia.catala_en.md src/ip/tests/test_ip_la_rioja.catala_en.md src/ip/tests/test_ip_madrid.catala_en.md src/ip/tests/test_ip_murcia.catala_en.md src/ip/tests/test_ip_cantabria_bonuses.catala_en.md src/ip/tests/test_ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a16b --backend c src/ip/tests/test_ip_cataluna.catala_en.md src/ip/tests/test_ip_comunitat_valenciana.catala_en.md src/ip/tests/test_ip_extremadura.catala_en.md src/ip/tests/test_ip_galicia.catala_en.md src/ip/tests/test_ip_la_rioja.catala_en.md src/ip/tests/test_ip_madrid.catala_en.md src/ip/tests/test_ip_murcia.catala_en.md src/ip/tests/test_ip_cantabria_bonuses.catala_en.md src/ip/tests/test_ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ip/2026/ip_cataluna.catala_en.md --file src/ip/2026/ip_comunitat_valenciana.catala_en.md --file src/ip/2026/ip_extremadura.catala_en.md --file src/ip/2026/ip_galicia.catala_en.md --file src/ip/2026/ip_la_rioja.catala_en.md --file src/ip/2026/ip_madrid.catala_en.md --file src/ip/2026/ip_murcia.catala_en.md --file src/ip/2026/ip_cantabria_bonuses.catala_en.md --file src/ip/2026/ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

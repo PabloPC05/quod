@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W7-IPC-13",
+  "role": "coder",
+  "module": "Ip_la_rioja",
+  "thresholds_verified": [
+    "$0.00",
+    "$700,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 33, CCAA_LA_RIOJA 33 bis, CCAA_LA_RIOJA DA 4",
+      "summary": "Se comunica el mínimo propio y una escala vacía para la tarifa estatal. La opción de la DA 4 limita la diferencia positiva por la cuota disponible tras los beneficios estatales.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a16b",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a16b --backend ocaml src/ip/tests/test_ip_cataluna.catala_en.md src/ip/tests/test_ip_comunitat_valenciana.catala_en.md src/ip/tests/test_ip_extremadura.catala_en.md src/ip/tests/test_ip_galicia.catala_en.md src/ip/tests/test_ip_la_rioja.catala_en.md src/ip/tests/test_ip_madrid.catala_en.md src/ip/tests/test_ip_murcia.catala_en.md src/ip/tests/test_ip_cantabria_bonuses.catala_en.md src/ip/tests/test_ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a16b --backend python src/ip/tests/test_ip_cataluna.catala_en.md src/ip/tests/test_ip_comunitat_valenciana.catala_en.md src/ip/tests/test_ip_extremadura.catala_en.md src/ip/tests/test_ip_galicia.catala_en.md src/ip/tests/test_ip_la_rioja.catala_en.md src/ip/tests/test_ip_madrid.catala_en.md src/ip/tests/test_ip_murcia.catala_en.md src/ip/tests/test_ip_cantabria_bonuses.catala_en.md src/ip/tests/test_ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a16b --backend c src/ip/tests/test_ip_cataluna.catala_en.md src/ip/tests/test_ip_comunitat_valenciana.catala_en.md src/ip/tests/test_ip_extremadura.catala_en.md src/ip/tests/test_ip_galicia.catala_en.md src/ip/tests/test_ip_la_rioja.catala_en.md src/ip/tests/test_ip_madrid.catala_en.md src/ip/tests/test_ip_murcia.catala_en.md src/ip/tests/test_ip_cantabria_bonuses.catala_en.md src/ip/tests/test_ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ip/2026/ip_cataluna.catala_en.md --file src/ip/2026/ip_comunitat_valenciana.catala_en.md --file src/ip/2026/ip_extremadura.catala_en.md --file src/ip/2026/ip_galicia.catala_en.md --file src/ip/2026/ip_la_rioja.catala_en.md --file src/ip/2026/ip_madrid.catala_en.md --file src/ip/2026/ip_murcia.catala_en.md --file src/ip/2026/ip_cantabria_bonuses.catala_en.md --file src/ip/2026/ip_cataluna_bonuses.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W7-IPC-04",
+  "role": "coder",
+  "module": "Ip_illes_balears",
+  "thresholds_verified": [
+    "$0.00",
+    "$3,000,000.00",
+    "$170,472.04",
+    "$340,937.04",
+    "$681,869.75",
+    "$1,336,739.51",
+    "$2,727,479.00",
+    "$5,454,958.00",
+    "$10,909,915.99",
+    "90 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "8",
+      "summary": "Mínimo y escala propios. Bonificación del 90 % sobre la parte de cuota por pleno dominio de bienes de consumo cultural del art. 5 de la Ley 3/2015.",
+      "adr": null
+    },
+    {
+      "article": "9",
+      "summary": "Aplicar la fila publicada de mayor suelo no superior a la base, con cuota fija más exceso por tipo. Contrastar con IpGrossTax según ADR 080 §2.",
+      "adr": null
+    },
+    {
+      "article": "bis",
+      "summary": "Por cada categoría, multiplicar C por el tipo y el cociente entre valor neto elegible y net_wealth. Divisor no positivo da cero. Aplicar los límites del ADR 080 §3.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-a15",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-a15 (8 Coder test files)",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-a15 (8 Coder test files)",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-a15 (8 Coder test files)",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file (8 module files)",
+      "status": "ok"
+    }
+  ]
+}

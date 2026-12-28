@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 522 |
-| Scopes | 1142 |
+| Módulos | 539 |
+| Scopes | 1182 |
 | Estructuras | 108 |
 | Enumeraciones | 139 |
 | Variantes de enumeración | 642 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11264 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11455 |
 
 ## 1. Resumen por módulo
 
@@ -392,19 +392,36 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
 | `Iivtnu_objective_base_and_tax` | `src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md` | 1 | 0 | 0 | — |
 | `Iivtnu_real_increase` | `src/iivtnu/2026/iivtnu_real_increase.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_andalucia` | `src/ip/2026/ip_andalucia.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_aragon` | `src/ip/2026/ip_aragon.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` | 1 | 0 | 2 | — |
 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_asturias` | `src/ip/2026/ip_asturias.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_canarias` | `src/ip/2026/ip_canarias.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_cantabria` | `src/ip/2026/ip_cantabria.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_cantabria_bonuses` | `src/ip/2026/ip_cantabria_bonuses.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_castilla_la_mancha` | `src/ip/2026/ip_castilla_la_mancha.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_castilla_y_leon` | `src/ip/2026/ip_castilla_y_leon.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_cataluna` | `src/ip/2026/ip_cataluna.catala_en.md` | 2 | 0 | 0 | `Fiscal_math` |
+| `Ip_cataluna_bonuses` | `src/ip/2026/ip_cataluna_bonuses.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_comunitat_valenciana` | `src/ip/2026/ip_comunitat_valenciana.catala_en.md` | 4 | 0 | 0 | `Fiscal_math` |
 | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_extremadura` | `src/ip/2026/ip_extremadura.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Ip_illes_balears` | `src/ip/2026/ip_illes_balears.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_la_rioja` | `src/ip/2026/ip_la_rioja.catala_en.md` | 2 | 0 | 0 | `Fiscal_math` |
 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_madrid` | `src/ip/2026/ip_madrid.catala_en.md` | 2 | 0 | 0 | `Fiscal_math` |
+| `Ip_murcia` | `src/ip/2026/ip_murcia.catala_en.md` | 4 | 0 | 0 | `Fiscal_math` |
 | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` | 1 | 0 | 0 | — |
@@ -8308,6 +8325,46 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `evidence_complete` (boolean), `land_share` (optional of decimal), `no_increase_established` (boolean), `real_increase` (optional of money), `real_increase_exact` (optional of decimal), `subject_to_iivtnu` (boolean)
 
+### `Ip_andalucia` — `src/ip/2026/ip_andalucia.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpAndaluciaParameters`**
+
+- entradas: `disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpAndaluciaRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `claims_difference_bonus` (boolean), `foreign_tax_deduction` (money), `itsgf_net_gross_tax` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
+### `Ip_aragon` — `src/ip/2026/ip_aragon.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpAragonParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpAragonRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `net_gross_tax` (money), `net_wealth` (money), `protected_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
 ### `Ip_art_and_residual_assets` — `src/ip/2026/ip_art_and_residual_assets.catala_en.md`
 
 Dependencias: —
@@ -8371,6 +8428,33 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `buyer_asset_value` (money), `buyer_debt_value` (money), `seller_asset_value` (money), `seller_right_value` (money)
 
+### `Ip_asturias` — `src/ip/2026/ip_asturias.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpAsturiasParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpAsturiasRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+**`IpAsturiasRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `net_gross_tax` (money), `net_wealth` (money), `protected_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
 ### `Ip_business_and_shareholding_exemption` — `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md`
 
 Dependencias: —
@@ -8390,6 +8474,166 @@ Dependencias: —
 - internos: `shareholding_conditions_met_by_direction` (boolean), `shareholding_conditions_met_by_entity` (boolean), `shareholding_conditions_met_by_stake` (boolean)
 - sub-scopes: —
 - salidas: `exempt_proportion` (decimal), `shareholding_conditions_met` (boolean), `shareholding_exempt_value` (money)
+
+### `Ip_canarias` — `src/ip/2026/ip_canarias.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpCanariasParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpCanariasProtectedAssets`**
+
+- entradas: `protected_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_exempt_assets_value` (money)
+
+### `Ip_cantabria` — `src/ip/2026/ip_cantabria.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpCantabriaParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpCantabriaRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+### `Ip_cantabria_bonuses` — `src/ip/2026/ip_cantabria_bonuses.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpCantabriaRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `claims_difference_bonus` (boolean), `foreign_tax_deduction` (money), `itsgf_net_gross_tax` (money), `liquidable_base` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
+### `Ip_castilla_la_mancha` — `src/ip/2026/ip_castilla_la_mancha.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpCastillaLaManchaParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpCastillaLaManchaStateRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money)
+
+### `Ip_castilla_y_leon` — `src/ip/2026/ip_castilla_y_leon.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpCastillaYLeonParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpCastillaYLeonProtectedAssets`**
+
+- entradas: `protected_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_exempt_assets_value` (money)
+
+### `Ip_cataluna` — `src/ip/2026/ip_cataluna.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpCatalunaParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpCatalunaRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+### `Ip_cataluna_bonuses` — `src/ip/2026/ip_cataluna_bonuses.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpCatalunaRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `forest_assets_value` (money), `net_gross_tax` (money), `net_wealth` (money), `protected_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
+### `Ip_comunitat_valenciana` — `src/ip/2026/ip_comunitat_valenciana.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpComunitatValencianaParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpComunitatValencianaRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+**`IpComunitatValencianaRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `eligible_startup_loans_value` (money), `eligible_startup_shares_value` (money), `foreign_tax_deduction` (money), `net_gross_tax` (money), `net_wealth` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_deduction_amount` (money)
+
+**`IpComunitatValencianaStartupInvestment`**
+
+- entradas: `investment_value` (money), `is_loan` (boolean), `maximum_annual_principal_repayment_rate` (decimal), `term_in_years` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `eligible_investment_value` (money)
 
 ### `Ip_concessions_and_intangible_rights` — `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md`
 
@@ -8444,6 +8688,33 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `exempt_assets_value` (money)
 
+### `Ip_extremadura` — `src/ip/2026/ip_extremadura.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpExtremaduraParameters`**
+
+- entradas: `disability_percentage` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpExtremaduraRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+**`IpExtremaduraRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Fiscal_types`
@@ -8477,6 +8748,33 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 - sub-scopes: —
 - salidas: `deduction_amount` (money), `effective_average_rate` (decimal)
 
+### `Ip_galicia` — `src/ip/2026/ip_galicia.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpGaliciaParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpGaliciaRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+**`IpGaliciaRelief`**
+
+- entradas: `agricultural_investment_value` (money), `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `historic_building_value` (money), `historic_company_value` (money), `itsgf_quota_after_deductions` (money), `land_recovery_value` (money), `net_gross_tax` (money), `net_wealth` (money), `new_company_value` (money), `rural_land_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `provisional_ip_tax_due` (money), `provisional_itsgf_tax_due` (money), `regional_bonus_amount` (money), `regional_deduction_amount` (money)
+
 ### `Ip_gross_tax` — `src/ip/2026/ip_gross_tax.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Fiscal_types`
@@ -8503,6 +8801,33 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 - internos: —
 - sub-scopes: —
 - salidas: `regional_scale_applied` (boolean), `scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+### `Ip_illes_balears` — `src/ip/2026/ip_illes_balears.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`IpIllesBalearsParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpIllesBalearsRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+**`IpIllesBalearsRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `cultural_assets_value` (money), `foreign_tax_deduction` (money), `net_gross_tax` (money), `net_wealth` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
 
 ### `Ip_insurance_and_market_assets` — `src/ip/2026/ip_insurance_and_market_assets.catala_en.md`
 
@@ -8537,6 +8862,26 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `excess_amount` (money), `limit_amount` (money), `net_gross_tax` (money), `quotas_considered` (money), `reduction_amount` (money), `reduction_share` (decimal)
 
+### `Ip_la_rioja` — `src/ip/2026/ip_la_rioja.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpLaRiojaParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpLaRiojaRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `claims_difference_bonus` (boolean), `foreign_tax_deduction` (money), `itsgf_net_gross_tax` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
 ### `Ip_liquidable_base` — `src/ip/2026/ip_liquidable_base.catala_en.md`
 
 Dependencias: —
@@ -8556,6 +8901,60 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `liquidable_base` (money)
+
+### `Ip_madrid` — `src/ip/2026/ip_madrid.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpMadridParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpMadridRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `claims_difference_bonus` (boolean), `foreign_tax_deduction` (money), `itsgf_net_gross_tax` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money)
+
+### `Ip_murcia` — `src/ip/2026/ip_murcia.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpMurciaParameters`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+**`IpMurciaProjectContribution`**
+
+- entradas: `accrual_date` (date), `contribution_date` (date), `project_contribution` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `eligible_project_contribution` (money)
+
+**`IpMurciaRegionalGrossTax`**
+
+- entradas: `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_gross_tax` (money)
+
+**`IpMurciaRelief`**
+
+- entradas: `ceuta_melilla_bonus` (money), `claims_difference_bonus` (boolean), `foreign_tax_deduction` (money), `itsgf_net_gross_tax` (money), `net_gross_tax` (money), `project_contributions` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductions_and_bonuses_amount` (money), `regional_bonus_amount` (money), `regional_deduction_amount` (money)
 
 ### `Ip_primary_residence_exemption` — `src/ip/2026/ip_primary_residence_exemption.catala_en.md`
 
@@ -13630,29 +14029,69 @@ Dependencias: `Fiscal_types`
 | `InternationalDoubleTaxation2025` | scope | `Differential_deductions_2025` | `src/lirpf/2025/differential_deductions_2025.catala_en.md` |
 | `IpAccrual` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IpAcquiredIntangibleRightsValue` | scope | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` |
+| `IpAndaluciaParameters` | scope | `Ip_andalucia` | `src/ip/2026/ip_andalucia.catala_en.md` |
+| `IpAndaluciaRelief` | scope | `Ip_andalucia` | `src/ip/2026/ip_andalucia.catala_en.md` |
+| `IpAragonParameters` | scope | `Ip_aragon` | `src/ip/2026/ip_aragon.catala_en.md` |
+| `IpAragonRelief` | scope | `Ip_aragon` | `src/ip/2026/ip_aragon.catala_en.md` |
 | `IpArtAndAntiquesValue` | scope | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` |
 | `IpAssessmentRegime` | enumeration | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
 | `IpAssetAttribution` | scope | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` |
 | `IpAssetClass` | enumeration | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
+| `IpAsturiasParameters` | scope | `Ip_asturias` | `src/ip/2026/ip_asturias.catala_en.md` |
+| `IpAsturiasRegionalGrossTax` | scope | `Ip_asturias` | `src/ip/2026/ip_asturias.catala_en.md` |
+| `IpAsturiasRelief` | scope | `Ip_asturias` | `src/ip/2026/ip_asturias.catala_en.md` |
 | `IpBaseAssessmentRegime` | scope | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` |
 | `IpBusinessAssetsExemption` | scope | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` |
 | `IpBusinessAssetsValue` | scope | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` |
+| `IpCanariasParameters` | scope | `Ip_canarias` | `src/ip/2026/ip_canarias.catala_en.md` |
+| `IpCanariasProtectedAssets` | scope | `Ip_canarias` | `src/ip/2026/ip_canarias.catala_en.md` |
+| `IpCantabriaParameters` | scope | `Ip_cantabria` | `src/ip/2026/ip_cantabria.catala_en.md` |
+| `IpCantabriaRegionalGrossTax` | scope | `Ip_cantabria` | `src/ip/2026/ip_cantabria.catala_en.md` |
+| `IpCantabriaRelief` | scope | `Ip_cantabria_bonuses` | `src/ip/2026/ip_cantabria_bonuses.catala_en.md` |
+| `IpCastillaLaManchaParameters` | scope | `Ip_castilla_la_mancha` | `src/ip/2026/ip_castilla_la_mancha.catala_en.md` |
+| `IpCastillaLaManchaStateRelief` | scope | `Ip_castilla_la_mancha` | `src/ip/2026/ip_castilla_la_mancha.catala_en.md` |
+| `IpCastillaYLeonParameters` | scope | `Ip_castilla_y_leon` | `src/ip/2026/ip_castilla_y_leon.catala_en.md` |
+| `IpCastillaYLeonProtectedAssets` | scope | `Ip_castilla_y_leon` | `src/ip/2026/ip_castilla_y_leon.catala_en.md` |
+| `IpCatalunaParameters` | scope | `Ip_cataluna` | `src/ip/2026/ip_cataluna.catala_en.md` |
+| `IpCatalunaRegionalGrossTax` | scope | `Ip_cataluna` | `src/ip/2026/ip_cataluna.catala_en.md` |
+| `IpCatalunaRelief` | scope | `Ip_cataluna_bonuses` | `src/ip/2026/ip_cataluna_bonuses.catala_en.md` |
 | `IpCeutaMelillaBonus` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
+| `IpComunitatValencianaParameters` | scope | `Ip_comunitat_valenciana` | `src/ip/2026/ip_comunitat_valenciana.catala_en.md` |
+| `IpComunitatValencianaRegionalGrossTax` | scope | `Ip_comunitat_valenciana` | `src/ip/2026/ip_comunitat_valenciana.catala_en.md` |
+| `IpComunitatValencianaRelief` | scope | `Ip_comunitat_valenciana` | `src/ip/2026/ip_comunitat_valenciana.catala_en.md` |
+| `IpComunitatValencianaStartupInvestment` | scope | `Ip_comunitat_valenciana` | `src/ip/2026/ip_comunitat_valenciana.catala_en.md` |
 | `IpConcessionsValue` | scope | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` |
 | `IpDeductibleDebts` | scope | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` |
 | `IpDeferredPriceAllocation` | scope | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` |
 | `IpDepositsValue` | scope | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` |
 | `IpExemptAssets` | scope | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` |
 | `IpExemptMinimum` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
+| `IpExtremaduraParameters` | scope | `Ip_extremadura` | `src/ip/2026/ip_extremadura.catala_en.md` |
+| `IpExtremaduraRegionalGrossTax` | scope | `Ip_extremadura` | `src/ip/2026/ip_extremadura.catala_en.md` |
+| `IpExtremaduraRelief` | scope | `Ip_extremadura` | `src/ip/2026/ip_extremadura.catala_en.md` |
 | `IpFilingObligation` | scope | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` |
 | `IpFixedIncomeSecuritiesValue` | scope | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` |
 | `IpForeignTaxDeduction` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
+| `IpGaliciaParameters` | scope | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |
+| `IpGaliciaRegionalGrossTax` | scope | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |
+| `IpGaliciaRelief` | scope | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |
 | `IpGrossTax` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
+| `IpIllesBalearsParameters` | scope | `Ip_illes_balears` | `src/ip/2026/ip_illes_balears.catala_en.md` |
+| `IpIllesBalearsRegionalGrossTax` | scope | `Ip_illes_balears` | `src/ip/2026/ip_illes_balears.catala_en.md` |
+| `IpIllesBalearsRelief` | scope | `Ip_illes_balears` | `src/ip/2026/ip_illes_balears.catala_en.md` |
 | `IpInsuranceAndAnnuitiesValue` | scope | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` |
 | `IpIrpfJointLimit` | scope | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` |
+| `IpLaRiojaParameters` | scope | `Ip_la_rioja` | `src/ip/2026/ip_la_rioja.catala_en.md` |
+| `IpLaRiojaRelief` | scope | `Ip_la_rioja` | `src/ip/2026/ip_la_rioja.catala_en.md` |
 | `IpLiquidableBase` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
 | `IpListedSharesValue` | scope | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` |
+| `IpMadridParameters` | scope | `Ip_madrid` | `src/ip/2026/ip_madrid.catala_en.md` |
+| `IpMadridRelief` | scope | `Ip_madrid` | `src/ip/2026/ip_madrid.catala_en.md` |
 | `IpMarketValuedMovables` | scope | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` |
+| `IpMurciaParameters` | scope | `Ip_murcia` | `src/ip/2026/ip_murcia.catala_en.md` |
+| `IpMurciaProjectContribution` | scope | `Ip_murcia` | `src/ip/2026/ip_murcia.catala_en.md` |
+| `IpMurciaRegionalGrossTax` | scope | `Ip_murcia` | `src/ip/2026/ip_murcia.catala_en.md` |
+| `IpMurciaRelief` | scope | `Ip_murcia` | `src/ip/2026/ip_murcia.catala_en.md` |
 | `IpNetTaxableBase` | scope | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` |
 | `IpObligationType` | enumeration | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` |
 | `IpPrimaryResidenceExemption` | scope | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` |

@@ -103,7 +103,7 @@ backends = ["ocaml", "python", "c"]
 
 [[target]]
 name = "ip_2026"
-modules = ["Ip_taxable_event", "Ip_taxpayer", "Ip_exempt_assets", "Ip_business_and_shareholding_exemption", "Ip_primary_residence_exemption", "Ip_asset_attribution", "Ip_taxable_base", "Ip_real_estate_and_business_valuation", "Ip_deposits_and_fixed_income", "Ip_shares_valuation", "Ip_insurance_and_market_assets", "Ip_art_and_residual_assets", "Ip_rights_and_options", "Ip_concessions_and_intangible_rights", "Ip_assessment_regime", "Ip_liquidable_base", "Ip_gross_tax", "Ip_foreign_tax_and_ceuta_bonus", "Ip_irpf_joint_limit", "Ip_filing_obligation", "Itsgf_taxable_event", "Itsgf_taxable_base", "Itsgf_gross_tax", "Itsgf_joint_limit", "Itsgf_tax_due"]
+modules = ["Ip_taxable_event", "Ip_taxpayer", "Ip_exempt_assets", "Ip_business_and_shareholding_exemption", "Ip_primary_residence_exemption", "Ip_asset_attribution", "Ip_taxable_base", "Ip_real_estate_and_business_valuation", "Ip_deposits_and_fixed_income", "Ip_shares_valuation", "Ip_insurance_and_market_assets", "Ip_art_and_residual_assets", "Ip_rights_and_options", "Ip_concessions_and_intangible_rights", "Ip_assessment_regime", "Ip_liquidable_base", "Ip_gross_tax", "Ip_foreign_tax_and_ceuta_bonus", "Ip_irpf_joint_limit", "Ip_filing_obligation", "Itsgf_taxable_event", "Itsgf_taxable_base", "Itsgf_gross_tax", "Itsgf_joint_limit", "Itsgf_tax_due", "Ip_andalucia", "Ip_aragon", "Ip_asturias", "Ip_illes_balears", "Ip_canarias", "Ip_cantabria", "Ip_castilla_la_mancha", "Ip_castilla_y_leon", "Ip_cataluna", "Ip_comunitat_valenciana", "Ip_extremadura", "Ip_galicia", "Ip_la_rioja", "Ip_madrid", "Ip_murcia", "Ip_cantabria_bonuses", "Ip_cataluna_bonuses"]
 tests = ["src/ip/tests/"]
 backends = ["ocaml", "python", "c"]
 
