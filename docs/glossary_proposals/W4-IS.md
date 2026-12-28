@@ -273,7 +273,9 @@ Estatuto, por perceptor: su `scope` es `LisSeverancePaymentDeduction`, que ya pu
 | Entidad sin actividad económica en los tres meses anteriores | `entity_inactive_three_months_before_acquisition` | `boolean` | Art. 26.4.c) 1.º |
 | Entidad patrimonial | `entity_is_asset_holding` | `boolean` | Art. 26.4.c) 3.º; art. 5.2 |
 | Total de bases imponibles negativas pendientes | `total_pending_negative_bases` | `money` | Art. 26.1 |
-| Límite del 70 por ciento de la base imponible previa | `seventy_percent_limit` | `money` | Art. 26.1 |
+| Cifra de negocios de los doce meses anteriores | `net_turnover_previous_twelve_months` | `money` | DA 15.ª.1 |
+| Porcentaje del límite de compensación | `offset_limit_rate` | `decimal` | Art. 26.1 y DA 15.ª.1 |
+| Importe del límite porcentual de compensación | `percentage_limit` | `money` | Art. 26.1 y DA 15.ª.1 |
 | Límite aplicable a la compensación | `applicable_offset_limit` | `money` | Art. 26.1 (ADR 011 §4) |
 | Procedencia de la limitación | `offset_limit_applies` | `boolean` | Art. 26.1 y 26.3 |
 | Compensación aplicada en el período | `applied_loss_offset` | `money` | Art. 26.1 |
@@ -464,7 +466,7 @@ y el importe pasa a publicarlo `non_integrated_reversal_amount`, con `W4-IS-11` 
 | Bonificaciones del período | `period_bonuses` | `money` | Art. 40.3, párrafo quinto |
 | Retenciones e ingresos a cuenta del período | `withholdings_and_payments_on_account` | `money` | Art. 40.3, párrafo quinto |
 | Pagos fraccionados previos del período | `prior_instalments_of_the_period` | `money` | Art. 40.3, párrafo quinto |
-| Porcentaje de cinco séptimos del tipo de gravamen | `instalment_percentage` | `decimal` | Art. 40.3, párrafo quinto |
+| Cinco séptimos del tipo, redondeados por defecto a puntos enteros | `instalment_percentage` | `decimal` | Art. 40.3, párrafo quinto |
 | Cuota del pago fraccionado antes de las minoraciones | `gross_instalment_payment` | `money` | Art. 40.3, párrafo quinto |
 
 ## Notas para el Integrador

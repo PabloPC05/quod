@@ -132,7 +132,7 @@ supuesto de deducibilidad incondicional, no una ampliación del techo) y produci
 beneficio operativo cero, en el que el límite porcentual valdría cero y el «en todo caso» quedaría sin
 efecto. Los dos importes son legales y ya están redondeados, así que el máximo no añade redondeo (ADR 003
 §3.c.2). Los módulos conservan el detalle por separado (`thirty_percent_limit`, `million_euro_limit`,
-`seventy_percent_limit`) para que el Oracle pueda probar los dos regímenes en la frontera del millón.
+`percentage_limit`) para que el Oracle pueda probar los dos regímenes en la frontera del millón.
 
 ### 5. Orden de aplicación de las bases imponibles negativas pendientes
 
@@ -189,7 +189,7 @@ correspondientes al período impositivo» (`:2230`).
 
 **Decisiones.**
 
-1. **El truncamiento alcanza al tipo de gravamen, no al porcentaje resultante.** El participio «redondeado
+1. **Interpretación inicial sustituida por la adenda al §8.1.** El participio «redondeado
    por defecto» concierta con «el tipo de gravamen» (masculino singular) y no con «el porcentaje»: la
    operación del texto es `5/7 × truncar(tipo)`. Y es **inmaterial** con los tipos del art. 29 vigentes en
    2026, que son enteros (19, 21, 23, 25 y 15 por ciento): el módulo aplica el tipo tal cual y no implementa
@@ -204,6 +204,14 @@ correspondientes al período impositivo» (`:2230`).
    la escala de la DT 44.ª.2.a), el llamador aporta el tipo del tramo que corresponda a la base del período; el
    scope no reconstruye la escala porque el art. 40.3 habla de «el tipo de gravamen» en singular y la base del
    pago es una parte de la base imponible del período, no la base anual.
+
+#### Adenda al §8.1 (2026-12-28)
+
+La [clave 17 del modelo 202 de la AEAT](https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones.html)
+resuelve la duda D-6 para entidades con INCN inferior a 10 millones de euros. Se multiplica el tipo
+en puntos porcentuales por 5/7 y se toma la parte entera del producto. Así, el 23 % da un 16 %
+y el 25 % da un 17 %. Sobre 70.000 € al 16 % resultan 11.200 € antes de las minoraciones.
+La conversión a céntimos se hace una sola vez al calcular la cuota bruta (ADR 003 §3.d).
 
 ### 9. Las remisiones que no se pueden formalizar entran como entradas del llamador
 

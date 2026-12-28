@@ -2,7 +2,14 @@
   "observed_at_commit": "cbba900e2ae443ef814d267454da66b588697ab4",
   "backend": "clerk build lis_2026, Catala 1.3.2, Python",
   "units": "Céntimos. Delta = Catala menos esperado. Este registro es diagnóstico y no interviene en las aserciones.",
-  "open_doubts": [
+  "open_doubts": [],
+  "verification": {
+    "command": "python3 -m pytest tests/engine/test_golden_lis_official.py -q",
+    "passed": 18,
+    "failed": 0,
+    "max_abs_delta": 0
+  },
+  "resolved": [
     {
       "ticket": "W4-IS-05",
       "article": "LIS art. 26.1 y DA 15.ª.1",
@@ -10,17 +17,17 @@
       "severity": "alta",
       "source": "LIS art. 26.1 y DA 15.ª.1, https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328#dadecimoquinta",
       "scope": "Lis_loss_offset.LisLossOffset",
-      "summary": "La firma de LisLossOffset no recibe el INCN de los 12 meses previos. En src/lis/2026/lis_loss_offset.catala_en.md, líneas 108-118 y 238, el límite ordinario del 70 % sigue operando desde 20 M€ y desde 60 M€. Los tres casos bin_70, bin_50 y bin_25 tienen la misma base previa, el mismo saldo y difieren solo en el INCN. El millón no determina el límite en ninguno. No se certifica el exceso para alimentar la liquidación anual.",
+      "resolution": "LisLossOffset recibe el INCN de los doce meses anteriores. La DA 15.ª.1 sustituye el porcentaje del art. 26.1 y conserva el mínimo.",
       "observations": [
         {
           "case_id": "bin_50",
-          "applied_loss_offset": {"expected": 300000000, "catala": 420000000, "delta": 120000000},
-          "remaining": {"expected": 200000000, "catala": 80000000, "delta": -120000000}
+          "applied_loss_offset": {"expected": 300000000, "previous_catala": 420000000, "previous_delta": 120000000, "catala": 300000000, "delta": 0},
+          "remaining": {"expected": 200000000, "previous_catala": 80000000, "previous_delta": -120000000, "catala": 200000000, "delta": 0}
         },
         {
           "case_id": "bin_25",
-          "applied_loss_offset": {"expected": 150000000, "catala": 420000000, "delta": 270000000},
-          "remaining": {"expected": 350000000, "catala": 80000000, "delta": -270000000}
+          "applied_loss_offset": {"expected": 150000000, "previous_catala": 420000000, "previous_delta": 270000000, "catala": 150000000, "delta": 0},
+          "remaining": {"expected": 350000000, "previous_catala": 80000000, "previous_delta": -270000000, "catala": 350000000, "delta": 0}
         }
       ]
     },
@@ -28,16 +35,16 @@
       "ticket": "W4-IS-08",
       "article": "LIS art. 40.3",
       "severity": "alta",
-      "needs_adr": true,
+      "needs_adr": false,
       "source": "LIS art. 40.3 e instrucciones AEAT modelo 202, clave 17, https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones.html",
       "scope": "Lis_instalment_payment.LisPeriodInstalmentPayment",
-      "summary": "Para INCN inferior a 10 M€, la AEAT redondea a la baja el producto completo en puntos porcentuales. La ERD tributa al 23 % y el pago fraccionado usa el 16 %. El ADR 011 §8.1 aplica el truncamiento al tipo de partida. En src/lis/2026/lis_instalment_payment.catala_en.md, línea 188, Catala conserva 115/7 % al multiplicar por la base. El exceso bruto de 300 € se traslada íntegro al ingreso.",
+      "resolution": "Se trunca el producto en puntos porcentuales enteros antes de aplicarlo a la base (adenda al ADR 011 §8.1). El 23 % da un 16 %.",
       "observations": [
         {
           "case_id": "erd_octubre",
-          "18": {"expected": 1120000, "catala": 1150000, "delta": 30000},
-          "32": {"expected": 870000, "catala": 900000, "delta": 30000},
-          "34": {"expected": 870000, "catala": 900000, "delta": 30000}
+          "18": {"expected": 1120000, "previous_catala": 1150000, "previous_delta": 30000, "catala": 1120000, "delta": 0},
+          "32": {"expected": 870000, "previous_catala": 900000, "previous_delta": 30000, "catala": 870000, "delta": 0},
+          "34": {"expected": 870000, "previous_catala": 900000, "previous_delta": 30000, "catala": 870000, "delta": 0}
         }
       ]
     }

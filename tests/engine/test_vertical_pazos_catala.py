@@ -223,15 +223,24 @@ def test_is_pagos_sobre_cuota_previa_y_retenciones_sin_doble_computo():
 
 @pytest.mark.parametrize("turnover,option", [(600_000_000, True), (600_000_001, False)])
 def test_is_modalidad_del_periodo_descuenta_los_pagos_anteriores(turnover, option):
+    # Modelo 202, clave 17 (ADR 011 §8.1). Con el 25 % se aplican 17 puntos.
+    # En euros, 7.000 × 17 % − 10 = 1.180 y 14.000 × 17 % − 30 − 1.180 = 1.170.
     payments = ports.CompanyPayments(3_200_000, turnover, False, option, (
-        ports.PeriodInstalment(124_000, 700_000, 0, 1_000),
-        ports.PeriodInstalment(123_000, 1_400_000, 0, 3_000),
+        ports.PeriodInstalment(118_000, 700_000, 0, 1_000),
+        ports.PeriodInstalment(117_000, 1_400_000, 0, 3_000),
     ))
     result = company_result(payments)
-    assert [e.value_cents for e in result.evidence if e.scope == "LisPeriodInstalmentPayment"] == [124_000, 123_000]
+    assert [e.value_cents for e in result.evidence if e.scope == "LisPeriodInstalmentPayment"] == [118_000, 117_000]
     balance = result.determinations[-1]
     assert balance.name == "impuesto_sociedades.cuota_diferencial"
-    assert balance.amount_cents == -72_000
+    assert balance.amount_cents == -60_000
+
+    # Los pagos calculados con 125/7 puntos sin truncar deben rechazarse.
+    with pytest.raises(ports.PortIncoherent, match="W4-IS-08"):
+        company_result(replace(payments, instalments=(
+            ports.PeriodInstalment(124_000, 700_000, 0, 1_000),
+            ports.PeriodInstalment(123_000, 1_400_000, 0, 3_000),
+        )))
 
 
 def test_is_ausencia_de_pagos_declarada_y_hechos_desconocidos():
@@ -248,9 +257,10 @@ def test_is_ausencia_de_pagos_declarada_y_hechos_desconocidos():
     assert result.determinations[-1].name == "impuesto_sociedades.cuota_integra"
 
 
-def test_is_no_acredita_pagos_discordantes_ni_aplica_tipo_testigo():
+@pytest.mark.parametrize("paid", [119_001, 125_001])
+def test_is_no_acredita_pagos_discordantes_ni_aplica_tipo_testigo(paid):
     payments = ports.CompanyPayments(0, 120_000_000, False, True, (
-        ports.PeriodInstalment(125_001, 700_000, 0, 0),
+        ports.PeriodInstalment(paid, 700_000, 0, 0),
     ))
     with pytest.raises(ports.PortIncoherent, match="W4-IS-08"):
         company_result(payments)

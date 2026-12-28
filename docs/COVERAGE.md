@@ -17,11 +17,11 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 669/7259 (9.2%) | 687/7259 (9.5%) | 7259 | `validado_aeat`: 0 · `auditado`: 669 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6590 (18 en `src/`, 0 planif.) |
-| Universo **total** `legalize-es` (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 669/7718 (8.7%) | 687/7718 (8.9%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
+| Preceptos **computacionales** (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 670/7259 (9.2%) | 688/7259 (9.5%) | 7259 | `validado_aeat`: 0 · `auditado`: 670 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6589 (18 en `src/`, 0 planif.) |
+| Universo **total** `legalize-es` (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 670/7718 (8.7%) | 688/7718 (8.9%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
 | Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 507/515 (98.4%) | 515/515 (100.0%) | 515 | `validado_aeat`: 36 · `auditado`: 471 (423 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 0 |
 
-Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
+Índice inverso determinista: **688 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
 ### Progreso por oleada
 
@@ -30,7 +30,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 354/354 (100.0%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 354 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `█████████████████▓▓▓` | 49/57 (86.0%) | `████████████████▓▓▓▓` | 74/92 (80.4%) | `val`: 0 · `aud`: 74 · `con`: 0 · `cur`: 0 · `pen`: 18 |
+| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `█████████████████▓▓▓` | 49/57 (86.0%) | `████████████████▓▓▓▓` | 75/93 (80.6%) | `val`: 0 · `aud`: 75 · `con`: 0 · `cur`: 0 · `pen`: 18 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `████████████████████` | 42/42 (100.0%) | `████████████████████` | 56/56 (100.0%) | `val`: 0 · `aud`: 56 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 
@@ -71,7 +71,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `LGSS_8_2015` | `es/e8/BOE-A-2015-11724.md` | 513 | 18 | 495 | `█░░░░░░░░░░░░░░░░░░░` | 6/495 (1.2%) | 6/513 (1.2%) | 0/6/0/0/489 |
 | `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█░░░░░░░░░░░░░░░░░░░` | 20/317 (6.3%) | 20/335 (6.0%) | 0/20/0/0/297 |
 | `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `█████████░░░░░░░░░░░` | 86/202 (42.6%) | 86/227 (37.9%) | 0/86/0/0/116 |
-| `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█░░░░░░░░░░░░░░░░░░░` | 13/197 (6.6%) | 13/213 (6.1%) | 0/13/0/0/184 |
+| `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█░░░░░░░░░░░░░░░░░░░` | 14/197 (7.1%) | 14/213 (6.6%) | 0/14/0/0/183 |
 | `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `██▓▓░░░░░░░░░░░░░░░░` | 27/230 (11.7%) | 27/242 (11.2%) | 0/27/0/0/203 |
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█░░░░░░░░░░░░░░░░░░░` | 16/603 (2.7%) | 16/628 (2.5%) | 0/16/0/0/587 |
 | `ORDEN_HFP_792_2023_DIETAS` | `es/aa/BOE-A-2023-16461.md` | 2 | 1 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/2 (0.0%) | 0/0/0/0/1 |

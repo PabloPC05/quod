@@ -1,0 +1,74 @@
+{
+  "ticket_id": "W4-IS-08",
+  "role": "coder",
+  "module": "Lis_instalment_payment",
+  "thresholds_verified": [
+    "$0",
+    "$6,000,000.00",
+    "18 %",
+    "5/7"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "40.3",
+      "summary": "Se trunca el producto por 5/7 en puntos enteros según la clave 17 del modelo 202. Los tipos del 25 %, 23 % y 21 % dan el 17 %, 16 % y 15 % respectivamente.",
+      "adr": "011"
+    },
+    {
+      "article": "40.3",
+      "summary": "El producto de la base por el porcentaje se convierte una vez a money. Con 100,03 € al 17 % el importe es 17,01 €. Las minoraciones se restan de la cuota redondeada.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a12",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend ocaml src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend python src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend c src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk build --build-dir /tmp/quod-build-a12",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -m pytest tests/engine/test_golden_lis_official.py -q",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md --file src/lis/2026/lis_instalment_payment.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -131,7 +131,6 @@ def test_ahorro_marginal_pazos(rt):
 
 @pytest.mark.parametrize("case", DATA["loss"], ids=lambda c: f'{c["id"]}_incn_{c["turnover"]}ct')
 def test_compensacion_bin(rt, case):
-    # W4-IS-05 no admite el INCN. No se recorta la BIN de entrada para simular la DA 15.ª.
     loss = vc.module("Lis_loss_offset", LIS)
     pending = loss.LisNegativeBaseCarryforward(
         generation_tax_year=rt.Integer(2025), pending_amount=rt.Money(case["pending"])
@@ -139,6 +138,7 @@ def test_compensacion_bin(rt, case):
     result = vc.run(
         "Lis_loss_offset", "LisLossOffset", LIS,
         prior_taxable_base=rt.Money(case["prior_taxable_base"]),
+        net_turnover_previous_twelve_months=rt.Money(case["turnover"]),
         pending_negative_bases=rt.Array([pending]),
         tax_period_days=rt.Integer(365),
         entity_is_newly_created=rt.Bool(False),

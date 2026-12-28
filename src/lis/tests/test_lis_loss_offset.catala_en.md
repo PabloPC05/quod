@@ -50,6 +50,7 @@ declaration scope Test_Lis_Loss_Offset_70_Por_Ciento_Exacto:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_70_Por_Ciento_Exacto:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -71,6 +72,7 @@ declaration scope Test_Lis_Loss_Offset_70_Por_Ciento_Menos_Un_Centimo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_70_Por_Ciento_Menos_Un_Centimo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -92,6 +94,7 @@ declaration scope Test_Lis_Loss_Offset_70_Por_Ciento_Mas_Un_Centimo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_70_Por_Ciento_Mas_Un_Centimo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -113,6 +116,7 @@ declaration scope Test_Lis_Loss_Offset_Base_Previa_Cero:
 
 scope Test_Lis_Loss_Offset_Base_Previa_Cero:
   # ADR 025 §2.1: «compensadas con las rentas positivas»; sin renta positiva no se compensa nada.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $0.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -134,6 +138,7 @@ declaration scope Test_Lis_Loss_Offset_Base_Previa_Un_Centimo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Base_Previa_Un_Centimo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $0.01
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -154,6 +159,7 @@ declaration scope Test_Lis_Loss_Offset_Base_Previa_Negativa:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Base_Previa_Negativa:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals -$1,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -176,6 +182,7 @@ declaration scope Test_Lis_Loss_Offset_Recorte_Por_La_Base_Previa_Positiva:
 
 scope Test_Lis_Loss_Offset_Recorte_Por_La_Base_Previa_Positiva:
   # ADR 025 §2.1: base previa de $500,000.00 con techo de $1,000,000.00 → se compensan $500,000.00.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $500,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -205,6 +212,7 @@ declaration scope Test_Lis_Loss_Offset_Millon_Menos_Un_Centimo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Millon_Menos_Un_Centimo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -225,6 +233,7 @@ declaration scope Test_Lis_Loss_Offset_Millon_Exacto:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Millon_Exacto:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -245,6 +254,7 @@ declaration scope Test_Lis_Loss_Offset_Millon_Mas_Un_Centimo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Millon_Mas_Un_Centimo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -265,6 +275,7 @@ declaration scope Test_Lis_Loss_Offset_Cruce_Del_Setenta_Por_Ciento_Por_Debajo_D
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Cruce_Del_Setenta_Por_Ciento_Por_Debajo_Del_Millon:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,428,571.42
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -285,6 +296,7 @@ declaration scope Test_Lis_Loss_Offset_Cruce_Del_Setenta_Por_Ciento_Exacto:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Cruce_Del_Setenta_Por_Ciento_Exacto:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,428,571.43
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -304,6 +316,7 @@ declaration scope Test_Lis_Loss_Offset_Cruce_Del_Setenta_Por_Ciento_Por_Encima_D
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Cruce_Del_Setenta_Por_Ciento_Por_Encima_Del_Millon:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,428,571.44
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -334,6 +347,7 @@ declaration scope Test_Lis_Loss_Offset_Periodo_De_182_Dias_Limita_El_Millon:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Periodo_De_182_Dias_Limita_El_Millon:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $500,000.00
   definition result.tax_period_days equals 182
   definition result.entity_is_newly_created equals false
@@ -355,6 +369,7 @@ declaration scope Test_Lis_Loss_Offset_Periodo_De_182_Dias_Manda_El_Setenta_Por_
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Periodo_De_182_Dias_Manda_El_Setenta_Por_Ciento:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.tax_period_days equals 182
   definition result.entity_is_newly_created equals false
@@ -375,6 +390,7 @@ declaration scope Test_Lis_Loss_Offset_Periodo_De_Un_Dia:
 
 scope Test_Lis_Loss_Offset_Periodo_De_Un_Dia:
   # Base de $3,000.00 (70 por ciento = $2,100.00, por debajo de un día de millón = $2,739.73).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $3,000.00
   definition result.tax_period_days equals 1
   definition result.entity_is_newly_created equals false
@@ -395,6 +411,7 @@ declaration scope Test_Lis_Loss_Offset_Divisor_Dias_Cero:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Divisor_Dias_Cero:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $100,000.00
   definition result.tax_period_days equals 0
   definition result.entity_is_newly_created equals false
@@ -425,6 +442,7 @@ declaration scope Test_Lis_Loss_Offset_Quitas_Y_Esperas_Fuera_De_La_Base_Sujeta:
 
 scope Test_Lis_Loss_Offset_Quitas_Y_Esperas_Fuera_De_La_Base_Sujeta:
   # ADR 025 §2.2: quita de $1,000,000.00 y resto de $1,000,000.00 → 1.000.000 + max(700.000, 1.000.000).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -446,6 +464,7 @@ declaration scope Test_Lis_Loss_Offset_Quitas_No_Consumen_El_Millon:
 
 scope Test_Lis_Loss_Offset_Quitas_No_Consumen_El_Millon:
   # ADR 025 §2.2: 1.000.000 + max(140.000, 1.000.000) = 2.000.000, acotado en la base de $1,200,000.00.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,200,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -467,6 +486,7 @@ declaration scope Test_Lis_Loss_Offset_Quitas_Iguales_A_La_Base:
 
 scope Test_Lis_Loss_Offset_Quitas_Iguales_A_La_Base:
   # ADR 025 §2.2: la base íntegra es quita → se compensa la base entera, no el millón.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -487,6 +507,7 @@ declaration scope Test_Lis_Loss_Offset_Quitas_Superiores_A_La_Base:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Quitas_Superiores_A_La_Base:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $500,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -507,6 +528,7 @@ declaration scope Test_Lis_Loss_Offset_Quitas_Negativas:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Quitas_Negativas:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -534,6 +556,7 @@ declaration scope Test_Lis_Loss_Offset_Extincion_Compensa_Todo_El_Saldo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Extincion_Compensa_Todo_El_Saldo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $5,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -559,6 +582,7 @@ declaration scope Test_Lis_Loss_Offset_Extincion_Acotada_Por_La_Base_Previa:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Extincion_Acotada_Por_La_Base_Previa:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -583,6 +607,7 @@ declaration scope Test_Lis_Loss_Offset_Extincion_Sin_Bases_Pendientes:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Extincion_Sin_Bases_Pendientes:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -612,6 +637,7 @@ declaration scope Test_Lis_Loss_Offset_Nueva_Creacion_Primer_Periodo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Nueva_Creacion_Primer_Periodo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals true
@@ -633,6 +659,7 @@ declaration scope Test_Lis_Loss_Offset_Nueva_Creacion_Tercer_Periodo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Nueva_Creacion_Tercer_Periodo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals true
@@ -653,6 +680,7 @@ declaration scope Test_Lis_Loss_Offset_Nueva_Creacion_Cuarto_Periodo:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Nueva_Creacion_Cuarto_Periodo:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals true
@@ -674,6 +702,7 @@ declaration scope Test_Lis_Loss_Offset_Ordinal_Tres_Sin_Ser_Entidad_De_Nueva_Cre
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Ordinal_Tres_Sin_Ser_Entidad_De_Nueva_Creacion:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -703,6 +732,7 @@ declaration scope Test_Lis_Loss_Offset_Art_26_4_Concurren_Las_Tres:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Art_26_4_Concurren_Las_Tres:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -724,6 +754,7 @@ declaration scope Test_Lis_Loss_Offset_Art_26_4_Entidad_Patrimonial:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Art_26_4_Entidad_Patrimonial:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -744,6 +775,7 @@ declaration scope Test_Lis_Loss_Offset_Art_26_4_Participacion_No_Inferior_Al_25_
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Art_26_4_Participacion_No_Inferior_Al_25_Por_Ciento:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -764,6 +796,7 @@ declaration scope Test_Lis_Loss_Offset_Art_26_4_Sin_Adquisicion_Posterior:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Art_26_4_Sin_Adquisicion_Posterior:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -783,6 +816,7 @@ declaration scope Test_Lis_Loss_Offset_Art_26_4_Sin_Circunstancia_De_La_Letra_C:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Art_26_4_Sin_Circunstancia_De_La_Letra_C:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -813,6 +847,7 @@ declaration scope Test_Lis_Loss_Offset_Orden_Por_Antiguedad:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Orden_Por_Antiguedad:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -837,6 +872,7 @@ declaration scope Test_Lis_Loss_Offset_Orden_Por_Antiguedad_Lista_Ordenada:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Orden_Por_Antiguedad_Lista_Ordenada:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -861,6 +897,7 @@ declaration scope Test_Lis_Loss_Offset_Saldo_Negativo_En_La_Lista:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Saldo_Negativo_En_La_Lista:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -885,6 +922,7 @@ declaration scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacio
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacion_Total:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -911,6 +949,7 @@ declaration scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacio
 scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacion_Parcial:
   # ADR 025 §2.4: con [$400,000.00; $400,000.00] y $400,000.00 compensados, el saldo total es $400,000.00,
   # no $0.00: el importe compensado se descuenta una sola vez.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $400,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -936,6 +975,7 @@ declaration scope Test_Lis_Loss_Offset_Dos_Ejercicios_Con_Compensacion_Parcial:
 
 scope Test_Lis_Loss_Offset_Dos_Ejercicios_Con_Compensacion_Parcial:
   # Base de $500,000.00 y $600,000.00 pendientes: se compensan $500,000.00, primero el ejercicio más antiguo.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $500,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -967,6 +1007,7 @@ declaration scope Test_Lis_Loss_Offset_Sin_Bases_Pendientes:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Sin_Bases_Pendientes:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -988,6 +1029,7 @@ declaration scope Test_Lis_Loss_Offset_Una_Sola_Base_Pendiente:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Una_Sola_Base_Pendiente:
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -1009,6 +1051,7 @@ declaration scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Cen
 
 scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo:
   # Art. 26.1 y 26.5: el reparto por elemento asigna el céntimo residual sin alterar el total.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -1029,4 +1072,187 @@ scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo:
     ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.67 }
     ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.66 }]
 
+```
+
+## DA 15.ª.1. Fronteras del INCN
+
+Sobre seis millones de base previa y cinco millones pendientes se distinguen los tres límites.
+Con dos millones de base y un INCN de sesenta millones prevalece el mínimo del art. 26.1.
+
+```catala
+#[test]
+declaration scope Test_W4IS05_Turnover_Zero:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_Zero:
+  definition result.net_turnover_previous_twelve_months equals $0.00
+  definition result.prior_taxable_base equals $6,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $4,200,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $800,000.00 }]
+
+#[test]
+declaration scope Test_W4IS05_Turnover_Below20:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_Below20:
+  definition result.net_turnover_previous_twelve_months equals $19,999,999.99
+  definition result.prior_taxable_base equals $6,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $4,200,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $800,000.00 }]
+
+#[test]
+declaration scope Test_W4IS05_Turnover_At20:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_At20:
+  definition result.net_turnover_previous_twelve_months equals $20,000,000.00
+  definition result.prior_taxable_base equals $6,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $3,000,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $2,000,000.00 }]
+
+#[test]
+declaration scope Test_W4IS05_Turnover_Above20:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_Above20:
+  definition result.net_turnover_previous_twelve_months equals $20,000,000.01
+  definition result.prior_taxable_base equals $6,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $3,000,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $2,000,000.00 }]
+
+#[test]
+declaration scope Test_W4IS05_Turnover_Below60:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_Below60:
+  definition result.net_turnover_previous_twelve_months equals $59,999,999.99
+  definition result.prior_taxable_base equals $6,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $3,000,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $2,000,000.00 }]
+
+#[test]
+declaration scope Test_W4IS05_Turnover_At60:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_At60:
+  definition result.net_turnover_previous_twelve_months equals $60,000,000.00
+  definition result.prior_taxable_base equals $6,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $1,500,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $3,500,000.00 }]
+
+#[test]
+declaration scope Test_W4IS05_Turnover_Above60:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_Above60:
+  definition result.net_turnover_previous_twelve_months equals $60,000,000.01
+  definition result.prior_taxable_base equals $6,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $1,500,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $3,500,000.00 }]
+
+#[test]
+declaration scope Test_W4IS05_Turnover_Minimum:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_W4IS05_Turnover_Minimum:
+  definition result.net_turnover_previous_twelve_months equals $60,000,000.00
+  definition result.prior_taxable_base equals $2,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $5,000,000.00 }]
+  assertion result.offset_limit_applies = true
+  assertion result.applied_loss_offset = $1,000,000.00
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $4,000,000.00 }]
 ```

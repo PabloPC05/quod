@@ -1,10 +1,10 @@
 > Using Lis_loss_offset
 
-# Tests (Oracle) — W4-IS-05 Compensación de bases imponibles negativas: límite del 70 por ciento y umbral del millón
+# Tests (Oracle) — W4-IS-05 Compensación de bases imponibles negativas: art. 26 y DA 15.ª.1
 
 Escenarios independientes del art. 26 LIS (con el art. 25 y el art. 29.1 como remisiones),
 calculados a mano desde el texto fijado y la `catala-metadata` congelada (huella
-`203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9`). Este fichero prueba el
+`d635169fcd48bb44488f1cbcf69dd449c4a6d594c3c7fe4248cc70c23e7b088c`). Este fichero prueba el
 contrato del `scope` `LisLossOffset` con lo que la ley manda, no con la implementación del Coder:
 si un caso falla, el hallazgo es del módulo o de la spec, y se escala con el cierre JSON.
 
@@ -291,6 +291,7 @@ scope Test_Oracle_IS_W4IS05_Million_Minus_One_Cent:
   # -- pending_negative_bases: [2022: $2,000,000.00] (art. 26.1: bases de períodos anteriores)
   # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7: el año son 365 días)
   # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero: sin quitas ni esperas)
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,428,571.42
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -324,6 +325,7 @@ scope Test_Oracle_IS_W4IS05_Million_Exact:
   # u exacto: 0,70 × 1.428.571,43 = 1.000.000,001 → $1,000,000.00, el mismo importe que el
   # millón del párrafo segundo. El máximo de dos importes legales iguales no mueve el techo ni
   # añade redondeo.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,428,571.43
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -357,6 +359,7 @@ scope Test_Oracle_IS_W4IS05_Million_Plus_One_Cent:
   # u + 0,01: 0,70 × 1.428.571,44 = 1.000.000,008 → $1,000,000.01, ya por encima del millón: el
   # techo es el 70 por ciento y el céntimo de más se compensa. Con truncamiento en vez de
   # redondeo al céntimo más próximo el techo se quedaría en 1.000.000,00 (ADR 003 §3.d).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,428,571.44
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -391,6 +394,7 @@ declaration scope Test_Oracle_IS_W4IS05_Seventy_Percent_At_Two_Million:
 scope Test_Oracle_IS_W4IS05_Seventy_Percent_At_Two_Million:
   # u exacto del 70 por ciento: 0,70 × 2.000.000,00 = $1,400,000.00, que supera el millón y por
   # tanto es el techo. Se compensa el techo entero y quedan $600,000.00 de la base de 2022.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -425,6 +429,7 @@ scope Test_Oracle_IS_W4IS05_Million_Floor_Over_Seventy_Percent:
   # 0,70 × 1.000.000,00 = $700,000.00 y el millón vale $1,000,000.00, así que se compensa el
   # millón y no el porcentaje. Acumular los dos importes daría 1.700.000,00 y quedarse con el
   # porcentaje daría 700.000,00 (ADR 011 §4).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -457,6 +462,7 @@ declaration scope Test_Oracle_IS_W4IS05_Seventy_Percent_On_Ten_Million:
 scope Test_Oracle_IS_W4IS05_Seventy_Percent_On_Ten_Million:
   # Base previa grande: 0,70 × 10.000.000,00 = $7,000,000.00 frente a un millón. Quedan
   # $13,000,000.00 de la base de 2021, que es la que se consume primero (ADR 011 §5).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $10,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -500,6 +506,7 @@ scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_183_Days:
   # Período de 183 días: 1.000.000 × 183 ÷ 365 = 501.369,863 → $501,369.86, por debajo del
   # 0,70 × 1.000.000,00 = $700,000.00, que es el techo. Sin prorratear, el millón valdría
   # 1.000.000,00 y el techo sería el millón: este caso separa las dos lecturas.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -540,6 +547,7 @@ scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_Million_Binds:
   # -- pending_negative_bases: [2022: $800,000.00] (art. 26.1: bases de períodos anteriores)
   # -- tax_period_days: 183 (art. 26.2 y ADR 011 §7: 1.000.000 × 183 ÷ 365)
   # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero: sin quitas ni esperas)
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $700,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -577,6 +585,7 @@ scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_Seventy_Percent_Binds:
   # -- pending_negative_bases: [2022: $800,000.00] (art. 26.1)
   # -- tax_period_days: 183 (art. 26.2 y ADR 011 §7)
   # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $800,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -610,6 +619,7 @@ scope Test_Oracle_IS_W4IS05_Prorated_One_Day:
   # Período de un día: 1.000.000 × 1 ÷ 365 = 2.739,726 → $2,739.73, el millón prorrateado más
   # pequeño con un día entero. Supera el 0,70 × 3.000,00 = $2,100.00, así que el techo es el
   # millón prorrateado y quedan $2,260.27 pendientes (5.000,00 − 2.739,73).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $3,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -646,6 +656,7 @@ scope Test_Oracle_IS_W4IS05_Prorated_Zero_Days:
   # 0 días el millón prorrateado es 0,00 y el techo es el 0,70 × 2.000.000,00 = $1,400,000.00;
   # con el divisor protegido a 1 día el millón valdría 2.739,73 y el porcentaje seguiría
   # mandando. Se compensan 1.400.000,00 y quedan 600.000,00.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -685,6 +696,7 @@ scope Test_Oracle_IS_W4IS05_Zero_Prior_Base_Keeps_Bases_Pending:
   # «en todo caso» del párrafo segundo daría techo de sobra, pero no hay renta positiva con la que
   # compensar y las bases siguen pendientes íntegras. Este es el caso que separa «el techo es el
   # mayor de los dos» de «se compensa lo que la base permite» (duda D-1 del cierre).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $0.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -718,6 +730,7 @@ scope Test_Oracle_IS_W4IS05_One_Cent_Prior_Base:
   # $0,01 de base previa: el 70 por ciento es 0,70 × 0,01 = 0,007 → $0.01 al céntimo más
   # próximo, y el pendiente es del mismo céntimo, así que se compensa el céntimo entero con
   # cualquiera de las lecturas del techo.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $0.01
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -748,6 +761,7 @@ scope Test_Oracle_IS_W4IS05_Negative_Prior_Base:
   # que no puede ser el techo de nada: no se compensa y las dos bases siguen pendientes enteras.
   # Un módulo que tomara el máximo sin más compensaría el millón del párrafo segundo contra una
   # base negativa.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals -$1,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -804,6 +818,7 @@ scope Test_Oracle_IS_W4IS05_New_Entity_First_Positive_Period:
   # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
   # -- entity_is_newly_created / positive_base_periods_as_new_entity: true / 1 (art. 26.3 y art. 29.1)
   # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -842,6 +857,7 @@ scope Test_Oracle_IS_W4IS05_New_Entity_Third_Positive_Period:
   # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
   # -- entity_is_newly_created / positive_base_periods_as_new_entity: true / 3 (art. 26.3 y art. 29.1)
   # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -874,6 +890,7 @@ declaration scope Test_Oracle_IS_W4IS05_New_Entity_Fourth_Positive_Period:
 scope Test_Oracle_IS_W4IS05_New_Entity_Fourth_Positive_Period:
   # Cuarto período: quedó fuera de los «3 primeros» y el límite del párrafo primero vuelve. Se
   # compensan 0,70 × 2.000.000,00 = $1,400,000.00 y quedan $600,000.00.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -907,6 +924,7 @@ scope Test_Oracle_IS_W4IS05_Not_New_Entity_With_Ordinal_Two:
   # El ordinal pequeño no basta: el art. 26.3 ampara a «entidades de nueva creación a que se
   # refiere el artículo 29.1». Con `entity_is_newly_created` en falso el límite se aplica aunque
   # el ordinal sea 2, y se compensa solo el 70 por ciento.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -943,6 +961,7 @@ scope Test_Oracle_IS_W4IS05_Extinction_Period:
   # del Título VII (el llamador ya ha descartado esa salvedad al poner el hecho en verdadero):
   # «el límite previsto en este apartado no se aplicará», y se compensan los 2.000.000,00
   # pendientes.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -971,6 +990,7 @@ scope Test_Oracle_IS_W4IS05_Extinction_And_New_Entity_Together:
   # Los dos supuestos que levantan el límite a la vez: el párrafo cuarto del art. 26.1 y el
   # apartado 3. La consecuencia es la misma, así que la cadena de excepciones del módulo no puede
   # caer en un `Conflict` ni compensar solo por uno de los dos caminos.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1013,6 +1033,7 @@ scope Test_Oracle_IS_W4IS05_Acquired_Entity_Inactive_Before_Acquisition:
   # de los 3 meses anteriores a la adquisición»). Las bases de la entidad adquirida no se
   # compensan: $0.00 y siguen pendientes íntegras, porque el precepto niega la compensación del
   # período, no la consume.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1053,6 +1074,7 @@ scope Test_Oracle_IS_W4IS05_Acquired_Entity_Asset_Holding:
   # La letra c) 1.º no se cumple pero sí la c) 3.º («entidad patrimonial en los términos
   # establecidos en el apartado 2 del artículo 5»): dentro de la letra c) las circunstancias son
   # alternativas y basta una, así que el art. 26.4 vuelve a impedir la compensación.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1094,6 +1116,7 @@ scope Test_Oracle_IS_W4IS05_Acquired_Entity_Participation_Twenty_Five_Percent:
   # no es «inferior al 25 por ciento» (art. 26.4.b, desigualdad estricta, ADR 003 §1.1), así que
   # la letra b) no se cumple, el apartado 4 no concurre y rige el art. 26.1: se compensan
   # 0,70 × 2.000.000,00 = $1,400,000.00 y quedan $600,000.00.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1127,6 +1150,7 @@ scope Test_Oracle_IS_W4IS05_Acquired_Entity_No_Ownership_After_Period_End:
   # Sin adquisición posterior al cierre del período al que corresponde la base negativa no hay
   # primera circunstancia del art. 26.4, y las otras dos no bastan porque el apartado exige que
   # «concurran»: se aplica el límite del art. 26.1.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1171,6 +1195,7 @@ scope Test_Oracle_IS_W4IS05_Debt_Waiver_All_Base_Unlimited:
   # una base previa de $2,000,000.00. La limitación no se aplica a ese importe, así que se
   # compensan los $2,000,000.00 de la base y no el 0,70 × 2.000.000,00 = $1,400,000.00, que es lo
   # que daría un módulo que ignorase el párrafo tercero.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1202,6 +1227,7 @@ scope Test_Oracle_IS_W4IS05_Debt_Waiver_Bases_Do_Not_Consume_Million:
   # para el tramo ordinario: se compensan 1.000.000,00 + 200.000,00 = $1,200,000.00, la base
   # previa completa. Contar la quita dentro del millón dejaría la compensación en 1.000.000,00 y
   # este caso lo delata.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,200,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1243,6 +1269,7 @@ scope Test_Oracle_IS_W4IS05_Debt_Waiver_Split_Ordinary_Tranche_Binds:
   # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
   # -- ownership_acquired_after_period_end, acquirer_prior_participation_below_25_percent,
   #    entity_inactive_three_months_before_acquisition, entity_is_asset_holding: false × 4 (art. 26.4)
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $3,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1287,6 +1314,7 @@ scope Test_Oracle_IS_W4IS05_Debt_Waiver_Million_Intact_Under_Ordinary:
   # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
   # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
   # -- los cuatro hechos del art. 26.4, en false
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,500,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1328,6 +1356,7 @@ scope Test_Oracle_IS_W4IS05_Debt_Waiver_Pending_Binds_Under_Cap:
   # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
   # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
   # -- los cuatro hechos del art. 26.4, en false
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $3,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1362,6 +1391,7 @@ declaration scope Test_Oracle_IS_W4IS05_Empty_Pending_List:
 scope Test_Oracle_IS_W4IS05_Empty_Pending_List:
   # Lista vacía: -- pending_negative_bases: []. No hay base negativa que compensar, así que la
   # salida es $0.00 y la lista devuelta sigue vacía; el techo no llega a compararse con nada.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals []
   definition result.tax_period_days equals 365
@@ -1387,6 +1417,7 @@ scope Test_Oracle_IS_W4IS05_Pending_Below_Limit:
   # Dos ejercicios con $300,000.00 y $200,000.00: el total pendiente (500.000,00) está muy por
   # debajo del 0,70 × 10.000.000,00 = $7,000,000.00, así que se compensa todo y no queda saldo. El
   # caso fija que el importe compensado no puede exceder el pendiente aunque el techo lo permita.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $10,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1421,6 +1452,7 @@ scope Test_Oracle_IS_W4IS05_Offset_Capped_At_Positive_Base:
   # renta positiva con la que compensar (art. 26.1, párrafo primero). Se compensan 500.000,00 y
   # quedan 1.500.000,00 pendientes; compensar el millón dejaría la base del período en −500.000,00,
   # que el art. 26 no autoriza (duda D-1 del cierre).
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $500,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1466,6 +1498,7 @@ scope Test_Oracle_IS_W4IS05_Remaining_Keeps_Exhausted_Year:
   # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
   # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
   # -- los cuatro hechos del art. 26.4, en false
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $400,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1520,6 +1553,7 @@ scope Test_Oracle_IS_W4IS05_Remaining_Keeps_Input_Order_Under_FIFO:
   # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
   # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
   # -- los cuatro hechos del art. 26.4, en false
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $350,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1570,6 +1604,7 @@ scope Test_Oracle_IS_W4IS05_Remaining_Two_Entries_Same_Year:
   # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
   # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
   # -- los cuatro hechos del art. 26.4, en false
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -1607,6 +1642,7 @@ declaration scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Cen
 
 scope Test_Lis_Loss_Offset_Tres_Bases_Mismo_Ejercicio_Residuo_De_Centimo_Oracle:
   # Art. 26.1 y 26.5: el reparto por elemento asigna el céntimo residual sin alterar el total.
+  definition result.net_turnover_previous_twelve_months equals $0.00
   definition result.prior_taxable_base equals $1.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -1639,7 +1675,7 @@ El 70 por ciento se prueba en el importe exacto que produce, con las dos ramas d
 **Umbrales que el módulo no calcula.** El 25 por ciento, el 50 por ciento, los 3 meses y los 2 años
 del art. 26.4 entran al `scope` ya calificados
 (`acquirer_prior_participation_below_25_percent`,
-`entity_inactive_three_months_before_acquisition`); no hay entrada para la cifra de negocios ni para
+`entity_inactive_three_months_before_acquisition`); no se recibe la cifra de negocios de
 los 2 años posteriores, y por eso aquí solo se prueba la consecuencia de cada polaridad y de la
 concurrencia (§10). La frontera literal queda documentada: 24,99 por ciento cumple «inferior al 25
 por ciento» y 25,00 por ciento no; 49,99 por ciento no cumple «superior al 50 por ciento» y 50,01 sí;
@@ -1655,8 +1691,8 @@ procede, porque el `scope` no recibe ninguna fecha; la duración del período en
 (`tax_period_days`, ADR 011 §7) y el fin de mes y el 29 de febrero los resuelve el llamador al
 contarlos.
 
-**Lo que no se puede aseverar.** Los cuatro `internal` de la spec
-(`total_pending_negative_bases`, `seventy_percent_limit`, `million_euro_limit`,
+**Lo que no se puede aseverar.** Los cinco `internal` de la spec
+(`total_pending_negative_bases`, `offset_limit_rate`, `percentage_limit`, `million_euro_limit`,
 `applicable_offset_limit`) no se leen desde un test de Catala: se prueban por sus consecuencias en
 `applied_loss_offset`. `offset_limit_applies` se asevera ya con el contrato del ADR 025 §2.5:
 `false` en el período de extinción (§9), `false` en los tres primeros períodos con base positiva de
@@ -1707,7 +1743,7 @@ Quedan dos notas que no son discrepancias entre la spec y la ley, sino límites 
 
 - **D-6 (severidad media, sin ADR).** Los umbrales del 25 por ciento, del 50 por ciento, de los 3
   meses y de los 2 años del art. 26.4 no se pueden probar en el módulo: llegan como hechos ya
-  calificados y la cifra de negocios ni siquiera entra. La frontera literal queda documentada en §13
+  calificados y falta el INCN posterior a la adquisición. La frontera literal queda documentada en §13
   y la aplica quien llama al `scope`.
 - **D-7 (severidad baja, sin ADR).** `tax_period_days` no tiene cota superior en la spec y el art.
   26.2 solo prorratea períodos «de duración inferior al año»; el período impositivo coincide con el
@@ -1720,3 +1756,206 @@ prueba tres saldos de `$1.00` y `$1.00` compensado: dos elementos absorben `$0.3
 de modo que quedan `$0.67`, `$0.67` y `$0.66` y el saldo agregado conserva exactamente los `$2.00`.
 La misma regla hace que el reparto proporcional de entradas duplicadas de `Remaining_Two_Entries_Same_Year`
 no descuente el límite una vez por elemento.
+
+## DA 15.ª.1 y art. 26.1
+
+Con base y saldo de ocho millones, los tres porcentajes dan 5,6, 4 y 2 millones.
+El millón queda por debajo de los tres importes. Se comprueba también el saldo por ejercicio.
+
+```catala
+#[test]
+declaration scope Oracle_W4IS05_Turnover_Zero:
+  output result scope Lis_loss_offset.LisLossOffset
+scope Oracle_W4IS05_Turnover_Zero:
+  definition result.net_turnover_previous_twelve_months equals $0.00
+  definition result.prior_taxable_base equals $8,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $8,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.offset_limit_applies
+  assertion result.applied_loss_offset = $5,600,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $2,400,000.00
+    }]
+
+#[test]
+declaration scope Oracle_W4IS05_Turnover_Below20:
+  output result scope Lis_loss_offset.LisLossOffset
+scope Oracle_W4IS05_Turnover_Below20:
+  definition result.net_turnover_previous_twelve_months equals $19,999,999.99
+  definition result.prior_taxable_base equals $8,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $8,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.offset_limit_applies
+  assertion result.applied_loss_offset = $5,600,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $2,400,000.00
+    }]
+
+#[test]
+declaration scope Oracle_W4IS05_Turnover_At20:
+  output result scope Lis_loss_offset.LisLossOffset
+scope Oracle_W4IS05_Turnover_At20:
+  definition result.net_turnover_previous_twelve_months equals $20,000,000.00
+  definition result.prior_taxable_base equals $8,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $8,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.offset_limit_applies
+  assertion result.applied_loss_offset = $4,000,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $4,000,000.00
+    }]
+
+#[test]
+declaration scope Oracle_W4IS05_Turnover_Above20:
+  output result scope Lis_loss_offset.LisLossOffset
+scope Oracle_W4IS05_Turnover_Above20:
+  definition result.net_turnover_previous_twelve_months equals $20,000,000.01
+  definition result.prior_taxable_base equals $8,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $8,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.offset_limit_applies
+  assertion result.applied_loss_offset = $4,000,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $4,000,000.00
+    }]
+
+#[test]
+declaration scope Oracle_W4IS05_Turnover_Below60:
+  output result scope Lis_loss_offset.LisLossOffset
+scope Oracle_W4IS05_Turnover_Below60:
+  definition result.net_turnover_previous_twelve_months equals $59,999,999.99
+  definition result.prior_taxable_base equals $8,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $8,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.offset_limit_applies
+  assertion result.applied_loss_offset = $4,000,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $4,000,000.00
+    }]
+
+#[test]
+declaration scope Oracle_W4IS05_Turnover_At60:
+  output result scope Lis_loss_offset.LisLossOffset
+scope Oracle_W4IS05_Turnover_At60:
+  definition result.net_turnover_previous_twelve_months equals $60,000,000.00
+  definition result.prior_taxable_base equals $8,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $8,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.offset_limit_applies
+  assertion result.applied_loss_offset = $2,000,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $6,000,000.00
+    }]
+
+#[test]
+declaration scope Oracle_W4IS05_Turnover_Above60:
+  output result scope Lis_loss_offset.LisLossOffset
+scope Oracle_W4IS05_Turnover_Above60:
+  definition result.net_turnover_previous_twelve_months equals $60,000,000.01
+  definition result.prior_taxable_base equals $8,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $8,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.offset_limit_applies
+  assertion result.applied_loss_offset = $2,000,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2025
+      -- pending_amount: $6,000,000.00
+    }]
+```

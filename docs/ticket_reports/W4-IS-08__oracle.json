@@ -2,8 +2,15 @@
   "ticket_id": "W4-IS-08",
   "role": "oracle",
   "module": "Lis_instalment_payment",
-  "thresholds_verified": ["$0", "$6,000,000.00", "18 %", "5/7"],
-  "edge_classes_verified": ["negative_money"],
+  "thresholds_verified": [
+    "$0",
+    "$6,000,000.00",
+    "18 %",
+    "5/7"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
   "decisions": [
     {
       "article": "40.3",
@@ -11,30 +18,55 @@
       "adr": null
     },
     {
-      "article": "40.2 y 40.3",
-      "summary": "El porcentaje se aplica una vez a la base y se redondea una vez a céntimos; cinco séptimos del 25 % aplicado a 1.000,00 euros da 178,57 euros.",
-      "adr": "003"
+      "article": "40.3",
+      "summary": "La clave 17 da 17 puntos enteros para el 25 % y 16 para el 23 %. Los tres importes próximos a 1.000 € al 17 % dan 170,00 €. La ERD ingresa 11.200 − 200 − 300 − 2.000 = 8.700 €.",
+      "adr": "011"
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "command": "scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a12",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend ocaml src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend ocaml src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend python src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend python src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend c src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend c src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk build --build-dir /tmp/quod-build-a12",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -m pytest tests/engine/test_golden_lis_official.py -q",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md --file src/lis/2026/lis_instalment_payment.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
       "duration_seconds": null
     }

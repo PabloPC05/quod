@@ -9,7 +9,9 @@
     "25 %",
     "50 %",
     "3 meses",
-    "2 años"
+    "2 años",
+    "$20,000,000.00",
+    "$60,000,000.00"
   ],
   "edge_classes_verified": [
     "negative_money",
@@ -78,14 +80,19 @@
     },
     {
       "article": "26 (metadata y redondeos)",
-      "summary": "El fichero encaja con la `catala-metadata` congelada de esta rama (huella 203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9); el ADR 025 §2.7 la recongela en 9c9f53f85f94c9f3e683232813b83feaf2bf5f6434657a39fba23e43d984276f sin mover ningún puerto, de modo que el `typecheck` vale igual con las dos. Ningún importe intermedio se encadena: los dos límites se escriben ya redondeados a céntimos porque son importes legales y el mayor de los dos no añade redondeo (ADR 003 §3.c.2 y §3.d, ADR 011 §4); el reparto por años de las bases solo suma y resta `money`.",
+      "summary": "La firma d635169fcd48bb44488f1cbcf69dd449c4a6d594c3c7fe4248cc70c23e7b088c incorpora el INCN de los 12 meses anteriores. El máximo de los dos límites ya redondeados y el reparto por años no añaden redondeo.",
       "adr": "003"
+    },
+    {
+      "article": "26.1 y DA 15.ª.1",
+      "summary": "Con base y saldo de ocho millones, los importes compensables son 5.600.000 €, 4.000.000 € y 2.000.000 € al 70 %, 50 % y 25 %. Se comprueban importe y remanente en cero y a ambos lados de los umbrales inclusivos de 20 y 60 millones.",
+      "adr": null
     }
   ],
   "open_doubts": [
     {
       "article": "26.4 b), c) 1.º y c) 2.º",
-      "summary": "Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de los 2 años no se pueden probar en el módulo: entran como hechos ya calificados por el llamador y no hay entrada para la cifra de negocios ni para los 2 años posteriores. La frontera queda documentada en el fichero de tests (§13) y la aplica quien llama; el ADR 025 no la toca y no bloquea el cierre.",
+      "summary": "Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de los 2 años no se pueden probar en el módulo: entran como hechos ya calificados por el llamador y no hay entrada para la cifra de negocios de los 2 años posteriores. La frontera queda documentada en el fichero de tests (§13) y la aplica quien llama; el ADR 025 no la toca y no bloquea el cierre.",
       "severity": "media",
       "needs_adr": false
     },
@@ -104,27 +111,47 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
-      "status": "ok",
-      "duration_seconds": 186
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role oracle",
-      "status": "ok",
-      "duration_seconds": 2
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 3
-    },
-    {
-      "command": "python3 scripts/check_repo.py",
+      "command": "scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a12",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "cruce de cada aserción nueva con el cálculo a mano desde el BOE (techo = tramo de quita + max(0,70 × base ordinaria, 1.000.000 × días ÷ 365), acotado por la base previa positiva y por el saldo pendiente; FIFO por año de generación y saldo por elemento en el orden de entrada)",
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend ocaml src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend python src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend c src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk build --build-dir /tmp/quod-build-a12",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -m pytest tests/engine/test_golden_lis_official.py -q",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md --file src/lis/2026/lis_instalment_payment.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
       "duration_seconds": null
     }

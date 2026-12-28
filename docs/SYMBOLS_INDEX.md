@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 108 |
 | Enumeraciones | 136 |
 | Variantes de enumeración | 627 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11076 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11078 |
 
 ## 1. Resumen por módulo
 
@@ -12256,8 +12256,8 @@ Dependencias: `Fiscal_types`
 
 **`LisLossOffset`**
 
-- entradas: `acquirer_prior_participation_below_25_percent` (boolean), `debt_waiver_income` (money), `entity_inactive_three_months_before_acquisition` (boolean), `entity_is_asset_holding` (boolean), `entity_is_newly_created` (boolean), `ownership_acquired_after_period_end` (boolean), `pending_negative_bases` (list of LisNegativeBaseCarryforward), `period_is_entity_extinction` (boolean), `positive_base_periods_as_new_entity` (integer), `prior_taxable_base` (money), `tax_period_days` (integer)
-- internos: `applicable_offset_limit` (money), `million_euro_limit` (money), `seventy_percent_limit` (money), `total_pending_negative_bases` (money)
+- entradas: `acquirer_prior_participation_below_25_percent` (boolean), `debt_waiver_income` (money), `entity_inactive_three_months_before_acquisition` (boolean), `entity_is_asset_holding` (boolean), `entity_is_newly_created` (boolean), `net_turnover_previous_twelve_months` (money), `ownership_acquired_after_period_end` (boolean), `pending_negative_bases` (list of LisNegativeBaseCarryforward), `period_is_entity_extinction` (boolean), `positive_base_periods_as_new_entity` (integer), `prior_taxable_base` (money), `tax_period_days` (integer)
+- internos: `applicable_offset_limit` (money), `million_euro_limit` (money), `offset_limit_rate` (decimal), `percentage_limit` (money), `total_pending_negative_bases` (money)
 - sub-scopes: —
 - salidas: `applied_loss_offset` (money), `offset_limit_applies` (boolean), `remaining_negative_bases` (list of LisNegativeBaseCarryforward)
 

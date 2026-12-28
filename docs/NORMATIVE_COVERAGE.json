@@ -2247,23 +2247,23 @@
       "ccaa": null,
       "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
       "counts": {
-        "auditado": 13,
-        "auditado_with_auditor_report": 12,
+        "auditado": 14,
+        "auditado_with_auditor_report": 13,
         "computational": 197,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 16,
         "no_computacional_auto": 13,
         "no_computacional_explicit": 3,
-        "pendiente": 184,
+        "pendiente": 183,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 184,
+        "pendiente_without_module": 183,
         "planned_only": 0,
         "total": 213,
         "validado_aeat": 0,
-        "with_effective_catala": 13,
-        "with_module": 13
+        "with_effective_catala": 14,
+        "with_module": 14
       },
       "indexed": true,
       "legalize_path": "es/8b/BOE-A-2014-12328.md",
@@ -2272,10 +2272,10 @@
       "norm_id": "LIS_27_2014",
       "percentages": {
         "non_computational_of_total": 7.5,
-        "verified_of_computational": 6.6,
-        "verified_of_total": 6.1,
-        "with_module_of_computational": 6.6,
-        "with_module_of_total": 6.1
+        "verified_of_computational": 7.1,
+        "verified_of_total": 6.6,
+        "with_module_of_computational": 7.1,
+        "with_module_of_total": 6.6
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
@@ -2941,15 +2941,15 @@
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 74,
+        "auditado": 75,
         "contrastado": 0,
         "en_curso": 0,
         "pendiente": 18,
         "validado_aeat": 0
       },
-      "precepts_in_wave_scope": 92,
+      "precepts_in_wave_scope": 93,
       "precepts_progress_bar": "████████████████▓▓▓▓",
-      "precepts_verified_pct": 80.4,
+      "precepts_verified_pct": 80.6,
       "wave": "4"
     },
     "5": {
@@ -19414,6 +19414,28 @@
           "precept_sha256": "796953e1646eb72931e270885b6f436606b46f9962e4e2edd16eafe8c9090931",
           "status": "auditado",
           "title": "El pago fraccionado."
+        },
+        "da-15": {
+          "effective_snapshot": null,
+          "end_line": 4077,
+          "kind": "da",
+          "label": "DA 15",
+          "line": 4060,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "auditado",
+              "module_name": "Lis_loss_offset",
+              "module_path": "src/lis/2026/lis_loss_offset.catala_en.md",
+              "ticket_ids": [
+                "W4-IS-05"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "19af5e70b33166cd7d58aedd3a83ec3b9685e15d7208de1c4b1ba3b1b7c41726",
+          "status": "auditado",
+          "title": "Límites aplicables a las grandes empresas en períodos impositivos iniciados a partir de 1 de enero de 2024."
         }
       },
       "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
@@ -37329,6 +37351,7 @@
       ],
       "reports_present": [
         "auditor",
+        "coder",
         "oracle",
         "planner"
       ],
@@ -37353,7 +37376,8 @@
           "legalize_path": "es/8b/BOE-A-2014-12328.md",
           "norm_id": "LIS_27_2014",
           "precepts": [
-            "art-26"
+            "art-26",
+            "da-15"
           ],
           "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba"
         }
@@ -37898,7 +37922,7 @@
     "indexed_primary_norms": 43,
     "inverse_index_stats": {
       "legalize_files_indexed": 31,
-      "precepts_linked": 687
+      "precepts_linked": 688
     },
     "manifest_norms_total": 51,
     "modules": {
@@ -37925,23 +37949,23 @@
       "with_module_of_total": 8.9
     },
     "precepts": {
-      "auditado": 669,
-      "auditado_with_auditor_report": 474,
+      "auditado": 670,
+      "auditado_with_auditor_report": 475,
       "computational": 7259,
       "contrastado": 0,
       "en_curso": 0,
       "no_computacional": 459,
       "no_computacional_auto": 434,
       "no_computacional_explicit": 25,
-      "pendiente": 6590,
+      "pendiente": 6589,
       "pendiente_with_code": 18,
       "pendiente_with_module": 18,
-      "pendiente_without_module": 6572,
+      "pendiente_without_module": 6571,
       "planned_only": 0,
       "total": 7718,
       "validado_aeat": 0,
-      "with_effective_catala": 687,
-      "with_module": 687
+      "with_effective_catala": 688,
+      "with_module": 688
     },
     "primary_norms_total": 46,
     "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",

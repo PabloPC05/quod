@@ -6,12 +6,13 @@
 Texto literal copiado sin modificar de `sources/lis_27_2014/2026/BOE-A-2014-12328.md` (norma
 `LIS_27_2014` del `sources/MANIFEST.json`: `BOE-A-2014-12328`, commit
 `c6bcc005446b5bcac10ac4994040d0e6d7af09c1`, líneas 1478 a 1490 para los apartados 1 a 3 del
-art. 26, líneas 1492 a 1510 para los apartados 4 y 5, y líneas 1422 a 1476 para el art. 25). El
+art. 26, líneas 1492 a 1510 para los apartados 4 y 5, líneas 1422 a 1476 para el art. 25 y
+líneas 4060 a 4070 para la DA 15.ª. El
 apartado 5 se transcribe porque fija la prescripción de las bases que este módulo compensa, y el
 art. 25 se transcribe porque el art. 26.1 lo nombra al definir la base imponible previa, aunque no
 se modele.
 
-El ticket modela los apartados 1 a 4 del art. 26 en un solo `scope`: la base imponible previa y el
+El ticket modela el art. 26.1 a 26.4 y la DA 15.ª.1. El INCN de los doce meses anteriores, la base previa y el
 saldo de bases negativas por ejercicio entran del llamador, y el *scope* decide cuánto se compensa
 en el período y qué saldo queda. El art. 26.5 se cita y no se calcula (ADR 011 §10) y el art. 25
 queda fuera del alcance de la oleada.
@@ -25,23 +26,23 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    millón entero. Ese párrafo dice cuántas bases negativas entran, no contra qué renta se compensan,
    y la lectura contraria dejaría la base del período en negativa —una base nueva que el propio art.
    26 obligaría a compensar en los períodos siguientes—.
-2. **El tramo de quitas y esperas se compensa sin el 70 por ciento y sin el millón** (ADR 025 §2.2).
+2. **El tramo de quitas y esperas se compensa sin el límite porcentual y sin el millón** (ADR 025 §2.2).
    El párrafo tercero tiene dos frases y las dos obligan: la limitación «no resultará de aplicación en
    el importe de las rentas correspondientes a quitas o esperas» y las bases compensadas con ellas «no
    se tendrán en consideración respecto del importe de 1 millón de euros». El techo tiene por tanto
    dos tramos: la quita, acotada solo en la base previa positiva porque no se puede compensar más
-   renta de la que hay, y el resto de la base con el mayor del 70 por ciento y del millón. El millón
+   renta de la que hay, y el resto de la base con el mayor del límite porcentual y del millón. El millón
    queda entero para el tramo ordinario: restarle la quita sería modelar la primera frase e ignorar la
    segunda.
-3. **El techo del párrafo primero es el mayor de los dos importes legales** (ADR 011 §4): el 70 por
-   ciento de la base previa sujeta y el millón prorrateado. «En todo caso, se podrán compensar en el
+3. **El techo del párrafo primero es el mayor de los dos importes legales** (ADR 011 §4): el porcentaje
+   aplicable a la base previa sujeta y el millón prorrateado. «En todo caso, se podrán compensar en el
    período impositivo bases imponibles negativas hasta el importe de 1 millón de euros» introduce un
    supuesto de compensación incondicional, no una ampliación del techo porcentual: acumular los dos
    importes dejaría el «en todo caso» sin efecto. Los dos son importes legales ya redondeados, así que
    el máximo no añade ningún redondeo (ADR 003 §3.c.2).
-4. **El 70 por ciento se compone en una sola conversión a `money`.** La base sujeta al límite es la
+4. **El límite porcentual se calcula en una sola conversión a `money`.** La base sujeta al límite es la
    base previa menos las rentas de quitas y esperas del párrafo tercero, acotada en `$0`, y el
-   producto por el 70 por ciento se hace en `decimal` con una única conversión al final (ADR 003
+   producto por el porcentaje aplicable se hace en `decimal` con una única conversión al final (ADR 003
    §3.d), sin encadenar dos operaciones sobre `money`.
 5. **El millón se prorratea con 365 días de denominador** (ADR 011 §7): el art. 26.2 dice «la
    proporción existente entre la duración del período impositivo respecto del año» y el
@@ -50,10 +51,10 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    que hace `Integer.max of (…, 0)`.
 6. **El art. 26.3 exime solo el límite porcentual, no el millón** (ADR 025 §2.3). El apartado tres
    dice que «El límite establecido en el primer párrafo del apartado 1 … no resultará de aplicación»:
-   la exención alcanza al 70 por ciento y no al «en todo caso» del párrafo segundo, de modo que en los
+   la exención alcanza al límite porcentual y no al «en todo caso» del párrafo segundo, de modo que en los
    tres primeros períodos con base positiva de una entidad de nueva creación el techo aplicable es el
    millón prorrateado. `offset_limit_applies` publica `false` en esos períodos porque la limitación
-   del 70 por ciento no procede, y el techo sigue siendo el millón.
+   porcentual no procede, y el techo sigue siendo el millón.
 7. **El párrafo cuarto del art. 26.1 exime el apartado entero, no la renta disponible.** «El límite
    previsto en este apartado no se aplicará en el período impositivo en que se produzca la extinción
    de la entidad» se refiere a todo el apartado uno, así que en el período de extinción no hay techo
@@ -94,7 +95,7 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
     esa reserva y a la compensación, tal como dice el art. 26.1.
 
 Esta es la `catala-metadata` congelada por el Planner (`docs/wave4_backlog/sociedades.json`, ticket
-`W4-IS-05`, huella `203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9`). No se
+`W4-IS-05`, huella `d635169fcd48bb44488f1cbcf69dd449c4a6d594c3c7fe4248cc70c23e7b088c`). No se
 modifica sin pasar por el Planner.
 
 ```catala-metadata
@@ -104,8 +105,9 @@ declaration structure LisNegativeBaseCarryforward:
   data pending_amount content money
 
 declaration scope LisLossOffset:
-  # Art. 26.1 a 26.4: compensación de bases imponibles negativas de períodos anteriores.
+  # Art. 26.1 a 26.4 y DA 15.ª.1: compensación de bases imponibles negativas de períodos anteriores.
   input prior_taxable_base content money
+  input net_turnover_previous_twelve_months content money
   input pending_negative_bases content list of LisNegativeBaseCarryforward
   input tax_period_days content integer
   input entity_is_newly_created content boolean
@@ -117,7 +119,8 @@ declaration scope LisLossOffset:
   input entity_inactive_three_months_before_acquisition content boolean
   input entity_is_asset_holding content boolean
   internal total_pending_negative_bases content money
-  internal seventy_percent_limit content money
+  internal offset_limit_rate content decimal
+  internal percentage_limit content money
   internal million_euro_limit content money
   internal applicable_offset_limit content money
   output offset_limit_applies content boolean
@@ -169,13 +172,27 @@ Transcurrido dicho plazo, el contribuyente deberá acreditar las bases imponible
 El apartado cuatro enumera la concurrencia que deja las bases negativas fuera de compensación y el
 cinco fija el plazo de comprobación y la acreditación de las bases cuya compensación se pretenda.
 
-### Modelo del art. 26.1 a 26.4
+###### Disposición adicional decimoquinta. Límites aplicables a las grandes empresas en períodos impositivos iniciados a partir de 1 de enero de 2024.
+
+Los contribuyentes cuyo importe neto de la cifra de negocios sea al menos de 20 millones de euros durante los 12 meses anteriores a la fecha en que se inicie el período impositivo, aplicarán las siguientes especialidades:
+
+1\. Los límites establecidos en el apartado 12 del artículo 11, en el primer párrafo del apartado 1 del artículo 26, en la letra e) del apartado 1 del artículo 62 y en las letras d) y e) del artículo 67 de esta ley, se sustituirán por los siguientes:
+
+– El 50 por ciento, cuando en los referidos 12 meses el importe neto de la cifra de negocios sea al menos de 20 millones de euros, pero inferior a 60 millones de euros.
+
+– El 25 por ciento, cuando en los referidos 12 meses el importe neto de la cifra de negocios sea al menos de 60 millones de euros.
+
+2\. El importe de las deducciones para evitar la doble imposición internacional previstas en los artículos 31, 32 y apartado 10 del artículo 100, así como el de aquellas deducciones para evitar la doble imposición a que se refiere la disposición transitoria vigésima tercera, de esta ley, no podrá exceder conjuntamente del 50 por ciento de la cuota íntegra del contribuyente.
+
+### Modelo del art. 26.1 a 26.4 y la DA 15.ª.1
+
+El apartado 2 de la DA 15.ª queda fuera del cálculo de la compensación de bases negativas.
 
 El *scope* recibe el saldo de bases negativas por ejercicio y la base imponible previa, y devuelve el
-importe compensado, si la limitación del 70 por ciento procede y el saldo que queda. Las notas 1 a 13
+importe compensado, si la limitación porcentual procede y el saldo que queda. Las notas 1 a 13
 de la cabecera fijan las decisiones: el importe compensado se acota por la base previa positiva
-(nota 1), el tramo de quitas y esperas se compensa sin el 70 por ciento y sin el millón (nota 2), el
-techo del resto de la base es el mayor del 70 por ciento y del millón prorrateado (notas 3 a 5), el
+(nota 1), el tramo de quitas y esperas se compensa sin el límite porcentual y sin el millón (nota 2), el
+techo del resto de la base es el mayor del límite porcentual y del millón prorrateado (notas 3 a 5), el
 art. 26.3 exime solo el porcentaje (nota 6), el párrafo cuarto del art. 26.1 exime el apartado entero
 pero no la renta disponible (nota 7), el art. 26.4 decide la no compensabilidad sin cuantificarla
 (nota 8) y el saldo se imputa por año y se descuenta una sola vez (nota 9), tal como arbitra el ADR
@@ -231,16 +248,33 @@ scope LisLossOffset:
       (map each carryforward among pending_negative_bases to
         Money.max of $0, (carryforward.pending_amount))
 
+  label article_26_1_general_rate
+  definition offset_limit_rate equals 70%
+
+  # DA 15.ª.1
+  label large_company_rate_20_million
+  exception article_26_1_general_rate
+  definition offset_limit_rate
+  under condition net_turnover_previous_twelve_months >= $20,000,000.00
+    and net_turnover_previous_twelve_months < $60,000,000.00
+  consequence equals 50%
+
+  label large_company_rate_60_million
+  exception article_26_1_general_rate
+  definition offset_limit_rate
+  under condition net_turnover_previous_twelve_months >= $60,000,000.00
+  consequence equals 25%
+
   # Art. 26.1, párrafo primero: «el límite del 70 por ciento de la base imponible previa a la
   # aplicación de la reserva de capitalización … y a su compensación», sin las rentas de quitas y
   # esperas del párrafo tercero (nota 2): la base sujeta es el resto que deja el tramo de quita,
   # acotado en `$0`, y el producto se hace con una sola conversión a `money` (nota 4 y ADR 003 §3.d).
-  definition seventy_percent_limit equals
+  definition percentage_limit equals
     let positive_base equals Money.max of $0, prior_taxable_base in
     let debt_waiver_tranche equals
       Money.min of (positive_base, (Money.max of $0, debt_waiver_income))
     in
-    (positive_base - debt_waiver_tranche) * 70%
+    (positive_base - debt_waiver_tranche) * offset_limit_rate
 
   # Art. 26.1, párrafo segundo, y art. 26.2: «hasta el importe de 1 millón de euros», multiplicado
   # «por la proporción existente entre la duración del período impositivo respecto del año». La
@@ -251,7 +285,7 @@ scope LisLossOffset:
       * (Decimal.max of (0.0, Decimal.min of (1.0,
            (decimal of (Integer.max of (tax_period_days, 0))) / 365.0)))
 
-  # Art. 26.1 y 26.3: procedencia de la limitación del 70 por ciento. No procede en el período de
+  # Art. 26.1 y 26.3: procedencia de la limitación porcentual. No procede en el período de
   # extinción de la entidad (párrafo cuarto) ni en los 3 primeros períodos con base positiva de una
   # entidad de nueva creación (notas 6 y 7).
   definition offset_limit_applies equals
@@ -261,7 +295,7 @@ scope LisLossOffset:
 
   # Art. 26.1 (ADR 011 §4) con los apartados 2, 3 y 4: límite aplicable a la compensación. Es el
   # tramo de quita más el mayor de los dos importes legales cuando la limitación procede; el tramo de
-  # quita más el millón prorrateado cuando la exención del art. 26.3 alcanza solo al 70 por ciento; la
+  # quita más el millón prorrateado cuando la exención del art. 26.3 alcanza solo al límite porcentual; la
   # base imponible previa positiva cuando el párrafo cuarto levanta los dos techos; y `$0` cuando el
   # art. 26.4 deja las bases fuera de compensación (notas 2, 6, 7 y 8).
   definition applicable_offset_limit equals
@@ -280,7 +314,7 @@ scope LisLossOffset:
        else
          (if offset_limit_applies
           then debt_waiver_tranche
-                 + (Money.max of (seventy_percent_limit, million_euro_limit))
+                 + (Money.max of (percentage_limit, million_euro_limit))
           else debt_waiver_tranche + million_euro_limit))
 
   # Art. 26.1: «podrán ser compensadas con las rentas positivas de los períodos impositivos

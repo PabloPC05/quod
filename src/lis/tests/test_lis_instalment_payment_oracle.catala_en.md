@@ -139,9 +139,9 @@ scope Oracle_W4IS08_18_Base_100_01:
 
 ## Art. 40.3: cinco séptimos del tipo
 
-Con tipo del 25 %, el porcentaje es `5/7 × 0.25 = 0.178571428…`. En la base de `$1,000.00`
-el producto exacto es `$178.571428…`, redondeado una vez a `$178.57`. La cuaterna de bases
-`0`, `999.99`, `1,000.00`, `1,000.01` produce `0.00`, `178.57`, `178.57`, `178.57`.
+La clave 17 del modelo 202 (ADR 011, adenda al §8.1) da 17 puntos enteros para el
+25 % (125/7) y 16 para el 23 % (115/7). El 17 % de 999,99, 1.000 y 1.000,01 euros
+da 170,00 euros en los tres casos tras el redondeo monetario.
 
 ```catala
 #[test]
@@ -164,7 +164,7 @@ scope Oracle_W4IS08_Period_Base_999_99:
   definition result.period_bonuses equals $0.00
   definition result.withholdings_and_payments_on_account equals $0.00
   definition result.prior_instalments_of_the_period equals $0.00
-  assertion result.instalment_payment_amount = $178.57
+  assertion result.instalment_payment_amount = $170.00
 
 #[test]
 declaration scope Oracle_W4IS08_Period_Base_1000:
@@ -175,7 +175,7 @@ scope Oracle_W4IS08_Period_Base_1000:
   definition result.period_bonuses equals $0.00
   definition result.withholdings_and_payments_on_account equals $0.00
   definition result.prior_instalments_of_the_period equals $0.00
-  assertion result.instalment_payment_amount = $178.57
+  assertion result.instalment_payment_amount = $170.00
 
 #[test]
 declaration scope Oracle_W4IS08_Period_Base_1000_01:
@@ -186,5 +186,16 @@ scope Oracle_W4IS08_Period_Base_1000_01:
   definition result.period_bonuses equals $0.00
   definition result.withholdings_and_payments_on_account equals $0.00
   definition result.prior_instalments_of_the_period equals $0.00
-  assertion result.instalment_payment_amount = $178.57
+  assertion result.instalment_payment_amount = $170.00
+
+#[test]
+declaration scope Oracle_W4IS08_Period_ERD:
+  output result scope Lis_instalment_payment.LisPeriodInstalmentPayment
+scope Oracle_W4IS08_Period_ERD:
+  definition result.partial_period_taxable_base equals $70,000.00
+  definition result.applicable_tax_rate equals 23%
+  definition result.period_bonuses equals $200.00
+  definition result.withholdings_and_payments_on_account equals $300.00
+  definition result.prior_instalments_of_the_period equals $2,000.00
+  assertion result.instalment_payment_amount = $8,700.00
 ```

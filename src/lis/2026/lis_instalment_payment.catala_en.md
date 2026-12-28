@@ -92,8 +92,10 @@ reconstruir esa proporción.
 En el art. 40.3, `applicable_tax_rate` es una fracción entre 0 y 1 procedente del tipo aplicable
 del art. 29. `partial_period_taxable_base` es la base imponible acumulada del tramo de 3, 9 u 11
 meses (o de los días equivalentes para un período no coincidente con el año natural), ya calculada
-por el llamador. El porcentaje se compone como `5/7 × applicable_tax_rate` en `decimal`; la base se
-multiplica una vez y se redondea una vez al céntimo. Después se restan las bonificaciones,
+por el llamador. Para el régimen ordinario de la clave 17 del modelo 202, el porcentaje
+se trunca en puntos porcentuales enteros tras multiplicar el tipo por cinco séptimos
+(ADR 011, adenda al §8.1). El producto de la base por ese porcentaje se redondea una sola
+vez al céntimo. Después se restan las bonificaciones,
 retenciones, ingresos a cuenta y pagos previos recibidos.
 
 No se aplica suelo `$0` a las bases ni al saldo final: el art. 40 no dice que esos importes no
@@ -182,10 +184,10 @@ scope LisPriorPeriodInstalmentPayment:
   definition instalment_payment_amount equals instalment_payment_base * 18%
 
 scope LisPeriodInstalmentPayment:
-  # Art. 40.3: componer cinco séptimos del tipo en decimal y multiplicar la base una sola vez.
-  # Los tipos de gravamen aplicables se reciben como fracción [0, 1]; 5/7 no se aproxima antes del
-  # producto, y el único redondeo monetario ocurre al convertir el producto final a money.
-  definition instalment_percentage equals (5.0 / 7.0) * applicable_tax_rate
+  # Clave 17. El tipo es una fracción no negativa y `integer of` trunca hacia cero.
+  definition instalment_percentage equals
+    let percentage_points equals applicable_tax_rate * 100.0 * 5.0 / 7.0 in
+    (decimal of (integer of percentage_points)) / 100.0
 
   definition gross_instalment_payment equals
     $1.00 * (instalment_percentage * (decimal of partial_period_taxable_base))

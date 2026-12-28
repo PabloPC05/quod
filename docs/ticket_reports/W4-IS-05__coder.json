@@ -14,7 +14,10 @@
     "70 %",
     "25 %",
     "3 meses",
-    "3 períodos impositivos"
+    "3 períodos impositivos",
+    "$20,000,000.00",
+    "$60,000,000.00",
+    "50 %"
   ],
   "edge_classes_verified": [
     "negative_money",
@@ -23,22 +26,22 @@
   "decisions": [
     {
       "article": "26.1, párrafo primero",
-      "summary": "El importe compensado no supera la base imponible previa positiva: la compensación es «con las rentas positivas de los períodos impositivos siguientes», así que con base previa $0.00 o negativa no se compensa nada y la base del período no queda negativa. El techo sigue siendo el mayor del 70 por ciento y del millón, pero no puede exceder la renta que hay que compensar (ADR 025 §2.1).",
+      "summary": "El importe compensado no supera la base imponible previa positiva: la compensación es «con las rentas positivas de los períodos impositivos siguientes», así que con base previa $0.00 o negativa no se compensa nada y la base del período no queda negativa. El techo sigue siendo el mayor del límite porcentual y del millón, pero no puede exceder la renta que hay que compensar (ADR 025 §2.1).",
       "adr": "025"
     },
     {
       "article": "26.1, párrafo tercero",
-      "summary": "El párrafo tiene dos frases y las dos obligan: el tramo de quitas o esperas se compensa sin el 70 por ciento y sin el millón, acotado solo en la base previa positiva, y el millón queda entero para el resto de la base. El techo es quita + max(70 % del resto, millón prorrateado), acotado después por la base previa y por el saldo pendiente (ADR 025 §2.2).",
+      "summary": "El párrafo tiene dos frases y las dos obligan: el tramo de quitas o esperas se compensa sin el límite porcentual y sin el millón, acotado solo en la base previa positiva, y el millón queda entero para el resto de la base. El techo es quita + max(porcentaje aplicado al resto, millón prorrateado), acotado después por la base previa y por el saldo pendiente (ADR 025 §2.2).",
       "adr": "025"
     },
     {
       "article": "26.1, párrafo segundo",
-      "summary": "El techo del resto de la base es el mayor de los dos importes legales —el 70 por ciento y el millón prorrateado— y no su suma: «En todo caso» introduce un supuesto de compensación incondicional, no una ampliación del techo porcentual. Los dos son importes legales ya redondeados, así que el máximo no añade redondeo (ADR 011 §4).",
+      "summary": "El techo del resto de la base es el mayor de los dos importes legales —el límite porcentual y el millón prorrateado— y no su suma: «En todo caso» introduce un supuesto de compensación incondicional, no una ampliación del techo porcentual. Los dos son importes legales ya redondeados, así que el máximo no añade redondeo (ADR 011 §4).",
       "adr": "011"
     },
     {
       "article": "26.1",
-      "summary": "El 70 por ciento se compone con una sola conversión a `money`: la base sujeta se acota en `$0` y el producto por el porcentaje es la única operación que redondea, sin encadenar dos productos o divisiones sobre `money` (ADR 003 §3.d).",
+      "summary": "El límite porcentual se calcula con una sola conversión a `money`: la base sujeta se acota en `$0` y el producto por el porcentaje es la única operación que redondea, sin encadenar dos productos o divisiones sobre `money` (ADR 003 §3.d).",
       "adr": "003"
     },
     {
@@ -73,7 +76,7 @@
     },
     {
       "article": "26.1",
-      "summary": "Suelo de `$0` en cada sumando por separado —cada base pendiente, la base sujeta al 70 por ciento, el tramo de quita, el importe compensado y el saldo de cada elemento— para que un importe fuera de dominio no reste del resto ni produzca un saldo negativo (ADR 003 §4.1).",
+      "summary": "Suelo de `$0` en cada sumando por separado —cada base pendiente, la base sujeta al límite porcentual, el tramo de quita, el importe compensado y el saldo de cada elemento— para que un importe fuera de dominio no reste del resto ni produzca un saldo negativo (ADR 003 §4.1).",
       "adr": "003"
     },
     {
@@ -89,6 +92,11 @@
     {
       "article": "25",
       "summary": "No se modela la reserva de capitalización: se transcribe porque el art. 26.1 la nombra, y su única consecuencia aquí es el contrato de `prior_taxable_base`, que es la base previa a esa reserva y a esta compensación.",
+      "adr": null
+    },
+    {
+      "article": "26.1 y DA 15.ª.1",
+      "summary": "Las dos excepciones al 70 % usan el INCN de los doce meses anteriores. Se prueban cero y los dos umbrales de 20 y 60 millones con un céntimo a cada lado. Con base de dos millones e INCN de sesenta millones prevalece el millón.",
       "adr": null
     }
   ],
@@ -108,49 +116,49 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a12",
       "status": "ok",
-      "duration_seconds": 1094.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend ocaml src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
       "status": "ok",
-      "duration_seconds": 7.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend python src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
       "status": "ok",
-      "duration_seconds": 10.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a12 --backend c src/lis/tests/test_lis_{loss_offset,instalment_payment}{,_oracle}.catala_en.md",
       "status": "ok",
-      "duration_seconds": 5.0
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md",
+      "command": "scripts/clerk_slot.sh clerk build --build-dir /tmp/quod-build-a12",
       "status": "ok",
-      "duration_seconds": 8.57
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 -m pytest tests/engine/test_golden_lis_official.py -q",
       "status": "ok",
-      "duration_seconds": 16.2
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md --file src/lis/2026/lis_instalment_payment.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.93
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 3.43
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.43
+      "duration_seconds": null
     }
   ]
 }

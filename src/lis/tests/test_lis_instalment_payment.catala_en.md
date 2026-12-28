@@ -3,9 +3,9 @@
 # Tests (Coder) — W4-IS-08 Pagos fraccionados del Modelo 202: modalidad de los arts. 40.2 y 40.3
 
 Los casos contrastan literalmente el art. 40 fijado en el módulo. `$6,000,000.00` es un umbral
-estricto («haya superado»); el 18 por ciento se aplica a la base del apartado 2; y cinco séptimos
-se aplican al tipo de gravamen como fracción decimal antes de convertir una sola vez el producto
-monetario. Se incluye `-$0.01` para fijar la clase de entrada `negative_money`: el artículo no
+estricto («haya superado»); el 18 por ciento se aplica a la base del apartado 2; y la clave 17 del modelo 202
+trunca los cinco séptimos del tipo a puntos enteros antes de redondear el producto monetario
+(ADR 011, adenda al §8.1). Se incluye `-$0.01` para fijar la clase de entrada `negative_money`: el artículo no
 contiene un suelo general de `$0` y el signo se conserva.
 
 ```catala
@@ -160,7 +160,7 @@ scope Test_W4IS08_Art40_3_Five_Sevenths_At_25_Percent:
   definition result.period_bonuses equals $0.00
   definition result.withholdings_and_payments_on_account equals $0.00
   definition result.prior_instalments_of_the_period equals $0.00
-  assertion result.instalment_payment_amount = $250.00
+  assertion result.instalment_payment_amount = $238.00
 
 #[test]
 declaration scope Test_W4IS08_Art40_3_Single_Rounding:
@@ -172,7 +172,7 @@ scope Test_W4IS08_Art40_3_Single_Rounding:
   definition result.period_bonuses equals $0.00
   definition result.withholdings_and_payments_on_account equals $0.00
   definition result.prior_instalments_of_the_period equals $0.00
-  assertion result.instalment_payment_amount = $17.86
+  assertion result.instalment_payment_amount = $17.01
 
 #[test]
 declaration scope Test_W4IS08_Art40_3_Deductions:
@@ -184,7 +184,7 @@ scope Test_W4IS08_Art40_3_Deductions:
   definition result.period_bonuses equals $10.00
   definition result.withholdings_and_payments_on_account equals $20.00
   definition result.prior_instalments_of_the_period equals $30.00
-  assertion result.instalment_payment_amount = $190.00
+  assertion result.instalment_payment_amount = $178.00
 
 #[test]
 declaration scope Test_W4IS08_Art40_3_Negative_Base:
@@ -209,4 +209,28 @@ scope Test_W4IS08_Art40_3_Negative_Final_Settlement:
   definition result.withholdings_and_payments_on_account equals $0.00
   definition result.prior_instalments_of_the_period equals $0.01
   assertion result.instalment_payment_amount = -$0.01
+
+#[test]
+declaration scope Test_W4IS08_Art40_3_Five_Sevenths_At_23_Percent:
+  output result scope Lis_instalment_payment.LisPeriodInstalmentPayment
+
+scope Test_W4IS08_Art40_3_Five_Sevenths_At_23_Percent:
+  definition result.partial_period_taxable_base equals $1,000.00
+  definition result.applicable_tax_rate equals 23%
+  definition result.period_bonuses equals $0.00
+  definition result.withholdings_and_payments_on_account equals $0.00
+  definition result.prior_instalments_of_the_period equals $0.00
+  assertion result.instalment_payment_amount = $160.00
+
+#[test]
+declaration scope Test_W4IS08_Art40_3_Five_Sevenths_At_21_Percent:
+  output result scope Lis_instalment_payment.LisPeriodInstalmentPayment
+
+scope Test_W4IS08_Art40_3_Five_Sevenths_At_21_Percent:
+  definition result.partial_period_taxable_base equals $1,000.00
+  definition result.applicable_tax_rate equals 21%
+  definition result.period_bonuses equals $0.00
+  definition result.withholdings_and_payments_on_account equals $0.00
+  definition result.prior_instalments_of_the_period equals $0.00
+  assertion result.instalment_payment_amount = $150.00
 ```
