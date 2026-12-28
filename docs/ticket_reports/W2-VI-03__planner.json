@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W2-VI-03",
+  "role": "planner",
+  "module": "Alava_employment_net",
+  "thresholds_verified": [
+    "$0.00",
+    "$14,800.00",
+    "$23,000.00",
+    "$7,500.00",
+    "36 años",
+    "nivel 1",
+    "33 %",
+    "65 %",
+    "25 %",
+    "2023-01-01",
+    "2026-12-31"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ALAVA 21, CCAA_ALAVA 22, CCAA_ALAVA 23",
+      "summary": "Aplicar el art. 22.c) nuevo y la DT 35 sin reiniciar plazos. Traslado entre 2023 y 2026 con todos los requisitos y sin régimen incompatible, 3.000 € antes de 36 años y 2.000 € desde esa edad.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -l en --name=alava_employment_net.catala_en.md -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py list --ccaa alava",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

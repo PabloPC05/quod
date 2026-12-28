@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W2-VI-06",
+  "role": "planner",
+  "module": "Alava_social_security_reductions",
+  "thresholds_verified": [
+    "$5,000.00",
+    "$10,000.00",
+    "$4,000.00",
+    "$8,000.00",
+    "$2,400.00",
+    "$24,250.00",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ALAVA 70, CCAA_ALAVA 71, CCAA_ALAVA 72",
+      "summary": "La NF 28/2026 sustituye íntegramente el art. 71.1.b). Empleo hasta 10.000 €, aportaciones propias empresariales sin proporcionalidad a c) junto con autónomos hasta 4.000 €, no empleo hasta 5.000 €. Tope conjunto 10.000 € y preferencia de empleo.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -l en --name=alava_social_security_reductions.catala_en.md -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py list --ccaa alava",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

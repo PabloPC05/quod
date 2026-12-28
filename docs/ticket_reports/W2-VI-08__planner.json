@@ -1,0 +1,53 @@
+{
+  "ticket_id": "W2-VI-08",
+  "role": "planner",
+  "module": "Alava_scale",
+  "thresholds_verified": [
+    "$0.00",
+    "$18,080.00",
+    "$36,160.00",
+    "$54,240.00",
+    "$77,450.00",
+    "$107,260.00",
+    "$142,960.00",
+    "$208,390.00",
+    "$7,500.00",
+    "$15,000.00",
+    "$30,000.00",
+    "$50,000.00",
+    "$90,000.00",
+    "$120,000.00",
+    "$240,000.00",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ALAVA 75, CCAA_ALAVA 76",
+      "summary": "Conservar las ocho filas generales y nueve del ahorro del consolidado, páginas 100 y 101. El art. 2.Sexto.Dieciséis de la NF 28/2026 solo surte efectos en 2027.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -l en --name=alava_scale.catala_en.md -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py list --ccaa alava",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

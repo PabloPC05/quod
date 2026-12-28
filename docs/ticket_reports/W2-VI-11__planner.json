@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W2-VI-11",
+  "role": "planner",
+  "module": "Alava_age_deduction",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "$20,000.00",
+    "$30,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ALAVA 82 bis, CCAA_ALAVA 83",
+      "summary": "Art. 83 y ADR 003 §1.3. Usar Fiscal_types.CompletedAge al devengo con umbrales inclusivos a los 65 y 75 años cumplidos. El tramo superior sustituye al inferior.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -l en --name=alava_age_deduction.catala_en.md -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py list --ccaa alava",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

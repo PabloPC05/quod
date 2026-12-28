@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 670/7259 (9.2%) | 688/7259 (9.5%) | 7259 | `validado_aeat`: 0 · `auditado`: 670 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6589 (18 en `src/`, 0 planif.) |
 | Universo **total** `legalize-es` (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 670/7718 (8.7%) | 688/7718 (8.9%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 507/515 (98.4%) | 515/515 (100.0%) | 515 | `validado_aeat`: 36 · `auditado`: 471 (423 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 0 |
+| Módulos Catala (`src/` + backlog planificado) | `███████████████████▓` | 507/527 (96.2%) | 515/527 (97.7%) | 527 | `validado_aeat`: 36 · `auditado`: 471 (423 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 12 |
 
 Índice inverso determinista: **688 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
@@ -29,7 +29,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 354/354 (100.0%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 354 · `con`: 0 · `cur`: 0 · `pen`: 0 |
+| Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████████░` | 354/366 (96.7%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 354 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `█████████████████▓▓▓` | 49/57 (86.0%) | `████████████████▓▓▓▓` | 75/93 (80.6%) | `val`: 0 · `aud`: 75 · `con`: 0 · `cur`: 0 · `pen`: 18 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `████████████████████` | 42/42 (100.0%) | `████████████████████` | 56/56 (100.0%) | `val`: 0 · `aud`: 56 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
@@ -38,7 +38,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Norma (`norm_id`) | `legalize_path` / fuente | Total | `no_comp` | Comp. | Barra (computacionales) | Verif. / Comp. | Verif. / Total | Desglose (`val`/`aud`/`con`/`cur`/`pen`) |
 | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: | :--- |
-| `CCAA_ALAVA` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-33-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 0 tickets planificados |
+| `CCAA_ALAVA` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-33-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 12 tickets planificados |
 | `CCAA_ALAVA_NF_28_2026` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-28-2026.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 0 tickets planificados |
 | `CCAA_ANDALUCIA` | `es-an/ea/BOE-A-2021-17915.md` | 94 | 3 | 91 | `████░░░░░░░░░░░░░░░░` | 19/91 (20.9%) | 19/94 (20.2%) | 0/19/0/0/72 |
 | `CCAA_ARAGON` | `es-ar/a8/BOA-d-2005-90006.md` | 118 | 10 | 108 | `████░░░░░░░░░░░░░░░░` | 22/108 (20.4%) | 22/118 (18.6%) | 0/22/0/0/86 |
@@ -89,7 +89,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | CCAA | Norma | Módulos (barra) | Módulos verif. / total | Preceptos norma (barra comp.) | Verif. / Comp. |
 | :--- | :--- | :--- | ---: | :--- | ---: |
-| `alava` | `CCAA_ALAVA` | `····················` | 0/0 (n/d) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
+| `alava` | `CCAA_ALAVA` | `░░░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
 | `andalucia` | `CCAA_ANDALUCIA` | `████████████████████` | 18/18 (100.0%) | `████░░░░░░░░░░░░░░░░` | 19/91 (20.9%) |
 | `aragon` | `CCAA_ARAGON` | `████████████████████` | 14/14 (100.0%) | `████░░░░░░░░░░░░░░░░` | 22/108 (20.4%) |
 | `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 20/20 (100.0%) | `███████░░░░░░░░░░░░░` | 32/91 (35.2%) |

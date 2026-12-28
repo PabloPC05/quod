@@ -1,0 +1,1646 @@
+{
+  "identifier": "Alava",
+  "ccaa": "alava",
+  "wave": 2,
+  "regime": "foral",
+  "source_norm": "CCAA_ALAVA",
+  "source": {
+    "id": "CCAA_ALAVA",
+    "source_kind": "foral_official_pdf",
+    "local_path": "sources/ccaa/2026/alava/NF-33-2013.md",
+    "original_path": "sources/ccaa/2026/alava/NF-33-2013_consolidada_2026-11-27.pdf",
+    "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1",
+    "original_sha256": "48429e88084523008f29c593379b7361551d42b5d2c0f569de4b4525ccd24637",
+    "source_url": "https://web.araba.eus/documents/d/araba/indice_norma-foral_irpf_cas-8-pdf",
+    "consolidated_as_of": "2026-11-27"
+  },
+  "norm_ids": [
+    "CCAA_ALAVA",
+    "CCAA_ALAVA_NF_28_2026"
+  ],
+  "amendments": [
+    {
+      "id": "CCAA_ALAVA_NF_28_2026",
+      "source_kind": "foral_official_pdf",
+      "local_path": "sources/ccaa/2026/alava/NF-28-2026.md",
+      "original_path": "sources/ccaa/2026/alava/NF-28-2026_BOTHA-148-2026-12-22.pdf",
+      "sha256": "781ae10ba1e466806a0b48ac1f859d2eb83259ede2015df5500919a2a98ea5f3",
+      "original_sha256": "343fcf205c99c15c73a3703ecff0d9138921c093434411b2fec26151845200d4",
+      "source_url": "https://www.araba.eus/BOTHA/Boletines/2026/148/2026_148_03706_C.pdf",
+      "consolidated_as_of": null
+    }
+  ],
+  "territory": {
+    "name": "Territorio Histórico de Álava",
+    "regime": "concierto económico",
+    "enumeration": "Fiscal_types.BasqueHistoricalTerritory",
+    "constructor": "Alava",
+    "foral_territory": "Basque content Alava"
+  },
+  "batch_order": {
+    "W2-A": "01 → 02 → 03 y, en paralelo, 04.",
+    "W2-B": "05 y 06 → 07 → 08 → 09. El 09 recibe también 04.",
+    "W2-C": "10 independiente y 11 tras 05 y 07.",
+    "W2-D": "12 tras 09, 10 y 11. El enlace entre sus dos scopes es interno al ticket."
+  },
+  "planner_freeze": {
+    "catala_metadata": "declaration structure AlavaHousingMonth:\n  data month_since_first_payment content integer\n  data employer_rent content money\n  data reference_rent_limit_met content boolean\n  data employer_owns_home content boolean\n\ndeclaration scope AlavaEmploymentPay:\n  # Art. 17.2. Importes por régimen ya separados por entrega y finalidad, antes de topes.\n  input ordinary_cash_pay content money\n  input telework_reimbursement content money\n  input collective_agreement_limit content money\n  input market_value_of_telework_expenses content money\n  input other_taxable_benefits content money\n  input public_transport_under_agreement content money\n  input loan_interest_benefit content money\n  input qualifying_loan_interest_benefit content money\n  input shares_under_g content money\n  input shares_under_k content money\n  input housing_months content list of AlavaHousingMonth\n  output cash_employment_income content money\n  output taxable_benefits_in_kind content money\n  output excluded_shares_under_g content money\n  output excluded_shares_under_k content money\n  output ordinary_employment_income content money\n\ndeclaration enumeration AlavaEmploymentIncomeKind:\n  -- Ordinary\n  -- Irregular\n  -- StockOption\n  -- CapitalBenefit\n  -- InsuredRetirement\n  -- InsuredDisability\n\ndeclaration structure AlavaEmploymentIncomeItem:\n  data kind content AlavaEmploymentIncomeKind\n  data gross_amount content money\n  data generation_period_years content decimal\n  data notoriously_irregular content boolean\n  data periodic_or_recurring content boolean\n  data granted_annually content boolean\n  data generation_years_for_limit content integer\n  data held_three_years content boolean\n  data uniform_offer content boolean\n  data first_benefit_for_contingency content boolean\n  data first_contribution_more_than_two_years_ago content boolean\n  data disability_or_dependency content boolean\n  data employer_premiums_imputed content boolean\n  data insurance_contract_date content optional of date\n  data premium_age_years content decimal\n  data regular_contract_over_eight_years content boolean\n  data disability_degree_qualifies content boolean\n\ndeclaration scope AlavaEmploymentGrossIncome:\n  # Arts. 19 y 20. Agrupar por porcentaje tras calcular el límite individual de cada opción.\n  input ordinary_employment_income content money\n  input employment_income_items content list of AlavaEmploymentIncomeItem\n  input regulatory_limit_per_generation_year content money\n  output gross_employment_income content money\n  output reduced_integration_excess content money\n\ndeclaration scope AlavaEmploymentNetIncome:\n  # Art. 22.c). Fecha del traslado fiscal, empleo y residencia acreditados por el llamador.\n  input gross_employment_income content money\n  input social_security_contributions content money\n  input mandatory_political_organization_contributions content money\n  input public_office_income content money\n  input public_office_is_main_income_source content boolean\n  input included_in_information_return content boolean\n  input relocation_date content optional of date\n  input taxpayer_age content integer\n  input three_years_outside_basque_country content boolean\n  input three_year_residence_requirement_met content boolean\n  input qualifying_job_change_in_time content boolean\n  input qualification_level content integer\n  input work_related_to_qualification content boolean\n  input displaced_worker_regime content boolean\n  input non_employment_income_in_tax_base content money\n  input active_worker content boolean\n  input disability_percentage content decimal\n  input mobility_limitation_percentage content decimal\n  output mobility_expense content money\n  output deductible_employment_expenses content money\n  output employment_bonus content money\n  output net_employment_income content money\n\ndeclaration scope AlavaListedSecuritiesSpecialLevy:\n  # DA 20. Total de valores elegibles, excluidos los derechos de suscripción.\n  input transmission_value_of_listed_securities content money\n  input ordinary_listed_capital_gain_or_loss content money\n  input option_for_the_special_levy content boolean\n  output special_levy_applies content boolean\n  output listed_securities_special_levy content money\n  output listed_gain_or_loss_in_savings content money\n\ndeclaration scope AlavaIncomeIntegration:\n  # Arts. 65 y 66. Saldos actuales con signo, pérdidas pendientes vigentes en magnitud positiva.\n  input net_employment_income content money\n  input other_general_income_and_imputations content money\n  input net_business_income content money\n  input general_capital_gain_or_loss content money\n  input savings_income_balance content money\n  input other_savings_capital_gain_or_loss content money\n  input listed_gain_or_loss_in_savings content money\n  input prior_years_business_income_loss content money\n  input prior_years_general_capital_loss content money\n  input prior_years_savings_income_loss content money\n  input prior_years_savings_capital_loss content money\n  output general_tax_base content money\n  output savings_tax_base content money\n  output business_loss_offset content money\n  output unused_business_loss content money\n  output unused_general_capital_loss content money\n  output unused_savings_income_loss content money\n  output unused_savings_capital_loss content money\n\ndeclaration structure AlavaDisabilityPlan:\n  data beneficiary_is_taxpayer content boolean\n  data physical_or_sensory_percentage content decimal\n  data mental_percentage content decimal\n  data representative_guardianship content boolean\n  data qualified_contributor_and_beneficiary content boolean\n  data beneficiary_contributions content money\n  data taxpayer_contribution content money\n  data total_eligible_third_party_contributions content money\n\ndeclaration scope AlavaSocialSecurityReductions:\n  # Arts. 70 a 72. Entradas tras límites financieros, sin duplicar aportaciones ni beneficiarios.\n  input personal_contributions content money\n  input capital_benefit_limited_contributions content money\n  input integrated_capital_benefit_limit content money\n  input employment_contributions content money\n  input entrepreneur_contributions content money\n  input proportional_contributions content boolean\n  input self_employed_contributions content money\n  input retired_before_period content boolean\n  input spouse_general_income content money\n  input spouse_contributions content money\n  input spouse_retired_before_period content boolean\n  input prior_personal_excess content money\n  input prior_employment_excess content money\n  input prior_self_employed_excess content money\n  input prior_spouse_excess content money\n  input retired_at_accrual content boolean\n  input spouse_retired_at_accrual content boolean\n  input disability_plans content list of AlavaDisabilityPlan\n  output employment_plan_reduction content money\n  output personal_plan_reduction content money\n  output spouse_reduction content money\n  output social_security_reduction content money\n  output disabled_person_reduction content money\n\ndeclaration scope AlavaTaxableBase:\n  # Art. 67. Liquidación individual sin reducción por tributación conjunta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input judicial_spousal_pension_paid content money\n  input judicial_non_child_alimony_paid content money\n  input social_security_reduction content money\n  input disabled_person_reduction content money\n  input prior_years_negative_general_taxable_base content money\n  output general_pension_reduction content money\n  output savings_pension_reduction content money\n  output compensatory_pension_and_alimony_reduction content money\n  output applied_social_security_reduction content money\n  output general_taxable_base_before_offset content money\n  output general_taxable_base content money\n  output savings_taxable_base content money\n  output unused_negative_general_taxable_base content money\n\ndeclaration scope AlavaGeneralScale:\n  # Art. 75. Tipo medio en fracción y ajuste separado de la cuota de tarifa.\n  input general_taxable_base content money\n  input corporate_tax_rate content decimal\n  input business_gains_in_positive_net_income content money\n  input business_losses_already_deducted content money\n  input business_loss_offset content money\n  output general_scale content list of Fiscal_math.ScaleBracket\n  output general_gross_tax content money\n  output general_average_tax_rate content optional of decimal\n  output business_tax_reduction content money\n\ndeclaration scope AlavaSavingsScale:\n  # Art. 76. Base no positiva sin cuota ni tipo medio definido.\n  input savings_taxable_base content money\n  output savings_scale content list of Fiscal_math.ScaleBracket\n  output savings_gross_tax content money\n  output savings_average_tax_rate content optional of decimal\n\ndeclaration scope AlavaGrossTax:\n  # Art. 74. Minoraciones del art. 77 exclusivamente sobre la cuota general.\n  input general_gross_tax content money\n  input savings_gross_tax content money\n  input business_tax_reduction content money\n  input listed_securities_special_levy content money\n  input habitual_residence_in_rural_area content boolean\n  input rural_area_population content integer\n  output general_tax_reduction content money\n  output rural_tax_reduction content money\n  output gross_tax_after_reduction content money\n  output gross_tax content money\n\ndeclaration enumeration AlavaFamilyRelation:\n  -- Taxpayer\n  -- Spouse\n  -- Descendant\n  -- Ascendant\n  -- Collateral\n  -- Equivalent\n  -- Other\n\ndeclaration structure AlavaFamilyMember:\n  data relation content AlavaFamilyRelation\n  data birth_date content date\n  data deceased_on content optional of date\n  data coexists_with_taxpayer content boolean\n  data annual_non_exempt_income content money\n  data other_family_unit_above_minimum_wage content boolean\n  data files_own_tax_return content boolean\n  data must_file_tax_return content boolean\n  data entitled_ascendant_degree content boolean\n  data ascendants_sharing_the_deduction content integer\n  data judicial_support_exclusive content boolean\n  data judicial_support_shared content boolean\n  data disability_percentage content decimal\n  data dependency_grade content integer\n  data kinship_degree content integer\n  data eligible_residential_care_paid content boolean\n  data disability_deduction_assigned_here content boolean\n  data taxpayers_sharing_the_deduction content integer\n\ndeclaration scope AlavaFamilyDeductions:\n  # Arts. 79, 82 y 84. Una fila por persona, incluido el declarante. Orden familiar acreditado.\n  input accrual_date content date\n  input family_members content list of AlavaFamilyMember\n  input minimum_wage content money\n  input residence_in_alava_municipality content boolean\n  input municipality_population content integer\n  input main_interests_in_municipality content boolean\n  output eligible_descendants content integer\n  output descendant_ordinal_amount content money\n  output under_six_supplement content money\n  output school_age_supplement content money\n  output descendants_deduction content money\n  output disability_or_dependency_deduction content money\n\ndeclaration scope AlavaAgeDeduction:\n  # Art. 83.4. La reducción judicial solo afecta a la base para edad.\n  input birth_date content date\n  input accrual_date content date\n  input general_tax_base content money\n  input savings_tax_base content money\n  input compensatory_pension_and_alimony_reduction content money\n  input widow_or_widower content boolean\n  input final_gender_violence_conviction content boolean\n  input elect_widowhood_if_both content boolean\n  output age_deduction_base content money\n  output age_deduction content money\n  output widowhood_deduction content money\n\ndeclaration structure AlavaPendingDescendantDeduction:\n  data origin_year content integer\n  data amount content money\n\ndeclaration scope AlavaTaxLiability:\n  # Arts. 78 y 94 bis. Importes documentados y pendientes del art. 79 por ejercicio.\n  input gross_tax content money\n  input descendants_deduction content money\n  input disability_or_dependency_deduction content money\n  input age_deduction content money\n  input widowhood_deduction content money\n  input other_admissible_deductions content money\n  input taxpayer_age content integer\n  input pending_descendant_deductions content list of AlavaPendingDescendantDeduction\n  output eligible_prior_descendant_deduction content money\n  output total_deductions content money\n  output net_tax content money\n\ndeclaration scope AlavaSettlement:\n  # Art. 95. Retenciones y pagos documentados, sin solapamiento entre letras.\n  input net_tax content money\n  input withholdings content money\n  input payments_on_account content money\n  input instalment_payments content money\n  input special_withholdings content money\n  input acquired_residence_during_period content boolean\n  input residence_change_withholdings_and_payments content money\n  input non_resident_tax_paid_on_residence_change content money\n  output total_payments_on_account content money\n  output differential_tax content money",
+    "catala_metadata_sha256": "76db6ce35548ebf8d96ac29754b683274725a356643922670c70513af0463819",
+    "module_order": [
+      "Alava_employment_pay",
+      "Alava_employment_income",
+      "Alava_employment_net",
+      "Alava_listed_securities",
+      "Alava_income_integration",
+      "Alava_social_security_reductions",
+      "Alava_taxable_base",
+      "Alava_scale",
+      "Alava_gross_tax",
+      "Alava_family_deductions",
+      "Alava_age_deduction",
+      "Alava_settlement"
+    ],
+    "frozen_at": "2026-12-28",
+    "rule": "SHA-256 de los bytes UTF-8 sin normalización. Concatenación por module_order con dos saltos LF entre tickets y sin salto final."
+  },
+  "conventions": [
+    "ADR 081. IRPF individual de Álava 2026 con sujeción, residencia, devengo y clasificación fiscal acreditados. Contratos sin dependencias estatales ni de otro territorio.",
+    "Solo texto fijado. En los artículos modificados aplicar los rangos de NF 28/2026 en lugar de la redacción sustituida. label y exception para las excepciones.",
+    "ADR 003. Importes compuestos en decimal hasta la conversión final a money. Tipos y porcentajes en fracción. Saldos con signo, gastos y deducciones en magnitud no negativa.",
+    "Fronteras monetarias en cero, un céntimo antes, igualdad y un céntimo después. Para enteros y fechas usar las unidades contiguas. Los informes del Planner acreditan revisión de la especificación, sin ejecutar casos fiscales."
+  ],
+  "table_verification": [
+    {
+      "article": "CCAA_ALAVA 75.1",
+      "page": 100,
+      "columns": [
+        "base_hasta",
+        "cuota",
+        "amplitud",
+        "tipo_porcentual"
+      ],
+      "rows": [
+        [
+          "0,00",
+          "0,00",
+          "18.080,00",
+          "23,00"
+        ],
+        [
+          "18.080,00",
+          "4.158,40",
+          "18.080,00",
+          "28,00"
+        ],
+        [
+          "36.160,00",
+          "9.220,80",
+          "18.080,00",
+          "35,00"
+        ],
+        [
+          "54.240,00",
+          "15.548,80",
+          "23.210,00",
+          "40,00"
+        ],
+        [
+          "77.450,00",
+          "24.832,80",
+          "29.810,00",
+          "45,00"
+        ],
+        [
+          "107.260,00",
+          "38.247,30",
+          "35.700,00",
+          "46,00"
+        ],
+        [
+          "142.960,00",
+          "54.669,30",
+          "65.430,00",
+          "47,00"
+        ],
+        [
+          "208.390,00",
+          "85.421,40",
+          "en adelante",
+          "49,00"
+        ]
+      ],
+      "verification": "Cotejo con las cuatro columnas del PDF original de CCAA_ALAVA y control de continuidad de cuotas."
+    },
+    {
+      "article": "CCAA_ALAVA 76.1",
+      "page": 101,
+      "columns": [
+        "base_hasta",
+        "cuota",
+        "amplitud",
+        "tipo_porcentual"
+      ],
+      "rows": [
+        [
+          "0,00",
+          "0,00",
+          "7.500,00",
+          "19,00 por ciento"
+        ],
+        [
+          "7.500,00",
+          "1.425,00",
+          "7.500,00",
+          "20,00 por ciento"
+        ],
+        [
+          "15.000,00",
+          "2.925,00",
+          "15.000,00",
+          "22,00 por ciento"
+        ],
+        [
+          "30.000,00",
+          "6.225,00",
+          "20.000,00",
+          "24,00 por ciento"
+        ],
+        [
+          "50.000,00",
+          "11.025,00",
+          "40.000,00",
+          "25,50 por ciento"
+        ],
+        [
+          "90.000,00",
+          "21.225,00",
+          "30.000,00",
+          "26,00 por ciento"
+        ],
+        [
+          "120.000,00",
+          "29.025,00",
+          "120.000,00",
+          "26,50 por ciento"
+        ],
+        [
+          "240.000,00",
+          "60.825,00",
+          "60.000,00",
+          "27,00 por ciento"
+        ],
+        [
+          "300.000,00",
+          "77.025,00",
+          "en adelante",
+          "28,00 por ciento"
+        ]
+      ],
+      "verification": "Cotejo con las cuatro columnas del PDF original de CCAA_ALAVA y control de continuidad de cuotas."
+    }
+  ],
+  "incompatibilities": [
+    {
+      "article": "CCAA_ALAVA 17.2.k",
+      "deductions": [
+        "AlavaEmploymentPay.excluded_shares_under_g",
+        "AlavaEmploymentPay.excluded_shares_under_k"
+      ],
+      "chooser": "contribuyente",
+      "tickets": [
+        "W2-VI-01"
+      ],
+      "rule": "Cuando una misma entrega de acciones o participaciones reúna los requisitos establecidos en esta letra y en la letra g) de este apartado, la persona contribuyente podrá optar por la aplicación de uno de los dos regímenes, sin que resulte posible su aplicación conjunta a una misma entrega.",
+      "resolution": "El llamador asigna cada entrega a un régimen antes de acumularlas."
+    },
+    {
+      "article": "CCAA_ALAVA 79.2",
+      "deductions": [
+        "AlavaFamilyDeductions.under_six_supplement",
+        "AlavaFamilyDeductions.school_age_supplement"
+      ],
+      "chooser": "modelo",
+      "tickets": [
+        "W2-VI-10"
+      ],
+      "rule": "Por cada descendiente mayor de seis años, incluyendo esta edad, y menor de dieciséis años que conviva con la o el contribuyente, además de la deducción que corresponda conforme al apartado anterior, se practicará una deducción complementaria de 68,20 euros anuales. Esta deducción será incompatible con la establecida en el párrafo anterior.",
+      "resolution": "Resolver por persona con label y exception. Con varios descendientes pueden coexistir los dos totales."
+    },
+    {
+      "article": "CCAA_ALAVA 82 bis.5",
+      "deductions": [
+        "AlavaAgeDeduction.age_deduction",
+        "AlavaAgeDeduction.widowhood_deduction"
+      ],
+      "chooser": "contribuyente",
+      "tickets": [
+        "W2-VI-11"
+      ],
+      "rule": "5. Esta deducción es incompatible con la deducción por edad establecida en el artículo 83 de esta Norma Foral.",
+      "resolution": "La entrada elect_widowhood_if_both resuelve la concurrencia antes de sumar en el cierre."
+    }
+  ],
+  "global_caps": [
+    {
+      "article": "CCAA_ALAVA 72.1.b",
+      "scope": "contribuyente",
+      "amount": "$24,250.00",
+      "rule": "El conjunto de las reducciones practicadas por todas las personas que realicen aportaciones a favor de una misma persona con discapacidad, incluidas las de la propia persona con discapacidad, no podrá exceder de 24.250 euros anuales. A estos efectos, cuando concurran varias aportaciones a favor de la persona con discapacidad, habrán de ser objeto de reducción, las aportaciones realizadas por la propia persona con discapacidad, y sólo si las mismas no alcanzaran el límite de 24.250 euros señalado, podrán ser objeto de reducción las aportaciones realizadas por otras personas a su favor en la base imponible general de éstas, de forma proporcional, sin que, en ningún caso, el conjunto de las reducciones practicadas por todas las personas que realizan aportaciones a favor de una misma persona con discapacidad pueda exceder de 24.250 euros.",
+      "tickets": [
+        "W2-VI-06"
+      ],
+      "resolution": "Tope anual por beneficiario para el conjunto de aportantes, con prioridad para sus propias aportaciones."
+    },
+    {
+      "article": "CCAA_ALAVA 78.2",
+      "scope": "declaracion",
+      "rule": "2. En ningún caso la cuota líquida podrá ser negativa.",
+      "tickets": [
+        "W2-VI-09",
+        "W2-VI-10",
+        "W2-VI-11",
+        "W2-VI-12"
+      ],
+      "resolution": "AlavaTaxLiability limita la aplicación conjunta a la cuota íntegra. El suelo no alcanza la diferencial."
+    }
+  ],
+  "open_doubts": [],
+  "article_coverage": [
+    {
+      "article": "CCAA_ALAVA 15",
+      "status": "ticket",
+      "ticket": "W2-VI-01"
+    },
+    {
+      "article": "CCAA_ALAVA 16",
+      "status": "ticket",
+      "ticket": "W2-VI-01"
+    },
+    {
+      "article": "CCAA_ALAVA 17",
+      "status": "ticket",
+      "ticket": "W2-VI-01"
+    },
+    {
+      "article": "CCAA_ALAVA 18",
+      "status": "ticket",
+      "ticket": "W2-VI-02"
+    },
+    {
+      "article": "CCAA_ALAVA 19",
+      "status": "ticket",
+      "ticket": "W2-VI-02"
+    },
+    {
+      "article": "CCAA_ALAVA 20",
+      "status": "ticket",
+      "ticket": "W2-VI-02"
+    },
+    {
+      "article": "CCAA_ALAVA 21",
+      "status": "ticket",
+      "ticket": "W2-VI-03"
+    },
+    {
+      "article": "CCAA_ALAVA 22",
+      "status": "ticket",
+      "ticket": "W2-VI-03"
+    },
+    {
+      "article": "CCAA_ALAVA 23",
+      "status": "ticket",
+      "ticket": "W2-VI-03"
+    },
+    {
+      "article": "CCAA_ALAVA DA 20",
+      "status": "ticket",
+      "ticket": "W2-VI-04"
+    },
+    {
+      "article": "CCAA_ALAVA 64",
+      "status": "ticket",
+      "ticket": "W2-VI-05"
+    },
+    {
+      "article": "CCAA_ALAVA 65",
+      "status": "ticket",
+      "ticket": "W2-VI-05"
+    },
+    {
+      "article": "CCAA_ALAVA 66",
+      "status": "ticket",
+      "ticket": "W2-VI-05"
+    },
+    {
+      "article": "CCAA_ALAVA 70",
+      "status": "ticket",
+      "ticket": "W2-VI-06"
+    },
+    {
+      "article": "CCAA_ALAVA 71",
+      "status": "ticket",
+      "ticket": "W2-VI-06"
+    },
+    {
+      "article": "CCAA_ALAVA 72",
+      "status": "ticket",
+      "ticket": "W2-VI-06"
+    },
+    {
+      "article": "CCAA_ALAVA 67",
+      "status": "ticket",
+      "ticket": "W2-VI-07"
+    },
+    {
+      "article": "CCAA_ALAVA 68",
+      "status": "ticket",
+      "ticket": "W2-VI-07"
+    },
+    {
+      "article": "CCAA_ALAVA 69",
+      "status": "ticket",
+      "ticket": "W2-VI-07"
+    },
+    {
+      "article": "CCAA_ALAVA 75",
+      "status": "ticket",
+      "ticket": "W2-VI-08"
+    },
+    {
+      "article": "CCAA_ALAVA 76",
+      "status": "ticket",
+      "ticket": "W2-VI-08"
+    },
+    {
+      "article": "CCAA_ALAVA 74",
+      "status": "ticket",
+      "ticket": "W2-VI-09"
+    },
+    {
+      "article": "CCAA_ALAVA 77",
+      "status": "ticket",
+      "ticket": "W2-VI-09"
+    },
+    {
+      "article": "CCAA_ALAVA 79",
+      "status": "ticket",
+      "ticket": "W2-VI-10"
+    },
+    {
+      "article": "CCAA_ALAVA 82",
+      "status": "ticket",
+      "ticket": "W2-VI-10"
+    },
+    {
+      "article": "CCAA_ALAVA 84",
+      "status": "ticket",
+      "ticket": "W2-VI-10"
+    },
+    {
+      "article": "CCAA_ALAVA 82 bis",
+      "status": "ticket",
+      "ticket": "W2-VI-11"
+    },
+    {
+      "article": "CCAA_ALAVA 83",
+      "status": "ticket",
+      "ticket": "W2-VI-11"
+    },
+    {
+      "article": "CCAA_ALAVA 78",
+      "status": "ticket",
+      "ticket": "W2-VI-12"
+    },
+    {
+      "article": "CCAA_ALAVA 94 bis",
+      "status": "ticket",
+      "ticket": "W2-VI-12"
+    },
+    {
+      "article": "CCAA_ALAVA 95",
+      "status": "ticket",
+      "ticket": "W2-VI-12"
+    }
+  ],
+  "out_of_scope": [
+    "Arts. 1 a 14 y 97 y siguientes. Sujeción, residencia, exenciones, devengo, tributación conjunta, gestión e ingreso se resuelven fuera de esta liquidación individual.",
+    "Arts. 24 a 63. Salvo la opción de la DA 20, se reciben saldos clasificados y valorados. El art. 56 bis se identifica para excluir la movilidad incompatible.",
+    "Arts. 73, 80 a 81 ter, 83 bis, 83 ter y 85 a 94. Otras deducciones y sus pendientes se reciben como cuantía admisible documentada. Del 94 bis se calcula solo la parte de descendientes.",
+    "Artículo 96, régimen transitorio alternativo de prestaciones, regularizaciones, clasificación reglamentaria y contabilidad histórica de pendientes según ADR 081."
+  ],
+  "excluded_2027_notes": [
+    "sources/ccaa/2026/alava/NF-28-2026.md:703-1127 (art. 2.Sexto)",
+    "sources/ccaa/2026/alava/NF-28-2026.md:1157-1217 (art. 2.Octavo, DA 45.Seis)"
+  ],
+  "closing_interface": {
+    "ticket": "W2-VI-12",
+    "module_name": "Alava_settlement",
+    "scope": "AlavaSettlement",
+    "outputs": [
+      "total_payments_on_account",
+      "differential_tax"
+    ],
+    "consumers": "Liquidación individual foral. Conservar también gross_tax y net_tax para contraste. No sumar a la liquidación estatal."
+  },
+  "tickets": [
+    {
+      "id": "W2-VI-01",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Alava_employment_pay",
+      "title": "Retribuciones dinerarias y en especie",
+      "articles": [
+        "CCAA_ALAVA 15",
+        "CCAA_ALAVA 16",
+        "CCAA_ALAVA 17"
+      ],
+      "source_lines": {
+        "arts_15_17": "sources/ccaa/2026/alava/NF-33-2013.md:489-555",
+        "efectos": "sources/ccaa/2026/alava/NF-28-2026.md:131-131",
+        "art_17_2_j_k_l": "sources/ccaa/2026/alava/NF-28-2026.md:183-208"
+      },
+      "scopes": [
+        "AlavaEmploymentPay"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_employment_pay.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_employment_pay.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_employment_pay_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaEmploymentPay",
+          "name": "cash_employment_income",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentPay",
+          "name": "taxable_benefits_in_kind",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentPay",
+          "name": "excluded_shares_under_g",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentPay",
+          "name": "excluded_shares_under_k",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentPay",
+          "name": "ordinary_employment_income",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "$1,500.00",
+        "$12,000.00",
+        "$300.00",
+        "$700.00",
+        "24 meses"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "La NF 28/2026, art. 2.Tercero.Siete, añade las letras j), k) y l) desde enero. Separar las entregas acogidas a g) o k) una sola vez y limitar k) a 12.000 € anuales por trabajador.",
+        "La especie gravada incluye shares_under_k menos su exclusión. El llamador entrega dinero ordinario sin teletrabajo, especie valorada sin las partidas desglosadas y hechos habilitantes de j) y k) acreditados según ADR 081. En teletrabajo gravar el exceso sobre el menor de convenio y mercado. Transporte concertado hasta 1.500 €, medios propios excluidos.",
+        "Del beneficio total de préstamos excluir solo la parte j). Vivienda ajena al empleador, meses 1 a 24 consecutivos desde el primer pago, máximo mensual 300 € o 700 € con renta limitada. Una fila por mes. Incluir los excesos en especie y sumar ambas salidas al 100 %."
+      ],
+      "catala_metadata": "declaration structure AlavaHousingMonth:\n  data month_since_first_payment content integer\n  data employer_rent content money\n  data reference_rent_limit_met content boolean\n  data employer_owns_home content boolean\n\ndeclaration scope AlavaEmploymentPay:\n  # Art. 17.2. Importes por régimen ya separados por entrega y finalidad, antes de topes.\n  input ordinary_cash_pay content money\n  input telework_reimbursement content money\n  input collective_agreement_limit content money\n  input market_value_of_telework_expenses content money\n  input other_taxable_benefits content money\n  input public_transport_under_agreement content money\n  input loan_interest_benefit content money\n  input qualifying_loan_interest_benefit content money\n  input shares_under_g content money\n  input shares_under_k content money\n  input housing_months content list of AlavaHousingMonth\n  output cash_employment_income content money\n  output taxable_benefits_in_kind content money\n  output excluded_shares_under_g content money\n  output excluded_shares_under_k content money\n  output ordinary_employment_income content money",
+      "catala_metadata_sha256": "a973e0ad1cbaa932f3bdb5afbebaebceda1998fbcf14766a558657bdfd747fef",
+      "module_header": "> Module Alava_employment_pay"
+    },
+    {
+      "id": "W2-VI-02",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [
+        "W2-VI-01"
+      ],
+      "module_name": "Alava_employment_income",
+      "title": "Integración del rendimiento íntegro del trabajo",
+      "articles": [
+        "CCAA_ALAVA 18",
+        "CCAA_ALAVA 19",
+        "CCAA_ALAVA 20"
+      ],
+      "source_lines": {
+        "arts_18_20": "sources/ccaa/2026/alava/NF-33-2013.md:557-685",
+        "dt_10_y_11_contexto": "sources/ccaa/2026/alava/NF-33-2013.md:5209-5215",
+        "dt_31_contexto": "sources/ccaa/2026/alava/NF-33-2013.md:5327-5331"
+      },
+      "scopes": [
+        "AlavaEmploymentGrossIncome"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_employment_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_employment_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_employment_income_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaEmploymentGrossIncome",
+          "name": "gross_employment_income",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentGrossIncome",
+          "name": "reduced_integration_excess",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaEmploymentGrossIncome",
+          "name": "ordinary_employment_income",
+          "type": "money",
+          "from": "W2-VI-01",
+          "from_scope": "AlavaEmploymentPay",
+          "from_name": "ordinary_employment_income"
+        }
+      ],
+      "boundary_thresholds": [
+        "$300,000.00",
+        "2 años",
+        "5 años",
+        "1994-12-31"
+      ],
+      "fixed_amounts": [
+        "25 %",
+        "50 %",
+        "60 %",
+        "70 %",
+        "100 %"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "Aplicar los porcentajes del art. 19.2 por partida y en orden ascendente de tipo dentro de cada límite anual de 300.000 €. El exceso se integra al 100 %.",
+        "Sumar una vez la salida ordinaria y las partidas adicionales del art. 18 o con tratamiento especial. Excluir el art. 37.e). Las prestaciones remitidas a 19.2.a) se clasifican en Irregular. CapitalBenefit agrupa la primera percepción anual por contingencia, al 70 % solo con más de dos años o invalidez o dependencia.",
+        "Irregular no recurrente, más de dos años al 60 % y más de cinco al 50 %. Notoriamente irregular al 50 %. En opciones exigir concesión no anual y plazo estricto, limitar antes de integrar y duplicar el límite solo con mantenimiento de tres años y oferta uniforme. Seguros con contrato desde 31-12-1994 para el 25 %. Separar el límite de a) del conjunto b) y c) según ADR 081."
+      ],
+      "catala_metadata": "declaration enumeration AlavaEmploymentIncomeKind:\n  -- Ordinary\n  -- Irregular\n  -- StockOption\n  -- CapitalBenefit\n  -- InsuredRetirement\n  -- InsuredDisability\n\ndeclaration structure AlavaEmploymentIncomeItem:\n  data kind content AlavaEmploymentIncomeKind\n  data gross_amount content money\n  data generation_period_years content decimal\n  data notoriously_irregular content boolean\n  data periodic_or_recurring content boolean\n  data granted_annually content boolean\n  data generation_years_for_limit content integer\n  data held_three_years content boolean\n  data uniform_offer content boolean\n  data first_benefit_for_contingency content boolean\n  data first_contribution_more_than_two_years_ago content boolean\n  data disability_or_dependency content boolean\n  data employer_premiums_imputed content boolean\n  data insurance_contract_date content optional of date\n  data premium_age_years content decimal\n  data regular_contract_over_eight_years content boolean\n  data disability_degree_qualifies content boolean\n\ndeclaration scope AlavaEmploymentGrossIncome:\n  # Arts. 19 y 20. Agrupar por porcentaje tras calcular el límite individual de cada opción.\n  input ordinary_employment_income content money\n  input employment_income_items content list of AlavaEmploymentIncomeItem\n  input regulatory_limit_per_generation_year content money\n  output gross_employment_income content money\n  output reduced_integration_excess content money",
+      "catala_metadata_sha256": "586ad9ad35646d252f1ee3242d2746d774b322f2b99b6695b0e8bc59ef76d8f8",
+      "module_header": "> Module Alava_employment_income"
+    },
+    {
+      "id": "W2-VI-03",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [
+        "W2-VI-02"
+      ],
+      "module_name": "Alava_employment_net",
+      "title": "Gastos, movilidad, bonificación y rendimiento neto",
+      "articles": [
+        "CCAA_ALAVA 21",
+        "CCAA_ALAVA 22",
+        "CCAA_ALAVA 23"
+      ],
+      "source_lines": {
+        "arts_21_23": "sources/ccaa/2026/alava/NF-33-2013.md:687-721",
+        "efectos": "sources/ccaa/2026/alava/NF-28-2026.md:131-131",
+        "art_22_c": "sources/ccaa/2026/alava/NF-28-2026.md:210-222",
+        "incompatibilidad_56_bis": "sources/ccaa/2026/alava/NF-28-2026.md:504-504",
+        "dt_35": "sources/ccaa/2026/alava/NF-28-2026.md:639-643",
+        "excluido_2027_art_23": "sources/ccaa/2026/alava/NF-28-2026.md:742-755"
+      },
+      "scopes": [
+        "AlavaEmploymentNetIncome"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_employment_net.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_employment_net.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_employment_net_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaEmploymentNetIncome",
+          "name": "mobility_expense",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentNetIncome",
+          "name": "deductible_employment_expenses",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentNetIncome",
+          "name": "employment_bonus",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaEmploymentNetIncome",
+          "name": "net_employment_income",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaEmploymentNetIncome",
+          "name": "gross_employment_income",
+          "type": "money",
+          "from": "W2-VI-02",
+          "from_scope": "AlavaEmploymentGrossIncome",
+          "from_name": "gross_employment_income"
+        }
+      ],
+      "boundary_thresholds": [
+        "$0.00",
+        "$14,800.00",
+        "$23,000.00",
+        "$7,500.00",
+        "36 años",
+        "nivel 1",
+        "33 %",
+        "65 %",
+        "25 %",
+        "2023-01-01",
+        "2026-12-31"
+      ],
+      "fixed_amounts": [
+        "$2,000.00",
+        "$3,000.00",
+        "$8,000.00",
+        "0.6098",
+        "100 %",
+        "250 %"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "Aplicar el art. 22.c) nuevo y la DT 35 sin reiniciar plazos. Traslado entre 2023 y 2026 con todos los requisitos y sin régimen incompatible, 3.000 € antes de 36 años y 2.000 € desde esa edad.",
+        "Gastos de a) y b) tasados. Para b) exigir fuente principal y modelo informativo, máximo 25 % del íntegro del cargo. Movilidad exige tres años previos fuera de los territorios históricos y permanencia posterior, empleo acreditado en plazo, MECES ≥ 1 y relación directa.",
+        "Con diferencia positiva D, 8.000 € hasta 14.800 €, luego 8.000 − 0,6098 × (D − 14.800) hasta 23.000 € inclusive, después 3.000 €. Otras rentas >7.500 € sustituyen la cuantía por 3.000 €. Solo para activos, multiplicar por 2 desde 33 % y por 3,5 desde 65 % o desde 33 % con BLAM ≥25 %. Acotar al saldo positivo sin borrar un déficit previo."
+      ],
+      "catala_metadata": "declaration scope AlavaEmploymentNetIncome:\n  # Art. 22.c). Fecha del traslado fiscal, empleo y residencia acreditados por el llamador.\n  input gross_employment_income content money\n  input social_security_contributions content money\n  input mandatory_political_organization_contributions content money\n  input public_office_income content money\n  input public_office_is_main_income_source content boolean\n  input included_in_information_return content boolean\n  input relocation_date content optional of date\n  input taxpayer_age content integer\n  input three_years_outside_basque_country content boolean\n  input three_year_residence_requirement_met content boolean\n  input qualifying_job_change_in_time content boolean\n  input qualification_level content integer\n  input work_related_to_qualification content boolean\n  input displaced_worker_regime content boolean\n  input non_employment_income_in_tax_base content money\n  input active_worker content boolean\n  input disability_percentage content decimal\n  input mobility_limitation_percentage content decimal\n  output mobility_expense content money\n  output deductible_employment_expenses content money\n  output employment_bonus content money\n  output net_employment_income content money",
+      "catala_metadata_sha256": "fd8c13361066ba9e7f7143fc217404422d3a3a4859b5f8a5ec3adef971804bb4",
+      "module_header": "> Module Alava_employment_net"
+    },
+    {
+      "id": "W2-VI-04",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Alava_listed_securities",
+      "title": "Opción por el gravamen especial de valores cotizados",
+      "articles": [
+        "CCAA_ALAVA DA 20"
+      ],
+      "source_lines": {
+        "da_20": "sources/ccaa/2026/alava/NF-33-2013.md:4037-4037",
+        "efectos": "sources/ccaa/2026/alava/NF-28-2026.md:131-131",
+        "da_20_uno": "sources/ccaa/2026/alava/NF-28-2026.md:608-614",
+        "da_20_dos": "sources/ccaa/2026/alava/NF-33-2013.md:4045-4045"
+      },
+      "scopes": [
+        "AlavaListedSecuritiesSpecialLevy"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_listed_securities.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_listed_securities.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_listed_securities_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaListedSecuritiesSpecialLevy",
+          "name": "special_levy_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "AlavaListedSecuritiesSpecialLevy",
+          "name": "listed_securities_special_levy",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaListedSecuritiesSpecialLevy",
+          "name": "listed_gain_or_loss_in_savings",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "$15,000.00"
+      ],
+      "fixed_amounts": [
+        "3 %"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "La NF 28/2026, art. 2.Tercero.Veintiséis, sustituye el umbral por 15.000 € estrictos. Si se opta y el valor anual es positivo e inferior, añadir el 3 % del valor a la cuota íntegra y excluir la ganancia o pérdida correlativa del ahorro.",
+        "En otro caso devolver el saldo ordinario con signo y gravamen cero. El llamador aplica FIFO a valores homogéneos y mantiene los derechos de suscripción fuera de ambos importes de entrada."
+      ],
+      "catala_metadata": "declaration scope AlavaListedSecuritiesSpecialLevy:\n  # DA 20. Total de valores elegibles, excluidos los derechos de suscripción.\n  input transmission_value_of_listed_securities content money\n  input ordinary_listed_capital_gain_or_loss content money\n  input option_for_the_special_levy content boolean\n  output special_levy_applies content boolean\n  output listed_securities_special_levy content money\n  output listed_gain_or_loss_in_savings content money",
+      "catala_metadata_sha256": "bb433a8728bb3083df3f2e89ccad4cdad70874d69908bdd67e15f2aa9cc5c829",
+      "module_header": "> Module Alava_listed_securities"
+    },
+    {
+      "id": "W2-VI-05",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-VI-03",
+        "W2-VI-04"
+      ],
+      "module_name": "Alava_income_integration",
+      "title": "Integración y compensación en las dos bases imponibles",
+      "articles": [
+        "CCAA_ALAVA 64",
+        "CCAA_ALAVA 65",
+        "CCAA_ALAVA 66"
+      ],
+      "source_lines": {
+        "clasificacion_contexto": "sources/ccaa/2026/alava/NF-33-2013.md:2053-2069",
+        "arts_64_66": "sources/ccaa/2026/alava/NF-33-2013.md:2075-2117"
+      },
+      "scopes": [
+        "AlavaIncomeIntegration"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_income_integration.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_income_integration.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_income_integration_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "general_tax_base",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "savings_tax_base",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "business_loss_offset",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "unused_business_loss",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "unused_general_capital_loss",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "unused_savings_income_loss",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "unused_savings_capital_loss",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "net_employment_income",
+          "type": "money",
+          "from": "W2-VI-03",
+          "from_scope": "AlavaEmploymentNetIncome",
+          "from_name": "net_employment_income"
+        },
+        {
+          "scope": "AlavaIncomeIntegration",
+          "name": "listed_gain_or_loss_in_savings",
+          "type": "money",
+          "from": "W2-VI-04",
+          "from_scope": "AlavaListedSecuritiesSpecialLevy",
+          "from_name": "listed_gain_or_loss_in_savings"
+        }
+      ],
+      "boundary_thresholds": [
+        "$0.00"
+      ],
+      "fixed_amounts": [
+        "25 %"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "Separar las tres partidas generales y las dos del ahorro. En la general, solo las pérdidas de 65.c) alcanzan el saldo positivo de a) y b), con límite único del 25 %. En el ahorro nunca cruzar rendimientos con ganancias.",
+        "65.a) admite saldo negativo. En b) compensar solo contra actividad positiva hasta el importe habilitado por la norma remitida. En c) compensar primero contra ganancias del mismo grupo. Incorporar el saldo de valores una vez en 66.1.b).",
+        "El llamador separa las clases del art. 63 y filtra los arrastres acreditados por origen y vigencia, treinta años para actividad y cuatro para los otros tres grupos. Consumir el máximo legal y devolver magnitudes sin absorber antes de caducidad, sin renovar antigüedad."
+      ],
+      "catala_metadata": "declaration scope AlavaIncomeIntegration:\n  # Arts. 65 y 66. Saldos actuales con signo, pérdidas pendientes vigentes en magnitud positiva.\n  input net_employment_income content money\n  input other_general_income_and_imputations content money\n  input net_business_income content money\n  input general_capital_gain_or_loss content money\n  input savings_income_balance content money\n  input other_savings_capital_gain_or_loss content money\n  input listed_gain_or_loss_in_savings content money\n  input prior_years_business_income_loss content money\n  input prior_years_general_capital_loss content money\n  input prior_years_savings_income_loss content money\n  input prior_years_savings_capital_loss content money\n  output general_tax_base content money\n  output savings_tax_base content money\n  output business_loss_offset content money\n  output unused_business_loss content money\n  output unused_general_capital_loss content money\n  output unused_savings_income_loss content money\n  output unused_savings_capital_loss content money",
+      "catala_metadata_sha256": "47c88d4e881f085c4c4f59aad961e14f4ad1041a2d92c9f13e16d436e5aefda3",
+      "module_header": "> Module Alava_income_integration"
+    },
+    {
+      "id": "W2-VI-06",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-B",
+      "depends_on": [],
+      "module_name": "Alava_social_security_reductions",
+      "title": "Previsión social y aportaciones a favor de personas con discapacidad",
+      "articles": [
+        "CCAA_ALAVA 70",
+        "CCAA_ALAVA 71",
+        "CCAA_ALAVA 72"
+      ],
+      "source_lines": {
+        "art_70": "sources/ccaa/2026/alava/NF-33-2013.md:2153-2245",
+        "art_71_inicio": "sources/ccaa/2026/alava/NF-33-2013.md:2247-2251",
+        "efectos": "sources/ccaa/2026/alava/NF-28-2026.md:131-131",
+        "art_71_1_b": "sources/ccaa/2026/alava/NF-28-2026.md:506-519",
+        "art_71_resto_y_72": "sources/ccaa/2026/alava/NF-33-2013.md:2259-2303",
+        "dt_33_contexto": "sources/ccaa/2026/alava/NF-33-2013.md:5341-5343"
+      },
+      "scopes": [
+        "AlavaSocialSecurityReductions"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_social_security_reductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_social_security_reductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaSocialSecurityReductions",
+          "name": "employment_plan_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSocialSecurityReductions",
+          "name": "personal_plan_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSocialSecurityReductions",
+          "name": "spouse_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSocialSecurityReductions",
+          "name": "social_security_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSocialSecurityReductions",
+          "name": "disabled_person_reduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "$5,000.00",
+        "$10,000.00",
+        "$4,000.00",
+        "$8,000.00",
+        "$2,400.00",
+        "$24,250.00",
+        "33 %",
+        "65 %"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "total_eligible_third_party_contributions"
+      ],
+      "notes": [
+        "La NF 28/2026 sustituye íntegramente el art. 71.1.b). Empleo hasta 10.000 €, aportaciones propias empresariales sin proporcionalidad a c) junto con autónomos hasta 4.000 €, no empleo hasta 5.000 €. Tope conjunto 10.000 € y preferencia de empleo.",
+        "Separar lo sujeto a 70.6 del resto de a). Excluir aportaciones nuevas tras el ejercicio de jubilación y pendientes en situación de jubilación. El llamador filtra excesos de cinco ejercicios, financieros y DT 33. Cónyuge o pareja con rentas generales <8.000 €, hasta 2.400 € adicionales. social_security_reduction suma empleo (b y c), personal (a) y cónyuge.",
+        "Art. 72 separado. Una fila por beneficiario, primero sus aportaciones hasta 24.250 € y después terceros con límite individual de 8.000 € a prorrata del remanente. El denominador ya limitado incluye al declarante si es tercero. Sin total positivo, cero para terceros. No volver a deducir la aportación propia como tercero."
+      ],
+      "catala_metadata": "declaration structure AlavaDisabilityPlan:\n  data beneficiary_is_taxpayer content boolean\n  data physical_or_sensory_percentage content decimal\n  data mental_percentage content decimal\n  data representative_guardianship content boolean\n  data qualified_contributor_and_beneficiary content boolean\n  data beneficiary_contributions content money\n  data taxpayer_contribution content money\n  data total_eligible_third_party_contributions content money\n\ndeclaration scope AlavaSocialSecurityReductions:\n  # Arts. 70 a 72. Entradas tras límites financieros, sin duplicar aportaciones ni beneficiarios.\n  input personal_contributions content money\n  input capital_benefit_limited_contributions content money\n  input integrated_capital_benefit_limit content money\n  input employment_contributions content money\n  input entrepreneur_contributions content money\n  input proportional_contributions content boolean\n  input self_employed_contributions content money\n  input retired_before_period content boolean\n  input spouse_general_income content money\n  input spouse_contributions content money\n  input spouse_retired_before_period content boolean\n  input prior_personal_excess content money\n  input prior_employment_excess content money\n  input prior_self_employed_excess content money\n  input prior_spouse_excess content money\n  input retired_at_accrual content boolean\n  input spouse_retired_at_accrual content boolean\n  input disability_plans content list of AlavaDisabilityPlan\n  output employment_plan_reduction content money\n  output personal_plan_reduction content money\n  output spouse_reduction content money\n  output social_security_reduction content money\n  output disabled_person_reduction content money",
+      "catala_metadata_sha256": "1959ffe72981b2bdf47fab1e6c6a4236d96fa87edf4caffc4b167d1c7df7bac9",
+      "module_header": "> Module Alava_social_security_reductions"
+    },
+    {
+      "id": "W2-VI-07",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-VI-05",
+        "W2-VI-06"
+      ],
+      "module_name": "Alava_taxable_base",
+      "title": "Reducciones y compensación de bases liquidables",
+      "articles": [
+        "CCAA_ALAVA 67",
+        "CCAA_ALAVA 68",
+        "CCAA_ALAVA 69"
+      ],
+      "source_lines": {
+        "arts_67_69": "sources/ccaa/2026/alava/NF-33-2013.md:2123-2151"
+      },
+      "scopes": [
+        "AlavaTaxableBase"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_taxable_base.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_taxable_base.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_taxable_base_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "general_pension_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "savings_pension_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "compensatory_pension_and_alimony_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "applied_social_security_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "general_taxable_base_before_offset",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "general_taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "savings_taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "unused_negative_general_taxable_base",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W2-VI-05",
+          "from_scope": "AlavaIncomeIntegration",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W2-VI-05",
+          "from_scope": "AlavaIncomeIntegration",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "social_security_reduction",
+          "type": "money",
+          "from": "W2-VI-06",
+          "from_scope": "AlavaSocialSecurityReductions",
+          "from_name": "social_security_reduction"
+        },
+        {
+          "scope": "AlavaTaxableBase",
+          "name": "disabled_person_reduction",
+          "type": "money",
+          "from": "W2-VI-06",
+          "from_scope": "AlavaSocialSecurityReductions",
+          "from_name": "disabled_person_reduction"
+        }
+      ],
+      "boundary_thresholds": [
+        "$0.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "Art. 69 primero en general y solo su remanente en ahorro. La reducción efectivamente practicada en ambas bases alimenta el art. 83.4. Las entradas incluyen exclusivamente pagos judiciales a perceptores no convivientes y excluyen alimentos a hijos.",
+        "Después reducir solo la general por previsión ordinaria y de discapacidad. Aplicar como máximo el saldo positivo y conservar la base general negativa de origen. Compensar a continuación bases generales negativas acreditadas de los cuatro años anteriores hasta agotar la positiva. Devolver saldo no absorbido y nuevo déficit en magnitud positiva."
+      ],
+      "catala_metadata": "declaration scope AlavaTaxableBase:\n  # Art. 67. Liquidación individual sin reducción por tributación conjunta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input judicial_spousal_pension_paid content money\n  input judicial_non_child_alimony_paid content money\n  input social_security_reduction content money\n  input disabled_person_reduction content money\n  input prior_years_negative_general_taxable_base content money\n  output general_pension_reduction content money\n  output savings_pension_reduction content money\n  output compensatory_pension_and_alimony_reduction content money\n  output applied_social_security_reduction content money\n  output general_taxable_base_before_offset content money\n  output general_taxable_base content money\n  output savings_taxable_base content money\n  output unused_negative_general_taxable_base content money",
+      "catala_metadata_sha256": "2162b2069d033c5a71376e23733b160edcf4cbc8851200897feee971d9522ecb",
+      "module_header": "> Module Alava_taxable_base"
+    },
+    {
+      "id": "W2-VI-08",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-VI-05",
+        "W2-VI-07"
+      ],
+      "module_name": "Alava_scale",
+      "title": "Tarifas general y del ahorro, tipos medios y ajuste por actividad",
+      "articles": [
+        "CCAA_ALAVA 75",
+        "CCAA_ALAVA 76"
+      ],
+      "source_lines": {
+        "arts_75_76": "sources/ccaa/2026/alava/NF-33-2013.md:2323-2379",
+        "excluido_2027_art_75": "sources/ccaa/2026/alava/NF-28-2026.md:902-928"
+      },
+      "scopes": [
+        "AlavaGeneralScale",
+        "AlavaSavingsScale"
+      ],
+      "using_modules": [
+        "Fiscal_math"
+      ],
+      "target_file": "src/ccaa/2026/alava/alava_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_scale_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaGeneralScale",
+          "name": "general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AlavaGeneralScale",
+          "name": "general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaGeneralScale",
+          "name": "general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "AlavaGeneralScale",
+          "name": "business_tax_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSavingsScale",
+          "name": "savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AlavaSavingsScale",
+          "name": "savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSavingsScale",
+          "name": "savings_average_tax_rate",
+          "type": "optional of decimal"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W2-VI-07",
+          "from_scope": "AlavaTaxableBase",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AlavaGeneralScale",
+          "name": "business_loss_offset",
+          "type": "money",
+          "from": "W2-VI-05",
+          "from_scope": "AlavaIncomeIntegration",
+          "from_name": "business_loss_offset"
+        },
+        {
+          "scope": "AlavaSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W2-VI-07",
+          "from_scope": "AlavaTaxableBase",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "boundary_thresholds": [
+        "$0.00",
+        "$18,080.00",
+        "$36,160.00",
+        "$54,240.00",
+        "$77,450.00",
+        "$107,260.00",
+        "$142,960.00",
+        "$208,390.00",
+        "$7,500.00",
+        "$15,000.00",
+        "$30,000.00",
+        "$50,000.00",
+        "$90,000.00",
+        "$120,000.00",
+        "$240,000.00",
+        "$300,000.00"
+      ],
+      "fixed_amounts": [
+        "23 %",
+        "28 %",
+        "35 %",
+        "40 %",
+        "45 %",
+        "46 %",
+        "47 %",
+        "49 %",
+        "19 %",
+        "20 %",
+        "22 %",
+        "24 %",
+        "25,50 %",
+        "26 %",
+        "26,50 %",
+        "27 %"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "general_taxable_base",
+        "savings_taxable_base"
+      ],
+      "notes": [
+        "Conservar las ocho filas generales y nueve del ahorro del consolidado, páginas 100 y 101. El art. 2.Sexto.Dieciséis de la NF 28/2026 solo surte efectos en 2027.",
+        "Invocar output of Fiscal_math.ProgressiveScale with en el cuerpo sobre la parte positiva. Contrastar todas las cuotas acumuladas. Con base no positiva devolver Absent como tipo medio. Con base positiva redondear el cociente a cuatro decimales de fracción antes de aplicar el art. 75.3.",
+        "Si el tipo medio general supera el tipo general de Sociedades aportado, aplicar la diferencia al exceso positivo de ganancias integradas en rendimiento positivo de actividad sobre pérdidas computadas y compensación de ejercicios anteriores. Conservar separada la cuota previa al ajuste."
+      ],
+      "catala_metadata": "declaration scope AlavaGeneralScale:\n  # Art. 75. Tipo medio en fracción y ajuste separado de la cuota de tarifa.\n  input general_taxable_base content money\n  input corporate_tax_rate content decimal\n  input business_gains_in_positive_net_income content money\n  input business_losses_already_deducted content money\n  input business_loss_offset content money\n  output general_scale content list of Fiscal_math.ScaleBracket\n  output general_gross_tax content money\n  output general_average_tax_rate content optional of decimal\n  output business_tax_reduction content money\n\ndeclaration scope AlavaSavingsScale:\n  # Art. 76. Base no positiva sin cuota ni tipo medio definido.\n  input savings_taxable_base content money\n  output savings_scale content list of Fiscal_math.ScaleBracket\n  output savings_gross_tax content money\n  output savings_average_tax_rate content optional of decimal",
+      "catala_metadata_sha256": "46286d59ee664b85bfe118e3e583f7980c2cad2cfa318a92193adcbb62999b14",
+      "module_header": "> Module Alava_scale\n> Using Fiscal_math"
+    },
+    {
+      "id": "W2-VI-09",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-VI-04",
+        "W2-VI-08"
+      ],
+      "module_name": "Alava_gross_tax",
+      "title": "Minoraciones y cuota íntegra",
+      "articles": [
+        "CCAA_ALAVA 74",
+        "CCAA_ALAVA 77"
+      ],
+      "source_lines": {
+        "art_74": "sources/ccaa/2026/alava/NF-33-2013.md:2313-2321",
+        "art_77": "sources/ccaa/2026/alava/NF-33-2013.md:2381-2387",
+        "excluido_2027_art_77": "sources/ccaa/2026/alava/NF-28-2026.md:930-932"
+      },
+      "scopes": [
+        "AlavaGrossTax"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_gross_tax.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_gross_tax.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_gross_tax_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaGrossTax",
+          "name": "general_tax_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaGrossTax",
+          "name": "rural_tax_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaGrossTax",
+          "name": "gross_tax_after_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaGrossTax",
+          "name": "gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaGrossTax",
+          "name": "general_gross_tax",
+          "type": "money",
+          "from": "W2-VI-08",
+          "from_scope": "AlavaGeneralScale",
+          "from_name": "general_gross_tax"
+        },
+        {
+          "scope": "AlavaGrossTax",
+          "name": "savings_gross_tax",
+          "type": "money",
+          "from": "W2-VI-08",
+          "from_scope": "AlavaSavingsScale",
+          "from_name": "savings_gross_tax"
+        },
+        {
+          "scope": "AlavaGrossTax",
+          "name": "business_tax_reduction",
+          "type": "money",
+          "from": "W2-VI-08",
+          "from_scope": "AlavaGeneralScale",
+          "from_name": "business_tax_reduction"
+        },
+        {
+          "scope": "AlavaGrossTax",
+          "name": "listed_securities_special_levy",
+          "type": "money",
+          "from": "W2-VI-04",
+          "from_scope": "AlavaListedSecuritiesSpecialLevy",
+          "from_name": "listed_securities_special_levy"
+        }
+      ],
+      "boundary_thresholds": [
+        "500 habitantes"
+      ],
+      "fixed_amounts": [
+        "$1,615.00",
+        "$200.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "Aplicar por declaración 1.615 € más 200 € por residencia habitual en zona o núcleo rural de hasta 500 habitantes. Publicar ambas cuantías nominales y la cuota general minorada con suelo cero.",
+        "Sumar a la parte general minorada el ahorro y el gravamen especial. Restar una sola vez el ajuste del art. 75.3 sobre la íntegra, con suelo técnico cero. No trasladar el excedente del art. 77 al ahorro."
+      ],
+      "catala_metadata": "declaration scope AlavaGrossTax:\n  # Art. 74. Minoraciones del art. 77 exclusivamente sobre la cuota general.\n  input general_gross_tax content money\n  input savings_gross_tax content money\n  input business_tax_reduction content money\n  input listed_securities_special_levy content money\n  input habitual_residence_in_rural_area content boolean\n  input rural_area_population content integer\n  output general_tax_reduction content money\n  output rural_tax_reduction content money\n  output gross_tax_after_reduction content money\n  output gross_tax content money",
+      "catala_metadata_sha256": "f51a04e186c74cf60052c9070935d1a3e0189f231d87caf0cbf40766f4a6aeb1",
+      "module_header": "> Module Alava_gross_tax"
+    },
+    {
+      "id": "W2-VI-10",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-C",
+      "depends_on": [],
+      "module_name": "Alava_family_deductions",
+      "title": "Descendientes, discapacidad y fecha de referencia familiar",
+      "articles": [
+        "CCAA_ALAVA 79",
+        "CCAA_ALAVA 82",
+        "CCAA_ALAVA 84"
+      ],
+      "source_lines": {
+        "art_79": "sources/ccaa/2026/alava/NF-33-2013.md:2407-2443",
+        "art_82": "sources/ccaa/2026/alava/NF-33-2013.md:2530-2561",
+        "art_84": "sources/ccaa/2026/alava/NF-33-2013.md:2641-2647"
+      },
+      "scopes": [
+        "AlavaFamilyDeductions"
+      ],
+      "using_modules": [
+        "Fiscal_types"
+      ],
+      "target_file": "src/ccaa/2026/alava/alava_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_family_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaFamilyDeductions",
+          "name": "eligible_descendants",
+          "type": "integer"
+        },
+        {
+          "scope": "AlavaFamilyDeductions",
+          "name": "descendant_ordinal_amount",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaFamilyDeductions",
+          "name": "under_six_supplement",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaFamilyDeductions",
+          "name": "school_age_supplement",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaFamilyDeductions",
+          "name": "descendants_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaFamilyDeductions",
+          "name": "disability_or_dependency_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "6 años",
+        "16 años",
+        "30 años",
+        "65 años",
+        "4.000 habitantes",
+        "33 %",
+        "65 %",
+        "4.º grado",
+        "1.º",
+        "2.º",
+        "3.º",
+        "4.º",
+        "5.º"
+      ],
+      "fixed_amounts": [
+        "$734.80",
+        "$909.70",
+        "$1,532.30",
+        "$1,811.70",
+        "$2,366.10",
+        "$424.60",
+        "$68.20",
+        "$1,025.64",
+        "$1,464.54",
+        "$1,756.75",
+        "$2,191.03",
+        "15 %"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "ascendants_sharing_the_deduction",
+        "taxpayers_sharing_the_deduction"
+      ],
+      "notes": [
+        "Aplicar las circunstancias al devengo o fallecimiento sin prorrateo temporal. Determinar primero el derecho del art. 82 para la excepción de edad de 79.3.a). Usar el SMI anual positivo como dato y comparar también a un céntimo de su doble.",
+        "Art. 79. Convivencia o sostenimiento judicial acreditado, grado con derecho y renta ≤ SMI, sin declaración propia ni obligación ni otra unidad con exceso. Incluir asimilados. Contar solo elegibles, hasta 30 años inclusive salvo derecho del art. 82. Aplicar 15 % adicional únicamente al ordinal si municipio alavés <4.000 y centro de intereses. Complementos excluyentes por persona antes de los 6 y desde 6 hasta antes de 16. Calcular con Fiscal_types.CompletedAge. Reparto por persona según ADR 081.",
+        "Art. 82. Una cuantía por persona, el mayor nivel acreditado. Al menos 65 % o dependencia I comparten fila. Doble SMI inclusivo para familiares y estricto para otros convivientes de 65 años o más. Respetar elección y reparto individual, sin repetir al declarante."
+      ],
+      "catala_metadata": "declaration enumeration AlavaFamilyRelation:\n  -- Taxpayer\n  -- Spouse\n  -- Descendant\n  -- Ascendant\n  -- Collateral\n  -- Equivalent\n  -- Other\n\ndeclaration structure AlavaFamilyMember:\n  data relation content AlavaFamilyRelation\n  data birth_date content date\n  data deceased_on content optional of date\n  data coexists_with_taxpayer content boolean\n  data annual_non_exempt_income content money\n  data other_family_unit_above_minimum_wage content boolean\n  data files_own_tax_return content boolean\n  data must_file_tax_return content boolean\n  data entitled_ascendant_degree content boolean\n  data ascendants_sharing_the_deduction content integer\n  data judicial_support_exclusive content boolean\n  data judicial_support_shared content boolean\n  data disability_percentage content decimal\n  data dependency_grade content integer\n  data kinship_degree content integer\n  data eligible_residential_care_paid content boolean\n  data disability_deduction_assigned_here content boolean\n  data taxpayers_sharing_the_deduction content integer\n\ndeclaration scope AlavaFamilyDeductions:\n  # Arts. 79, 82 y 84. Una fila por persona, incluido el declarante. Orden familiar acreditado.\n  input accrual_date content date\n  input family_members content list of AlavaFamilyMember\n  input minimum_wage content money\n  input residence_in_alava_municipality content boolean\n  input municipality_population content integer\n  input main_interests_in_municipality content boolean\n  output eligible_descendants content integer\n  output descendant_ordinal_amount content money\n  output under_six_supplement content money\n  output school_age_supplement content money\n  output descendants_deduction content money\n  output disability_or_dependency_deduction content money",
+      "catala_metadata_sha256": "b3175708ab8e8ae9ecbd97b4e46800cef8dd7da54e1a90ead476dc0131d02b6e",
+      "module_header": "> Module Alava_family_deductions\n> Using Fiscal_types"
+    },
+    {
+      "id": "W2-VI-11",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-C",
+      "depends_on": [
+        "W2-VI-05",
+        "W2-VI-07"
+      ],
+      "module_name": "Alava_age_deduction",
+      "title": "Edad y opción incompatible por viudedad",
+      "articles": [
+        "CCAA_ALAVA 82 bis",
+        "CCAA_ALAVA 83"
+      ],
+      "source_lines": {
+        "arts_82_bis_83": "sources/ccaa/2026/alava/NF-33-2013.md:2563-2591",
+        "fecha_contexto": "sources/ccaa/2026/alava/NF-33-2013.md:2641-2647",
+        "excluido_2027_art_83": "sources/ccaa/2026/alava/NF-28-2026.md:969-985"
+      },
+      "scopes": [
+        "AlavaAgeDeduction"
+      ],
+      "using_modules": [
+        "Fiscal_types"
+      ],
+      "target_file": "src/ccaa/2026/alava/alava_age_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_age_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_age_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaAgeDeduction",
+          "name": "age_deduction_base",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaAgeDeduction",
+          "name": "age_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaAgeDeduction",
+          "name": "widowhood_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaAgeDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W2-VI-05",
+          "from_scope": "AlavaIncomeIntegration",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AlavaAgeDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W2-VI-05",
+          "from_scope": "AlavaIncomeIntegration",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AlavaAgeDeduction",
+          "name": "compensatory_pension_and_alimony_reduction",
+          "type": "money",
+          "from": "W2-VI-07",
+          "from_scope": "AlavaTaxableBase",
+          "from_name": "compensatory_pension_and_alimony_reduction"
+        }
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años",
+        "$20,000.00",
+        "$30,000.00"
+      ],
+      "fixed_amounts": [
+        "$393.00",
+        "$714.00",
+        "$200.00",
+        "0.0393",
+        "0.0714",
+        "0.0200"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "Art. 83 y ADR 003 §1.3. Usar Fiscal_types.CompletedAge al devengo con umbrales inclusivos a los 65 y 75 años cumplidos. El tramo superior sustituye al inferior.",
+        "Base de viudedad = parte positiva de la general imponible más ahorro imponible. Para edad restar además lo efectivamente reducido por el art. 69. Cuantías completas hasta 20.000 €, decrecientes hasta 30.000 € excluidos y cero desde ese límite.",
+        "Excluir viudedad con condena firme del art. 82 bis.4. Con ambos derechos elegir uno según la entrada y publicar cero en el otro. Si solo existe uno aplicarlo con independencia de la opción."
+      ],
+      "catala_metadata": "declaration scope AlavaAgeDeduction:\n  # Art. 83.4. La reducción judicial solo afecta a la base para edad.\n  input birth_date content date\n  input accrual_date content date\n  input general_tax_base content money\n  input savings_tax_base content money\n  input compensatory_pension_and_alimony_reduction content money\n  input widow_or_widower content boolean\n  input final_gender_violence_conviction content boolean\n  input elect_widowhood_if_both content boolean\n  output age_deduction_base content money\n  output age_deduction content money\n  output widowhood_deduction content money",
+      "catala_metadata_sha256": "f2eee1a31180b38541e70f0da03486c2e380563a19d9d5920650a9be9550ba58",
+      "module_header": "> Module Alava_age_deduction\n> Using Fiscal_types"
+    },
+    {
+      "id": "W2-VI-12",
+      "ccaa": "alava",
+      "wave": 2,
+      "batch": "W2-D",
+      "depends_on": [
+        "W2-VI-09",
+        "W2-VI-10",
+        "W2-VI-11"
+      ],
+      "module_name": "Alava_settlement",
+      "title": "Cuota líquida, arrastre de descendientes y cuota diferencial",
+      "articles": [
+        "CCAA_ALAVA 78",
+        "CCAA_ALAVA 94 bis",
+        "CCAA_ALAVA 95"
+      ],
+      "source_lines": {
+        "art_78": "sources/ccaa/2026/alava/NF-33-2013.md:2397-2401",
+        "justificacion_contexto": "sources/ccaa/2026/alava/NF-33-2013.md:3279-3281",
+        "art_94_bis": "sources/ccaa/2026/alava/NF-33-2013.md:3287-3299",
+        "art_95": "sources/ccaa/2026/alava/NF-33-2013.md:3305-3315"
+      },
+      "scopes": [
+        "AlavaTaxLiability",
+        "AlavaSettlement"
+      ],
+      "using_modules": [],
+      "target_file": "src/ccaa/2026/alava/alava_settlement.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_settlement_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "eligible_prior_descendant_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "total_deductions",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "net_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSettlement",
+          "name": "total_payments_on_account",
+          "type": "money"
+        },
+        {
+          "scope": "AlavaSettlement",
+          "name": "differential_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "gross_tax",
+          "type": "money",
+          "from": "W2-VI-09",
+          "from_scope": "AlavaGrossTax",
+          "from_name": "gross_tax"
+        },
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "descendants_deduction",
+          "type": "money",
+          "from": "W2-VI-10",
+          "from_scope": "AlavaFamilyDeductions",
+          "from_name": "descendants_deduction"
+        },
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "disability_or_dependency_deduction",
+          "type": "money",
+          "from": "W2-VI-10",
+          "from_scope": "AlavaFamilyDeductions",
+          "from_name": "disability_or_dependency_deduction"
+        },
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "age_deduction",
+          "type": "money",
+          "from": "W2-VI-11",
+          "from_scope": "AlavaAgeDeduction",
+          "from_name": "age_deduction"
+        },
+        {
+          "scope": "AlavaTaxLiability",
+          "name": "widowhood_deduction",
+          "type": "money",
+          "from": "W2-VI-11",
+          "from_scope": "AlavaAgeDeduction",
+          "from_name": "widowhood_deduction"
+        }
+      ],
+      "boundary_thresholds": [
+        "$0.00",
+        "36 años",
+        "5 años"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "notes": [
+        "Aplicar solo deducciones documentadas y compatibles. Del art. 94 bis se modela el traslado de descendientes de los cinco ejercicios inmediatos anteriores para menores de 36 al devengo, antes de lo generado en 2026 por ese concepto.",
+        "El llamador acredita derecho de origen y agrupa las restantes deducciones admisibles sin duplicar conceptos. Publicar suma admisible previa al límite y cuota líquida ≥0. La gestión del saldo pendiente por año queda fuera.",
+        "Pasar net_tax de AlavaTaxLiability a AlavaSettlement. Restar solo pagos documentados de 95.1.a) y b), y los de c) si se adquiere la condición por traslado. Conservar la cuota diferencial negativa."
+      ],
+      "catala_metadata": "declaration structure AlavaPendingDescendantDeduction:\n  data origin_year content integer\n  data amount content money\n\ndeclaration scope AlavaTaxLiability:\n  # Arts. 78 y 94 bis. Importes documentados y pendientes del art. 79 por ejercicio.\n  input gross_tax content money\n  input descendants_deduction content money\n  input disability_or_dependency_deduction content money\n  input age_deduction content money\n  input widowhood_deduction content money\n  input other_admissible_deductions content money\n  input taxpayer_age content integer\n  input pending_descendant_deductions content list of AlavaPendingDescendantDeduction\n  output eligible_prior_descendant_deduction content money\n  output total_deductions content money\n  output net_tax content money\n\ndeclaration scope AlavaSettlement:\n  # Art. 95. Retenciones y pagos documentados, sin solapamiento entre letras.\n  input net_tax content money\n  input withholdings content money\n  input payments_on_account content money\n  input instalment_payments content money\n  input special_withholdings content money\n  input acquired_residence_during_period content boolean\n  input residence_change_withholdings_and_payments content money\n  input non_resident_tax_paid_on_residence_change content money\n  output total_payments_on_account content money\n  output differential_tax content money",
+      "catala_metadata_sha256": "111e5003adb39fe59ea4a452bbcf467ea2414f24477723090a60b85c097c5d26",
+      "module_header": "> Module Alava_settlement"
+    }
+  ]
+}

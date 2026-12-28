@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W2-VI-05",
+  "role": "planner",
+  "module": "Alava_income_integration",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ALAVA 64, CCAA_ALAVA 65, CCAA_ALAVA 66",
+      "summary": "Separar las tres partidas generales y las dos del ahorro. En la general, solo las pérdidas de 65.c) alcanzan el saldo positivo de a) y b), con límite único del 25 %. En el ahorro nunca cruzar rendimientos con ganancias.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -l en --name=alava_income_integration.catala_en.md -",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py list --ccaa alava",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}
