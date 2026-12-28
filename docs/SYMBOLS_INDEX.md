@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 551 |
-| Scopes | 1200 |
-| Estructuras | 116 |
+| Scopes | 1201 |
+| Estructuras | 117 |
 | Enumeraciones | 141 |
 | Variantes de enumeración | 655 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11718 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11728 |
 
 ## 1. Resumen por módulo
 
@@ -425,7 +425,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Ip_extremadura` | `src/ip/2026/ip_extremadura.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
-| `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
+| `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` | 4 | 1 | 0 | `Fiscal_math` |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_illes_balears` | `src/ip/2026/ip_illes_balears.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` | 2 | 0 | 0 | — |
@@ -9018,6 +9018,13 @@ Dependencias: `Fiscal_math`
 
 #### Scopes
 
+**`IpGaliciaCompanyExclusion`**
+
+- entradas: `asset` (IpGaliciaCompanyOverlap)
+- internos: —
+- sub-scopes: —
+- salidas: `excluded_agricultural` (money), `excluded_company` (money), `excluded_historic` (money)
+
 **`IpGaliciaParameters`**
 
 - entradas: —
@@ -9034,10 +9041,16 @@ Dependencias: `Fiscal_math`
 
 **`IpGaliciaRelief`**
 
-- entradas: `agricultural_investment_value` (money), `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `historic_building_value` (money), `historic_company_value` (money), `itsgf_quota_after_deductions` (money), `land_recovery_value` (money), `net_gross_tax` (money), `net_wealth` (money), `new_company_value` (money), `rural_land_value` (money)
-- internos: —
+- entradas: `agricultural_investment_value` (money), `ceuta_melilla_bonus` (money), `company_overlaps` (list of IpGaliciaCompanyOverlap), `foreign_tax_deduction` (money), `historic_building_value` (money), `historic_company_value` (money), `itsgf_quota_after_deductions` (money), `land_recovery_value` (money), `net_gross_tax` (money), `net_wealth` (money), `new_company_value` (money), `rural_land_value` (money)
+- internos: `initial_deduction_amount` (money)
 - sub-scopes: —
 - salidas: `deductions_and_bonuses_amount` (money), `provisional_ip_tax_due` (money), `provisional_itsgf_tax_due` (money), `regional_bonus_amount` (money), `regional_deduction_amount` (money)
+
+#### Estructuras
+
+**`IpGaliciaCompanyOverlap`**
+
+- datos: `agricultural_investment_value` (money), `claims_new_company_deduction` (boolean), `historic_company_value` (money), `new_company_value` (money)
 
 ### `Ip_gross_tax` — `src/ip/2026/ip_gross_tax.catala_en.md`
 
@@ -14364,6 +14377,8 @@ Dependencias: `Fiscal_types`
 | `IpFilingObligation` | scope | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` |
 | `IpFixedIncomeSecuritiesValue` | scope | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` |
 | `IpForeignTaxDeduction` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
+| `IpGaliciaCompanyExclusion` | scope | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |
+| `IpGaliciaCompanyOverlap` | structure | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |
 | `IpGaliciaParameters` | scope | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |
 | `IpGaliciaRegionalGrossTax` | scope | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |
 | `IpGaliciaRelief` | scope | `Ip_galicia` | `src/ip/2026/ip_galicia.catala_en.md` |

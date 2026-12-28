@@ -403,6 +403,7 @@ scope Test_IPC12_Quota_Below:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -425,6 +426,7 @@ scope Test_IPC12_Quota_At:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -447,6 +449,7 @@ scope Test_IPC12_Quota_Above:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -469,6 +472,7 @@ scope Test_IPC12_NoSolidarity_Below:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $23.99
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -491,6 +495,7 @@ scope Test_IPC12_NoSolidarity_At:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $24.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -513,6 +518,7 @@ scope Test_IPC12_NoSolidarity_Above:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $24.01
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -535,6 +541,7 @@ scope Test_IPC12_Bonus_Below:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $63.99
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -557,6 +564,7 @@ scope Test_IPC12_Bonus_At:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $64.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -579,6 +587,7 @@ scope Test_IPC12_Bonus_Above:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $64.01
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -601,6 +610,7 @@ scope Test_IPC12_AllRelief_Below:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $79.99
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -623,6 +633,7 @@ scope Test_IPC12_AllRelief_At:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $80.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -645,6 +656,7 @@ scope Test_IPC12_AllRelief_Above:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $80.01
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $20.00
@@ -667,6 +679,7 @@ scope Test_IPC12_StartupLimit_Zero:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $6,000.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -689,6 +702,7 @@ scope Test_IPC12_StartupLimit_Below:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $6,000.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $3,999.99
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -711,6 +725,7 @@ scope Test_IPC12_StartupLimit_At:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $6,000.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $4,000.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -733,6 +748,7 @@ scope Test_IPC12_StartupLimit_Above:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $6,000.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $4,000.01
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -755,6 +771,7 @@ scope Test_IPC12_ZeroWealth:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $0.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $10.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $10.00
@@ -777,6 +794,7 @@ scope Test_IPC12_NegativeWealth:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals -$1.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $10.00
   definition result.rural_land_value equals $0.00
@@ -799,6 +817,7 @@ scope Test_IPC12_NegativeBenefits:
   definition result.ceuta_melilla_bonus equals -$3.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals -$1.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals -$100.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -821,6 +840,7 @@ scope Test_IPC12_NoBalance:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $1.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $55.00
@@ -843,6 +863,7 @@ scope Test_IPC12_Priority:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $100.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -865,6 +886,7 @@ scope Test_IPC12_AllOtherAssets:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $25.00
   definition result.rural_land_value equals $25.00
@@ -887,6 +909,7 @@ scope Test_IPC12_OtherAssets:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $1.00
   definition result.rural_land_value equals $2.00
@@ -909,6 +932,7 @@ scope Test_IPC12_Third:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $3.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $1.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -931,6 +955,7 @@ scope Test_IPC12_OddCent:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -953,6 +978,7 @@ scope Test_IPC12_AgriculturalYears_0:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 0 >= 5 then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -975,6 +1001,7 @@ scope Test_IPC12_RecoveryYears_0:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -997,6 +1024,7 @@ scope Test_IPC12_AgriculturalYears_4:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 4 >= 5 then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -1019,6 +1047,7 @@ scope Test_IPC12_RecoveryYears_4:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -1041,6 +1070,7 @@ scope Test_IPC12_AgriculturalYears_5:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 5 >= 5 then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -1063,6 +1093,7 @@ scope Test_IPC12_RecoveryYears_5:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -1085,6 +1116,7 @@ scope Test_IPC12_AgriculturalYears_6:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 6 >= 5 then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -1107,6 +1139,7 @@ scope Test_IPC12_RecoveryYears_6:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -1129,6 +1162,7 @@ scope Test_IPC12_Repayment_0:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 0% <= 20% then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -1151,6 +1185,7 @@ scope Test_IPC12_Repayment_19_99:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 19.99% <= 20% then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -1173,6 +1208,7 @@ scope Test_IPC12_Repayment_20:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 20% <= 20% then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -1195,6 +1231,7 @@ scope Test_IPC12_Repayment_20_01:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals if 20.01% <= 20% then $10.00 else $0.00
   definition result.rural_land_value equals $0.00
@@ -1217,6 +1254,7 @@ scope Test_IPC12_HalfYear_0:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals if 2 * 0 >= 365 then $10.00 else $0.00
@@ -1239,6 +1277,7 @@ scope Test_IPC12_HalfYear_182:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals if 2 * 182 >= 365 then $10.00 else $0.00
@@ -1261,6 +1300,7 @@ scope Test_IPC12_HalfYear_183:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals if 2 * 183 >= 365 then $10.00 else $0.00
@@ -1283,6 +1323,7 @@ scope Test_IPC12_HalfYear_184:
   definition result.ceuta_melilla_bonus equals $8.00
   definition result.net_wealth equals $100.00
   definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals if 2 * 184 >= 365 then $10.00 else $0.00
@@ -1294,4 +1335,152 @@ scope Test_IPC12_HalfYear_184:
   assertion result.regional_deduction_amount = $24.00
   assertion result.regional_bonus_amount = $40.00
   assertion result.deductions_and_bonuses_amount = $84.00
+
+# Uno y Dos sobre la misma participación. Se elige Dos.
+#[test]
+declaration scope Test_IPC12_OverlapAgricultural:
+  result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_IPC12_OverlapAgricultural:
+  definition result.net_gross_tax equals $100.00
+  definition result.foreign_tax_deduction equals $12.00
+  definition result.ceuta_melilla_bonus equals $8.00
+  definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.net_wealth equals $100.00
+  definition result.new_company_value equals $20.00
+  definition result.agricultural_investment_value equals $20.00
+  definition result.rural_land_value equals $0.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $0.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals [
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $20.00
+      -- agricultural_investment_value: $20.00
+      -- historic_company_value: $0.00
+      -- claims_new_company_deduction: false
+    }
+  ]
+  assertion result.provisional_ip_tax_due = $24.00
+  assertion result.provisional_itsgf_tax_due = $0.00
+  assertion result.regional_deduction_amount = $16.00
+  assertion result.regional_bonus_amount = $40.00
+  assertion result.deductions_and_bonuses_amount = $76.00
+
+# Uno y Cinco sobre la misma participación. Se elige Uno.
+#[test]
+declaration scope Test_IPC12_OverlapHistoric:
+  result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_IPC12_OverlapHistoric:
+  definition result.net_gross_tax equals $100.00
+  definition result.foreign_tax_deduction equals $12.00
+  definition result.ceuta_melilla_bonus equals $8.00
+  definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.net_wealth equals $100.00
+  definition result.new_company_value equals $20.00
+  definition result.agricultural_investment_value equals $0.00
+  definition result.rural_land_value equals $0.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $20.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals [
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $20.00
+      -- agricultural_investment_value: $0.00
+      -- historic_company_value: $20.00
+      -- claims_new_company_deduction: true
+    }
+  ]
+  assertion result.provisional_ip_tax_due = $28.00
+  assertion result.provisional_itsgf_tax_due = $0.00
+  assertion result.regional_deduction_amount = $12.00
+  assertion result.regional_bonus_amount = $40.00
+  assertion result.deductions_and_bonuses_amount = $72.00
+
+# Con bienes distintos se conservan las tres bases.
+#[test]
+declaration scope Test_IPC12_DistinctCompanies:
+  result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_IPC12_DistinctCompanies:
+  definition result.net_gross_tax equals $100.00
+  definition result.foreign_tax_deduction equals $12.00
+  definition result.ceuta_melilla_bonus equals $8.00
+  definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.net_wealth equals $100.00
+  definition result.new_company_value equals $20.00
+  definition result.agricultural_investment_value equals $10.00
+  definition result.rural_land_value equals $0.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $10.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals []
+  assertion result.provisional_ip_tax_due = $12.00
+  assertion result.provisional_itsgf_tax_due = $0.00
+  assertion result.regional_deduction_amount = $28.00
+  assertion result.regional_bonus_amount = $40.00
+  assertion result.deductions_and_bonuses_amount = $88.00
+
+# El mismo bien figura en los tres totales. Se restan 15 de Uno una sola vez.
+#[test]
+declaration scope Test_IPC12_OverlapBoth:
+  result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_IPC12_OverlapBoth:
+  definition result.net_gross_tax equals $100.00
+  definition result.foreign_tax_deduction equals $12.00
+  definition result.ceuta_melilla_bonus equals $8.00
+  definition result.itsgf_quota_after_deductions equals $23.60
+  definition result.net_wealth equals $100.00
+  definition result.new_company_value equals $35.00
+  definition result.agricultural_investment_value equals $10.00
+  definition result.rural_land_value equals $3.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $5.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals [
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $15.00
+      -- agricultural_investment_value: $6.00
+      -- historic_company_value: $3.00
+      -- claims_new_company_deduction: false
+    }
+  ]
+  assertion result.provisional_ip_tax_due = $13.60
+  assertion result.provisional_itsgf_tax_due = $10.00
+  assertion result.regional_deduction_amount = $26.40
+  assertion result.regional_bonus_amount = $30.00
+  assertion result.deductions_and_bonuses_amount = $76.40
+
+# Tras excluir 600, Uno aporta 3.900 y Dos aporta 400.
+#[test]
+declaration scope Test_IPC12_OverlapBeforeCap:
+  result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_IPC12_OverlapBeforeCap:
+  definition result.net_gross_tax equals $8,020.00
+  definition result.foreign_tax_deduction equals $12.00
+  definition result.ceuta_melilla_bonus equals $8.00
+  definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.net_wealth equals $6,000.00
+  definition result.new_company_value equals $4,500.00
+  definition result.agricultural_investment_value equals $300.00
+  definition result.rural_land_value equals $0.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $0.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals [
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $600.00
+      -- agricultural_investment_value: $300.00
+      -- historic_company_value: $0.00
+      -- claims_new_company_deduction: false
+    }
+  ]
+  assertion result.provisional_ip_tax_due = $0.00
+  assertion result.provisional_itsgf_tax_due = $0.00
+  assertion result.regional_deduction_amount = $4,300.00
+  assertion result.regional_bonus_amount = $3,700.00
+  assertion result.deductions_and_bonuses_amount = $8,020.00
 ```

@@ -114,6 +114,12 @@ declaration scope IpGaliciaRegionalGrossTax:
   input liquidable_base content money
   output regional_gross_tax content money
 
+declaration structure IpGaliciaCompanyOverlap:
+  data new_company_value content money
+  data agricultural_investment_value content money
+  data historic_company_value content money
+  data claims_new_company_deduction content boolean
+
 declaration scope IpGaliciaRelief:
   input net_gross_tax content money
   input foreign_tax_deduction content money
@@ -126,6 +132,8 @@ declaration scope IpGaliciaRelief:
   input historic_building_value content money
   input historic_company_value content money
   input land_recovery_value content money
+  input company_overlaps content list of IpGaliciaCompanyOverlap
+  internal initial_deduction_amount content money
   output provisional_ip_tax_due content money
   output provisional_itsgf_tax_due content money
   output regional_deduction_amount content money
@@ -181,43 +189,67 @@ declaration asset_share content decimal
     else (decimal of (Money.min of wealth, (Money.positive of asset_value))) / (decimal of wealth)
 
 # ADR 080 §3, art. 13 ter.Uno–Seis
-declaration initial_deduction content money
-  depends on balance content money, wealth content money, company content money,
-    agricultural content money, rural content money, building content money,
-    historic content money, recovery content money
-  equals
-    let quota equals decimal of balance in
-    let startup_deduction equals
-      Decimal.min of 4000.0, (quota * 75% * (asset_share of company, wealth)) in
-    let other_share equals
-      (asset_share of agricultural, wealth) + (asset_share of rural, wealth)
-      + (asset_share of building, wealth) + (asset_share of historic, wealth)
-      + (asset_share of recovery, wealth) in
-    money of (Decimal.min of quota, (startup_deduction + quota * other_share))
+# Los importes de cada bien ya están incluidos en los totales de su apartado.
+declaration scope IpGaliciaCompanyExclusion:
+  input asset content IpGaliciaCompanyOverlap
+  output excluded_company content money
+  output excluded_agricultural content money
+  output excluded_historic content money
+
+scope IpGaliciaCompanyExclusion:
+  label other_deductions
+  definition excluded_company equals Money.positive of asset.new_company_value
+  exception other_deductions
+  definition excluded_company under condition asset.claims_new_company_deduction
+    consequence equals $0.00
+
+  label agricultural_deduction
+  definition excluded_agricultural equals $0.00
+  exception agricultural_deduction
+  definition excluded_agricultural under condition asset.claims_new_company_deduction
+    consequence equals Money.positive of asset.agricultural_investment_value
+
+  label historic_deduction
+  definition excluded_historic equals $0.00
+  exception historic_deduction
+  definition excluded_historic under condition asset.claims_new_company_deduction
+    consequence equals Money.positive of asset.historic_company_value
 
 declaration initial_bonus content money
   depends on balance content money
   equals money of ((decimal of balance) * 50%)
 
 scope IpGaliciaRelief:
+  definition initial_deduction_amount equals
+    let exclusions equals map each item among company_overlaps to
+      (output of IpGaliciaCompanyExclusion with { -- asset: item }) in
+    let company equals new_company_value
+      - (Money.sum of (map each row among exclusions to row.excluded_company)) in
+    let agricultural equals agricultural_investment_value
+      - (Money.sum of (map each row among exclusions to row.excluded_agricultural)) in
+    let historic equals historic_company_value
+      - (Money.sum of (map each row among exclusions to row.excluded_historic)) in
+    let quota equals decimal of (available_tax of net_gross_tax, foreign_tax_deduction, ceuta_melilla_bonus) in
+    let startup_deduction equals
+      Decimal.min of 4000.0, (quota * 75% * (asset_share of company, net_wealth)) in
+    let other_share equals
+      (asset_share of agricultural, net_wealth) + (asset_share of rural_land_value, net_wealth)
+      + (asset_share of historic_building_value, net_wealth) + (asset_share of historic, net_wealth)
+      + (asset_share of land_recovery_value, net_wealth) in
+    money of (Decimal.min of quota, (startup_deduction + quota * other_share))
+
   # ADR 080 §4, DT 3.Dos
   definition provisional_ip_tax_due equals
     let balance equals available_tax of net_gross_tax, foreign_tax_deduction, ceuta_melilla_bonus in
-    let deduction equals initial_deduction of balance, net_wealth, new_company_value,
-      agricultural_investment_value, rural_land_value, historic_building_value,
-      historic_company_value, land_recovery_value in
-    Money.positive of (balance - deduction - (initial_bonus of balance))
+    Money.positive of (balance - initial_deduction_amount - (initial_bonus of balance))
 
   definition provisional_itsgf_tax_due equals
     Money.positive of (itsgf_quota_after_deductions - provisional_ip_tax_due)
 
   definition regional_deduction_amount equals
     let balance equals available_tax of net_gross_tax, foreign_tax_deduction, ceuta_melilla_bonus in
-    let deduction equals initial_deduction of balance, net_wealth, new_company_value,
-      agricultural_investment_value, rural_land_value, historic_building_value,
-      historic_company_value, land_recovery_value in
     let excess_amount equals Money.positive of (provisional_itsgf_tax_due - (initial_bonus of balance)) in
-    Money.positive of (deduction - excess_amount)
+    Money.positive of (initial_deduction_amount - excess_amount)
 
   definition regional_bonus_amount equals
     let balance equals available_tax of net_gross_tax, foreign_tax_deduction, ceuta_melilla_bonus in

@@ -4,7 +4,7 @@
 
 # Oracle ciego — W7-IPC-12
 
-Casos calculados manualmente desde la spec congelada, ADR 080 y las fuentes fijadas. No se consultó código ni pruebas del Coder.
+Los 27 casos originales se calcularon manualmente desde la spec congelada, ADR 080 y las fuentes fijadas. No se consultó código ni pruebas del Coder.
 
 ```catala
 #[test]
@@ -253,6 +253,7 @@ scope Test_W7_IPC_12_ReliefZeroInputs_Oracle:
   definition result.ceuta_melilla_bonus equals $0.00
   definition result.itsgf_quota_after_deductions equals $0.00
   definition result.net_wealth equals $0.00
+  definition result.company_overlaps equals []
   definition result.new_company_value equals $0.00
   definition result.agricultural_investment_value equals $0.00
   definition result.rural_land_value equals $0.00
@@ -265,5 +266,110 @@ scope Test_W7_IPC_12_ReliefZeroInputs_Oracle:
   assertion result.regional_bonus_amount = $50,000.00
   assertion result.deductions_and_bonuses_amount = $50,000.00
 
+```
 
+## Regresiones de A26 · Art. 13 ter.Uno, Dos y Cinco
+
+Casos añadidos durante la corrección, fuera de la ronda ciega original.
+
+```catala
+
+# Uno absorbe la participación. 1.000 × 75 % × 18.000 / 100.000 = 135.
+#[test]
+declaration scope Test_W7_IPC_12_ClaimStartupOverAgriculture_Oracle:
+  output result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_W7_IPC_12_ClaimStartupOverAgriculture_Oracle:
+  definition result.net_gross_tax equals $1,000.00
+  definition result.foreign_tax_deduction equals $0.00
+  definition result.ceuta_melilla_bonus equals $0.00
+  definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.net_wealth equals $100,000.00
+  definition result.new_company_value equals $18,000.00
+  definition result.agricultural_investment_value equals $12,000.00
+  definition result.rural_land_value equals $0.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $0.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals [
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $18,000.00
+      -- agricultural_investment_value: $12,000.00
+      -- historic_company_value: $0.00
+      -- claims_new_company_deduction: true
+    }
+  ]
+  assertion result.provisional_ip_tax_due = $365.00
+  assertion result.provisional_itsgf_tax_due = $0.00
+  assertion result.regional_deduction_amount = $135.00
+  assertion result.regional_bonus_amount = $500.00
+  assertion result.deductions_and_bonuses_amount = $635.00
+
+# Cinco y el resto de Uno. (400 + 101 × 75 %) / 300 = 1,585833… → 1,59.
+#[test]
+declaration scope Test_W7_IPC_12_ClaimHistoricOverStartup_Oracle:
+  output result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_W7_IPC_12_ClaimHistoricOverStartup_Oracle:
+  definition result.net_gross_tax equals $100.00
+  definition result.foreign_tax_deduction equals $0.00
+  definition result.ceuta_melilla_bonus equals $0.00
+  definition result.itsgf_quota_after_deductions equals $0.00
+  definition result.net_wealth equals $30,000.00
+  definition result.new_company_value equals $1,100.00
+  definition result.agricultural_investment_value equals $0.00
+  definition result.rural_land_value equals $0.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $400.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals [
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $999.00
+      -- agricultural_investment_value: $0.00
+      -- historic_company_value: $400.00
+      -- claims_new_company_deduction: false
+    }
+  ]
+  assertion result.provisional_ip_tax_due = $48.41
+  assertion result.provisional_itsgf_tax_due = $0.00
+  assertion result.regional_deduction_amount = $1.59
+  assertion result.regional_bonus_amount = $50.00
+  assertion result.deductions_and_bonuses_amount = $51.59
+
+# Uno 1.500, Dos 200 y Cinco 600. El ITSGF agota los 5.000 de bonificación y resta otros 300.
+#[test]
+declaration scope Test_W7_IPC_12_DifferentElections_Oracle:
+  output result scope Ip_galicia.IpGaliciaRelief
+
+scope Test_W7_IPC_12_DifferentElections_Oracle:
+  definition result.net_gross_tax equals $10,000.00
+  definition result.foreign_tax_deduction equals $0.00
+  definition result.ceuta_melilla_bonus equals $0.00
+  definition result.itsgf_quota_after_deductions equals $8,000.00
+  definition result.net_wealth equals $1,000,000.00
+  definition result.new_company_value equals $300,000.00
+  definition result.agricultural_investment_value equals $100,000.00
+  definition result.rural_land_value equals $0.00
+  definition result.historic_building_value equals $0.00
+  definition result.historic_company_value equals $60,000.00
+  definition result.land_recovery_value equals $0.00
+  definition result.company_overlaps equals [
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $150,000.00
+      -- agricultural_investment_value: $80,000.00
+      -- historic_company_value: $0.00
+      -- claims_new_company_deduction: true
+    };
+    Ip_galicia.IpGaliciaCompanyOverlap {
+      -- new_company_value: $100,000.00
+      -- agricultural_investment_value: $0.00
+      -- historic_company_value: $60,000.00
+      -- claims_new_company_deduction: false
+    }
+  ]
+  assertion result.provisional_ip_tax_due = $2,700.00
+  assertion result.provisional_itsgf_tax_due = $5,300.00
+  assertion result.regional_deduction_amount = $2,000.00
+  assertion result.regional_bonus_amount = $0.00
+  assertion result.deductions_and_bonuses_amount = $2,000.00
 ```
