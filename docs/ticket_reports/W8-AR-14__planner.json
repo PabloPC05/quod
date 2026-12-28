@@ -1,0 +1,38 @@
+{
+  "ticket_id": "W8-AR-14",
+  "role": "planner",
+  "module": "Isd_aragon_donation_business",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "60 años",
+    "50 %",
+    "2 años",
+    "3 periodos",
+    "1 trabajador",
+    "5 años",
+    "3 grados",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ARAGON 132-1, CCAA_ARAGON 132-3, CCAA_ARAGON 132-4",
+      "summary": "Excluir art. 20.6 en la misma opción. Negocio sin edad mínima. En participaciones exigir dirección efectiva remunerada superior al 50 % por adquirente o miembro admitido distinto del donante, además de reglas especiales para terceros.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_aragon_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W8-CT-29",
+  "role": "planner",
+  "module": "Isd_cataluna_donation_protected",
+  "thresholds_verified": [
+    "$0.00",
+    "90 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-22",
+      "summary": "Solo sobre exceso sujeto al ISD, admitiendo patrimonios de la ley estatal y del Código civil catalán.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_donation_protected.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

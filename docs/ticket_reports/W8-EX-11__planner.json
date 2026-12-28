@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W8-EX-11",
+  "role": "planner",
+  "module": "Isd_extremadura_donation_farm",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_EXTREMADURA 28, CCAA_EXTREMADURA 32",
+      "summary": "Elevar al 99 % la reducción agraria admisible. Impedir doble ventaja por naturaleza, opción conjunta con 25, minoración sustancial y concurrencia con la bonificación del 30.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_extremadura_donation_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

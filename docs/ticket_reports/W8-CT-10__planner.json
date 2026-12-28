@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W8-CT-10",
+  "role": "planner",
+  "module": "Isd_cataluna_inheritance_shares",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "97 %",
+    "5 %",
+    "20 %",
+    "50 %",
+    "3 grados",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-10, CCAA_CATALUNA_PRE2027_A 631-11, CCAA_CATALUNA_PRE2027_A 631-14",
+      "summary": "95 % o 97 % en laboral. Sin IIC. Proporción por cada nivel de activos netos necesarios sobre patrimonio neto. Dirección efectiva remunerada desde el 50 % con exclusiones y cómputo familiar.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_inheritance_shares.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W8-IB-11",
+  "role": "planner",
+  "module": "Isd_illes_balears_inheritance_vehicle",
+  "thresholds_verified": [
+    "$0.00",
+    "50 %",
+    "25 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 32 bis",
+      "summary": "Aplicar clasificación ambiental cero o ECO por vehículo para cónyuge, ascendientes o descendientes.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_inheritance_vehicle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

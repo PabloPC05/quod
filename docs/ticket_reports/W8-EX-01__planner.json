@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W8-EX-01",
+  "role": "planner",
+  "module": "Isd_extremadura_common_rules",
+  "thresholds_verified": [
+    "$0.00",
+    "$3,000.00",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_EXTREMADURA 31",
+      "summary": "Equiparar pareja por certificado o documento público. Admitir arras entre particulares hasta 3.000 €. Exigir opción expresa y aplicada en plazo para condiciones futuras, incluida prórroga concedida. Regularizar en la misma oficina.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_extremadura_common_rules.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

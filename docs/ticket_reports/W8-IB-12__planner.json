@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W8-IB-12",
+  "role": "planner",
+  "module": "Isd_illes_balears_inheritance_base",
+  "thresholds_verified": [
+    "$0.00",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 20",
+      "summary": "Restar a la base individual los importes exactos compatibles y el remanente estatal no desplazado, con suelo cero. Publicar diferencia firmada frente a la base estatal y base teórica conforme al ADR 084 §1. Propias de 28, 28 bis, 28 ter y 32, las demás según el apartado 2.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_inheritance_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

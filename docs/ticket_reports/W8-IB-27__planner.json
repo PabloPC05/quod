@@ -1,0 +1,35 @@
+{
+  "ticket_id": "W8-IB-27",
+  "role": "planner",
+  "module": "Isd_illes_balears_donation_tax",
+  "thresholds_verified": [
+    "$0.00",
+    "100 %",
+    "60 %",
+    "35 %",
+    "7 %",
+    "2 grados",
+    "3 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 53 ter, CCAA_ILLES_BALEARS 54, CCAA_ILLES_BALEARS 55",
+      "summary": "Sobre el saldo tras deducciones estatales, aplicar 100 %, 60 % o 35 %. Si falla el inmueble solo I y II pueden deducir el exceso positivo sobre el 7 % de BL. El origen de fondos acreditado en escritura condiciona todas las vías. Restar ingresos a cuenta.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

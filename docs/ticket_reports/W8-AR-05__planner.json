@@ -1,0 +1,33 @@
+{
+  "ticket_id": "W8-AR-05",
+  "role": "planner",
+  "module": "Isd_aragon_inheritance_personal",
+  "thresholds_verified": [
+    "$0.00",
+    "18 años",
+    "$3,000,000.00",
+    "65 %",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ARAGON 131-1, CCAA_ARAGON 131-2, CCAA_ARAGON 131-11",
+      "summary": "Hijo menor hasta tres millones. Discapacidad desde el 65 % o muerte por causa cualificada con vínculo exigido, base íntegra. Limitar el agregado al saldo de base.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_aragon_inheritance_personal.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

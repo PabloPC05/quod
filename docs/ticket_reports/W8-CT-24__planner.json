@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W8-CT-24",
+  "role": "planner",
+  "module": "Isd_cataluna_donation_employee_shares",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "10 años",
+    "5 años",
+    "65 años",
+    "5 %",
+    "20 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-8, CCAA_CATALUNA_PRE2027_A 632-9, CCAA_CATALUNA_PRE2027_A 632-10",
+      "summary": "Sin parentesco de 632-5, añadir a 632-6.1 vinculación y dirección. Capital posterior estrictamente superior al 50 % incluso en laboral. Sin patrimonialidad durante mantenimiento.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_donation_employee_shares.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

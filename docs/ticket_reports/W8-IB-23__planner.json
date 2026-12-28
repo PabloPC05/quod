@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W8-IB-23",
+  "role": "planner",
+  "module": "Isd_illes_balears_donation_home",
+  "thresholds_verified": [
+    "$0.00",
+    "$270,151.20",
+    "100 %",
+    "99 %",
+    "65 %",
+    "33 %",
+    "6 meses",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 48, CCAA_ILLES_BALEARS 49, CCAA_ILLES_BALEARS 50",
+      "summary": "Controlar el mayor valor real o declarado. Excepciones al primer destino por discapacidad o familia. Dinero en escritura y adquisición en seis meses, acumulando ascendientes. El 48 excluye tanto 49 como 50.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

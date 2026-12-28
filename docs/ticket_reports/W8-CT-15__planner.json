@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W8-CT-15",
+  "role": "planner",
+  "module": "Isd_cataluna_inheritance_heritage",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "5 años",
+    "3 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-25, CCAA_CATALUNA_PRE2027_A 631-26",
+      "summary": "Bienes calificados e inscritos o exentos comprendidos. Excepción por muerte o adquisición gratuita de Generalitat o ente local territorial catalán. Familia hasta colaterales de tercero.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_inheritance_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

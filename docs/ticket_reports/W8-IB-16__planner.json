@@ -1,0 +1,29 @@
+{
+  "ticket_id": "W8-IB-16",
+  "role": "planner",
+  "module": "Isd_illes_balears_inheritance_tax",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 37, CCAA_ILLES_BALEARS 39",
+      "summary": "Deducciones estatales sobre bonificada. Restar liquidaciones parciales y demás ingresos a cuenta a la líquida. Sin deducción del derogado 38.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_inheritance_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

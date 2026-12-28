@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W8-CT-19",
+  "role": "planner",
+  "module": "Isd_cataluna_inheritance_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$50,000.00",
+    "$150,000.00",
+    "$400,000.00",
+    "$800,000.00",
+    "$500,000.00",
+    "$2,000,000.00",
+    "$4,000,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 633-1, CCAA_CATALUNA_PRE2027_A 633-3",
+      "summary": "Cortes superiores de tarifa convertidos en anchuras. Aplicar coeficiente propio por patrimonio y grupo a la íntegra teórica antes de imputar cuota actual. Ayuda mutua solo a efectos de coeficiente. Publicar escala en Fiscal_math.ScaleBracket y contrastar la íntegra en cada corte con la columna de cuota publicada.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_inheritance_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

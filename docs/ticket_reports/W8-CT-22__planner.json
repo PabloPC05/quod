@@ -1,0 +1,35 @@
+{
+  "ticket_id": "W8-CT-22",
+  "role": "planner",
+  "module": "Isd_cataluna_donation_business",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "3 grados",
+    "10 años",
+    "5 años",
+    "65 años",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-2, CCAA_CATALUNA_PRE2027_A 632-3, CCAA_CATALUNA_PRE2027_A 632-4",
+      "summary": "Actividad habitual personal y directa, cese y mínimo del 50 % depurado. Admitir jubilación agraria anticipada, edad o incapacidad. Permanencia y subrogación según apartado aplicable.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

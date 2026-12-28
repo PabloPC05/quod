@@ -1,0 +1,31 @@
+{
+  "ticket_id": "W8-CT-07",
+  "role": "planner",
+  "module": "Isd_cataluna_business_assets",
+  "thresholds_verified": [
+    "$0.00",
+    "1 trabajador",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-7, CCAA_CATALUNA_PRE2027_A 631-8, CCAA_CATALUNA_PRE2027_A 631-13",
+      "summary": "Aplicar afectación parcial efectiva. Excluir uso privado, ocio y activos financieros indicados. Arrendamiento con al menos un empleado laboral a jornada completa.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_business_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

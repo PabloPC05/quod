@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W8-CT-25",
+  "role": "planner",
+  "module": "Isd_cataluna_donation_investment",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "$200,000.00",
+    "$400,000.00",
+    "33 %",
+    "6 meses",
+    "1 mes",
+    "$500,000.00",
+    "$3,000,000.00",
+    "$1,000,000.00",
+    "50 %",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-11, CCAA_CATALUNA_PRE2027_A 632-12, CCAA_CATALUNA_PRE2027_A 632-13",
+      "summary": "Acumular ascendientes y limitar la reducción, no su base. Exigir escritura finalista, inversión en plazo, doble domicilio, patrimonio y volumen. Aplicar excepción social de participaciones y permanencia.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_donation_investment.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

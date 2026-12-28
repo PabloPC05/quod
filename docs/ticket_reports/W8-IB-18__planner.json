@@ -1,0 +1,33 @@
+{
+  "ticket_id": "W8-IB-18",
+  "role": "planner",
+  "module": "Isd_illes_balears_donation_business",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "99 %",
+    "5 años",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 41, CCAA_ILLES_BALEARS 42, CCAA_ILLES_BALEARS 43",
+      "summary": "Elegir 95 % o 99 % con mantenimiento adicional de plantilla media total. Opciones incompatibles sobre el mismo activo.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

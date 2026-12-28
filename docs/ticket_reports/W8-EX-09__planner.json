@@ -1,0 +1,40 @@
+{
+  "ticket_id": "W8-EX-09",
+  "role": "planner",
+  "module": "Isd_extremadura_donation_investment",
+  "thresholds_verified": [
+    "$0.00",
+    "3 grados",
+    "18 años",
+    "99 %",
+    "$10,000.00",
+    "$300,000.00",
+    "$450,000.00",
+    "50 %",
+    "6 meses",
+    "5 años",
+    "|2026-08-05|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_EXTREMADURA 24",
+      "summary": "Hasta tercer grado. Reducir el 99 % de la base disponible acumulada de todos los donantes. Escritura si supera 10.000 €. Para acciones exigir SA o SL, dirección y al menos la mitad del capital. Control de vigencia desde 2026-08-05. Para devengos anteriores devolver version_applicable falso y excluir resultados de la composición hasta disponer de la versión anterior fijada.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_extremadura_donation_investment.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

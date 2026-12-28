@@ -1,0 +1,44 @@
+{
+  "ticket_id": "W8-CT-14",
+  "role": "planner",
+  "module": "Isd_cataluna_inheritance_farm",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "99 %",
+    "40 años",
+    "150 horas",
+    "2 años",
+    "50 %",
+    "25 %",
+    "0,5 UTA",
+    "5 %",
+    "20 %",
+    "5 años",
+    "3 grados",
+    "|2026-05-23|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-22, CCAA_CATALUNA_PRE2027_A 631-23, CCAA_CATALUNA_PRE2027_A 631-24",
+      "summary": "95 % o 99 % para joven responsable con formación. Probar profesionalidad, control de persona jurídica, titularidad desmembrada y proporción en participaciones. Excluir opción empresarial incompatible. Permanencia según ADR 084 §5. Control de vigencia desde 2026-05-23. Para devengos anteriores devolver version_applicable falso y excluir resultados de la composición hasta disponer de la versión anterior fijada.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_inheritance_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

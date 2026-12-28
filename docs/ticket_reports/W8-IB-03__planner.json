@@ -1,0 +1,25 @@
+{
+  "ticket_id": "W8-IB-03",
+  "role": "planner",
+  "module": "Isd_illes_balears_partnership",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 60",
+      "summary": "Reconocer registro público análogo incluso de otros Estados. Extender reducciones, cuantías, coeficientes y beneficios en cuota. Separar derechos del superviviente.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_partnership.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

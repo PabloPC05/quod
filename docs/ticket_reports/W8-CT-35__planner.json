@@ -1,0 +1,29 @@
+{
+  "ticket_id": "W8-CT-35",
+  "role": "planner",
+  "module": "Isd_cataluna_donation_tax",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 633-3",
+      "summary": "Conservar la cuota de donaciones tras coeficiente y aplicar partidas estatales y anticipos. La bonificación del 633-4 es sucesoria.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_cataluna_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

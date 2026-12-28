@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W8-IB-09",
+  "role": "planner",
+  "module": "Isd_illes_balears_inheritance_repeat",
+  "thresholds_verified": [
+    "$0.00",
+    "12 años",
+    "2 transmisiones"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 31",
+      "summary": "En segunda y posteriores transmisiones al descendiente dentro de doce años descontar el impuesto satisfecho por los mismos bienes o sustitutos de igual valor.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$D\"/isd_illes_balears_inheritance_repeat.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}
