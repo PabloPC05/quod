@@ -146,7 +146,8 @@ scope IivtnuRealIncrease:
   definition real_increase_exact equals
     match land_share with pattern
     -- Absent: Absent
-    -- Present content share: Present content ((decimal of (transfer_value - acquisition_value)) * share)
+    -- Present content share:
+      Present content (((decimal of transfer_value) - (decimal of acquisition_value)) * share)
   definition real_increase equals
     match real_increase_exact with pattern
     -- Absent: Absent

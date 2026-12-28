@@ -386,7 +386,7 @@ scope ItpajdNotarialDuty:
   consequence equals
     match secured_amount with pattern
     -- Present content guarantee: guarantee
-    -- Absent: loan_principal + annual_interest_amount * 3
+    -- Absent: money of ((decimal of loan_principal) + (decimal of annual_interest_amount) * 3.0)
 
   definition applicable_rate equals
     if subject_to_variable_duty then
@@ -429,6 +429,7 @@ scope ItpajdNotarialDuty:
     -- Absent: $0
     -- Present content certified: certified
 
-  definition variable_duty equals (variable_taxable_base - exempt_variable_base) * applicable_rate
+  definition variable_duty equals
+    money of (((decimal of variable_taxable_base) - (decimal of exempt_variable_base)) * applicable_rate)
   definition notarial_duty equals fixed_duty + variable_duty
 ```

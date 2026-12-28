@@ -200,10 +200,11 @@ scope IsdInheritanceTaxableBase:
 
   definition household_effects equals money of net_effects
   definition net_estate_exact equals
-    (decimal of (gross_estate + common_additions - deductible_charges
-                  - deductible_debts - deductible_expenses)) + net_effects
+    (decimal of gross_estate) + (decimal of common_additions)
+    - (decimal of deductible_charges) - (decimal of deductible_debts)
+    - (decimal of deductible_expenses) + net_effects
   definition net_estate equals money of net_estate_exact
   definition taxable_base equals
     money of (net_estate_exact * inheritance_share
-              + (decimal of (individual_additions + accumulated_life_insurance)))
+              + (decimal of individual_additions) + (decimal of accumulated_life_insurance))
 ```

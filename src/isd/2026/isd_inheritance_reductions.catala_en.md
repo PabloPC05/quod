@@ -218,6 +218,7 @@ scope IsdInheritanceReductions:
   definition family_business_reduction equals money of business_reduction_exact
   definition taxable_base_after_state_reductions equals
     money of (Decimal.max of 0.0,
-      ((decimal of (taxable_base - relationship_reduction - disability_reduction
-                    - life_insurance_reduction)) - home_reduction_exact - business_reduction_exact))
+      ((decimal of taxable_base) - (decimal of relationship_reduction)
+       - (decimal of disability_reduction) - (decimal of life_insurance_reduction)
+       - home_reduction_exact - business_reduction_exact))
 ```

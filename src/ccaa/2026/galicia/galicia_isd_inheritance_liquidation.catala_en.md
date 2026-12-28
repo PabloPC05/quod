@@ -361,8 +361,10 @@ scope GaliciaIsdInheritanceLiquidation:
   consequence equals Money.max of $0, (taxable_base - previous_disability_reduction)
 
   definition reduced_taxable_base equals
-    Money.max of $0, (taxable_base - relationship_reduction - disability_reduction
-                      - life_insurance_reduction - other_compatible_reductions)
+    money of (Decimal.max of 0.0,
+      ((decimal of taxable_base) - (decimal of relationship_reduction)
+       - (decimal of disability_reduction) - (decimal of life_insurance_reduction)
+       - (decimal of other_compatible_reductions)))
   definition theoretical_taxable_base equals reduced_taxable_base + accumulated_previous_taxable_bases
 
   definition tariff_scope.taxable_base equals theoretical_taxable_base
