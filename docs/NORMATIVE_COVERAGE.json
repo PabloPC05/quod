@@ -50,10 +50,10 @@
         "with_module_of_total": 22.3
       },
       "norm_precepts": {
-        "auditado": 19,
-        "auditado_with_auditor_report": 17,
+        "auditado": 21,
+        "auditado_with_auditor_report": 19,
         "computational": 91,
-        "contrastado": 2,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -98,10 +98,10 @@
         "with_module_of_total": 20.3
       },
       "norm_precepts": {
-        "auditado": 22,
-        "auditado_with_auditor_report": 22,
+        "auditado": 24,
+        "auditado_with_auditor_report": 24,
         "computational": 108,
-        "contrastado": 2,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 10,
         "no_computacional_auto": 10,
@@ -146,10 +146,10 @@
         "with_module_of_total": 35.1
       },
       "norm_precepts": {
-        "auditado": 32,
-        "auditado_with_auditor_report": 32,
+        "auditado": 34,
+        "auditado_with_auditor_report": 34,
         "computational": 91,
-        "contrastado": 2,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -218,10 +218,10 @@
         "with_module_of_total": 39.8
       },
       "norm_precepts": {
-        "auditado": 34,
-        "auditado_with_auditor_report": 34,
+        "auditado": 37,
+        "auditado_with_auditor_report": 37,
         "computational": 91,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 2,
         "no_computacional_auto": 2,
@@ -266,10 +266,10 @@
         "with_module_of_total": 17.6
       },
       "norm_precepts": {
-        "auditado": 2,
-        "auditado_with_auditor_report": 2,
+        "auditado": 6,
+        "auditado_with_auditor_report": 6,
         "computational": 31,
-        "contrastado": 4,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -362,10 +362,10 @@
         "with_module_of_total": 12.5
       },
       "norm_precepts": {
-        "auditado": 10,
-        "auditado_with_auditor_report": 10,
+        "auditado": 11,
+        "auditado_with_auditor_report": 11,
         "computational": 65,
-        "contrastado": 1,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 23,
         "no_computacional_auto": 23,
@@ -410,10 +410,10 @@
         "with_module_of_total": 13.8
       },
       "norm_precepts": {
-        "auditado": 18,
-        "auditado_with_auditor_report": 16,
+        "auditado": 23,
+        "auditado_with_auditor_report": 21,
         "computational": 162,
-        "contrastado": 5,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
@@ -458,10 +458,10 @@
         "with_module_of_total": 13.5
       },
       "norm_precepts": {
-        "auditado": 4,
-        "auditado_with_auditor_report": 2,
+        "auditado": 7,
+        "auditado_with_auditor_report": 5,
         "computational": 44,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
@@ -506,10 +506,10 @@
         "with_module_of_total": 21.1
       },
       "norm_precepts": {
-        "auditado": 25,
-        "auditado_with_auditor_report": 25,
+        "auditado": 28,
+        "auditado_with_auditor_report": 28,
         "computational": 121,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 12,
@@ -602,10 +602,10 @@
         "with_module_of_total": 20.1
       },
       "norm_precepts": {
-        "auditado": 28,
-        "auditado_with_auditor_report": 28,
+        "auditado": 31,
+        "auditado_with_auditor_report": 31,
         "computational": 149,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
@@ -650,10 +650,10 @@
         "with_module_of_total": 8.1
       },
       "norm_precepts": {
-        "auditado": 5,
-        "auditado_with_auditor_report": 5,
+        "auditado": 8,
+        "auditado_with_auditor_report": 8,
         "computational": 95,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 4,
         "no_computacional_auto": 4,
@@ -698,10 +698,10 @@
         "with_module_of_total": 41.5
       },
       "norm_precepts": {
-        "auditado": 36,
-        "auditado_with_auditor_report": 31,
+        "auditado": 39,
+        "auditado_with_auditor_report": 34,
         "computational": 87,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 7,
         "no_computacional_auto": 7,
@@ -746,10 +746,10 @@
         "with_module_of_total": 18.2
       },
       "norm_precepts": {
-        "auditado": 3,
-        "auditado_with_auditor_report": 3,
+        "auditado": 6,
+        "auditado_with_auditor_report": 6,
         "computational": 30,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -869,10 +869,10 @@
       "ccaa": "andalucia",
       "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
       "counts": {
-        "auditado": 19,
-        "auditado_with_auditor_report": 17,
+        "auditado": 21,
+        "auditado_with_auditor_report": 19,
         "computational": 91,
-        "contrastado": 2,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -913,10 +913,10 @@
       "ccaa": "aragon",
       "commit": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
       "counts": {
-        "auditado": 22,
-        "auditado_with_auditor_report": 22,
+        "auditado": 24,
+        "auditado_with_auditor_report": 24,
         "computational": 108,
-        "contrastado": 2,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 10,
         "no_computacional_auto": 10,
@@ -957,10 +957,10 @@
       "ccaa": "asturias",
       "commit": "f5bc52e42410dd553485148208fe2b952c8d15cc",
       "counts": {
-        "auditado": 32,
-        "auditado_with_auditor_report": 32,
+        "auditado": 34,
+        "auditado_with_auditor_report": 34,
         "computational": 91,
-        "contrastado": 2,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1024,10 +1024,10 @@
       "ccaa": "canarias",
       "commit": "7951aeec6dd13c96af46133e271ba20e790e01e2",
       "counts": {
-        "auditado": 34,
-        "auditado_with_auditor_report": 34,
+        "auditado": 37,
+        "auditado_with_auditor_report": 37,
         "computational": 91,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 2,
         "no_computacional_auto": 2,
@@ -1068,10 +1068,10 @@
       "ccaa": "cantabria",
       "commit": "b0a707d5bcda0b0fbd8c44276ecee5cce047b603",
       "counts": {
-        "auditado": 2,
-        "auditado_with_auditor_report": 2,
+        "auditado": 6,
+        "auditado_with_auditor_report": 6,
         "computational": 31,
-        "contrastado": 4,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -1156,10 +1156,10 @@
       "ccaa": "castilla_y_leon",
       "commit": "fc8b325b6bc25f43f1be19f97fd7af0dec512274",
       "counts": {
-        "auditado": 10,
-        "auditado_with_auditor_report": 10,
+        "auditado": 11,
+        "auditado_with_auditor_report": 11,
         "computational": 65,
-        "contrastado": 1,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 23,
         "no_computacional_auto": 23,
@@ -1200,10 +1200,10 @@
       "ccaa": "cataluna",
       "commit": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
       "counts": {
-        "auditado": 18,
-        "auditado_with_auditor_report": 16,
+        "auditado": 23,
+        "auditado_with_auditor_report": 21,
         "computational": 162,
-        "contrastado": 5,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
@@ -1255,10 +1255,10 @@
       "ccaa": "comunitat_valenciana",
       "commit": "fe91e63d31181f172770bac1a8323c7060837d8b",
       "counts": {
-        "auditado": 4,
-        "auditado_with_auditor_report": 2,
+        "auditado": 7,
+        "auditado_with_auditor_report": 5,
         "computational": 44,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
@@ -1299,10 +1299,10 @@
       "ccaa": "extremadura",
       "commit": "63d32a0bcea7b274aeb235759cbe7879c99d2eb1",
       "counts": {
-        "auditado": 25,
-        "auditado_with_auditor_report": 25,
+        "auditado": 28,
+        "auditado_with_auditor_report": 28,
         "computational": 121,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 12,
@@ -1387,10 +1387,10 @@
       "ccaa": "illes_balears",
       "commit": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
       "counts": {
-        "auditado": 28,
-        "auditado_with_auditor_report": 28,
+        "auditado": 31,
+        "auditado_with_auditor_report": 31,
         "computational": 149,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
@@ -1431,10 +1431,10 @@
       "ccaa": "la_rioja",
       "commit": "6342b51e829deabc0e0147bf848b84ec08e7c152",
       "counts": {
-        "auditado": 5,
-        "auditado_with_auditor_report": 5,
+        "auditado": 8,
+        "auditado_with_auditor_report": 8,
         "computational": 95,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 4,
         "no_computacional_auto": 4,
@@ -1475,10 +1475,10 @@
       "ccaa": "madrid",
       "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
       "counts": {
-        "auditado": 36,
-        "auditado_with_auditor_report": 31,
+        "auditado": 39,
+        "auditado_with_auditor_report": 34,
         "computational": 87,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 7,
         "no_computacional_auto": 7,
@@ -1519,10 +1519,10 @@
       "ccaa": "murcia",
       "commit": "902fb303105ff498f4a69fb57d09f814e1c0e1d5",
       "counts": {
-        "auditado": 3,
-        "auditado_with_auditor_report": 3,
+        "auditado": 6,
+        "auditado_with_auditor_report": 6,
         "computational": 30,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -1651,10 +1651,10 @@
       "ccaa": null,
       "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
       "counts": {
-        "auditado": 31,
-        "auditado_with_auditor_report": 31,
+        "auditado": 34,
+        "auditado_with_auditor_report": 34,
         "computational": 44,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 3,
         "no_computacional_auto": 3,
@@ -1739,10 +1739,10 @@
       "ccaa": null,
       "commit": "c2cc9ecb6242d1373af936120148aeb96a6d8b77",
       "counts": {
-        "auditado": 0,
-        "auditado_with_auditor_report": 0,
+        "auditado": 3,
+        "auditado_with_auditor_report": 3,
         "computational": 70,
-        "contrastado": 6,
+        "contrastado": 3,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
@@ -2788,10 +2788,10 @@
       "ccaa": null,
       "commit": "5ff27c7b74a8837d591657e8813cc924725c55bf",
       "counts": {
-        "auditado": 0,
-        "auditado_with_auditor_report": 0,
+        "auditado": 1,
+        "auditado_with_auditor_report": 1,
         "computational": 265,
-        "contrastado": 3,
+        "contrastado": 2,
         "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
@@ -3011,8 +3011,8 @@
     "7": {
       "label": "Oleada 7",
       "modules_by_state": {
-        "auditado": 0,
-        "contrastado": 24,
+        "auditado": 18,
+        "contrastado": 6,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -3025,8 +3025,8 @@
       "modules_with_effective_catala": 24,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 0,
-        "contrastado": 59,
+        "auditado": 44,
+        "contrastado": 15,
         "en_curso": 0,
         "pendiente": 0,
         "validado_aeat": 0
@@ -3491,7 +3491,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_andalucia",
               "module_path": "src/ip/2026/ip_andalucia.catala_en.md",
               "ticket_ids": [
@@ -3501,7 +3501,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "60a8df972a4a9f39eae505bfd043fb412a148173fb80df737d22bd1ba3f3a109",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento para los contribuyentes con discapacidad."
         },
         "art-9": {
@@ -3535,7 +3535,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_andalucia",
               "module_path": "src/ip/2026/ip_andalucia.catala_en.md",
               "ticket_ids": [
@@ -3545,7 +3545,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3ee569280279efd7d161b48debf2410559ea4c4301b43599181c748e3ef77325",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Régimen aplicable al impuesto sobre el patrimonio durante la vigencia del impuesto temporal de solidaridad de las grandes fortunas."
         }
       },
@@ -4006,7 +4006,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_aragon",
               "module_path": "src/ip/2026/ip_aragon.catala_en.md",
               "ticket_ids": [
@@ -4016,7 +4016,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7f7d4000c3fcba360964bfc792f7161ebd7bedf51a9cae38a5e0558d0180a6db",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
         },
         "art-150-2": {
@@ -4028,7 +4028,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_aragon",
               "module_path": "src/ip/2026/ip_aragon.catala_en.md",
               "ticket_ids": [
@@ -4038,7 +4038,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "32c56237a48029471a6ad044c0449b37b012f42ff6023df0de1498a9273f40b3",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento."
         },
         "art-160-1": {
@@ -4587,7 +4587,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_asturias",
               "module_path": "src/ip/2026/ip_asturias.catala_en.md",
               "ticket_ids": [
@@ -4597,7 +4597,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6d4864f803fe719cf29b9efb6290d2a461d98c77513c0a220dee529ff426f42d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Escala aplicable a la base liquidable."
         },
         "art-16": {
@@ -4609,7 +4609,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_asturias",
               "module_path": "src/ip/2026/ip_asturias.catala_en.md",
               "ticket_ids": [
@@ -4619,7 +4619,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "aebee2608935e5fa4565fb3651d66027cab4bd6f4095abedc6ef0f3306bce558",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
         },
         "art-2": {
@@ -5039,7 +5039,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cantabria",
               "module_path": "src/ip/2026/ip_cantabria.catala_en.md",
               "ticket_ids": [
@@ -5049,7 +5049,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ba24d35ea1487ee3fb44f1e9c7c5b2db3fd1479f3da7209a9cfdb1fd84e89901",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento del Impuesto sobre el Patrimonio."
         },
         "art-4": {
@@ -5061,7 +5061,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cantabria",
               "module_path": "src/ip/2026/ip_cantabria.catala_en.md",
               "ticket_ids": [
@@ -5071,7 +5071,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "af341e1434e517ea7350f691913490552ecb7c44ba5989e3135517d2ddf9e99b",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tipo de gravamen del Impuesto sobre el Patrimonio."
         },
         "art-4-bis": {
@@ -5083,7 +5083,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cantabria_bonuses",
               "module_path": "src/ip/2026/ip_cantabria_bonuses.catala_en.md",
               "ticket_ids": [
@@ -5093,7 +5093,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "87ff53e12d58812087f039dbb4832213d2985a0e4087d6bc4878a2a79a252afb",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación general."
         },
         "da-3": {
@@ -5105,7 +5105,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cantabria_bonuses",
               "module_path": "src/ip/2026/ip_cantabria_bonuses.catala_en.md",
               "ticket_ids": [
@@ -5115,7 +5115,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5fabc1ba7b4a917fc845e85dcd59bc4465ac8b04fa9b63a64e030cf34b14635b",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación en el Impuesto sobre el Patrimonio."
         }
       },
@@ -5202,7 +5202,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_castilla_y_leon",
               "module_path": "src/ip/2026/ip_castilla_y_leon.catala_en.md",
               "ticket_ids": [
@@ -5212,7 +5212,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "779ede8666a195938dd4100476da1b9393849d7af96c77c5fa4238e7cef5b3b7",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Exención de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
         },
         "art-3": {
@@ -6563,7 +6563,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_canarias",
               "module_path": "src/ip/2026/ip_canarias.catala_en.md",
               "ticket_ids": [
@@ -6573,7 +6573,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "32a1c01efc8c3d855268462f50d7f28c95ea76d15989683a248914310ab09076",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Aplicación de la normativa autonómica."
         },
         "art-29": {
@@ -6585,7 +6585,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_canarias",
               "module_path": "src/ip/2026/ip_canarias.catala_en.md",
               "ticket_ids": [
@@ -6595,7 +6595,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "312928260bb822dd195f402a6ed49cd1cb510ccb8a0723a62cfdc54e498dc112",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Base liquidable en el Impuesto sobre el Patrimonio."
         },
         "art-29-bis": {
@@ -6607,7 +6607,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_canarias",
               "module_path": "src/ip/2026/ip_canarias.catala_en.md",
               "ticket_ids": [
@@ -6617,7 +6617,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6f799f8f5597eb6994a9930fb91fc5464e2714095bc2ce2ecea72e9c17fd8e8d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Exención de los patrimonios especialmente protegidos de los contribuyentes con discapacidad."
         },
         "art-3": {
@@ -7282,7 +7282,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cataluna",
               "module_path": "src/ip/2026/ip_cataluna.catala_en.md",
               "ticket_ids": [
@@ -7292,7 +7292,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8bde6ec3cf4c731125a09fb96acf99a8deb391442ff4219e243ecaf36743c107",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento."
         },
         "art-621-2": {
@@ -7304,7 +7304,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cataluna",
               "module_path": "src/ip/2026/ip_cataluna.catala_en.md",
               "ticket_ids": [
@@ -7314,7 +7314,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ad104b1bf1368819fb47ed0067fe42e9b5978db365fcfe8bb049b113698afdb0",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tarifa."
         },
         "art-622-1": {
@@ -7326,7 +7326,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cataluna_bonuses",
               "module_path": "src/ip/2026/ip_cataluna_bonuses.catala_en.md",
               "ticket_ids": [
@@ -7336,7 +7336,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "818aa5ac66f3734989f26011fe57afef1e377ebfe6f1cde9f2e6a528391800f8",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
         },
         "art-622-2": {
@@ -7348,7 +7348,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cataluna_bonuses",
               "module_path": "src/ip/2026/ip_cataluna_bonuses.catala_en.md",
               "ticket_ids": [
@@ -7358,7 +7358,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f12f987577204e5b739deea5f4cb395219a4e946f8f8530b1e9d2e1a39bc5f44",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación de las propiedades forestales."
         },
         "dt-1": {
@@ -7370,7 +7370,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_cataluna",
               "module_path": "src/ip/2026/ip_cataluna.catala_en.md",
               "ticket_ids": [
@@ -7380,7 +7380,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "59cb6170442838caa4b1aac14321348204c06146306a5ce4ed7f7a117e32d96d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tarifa del impuesto sobre el patrimonio."
         }
       },
@@ -7718,7 +7718,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_extremadura",
               "module_path": "src/ip/2026/ip_extremadura.catala_en.md",
               "ticket_ids": [
@@ -7728,7 +7728,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "35c932528483a1e3d01773bd141cbf4851944e759b1f574e435fdcb4af81c48f",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento general y para personas con discapacidad."
         },
         "art-15": {
@@ -7740,7 +7740,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_extremadura",
               "module_path": "src/ip/2026/ip_extremadura.catala_en.md",
               "ticket_ids": [
@@ -7750,7 +7750,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8a65a8140748b424b29454f4d8f7ad517ddf7602873876f6f433559aa90f38bb",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tipo de gravamen."
         },
         "art-15-bis": {
@@ -7762,7 +7762,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_extremadura",
               "module_path": "src/ip/2026/ip_extremadura.catala_en.md",
               "ticket_ids": [
@@ -7772,7 +7772,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d14bc93d74b611babd22ac968f0e5162c8c772aac7a94b02e38bd077f0f21f38",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación general."
         },
         "art-2": {
@@ -9108,7 +9108,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_illes_balears",
               "module_path": "src/ip/2026/ip_illes_balears.catala_en.md",
               "ticket_ids": [
@@ -9118,7 +9118,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6e0ac849c00d9341e8078b6f3aee44dcde359c0a426f7c6fc3a7aaa4f753e26d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento."
         },
         "art-9": {
@@ -9130,7 +9130,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_illes_balears",
               "module_path": "src/ip/2026/ip_illes_balears.catala_en.md",
               "ticket_ids": [
@@ -9140,7 +9140,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "74c3c40f1320a8384ec67b778e30df2210ad3d505c8033d27ab911aaf72634ec",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tipo de gravamen."
         },
         "art-9-bis": {
@@ -9152,7 +9152,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_illes_balears",
               "module_path": "src/ip/2026/ip_illes_balears.catala_en.md",
               "ticket_ids": [
@@ -9162,7 +9162,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "22bc64173b03b308ab70fb735c6627d04709fea8465a7ca7fa4deeadc22b0c62",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación para los bienes de consumo cultural."
         }
       },
@@ -9331,7 +9331,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_murcia",
               "module_path": "src/ip/2026/ip_murcia.catala_en.md",
               "ticket_ids": [
@@ -9341,7 +9341,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "884f9b65b0234d3cea0dad42feb0d42081b9f98d430f459d2a9624f5e9c16712",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tipo de gravamen."
         },
         "art-13-bis": {
@@ -9353,7 +9353,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_murcia",
               "module_path": "src/ip/2026/ip_murcia.catala_en.md",
               "ticket_ids": [
@@ -9363,7 +9363,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "fe02ef74e5406f90e105e30a02e017bc00232eb0c095fbd297e4d866060e3d24",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducción por aportaciones a proyectos de excepcional interés público regional."
         },
         "art-2": {
@@ -9397,7 +9397,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_murcia",
               "module_path": "src/ip/2026/ip_murcia.catala_en.md",
               "ticket_ids": [
@@ -9407,7 +9407,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "32adc27a04faea1a93488924e0e1afa6e8980f9b3c7e8103c1e7b06fa2f1a774",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación en el Impuesto sobre el Patrimonio."
         },
         "dt-unico": {
@@ -9859,7 +9859,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_madrid",
               "module_path": "src/ip/2026/ip_madrid.catala_en.md",
               "ticket_ids": [
@@ -9869,7 +9869,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2da0e8ea2f61172550ea06c67dcb55c0de5c8fac62eaef1610b4da20bf495a9b",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento."
         },
         "art-2": {
@@ -10088,7 +10088,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_madrid",
               "module_path": "src/ip/2026/ip_madrid.catala_en.md",
               "ticket_ids": [
@@ -10098,7 +10098,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2ccb796601f254d93965d244362b9291675857dbe296d3f05d3b8d63438d6a4f",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación general."
         },
         "art-22": {
@@ -10440,7 +10440,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_madrid",
               "module_path": "src/ip/2026/ip_madrid.catala_en.md",
               "ticket_ids": [
@@ -10450,7 +10450,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "08aa6ed1fa8eaa5414dfdeeb6444cb09d5b3599f0d639878d3f79f9050ba79f6",
-          "status": "contrastado",
+          "status": "auditado",
           "title": ""
         }
       },
@@ -12472,7 +12472,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_la_rioja",
               "module_path": "src/ip/2026/ip_la_rioja.catala_en.md",
               "ticket_ids": [
@@ -12482,7 +12482,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6c906c691455515002a93e560a03460ea0cdd0a4602be86033b8ba45705f0e09",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento."
         },
         "art-33-bis": {
@@ -12494,7 +12494,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_la_rioja",
               "module_path": "src/ip/2026/ip_la_rioja.catala_en.md",
               "ticket_ids": [
@@ -12504,7 +12504,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "414a9a746827491fc3ad5cd846088ede97240abff5ec47b75a9ade249eeb5704",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación general."
         },
         "da-4": {
@@ -12516,7 +12516,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_la_rioja",
               "module_path": "src/ip/2026/ip_la_rioja.catala_en.md",
               "ticket_ids": [
@@ -12526,7 +12526,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "bbf7cf74cae9e6097657802b3e0cb25c2da8d091975faf3c3b90f71ab10913fe",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Inaplicabilidad de bonificación en el impuesto sobre el patrimonio."
         },
         "dt-1": {
@@ -12928,7 +12928,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_comunitat_valenciana",
               "module_path": "src/ip/2026/ip_comunitat_valenciana.catala_en.md",
               "ticket_ids": [
@@ -12938,7 +12938,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9f141099ab8b5964cfa8adc626ae27de0dbbbcf8128285d8f909afe384d5c936",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento."
         },
         "art-9": {
@@ -12950,7 +12950,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_comunitat_valenciana",
               "module_path": "src/ip/2026/ip_comunitat_valenciana.catala_en.md",
               "ticket_ids": [
@@ -12960,7 +12960,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c5478f006fcff1b62cb47d2c20a6e1c824b2fcb8fa524260bfd7ccb96a3c7aa7",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Escala del impuesto."
         },
         "art-9-bis": {
@@ -12972,7 +12972,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_comunitat_valenciana",
               "module_path": "src/ip/2026/ip_comunitat_valenciana.catala_en.md",
               "ticket_ids": [
@@ -12982,7 +12982,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9f5b5f5f92b39ee90bbe155aa19df11c4a71c7421bb6efca9f989f91c415820d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducciones."
         }
       },
@@ -13098,7 +13098,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iivtnu_objective_base_and_tax",
               "module_path": "src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md",
               "ticket_ids": [
@@ -13129,7 +13129,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iivtnu_objective_base_and_tax",
               "module_path": "src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md",
               "ticket_ids": [
@@ -13139,7 +13139,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5c11328ce47ea205ddfb6b866f7e490e9e51fd823deea2f7e40aeaa3237edd50",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tipo de gravamen. Cuota íntegra y cuota líquida."
         }
       },
@@ -15922,7 +15922,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_castilla_la_mancha",
               "module_path": "src/ip/2026/ip_castilla_la_mancha.catala_en.md",
               "ticket_ids": [
@@ -15941,7 +15941,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a0c9d42c4dbeb1bfe31ccc57dd9b5107023a7f583e15c68fb447d95f06bf970c",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Base liquidable."
         },
         "art-29": {
@@ -15997,7 +15997,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_castilla_la_mancha",
               "module_path": "src/ip/2026/ip_castilla_la_mancha.catala_en.md",
               "ticket_ids": [
@@ -16016,7 +16016,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4187ae740adb52e6dca2ebc7c535c4fab4107f5c1a92029f108c56eeb9b5bff8",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Cuota íntegra."
         },
         "art-31": {
@@ -16072,7 +16072,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_castilla_la_mancha",
               "module_path": "src/ip/2026/ip_castilla_la_mancha.catala_en.md",
               "ticket_ids": [
@@ -16091,7 +16091,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "452b8d727f2830576e4fe9ec72b4b98557d02fb5f522f6a605265452593612e0",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Bonificación de la cuota en Ceuta y Melilla."
         },
         "art-36": {
@@ -20869,7 +20869,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Itpajd_onerous_transfer",
               "module_path": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
               "ticket_ids": [
@@ -20879,7 +20879,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c82d48c74a56ff7d109b260a9686d5a7567d037068a1acba83bc1fd90fc37318",
-          "status": "contrastado",
+          "status": "auditado",
           "title": ""
         },
         "art-11": {
@@ -20891,7 +20891,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Itpajd_onerous_transfer",
               "module_path": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
               "ticket_ids": [
@@ -20901,7 +20901,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d9aacb56d9d774c94cc63d84d3f363aa6c0f5d423d8eb87d9366525aca3ea57d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": ""
         },
         "art-26": {
@@ -20979,7 +20979,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Itpajd_onerous_transfer",
               "module_path": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
               "ticket_ids": [
@@ -20989,7 +20989,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "6c8adc1a72e61d4c03bdc299213d9f82f10b506443dc7c38641c94d49afec816",
-          "status": "contrastado",
+          "status": "auditado",
           "title": ""
         }
       },
@@ -34757,10 +34757,10 @@
       "wave": "0"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iivtnu_objective_base_and_tax",
@@ -34779,6 +34779,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -34821,10 +34822,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_andalucia",
@@ -34843,6 +34844,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -34853,10 +34855,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_aragon",
@@ -34875,6 +34877,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -34981,10 +34984,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_asturias",
@@ -35003,6 +35006,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35044,10 +35048,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_canarias",
@@ -35067,6 +35071,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35077,10 +35082,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_cantabria",
@@ -35099,6 +35104,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35109,10 +35115,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_cantabria_bonuses",
@@ -35131,6 +35137,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35141,10 +35148,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_castilla_la_mancha",
@@ -35164,6 +35171,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35174,10 +35182,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_castilla_y_leon",
@@ -35195,6 +35203,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35205,10 +35214,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_cataluna",
@@ -35228,6 +35237,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35238,10 +35248,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_cataluna_bonuses",
@@ -35260,6 +35270,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35270,10 +35281,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_comunitat_valenciana",
@@ -35293,6 +35304,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35399,10 +35411,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_extremadura",
@@ -35422,6 +35434,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35559,10 +35572,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_illes_balears",
@@ -35582,6 +35595,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35655,10 +35669,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_la_rioja",
@@ -35678,6 +35692,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35718,10 +35733,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_madrid",
@@ -35741,6 +35756,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35751,10 +35767,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_murcia",
@@ -35774,6 +35790,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -36441,10 +36458,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Itpajd_onerous_transfer",
@@ -36464,6 +36481,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -40365,11 +40383,11 @@
     },
     "manifest_norms_total": 51,
     "modules": {
-      "auditado_with_auditor_json": 423,
+      "auditado_with_auditor_json": 441,
       "auditado_without_auditor_json": 48,
       "by_state": {
-        "auditado": 471,
-        "contrastado": 36,
+        "auditado": 489,
+        "contrastado": 18,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 8,
@@ -40388,10 +40406,10 @@
       "with_module_of_total": 9.6
     },
     "precepts": {
-      "auditado": 663,
-      "auditado_with_auditor_report": 468,
+      "auditado": 707,
+      "auditado_with_auditor_report": 512,
       "computational": 7259,
-      "contrastado": 59,
+      "contrastado": 15,
       "en_curso": 0,
       "no_computacional": 459,
       "no_computacional_auto": 434,

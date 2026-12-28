@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W7-IPC-04",
+  "role": "auditor",
+  "module": "Ip_illes_balears",
+  "thresholds_verified": [
+    "$0.00",
+    "$3,000,000.00",
+    "$170,472.04",
+    "$340,937.04",
+    "$681,869.75",
+    "$1,336,739.51",
+    "$2,727,479.00",
+    "$5,454,958.00",
+    "$10,909,915.99",
+    "90 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "8, 9 y 9 bis",
+      "summary": "Aplica el mínimo de 3.000.000 €, la escala balear y la bonificación del 90 % proporcional sobre bienes de consumo cultural de pleno dominio.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file <17 target_file de docs/wave7_backlog/ip_autonomico.json>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "SHA-256 y texto catala-metadata de los 17 módulos contra docs/wave7_backlog/ip_autonomico.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c scripts/clerk_slot.sh clerk test --backend ocaml <34 tests W7-IPC-01..17>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c scripts/clerk_slot.sh clerk test --backend python <34 tests W7-IPC-01..17>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c scripts/clerk_slot.sh clerk test --backend c <34 tests W7-IPC-01..17>",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

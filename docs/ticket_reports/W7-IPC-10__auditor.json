@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W7-IPC-10",
+  "role": "auditor",
+  "module": "Ip_comunitat_valenciana",
+  "thresholds_verified": [
+    "$0.00",
+    "$2,000,000.00",
+    "$167,129.45",
+    "$334,252.88",
+    "$668,499.75",
+    "$1,336,999.51",
+    "$2,673,999.01",
+    "$5,347,998.03",
+    "$10,695,996.06",
+    "100 %",
+    "3 años",
+    "40 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "8, 9 y 9 bis",
+      "summary": "Aplica el mínimo de 2.000.000 €, la escala valenciana y la deducción proporcional por inversiones elegibles en empresas emergentes.",
+      "adr": "080"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file <17 target_file de docs/wave7_backlog/ip_autonomico.json>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "SHA-256 y texto catala-metadata de los 17 módulos contra docs/wave7_backlog/ip_autonomico.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c scripts/clerk_slot.sh clerk test --backend ocaml <34 tests W7-IPC-01..17>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c scripts/clerk_slot.sh clerk test --backend python <34 tests W7-IPC-01..17>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a26 -c scripts/clerk_slot.sh clerk test --backend c <34 tests W7-IPC-01..17>",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

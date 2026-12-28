@@ -1,0 +1,53 @@
+{
+  "ticket_id": "W7-ITP-01",
+  "role": "auditor",
+  "module": "Itpajd_onerous_transfer",
+  "thresholds_verified": [
+    "$0",
+    "6 %",
+    "4 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Contraste del módulo y sus tests contra las fuentes fijadas y ADR 079; la `catala-metadata` del módulo coincide con la congelación del ticket y su SHA-256.",
+      "adr": "079"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala-metadata equality and SHA-256 check (inline Python against docs/wave7_backlog/*.json)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a25 -c scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a25 -c scripts/clerk_slot.sh clerk test --backend ocaml src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a25 -c scripts/clerk_slot.sh clerk test --backend python src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --build-dir /tmp/quod-build-a25 -c scripts/clerk_slot.sh clerk test --backend c src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
