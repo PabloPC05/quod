@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 722/7259 (9.9%) | 740/7259 (10.2%) | 7259 | `validado_aeat`: 0 · `auditado`: 707 · `contrastado`: 15 · `en_curso`: 0 · `pendiente`: 6537 (18 en `src/`, 0 planif.) |
 | Universo **total** `legalize-es` (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 722/7718 (9.4%) | 740/7718 (9.6%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 543/551 (98.5%) | 551/551 (100.0%) | 551 | `validado_aeat`: 36 · `auditado`: 489 (441 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 0 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 543/551 (98.5%) | 551/551 (100.0%) | 551 | `validado_aeat`: 36 · `auditado`: 501 (453 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 0 |
 
 Índice inverso determinista: **740 preceptos** vinculados a módulos/tickets en **33 ficheros `legalize-es`**.
 
@@ -700,18 +700,18 @@ Congelados en `docs/wave2_backlog/alava.json` y arbitrados en `docs/ADR/081-plan
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W2-VI-01 | `Alava_employment_pay` | `src/ccaa/2026/alava/alava_employment_pay.catala_en.md` | `contrastado` |
-| W2-VI-02 | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` | `contrastado` |
-| W2-VI-03 | `Alava_employment_net` | `src/ccaa/2026/alava/alava_employment_net.catala_en.md` | `contrastado` |
-| W2-VI-04 | `Alava_listed_securities` | `src/ccaa/2026/alava/alava_listed_securities.catala_en.md` | `contrastado` |
-| W2-VI-05 | `Alava_income_integration` | `src/ccaa/2026/alava/alava_income_integration.catala_en.md` | `contrastado` |
-| W2-VI-06 | `Alava_social_security_reductions` | `src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md` | `contrastado` |
-| W2-VI-07 | `Alava_taxable_base` | `src/ccaa/2026/alava/alava_taxable_base.catala_en.md` | `contrastado` |
-| W2-VI-08 | `Alava_scale` | `src/ccaa/2026/alava/alava_scale.catala_en.md` | `contrastado` |
-| W2-VI-09 | `Alava_gross_tax` | `src/ccaa/2026/alava/alava_gross_tax.catala_en.md` | `contrastado` |
-| W2-VI-10 | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` | `contrastado` |
-| W2-VI-11 | `Alava_age_deduction` | `src/ccaa/2026/alava/alava_age_deduction.catala_en.md` | `contrastado` |
-| W2-VI-12 | `Alava_settlement` | `src/ccaa/2026/alava/alava_settlement.catala_en.md` | `contrastado` |
+| W2-VI-01 | `Alava_employment_pay` | `src/ccaa/2026/alava/alava_employment_pay.catala_en.md` | `auditado` |
+| W2-VI-02 | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` | `auditado` |
+| W2-VI-03 | `Alava_employment_net` | `src/ccaa/2026/alava/alava_employment_net.catala_en.md` | `auditado` |
+| W2-VI-04 | `Alava_listed_securities` | `src/ccaa/2026/alava/alava_listed_securities.catala_en.md` | `auditado` |
+| W2-VI-05 | `Alava_income_integration` | `src/ccaa/2026/alava/alava_income_integration.catala_en.md` | `auditado` |
+| W2-VI-06 | `Alava_social_security_reductions` | `src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md` | `auditado` |
+| W2-VI-07 | `Alava_taxable_base` | `src/ccaa/2026/alava/alava_taxable_base.catala_en.md` | `auditado` |
+| W2-VI-08 | `Alava_scale` | `src/ccaa/2026/alava/alava_scale.catala_en.md` | `auditado` |
+| W2-VI-09 | `Alava_gross_tax` | `src/ccaa/2026/alava/alava_gross_tax.catala_en.md` | `auditado` |
+| W2-VI-10 | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` | `auditado` |
+| W2-VI-11 | `Alava_age_deduction` | `src/ccaa/2026/alava/alava_age_deduction.catala_en.md` | `auditado` |
+| W2-VI-12 | `Alava_settlement` | `src/ccaa/2026/alava/alava_settlement.catala_en.md` | `auditado` |
 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
