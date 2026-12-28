@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W8-CL-05",
+  "role": "planner",
+  "module": "Isd_castilla_y_leon_inheritance_bonus",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CASTILLA_Y_LEON 17 bis",
+      "summary": "Bonificar I–II, incluida la cuota del seguro acumulado. Tarifa y multiplicador estatales. Separar seguros sin acumulación.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_castilla_y_leon_inheritance_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

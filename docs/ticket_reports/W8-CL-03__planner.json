@@ -1,0 +1,40 @@
+{
+  "ticket_id": "W8-CL-03",
+  "role": "planner",
+  "module": "Isd_castilla_y_leon_inheritance_business",
+  "thresholds_verified": [
+    "$0.00",
+    "3 grados",
+    "4 grados",
+    "5 años",
+    "7 años",
+    "99 %",
+    "5 %",
+    "20 %",
+    "50 %",
+    "90 días",
+    "90 %",
+    "10 ejercicios"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CASTILLA_Y_LEON 16, CCAA_CASTILLA_Y_LEON 17",
+      "summary": "99 % por activo seleccionado. Distinguir explotación y usufructo, ejercicio personal o del cónyuge adjudicatario y participaciones no cotizadas. Solo art. 17 admite expropiación o continuación hasta siete años.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_castilla_y_leon_inheritance_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W8-LR-02",
+  "role": "planner",
+  "module": "Isd_la_rioja_inheritance_assets",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "99.5 %",
+    "95 %",
+    "3 años",
+    "12 meses",
+    "$122,606.47",
+    "$129,059.44",
+    "65 años",
+    "2 años",
+    "5 años",
+    "5 %",
+    "20 %",
+    "2 grados",
+    "3 grados",
+    "4 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 35",
+      "summary": "Empresa cultural al 99,5 %, participaciones no cotizadas al 99 % sobre valor afecto. Distinguir colaterales adoptivos. Fincas al 99 % y vivienda al 95 % con límite individual.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_la_rioja_inheritance_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

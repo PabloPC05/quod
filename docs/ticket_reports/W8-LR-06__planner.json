@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W8-LR-06",
+  "role": "planner",
+  "module": "Isd_la_rioja_donation_choice",
+  "thresholds_verified": [
+    "$0.00",
+    "30 días hábiles"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 38, CCAA_LA_RIOJA 40",
+      "summary": "Art. 39 excluye art. 20.6 y título I agrario en la misma adquisición. Documentar la elección y recuperar la alternativa estatal acreditada si falla la propia.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_la_rioja_donation_choice.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

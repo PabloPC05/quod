@@ -1,0 +1,44 @@
+{
+  "ticket_id": "W8-AN-02",
+  "role": "planner",
+  "module": "Isd_andalucia_inheritance_personal",
+  "thresholds_verified": [
+    "$0.00",
+    "12 meses",
+    "2 plazas",
+    "21 años",
+    "$1,000,000.00",
+    "$10,000.00",
+    "33 %",
+    "65 %",
+    "$250,000.00",
+    "$500,000.00",
+    "65 años",
+    "2 años",
+    "3 años",
+    "$122,606.47",
+    "$123,844.92",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ANDALUCIA 27, CCAA_ANDALUCIA 28, CCAA_ANDALUCIA 29",
+      "summary": "Vivienda al 99 % con tope estatal. Sustituir parentesco y discapacidad por importes compatibles, incluir seguros y añadir una vez las reducciones objetivas seleccionadas.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_andalucia_inheritance_personal.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

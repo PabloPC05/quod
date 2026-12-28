@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W8-AS-10",
+  "role": "planner",
+  "module": "Isd_asturias_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$8,000.00",
+    "$16,000.00",
+    "$24,000.00",
+    "$32,000.00",
+    "$40,000.00",
+    "$48,000.00",
+    "$56,000.00",
+    "$64,000.00",
+    "$72,000.00",
+    "$80,000.00",
+    "$120,000.00",
+    "$160,000.00",
+    "$240,000.00",
+    "$400,000.00",
+    "$800,000.00",
+    "$216,000.00",
+    "$616,000.00",
+    "$150,000.00",
+    "$300,000.00",
+    "$450,000.00",
+    "$600,000.00",
+    "$402,678.11",
+    "$2,007,380.43",
+    "$4,020,770.98",
+    "3 años",
+    "4 años",
+    "10 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ASTURIAS 21, CCAA_ASTURIAS 22",
+      "summary": "General salvo sucesión I–II o donación I–II con documento en plazo, patrimonio sin vivienda hasta 402.678,11 € y justificación cuando proceda. Añadir solo donaciones adicionales de la década en la tarifa especial. Coeficiente propio solo en sucesión I.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_asturias_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

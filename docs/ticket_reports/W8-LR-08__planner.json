@@ -1,0 +1,35 @@
+{
+  "ticket_id": "W8-LR-08",
+  "role": "planner",
+  "module": "Isd_la_rioja_donation_credit",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "10 años",
+    "15 años",
+    "30 días hábiles",
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 41",
+      "summary": "Deducir el 99 % en I–II o convivencia cualificada. Excepción notarial para seguro con distinto beneficiario o transferencia dineraria con justificante, documento privado y presentación en plazo. Mantener control del origen.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_la_rioja_donation_credit.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

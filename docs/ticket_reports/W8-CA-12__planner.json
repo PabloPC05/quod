@@ -1,0 +1,39 @@
+{
+  "ticket_id": "W8-CA-12",
+  "role": "planner",
+  "module": "Isd_canarias_donation_startup",
+  "thresholds_verified": [
+    "$0.00",
+    "40 años",
+    "85 %",
+    "$100,000.00",
+    "6 meses",
+    "$300,000.00",
+    "$3,000,000.00",
+    "$1,000,000.00",
+    "50 %",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 26 quáter",
+      "summary": "Acumular dinero de todos los ascendientes dentro de los seis meses anteriores. Distinguir constitución, compra de empresa, negocio profesional y participaciones. Verificar límites de cifra de negocios y excepción social.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_canarias_donation_startup.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

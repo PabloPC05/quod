@@ -1,0 +1,32 @@
+{
+  "ticket_id": "W8-CA-09",
+  "role": "planner",
+  "module": "Isd_canarias_inheritance_bonus",
+  "thresholds_verified": [
+    "$0.00",
+    "99.9 %",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 24 ter",
+      "summary": "I, II y III, incluida la parte del seguro acumulado. Excluir IV para devengos de 2026.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_canarias_inheritance_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

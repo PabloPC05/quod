@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W8-LR-04",
+  "role": "planner",
+  "module": "Isd_la_rioja_inheritance_credit",
+  "thresholds_verified": [
+    "$0.00",
+    "1 año",
+    "25 %",
+    "99 %",
+    "10 años",
+    "15 años",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 37, CCAA_LA_RIOJA 37 bis",
+      "summary": "Primero deducir el 25 % de la aportación elegible y publicar el exceso por insuficiencia. Después el 99 % del saldo en I–II y convivencia acreditada. No cambiar el grupo del coeficiente.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_la_rioja_inheritance_credit.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

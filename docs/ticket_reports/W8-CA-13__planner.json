@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W8-CA-13",
+  "role": "planner",
+  "module": "Isd_canarias_donation_protected",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 26 quinquies",
+      "summary": "Aplicar el 95 % exclusivamente al exceso sujeto al ISD con las formalidades de la Ley 41/2003.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_canarias_donation_protected.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

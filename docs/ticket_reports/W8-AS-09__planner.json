@@ -1,0 +1,38 @@
+{
+  "ticket_id": "W8-AS-09",
+  "role": "planner",
+  "module": "Isd_asturias_donation_home",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "35 años",
+    "65 %",
+    "4,5 IPREM",
+    "6 meses",
+    "5 años",
+    "$60,000.00",
+    "$120,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ASTURIAS 20",
+      "summary": "Ascendiente o acogedor. Escritura de destino íntegro, renta hasta 4,5 IPREM y compra en seis meses desde la primera donación. Excluir entrega posterior a la compra.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_asturias_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

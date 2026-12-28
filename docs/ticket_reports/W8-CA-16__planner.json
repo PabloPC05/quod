@@ -1,0 +1,30 @@
+{
+  "ticket_id": "W8-CA-16",
+  "role": "planner",
+  "module": "Isd_canarias_filing",
+  "thresholds_verified": [
+    "6 meses",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 27, CCAA_CANARIAS 27 bis",
+      "summary": "Seis meses por fallecimiento, incluida consolidación pendiente, un mes para el resto y regla propia para complementarias. Separar reserva, firmeza, notificación conjunta y solicitud del transmitente.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 isd_canarias_filing.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}
