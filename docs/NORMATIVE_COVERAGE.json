@@ -1,5 +1,29 @@
 {
   "by_ccaa": {
+    "alava": {
+      "boe_id": null,
+      "ccaa": "alava",
+      "indexed": false,
+      "legalize_path": null,
+      "modules_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 0,
+        "pendiente": 0,
+        "validado_aeat": 0
+      },
+      "modules_in_src": 0,
+      "modules_progress_bar": "····················",
+      "modules_total_scope": 0,
+      "modules_verified_pct": null,
+      "norm_id": "CCAA_ALAVA",
+      "norm_percentages": null,
+      "norm_precepts": null,
+      "norm_progress_bar_computational": null,
+      "planned_without_src_file": 0,
+      "source_kind": "foral_official_pdf"
+    },
     "andalucia": {
       "boe_id": "BOE-A-2021-17915",
       "ccaa": "andalucia",
@@ -794,6 +818,52 @@
     }
   },
   "by_norm": {
+    "CCAA_ALAVA": {
+      "boe_id": null,
+      "ccaa": "alava",
+      "commit": null,
+      "counts": null,
+      "indexed": false,
+      "legalize_path": null,
+      "local_path": "sources/ccaa/2026/alava/NF-33-2013.md",
+      "modules_count": 0,
+      "norm_id": "CCAA_ALAVA",
+      "original_path": "sources/ccaa/2026/alava/NF-33-2013_consolidada_2026-11-27.pdf",
+      "original_sha256": "48429e88084523008f29c593379b7361551d42b5d2c0f569de4b4525ccd24637",
+      "percentages": null,
+      "planned_tickets_count": 0,
+      "progress_bar_computational": null,
+      "progress_bar_total": null,
+      "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1",
+      "snapshots": [],
+      "source_kind": "foral_official_pdf",
+      "structure": "sin_encabezados",
+      "title": "Norma Foral 33/2013, de 27 de noviembre, del Impuesto sobre la Renta de las Personas Físicas",
+      "unindexed_reason": "Fuente sin encabezados Markdown reconocibles (foral_official_pdf): el universo exacto de preceptos no es extraíble desde legalize-es y no se finge un índice vacío."
+    },
+    "CCAA_ALAVA_NF_28_2026": {
+      "boe_id": null,
+      "ccaa": "alava",
+      "commit": null,
+      "counts": null,
+      "indexed": false,
+      "legalize_path": null,
+      "local_path": "sources/ccaa/2026/alava/NF-28-2026.md",
+      "modules_count": 0,
+      "norm_id": "CCAA_ALAVA_NF_28_2026",
+      "original_path": "sources/ccaa/2026/alava/NF-28-2026_BOTHA-148-2026-12-22.pdf",
+      "original_sha256": "343fcf205c99c15c73a3703ecff0d9138921c093434411b2fec26151845200d4",
+      "percentages": null,
+      "planned_tickets_count": 0,
+      "progress_bar_computational": null,
+      "progress_bar_total": null,
+      "sha256": "781ae10ba1e466806a0b48ac1f859d2eb83259ede2015df5500919a2a98ea5f3",
+      "snapshots": [],
+      "source_kind": "foral_official_pdf",
+      "structure": "sin_encabezados",
+      "title": "Norma Foral 28/2026, de 21 de diciembre, de medidas tributarias para 2027",
+      "unindexed_reason": "Fuente sin encabezados Markdown reconocibles (foral_official_pdf): el universo exacto de preceptos no es extraíble desde legalize-es y no se finge un índice vacío."
+    },
     "CCAA_ANDALUCIA": {
       "boe_id": "BOE-A-2021-17915",
       "ccaa": "andalucia",
@@ -1664,6 +1734,50 @@
       "structure": "con_encabezados",
       "title": "Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones"
     },
+    "ITPAJD_1_1993": {
+      "boe_id": "BOE-A-1993-25359",
+      "ccaa": null,
+      "commit": "c2cc9ecb6242d1373af936120148aeb96a6d8b77",
+      "counts": {
+        "auditado": 0,
+        "auditado_with_auditor_report": 0,
+        "computational": 70,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 5,
+        "no_computacional_auto": 5,
+        "no_computacional_explicit": 0,
+        "pendiente": 70,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
+        "pendiente_without_module": 70,
+        "planned_only": 0,
+        "total": 75,
+        "validado_aeat": 0,
+        "with_effective_catala": 0,
+        "with_module": 0
+      },
+      "indexed": true,
+      "legalize_path": "es/d1/BOE-A-1993-25359.md",
+      "local_path": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md",
+      "modules_count": 0,
+      "norm_id": "ITPAJD_1_1993",
+      "percentages": {
+        "non_computational_of_total": 6.7,
+        "verified_of_computational": 0.0,
+        "verified_of_total": 0.0,
+        "with_module_of_computational": 0.0,
+        "with_module_of_total": 0.0
+      },
+      "planned_tickets_count": 0,
+      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "sha256": "44ebc70ab3e55c2e282d61dc6596bf2bdf6a8fdd6977750e173da3e93fc7291c",
+      "snapshots": [],
+      "source_kind": "legalize_es_markdown",
+      "structure": "con_encabezados",
+      "title": "Real Decreto Legislativo 1/1993, de 24 de septiembre, por el que se aprueba el Texto refundido de la Ley del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados"
+    },
     "ITSGF_38_2022": {
       "boe_id": "BOE-A-2022-22684",
       "ccaa": null,
@@ -1839,6 +1953,50 @@
       "source_kind": "legalize_es_markdown",
       "structure": "con_encabezados",
       "title": "Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común"
+    },
+    "LEY_2_1994": {
+      "boe_id": "BOE-A-1994-7556",
+      "ccaa": null,
+      "commit": "0c7309796e823dace8d4069f79549ea7bd812e64",
+      "counts": {
+        "auditado": 0,
+        "auditado_with_auditor_report": 0,
+        "computational": 14,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 1,
+        "no_computacional_auto": 1,
+        "no_computacional_explicit": 0,
+        "pendiente": 14,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
+        "pendiente_without_module": 14,
+        "planned_only": 0,
+        "total": 15,
+        "validado_aeat": 0,
+        "with_effective_catala": 0,
+        "with_module": 0
+      },
+      "indexed": true,
+      "legalize_path": "es/75/BOE-A-1994-7556.md",
+      "local_path": "sources/aux/2026/BOE-A-1994-7556.md",
+      "modules_count": 0,
+      "norm_id": "LEY_2_1994",
+      "percentages": {
+        "non_computational_of_total": 6.7,
+        "verified_of_computational": 0.0,
+        "verified_of_total": 0.0,
+        "with_module_of_computational": 0.0,
+        "with_module_of_total": 0.0
+      },
+      "planned_tickets_count": 0,
+      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "sha256": "e31d895213c47afa594b9b9aba1645b67866de69fe03c56d1a1fc090771366a5",
+      "snapshots": [],
+      "source_kind": "legalize_es_markdown",
+      "structure": "con_encabezados",
+      "title": "Ley 2/1994, de 30 de marzo, sobre subrogación y modificación de préstamos hipotecarios"
     },
     "LEY_31_2022_IPREM": {
       "boe_id": "BOE-A-2022-22128",
@@ -2537,6 +2695,50 @@
       "structure": "con_encabezados",
       "title": "Real Decreto 439/2007, de 30 de marzo, por el que se aprueba el Reglamento del Impuesto sobre la Renta de las Personas Físicas y se modifica el Reglamento de Planes y Fondos de Pensiones, aprobado por Real Decreto 304/2004, de 20 de febrero"
     },
+    "RISD_1629_1991": {
+      "boe_id": "BOE-A-1991-27678",
+      "ccaa": null,
+      "commit": "49ace2fc0ab7db17ab5b021ca6a01091798203b7",
+      "counts": {
+        "auditado": 0,
+        "auditado_with_auditor_report": 0,
+        "computational": 12,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 0,
+        "no_computacional_auto": 0,
+        "no_computacional_explicit": 0,
+        "pendiente": 12,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
+        "pendiente_without_module": 12,
+        "planned_only": 0,
+        "total": 12,
+        "validado_aeat": 0,
+        "with_effective_catala": 0,
+        "with_module": 0
+      },
+      "indexed": true,
+      "legalize_path": "es/53/BOE-A-1991-27678.md",
+      "local_path": "sources/isd_29_1987/2026/BOE-A-1991-27678.md",
+      "modules_count": 0,
+      "norm_id": "RISD_1629_1991",
+      "percentages": {
+        "non_computational_of_total": 0.0,
+        "verified_of_computational": 0.0,
+        "verified_of_total": 0.0,
+        "with_module_of_computational": 0.0,
+        "with_module_of_total": 0.0
+      },
+      "planned_tickets_count": 0,
+      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "sha256": "503665749b23cb77adf5316dcf862fa59a46983ab99161bac04b42c3f3c0fcd6",
+      "snapshots": [],
+      "source_kind": "legalize_es_markdown",
+      "structure": "con_encabezados",
+      "title": "Real Decreto 1629/1991, de 8 de noviembre, por el que se aprueba el Reglamento del Impuesto sobre Sucesiones y Donaciones"
+    },
     "RIVA_1624_1992": {
       "boe_id": "BOE-A-1992-28925",
       "ccaa": null,
@@ -2580,6 +2782,61 @@
       "source_kind": "legalize_es_markdown",
       "structure": "con_encabezados",
       "title": "Real Decreto 1624/1992, de 29 de diciembre, por el que se aprueba el Reglamento del Impuesto sobre el Valor Añadido"
+    },
+    "TRLRHL_2_2004": {
+      "boe_id": "BOE-A-2004-4214",
+      "ccaa": null,
+      "commit": "5ff27c7b74a8837d591657e8813cc924725c55bf",
+      "counts": {
+        "auditado": 0,
+        "auditado_with_auditor_report": 0,
+        "computational": 265,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 8,
+        "no_computacional_auto": 8,
+        "no_computacional_explicit": 0,
+        "pendiente": 265,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
+        "pendiente_without_module": 265,
+        "planned_only": 0,
+        "total": 273,
+        "validado_aeat": 0,
+        "with_effective_catala": 0,
+        "with_module": 0
+      },
+      "indexed": true,
+      "legalize_path": "es/0f/BOE-A-2004-4214.md",
+      "local_path": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md",
+      "modules_count": 0,
+      "norm_id": "TRLRHL_2_2004",
+      "percentages": {
+        "non_computational_of_total": 2.9,
+        "verified_of_computational": 0.0,
+        "verified_of_total": 0.0,
+        "with_module_of_computational": 0.0,
+        "with_module_of_total": 0.0
+      },
+      "planned_tickets_count": 0,
+      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "sha256": "b37bbc689478d7ca35080cac93d6c743f884d1743d1d2cb4051590e212faed85",
+      "snapshots": [
+        {
+          "commit": "c66771591f14bfcb220e0b73d59c19bdc3cfac87",
+          "id": "TRLRHL_2_2004_ENE2026",
+          "local_path": "sources/trlrhl_2_2004/2026/enero/BOE-A-2004-4214.enero-c66771591f14.md",
+          "relation": "snapshot_of",
+          "sha256": "3559ea67ab33529a106d682a74a14d9848a0c280238e97be517b4d352d9791ed",
+          "use_for": [
+            "TRLRHL art. 107.4 (devengos del 1 al 27 de enero de 2026, ambos inclusive)"
+          ]
+        }
+      ],
+      "source_kind": "legalize_es_markdown",
+      "structure": "con_encabezados",
+      "title": "Real Decreto Legislativo 2/2004, de 5 de marzo, por el que se aprueba el texto refundido de la Ley Reguladora de las Haciendas Locales"
     }
   },
   "by_wave": {
@@ -37638,12 +37895,12 @@
     "ticket_reports_dir": "docs/ticket_reports"
   },
   "summary": {
-    "indexed_primary_norms": 39,
+    "indexed_primary_norms": 43,
     "inverse_index_stats": {
       "legalize_files_indexed": 31,
       "precepts_linked": 687
     },
-    "manifest_norms_total": 44,
+    "manifest_norms_total": 51,
     "modules": {
       "auditado_with_auditor_json": 423,
       "auditado_without_auditor_json": 48,
@@ -37661,36 +37918,38 @@
       "with_effective_catala": 515
     },
     "percentages": {
-      "non_computational_of_total": 6.1,
-      "verified_of_computational": 9.7,
-      "verified_of_total": 9.1,
-      "with_module_of_computational": 10.0,
-      "with_module_of_total": 9.4
+      "non_computational_of_total": 5.9,
+      "verified_of_computational": 9.2,
+      "verified_of_total": 8.7,
+      "with_module_of_computational": 9.5,
+      "with_module_of_total": 8.9
     },
     "precepts": {
       "auditado": 669,
       "auditado_with_auditor_report": 474,
-      "computational": 6898,
+      "computational": 7259,
       "contrastado": 0,
       "en_curso": 0,
-      "no_computacional": 445,
-      "no_computacional_auto": 420,
+      "no_computacional": 459,
+      "no_computacional_auto": 434,
       "no_computacional_explicit": 25,
-      "pendiente": 6229,
+      "pendiente": 6590,
       "pendiente_with_code": 18,
       "pendiente_with_module": 18,
-      "pendiente_without_module": 6211,
+      "pendiente_without_module": 6572,
       "planned_only": 0,
-      "total": 7343,
+      "total": 7718,
       "validado_aeat": 0,
       "with_effective_catala": 687,
       "with_module": 687
     },
-    "primary_norms_total": 40,
+    "primary_norms_total": 46,
     "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
     "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
-    "snapshot_norms_total": 4,
+    "snapshot_norms_total": 5,
     "unindexed_primary_norms": [
+      "CCAA_ALAVA",
+      "CCAA_ALAVA_NF_28_2026",
       "CCAA_BIZKAIA"
     ]
   }

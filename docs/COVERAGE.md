@@ -11,14 +11,14 @@ Estados: `pendiente` | `en_curso` | `contrastado` | `auditado` | `validado_aeat`
 
 Sección generada de forma determinista por `scripts/build_coverage.py` a partir de `sources/MANIFEST.json`, `docs/NORMATIVE_COVERAGE_MAP.json`, los backlogs, `docs/ticket_reports/` y las tablas de este documento. **No editar a mano:** regenerar con `python3 scripts/build_coverage.py` y verificar con `python3 scripts/build_coverage.py --check`. Artefacto máquina-legible e índice inverso (`legalize_path` + precepto → módulos Catala): `docs/NORMATIVE_COVERAGE.json`.
 
-Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditado` + `contrastado`), `▓` en progreso (`en_curso` + `pendiente` con código Catala efectivo en `src/`), `░` pendiente sin formalizar. Las 4 instantáneas (`snapshot_of`/`historical_of`) se enlazan a su norma primaria sin duplicar el denominador; las normas sin índice Markdown (`CCAA_BIZKAIA`) se reportan explícitamente sin fingir un índice vacío.
+Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditado` + `contrastado`), `▓` en progreso (`en_curso` + `pendiente` con código Catala efectivo en `src/`), `░` pendiente sin formalizar. Las 5 instantáneas (`snapshot_of`/`historical_of`) se enlazan a su norma primaria sin duplicar el denominador; las normas sin índice Markdown (`CCAA_ALAVA`, `CCAA_ALAVA_NF_28_2026`, `CCAA_BIZKAIA`) se reportan explícitamente sin fingir un índice vacío.
 
 ### Resumen global
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 669/6898 (9.7%) | 687/6898 (10.0%) | 6898 | `validado_aeat`: 0 · `auditado`: 669 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6229 (18 en `src/`, 0 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 669/7343 (9.1%) | 687/7343 (9.4%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Preceptos **computacionales** (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 669/7259 (9.2%) | 687/7259 (9.5%) | 7259 | `validado_aeat`: 0 · `auditado`: 669 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6590 (18 en `src/`, 0 planif.) |
+| Universo **total** `legalize-es` (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 669/7718 (8.7%) | 687/7718 (8.9%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
 | Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 507/515 (98.4%) | 515/515 (100.0%) | 515 | `validado_aeat`: 36 · `auditado`: 471 (423 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 0 |
 
 Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
@@ -38,6 +38,8 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Norma (`norm_id`) | `legalize_path` / fuente | Total | `no_comp` | Comp. | Barra (computacionales) | Verif. / Comp. | Verif. / Total | Desglose (`val`/`aud`/`con`/`cur`/`pen`) |
 | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: | :--- |
+| `CCAA_ALAVA` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-33-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 0 tickets planificados |
+| `CCAA_ALAVA_NF_28_2026` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-28-2026.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 0 tickets planificados |
 | `CCAA_ANDALUCIA` | `es-an/ea/BOE-A-2021-17915.md` | 94 | 3 | 91 | `████░░░░░░░░░░░░░░░░` | 19/91 (20.9%) | 19/94 (20.2%) | 0/19/0/0/72 |
 | `CCAA_ARAGON` | `es-ar/a8/BOA-d-2005-90006.md` | 118 | 10 | 108 | `████░░░░░░░░░░░░░░░░` | 22/108 (20.4%) | 22/118 (18.6%) | 0/22/0/0/86 |
 | `CCAA_ASTURIAS` | `es-as/57/BOE-A-2015-945.md` | 97 | 6 | 91 | `███████░░░░░░░░░░░░░` | 32/91 (35.2%) | 32/97 (33.0%) | 0/32/0/0/59 |
@@ -58,10 +60,12 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
 | `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `███████████████░░░░░` | 34/44 (77.3%) | 34/47 (72.3%) | 0/34/0/0/10 |
 | `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `████░░░░░░░░░░░░░░░░` | 9/47 (19.1%) | 9/53 (17.0%) | 0/9/0/0/38 |
+| `ITPAJD_1_1993` | `es/d1/BOE-A-1993-25359.md` | 75 | 5 | 70 | `░░░░░░░░░░░░░░░░░░░░` | 0/70 (0.0%) | 0/75 (0.0%) | 0/0/0/0/70 |
 | `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `██░░░░░░░░░░░░░░░░░░` | 1/12 (8.3%) | 1/21 (4.8%) | 0/1/0/0/11 |
 | `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `█░░░░░░░░░░░░░░░░░░░` | 1/56 (1.8%) | 1/76 (1.3%) | 0/1/0/0/55 |
 | `LEY_16_1985_PATRIMONIO_HISTORICO` | `es/ad/BOE-A-1985-12534.md` | 101 | 4 | 97 | `░░░░░░░░░░░░░░░░░░░░` | 0/97 (0.0%) | 0/101 (0.0%) | 0/0/0/0/97 |
 | `LEY_22_2009_FINANCIACION_CCAA` | `es/e8/BOE-A-2009-20375.md` | 91 | 6 | 85 | `█░░░░░░░░░░░░░░░░░░░` | 1/85 (1.2%) | 1/91 (1.1%) | 0/1/0/0/84 |
+| `LEY_2_1994` | `es/75/BOE-A-1994-7556.md` | 15 | 1 | 14 | `░░░░░░░░░░░░░░░░░░░░` | 0/14 (0.0%) | 0/15 (0.0%) | 0/0/0/0/14 |
 | `LEY_31_2022_IPREM` | `es/55/BOE-A-2022-22128.md` | 298 | 40 | 258 | `░░░░░░░░░░░░░░░░░░░░` | 0/258 (0.0%) | 0/298 (0.0%) | 0/0/0/0/258 |
 | `LEY_49_2002_MECENAZGO` | `es/e7/BOE-A-2002-25039.md` | 54 | 4 | 50 | `░░░░░░░░░░░░░░░░░░░░` | 0/50 (0.0%) | 0/54 (0.0%) | 0/0/0/0/50 |
 | `LGSS_8_2015` | `es/e8/BOE-A-2015-11724.md` | 513 | 18 | 495 | `█░░░░░░░░░░░░░░░░░░░` | 6/495 (1.2%) | 6/513 (1.2%) | 0/6/0/0/489 |
@@ -77,12 +81,15 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `RGAT_1065_2007` | `es/97/BOE-A-2007-15984.md` | 264 | 7 | 257 | `░░░░░░░░░░░░░░░░░░░░` | 0/257 (0.0%) | 0/264 (0.0%) | 0/0/0/0/257 |
 | `RGR_939_2005` | `es/aa/BOE-A-2005-14803.md` | 147 | 4 | 143 | `░░░░░░░░░░░░░░░░░░░░` | 0/143 (0.0%) | 0/147 (0.0%) | 0/0/0/0/143 |
 | `RIRPF_439_2007` | `es/34/BOE-A-2007-6820.md` | 166 | 8 | 158 | `█████████████░░░░░░░` | 99/158 (62.7%) | 99/166 (59.6%) | 0/99/0/0/59 |
+| `RISD_1629_1991` | `es/53/BOE-A-1991-27678.md` | 12 | 0 | 12 | `░░░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/12 (0.0%) | 0/0/0/0/12 |
 | `RIVA_1624_1992` | `es/8a/BOE-A-1992-28925.md` | 145 | 11 | 134 | `█░░░░░░░░░░░░░░░░░░░` | 1/134 (0.7%) | 1/145 (0.7%) | 0/1/0/0/133 |
+| `TRLRHL_2_2004` | `es/0f/BOE-A-2004-4214.md` | 273 | 8 | 265 | `░░░░░░░░░░░░░░░░░░░░` | 0/265 (0.0%) | 0/273 (0.0%) | 0/0/0/0/265 |
 
 ### Progreso por comunidad autónoma (CCAA)
 
 | CCAA | Norma | Módulos (barra) | Módulos verif. / total | Preceptos norma (barra comp.) | Verif. / Comp. |
 | :--- | :--- | :--- | ---: | :--- | ---: |
+| `alava` | `CCAA_ALAVA` | `····················` | 0/0 (n/d) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
 | `andalucia` | `CCAA_ANDALUCIA` | `████████████████████` | 18/18 (100.0%) | `████░░░░░░░░░░░░░░░░` | 19/91 (20.9%) |
 | `aragon` | `CCAA_ARAGON` | `████████████████████` | 14/14 (100.0%) | `████░░░░░░░░░░░░░░░░` | 22/108 (20.4%) |
 | `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 20/20 (100.0%) | `███████░░░░░░░░░░░░░` | 32/91 (35.2%) |
