@@ -7,21 +7,21 @@
       "legalize_path": null,
       "modules_by_state": {
         "auditado": 0,
-        "contrastado": 0,
+        "contrastado": 12,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 0
       },
-      "modules_in_src": 0,
-      "modules_progress_bar": "░░░░░░░░░░░░░░░░░░░░",
+      "modules_in_src": 12,
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 12,
-      "modules_verified_pct": 0.0,
+      "modules_verified_pct": 100.0,
       "norm_id": "CCAA_ALAVA",
       "norm_percentages": null,
       "norm_precepts": null,
       "norm_progress_bar_computational": null,
-      "planned_without_src_file": 12,
+      "planned_without_src_file": 0,
       "source_kind": "foral_official_pdf"
     },
     "andalucia": {
@@ -826,12 +826,12 @@
       "indexed": false,
       "legalize_path": null,
       "local_path": "sources/ccaa/2026/alava/NF-33-2013.md",
-      "modules_count": 0,
+      "modules_count": 12,
       "norm_id": "CCAA_ALAVA",
       "original_path": "sources/ccaa/2026/alava/NF-33-2013_consolidada_2026-11-27.pdf",
       "original_sha256": "48429e88084523008f29c593379b7361551d42b5d2c0f569de4b4525ccd24637",
       "percentages": null,
-      "planned_tickets_count": 12,
+      "planned_tickets_count": 0,
       "progress_bar_computational": null,
       "progress_bar_total": null,
       "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1",
@@ -2900,18 +2900,18 @@
       "label": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
       "modules_by_state": {
         "auditado": 334,
-        "contrastado": 0,
+        "contrastado": 12,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 20
       },
-      "modules_in_src": 354,
-      "modules_progress_bar": "███████████████████░",
+      "modules_in_src": 366,
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 366,
-      "modules_verified_pct": 96.7,
-      "modules_with_effective_catala": 354,
-      "planned_without_src_file": 12,
+      "modules_verified_pct": 100.0,
+      "modules_with_effective_catala": 366,
+      "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 354,
         "contrastado": 0,
@@ -23494,6 +23494,397 @@
       "wave": "2"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_age_deduction",
+      "module_path": "src/ccaa/2026/alava/alava_age_deduction.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:82 bis",
+            "unindexed:83"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-11"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_employment_income",
+      "module_path": "src/ccaa/2026/alava/alava_employment_income.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:18",
+            "unindexed:19",
+            "unindexed:20"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-02"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_employment_net",
+      "module_path": "src/ccaa/2026/alava/alava_employment_net.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:21",
+            "unindexed:22",
+            "unindexed:23"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-03"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_employment_pay",
+      "module_path": "src/ccaa/2026/alava/alava_employment_pay.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:15",
+            "unindexed:16",
+            "unindexed:17"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-01"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_family_deductions",
+      "module_path": "src/ccaa/2026/alava/alava_family_deductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:79",
+            "unindexed:82",
+            "unindexed:84"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-10"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_gross_tax",
+      "module_path": "src/ccaa/2026/alava/alava_gross_tax.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:74",
+            "unindexed:77"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-09"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_income_integration",
+      "module_path": "src/ccaa/2026/alava/alava_income_integration.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:64",
+            "unindexed:65",
+            "unindexed:66"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-05"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_listed_securities",
+      "module_path": "src/ccaa/2026/alava/alava_listed_securities.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:DA 20"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-04"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_scale",
+      "module_path": "src/ccaa/2026/alava/alava_scale.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:75",
+            "unindexed:76"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-08"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_settlement",
+      "module_path": "src/ccaa/2026/alava/alava_settlement.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:78",
+            "unindexed:94 bis",
+            "unindexed:95"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-12"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_social_security_reductions",
+      "module_path": "src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:70",
+            "unindexed:71",
+            "unindexed:72"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-06"
+      ],
+      "wave": "2"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": "alava",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Alava_taxable_base",
+      "module_path": "src/ccaa/2026/alava/alava_taxable_base.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_ALAVA",
+          "precepts": [
+            "unindexed:67",
+            "unindexed:68",
+            "unindexed:69"
+          ],
+          "sha256": "948dd15d889e8202255dad47d9c8c6ac194e668ed17c9cc280a8356cc11921f1"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-VI-07"
+      ],
+      "wave": "2"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": "andalucia",
       "composes_only": false,
@@ -39978,16 +40369,16 @@
       "auditado_without_auditor_json": 48,
       "by_state": {
         "auditado": 471,
-        "contrastado": 24,
+        "contrastado": 36,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 8,
         "validado_aeat": 36
       },
-      "planned_without_src_file": 12,
+      "planned_without_src_file": 0,
       "skeletons_only": 0,
-      "total_in_src": 539,
-      "with_effective_catala": 539
+      "total_in_src": 551,
+      "with_effective_catala": 551
     },
     "percentages": {
       "non_computational_of_total": 5.9,

@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W2-VI-03",
+  "role": "oracle",
+  "module": "Alava_employment_net",
+  "thresholds_verified": [
+    "$0.00",
+    "$14,800.00",
+    "$23,000.00",
+    "$7,500.00",
+    "36 años",
+    "nivel 1",
+    "33 %",
+    "65 %",
+    "25 %",
+    "2023-01-01",
+    "2026-12-31"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "21, 22, 23",
+      "summary": "La DT 35 conserva el plazo original del traslado. En el art. 23 el tramo decreciente termina en 2.999,64 € para una diferencia de 23.000 €, y el céntimo siguiente da paso a 3.000 €.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a27 --color=never",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend python --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend c --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

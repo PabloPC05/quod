@@ -1,0 +1,72 @@
+{
+  "ticket_id": "W2-VI-10",
+  "role": "coder",
+  "module": "Alava_family_deductions",
+  "thresholds_verified": [
+    "6 años",
+    "16 años",
+    "30 años",
+    "65 años",
+    "4.000 habitantes",
+    "33 %",
+    "65 %",
+    "4.º grado",
+    "1.º",
+    "2.º",
+    "3.º",
+    "4.º",
+    "5.º"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ALAVA 79, CCAA_ALAVA 82, CCAA_ALAVA 84",
+      "summary": "Se verifica el derecho objetivo por discapacidad antes de filtrar y ordenar descendientes. El reparto judicial prevalece sobre el ordinario y el total se calcula antes de redondear subtotales.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/alava/alava_employment_pay.catala_en.md --file src/ccaa/2026/alava/alava_employment_income.catala_en.md --file src/ccaa/2026/alava/alava_employment_net.catala_en.md --file src/ccaa/2026/alava/alava_listed_securities.catala_en.md --file src/ccaa/2026/alava/alava_income_integration.catala_en.md --file src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md --file src/ccaa/2026/alava/alava_taxable_base.catala_en.md --file src/ccaa/2026/alava/alava_scale.catala_en.md --file src/ccaa/2026/alava/alava_gross_tax.catala_en.md --file src/ccaa/2026/alava/alava_family_deductions.catala_en.md --file src/ccaa/2026/alava/alava_age_deduction.catala_en.md --file src/ccaa/2026/alava/alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a21 --backend ocaml src/ccaa/tests/test_alava_employment_pay.catala_en.md src/ccaa/tests/test_alava_employment_income.catala_en.md src/ccaa/tests/test_alava_employment_net.catala_en.md src/ccaa/tests/test_alava_listed_securities.catala_en.md src/ccaa/tests/test_alava_income_integration.catala_en.md src/ccaa/tests/test_alava_social_security_reductions.catala_en.md src/ccaa/tests/test_alava_taxable_base.catala_en.md src/ccaa/tests/test_alava_scale.catala_en.md src/ccaa/tests/test_alava_gross_tax.catala_en.md src/ccaa/tests/test_alava_family_deductions.catala_en.md src/ccaa/tests/test_alava_age_deduction.catala_en.md src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a21 --backend python src/ccaa/tests/test_alava_employment_pay.catala_en.md src/ccaa/tests/test_alava_employment_income.catala_en.md src/ccaa/tests/test_alava_employment_net.catala_en.md src/ccaa/tests/test_alava_listed_securities.catala_en.md src/ccaa/tests/test_alava_income_integration.catala_en.md src/ccaa/tests/test_alava_social_security_reductions.catala_en.md src/ccaa/tests/test_alava_taxable_base.catala_en.md src/ccaa/tests/test_alava_scale.catala_en.md src/ccaa/tests/test_alava_gross_tax.catala_en.md src/ccaa/tests/test_alava_family_deductions.catala_en.md src/ccaa/tests/test_alava_age_deduction.catala_en.md src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a21 --backend c src/ccaa/tests/test_alava_employment_pay.catala_en.md src/ccaa/tests/test_alava_employment_income.catala_en.md src/ccaa/tests/test_alava_employment_net.catala_en.md src/ccaa/tests/test_alava_listed_securities.catala_en.md src/ccaa/tests/test_alava_income_integration.catala_en.md src/ccaa/tests/test_alava_social_security_reductions.catala_en.md src/ccaa/tests/test_alava_taxable_base.catala_en.md src/ccaa/tests/test_alava_scale.catala_en.md src/ccaa/tests/test_alava_gross_tax.catala_en.md src/ccaa/tests/test_alava_family_deductions.catala_en.md src/ccaa/tests/test_alava_age_deduction.catala_en.md src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a21",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_contracts.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

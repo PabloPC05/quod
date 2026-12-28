@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 539 |
-| Scopes | 1182 |
-| Estructuras | 108 |
-| Enumeraciones | 139 |
-| Variantes de enumeración | 642 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11455 |
+| Módulos | 551 |
+| Scopes | 1200 |
+| Estructuras | 116 |
+| Enumeraciones | 141 |
+| Variantes de enumeración | 655 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11718 |
 
 ## 1. Resumen por módulo
 
@@ -55,6 +55,18 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Madrid_minimum_2025` | `src/ccaa/2025/madrid/madrid_minimum_2025.catala_en.md` | 4 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Madrid_regional_settlement_2025` | `src/ccaa/2025/madrid/madrid_regional_settlement_2025.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Madrid_scale_2025` |
 | `Madrid_scale_2025` | `src/ccaa/2025/madrid/madrid_scale_2025.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
+| `Alava_age_deduction` | `src/ccaa/2026/alava/alava_age_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` | 2 | 3 | 1 | — |
+| `Alava_employment_net` | `src/ccaa/2026/alava/alava_employment_net.catala_en.md` | 1 | 0 | 0 | — |
+| `Alava_employment_pay` | `src/ccaa/2026/alava/alava_employment_pay.catala_en.md` | 2 | 1 | 0 | — |
+| `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` | 3 | 2 | 1 | `Fiscal_types` |
+| `Alava_gross_tax` | `src/ccaa/2026/alava/alava_gross_tax.catala_en.md` | 1 | 0 | 0 | — |
+| `Alava_income_integration` | `src/ccaa/2026/alava/alava_income_integration.catala_en.md` | 1 | 0 | 0 | — |
+| `Alava_listed_securities` | `src/ccaa/2026/alava/alava_listed_securities.catala_en.md` | 1 | 0 | 0 | — |
+| `Alava_scale` | `src/ccaa/2026/alava/alava_scale.catala_en.md` | 2 | 0 | 0 | `Fiscal_math` |
+| `Alava_settlement` | `src/ccaa/2026/alava/alava_settlement.catala_en.md` | 2 | 1 | 0 | — |
+| `Alava_social_security_reductions` | `src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md` | 1 | 1 | 0 | — |
+| `Alava_taxable_base` | `src/ccaa/2026/alava/alava_taxable_base.catala_en.md` | 1 | 0 | 0 | — |
 | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Andalucia_company_investment_deduction` | `src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -1319,6 +1331,258 @@ Dependencias: `Fiscal_math`
 - internos: `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 - sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `base_scale_tax` (money), `minimum_scale_tax` (money), `regional_general_gross_tax` (money)
+
+### `Alava_age_deduction` — `src/ccaa/2026/alava/alava_age_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AlavaAgeDeduction`**
+
+- entradas: `accrual_date` (date), `birth_date` (date), `compensatory_pension_and_alimony_reduction` (money), `elect_widowhood_if_both` (boolean), `final_gender_violence_conviction` (boolean), `general_tax_base` (money), `savings_tax_base` (money), `widow_or_widower` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `age_deduction` (money), `age_deduction_base` (money), `widowhood_deduction` (money)
+
+### `Alava_employment_income` — `src/ccaa/2026/alava/alava_employment_income.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaEmploymentGrossIncome`**
+
+- entradas: `employment_income_items` (list of AlavaEmploymentIncomeItem), `ordinary_employment_income` (money), `regulatory_limit_per_generation_year` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_employment_income` (money), `reduced_integration_excess` (money)
+
+**`AlavaIntegrationRate`**
+
+- entradas: `annual_limit` (money), `item` (AlavaEmploymentIncomeItem)
+- internos: `amount` (decimal), `capital_rate` (decimal), `eligible_amount` (decimal), `eligible_years` (boolean), `insurance_rate` (decimal), `irregular_rate` (decimal), `option_limit` (decimal), `recent_contract` (boolean)
+- sub-scopes: —
+- salidas: `amounts` (AlavaReducedAmounts)
+
+#### Estructuras
+
+**`AlavaEmploymentIncomeItem`**
+
+- datos: `disability_degree_qualifies` (boolean), `disability_or_dependency` (boolean), `employer_premiums_imputed` (boolean), `first_benefit_for_contingency` (boolean), `first_contribution_more_than_two_years_ago` (boolean), `generation_period_years` (decimal), `generation_years_for_limit` (integer), `granted_annually` (boolean), `gross_amount` (money), `held_three_years` (boolean), `insurance_contract_date` (optional of date), `kind` (AlavaEmploymentIncomeKind), `notoriously_irregular` (boolean), `periodic_or_recurring` (boolean), `premium_age_years` (decimal), `regular_contract_over_eight_years` (boolean), `uniform_offer` (boolean)
+
+**`AlavaIntegration`**
+
+- datos: `excess_amount` (decimal), `excluded_amount` (decimal)
+
+**`AlavaReducedAmounts`**
+
+- datos: `capital_seventy` (decimal), `insurance_quarter` (decimal), `insurance_sixty` (decimal), `irregular_half` (decimal), `irregular_sixty` (decimal)
+
+#### Enumeraciones
+
+**`AlavaEmploymentIncomeKind`**
+
+- variantes: `Ordinary`, `Irregular`, `StockOption`, `CapitalBenefit`, `InsuredRetirement`, `InsuredDisability`
+
+### `Alava_employment_net` — `src/ccaa/2026/alava/alava_employment_net.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaEmploymentNetIncome`**
+
+- entradas: `active_worker` (boolean), `disability_percentage` (decimal), `displaced_worker_regime` (boolean), `gross_employment_income` (money), `included_in_information_return` (boolean), `mandatory_political_organization_contributions` (money), `mobility_limitation_percentage` (decimal), `non_employment_income_in_tax_base` (money), `public_office_income` (money), `public_office_is_main_income_source` (boolean), `qualification_level` (integer), `qualifying_job_change_in_time` (boolean), `relocation_date` (optional of date), `social_security_contributions` (money), `taxpayer_age` (integer), `three_year_residence_requirement_met` (boolean), `three_years_outside_basque_country` (boolean), `work_related_to_qualification` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_employment_expenses` (money), `employment_bonus` (money), `mobility_expense` (money), `net_employment_income` (money)
+
+### `Alava_employment_pay` — `src/ccaa/2026/alava/alava_employment_pay.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaEmploymentPay`**
+
+- entradas: `collective_agreement_limit` (money), `housing_months` (list of AlavaHousingMonth), `loan_interest_benefit` (money), `market_value_of_telework_expenses` (money), `ordinary_cash_pay` (money), `other_taxable_benefits` (money), `public_transport_under_agreement` (money), `qualifying_loan_interest_benefit` (money), `shares_under_g` (money), `shares_under_k` (money), `telework_reimbursement` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `cash_employment_income` (money), `excluded_shares_under_g` (money), `excluded_shares_under_k` (money), `ordinary_employment_income` (money), `taxable_benefits_in_kind` (money)
+
+**`AlavaHousingBenefit`**
+
+- entradas: `housing_month` (AlavaHousingMonth)
+- internos: `monthly_limit` (decimal)
+- sub-scopes: —
+- salidas: `taxable_amount` (decimal)
+
+#### Estructuras
+
+**`AlavaHousingMonth`**
+
+- datos: `employer_owns_home` (boolean), `employer_rent` (money), `month_since_first_payment` (integer), `reference_rent_limit_met` (boolean)
+
+### `Alava_family_deductions` — `src/ccaa/2026/alava/alava_family_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AlavaFamilyDeductions`**
+
+- entradas: `accrual_date` (date), `family_members` (list of AlavaFamilyMember), `main_interests_in_municipality` (boolean), `minimum_wage` (money), `municipality_population` (integer), `residence_in_alava_municipality` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `descendant_ordinal_amount` (money), `descendants_deduction` (money), `disability_or_dependency_deduction` (money), `eligible_descendants` (integer), `school_age_supplement` (money), `under_six_supplement` (money)
+
+**`AlavaFamilyTotals`**
+
+- entradas: `accrual` (date), `members` (list of AlavaFamilyMember), `rural` (boolean), `wage` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `totals` (AlavaFamilyAmounts)
+
+**`AlavaMemberRights`**
+
+- entradas: `accrual` (date), `person` (AlavaFamilyMember), `wage` (money)
+- internos: `age` (integer), `age_eligible` (boolean), `disability` (decimal)
+- sub-scopes: —
+- salidas: `disability_share` (decimal), `eligible` (boolean), `school_age` (decimal), `share` (decimal), `under_six` (decimal)
+
+#### Estructuras
+
+**`AlavaFamilyAmounts`**
+
+- datos: `count_eligible` (integer), `disability_total` (decimal), `ordinal_total` (decimal), `school_age_total` (decimal), `under_six_total` (decimal)
+
+**`AlavaFamilyMember`**
+
+- datos: `annual_non_exempt_income` (money), `ascendants_sharing_the_deduction` (integer), `birth_date` (date), `coexists_with_taxpayer` (boolean), `deceased_on` (optional of date), `dependency_grade` (integer), `disability_deduction_assigned_here` (boolean), `disability_percentage` (decimal), `eligible_residential_care_paid` (boolean), `entitled_ascendant_degree` (boolean), `files_own_tax_return` (boolean), `judicial_support_exclusive` (boolean), `judicial_support_shared` (boolean), `kinship_degree` (integer), `must_file_tax_return` (boolean), `other_family_unit_above_minimum_wage` (boolean), `relation` (AlavaFamilyRelation), `taxpayers_sharing_the_deduction` (integer)
+
+#### Enumeraciones
+
+**`AlavaFamilyRelation`**
+
+- variantes: `Taxpayer`, `Spouse`, `Descendant`, `Ascendant`, `Collateral`, `Equivalent`, `Other`
+
+### `Alava_gross_tax` — `src/ccaa/2026/alava/alava_gross_tax.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaGrossTax`**
+
+- entradas: `business_tax_reduction` (money), `general_gross_tax` (money), `habitual_residence_in_rural_area` (boolean), `listed_securities_special_levy` (money), `rural_area_population` (integer), `savings_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `general_tax_reduction` (money), `gross_tax` (money), `gross_tax_after_reduction` (money), `rural_tax_reduction` (money)
+
+### `Alava_income_integration` — `src/ccaa/2026/alava/alava_income_integration.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaIncomeIntegration`**
+
+- entradas: `general_capital_gain_or_loss` (money), `listed_gain_or_loss_in_savings` (money), `net_business_income` (money), `net_employment_income` (money), `other_general_income_and_imputations` (money), `other_savings_capital_gain_or_loss` (money), `prior_years_business_income_loss` (money), `prior_years_general_capital_loss` (money), `prior_years_savings_capital_loss` (money), `prior_years_savings_income_loss` (money), `savings_income_balance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `business_loss_offset` (money), `general_tax_base` (money), `savings_tax_base` (money), `unused_business_loss` (money), `unused_general_capital_loss` (money), `unused_savings_capital_loss` (money), `unused_savings_income_loss` (money)
+
+### `Alava_listed_securities` — `src/ccaa/2026/alava/alava_listed_securities.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaListedSecuritiesSpecialLevy`**
+
+- entradas: `option_for_the_special_levy` (boolean), `ordinary_listed_capital_gain_or_loss` (money), `transmission_value_of_listed_securities` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `listed_gain_or_loss_in_savings` (money), `listed_securities_special_levy` (money), `special_levy_applies` (boolean)
+
+### `Alava_scale` — `src/ccaa/2026/alava/alava_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`AlavaGeneralScale`**
+
+- entradas: `business_gains_in_positive_net_income` (money), `business_loss_offset` (money), `business_losses_already_deducted` (money), `corporate_tax_rate` (decimal), `general_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `business_tax_reduction` (money), `general_average_tax_rate` (optional of decimal), `general_gross_tax` (money), `general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`AlavaSavingsScale`**
+
+- entradas: `savings_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `savings_average_tax_rate` (optional of decimal), `savings_gross_tax` (money), `savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Alava_settlement` — `src/ccaa/2026/alava/alava_settlement.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaSettlement`**
+
+- entradas: `acquired_residence_during_period` (boolean), `instalment_payments` (money), `net_tax` (money), `non_resident_tax_paid_on_residence_change` (money), `payments_on_account` (money), `residence_change_withholdings_and_payments` (money), `special_withholdings` (money), `withholdings` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `differential_tax` (money), `total_payments_on_account` (money)
+
+**`AlavaTaxLiability`**
+
+- entradas: `age_deduction` (money), `descendants_deduction` (money), `disability_or_dependency_deduction` (money), `gross_tax` (money), `other_admissible_deductions` (money), `pending_descendant_deductions` (list of AlavaPendingDescendantDeduction), `taxpayer_age` (integer), `widowhood_deduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `eligible_prior_descendant_deduction` (money), `net_tax` (money), `total_deductions` (money)
+
+#### Estructuras
+
+**`AlavaPendingDescendantDeduction`**
+
+- datos: `amount` (money), `origin_year` (integer)
+
+### `Alava_social_security_reductions` — `src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaSocialSecurityReductions`**
+
+- entradas: `capital_benefit_limited_contributions` (money), `disability_plans` (list of AlavaDisabilityPlan), `employment_contributions` (money), `entrepreneur_contributions` (money), `integrated_capital_benefit_limit` (money), `personal_contributions` (money), `prior_employment_excess` (money), `prior_personal_excess` (money), `prior_self_employed_excess` (money), `prior_spouse_excess` (money), `proportional_contributions` (boolean), `retired_at_accrual` (boolean), `retired_before_period` (boolean), `self_employed_contributions` (money), `spouse_contributions` (money), `spouse_general_income` (money), `spouse_retired_at_accrual` (boolean), `spouse_retired_before_period` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `disabled_person_reduction` (money), `employment_plan_reduction` (money), `personal_plan_reduction` (money), `social_security_reduction` (money), `spouse_reduction` (money)
+
+#### Estructuras
+
+**`AlavaDisabilityPlan`**
+
+- datos: `beneficiary_contributions` (money), `beneficiary_is_taxpayer` (boolean), `mental_percentage` (decimal), `physical_or_sensory_percentage` (decimal), `qualified_contributor_and_beneficiary` (boolean), `representative_guardianship` (boolean), `taxpayer_contribution` (money), `total_eligible_third_party_contributions` (money)
+
+### `Alava_taxable_base` — `src/ccaa/2026/alava/alava_taxable_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AlavaTaxableBase`**
+
+- entradas: `disabled_person_reduction` (money), `general_tax_base` (money), `judicial_non_child_alimony_paid` (money), `judicial_spousal_pension_paid` (money), `prior_years_negative_general_taxable_base` (money), `savings_tax_base` (money), `social_security_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applied_social_security_reduction` (money), `compensatory_pension_and_alimony_reduction` (money), `general_pension_reduction` (money), `general_taxable_base` (money), `general_taxable_base_before_offset` (money), `savings_pension_reduction` (money), `savings_taxable_base` (money), `unused_negative_general_taxable_base` (money)
 
 ### `Andalucia_birth_and_adoption_deductions` — `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md`
 
@@ -13404,6 +13668,34 @@ Dependencias: `Fiscal_types`
 | `AbroadTaxScales2023` | scope | `State_gross_tax_2023` | `src/lirpf/2023/state_gross_tax_2023.catala_en.md` |
 | `AbroadTaxScales2024` | scope | `State_gross_tax_2024` | `src/lirpf/2024/state_gross_tax_2024.catala_en.md` |
 | `AbroadTaxScales2025` | scope | `State_gross_tax_2025` | `src/lirpf/2025/state_gross_tax_2025.catala_en.md` |
+| `AlavaAgeDeduction` | scope | `Alava_age_deduction` | `src/ccaa/2026/alava/alava_age_deduction.catala_en.md` |
+| `AlavaDisabilityPlan` | structure | `Alava_social_security_reductions` | `src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md` |
+| `AlavaEmploymentGrossIncome` | scope | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` |
+| `AlavaEmploymentIncomeItem` | structure | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` |
+| `AlavaEmploymentIncomeKind` | enumeration | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` |
+| `AlavaEmploymentNetIncome` | scope | `Alava_employment_net` | `src/ccaa/2026/alava/alava_employment_net.catala_en.md` |
+| `AlavaEmploymentPay` | scope | `Alava_employment_pay` | `src/ccaa/2026/alava/alava_employment_pay.catala_en.md` |
+| `AlavaFamilyAmounts` | structure | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` |
+| `AlavaFamilyDeductions` | scope | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` |
+| `AlavaFamilyMember` | structure | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` |
+| `AlavaFamilyRelation` | enumeration | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` |
+| `AlavaFamilyTotals` | scope | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` |
+| `AlavaGeneralScale` | scope | `Alava_scale` | `src/ccaa/2026/alava/alava_scale.catala_en.md` |
+| `AlavaGrossTax` | scope | `Alava_gross_tax` | `src/ccaa/2026/alava/alava_gross_tax.catala_en.md` |
+| `AlavaHousingBenefit` | scope | `Alava_employment_pay` | `src/ccaa/2026/alava/alava_employment_pay.catala_en.md` |
+| `AlavaHousingMonth` | structure | `Alava_employment_pay` | `src/ccaa/2026/alava/alava_employment_pay.catala_en.md` |
+| `AlavaIncomeIntegration` | scope | `Alava_income_integration` | `src/ccaa/2026/alava/alava_income_integration.catala_en.md` |
+| `AlavaIntegration` | structure | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` |
+| `AlavaIntegrationRate` | scope | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` |
+| `AlavaListedSecuritiesSpecialLevy` | scope | `Alava_listed_securities` | `src/ccaa/2026/alava/alava_listed_securities.catala_en.md` |
+| `AlavaMemberRights` | scope | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` |
+| `AlavaPendingDescendantDeduction` | structure | `Alava_settlement` | `src/ccaa/2026/alava/alava_settlement.catala_en.md` |
+| `AlavaReducedAmounts` | structure | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` |
+| `AlavaSavingsScale` | scope | `Alava_scale` | `src/ccaa/2026/alava/alava_scale.catala_en.md` |
+| `AlavaSettlement` | scope | `Alava_settlement` | `src/ccaa/2026/alava/alava_settlement.catala_en.md` |
+| `AlavaSocialSecurityReductions` | scope | `Alava_social_security_reductions` | `src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md` |
+| `AlavaTaxLiability` | scope | `Alava_settlement` | `src/ccaa/2026/alava/alava_settlement.catala_en.md` |
+| `AlavaTaxableBase` | scope | `Alava_taxable_base` | `src/ccaa/2026/alava/alava_taxable_base.catala_en.md` |
 | `AllowanceGeneratingAscendants` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AllowanceGeneratingAscendants2022` | scope | `Minimo_personal_2022` | `src/lirpf/2022/minimo_personal_2022.catala_en.md` |
 | `AllowanceGeneratingAscendants2023` | scope | `Minimo_personal_2023` | `src/lirpf/2023/minimo_personal_2023.catala_en.md` |

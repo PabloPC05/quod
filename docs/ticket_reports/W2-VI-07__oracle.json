@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W2-VI-07",
+  "role": "oracle",
+  "module": "Alava_taxable_base",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "67, 68, 69",
+      "summary": "El art. 69 agota primero la general y solo su remanente alcanza el ahorro. La previsión se practica antes de compensar las bases negativas pendientes y nunca incrementa un déficit.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a27 --color=never",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend python --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend c --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

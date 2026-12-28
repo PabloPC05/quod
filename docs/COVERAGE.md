@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 722/7259 (9.9%) | 740/7259 (10.2%) | 7259 | `validado_aeat`: 0 · `auditado`: 663 · `contrastado`: 59 · `en_curso`: 0 · `pendiente`: 6537 (18 en `src/`, 0 planif.) |
 | Universo **total** `legalize-es` (43 normas indexadas) | `██▓░░░░░░░░░░░░░░░░░` | 722/7718 (9.4%) | 740/7718 (9.6%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `███████████████████▓` | 531/551 (96.4%) | 539/551 (97.8%) | 551 | `validado_aeat`: 36 · `auditado`: 471 (423 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 12 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 543/551 (98.5%) | 551/551 (100.0%) | 551 | `validado_aeat`: 36 · `auditado`: 471 (423 con `__auditor.json`, 48 heredados) · `pendiente`: 8 (8 con código, 0 esqueletos) · planif. sin `src/`: 0 |
 
 Índice inverso determinista: **740 preceptos** vinculados a módulos/tickets en **33 ficheros `legalize-es`**.
 
@@ -29,7 +29,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | :--- | ---: | :--- |
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 2 — Capa autonómica y foral (17 CCAA) | `███████████████████░` | 354/366 (96.7%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 354 · `con`: 0 · `cur`: 0 · `pen`: 0 |
+| Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 366/366 (100.0%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 354 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `█████████████████▓▓▓` | 49/57 (86.0%) | `████████████████▓▓▓▓` | 75/93 (80.6%) | `val`: 0 · `aud`: 75 · `con`: 0 · `cur`: 0 · `pen`: 18 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `████████████████████` | 42/42 (100.0%) | `████████████████████` | 56/56 (100.0%) | `val`: 0 · `aud`: 56 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
@@ -39,7 +39,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Norma (`norm_id`) | `legalize_path` / fuente | Total | `no_comp` | Comp. | Barra (computacionales) | Verif. / Comp. | Verif. / Total | Desglose (`val`/`aud`/`con`/`cur`/`pen`) |
 | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: | :--- |
-| `CCAA_ALAVA` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-33-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 12 tickets planificados |
+| `CCAA_ALAVA` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-33-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 12 en `src/`, 0 tickets planificados |
 | `CCAA_ALAVA_NF_28_2026` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-28-2026.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 0 tickets planificados |
 | `CCAA_ANDALUCIA` | `es-an/ea/BOE-A-2021-17915.md` | 94 | 3 | 91 | `█████░░░░░░░░░░░░░░░` | 21/91 (23.1%) | 21/94 (22.3%) | 0/19/2/0/70 |
 | `CCAA_ARAGON` | `es-ar/a8/BOA-d-2005-90006.md` | 118 | 10 | 108 | `████░░░░░░░░░░░░░░░░` | 24/108 (22.2%) | 24/118 (20.3%) | 0/22/2/0/84 |
@@ -90,7 +90,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | CCAA | Norma | Módulos (barra) | Módulos verif. / total | Preceptos norma (barra comp.) | Verif. / Comp. |
 | :--- | :--- | :--- | ---: | :--- | ---: |
-| `alava` | `CCAA_ALAVA` | `░░░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
+| `alava` | `CCAA_ALAVA` | `████████████████████` | 12/12 (100.0%) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
 | `andalucia` | `CCAA_ANDALUCIA` | `████████████████████` | 18/18 (100.0%) | `█████░░░░░░░░░░░░░░░` | 21/91 (23.1%) |
 | `aragon` | `CCAA_ARAGON` | `████████████████████` | 14/14 (100.0%) | `████░░░░░░░░░░░░░░░░` | 24/108 (22.2%) |
 | `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 20/20 (100.0%) | `███████░░░░░░░░░░░░░` | 34/91 (37.4%) |
@@ -693,6 +693,25 @@ Congelados en `docs/wave7_backlog/ip_autonomico.json` y arbitrados en `docs/ADR/
 | W7-IPC-15 | `Ip_murcia` | `src/ip/2026/ip_murcia.catala_en.md` | `contrastado` |
 | W7-IPC-16 | `Ip_cantabria_bonuses` | `src/ip/2026/ip_cantabria_bonuses.catala_en.md` | `contrastado` |
 | W7-IPC-17 | `Ip_cataluna_bonuses` | `src/ip/2026/ip_cataluna_bonuses.catala_en.md` | `contrastado` |
+
+## Oleada 2C — IRPF Foral de Álava 2026 (NF 33/2013 + NF 28/2026)
+
+Congelados en `docs/wave2_backlog/alava.json` y arbitrados en `docs/ADR/081-planner-alava-irpf-foral.md`.
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-VI-01 | `Alava_employment_pay` | `src/ccaa/2026/alava/alava_employment_pay.catala_en.md` | `contrastado` |
+| W2-VI-02 | `Alava_employment_income` | `src/ccaa/2026/alava/alava_employment_income.catala_en.md` | `contrastado` |
+| W2-VI-03 | `Alava_employment_net` | `src/ccaa/2026/alava/alava_employment_net.catala_en.md` | `contrastado` |
+| W2-VI-04 | `Alava_listed_securities` | `src/ccaa/2026/alava/alava_listed_securities.catala_en.md` | `contrastado` |
+| W2-VI-05 | `Alava_income_integration` | `src/ccaa/2026/alava/alava_income_integration.catala_en.md` | `contrastado` |
+| W2-VI-06 | `Alava_social_security_reductions` | `src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md` | `contrastado` |
+| W2-VI-07 | `Alava_taxable_base` | `src/ccaa/2026/alava/alava_taxable_base.catala_en.md` | `contrastado` |
+| W2-VI-08 | `Alava_scale` | `src/ccaa/2026/alava/alava_scale.catala_en.md` | `contrastado` |
+| W2-VI-09 | `Alava_gross_tax` | `src/ccaa/2026/alava/alava_gross_tax.catala_en.md` | `contrastado` |
+| W2-VI-10 | `Alava_family_deductions` | `src/ccaa/2026/alava/alava_family_deductions.catala_en.md` | `contrastado` |
+| W2-VI-11 | `Alava_age_deduction` | `src/ccaa/2026/alava/alava_age_deduction.catala_en.md` | `contrastado` |
+| W2-VI-12 | `Alava_settlement` | `src/ccaa/2026/alava/alava_settlement.catala_en.md` | `contrastado` |
 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 

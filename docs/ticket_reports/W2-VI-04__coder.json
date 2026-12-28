@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W2-VI-04",
+  "role": "coder",
+  "module": "Alava_listed_securities",
+  "thresholds_verified": [
+    "$15,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ALAVA DA 20",
+      "summary": "La opción por el 3 % exige valor anual positivo y menor de 15.000 €. Solo entonces se excluye el saldo correlativo del ahorro.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py --file src/ccaa/2026/alava/alava_employment_pay.catala_en.md --file src/ccaa/2026/alava/alava_employment_income.catala_en.md --file src/ccaa/2026/alava/alava_employment_net.catala_en.md --file src/ccaa/2026/alava/alava_listed_securities.catala_en.md --file src/ccaa/2026/alava/alava_income_integration.catala_en.md --file src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md --file src/ccaa/2026/alava/alava_taxable_base.catala_en.md --file src/ccaa/2026/alava/alava_scale.catala_en.md --file src/ccaa/2026/alava/alava_gross_tax.catala_en.md --file src/ccaa/2026/alava/alava_family_deductions.catala_en.md --file src/ccaa/2026/alava/alava_age_deduction.catala_en.md --file src/ccaa/2026/alava/alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a21 --backend ocaml src/ccaa/tests/test_alava_employment_pay.catala_en.md src/ccaa/tests/test_alava_employment_income.catala_en.md src/ccaa/tests/test_alava_employment_net.catala_en.md src/ccaa/tests/test_alava_listed_securities.catala_en.md src/ccaa/tests/test_alava_income_integration.catala_en.md src/ccaa/tests/test_alava_social_security_reductions.catala_en.md src/ccaa/tests/test_alava_taxable_base.catala_en.md src/ccaa/tests/test_alava_scale.catala_en.md src/ccaa/tests/test_alava_gross_tax.catala_en.md src/ccaa/tests/test_alava_family_deductions.catala_en.md src/ccaa/tests/test_alava_age_deduction.catala_en.md src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a21 --backend python src/ccaa/tests/test_alava_employment_pay.catala_en.md src/ccaa/tests/test_alava_employment_income.catala_en.md src/ccaa/tests/test_alava_employment_net.catala_en.md src/ccaa/tests/test_alava_listed_securities.catala_en.md src/ccaa/tests/test_alava_income_integration.catala_en.md src/ccaa/tests/test_alava_social_security_reductions.catala_en.md src/ccaa/tests/test_alava_taxable_base.catala_en.md src/ccaa/tests/test_alava_scale.catala_en.md src/ccaa/tests/test_alava_gross_tax.catala_en.md src/ccaa/tests/test_alava_family_deductions.catala_en.md src/ccaa/tests/test_alava_age_deduction.catala_en.md src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --build-dir /tmp/quod-build-a21 --backend c src/ccaa/tests/test_alava_employment_pay.catala_en.md src/ccaa/tests/test_alava_employment_income.catala_en.md src/ccaa/tests/test_alava_employment_net.catala_en.md src/ccaa/tests/test_alava_listed_securities.catala_en.md src/ccaa/tests/test_alava_income_integration.catala_en.md src/ccaa/tests/test_alava_social_security_reductions.catala_en.md src/ccaa/tests/test_alava_taxable_base.catala_en.md src/ccaa/tests/test_alava_scale.catala_en.md src/ccaa/tests/test_alava_gross_tax.catala_en.md src/ccaa/tests/test_alava_family_deductions.catala_en.md src/ccaa/tests/test_alava_age_deduction.catala_en.md src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a21",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/check_contracts.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

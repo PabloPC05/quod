@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W2-VI-04",
+  "role": "oracle",
+  "module": "Alava_listed_securities",
+  "thresholds_verified": [
+    "$15,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "DA 20",
+      "summary": "La DA 20 reformada permite la opción solo con valor positivo inferior a 15.000 €. La ganancia o pérdida conserva su signo cuando se aplica el régimen ordinario.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a27 --color=never",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend python --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend c --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

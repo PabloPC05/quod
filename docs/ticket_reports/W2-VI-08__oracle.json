@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W2-VI-08",
+  "role": "oracle",
+  "module": "Alava_scale",
+  "thresholds_verified": [
+    "$0.00",
+    "$18,080.00",
+    "$36,160.00",
+    "$54,240.00",
+    "$77,450.00",
+    "$107,260.00",
+    "$142,960.00",
+    "$208,390.00",
+    "$7,500.00",
+    "$15,000.00",
+    "$30,000.00",
+    "$50,000.00",
+    "$90,000.00",
+    "$120,000.00",
+    "$240,000.00",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "75, 76",
+      "summary": "Las cuotas se contrastan con las filas de los arts. 75 y 76 vigentes en 2026 y con un punto interior de cada tramo. La reducción por actividad usa el tipo medio a cuatro decimales de fracción.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a27 --color=never",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend python --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend c --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}

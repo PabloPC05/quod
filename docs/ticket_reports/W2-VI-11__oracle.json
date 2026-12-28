@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W2-VI-11",
+  "role": "oracle",
+  "module": "Alava_age_deduction",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "$20,000.00",
+    "$30,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "82 bis, 83",
+      "summary": "El ADR 081 aplica cada tramo de edad desde el cumpleaños. El art. 83.4 descuenta la reducción judicial solo para edad y la elección entre ambas deducciones opera cuando concurren los dos derechos.",
+      "adr": "081"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck --build-dir /tmp/quod-build-a27 --color=never",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend python --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk test --backend c --build-dir /tmp/quod-build-a27 --color=never src/ccaa/tests/test_alava_*.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}
