@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_Xi4e9iY_16-77hberMY2pQ",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1985",
+      "sexo": "H",
+      "ccaa": "ILLES BALEARS"
+    },
+    "casillas": {
+      "0003": 30000,
+      "0013": 1950
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 4910.63,
+    "Total ingresos íntegros computables": 30000,
+    "Rendimiento neto": 26050,
+    "Rendimiento neto reducido": 26050,
+    "Base imponible general": 26050,
+    "Base liquidable general": 26050,
+    "Base liquidable general sometida a gravamen": 26050,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5550,
+    "Cuota íntegra estatal": 2463,
+    "Cuota íntegra autonómica": 2447.63,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 2463,
+    "Cuota líquida autonómica": 2447.63,
+    "Cuota líquida estatal incrementada": 2463,
+    "Cuota líquida autonómica incrementada": 2447.63,
+    "Cuota líquida incrementada total": 4910.63,
+    "Cuota resultante de la autoliquidación": 4910.63,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 4910.63,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 26050,
+    "0519": 5550,
+    "0520": 5550,
+    "0545": 2463,
+    "0546": 2447.63,
+    "0570": 2463,
+    "0571": 2447.63,
+    "0595": 4910.63,
+    "0609": 0
+  },
+  "cached": false
+}

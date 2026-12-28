@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "simulator": "AEAT Renta WEB Open 2025 (PARE-RW25)",
+  "capture_date_utc": "2026-12-28",
+  "minimum_delay_ms": 2500,
+  "cache_directory": "tests/golden_aeat/rwo_2025_10ccaa_cache",
+  "profile": {
+    "gross_employment_eur": 30000,
+    "social_security_eur": 1950,
+    "birth_date": "01/01/1985",
+    "civil_status": "SOLTERO/A",
+    "children": 0,
+    "filing": "individual"
+  },
+  "cases": [
+    {
+      "case_id": "aragon_30000",
+      "code": "AR",
+      "region": "ARAGÓN",
+      "income_eur": 30000,
+      "input_file": "aragon_30000.input.json",
+      "input_sha256": "d78885791716792ace38746b28d13c629bec496a37084a9ce2d8a6d892c1f318",
+      "response_file": "aragon_30000.response.json",
+      "response_sha256": "c4f3653fb886cd2903b6c3580644da57edd68754629584b08028af219cbfe842",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 241714,
+        "0570": 246300,
+        "0571": 241714
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 241714,
+        "0570": 246300,
+        "0571": 241714
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "asturias_30000",
+      "code": "AS",
+      "region": "ASTURIAS",
+      "income_eur": 30000,
+      "input_file": "asturias_30000.input.json",
+      "input_sha256": "6433496bac7a60a4d0fb78909fffcd65af7d4dda86c48df11e4cb6e0014c4fee",
+      "response_file": "asturias_30000.response.json",
+      "response_sha256": "5b3efdbfd8346a0ee43c4f1b49abd2df0f9a7e8cd79872b4c4512a704ba4a251",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 610500,
+        "0545": 246300,
+        "0546": 236990,
+        "0570": 246300,
+        "0571": 236990
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 236990,
+        "0570": 246300,
+        "0571": 236990
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": -55500,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "canarias_30000",
+      "code": "CN",
+      "region": "CANARIAS",
+      "income_eur": 30000,
+      "input_file": "canarias_30000.input.json",
+      "input_sha256": "366d05c4306aa54c8faf1a26963816a09cb5dd6635f7c0e898fe9ac86b5b116a",
+      "response_file": "canarias_30000.response.json",
+      "response_sha256": "c81f67b667c72f7c5067226f16d14be901b1b04d7d9c1766f71015db2f58aa11",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 560600,
+        "0545": 246300,
+        "0546": 231321,
+        "0570": 246300,
+        "0571": 231321
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 231321,
+        "0570": 246300,
+        "0571": 231321
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": -5600,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "cantabria_30000",
+      "code": "CB",
+      "region": "CANTABRIA",
+      "income_eur": 30000,
+      "input_file": "cantabria_30000.input.json",
+      "input_sha256": "a7770fb7a41bbd383729b9b7a8d666d588a23e0925eeca3547713fa098394e6c",
+      "response_file": "cantabria_30000.response.json",
+      "response_sha256": "cca66ab85f7773db784171cb3facd22615d7d5e6a3356cad4f0bf9207a3be232",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 224550,
+        "0570": 246300,
+        "0571": 224550
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 224550,
+        "0570": 246300,
+        "0571": 224550
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "castilla_la_mancha_30000",
+      "code": "CM",
+      "region": "CASTILLA-LA MANCHA",
+      "income_eur": 30000,
+      "input_file": "castilla_la_mancha_30000.input.json",
+      "input_sha256": "a94c35b9335014f0557a929801d8c5053226fcbcdec2a014583c7ab2fc239d1d",
+      "response_file": "castilla_la_mancha_30000.response.json",
+      "response_sha256": "5ba93765c82a42d7ed3da4eef1f138223383f48a9d035734376b8738ab4194b8",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 246300,
+        "0570": 246300,
+        "0571": 246300
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 246300,
+        "0570": 246300,
+        "0571": 246300
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "castilla_y_leon_30000",
+      "code": "CL",
+      "region": "CASTILLA Y LEÓN",
+      "income_eur": 30000,
+      "input_file": "castilla_y_leon_30000.input.json",
+      "input_sha256": "6c07cfff80e9071b784052a02de45e26cb8d116fffba8ed0406417b0d8692279",
+      "response_file": "castilla_y_leon_30000.response.json",
+      "response_sha256": "5446f8a6916fa1bc28debe7a45d97d36027bf689fc644aa1e971e40ac5e04839",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 237000,
+        "0570": 246300,
+        "0571": 237000
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 237000,
+        "0570": 246300,
+        "0571": 237000
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "extremadura_30000",
+      "code": "EX",
+      "region": "EXTREMADURA",
+      "income_eur": 30000,
+      "input_file": "extremadura_30000.input.json",
+      "input_sha256": "a6e75ac0d490598c35827787e7312bbb2057cd94c6d9ea161b070a473fbfa46f",
+      "response_file": "extremadura_30000.response.json",
+      "response_sha256": "792b943d10dff5ff370cbb60b6794d5910aa0beed8ed84842dd8ca72396c97fe",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 229075,
+        "0570": 246300,
+        "0571": 229075
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 225413,
+        "0570": 246300,
+        "0571": 225413
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": -3662,
+        "0570": 0,
+        "0571": -3662
+      }
+    },
+    {
+      "case_id": "illes_balears_30000",
+      "code": "IB",
+      "region": "ILLES BALEARS",
+      "income_eur": 30000,
+      "input_file": "illes_balears_30000.input.json",
+      "input_sha256": "d9e270c8ade094c3d47ce357b0b8f3f5e220eae4bf8457f6461727ec931da0cc",
+      "response_file": "illes_balears_30000.response.json",
+      "response_sha256": "498b6bf2dd57d45e4c06e0601f42e862f4845d29b84b25fad4db77fa4fdf5fcf",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 244763,
+        "0570": 246300,
+        "0571": 244763
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 244763,
+        "0570": 246300,
+        "0571": 244763
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "murcia_30000",
+      "code": "MC",
+      "region": "REGIÓN DE MURCIA",
+      "income_eur": 30000,
+      "input_file": "murcia_30000.input.json",
+      "input_sha256": "cfc5bccbf9c8ee3cc407bf0ab06fee09e2c1cecf21271d3bc6f9860d55d81b04",
+      "response_file": "murcia_30000.response.json",
+      "response_sha256": "6e46fcbf5cb6aeb2cf768dc5547350502796b712ffb07fe2948569a2098151ac",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 230155,
+        "0570": 246300,
+        "0571": 230155
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 230155,
+        "0570": 246300,
+        "0571": 230155
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    },
+    {
+      "case_id": "la_rioja_30000",
+      "code": "LR",
+      "region": "LA RIOJA",
+      "income_eur": 30000,
+      "input_file": "la_rioja_30000.input.json",
+      "input_sha256": "0e203ed8487b18fa4da5f273f648b49edbc2ab915b7fdac7b5122902b7e69f84",
+      "response_file": "la_rioja_30000.response.json",
+      "response_sha256": "96be8415090da05ed0f1dcedf21428184abbe416d7e7d61493c374d35d785564",
+      "source_exercise": 2025,
+      "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+      "casillas_cents": {
+        "0505": 2605000,
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 216910,
+        "0570": 246300,
+        "0571": 216910
+      },
+      "quod_2026_casillas_cents": {
+        "0519": 555000,
+        "0520": 555000,
+        "0545": 246300,
+        "0546": 216910,
+        "0570": 246300,
+        "0571": 216910
+      },
+      "delta_quod_2026_minus_rwo_2025_cents": {
+        "0519": 0,
+        "0520": 0,
+        "0545": 0,
+        "0546": 0,
+        "0570": 0,
+        "0571": 0
+      }
+    }
+  ],
+  "blocked_attempts": [],
+  "case_count": 10,
+  "comparison": {
+    "quod_engine": "engine/vertical_irpf.py",
+    "quod_exercise": 2026,
+    "official_exercise": 2025,
+    "official_boxes": [
+      "0519",
+      "0520",
+      "0545",
+      "0546",
+      "0570",
+      "0571"
+    ],
+    "delta_definition": "Quod 2026 minus Renta WEB Open 2025, in cents",
+    "limitation": "engine/vertical_irpf_2025.py does not route any of these ten regions; values are therefore a cross-exercise comparison against the 2026 engine, not a same-year validation. The nonzero delta is recorded without tolerance."
+  }
+}

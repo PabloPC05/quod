@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_pV0qGv32CI84oRuZn5VlDA",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1985",
+      "sexo": "H",
+      "ccaa": "CANTABRIA"
+    },
+    "casillas": {
+      "0003": 30000,
+      "0013": 1950
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 4708.5,
+    "Total ingresos íntegros computables": 30000,
+    "Rendimiento neto": 26050,
+    "Rendimiento neto reducido": 26050,
+    "Base imponible general": 26050,
+    "Base liquidable general": 26050,
+    "Base liquidable general sometida a gravamen": 26050,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5550,
+    "Cuota íntegra estatal": 2463,
+    "Cuota íntegra autonómica": 2245.5,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 2463,
+    "Cuota líquida autonómica": 2245.5,
+    "Cuota líquida estatal incrementada": 2463,
+    "Cuota líquida autonómica incrementada": 2245.5,
+    "Cuota líquida incrementada total": 4708.5,
+    "Cuota resultante de la autoliquidación": 4708.5,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 4708.5,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 26050,
+    "0519": 5550,
+    "0520": 5550,
+    "0545": 2463,
+    "0546": 2245.5,
+    "0570": 2463,
+    "0571": 2245.5,
+    "0595": 4708.5,
+    "0609": 0
+  }
+}
