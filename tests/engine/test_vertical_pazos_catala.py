@@ -211,7 +211,7 @@ def test_is_pagos_sobre_cuota_previa_y_retenciones_sin_doble_computo():
     assert not result.blocked_by
     proof = [e for e in balance.evidence if e.scope == "LisPriorPeriodInstalmentPayment"]
     assert [e.value_cents for e in proof] == [180_000] * 3
-    assert all(e.module_sha256 and e.coverage_state == "auditado" for e in proof)
+    assert all(e.module_sha256 and e.coverage_state == "validado_aeat" for e in proof)
     alt = smoke.gift_alternative()
     report = checked(replace(alt.case, company_tax_facts=replace(alt.company, payments_on_account=payments)))
     assert report.subtotal_cents(actor=alt.case.company.id) == 3_375_000

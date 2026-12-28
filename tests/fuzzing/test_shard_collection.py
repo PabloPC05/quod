@@ -16,7 +16,7 @@ porque el fallo que cubren vivía en la recogida, no en una función:
    parcial: falla, y el mensaje dice qué paquete falta y qué comando ejecutar.
    Un skip silencioso dejaría verde un shard que no ha fuzzeado nada.
 4. `QUOD_FUZZ_SHARD=isd` sobre un `_target/python` que solo trae `isd_2026`:
-   verde y con las 25 propiedades del shard recogidas, así que el shard del ISD
+   verde y con todas las propiedades del shard recogidas, así que el shard del ISD
    no depende de los paquetes de las otras oleadas.
 
 El escenario 1 corre siempre; 2, 3 y 4 se saltan con el comando de build en el
@@ -66,6 +66,11 @@ def _copy_suite(root: Path) -> Path:
         root / "tests" / "fuzzing",
         ignore=shutil.ignore_patterns("__pycache__"),
     )
+    # La recogida de IRPF 2025 importa la ruta vertical incluso sin backend.
+    # Copiar los módulos mantiene REPO_ROOT dentro de la réplica sin artefactos.
+    (root / "engine").mkdir()
+    for module in (REPO_ROOT / "engine").glob("*.py"):
+        shutil.copy2(module, root / "engine")
     shutil.copy2(REPO_ROOT / "clerk.toml", root / "clerk.toml")
     return root
 
@@ -179,7 +184,7 @@ def test_shard_collection_isd_shard_fails_without_the_isd_package(tmp_path):
 def test_shard_collection_isd_shard_collects_every_property_with_the_isd_package(
     tmp_path,
 ):
-    """`isd` en un build que solo trae `isd_2026` recoge sus 25 propiedades."""
+    """`isd` en un build que solo trae `isd_2026` recoge todas sus propiedades."""
     root = _copy_suite(tmp_path / "shard-isd")
     _partial_target(root, (_bridge.ISD_PACKAGE,))
     result = _run(root, QUOD_FUZZ_SHARD="isd", QUOD_FUZZ_REQUIRE_TARGET="1")

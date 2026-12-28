@@ -58,9 +58,12 @@ def test_evaluacion_profesional_irpf_130_iva_reta_y_verificacion(http_server):
     assert data["iva303"]["executed"]["accrued"] > 0
     assert data["validado_aeat"] is False
     assert data["module_verification"]["irpf"]["validado_aeat"] is False
-    assert all(not row["validado_aeat"] for group in (data["module_verification"]["reta"], data["module_verification"]["iva303"])
-               for row in group.values())
-    assert data["module_verification"]["iva303"]["iva_period_settlement"]["coverage_state"] == "pendiente"
+    assert all(not row["validado_aeat"] for row in data["module_verification"]["reta"].values())
+    verified = {"coverage_state": "validado_aeat", "auditado": True, "validado_aeat": True}
+    assert data["module_verification"]["iva303"] == {
+        "iva_tax_rate": verified,
+        "iva_period_settlement": verified,
+    }
 
 
 def test_comercio_sin_retencion_modelos_130_303_y_compensacion(http_server):

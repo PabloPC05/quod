@@ -1,10 +1,7 @@
 """Fuzzing de invariantes del ISD estatal (Oleada 5, shard `isd`).
 
-Fuzzea los cinco módulos estatales de la ruta vertical del impuesto que
-`src/isd/2026/` tiene implementados —`W5-ISD-01` a `W5-ISD-05` de
-`docs/wave5_backlog/`; en `docs/COVERAGE.md` solo el `-04` figura `auditado` y
-los otros cuatro siguen `pendiente` de cierre— sobre el backend Python de
-`clerk build` (`_target/python/isd_2026`), con las
+Ejercita los módulos estatales de donaciones y sucesiones del backend Python
+de `clerk build` (`_target/python/isd_2026`), con las
 propiedades que la ley impone *aunque el motor las viole*: fronteras de
 requisitos y de parentesco, reducciones y suelo de la base liquidable,
 coherencia entre bases, tarifa y coeficiente según grupo y patrimonio
@@ -24,9 +21,7 @@ Lo que este shard **no** hace, a propósito:
   ejerce todavía**: no se declaran cubiertos en `ccaa.galicia` ni en
   `ccaa.madrid`, porque los tests de esos shards no los tocan. Es el límite más
   grande de esta tanda y va escrito aquí para que no se lea como cubierto.
-- No incluye stubs. Solo entran los cinco módulos estatales con cuerpo
-  implementado; el estado de auditoría no es el criterio —cuatro de los cinco
-  siguen `pendiente`—, y `tests/fuzzing/test_isd_shard_infra.py` falla si el
+- `tests/fuzzing/test_isd_shard_infra.py` falla si el
   mapa y la tabla de shards dejan de coincidir con el `[[target]] isd_2026`.
 - No trata toda transferencia como donación: los arts. 3.1 ISD, 618 y 619 CC se
   comprueban como frontera de calificación (la entrega onerosa y el pago de una
@@ -66,10 +61,7 @@ del repositorio):
 Las tres que agotan el dominio son las de entrada discreta pura —6 naturalezas
 × 2 perceptores, 2⁸ combinaciones de calificación y 2⁹ con el perceptor—, así
 que en los tres perfiles se cubren **todos** sus casos y no una muestra; las
-otras propiedades consumen los 200, 1.500 y 10.000 ejemplos íntegros. El shard
-son 26 propiedades fuzzeadas —las 25 de la primera tanda más la monotonía del
-valor donado en el art. 20.6—, 7 pruebas de infraestructura, 5 de no vacuidad y
-5 de recogida, que no sortean datos.
+otras propiedades consumen los 200, 1.500 y 10.000 ejemplos íntegros.
 
 CI. La matriz de `.github/workflows/ci.yml` reparte solo `lirpf` y `ccaa`: este
 shard **no** se ejecuta en CI y se lanza a mano con `scripts/clerk_slot.sh`. La
@@ -98,12 +90,13 @@ from fractions import Fraction
 
 from hypothesis import given, strategies as st
 
+import _bridge
 import isd_shard
 
 isd_shard.require_target()
 
 import isd_strategies as isd  # noqa: E402
-from catala_runtime import Array, Bool, Integer, Money, Option  # noqa: E402
+from catala_runtime import Array, Bool, Decimal, Integer, Money, Option, Unit  # noqa: E402
 
 transfer_module = isd.transfer_module
 taxpayer_module = isd.taxpayer_module
@@ -355,6 +348,16 @@ def test_isd_donation_taxpayer_contributor_and_the_two_presumptions(inputs):
     las dos señales del precepto y no cuantifica; la del 4.2 cuantifica «por el
     valor de los bienes o derechos transmitidos» y cae con la prueba del menor.
     """
+    # ADR 042 §1 y Oracle R6/R8. Cada combinación se comprueba para ambos
+    # perceptores, incluida la conjunción de persona jurídica y hechos del 4.2.
+    first = _check_donation_taxpayer(inputs)
+    second = _check_donation_taxpayer(rebuild(
+        inputs, recipient_is_physical_person_in=Bool(not flag(inputs.recipient_is_physical_person_in))
+    ))
+    assert flag(first.presumption_of_lucrative_transmission) == flag(second.presumption_of_lucrative_transmission)
+
+
+def _check_donation_taxpayer(inputs):
     result = taxpayer_module.isd_donation_taxpayer(inputs)
     physical = flag(inputs.recipient_is_physical_person_in)
     wealth_decrease = flag(inputs.wealth_decrease_recorded_by_administration_in)
@@ -389,7 +392,9 @@ def test_isd_donation_taxpayer_contributor_and_the_two_presumptions(inputs):
     # Art. 4.2 ISD: la presunción cuantifica por el valor transmitido, con su signo (un
     # importe negativo es dato fuera de dominio del llamador y no se corrige).
     presumed_base = plain(result.presumed_taxable_base)
-    if article_4_2:
+    if not physical:
+        assert presumed_base is None
+    elif article_4_2:
         assert presumed_base == transferred_value
     else:
         # Art. 4.1 ISD: presume el título y no fija importe, así que la base no se publica
@@ -398,9 +403,12 @@ def test_isd_donation_taxpayer_contributor_and_the_two_presumptions(inputs):
 
     # Art. 4.2 ISD: el sujeto pasivo de la presunción es el descendiente menor; sin ella,
     # el donatario o favorecido del art. 5.b).
-    assert label(result.taxpayer_kind) == (
-        "MinorDescendantUnderArticle4Two" if article_4_2 else "DoneeOrFavouredParty"
-    )
+    if physical:
+        assert label(result.taxpayer_kind) == (
+            "MinorDescendantUnderArticle4Two" if article_4_2 else "DoneeOrFavouredParty"
+        )
+    else:
+        assert label(result.taxpayer_kind) == "LegalEntityNotSubjectArticle3Two"
 
     # Art. 4.3 ISD: el trámite de audiencia se refiere a las presunciones ya existentes;
     # sin presunción no hay nada que comunicar y la salida es `true`.
@@ -408,6 +416,7 @@ def test_isd_donation_taxpayer_contributor_and_the_two_presumptions(inputs):
         assert flag(result.presumption_duly_communicated) == communicated
     else:
         assert flag(result.presumption_duly_communicated)
+    return result
 
 
 # --------------------------------------------------------------------------- #
@@ -1151,3 +1160,43 @@ def test_isd_scopes_are_deterministic_and_reproducible(inputs):
 
     assert plain(first) == plain(second)
     assert plain(first) == plain(third)
+
+
+@given(estate=isd.isd_money(), addition=isd.isd_money(), share=st.integers(0, 100))
+def test_isd_inheritance_share_and_individual_additions(estate, addition, share):
+    """Art. 9.1.a LISD. La adición individual no se prorratea con el caudal."""
+    module = _bridge.isd_module("Isd_inheritance_taxable_base")
+    result = module.isd_inheritance_taxable_base(module.IsdInheritanceTaxableBaseIn(
+        gross_estate_in=estate, household_effects_basis_in=Money(0),
+        declared_household_effects_in=Option(None), proven_household_effects_in=Option(None),
+        surviving_spouse_home_cadastral_value_in=Option(None), proven_spouse_allocation_in=Option(None),
+        common_additions_in=Money(0), deductible_charges_in=Money(0), deductible_debts_in=Money(0),
+        deductible_expenses_in=Money(0), inheritance_share_in=Decimal(share, 100),
+        individual_additions_in=addition, accumulated_life_insurance_in=Money(0),
+    ))
+    assert cents(result.household_effects) == 0
+    assert cents(result.net_estate) == cents(estate)
+    assert cents(result.taxable_base) == (cents(estate) * share + 50) // 100 + cents(addition)
+
+
+@given(base=isd.isd_money(), group=isd.relationship_group(), age=st.integers(0, 20))
+def test_isd_inheritance_reductions_and_floor(base, group, age):
+    """Art. 20.2.a LISD. Reducción por parentesco sin otras reducciones."""
+    module = _bridge.isd_module("Isd_inheritance_reductions")
+    disability = _bridge.isd_module("Fiscal_types").DisabilityLevel
+    result = module.isd_inheritance_reductions(module.IsdInheritanceReductionsIn(
+        taxable_base_in=base, relationship_group_in=group, completed_age_in=Integer(age),
+        taxpayer_disability_level_in=disability(disability.Code.None__1, Unit()),
+        eligible_life_insurance_in=Money(0), transitional_insurance_relief_applies_in=Bool(False),
+        exceptional_life_insurance_in=Money(0), habitual_home_value_in=Money(0),
+        home_direct_relative_or_spouse_in=Bool(False), collateral_relative_in=Bool(False),
+        cohabitation_years_in=Integer(0), home_retention_met_in=Bool(False),
+        exempt_business_value_in=Money(0), business_relative_eligible_in=Bool(False),
+        business_retention_met_in=Bool(False),
+    ))
+    reduction = {
+        "GroupI": min(4_785_859, 1_595_687 + (21 - age) * 399_072),
+        "GroupII": 1_595_687, "GroupIII": 799_346, "GroupIV": 0,
+    }[label(group)]
+    assert cents(result.relationship_reduction) == reduction
+    assert cents(result.taxable_base_after_state_reductions) == max(0, cents(base) - reduction)

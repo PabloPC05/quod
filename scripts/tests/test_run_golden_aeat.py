@@ -26,7 +26,8 @@ import run_golden_aeat as runner  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GOLDEN_DIR = REPO_ROOT / "tests" / "golden_aeat"
 
-EXECUTED_CASES = 15  # casos que ejecutan al menos una aserción (el resto es documental)
+CASES_BY_YEAR = {2022: 4, 2023: 4, 2024: 7, 2025: 23, 2026: 16}
+EXECUTED_CASES = 53  # casos que ejecutan al menos una aserción (el resto es documental)
 
 _SOURCE = (
     "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 14 «Adecuación del impuesto a las "
@@ -212,13 +213,17 @@ class ResolveKeyTest(unittest.TestCase):
 
 
 class GoldenCasesTest(unittest.TestCase):
-    def test_los_dieciseis_casos_cargan(self) -> None:
+    def test_cargan_todos_los_ejercicios(self) -> None:
         files = runner.golden_files()
-        self.assertEqual(len(files), 16)
+        self.assertEqual(len(files), sum(CASES_BY_YEAR.values()))
         cases = [runner.load_case(path, index()) for path in files]
-        self.assertEqual(len({case.id for case in cases}), 16)
+        self.assertEqual(len({case.id for case in cases}), len(files))
+        for year, count in CASES_BY_YEAR.items():
+            self.assertEqual(sum(case.tax_year == year for case in cases), count)
         for case in cases:
-            self.assertEqual(case.tax_year, 2026)
+            name = case.path.stem
+            year = int(name.split("_")[1]) if name.startswith("rwo_") else 2026
+            self.assertEqual(case.tax_year, year)
             self.assertLessEqual(case.source_exercise, case.tax_year)
             self.assertTrue(case.boxes)
             self.assertTrue(case.inputs)
@@ -533,7 +538,7 @@ class CliTest(unittest.TestCase):
         code, out, _ = run_cli(["--list"])
         self.assertEqual(code, runner.EXIT_OK)
         self.assertIn("aeat_2026_c03_caso_practico_rendimientos_trabajo", out)
-        self.assertEqual(len(out.strip().splitlines()), 16)
+        self.assertEqual(len(out.strip().splitlines()), sum(CASES_BY_YEAR.values()))
 
     def test_validacion_sin_ejecutar(self) -> None:
         code, out, _ = run_cli(["--validate-only"])
@@ -619,7 +624,9 @@ class ExecutionTest(unittest.TestCase):
             if assertion.status != "pass"
         ]
         self.assertEqual(failures, [])
-        self.assertEqual(executed, 76)
+        self.assertEqual(executed, 378)
+        for year, count in {2022: 24, 2023: 24, 2024: 42, 2025: 212, 2026: 76}.items():
+            self.assertEqual(sum(len(r.assertions) for r in results if r.case.tax_year == year), count)
         self.assertEqual(sum(1 for result in results if result.assertions), EXECUTED_CASES)
 
     def test_documentado_que_ejecuta_es_error(self) -> None:

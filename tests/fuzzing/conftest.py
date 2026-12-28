@@ -21,8 +21,8 @@ esos ejemplos.
 Reparto por shard (`QUOD_FUZZ_SHARD`): la suite se corta por el **target de
 `clerk.toml` que ejercita cada test** —`lirpf` para la Oleada 1 (`lirpf_2026`) y
 `ccaa.<ccaa>` para cada comunidad de la Oleada 2 (`ccaa_2026`)—, más `isd` para
-los cinco módulos estatales del Impuesto sobre Sucesiones y Donaciones
-(`isd_2026`, Oleada 5), con la tabla `_TESTS_BY_SHARD` de este fichero como única
+los módulos estatales del Impuesto sobre Sucesiones y Donaciones
+(`isd_2026`), `iva` para el modelo 303 y `lis` para el modelo 202, con la tabla `_TESTS_BY_SHARD` de este fichero como única
 fuente. Sin `QUOD_FUZZ_SHARD` se ejecuta la suite entera (uso local); con un
 shard, solo los tests que declara ese shard o sus descendientes (`ccaa` cubre
 `ccaa.galicia` y `ccaa.madrid`), de modo que la Oleada 2B solo añade comunidades
@@ -198,6 +198,16 @@ settings.load_profile(_PROFILE if _PROFILE in _PROFILES else "default")
 # `shard_selection.py`, que comparten `isd_shard.py` y los módulos de invariantes.
 
 _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
+    "iva": (
+        "test_iva_tax_amount",
+        "test_iva_retail_surcharge",
+        "test_iva_period_settlement",
+    ),
+    "lis": (
+        "test_lis_instalment_obligation",
+        "test_lis_prior_period_instalment",
+        "test_lis_period_instalment",
+    ),
     "lirpf": (
         "test_taxable_bases_reductions_are_bounded",
         "test_art_50_3_negative_general_base_is_not_raised_to_zero",
@@ -281,14 +291,10 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_regional_deductions_are_not_negative_with_out_of_domain_inputs",
         "test_adr_004_9_article_68_halves_agree_across_layers",
     ),
-    # Oleada 5: los cinco módulos estatales del ISD con implementación
-    # (`W5-ISD-01` a `W5-ISD-05`, target `isd_2026` de `clerk.toml`; en
-    # `docs/COVERAGE.md` solo el -04 está `auditado`, el resto sigue
-    # `pendiente`). La capa autonómica del impuesto (`Galicia_isd_*`,
-    # `Isd_madrid_*`) está implementada y hoy no la ejerce ningún shard, así que
-    # no entra aquí. El reparto por módulo y las pruebas de infraestructura del
-    # shard están en `isd_shard.py`, que declara esta lista completa.
+    # Target estatal. El mapa de módulos se comprueba en test_isd_shard_infra.py.
     "isd": (
+        "test_isd_inheritance_share_and_individual_additions",
+        "test_isd_inheritance_reductions_and_floor",
         "test_isd_transfer_classification_does_not_treat_every_transfer_as_a_donation",
         "test_isd_transfer_classification_income_and_gain_follow_the_subjection",
         "test_isd_donation_taxable_event_never_charges_both_taxes",

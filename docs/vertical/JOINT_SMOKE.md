@@ -16,7 +16,8 @@ una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en
 
 Cobertura de los tickets legales relacionados, incluidos los que este smoke no ejecuta.
 
-- `auditado` → W4-IS-01, W4-IS-02, W4-IS-03, W4-IS-04, W4-IS-05, W4-IS-06, W4-IS-07, W4-IS-08, W4-IS-09, W4-IS-10, W4-IS-11
+- `auditado` → W4-IS-01, W4-IS-02, W4-IS-03, W4-IS-04, W4-IS-05, W4-IS-06, W4-IS-07, W4-IS-09, W4-IS-10, W4-IS-11
+- `validado_aeat` → W4-IS-08
 - `auditado` → W5-ISD-01, W5-ISD-02, W5-ISD-03, W5-ISD-04, W5-ISD-05
 - `auditado` → W5-ISD-GA-01, W5-ISD-GA-02, W5-ISD-GA-03, W5-ISD-GA-04, W5-ISD-GA-05, W5-ISD-GA-06
 - `auditado` → W4-SS-01, W4-SS-02, W4-SS-03, W4-SS-04, W4-SS-05, W4-SS-06, W4-SS-07

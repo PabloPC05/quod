@@ -2247,8 +2247,8 @@
       "ccaa": null,
       "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
       "counts": {
-        "auditado": 14,
-        "auditado_with_auditor_report": 13,
+        "auditado": 13,
+        "auditado_with_auditor_report": 12,
         "computational": 197,
         "contrastado": 0,
         "en_curso": 0,
@@ -2261,7 +2261,7 @@
         "pendiente_without_module": 183,
         "planned_only": 0,
         "total": 213,
-        "validado_aeat": 0,
+        "validado_aeat": 1,
         "with_effective_catala": 14,
         "with_module": 14
       },
@@ -2291,8 +2291,8 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 45,
-        "auditado_with_auditor_report": 45,
+        "auditado": 41,
+        "auditado_with_auditor_report": 41,
         "computational": 230,
         "contrastado": 0,
         "en_curso": 0,
@@ -2305,7 +2305,7 @@
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
-        "validado_aeat": 0,
+        "validado_aeat": 4,
         "with_effective_catala": 45,
         "with_module": 45
       },
@@ -2744,8 +2744,8 @@
       "ccaa": null,
       "commit": "4e90a689cede4a4fd9acced448678cc731698503",
       "counts": {
-        "auditado": 1,
-        "auditado_with_auditor_report": 1,
+        "auditado": 0,
+        "auditado_with_auditor_report": 0,
         "computational": 134,
         "contrastado": 0,
         "en_curso": 0,
@@ -2758,7 +2758,7 @@
         "pendiente_without_module": 133,
         "planned_only": 0,
         "total": 145,
-        "validado_aeat": 0,
+        "validado_aeat": 1,
         "with_effective_catala": 1,
         "with_module": 1
       },
@@ -2927,12 +2927,12 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 57,
+        "auditado": 53,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 0
+        "validado_aeat": 4
       },
       "modules_in_src": 57,
       "modules_progress_bar": "████████████████████",
@@ -2941,11 +2941,11 @@
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 93,
+        "auditado": 87,
         "contrastado": 0,
         "en_curso": 0,
         "pendiente": 0,
-        "validado_aeat": 0
+        "validado_aeat": 6
       },
       "precepts_in_wave_scope": 93,
       "precepts_progress_bar": "████████████████████",
@@ -20140,7 +20140,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_period_settlement",
               "module_path": "src/iva/2026/iva_period_settlement.catala_en.md",
               "ticket_ids": [
@@ -20150,7 +20150,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3cf8883ca44294f388003392d8990b91144a343349f68395cc9b6adc378e638c",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Liquidación del Impuesto. Normas generales."
         }
       },
@@ -20467,7 +20467,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_instalment_payment",
               "module_path": "src/lis/2026/lis_instalment_payment.catala_en.md",
               "ticket_ids": [
@@ -20477,7 +20477,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "796953e1646eb72931e270885b6f436606b46f9962e4e2edd16eafe8c9090931",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "El pago fraccionado."
         },
         "da-15": {
@@ -21952,7 +21952,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_retail_surcharge_rate",
               "module_path": "src/iva/2026/iva_retail_surcharge_rate.catala_en.md",
               "ticket_ids": [
@@ -21962,7 +21962,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9d37002a1255f61f4daff3351f296937b334b3778f11d5310ee62b471339bc4d",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Tipos."
         },
         "art-162": {
@@ -21974,7 +21974,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_retail_surcharge_rate",
               "module_path": "src/iva/2026/iva_retail_surcharge_rate.catala_en.md",
               "ticket_ids": [
@@ -21984,7 +21984,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d097fb2641b879d3eb92bbe4ee7e4dc7d9de284ffe24024cd5475787fc9598be",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Liquidación e ingreso."
         },
         "art-163-decies": {
@@ -22194,7 +22194,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_tax_rate",
               "module_path": "src/iva/2026/iva_tax_rate.catala_en.md",
               "ticket_ids": [
@@ -22204,7 +22204,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b982761f001d5889235f576159d5f9c9872033fdee58008cc380a064c4296c2d",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Tipo impositivo general."
         },
         "art-91": {
@@ -22216,7 +22216,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_tax_rate",
               "module_path": "src/iva/2026/iva_tax_rate.catala_en.md",
               "ticket_ids": [
@@ -22226,7 +22226,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b219636499f1a8b56fbfdd498f24f82152983dcfb3e27d5ff01236b235cee046",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Tipos impositivos reducidos."
         },
         "art-92": {
@@ -36911,7 +36911,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_period_settlement",
@@ -37040,7 +37040,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_retail_surcharge_rate",
@@ -37204,7 +37204,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_tax_rate",
@@ -39807,7 +39807,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_instalment_payment",
@@ -40401,15 +40401,15 @@
     },
     "manifest_norms_total": 51,
     "modules": {
-      "auditado_with_auditor_json": 467,
+      "auditado_with_auditor_json": 463,
       "auditado_without_auditor_json": 48,
       "by_state": {
-        "auditado": 515,
+        "auditado": 511,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 36
+        "validado_aeat": 40
       },
       "planned_without_src_file": 0,
       "skeletons_only": 0,
@@ -40424,8 +40424,8 @@
       "with_module_of_total": 9.6
     },
     "precepts": {
-      "auditado": 740,
-      "auditado_with_auditor_report": 545,
+      "auditado": 734,
+      "auditado_with_auditor_report": 539,
       "computational": 7259,
       "contrastado": 0,
       "en_curso": 0,
@@ -40438,7 +40438,7 @@
       "pendiente_without_module": 6519,
       "planned_only": 0,
       "total": 7718,
-      "validado_aeat": 0,
+      "validado_aeat": 6,
       "with_effective_catala": 740,
       "with_module": 740
     },

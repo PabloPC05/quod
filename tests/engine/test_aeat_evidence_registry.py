@@ -17,7 +17,7 @@ def test_rwo_2025_goldens_register_and_accredit_all_2025_modules() -> None:
 
     assert registry.errors == {}
     cases = [case for case in registry.cases if case.ref.startswith("rwo_2025_")]
-    assert len(cases) == 11
+    assert len(cases) == 23
     assert all(case.kind == KIND_OFFICIAL and case.executable for case in cases)
 
     expected_modules = {
@@ -32,6 +32,17 @@ def test_rwo_2025_goldens_register_and_accredit_all_2025_modules() -> None:
         "Galicia_scale_2025",
         "Madrid_minimum_2025",
         "Madrid_scale_2025",
+        "Galicia_tax_liability_2025",
+        "Madrid_regional_settlement_2025",
+        "Andalucia_minimum_2025",
+        "Andalucia_scale_2025",
+        "Catalonia_minimum_2025",
+        "Catalonia_scale_2025",
+        "Valencia_minimum_2025",
+        "Valencia_scale_2025",
+        "Business_direct_estimation",
+        "Movable_capital_income_2025",
+        "Withholdings_2025",
     }
     accredited = {module for case in cases for module in case.covers}
     assert accredited == expected_modules

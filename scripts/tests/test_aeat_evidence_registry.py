@@ -129,7 +129,9 @@ class RealRegistryTest(unittest.TestCase):
             case = self.by_ref[path.stem]
             self.assertEqual(case.case_status, raw.get("case_status"), path.name)
             self.assertEqual(case.case_id, raw["id"], path.name)
-            self.assertEqual(case.official, raw.get("case_status") is None, path.name)
+            self.assertEqual(
+                case.official, raw.get("case_status") in (None, "official_aeat_example"), path.name
+            )
 
     def test_los_sinteticos_de_wave1_no_son_oficiales_y_cada_caso_cubre_algun_modulo(self):
         synthetic = [c for c in self.registry.cases if c.kind == reg.KIND_SYNTHETIC]

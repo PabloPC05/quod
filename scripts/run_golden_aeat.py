@@ -1120,9 +1120,8 @@ class Catala:
         """Ruta del `.py` que `clerk build` generó para el módulo."""
         return self._bridge.TARGET_DIR / self.package_of(module) / f"{module}.py"
 
-    def module(self, module: str) -> Any:
-        package = self.package_of(module)
-        return self._module(package, module)
+    def module(self, module: str, *, package: str | None = None) -> Any:
+        return self._module(package or self.package_of(module), module)
 
     def _module(self, package: str, module: str) -> Any:
         key = (package, module)
@@ -1175,7 +1174,8 @@ class Catala:
 
 
 def build_value(
-    type_: Type, value: Any, *, index: Index, catala: Catala, current: str, key: str, path: Path
+    type_: Type, value: Any, *, index: Index, catala: Catala, current: str, key: str, path: Path,
+    package: str,
 ) -> Any:
     """Valor JSON -> valor del runtime de Catala, sin redondeos ni supuestos."""
     runtime = _runtime_classes()
@@ -1185,7 +1185,8 @@ def build_value(
             return runtime["Option"](None)
         return runtime["Option"](
             build_value(
-                type_.arg, inner, index=index, catala=catala, current=current, key=key, path=path
+                type_.arg, inner, index=index, catala=catala, current=current, key=key, path=path,
+                package=package,
             )
         )
     value = _unwrap_documented(value, type_, key, path)
@@ -1197,7 +1198,8 @@ def build_value(
                 inner = item.get("value")
             items.append(
                 build_value(
-                    type_.arg, inner, index=index, catala=catala, current=current, key=key, path=path
+                    type_.arg, inner, index=index, catala=catala, current=current, key=key, path=path,
+                    package=package,
                 )
             )
         return runtime["Array"](items)
@@ -1216,7 +1218,9 @@ def build_value(
         return runtime["Date"]((year, month, day))
     if type_.kind == "named":
         module = type_.module or current
-        return _build_named(type_, value, index=index, catala=catala, module=module, key=key, path=path)
+        return _build_named(
+            type_, value, index=index, catala=catala, module=module, package=package, key=key, path=path
+        )
     raise GoldenError(f"{_rel(path)}: {key!r} con un tipo no construible: {type_}")
 
 
@@ -1227,6 +1231,7 @@ def _build_named(
     index: Index,
     catala: Catala,
     module: str,
+    package: str,
     key: str,
     path: Path,
 ) -> Any:
@@ -1251,7 +1256,7 @@ def _build_named(
                 f"hay: {', '.join(sorted(enum.tags))}"
             )
         runtime = _runtime_classes()
-        cls = getattr(catala.module(module), name)
+        cls = getattr(catala.module(module, package=package), name)
         # `CatalaEnum.Code` numera sus miembros y guarda la etiqueta en `.label`, así que la
         # correspondencia se hace por etiqueta y no por nombre de atributo (que el compilador manglea:
         # `None` se convierte en `None__1`).
@@ -1272,7 +1277,7 @@ def _build_named(
             raise GoldenError(
                 f"{_rel(path)}: {key!r}: faltan campos de {module}.{name}: {', '.join(missing)}"
             )
-        cls = getattr(catala.module(module), name)
+        cls = getattr(catala.module(module, package=package), name)
         return cls(
             **{
                 field_name: build_value(
@@ -1281,6 +1286,7 @@ def _build_named(
                     index=index,
                     catala=catala,
                     current=module,
+                    package=package,
                     key=f"{key}.{field_name}",
                     path=path,
                 )
@@ -1462,6 +1468,8 @@ def run_case(case: Case, index: Index, catala: Catala | None) -> CaseResult:
             continue
         used_inputs.update(item.key for item in provided.values())
         try:
+            # Cada target genera clases propias incluso para Fiscal_types.
+            package = catala.package_of(scope.module)
             kwargs = {
                 f"{field}_in": build_value(
                     type_,
@@ -1469,6 +1477,7 @@ def run_case(case: Case, index: Index, catala: Catala | None) -> CaseResult:
                     index=index,
                     catala=catala,
                     current=scope.module,
+                    package=package,
                     key=provided[field].key,
                     path=case.path,
                 )

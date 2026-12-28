@@ -12,6 +12,7 @@ import levers as lv
 import particulares_optimizer_2025 as optimizer
 import solver
 import total_burden as tb
+import trust_budget as trust
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -101,7 +102,15 @@ def test_unvalidated_module_still_fails_closed_in_production():
     model = solver.ObjectiveModel(tuple(terms))
     specs = optimizer._lever_specs(case, ("pension_plan_contribution",))
     evaluate = optimizer._evaluate_for(case, "python", ("pension_plan_contribution",))
-    result = solver.solve_in_production(model, evaluate, specs, available_liquidity_cents=150_000)
+    # La matriz ya acredita Galicia. Simulamos que pierde esa validación y
+    # comprobamos que la declaración del propio término no basta para certificar.
+    coverage = trust.load_coverage_states()
+    assert coverage[unvalidated.module] == "validado_aeat"
+    coverage[unvalidated.module] = "auditado"
+    assert solver.coverage_gaps(model, coverage) == {unvalidated.module: "auditado"}
+    result = solver.solve_in_production(
+        model, evaluate, specs, available_liquidity_cents=150_000, coverage=coverage,
+    )
     assert isinstance(result, solver.NoRecommendation)
     assert solver.SIMULATION_INCOMPLETE in result.codes
     assert "Galicia_tax_liability_2025" in " ".join(result.messages)

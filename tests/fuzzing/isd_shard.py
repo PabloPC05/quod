@@ -42,13 +42,9 @@ import shard_selection
 SHARD = "isd"
 
 # Módulo de `isd_2026` (`> Module` de su `.catala_en.md`) → tests que lo ejercen.
-# Solo entran los cinco módulos estatales que la ruta vertical tiene
-# implementados. El estado de auditoría no es el criterio de admisión —en
-# `docs/COVERAGE.md` solo `W5-ISD-04` figura `auditado` y los otros cuatro siguen
-# `pendiente`—, pero tampoco se cuela nada sin cuerpo: los módulos autonómicos
-# del impuesto (`W5-ISD-GA-*` y `W5-ISD-MD-*`) están implementados y **no** los
-# ejerce ningún shard todavía, así que quedan fuera y se declaran como límite.
 ISD_MODULES: dict[str, tuple[str, ...]] = {
+    "Isd_inheritance_taxable_base": ("test_isd_inheritance_share_and_individual_additions",),
+    "Isd_inheritance_reductions": ("test_isd_inheritance_reductions_and_floor",),
     "Isd_transfer_and_taxable_event": (
         "test_isd_transfer_classification_does_not_treat_every_transfer_as_a_donation",
         "test_isd_transfer_classification_income_and_gain_follow_the_subjection",
@@ -123,6 +119,7 @@ COLLECTION_TESTS: tuple[str, ...] = (
     "test_shard_collection_isd_shard_fails_without_the_isd_package",
     "test_shard_collection_isd_shard_collects_every_property_with_the_isd_package",
     "test_shard_classification_flags_orphans_and_stale_names",
+    "test_missing_artifacts_names_the_runtime_and_each_absent_package",
 )
 
 _TEST_GROUPS: tuple[tuple[str, ...], ...] = (

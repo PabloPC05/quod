@@ -187,14 +187,24 @@ def _prior_payment(rt, case):
 
 
 @pytest.mark.parametrize("case", DATA["prior"], ids=lambda c: c["id"])
-def test_modelo_202_cuota_ejemplo_aeat_m(rt, case):
+def test_modelo_202_cuota_ejemplo_aeat_m(rt, case, monkeypatch):
     _obligation(rt, 600_000_000, compulsory=False)
-    # La casilla 01 es interna. Se coteja la suma de las partidas del ejemplo
-    # y se entregan por separado a Catala para que calcule la 03.
+    # La 01 es interna. Observamos la base que Catala multiplica por el 18 %
+    # sin sustituir el cálculo del runtime ni inferirla de la 03 redondeada.
+    bases = []
+    multiply = rt.Money.__mul__
+
+    def observe_base(amount, rate):
+        if rate == Fraction(18, 100):
+            bases.append(int(amount))
+        return multiply(amount, rate)
+
+    monkeypatch.setattr(rt.Money, "__mul__", observe_base)
     _check_cents(case["expected"], {
         "01": case["gross"] - case["deductions"] - case["withholdings"],
         "03": _prior_payment(rt, case),
     })
+    assert bases == [case["expected"]["01"]]
 
 
 def test_total_pagos_aeat_m(rt):
