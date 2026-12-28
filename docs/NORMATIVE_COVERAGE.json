@@ -2291,17 +2291,17 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 27,
-        "auditado_with_auditor_report": 27,
+        "auditado": 45,
+        "auditado_with_auditor_report": 45,
         "computational": 230,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 12,
         "no_computacional_auto": 10,
         "no_computacional_explicit": 2,
-        "pendiente": 203,
-        "pendiente_with_code": 18,
-        "pendiente_with_module": 18,
+        "pendiente": 185,
+        "pendiente_with_code": 0,
+        "pendiente_with_module": 0,
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
@@ -2316,14 +2316,14 @@
       "norm_id": "LIVA_37_1992",
       "percentages": {
         "non_computational_of_total": 5.0,
-        "verified_of_computational": 11.7,
-        "verified_of_total": 11.2,
+        "verified_of_computational": 19.6,
+        "verified_of_total": 18.6,
         "with_module_of_computational": 19.6,
         "with_module_of_total": 18.6
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "██▓▓░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██▓▓░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "████░░░░░░░░░░░░░░░░",
       "sha256": "3bdbda4a0303edf10f8a9c4d5d6288fafacbe1deeef64412e1995d7bfc7b3b10",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2927,29 +2927,29 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 49,
+        "auditado": 57,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 8,
+        "pendiente": 0,
         "validado_aeat": 0
       },
       "modules_in_src": 57,
-      "modules_progress_bar": "█████████████████▓▓▓",
+      "modules_progress_bar": "████████████████████",
       "modules_total_scope": 57,
-      "modules_verified_pct": 86.0,
+      "modules_verified_pct": 100.0,
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 75,
+        "auditado": 93,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 18,
+        "pendiente": 0,
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 93,
-      "precepts_progress_bar": "████████████████▓▓▓▓",
-      "precepts_verified_pct": 80.6,
+      "precepts_progress_bar": "████████████████████",
+      "precepts_verified_pct": 100.0,
       "wave": "4"
     },
     "5": {
@@ -21666,7 +21666,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_simplified_scope",
               "module_path": "src/iva/2026/iva_simplified_scope.catala_en.md",
               "ticket_ids": [
@@ -21676,7 +21676,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "dca984a0ffd0347afb5e1c269a734f4e43cc108d1bcca31b78d96964cc7188cf",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Régimen simplificado."
         },
         "art-123": {
@@ -21688,7 +21688,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_simplified_settlement",
               "module_path": "src/iva/2026/iva_simplified_settlement.catala_en.md",
               "ticket_ids": [
@@ -21698,7 +21698,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "277226f30f1688867f821b42db67b2319c29774309f658477c3eb26b20486bbf",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Contenido del régimen simplificado."
         },
         "art-124": {
@@ -21710,7 +21710,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_agriculture_scope",
               "module_path": "src/iva/2026/iva_agriculture_scope.catala_en.md",
               "ticket_ids": [
@@ -21720,7 +21720,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "ce30119f6fb58d3a22d78a68579bf42ea6b69d38d2ef7e8d1831d71552b6f365",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Ámbito subjetivo de aplicación."
         },
         "art-126": {
@@ -21732,7 +21732,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_agriculture_scope",
               "module_path": "src/iva/2026/iva_agriculture_scope.catala_en.md",
               "ticket_ids": [
@@ -21742,7 +21742,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "84277bc34930efb9e6165c7f75922f584386924adcb882911db537e0d52da52d",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Actividades excluidas del régimen especial de la agricultura, ganadería y pesca."
         },
         "art-127": {
@@ -21754,7 +21754,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_agriculture_scope",
               "module_path": "src/iva/2026/iva_agriculture_scope.catala_en.md",
               "ticket_ids": [
@@ -21764,7 +21764,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "8e59ab71644b7ac0e9c310a0e6cafca79a77aa8056c42211e98589d2d55ce716",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Servicios accesorios incluidos en el régimen especial."
         },
         "art-130": {
@@ -21776,7 +21776,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_agriculture_compensation",
               "module_path": "src/iva/2026/iva_agriculture_compensation.catala_en.md",
               "ticket_ids": [
@@ -21786,7 +21786,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f4a6654af307a6ddde20b1dffff801e881f96e934667be72237222846023eb2e",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Régimen de deducciones y compensaciones."
         },
         "art-131": {
@@ -21798,7 +21798,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_agriculture_compensation",
               "module_path": "src/iva/2026/iva_agriculture_compensation.catala_en.md",
               "ticket_ids": [
@@ -21808,7 +21808,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d1d681d2b156f6e0906d42aa28753c080c1e033f120799cc648e575e25ee367f",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Obligados al reintegro de las compensaciones."
         },
         "art-134": {
@@ -21820,7 +21820,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_agriculture_compensation",
               "module_path": "src/iva/2026/iva_agriculture_compensation.catala_en.md",
               "ticket_ids": [
@@ -21830,7 +21830,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "068aa58aa3a23bd10fe84bd087ed5d0dc07e54f5dcb2aeab1634bf44d6183ae2",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Deducción de las compensaciones correspondientes al régimen especial de la agricultura, ganadería y pesca."
         },
         "art-148": {
@@ -21842,7 +21842,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_retail_trader",
               "module_path": "src/iva/2026/iva_retail_trader.catala_en.md",
               "ticket_ids": [
@@ -21852,7 +21852,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "01e1173d77f0581291c959e2627dce858e42ef11a4e5da621224dbdef91f38fa",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Régimen especial del recargo de equivalencia."
         },
         "art-149": {
@@ -21864,7 +21864,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_retail_trader",
               "module_path": "src/iva/2026/iva_retail_trader.catala_en.md",
               "ticket_ids": [
@@ -21874,7 +21874,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "321559191b75b5bd4ddd324b1b71d2dadc4f22230a00fe95fc1d362c7f666952",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Concepto de comerciante minorista."
         },
         "art-156": {
@@ -21886,7 +21886,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_retail_surcharge_subjection",
               "module_path": "src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
               "ticket_ids": [
@@ -21896,7 +21896,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1a01293df87a75784c2e8b3993b55592e3f53bc2820ab3ad27f21be090f83797",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Recargo de equivalencia."
         },
         "art-157": {
@@ -21908,7 +21908,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_retail_surcharge_subjection",
               "module_path": "src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
               "ticket_ids": [
@@ -21918,7 +21918,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7108d72892f2fb9baad95afa07d2182f4e15e2056b4ea8dff546f646456c05e2",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Supuestos de no aplicación del recargo de equivalencia."
         },
         "art-160": {
@@ -21930,7 +21930,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_retail_surcharge_subjection",
               "module_path": "src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
               "ticket_ids": [
@@ -21940,7 +21940,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7f908a7a92bc5294181b61780120a0330abee030c6001dd3de21f4032973083e",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Base imponible."
         },
         "art-161": {
@@ -21952,7 +21952,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_retail_surcharge_rate",
               "module_path": "src/iva/2026/iva_retail_surcharge_rate.catala_en.md",
               "ticket_ids": [
@@ -21962,7 +21962,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9d37002a1255f61f4daff3351f296937b334b3778f11d5310ee62b471339bc4d",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Tipos."
         },
         "art-162": {
@@ -21974,7 +21974,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_retail_surcharge_rate",
               "module_path": "src/iva/2026/iva_retail_surcharge_rate.catala_en.md",
               "ticket_ids": [
@@ -21984,7 +21984,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d097fb2641b879d3eb92bbe4ee7e4dc7d9de284ffe24024cd5475787fc9598be",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Liquidación e ingreso."
         },
         "art-163-decies": {
@@ -22040,7 +22040,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_cash_basis_accrual",
               "module_path": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
               "ticket_ids": [
@@ -22050,7 +22050,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b2245f74f0a9a6cba991c63d32bcedc8383ae5f3470264f79e29a78b6ef88c7e",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Operaciones afectadas por el régimen especial del criterio de caja."
         },
         "art-163-sexiesdecies": {
@@ -22062,7 +22062,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_cash_basis_accrual",
               "module_path": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
               "ticket_ids": [
@@ -22072,7 +22072,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a94710bb4e5b9299b2db957ae9fb7b346623ba3762243c46132b342dfbc7e53a",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Efectos del auto de declaración del concurso."
         },
         "art-163-terdecies": {
@@ -22084,7 +22084,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "pendiente",
+              "coverage_state": "auditado",
               "module_name": "Iva_cash_basis_accrual",
               "module_path": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
               "ticket_ids": [
@@ -22094,7 +22094,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d3324d0d5cd7bde286df7be95eaf0da355b13d8a6c0afbb0ecef3a3275eed9f3",
-          "status": "pendiente",
+          "status": "auditado",
           "title": "Contenido del régimen especial del criterio de caja."
         },
         "art-163-undecies": {
@@ -36513,7 +36513,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_agriculture_compensation",
@@ -36547,7 +36547,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_agriculture_scope",
@@ -36645,7 +36645,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_cash_basis_accrual",
@@ -37040,7 +37040,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_retail_surcharge_rate",
@@ -37073,7 +37073,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_retail_surcharge_subjection",
@@ -37107,7 +37107,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_retail_trader",
@@ -37140,7 +37140,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_simplified_scope",
@@ -37172,7 +37172,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "pendiente",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_simplified_settlement",
@@ -40401,14 +40401,14 @@
     },
     "manifest_norms_total": 51,
     "modules": {
-      "auditado_with_auditor_json": 459,
+      "auditado_with_auditor_json": 467,
       "auditado_without_auditor_json": 48,
       "by_state": {
-        "auditado": 507,
+        "auditado": 515,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 8,
+        "pendiente": 0,
         "validado_aeat": 36
       },
       "planned_without_src_file": 0,
@@ -40418,23 +40418,23 @@
     },
     "percentages": {
       "non_computational_of_total": 5.9,
-      "verified_of_computational": 9.9,
-      "verified_of_total": 9.4,
+      "verified_of_computational": 10.2,
+      "verified_of_total": 9.6,
       "with_module_of_computational": 10.2,
       "with_module_of_total": 9.6
     },
     "precepts": {
-      "auditado": 722,
-      "auditado_with_auditor_report": 527,
+      "auditado": 740,
+      "auditado_with_auditor_report": 545,
       "computational": 7259,
       "contrastado": 0,
       "en_curso": 0,
       "no_computacional": 459,
       "no_computacional_auto": 434,
       "no_computacional_explicit": 25,
-      "pendiente": 6537,
-      "pendiente_with_code": 18,
-      "pendiente_with_module": 18,
+      "pendiente": 6519,
+      "pendiente_with_code": 0,
+      "pendiente_with_module": 0,
       "pendiente_without_module": 6519,
       "planned_only": 0,
       "total": 7718,
@@ -40443,8 +40443,8 @@
       "with_module": 740
     },
     "primary_norms_total": 46,
-    "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",
-    "progress_bar_total": "██▓░░░░░░░░░░░░░░░░░",
+    "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+    "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
     "snapshot_norms_total": 5,
     "unindexed_primary_norms": [
       "CCAA_ALAVA",
