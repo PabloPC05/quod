@@ -534,8 +534,8 @@
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
-        "auditado": 24,
-        "contrastado": 1,
+        "auditado": 25,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -554,10 +554,10 @@
         "with_module_of_total": 18.2
       },
       "norm_precepts": {
-        "auditado": 4,
-        "auditado_with_auditor_report": 2,
+        "auditado": 10,
+        "auditado_with_auditor_report": 8,
         "computational": 49,
-        "contrastado": 6,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1343,10 +1343,10 @@
       "ccaa": "galicia",
       "commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
       "counts": {
-        "auditado": 4,
-        "auditado_with_auditor_report": 2,
+        "auditado": 10,
+        "auditado_with_auditor_report": 8,
         "computational": 49,
-        "contrastado": 6,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
@@ -1695,10 +1695,10 @@
       "ccaa": null,
       "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
       "counts": {
-        "auditado": 7,
-        "auditado_with_auditor_report": 7,
+        "auditado": 11,
+        "auditado_with_auditor_report": 11,
         "computational": 47,
-        "contrastado": 4,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 4,
@@ -1739,10 +1739,10 @@
       "ccaa": null,
       "commit": "c2cc9ecb6242d1373af936120148aeb96a6d8b77",
       "counts": {
-        "auditado": 3,
-        "auditado_with_auditor_report": 3,
+        "auditado": 6,
+        "auditado_with_auditor_report": 6,
         "computational": 70,
-        "contrastado": 3,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
@@ -2788,10 +2788,10 @@
       "ccaa": null,
       "commit": "5ff27c7b74a8837d591657e8813cc924725c55bf",
       "counts": {
-        "auditado": 1,
-        "auditado_with_auditor_report": 1,
+        "auditado": 3,
+        "auditado_with_auditor_report": 3,
         "computational": 265,
-        "contrastado": 2,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
@@ -3011,8 +3011,8 @@
     "7": {
       "label": "Oleada 7",
       "modules_by_state": {
-        "auditado": 18,
-        "contrastado": 6,
+        "auditado": 24,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
@@ -3025,8 +3025,8 @@
       "modules_with_effective_catala": 24,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 44,
-        "contrastado": 15,
+        "auditado": 59,
+        "contrastado": 0,
         "en_curso": 0,
         "pendiente": 0,
         "validado_aeat": 0
@@ -8035,7 +8035,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_inheritance_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
               "ticket_ids": [
@@ -8061,7 +8061,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "e4c05ebccd7c3963390dd2c0caeb26ae0bed34336ef278a568810e091eba9a66",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Cuota tributaria."
         },
         "art-13": {
@@ -8073,7 +8073,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_galicia",
               "module_path": "src/ip/2026/ip_galicia.catala_en.md",
               "ticket_ids": [
@@ -8083,7 +8083,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "30b4122f8f653b13aa4f3b60af65bf8d0e84e0282edea3f8149a95993f5b9a36",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Mínimo exento."
         },
         "art-13-ter": {
@@ -8095,7 +8095,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_galicia",
               "module_path": "src/ip/2026/ip_galicia.catala_en.md",
               "ticket_ids": [
@@ -8105,7 +8105,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "89f959b1a3beb13876891d5d3e4da40e680a83b87144cac500bdc5b29b484a68",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Deducciones en la cuota del impuesto sobre el patrimonio."
         },
         "art-4": {
@@ -8352,7 +8352,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_inheritance_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
               "ticket_ids": [
@@ -8362,7 +8362,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "bdd8f4c3ae61b4727a4cb7a0d627b7d754dba3bc3d779b78064cadf0829f9e6c",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Reducciones de carácter subjetivo."
         },
         "art-8": {
@@ -8423,7 +8423,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Galicia_isd_inheritance_liquidation",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
               "ticket_ids": [
@@ -8449,7 +8449,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5011f3088cfeb9c3f9dead574c04a2101c1aa6da2e10c5455be270d49098df3f",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Tarifa."
         },
         "dt-3": {
@@ -8461,7 +8461,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Ip_galicia",
               "module_path": "src/ip/2026/ip_galicia.catala_en.md",
               "ticket_ids": [
@@ -8471,7 +8471,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7aa96f437000431b4ef9624448b5e1d513543a09e86ea8d3344e12c8f5fa01f1",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Régimen aplicable al impuesto sobre el patrimonio durante la vigencia del impuesto temporal de solidaridad de las grandes fortunas."
         }
       },
@@ -13070,7 +13070,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iivtnu_real_increase",
               "module_path": "src/iivtnu/2026/iivtnu_real_increase.catala_en.md",
               "ticket_ids": [
@@ -13080,7 +13080,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "068f5d05a859b9de35ae82e17c73bd51c2e267357fef05930d7697aaccfa0699",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Naturaleza y hecho imponible. Supuestos de no sujeción."
         },
         "art-107": {
@@ -13107,7 +13107,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Iivtnu_real_increase",
               "module_path": "src/iivtnu/2026/iivtnu_real_increase.catala_en.md",
               "ticket_ids": [
@@ -13117,7 +13117,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "2e99204ec2a7a29f8778ae0ae941b5ff6609bc20b462ef0dcdb8d29c0fe1eb40",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Base imponible."
         },
         "art-108": {
@@ -20520,7 +20520,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Isd_inheritance_taxable_base",
               "module_path": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -20530,7 +20530,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "00354c121d708f57033aec6c15887d168afff498928c77b698ec931edd9d5fd2",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Adición de bienes."
         },
         "art-15": {
@@ -20542,7 +20542,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Isd_inheritance_taxable_base",
               "module_path": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -20552,7 +20552,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d87e459de468efe78286621db7ca68644b53044fc9de457f5bf527c9dc399825",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Ajuar doméstico."
         },
         "art-16": {
@@ -20638,7 +20638,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Isd_inheritance_reductions",
               "module_path": "src/isd/2026/isd_inheritance_reductions.catala_en.md",
               "ticket_ids": [
@@ -20648,7 +20648,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "328f00a9d591bd09921f8c5dde297f3cdffae59cc78abcde3c683e4723ae02fa",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Base liquidable."
         },
         "art-21": {
@@ -20807,7 +20807,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Isd_inheritance_taxable_base",
               "module_path": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -20817,7 +20817,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "61022342f91f55ebab9d8e02e0eee524c93d038c7a9d71ea98a1be6f2534e13d",
-          "status": "contrastado",
+          "status": "auditado",
           "title": "Base imponible."
         }
       },
@@ -20913,7 +20913,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Itpajd_notarial_and_corporate_duties",
               "module_path": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
               "ticket_ids": [
@@ -20923,7 +20923,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "22d598dcc808f9d36bc56cc4a05c49c26271897b9befdd5c743bf91b5532e55b",
-          "status": "contrastado",
+          "status": "auditado",
           "title": ""
         },
         "art-31": {
@@ -20935,7 +20935,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Itpajd_notarial_and_corporate_duties",
               "module_path": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
               "ticket_ids": [
@@ -20945,7 +20945,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c54b7ee36f79b91c0f585c9ba923b2bcdc9f871fdc495168dce49c489cdd6554",
-          "status": "contrastado",
+          "status": "auditado",
           "title": ""
         },
         "art-45": {
@@ -20957,7 +20957,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "contrastado",
+              "coverage_state": "auditado",
               "module_name": "Itpajd_notarial_and_corporate_duties",
               "module_path": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
               "ticket_ids": [
@@ -20967,7 +20967,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4226d9b06cd80c2e97cdd88cc0a1c921dba47a5fca25e2a71fb095e0ff3817d3",
-          "status": "contrastado",
+          "status": "auditado",
           "title": ""
         },
         "art-7": {
@@ -30499,10 +30499,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": "galicia",
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Galicia_isd_inheritance_liquidation",
@@ -30522,6 +30522,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -34802,10 +34803,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iivtnu_real_increase",
@@ -34824,6 +34825,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -35519,10 +35521,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Ip_galicia",
@@ -35542,6 +35544,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -36297,10 +36300,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Isd_inheritance_reductions",
@@ -36318,6 +36321,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -36328,10 +36332,10 @@
       "wave": "7"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Isd_inheritance_taxable_base",
@@ -36351,6 +36355,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -36437,10 +36442,10 @@
       "wave": "5"
     },
     {
-      "auditor_report_present": false,
+      "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "contrastado",
+      "coverage_state": "auditado",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Itpajd_notarial_and_corporate_duties",
@@ -36460,6 +36465,7 @@
         }
       ],
       "reports_present": [
+        "auditor",
         "coder",
         "oracle",
         "planner"
@@ -40395,11 +40401,11 @@
     },
     "manifest_norms_total": 51,
     "modules": {
-      "auditado_with_auditor_json": 453,
+      "auditado_with_auditor_json": 459,
       "auditado_without_auditor_json": 48,
       "by_state": {
-        "auditado": 501,
-        "contrastado": 6,
+        "auditado": 507,
+        "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 8,
@@ -40418,10 +40424,10 @@
       "with_module_of_total": 9.6
     },
     "precepts": {
-      "auditado": 707,
-      "auditado_with_auditor_report": 512,
+      "auditado": 722,
+      "auditado_with_auditor_report": 527,
       "computational": 7259,
-      "contrastado": 15,
+      "contrastado": 0,
       "en_curso": 0,
       "no_computacional": 459,
       "no_computacional_auto": 434,

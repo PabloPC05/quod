@@ -213,4 +213,12 @@ declaration scope Test_Ip_cantabria_Boundary_25:
 scope Test_Ip_cantabria_Boundary_25:
   definition result.liquidable_base equals $10,695,996.07
   assertion result.regional_gross_tax = $222,242.73
+
+#[test]
+declaration scope Test_Ip_cantabria_Negative_Base:
+  output result scope Ip_cantabria.IpCantabriaRegionalGrossTax
+
+scope Test_Ip_cantabria_Negative_Base:
+  definition result.liquidable_base equals -$100.00
+  assertion result.regional_gross_tax = $0.00
 ```
