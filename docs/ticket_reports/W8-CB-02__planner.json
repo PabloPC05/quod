@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-CB-02",
+  "role": "planner",
+  "module": "Isd_cantabria_inheritance_reductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$50,000.00",
+    "$5,000.00",
+    "21 años",
+    "$25,000.00",
+    "$8,000.00",
+    "33 %",
+    "65 %",
+    "$200,000.00",
+    "$125,000.00",
+    "65 años",
+    "2 años",
+    "5 años",
+    "10 años",
+    "4 años",
+    "2026-05-01",
+    "1 trastero",
+    "2 plazas"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANTABRIA 5.A",
+      "summary": "Sustituir las estatales homólogas. Parentesco según grupo y edad, seguro ordinario hasta 50.000 €, discapacidad de 50.000 o 200.000 €. Empresa 99 %, vivienda y patrimonio histórico 95 %, reversión 100 % y tributo previo de transmisiones repetidas.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_CANTABRIA 5.A",
+      "summary": "En vivienda excluir la estancia final en centro de mayores al computar convivencia desde el 1 de mayo. Probar colateral de 65 y 66 años, dos plazas y trastero, minoración sustancial y subrogación probada.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_cantabria_inheritance_reductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

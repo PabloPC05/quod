@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W8-CV-04",
+  "role": "planner",
+  "module": "Isd_comunitat_valenciana_donation_business",
+  "thresholds_verified": [
+    "$0.00",
+    "5 %",
+    "20 %",
+    "50 %",
+    "60 años",
+    "64 años",
+    "65 años",
+    "5 años",
+    "2 grados",
+    "3 grados",
+    "4 grados",
+    "2026-08-11"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10 bis.1, CCAA_COMUNITAT_VALENCIANA 10 bis.2.c",
+      "summary": "99 % general y 90 % por jubilación entre 60 y 64 años en sustitución individual. Separar actividad principal, agrícola secundaria y participaciones. Proteger patrimonio neto nulo.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10 bis.1, CCAA_COMUNITAT_VALENCIANA 10 bis.2.c",
+      "summary": "Hasta 10 de agosto regirán las reducciones propias anteriores con sus límites personales. Desde 11 de agosto empresa y participaciones sustituyen a las estatales homólogas. Aplicar ADR 082 §5.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_comunitat_valenciana_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

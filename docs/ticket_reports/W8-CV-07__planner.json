@@ -1,0 +1,49 @@
+{
+  "ticket_id": "W8-CV-07",
+  "role": "planner",
+  "module": "Isd_comunitat_valenciana_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$7,993.46",
+    "$15,662.38",
+    "$23,493.56",
+    "$31,324.75",
+    "$39,155.94",
+    "$46,987.13",
+    "$54,818.31",
+    "$62,649.50",
+    "$70,480.69",
+    "$78,311.88",
+    "$117,407.71",
+    "$156,503.55",
+    "$234,695.23",
+    "$390,958.37",
+    "$781,916.75"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 11",
+      "summary": "Elegir únicamente las bases de la modalidad activa. Aplicar a la teórica el suelo, cuota fija publicada y tipo marginal de la fila. Publicar también la escala de referencia.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 11",
+      "summary": "Usar la primera columna aunque la suma de anchos publicados difiera en un céntimo. No reconstruir cuotas fijas.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_comunitat_valenciana_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "ticket_id": "W8-CB-05",
+  "role": "planner",
+  "module": "Isd_cantabria_multiplier",
+  "thresholds_verified": [
+    "$0.00",
+    "$403,000.00",
+    "$2,007,000.00",
+    "$4,020,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANTABRIA 7",
+      "summary": "Patrimonio ajustado conforme al art. 7.3. Usar la tabla propia también en el apartado 4. Para causahabientes desconocidos aplicar 2,4 provisional sin corrección.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_CANTABRIA 7",
+      "summary": "Reducir el salto por la diferencia positiva entre incremento de cuota y distancia al techo de patrimonio anterior.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_CANTABRIA 7",
+      "summary": "Prorratear la cuota teórica corregida por base actual entre teórica. Devolver cero antes de dividir si la teórica es cero.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_cantabria_multiplier.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

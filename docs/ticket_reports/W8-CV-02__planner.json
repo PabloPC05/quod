@@ -1,0 +1,38 @@
+{
+  "ticket_id": "W8-CV-02",
+  "role": "planner",
+  "module": "Isd_comunitat_valenciana_donation_documents",
+  "thresholds_verified": [
+    "$0.00",
+    "$4,000.00",
+    "3 años",
+    "2026-08-11"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10 bis.2.a–b, CCAA_COMUNITAT_VALENCIANA 12 bis.4",
+      "summary": "Hasta 10 de agosto la firma digital no sustituye al instrumento público de parentesco. Separar la documentación de discapacidad y escritura finalista.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10 bis.2.a–b, CCAA_COMUNITAT_VALENCIANA 12 bis.4",
+      "summary": "Desde 11 de agosto aceptar firma cualificada hasta 4.000 € acumulados entre las mismas personas en tres años para dinero o vehículo particular inscrito, salvo forma imperativa. Mantener mención de destino, origen y medios cuando corresponda.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_comunitat_valenciana_donation_documents.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

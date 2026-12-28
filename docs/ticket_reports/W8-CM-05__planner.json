@@ -1,0 +1,42 @@
+{
+  "ticket_id": "W8-CM-05",
+  "role": "planner",
+  "module": "Isd_castilla_la_mancha_donation_bonus",
+  "thresholds_verified": [
+    "$0.00",
+    "$120,000.00",
+    "$240,000.00",
+    "5 años",
+    "1 mes",
+    "65 %",
+    "2 años",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CASTILLA_LA_MANCHA 17 bis, CCAA_CASTILLA_LA_MANCHA 18",
+      "summary": "Cuota teórica de W5-ISD-05 prorrateada por base actual sobre teórica, cero con divisor cero. Sobre el saldo, I y II o equiparados según la base actual reciben 95, 90 u 85 % con escritura, identificación y permanencia del art. 18.3 cuando procedan.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_CASTILLA_LA_MANCHA 17 bis, CCAA_CASTILLA_LA_MANCHA 18",
+      "summary": "Aplicar después el 95 % por discapacidad desde el 65 % o en la parte de aportación protegida, una vez por porción. La equiparación solo afecta a bonificaciones.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_castilla_la_mancha_donation_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

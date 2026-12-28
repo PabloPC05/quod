@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-CV-05",
+  "role": "planner",
+  "module": "Isd_comunitat_valenciana_inheritance_reductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$100,000.00",
+    "$8,000.00",
+    "$156,000.00",
+    "14 años",
+    "21 años",
+    "33 %",
+    "65 %",
+    "$120,000.00",
+    "$240,000.00",
+    "5 años",
+    "2026-08-11",
+    "$150,000.00",
+    "65 años",
+    "2 años",
+    "10 años",
+    "20 años",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10",
+      "summary": "I y II sustituyen parentesco, III y IV conservan el estatal. Discapacidad acumulable al parentesco. Vivienda al 95 % con tope individual de 150.000 €. Cesión cultural al 50, 75 o 95 % en plazos estrictos.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10",
+      "summary": "Mantener seguro y demás compatibles. Computar la reducción estatal de empresa antes de la reforma y aplicar la sustitución desde el 11 de agosto.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_comunitat_valenciana_inheritance_reductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

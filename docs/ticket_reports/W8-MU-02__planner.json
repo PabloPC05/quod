@@ -1,0 +1,41 @@
+{
+  "ticket_id": "W8-MU-02",
+  "role": "planner",
+  "module": "Isd_murcia_inheritance_reductions",
+  "thresholds_verified": [
+    "$0.00",
+    "5 %",
+    "20 %",
+    "5 años",
+    "10 años",
+    "30 días hábiles",
+    "1 año",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MURCIA 3.Uno–Cuatro",
+      "summary": "Empresa y finca al 99 % para adjudicatarios hasta colateral de cuarto grado. Exigir exención IP y, solo en participaciones, 5 % individual o 20 % conjunto. Finca transmitida al profesional dentro del año.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_MURCIA 3.Uno–Cuatro",
+      "summary": "Cesión permanente 100 %, desde diez años 99 %, más de cinco 50 %. Exigir testimonio favorable, documento en plazo y entrega en treinta días hábiles. Rechazar elecciones incompatibles según ADR 082 §2.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_murcia_inheritance_reductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

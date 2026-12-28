@@ -1,0 +1,49 @@
+{
+  "ticket_id": "W8-MU-05",
+  "role": "planner",
+  "module": "Isd_murcia_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$7,993.46",
+    "$15,980.91",
+    "$23,968.36",
+    "$31,955.81",
+    "$39,943.26",
+    "$47,930.72",
+    "$55,918.17",
+    "$63,905.62",
+    "$71,893.07",
+    "$79,880.52",
+    "$119,757.67",
+    "$159,634.83",
+    "$239,389.13",
+    "$398,777.54",
+    "$797,555.08"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MURCIA 5",
+      "summary": "Elegir únicamente las bases de la modalidad activa. Aplicar a la teórica el suelo, cuota fija publicada y tipo marginal de la fila. Publicar también la escala de referencia.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_MURCIA 5",
+      "summary": "Tramos finales del 31,75 y 36,50 %. Pasar gross_tax al coeficiente estatal de W5-ISD-05.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 \"$tmp\"/isd_murcia_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}
