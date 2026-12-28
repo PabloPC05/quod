@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W7-ITP-02",
+  "role": "oracle",
+  "module": "Itpajd_notarial_and_corporate_duties",
+  "thresholds_verified": [
+    "$0",
+    "1 %",
+    "3 años",
+    "$0.30",
+    "$0.15",
+    "0,50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "ITPAJD 26, ITPAJD 31, ITPAJD 45",
+      "summary": "Se comprueban la sujeción a OS incluso sin cuota, las incompatibilidades de la gradual, la garantía hipotecaria, la vivienda protegida, la cancelación y la novación.",
+      "adr": "079"
+    },
+    {
+      "article": "ITPAJD 26, ITPAJD 31, ITPAJD 45",
+      "summary": "Cada timbre se calcula en céntimos. La gradual aplica el tipo a la base sin la parte exenta. Se comprueba la diferencia negativa entre las cuotas gradual y fija.",
+      "adr": "003"
+    },
+    {
+      "article": "Art. 31.2 TRLITPAJD y art. 49.1.a de la Ley 22/2009",
+      "summary": "En el primer cruce OCaml, seis casos del Oracle exigían siempre el 0,50 % supletorio pese a aportar un tipo autonómico. Conforme al ADR 079 §5, RegionalZero y RegionalRate49, 51, 99, 100 y 101 comprueban respectivamente el 0 %, 0,49 %, 0,51 %, 0,99 %, 1 % y 1,01 %, sin cambiar las bases ni las cuotas esperadas.",
+      "adr": "079"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-a23 src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-a23 src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-a23 src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-a23",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W7-SUC-03",
+  "role": "oracle",
+  "module": "Galicia_isd_inheritance_liquidation",
+  "thresholds_verified": [
+    "$0",
+    "21 años",
+    "$1,000,000.00",
+    "$100,000.00",
+    "$1,500,000.00",
+    "$25,000.00",
+    "33 %",
+    "65 %",
+    "$150,000.00",
+    "100 %",
+    "$3,000,000.00",
+    "$300,000.00",
+    "$50,000.00",
+    "$125,000.00",
+    "$800,000.00",
+    "$1,600,000.00",
+    "5 %",
+    "7 %",
+    "9 %",
+    "11 %",
+    "15 %",
+    "18 %",
+    "$402,678.11",
+    "$2,007,380.43",
+    "$4,020,770.98",
+    "1",
+    "1,5882",
+    "1,6676",
+    "1,7471",
+    "1,9059",
+    "2",
+    "2,1",
+    "2,2",
+    "2,4",
+    "99 %",
+    "3 años",
+    "4 años",
+    "7,65 %",
+    "$7,993.46",
+    "8,50 %",
+    "$15,980.91",
+    "9,35 %",
+    "$23,968.36",
+    "10,20 %",
+    "$31,955.81",
+    "11,05 %",
+    "$39,943.26",
+    "11,90 %",
+    "$47,930.72",
+    "12,75 %",
+    "$55,918.17",
+    "13,60 %",
+    "$63,905.62",
+    "14,45 %",
+    "$71,893.07",
+    "15,30 %",
+    "$79,880.52",
+    "16,15 %",
+    "$119,757.67",
+    "18,70 %",
+    "$159,634.83",
+    "21,25 %",
+    "$239,389.13",
+    "25,50 %",
+    "$398,777.54",
+    "29,75 %",
+    "$797,555.08",
+    "34,00 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 6, Galicia 9, Galicia 10",
+      "summary": "Se contrastan los cuatro títulos, los saldos individuales de reducciones, las tarifas 9.a y 9.c, los multiplicadores y la deducción del grupo I. La selección temporal de bases anteriores corresponde al llamador.",
+      "adr": "079"
+    },
+    {
+      "article": "Galicia 6, Galicia 9, Galicia 10",
+      "summary": "La cuota íntegra de tarifa es un importe legal. Sobre ella se calculan en decimal la cuota actual, la deducción y la líquida, con guarda para la base teórica cero.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-a23 src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-a23 src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-a23 src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties_oracle.catala_en.md src/itpajd/tests/test_itpajd_onerous_transfer_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-a23",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

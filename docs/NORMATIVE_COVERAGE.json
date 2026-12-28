@@ -62,7 +62,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 72,
-        "planned_only": 0,
+        "planned_only": 2,
         "total": 94,
         "validado_aeat": 0,
         "with_effective_catala": 19,
@@ -110,7 +110,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 86,
-        "planned_only": 0,
+        "planned_only": 2,
         "total": 118,
         "validado_aeat": 0,
         "with_effective_catala": 22,
@@ -158,7 +158,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 59,
-        "planned_only": 0,
+        "planned_only": 2,
         "total": 97,
         "validado_aeat": 0,
         "with_effective_catala": 32,
@@ -230,7 +230,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 57,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 93,
         "validado_aeat": 0,
         "with_effective_catala": 34,
@@ -278,7 +278,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 29,
-        "planned_only": 0,
+        "planned_only": 4,
         "total": 34,
         "validado_aeat": 0,
         "with_effective_catala": 2,
@@ -374,7 +374,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 55,
-        "planned_only": 0,
+        "planned_only": 1,
         "total": 88,
         "validado_aeat": 0,
         "with_effective_catala": 10,
@@ -422,7 +422,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 144,
-        "planned_only": 0,
+        "planned_only": 5,
         "total": 167,
         "validado_aeat": 0,
         "with_effective_catala": 18,
@@ -470,7 +470,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 40,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 52,
         "validado_aeat": 0,
         "with_effective_catala": 4,
@@ -518,7 +518,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 96,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 133,
         "validado_aeat": 0,
         "with_effective_catala": 25,
@@ -535,44 +535,44 @@
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "modules_by_state": {
         "auditado": 24,
-        "contrastado": 0,
+        "contrastado": 1,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
         "validado_aeat": 7
       },
-      "modules_in_src": 31,
+      "modules_in_src": 32,
       "modules_progress_bar": "████████████████████",
-      "modules_total_scope": 31,
+      "modules_total_scope": 32,
       "modules_verified_pct": 100.0,
       "norm_id": "CCAA_GALICIA",
       "norm_percentages": {
         "non_computational_of_total": 10.9,
-        "verified_of_computational": 12.2,
-        "verified_of_total": 10.9,
-        "with_module_of_computational": 12.2,
-        "with_module_of_total": 10.9
+        "verified_of_computational": 14.3,
+        "verified_of_total": 12.7,
+        "with_module_of_computational": 14.3,
+        "with_module_of_total": 12.7
       },
       "norm_precepts": {
-        "auditado": 6,
-        "auditado_with_auditor_report": 4,
+        "auditado": 4,
+        "auditado_with_auditor_report": 2,
         "computational": 49,
-        "contrastado": 0,
+        "contrastado": 3,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 43,
+        "pendiente": 42,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 43,
-        "planned_only": 0,
+        "pendiente_without_module": 42,
+        "planned_only": 3,
         "total": 55,
         "validado_aeat": 0,
-        "with_effective_catala": 6,
-        "with_module": 6
+        "with_effective_catala": 7,
+        "with_module": 7
       },
-      "norm_progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "norm_progress_bar_computational": "███░░░░░░░░░░░░░░░░░",
       "planned_without_src_file": 0,
       "source_kind": "legalize_es_markdown"
     },
@@ -614,7 +614,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 121,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 154,
         "validado_aeat": 0,
         "with_effective_catala": 28,
@@ -662,7 +662,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 90,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 99,
         "validado_aeat": 0,
         "with_effective_catala": 5,
@@ -710,7 +710,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 51,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 94,
         "validado_aeat": 0,
         "with_effective_catala": 36,
@@ -758,7 +758,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 27,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 33,
         "validado_aeat": 0,
         "with_effective_catala": 3,
@@ -881,7 +881,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 72,
-        "planned_only": 0,
+        "planned_only": 2,
         "total": 94,
         "validado_aeat": 0,
         "with_effective_catala": 19,
@@ -899,7 +899,7 @@
         "with_module_of_computational": 20.9,
         "with_module_of_total": 20.2
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
       "progress_bar_total": "████░░░░░░░░░░░░░░░░",
       "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
@@ -925,7 +925,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 86,
-        "planned_only": 0,
+        "planned_only": 2,
         "total": 118,
         "validado_aeat": 0,
         "with_effective_catala": 22,
@@ -943,7 +943,7 @@
         "with_module_of_computational": 20.4,
         "with_module_of_total": 18.6
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
       "progress_bar_total": "████░░░░░░░░░░░░░░░░",
       "sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
@@ -969,7 +969,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 59,
-        "planned_only": 0,
+        "planned_only": 2,
         "total": 97,
         "validado_aeat": 0,
         "with_effective_catala": 32,
@@ -987,7 +987,7 @@
         "with_module_of_computational": 35.2,
         "with_module_of_total": 33.0
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "███████░░░░░░░░░░░░░",
       "progress_bar_total": "███████░░░░░░░░░░░░░",
       "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe",
@@ -1036,7 +1036,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 57,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 93,
         "validado_aeat": 0,
         "with_effective_catala": 34,
@@ -1054,7 +1054,7 @@
         "with_module_of_computational": 37.4,
         "with_module_of_total": 36.6
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "███████░░░░░░░░░░░░░",
       "progress_bar_total": "███████░░░░░░░░░░░░░",
       "sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05",
@@ -1080,7 +1080,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 29,
-        "planned_only": 0,
+        "planned_only": 4,
         "total": 34,
         "validado_aeat": 0,
         "with_effective_catala": 2,
@@ -1098,7 +1098,7 @@
         "with_module_of_computational": 6.5,
         "with_module_of_total": 5.9
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 2,
       "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a",
@@ -1168,7 +1168,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 55,
-        "planned_only": 0,
+        "planned_only": 1,
         "total": 88,
         "validado_aeat": 0,
         "with_effective_catala": 10,
@@ -1186,7 +1186,7 @@
         "with_module_of_computational": 15.4,
         "with_module_of_total": 11.4
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "███░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
       "sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c",
@@ -1212,7 +1212,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 144,
-        "planned_only": 0,
+        "planned_only": 5,
         "total": 167,
         "validado_aeat": 0,
         "with_effective_catala": 18,
@@ -1230,7 +1230,7 @@
         "with_module_of_computational": 11.1,
         "with_module_of_total": 10.8
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 2,
       "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
@@ -1267,7 +1267,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 40,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 52,
         "validado_aeat": 0,
         "with_effective_catala": 4,
@@ -1285,7 +1285,7 @@
         "with_module_of_computational": 9.1,
         "with_module_of_total": 7.7
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
       "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607",
@@ -1311,7 +1311,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 96,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 133,
         "validado_aeat": 0,
         "with_effective_catala": 25,
@@ -1329,7 +1329,7 @@
         "with_module_of_computational": 20.7,
         "with_module_of_total": 18.8
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
       "progress_bar_total": "████░░░░░░░░░░░░░░░░",
       "sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
@@ -1343,39 +1343,39 @@
       "ccaa": "galicia",
       "commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
       "counts": {
-        "auditado": 6,
-        "auditado_with_auditor_report": 4,
+        "auditado": 4,
+        "auditado_with_auditor_report": 2,
         "computational": 49,
-        "contrastado": 0,
+        "contrastado": 3,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 6,
         "no_computacional_explicit": 0,
-        "pendiente": 43,
+        "pendiente": 42,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 43,
-        "planned_only": 0,
+        "pendiente_without_module": 42,
+        "planned_only": 3,
         "total": 55,
         "validado_aeat": 0,
-        "with_effective_catala": 6,
-        "with_module": 6
+        "with_effective_catala": 7,
+        "with_module": 7
       },
       "indexed": true,
       "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
       "local_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
-      "modules_count": 30,
+      "modules_count": 31,
       "norm_id": "CCAA_GALICIA",
       "percentages": {
         "non_computational_of_total": 10.9,
-        "verified_of_computational": 12.2,
-        "verified_of_total": 10.9,
-        "with_module_of_computational": 12.2,
-        "with_module_of_total": 10.9
+        "verified_of_computational": 14.3,
+        "verified_of_total": 12.7,
+        "with_module_of_computational": 14.3,
+        "with_module_of_total": 12.7
       },
-      "planned_tickets_count": 0,
-      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
+      "planned_tickets_count": 1,
+      "progress_bar_computational": "███░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "███░░░░░░░░░░░░░░░░░",
       "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1399,7 +1399,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 121,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 154,
         "validado_aeat": 0,
         "with_effective_catala": 28,
@@ -1417,7 +1417,7 @@
         "with_module_of_computational": 18.8,
         "with_module_of_total": 18.2
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
       "progress_bar_total": "████░░░░░░░░░░░░░░░░",
       "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
@@ -1443,7 +1443,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 90,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 99,
         "validado_aeat": 0,
         "with_effective_catala": 5,
@@ -1461,7 +1461,7 @@
         "with_module_of_computational": 5.3,
         "with_module_of_total": 5.1
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
@@ -1487,7 +1487,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 51,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 94,
         "validado_aeat": 0,
         "with_effective_catala": 36,
@@ -1505,7 +1505,7 @@
         "with_module_of_computational": 41.4,
         "with_module_of_total": 38.3
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "████████░░░░░░░░░░░░",
       "progress_bar_total": "████████░░░░░░░░░░░░",
       "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
@@ -1531,7 +1531,7 @@
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
         "pendiente_without_module": 27,
-        "planned_only": 0,
+        "planned_only": 3,
         "total": 33,
         "validado_aeat": 0,
         "with_effective_catala": 3,
@@ -1549,7 +1549,7 @@
         "with_module_of_computational": 10.0,
         "with_module_of_total": 9.1
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
       "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
       "sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0",
@@ -1681,7 +1681,7 @@
         "with_module_of_computational": 77.3,
         "with_module_of_total": 72.3
       },
-      "planned_tickets_count": 0,
+      "planned_tickets_count": 1,
       "progress_bar_computational": "███████████████░░░░░",
       "progress_bar_total": "██████████████░░░░░░",
       "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
@@ -1695,39 +1695,39 @@
       "ccaa": null,
       "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
       "counts": {
-        "auditado": 9,
-        "auditado_with_auditor_report": 9,
+        "auditado": 7,
+        "auditado_with_auditor_report": 7,
         "computational": 47,
-        "contrastado": 0,
+        "contrastado": 4,
         "en_curso": 0,
         "no_computacional": 6,
         "no_computacional_auto": 4,
         "no_computacional_explicit": 2,
-        "pendiente": 38,
+        "pendiente": 36,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 38,
+        "pendiente_without_module": 36,
         "planned_only": 0,
         "total": 53,
         "validado_aeat": 0,
-        "with_effective_catala": 9,
-        "with_module": 9
+        "with_effective_catala": 11,
+        "with_module": 11
       },
       "indexed": true,
       "legalize_path": "es/cc/BOE-A-1987-28141.md",
       "local_path": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
-      "modules_count": 6,
+      "modules_count": 8,
       "norm_id": "ISD_29_1987",
       "percentages": {
         "non_computational_of_total": 11.3,
-        "verified_of_computational": 19.1,
-        "verified_of_total": 17.0,
-        "with_module_of_computational": 19.1,
-        "with_module_of_total": 17.0
+        "verified_of_computational": 23.4,
+        "verified_of_total": 20.8,
+        "with_module_of_computational": 23.4,
+        "with_module_of_total": 20.8
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "████░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "███░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█████░░░░░░░░░░░░░░░",
+      "progress_bar_total": "████░░░░░░░░░░░░░░░░",
       "sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -1742,36 +1742,36 @@
         "auditado": 0,
         "auditado_with_auditor_report": 0,
         "computational": 70,
-        "contrastado": 0,
+        "contrastado": 6,
         "en_curso": 0,
         "no_computacional": 5,
         "no_computacional_auto": 5,
         "no_computacional_explicit": 0,
-        "pendiente": 70,
+        "pendiente": 64,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 70,
+        "pendiente_without_module": 64,
         "planned_only": 0,
         "total": 75,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
-        "with_module": 0
+        "with_effective_catala": 6,
+        "with_module": 6
       },
       "indexed": true,
       "legalize_path": "es/d1/BOE-A-1993-25359.md",
       "local_path": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md",
-      "modules_count": 0,
+      "modules_count": 2,
       "norm_id": "ITPAJD_1_1993",
       "percentages": {
         "non_computational_of_total": 6.7,
-        "verified_of_computational": 0.0,
-        "verified_of_total": 0.0,
-        "with_module_of_computational": 0.0,
-        "with_module_of_total": 0.0
+        "verified_of_computational": 8.6,
+        "verified_of_total": 8.0,
+        "with_module_of_computational": 8.6,
+        "with_module_of_total": 8.0
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "██░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "██░░░░░░░░░░░░░░░░░░",
       "sha256": "44ebc70ab3e55c2e282d61dc6596bf2bdf6a8fdd6977750e173da3e93fc7291c",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2791,36 +2791,36 @@
         "auditado": 0,
         "auditado_with_auditor_report": 0,
         "computational": 265,
-        "contrastado": 0,
+        "contrastado": 3,
         "en_curso": 0,
         "no_computacional": 8,
         "no_computacional_auto": 8,
         "no_computacional_explicit": 0,
-        "pendiente": 265,
+        "pendiente": 262,
         "pendiente_with_code": 0,
         "pendiente_with_module": 0,
-        "pendiente_without_module": 265,
+        "pendiente_without_module": 262,
         "planned_only": 0,
         "total": 273,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
-        "with_module": 0
+        "with_effective_catala": 3,
+        "with_module": 3
       },
       "indexed": true,
       "legalize_path": "es/0f/BOE-A-2004-4214.md",
       "local_path": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md",
-      "modules_count": 0,
+      "modules_count": 2,
       "norm_id": "TRLRHL_2_2004",
       "percentages": {
         "non_computational_of_total": 2.9,
-        "verified_of_computational": 0.0,
-        "verified_of_total": 0.0,
-        "with_module_of_computational": 0.0,
-        "with_module_of_total": 0.0
+        "verified_of_computational": 1.1,
+        "verified_of_total": 1.1,
+        "with_module_of_computational": 1.1,
+        "with_module_of_total": 1.1
       },
       "planned_tickets_count": 0,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "█░░░░░░░░░░░░░░░░░░░",
       "sha256": "b37bbc689478d7ca35080cac93d6c743f884d1743d1d2cb4051590e212faed85",
       "snapshots": [
         {
@@ -3007,6 +3007,34 @@
       "precepts_progress_bar": "████████████████████",
       "precepts_verified_pct": 100.0,
       "wave": "6"
+    },
+    "7": {
+      "label": "Oleada 7",
+      "modules_by_state": {
+        "auditado": 0,
+        "contrastado": 7,
+        "en_curso": 0,
+        "no_computacional": 0,
+        "pendiente": 0,
+        "validado_aeat": 0
+      },
+      "modules_in_src": 7,
+      "modules_progress_bar": "██████░░░░░░░░░░░░░░",
+      "modules_total_scope": 24,
+      "modules_verified_pct": 29.2,
+      "modules_with_effective_catala": 7,
+      "planned_without_src_file": 17,
+      "precepts_by_state": {
+        "auditado": 0,
+        "contrastado": 16,
+        "en_curso": 0,
+        "pendiente": 43,
+        "validado_aeat": 0
+      },
+      "precepts_in_wave_scope": 59,
+      "precepts_progress_bar": "█████░░░░░░░░░░░░░░░",
+      "precepts_verified_pct": 27.1,
+      "wave": "7"
     }
   },
   "inverse_index": {
@@ -3454,6 +3482,24 @@
           "status": "auditado",
           "title": "Mínimo personal y familiar."
         },
+        "art-24": {
+          "effective_snapshot": null,
+          "end_line": 598,
+          "kind": "art",
+          "label": "art. 24",
+          "line": 591,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_andalucia.catala_en.md",
+              "ticket_id": "W7-IPC-01",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "60a8df972a4a9f39eae505bfd043fb412a148173fb80df737d22bd1ba3f3a109",
+          "status": "pendiente",
+          "title": "Mínimo exento para los contribuyentes con discapacidad."
+        },
         "art-9": {
           "effective_snapshot": null,
           "end_line": 266,
@@ -3475,6 +3521,24 @@
           "precept_sha256": "b9715a20336ceccdab9295b1762e32af4f048c5aa76b1f4032913597cd4e4eaf",
           "status": "auditado",
           "title": "Deducción autonómica por inversión en vivienda habitual que tenga la consideración de protegida y por las personas jóvenes."
+        },
+        "dt-5": {
+          "effective_snapshot": null,
+          "end_line": 1464,
+          "kind": "dt",
+          "label": "DT 5",
+          "line": 1453,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_andalucia.catala_en.md",
+              "ticket_id": "W7-IPC-01",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "3ee569280279efd7d161b48debf2410559ea4c4301b43599181c748e3ef77325",
+          "status": "pendiente",
+          "title": "Régimen aplicable al impuesto sobre el patrimonio durante la vigencia del impuesto temporal de solidaridad de las grandes fortunas."
         }
       },
       "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
@@ -3924,6 +3988,42 @@
           "precept_sha256": "99148ed546e4579030666c200a5910823f0316b818515cedc3de3f4dfb94f6fa",
           "status": "auditado",
           "title": "Deducción por inversión en la adquisición de acciones o participaciones sociales de nuevas entidades o de reciente creación."
+        },
+        "art-150-1": {
+          "effective_snapshot": null,
+          "end_line": 1788,
+          "kind": "art",
+          "label": "art. 150-1",
+          "line": 1779,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_aragon.catala_en.md",
+              "ticket_id": "W7-IPC-02",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "7f7d4000c3fcba360964bfc792f7161ebd7bedf51a9cae38a5e0558d0180a6db",
+          "status": "pendiente",
+          "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
+        },
+        "art-150-2": {
+          "effective_snapshot": null,
+          "end_line": 1804,
+          "kind": "art",
+          "label": "art. 150-2",
+          "line": 1789,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_aragon.catala_en.md",
+              "ticket_id": "W7-IPC-02",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "32c56237a48029471a6ad044c0449b37b012f42ff6023df0de1498a9273f40b3",
+          "status": "pendiente",
+          "title": "Mínimo exento."
         },
         "art-160-1": {
           "effective_snapshot": null,
@@ -4462,6 +4562,42 @@
           "status": "auditado",
           "title": "Deducción por adquisición de vehículos eléctricos."
         },
+        "art-15": {
+          "effective_snapshot": null,
+          "end_line": 862,
+          "kind": "art",
+          "label": "art. 15",
+          "line": 847,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_asturias.catala_en.md",
+              "ticket_id": "W7-IPC-03",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "6d4864f803fe719cf29b9efb6290d2a461d98c77513c0a220dee529ff426f42d",
+          "status": "pendiente",
+          "title": "Escala aplicable a la base liquidable."
+        },
+        "art-16": {
+          "effective_snapshot": null,
+          "end_line": 870,
+          "kind": "art",
+          "label": "art. 16",
+          "line": 863,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_asturias.catala_en.md",
+              "ticket_id": "W7-IPC-03",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "aebee2608935e5fa4565fb3651d66027cab4bd6f4095abedc6ef0f3306bce558",
+          "status": "pendiente",
+          "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
+        },
         "art-2": {
           "effective_snapshot": null,
           "end_line": 194,
@@ -4869,6 +5005,78 @@
           "precept_sha256": "d241dd8485896be931a32bf7b0fa00e08570242e5931dd36b288aed3fdff5ed0",
           "status": "auditado",
           "title": "Deducciones sobre la cuota íntegra autonómica del Impuesto sobre la Renta de las Personas Físicas."
+        },
+        "art-3": {
+          "effective_snapshot": null,
+          "end_line": 561,
+          "kind": "art",
+          "label": "art. 3",
+          "line": 540,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cantabria.catala_en.md",
+              "ticket_id": "W7-IPC-06",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "ba24d35ea1487ee3fb44f1e9c7c5b2db3fd1479f3da7209a9cfdb1fd84e89901",
+          "status": "pendiente",
+          "title": "Mínimo exento del Impuesto sobre el Patrimonio."
+        },
+        "art-4": {
+          "effective_snapshot": null,
+          "end_line": 592,
+          "kind": "art",
+          "label": "art. 4",
+          "line": 562,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cantabria.catala_en.md",
+              "ticket_id": "W7-IPC-06",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "af341e1434e517ea7350f691913490552ecb7c44ba5989e3135517d2ddf9e99b",
+          "status": "pendiente",
+          "title": "Tipo de gravamen del Impuesto sobre el Patrimonio."
+        },
+        "art-4-bis": {
+          "effective_snapshot": null,
+          "end_line": 600,
+          "kind": "art",
+          "label": "art. 4-bis",
+          "line": 593,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cantabria_bonuses.catala_en.md",
+              "ticket_id": "W7-IPC-16",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "87ff53e12d58812087f039dbb4832213d2985a0e4087d6bc4878a2a79a252afb",
+          "status": "pendiente",
+          "title": "Bonificación general."
+        },
+        "da-3": {
+          "effective_snapshot": null,
+          "end_line": 1714,
+          "kind": "da",
+          "label": "DA 3",
+          "line": 1703,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cantabria_bonuses.catala_en.md",
+              "ticket_id": "W7-IPC-16",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "5fabc1ba7b4a917fc845e85dcd59bc4465ac8b04fa9b63a64e030cf34b14635b",
+          "status": "pendiente",
+          "title": "Bonificación en el Impuesto sobre el Patrimonio."
         }
       },
       "sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a"
@@ -4944,6 +5152,24 @@
           "precept_sha256": "9047d5c0cc81125c32acea34886620eb996babf8aaeff10ba20adb60ff53d070",
           "status": "auditado",
           "title": "Normas comunes en la aplicación de las deducciones."
+        },
+        "art-11": {
+          "effective_snapshot": null,
+          "end_line": 543,
+          "kind": "art",
+          "label": "art. 11",
+          "line": 536,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_castilla_y_leon.catala_en.md",
+              "ticket_id": "W7-IPC-08",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "779ede8666a195938dd4100476da1b9393849d7af96c77c5fa4238e7cef5b3b7",
+          "status": "pendiente",
+          "title": "Exención de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
         },
         "art-3": {
           "effective_snapshot": null,
@@ -6284,6 +6510,60 @@
           "status": "auditado",
           "title": "Deducciones en el tramo autonómico del Impuesto sobre la Renta de las Personas Físicas."
         },
+        "art-28": {
+          "effective_snapshot": null,
+          "end_line": 1388,
+          "kind": "art",
+          "label": "art. 28",
+          "line": 1385,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_canarias.catala_en.md",
+              "ticket_id": "W7-IPC-05",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "32a1c01efc8c3d855268462f50d7f28c95ea76d15989683a248914310ab09076",
+          "status": "pendiente",
+          "title": "Aplicación de la normativa autonómica."
+        },
+        "art-29": {
+          "effective_snapshot": null,
+          "end_line": 1396,
+          "kind": "art",
+          "label": "art. 29",
+          "line": 1389,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_canarias.catala_en.md",
+              "ticket_id": "W7-IPC-05",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "312928260bb822dd195f402a6ed49cd1cb510ccb8a0723a62cfdc54e498dc112",
+          "status": "pendiente",
+          "title": "Base liquidable en el Impuesto sobre el Patrimonio."
+        },
+        "art-29-bis": {
+          "effective_snapshot": null,
+          "end_line": 1406,
+          "kind": "art",
+          "label": "art. 29-bis",
+          "line": 1397,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_canarias.catala_en.md",
+              "ticket_id": "W7-IPC-05",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "6f799f8f5597eb6994a9930fb91fc5464e2714095bc2ce2ecea72e9c17fd8e8d",
+          "status": "pendiente",
+          "title": "Exención de los patrimonios especialmente protegidos de los contribuyentes con discapacidad."
+        },
         "art-3": {
           "effective_snapshot": null,
           "end_line": 141,
@@ -6936,6 +7216,96 @@
           "precept_sha256": "f43f1d2bc8ede66d65c484df74a8ad9f322988941c4e1dd9c5980a1bc86f8099",
           "status": "auditado",
           "title": "Deducción por inversión en la vivienda habitual."
+        },
+        "art-621-1": {
+          "effective_snapshot": null,
+          "end_line": 487,
+          "kind": "art",
+          "label": "art. 621-1",
+          "line": 484,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cataluna.catala_en.md",
+              "ticket_id": "W7-IPC-09",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "8bde6ec3cf4c731125a09fb96acf99a8deb391442ff4219e243ecaf36743c107",
+          "status": "pendiente",
+          "title": "Mínimo exento."
+        },
+        "art-621-2": {
+          "effective_snapshot": null,
+          "end_line": 504,
+          "kind": "art",
+          "label": "art. 621-2",
+          "line": 488,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cataluna.catala_en.md",
+              "ticket_id": "W7-IPC-09",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "ad104b1bf1368819fb47ed0067fe42e9b5978db365fcfe8bb049b113698afdb0",
+          "status": "pendiente",
+          "title": "Tarifa."
+        },
+        "art-622-1": {
+          "effective_snapshot": null,
+          "end_line": 510,
+          "kind": "art",
+          "label": "art. 622-1",
+          "line": 505,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cataluna_bonuses.catala_en.md",
+              "ticket_id": "W7-IPC-17",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "818aa5ac66f3734989f26011fe57afef1e377ebfe6f1cde9f2e6a528391800f8",
+          "status": "pendiente",
+          "title": "Bonificación de los patrimonios especialmente protegidos de contribuyentes con discapacidad."
+        },
+        "art-622-2": {
+          "effective_snapshot": null,
+          "end_line": 524,
+          "kind": "art",
+          "label": "art. 622-2",
+          "line": 511,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cataluna_bonuses.catala_en.md",
+              "ticket_id": "W7-IPC-17",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "f12f987577204e5b739deea5f4cb395219a4e946f8f8530b1e9d2e1a39bc5f44",
+          "status": "pendiente",
+          "title": "Bonificación de las propiedades forestales."
+        },
+        "dt-1": {
+          "effective_snapshot": null,
+          "end_line": 2316,
+          "kind": "dt",
+          "label": "DT 1",
+          "line": 2299,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_cataluna.catala_en.md",
+              "ticket_id": "W7-IPC-09",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "59cb6170442838caa4b1aac14321348204c06146306a5ce4ed7f7a117e32d96d",
+          "status": "pendiente",
+          "title": "Tarifa del impuesto sobre el patrimonio."
         }
       },
       "sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5"
@@ -7263,6 +7633,60 @@
           "status": "auditado",
           "title": "Aplicación de las deducciones."
         },
+        "art-14": {
+          "effective_snapshot": null,
+          "end_line": 768,
+          "kind": "art",
+          "label": "art. 14",
+          "line": 751,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_extremadura.catala_en.md",
+              "ticket_id": "W7-IPC-11",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "35c932528483a1e3d01773bd141cbf4851944e759b1f574e435fdcb4af81c48f",
+          "status": "pendiente",
+          "title": "Mínimo exento general y para personas con discapacidad."
+        },
+        "art-15": {
+          "effective_snapshot": null,
+          "end_line": 783,
+          "kind": "art",
+          "label": "art. 15",
+          "line": 769,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_extremadura.catala_en.md",
+              "ticket_id": "W7-IPC-11",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "8a65a8140748b424b29454f4d8f7ad517ddf7602873876f6f433559aa90f38bb",
+          "status": "pendiente",
+          "title": "Tipo de gravamen."
+        },
+        "art-15-bis": {
+          "effective_snapshot": null,
+          "end_line": 795,
+          "kind": "art",
+          "label": "art. 15-bis",
+          "line": 784,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_extremadura.catala_en.md",
+              "ticket_id": "W7-IPC-11",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "d14bc93d74b611babd22ac968f0e5162c8c772aac7a94b02e38bd077f0f21f38",
+          "status": "pendiente",
+          "title": "Bonificación general."
+        },
         "art-2": {
           "effective_snapshot": null,
           "end_line": 162,
@@ -7523,6 +7947,15 @@
           "modules": [
             {
               "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Galicia_isd_inheritance_liquidation",
+              "module_path": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
+              "ticket_ids": [
+                "W7-SUC-03"
+              ]
+            },
+            {
+              "composes_only": false,
               "coverage_state": "auditado",
               "module_name": "Galicia_isd_multiplier_coefficient",
               "module_path": "src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md",
@@ -7540,8 +7973,44 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "e4c05ebccd7c3963390dd2c0caeb26ae0bed34336ef278a568810e091eba9a66",
-          "status": "auditado",
+          "status": "contrastado",
           "title": "Cuota tributaria."
+        },
+        "art-13": {
+          "effective_snapshot": null,
+          "end_line": 1227,
+          "kind": "art",
+          "label": "art. 13",
+          "line": 1222,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_galicia.catala_en.md",
+              "ticket_id": "W7-IPC-12",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "30b4122f8f653b13aa4f3b60af65bf8d0e84e0282edea3f8149a95993f5b9a36",
+          "status": "pendiente",
+          "title": "Mínimo exento."
+        },
+        "art-13-ter": {
+          "effective_snapshot": null,
+          "end_line": 1326,
+          "kind": "art",
+          "label": "art. 13-ter",
+          "line": 1247,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_galicia.catala_en.md",
+              "ticket_id": "W7-IPC-12",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "89f959b1a3beb13876891d5d3e4da40e680a83b87144cac500bdc5b29b484a68",
+          "status": "pendiente",
+          "title": "Deducciones en la cuota del impuesto sobre el patrimonio."
         },
         "art-4": {
           "effective_snapshot": null,
@@ -7778,6 +8247,28 @@
           "status": "auditado",
           "title": "Deducciones en la cuota íntegra autonómica del impuesto sobre la renta de las personas físicas."
         },
+        "art-6": {
+          "effective_snapshot": null,
+          "end_line": 798,
+          "kind": "art",
+          "label": "art. 6",
+          "line": 751,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Galicia_isd_inheritance_liquidation",
+              "module_path": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
+              "ticket_ids": [
+                "W7-SUC-03"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "bdd8f4c3ae61b4727a4cb7a0d627b7d754dba3bc3d779b78064cadf0829f9e6c",
+          "status": "contrastado",
+          "title": "Reducciones de carácter subjetivo."
+        },
         "art-8": {
           "effective_snapshot": null,
           "end_line": 1131,
@@ -7835,6 +8326,15 @@
           "line": 1132,
           "modules": [
             {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Galicia_isd_inheritance_liquidation",
+              "module_path": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
+              "ticket_ids": [
+                "W7-SUC-03"
+              ]
+            },
+            {
               "composes_only": true,
               "coverage_state": "auditado",
               "module_name": "Galicia_isd_ordinary_liquidation",
@@ -7853,8 +8353,26 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "5011f3088cfeb9c3f9dead574c04a2101c1aa6da2e10c5455be270d49098df3f",
-          "status": "auditado",
+          "status": "contrastado",
           "title": "Tarifa."
+        },
+        "dt-3": {
+          "effective_snapshot": null,
+          "end_line": 2445,
+          "kind": "dt",
+          "label": "DT 3",
+          "line": 2420,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_galicia.catala_en.md",
+              "ticket_id": "W7-IPC-12",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "7aa96f437000431b4ef9624448b5e1d513543a09e86ea8d3344e12c8f5fa01f1",
+          "status": "pendiente",
+          "title": "Régimen aplicable al impuesto sobre el patrimonio durante la vigencia del impuesto temporal de solidaridad de las grandes fortunas."
         }
       },
       "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3"
@@ -8480,6 +8998,60 @@
           "precept_sha256": "4cb2dc920fd92ac0442e174ac66d8ced530cab56ad969eabe3a505fdc6b6e160",
           "status": "auditado",
           "title": "Deducción por ocupación de puestos de trabajo de difícil cobertura en las Illes Balears."
+        },
+        "art-8": {
+          "effective_snapshot": null,
+          "end_line": 897,
+          "kind": "art",
+          "label": "art. 8",
+          "line": 888,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_illes_balears.catala_en.md",
+              "ticket_id": "W7-IPC-04",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "6e0ac849c00d9341e8078b6f3aee44dcde359c0a426f7c6fc3a7aaa4f753e26d",
+          "status": "pendiente",
+          "title": "Mínimo exento."
+        },
+        "art-9": {
+          "effective_snapshot": null,
+          "end_line": 915,
+          "kind": "art",
+          "label": "art. 9",
+          "line": 898,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_illes_balears.catala_en.md",
+              "ticket_id": "W7-IPC-04",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "74c3c40f1320a8384ec67b778e30df2210ad3d505c8033d27ab911aaf72634ec",
+          "status": "pendiente",
+          "title": "Tipo de gravamen."
+        },
+        "art-9-bis": {
+          "effective_snapshot": null,
+          "end_line": 925,
+          "kind": "art",
+          "label": "art. 9-bis",
+          "line": 916,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_illes_balears.catala_en.md",
+              "ticket_id": "W7-IPC-04",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "22bc64173b03b308ab70fb735c6627d04709fea8465a7ca7fa4deeadc22b0c62",
+          "status": "pendiente",
+          "title": "Bonificación para los bienes de consumo cultural."
         }
       },
       "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
@@ -8638,6 +9210,42 @@
           "status": "auditado",
           "title": "Deducciones autonómicas en el Impuesto sobre la Renta de las Personas Físicas."
         },
+        "art-13": {
+          "effective_snapshot": null,
+          "end_line": 1570,
+          "kind": "art",
+          "label": "art. 13",
+          "line": 1548,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_murcia.catala_en.md",
+              "ticket_id": "W7-IPC-15",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "884f9b65b0234d3cea0dad42feb0d42081b9f98d430f459d2a9624f5e9c16712",
+          "status": "pendiente",
+          "title": "Tipo de gravamen."
+        },
+        "art-13-bis": {
+          "effective_snapshot": null,
+          "end_line": 1590,
+          "kind": "art",
+          "label": "art. 13-bis",
+          "line": 1571,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_murcia.catala_en.md",
+              "ticket_id": "W7-IPC-15",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "fe02ef74e5406f90e105e30a02e017bc00232eb0c095fbd297e4d866060e3d24",
+          "status": "pendiente",
+          "title": "Deducción por aportaciones a proyectos de excepcional interés público regional."
+        },
         "art-2": {
           "effective_snapshot": null,
           "end_line": 744,
@@ -8659,6 +9267,24 @@
           "precept_sha256": "a063ff9aac977fe219bff6be11e13d45e033f871340a631a4fd22258805d6efa",
           "status": "auditado",
           "title": "Tarifa autonómica. Escala autonómica del Impuesto sobre la Renta de las Personas Físicas."
+        },
+        "dt-2": {
+          "effective_snapshot": null,
+          "end_line": 1916,
+          "kind": "dt",
+          "label": "DT 2",
+          "line": 1912,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_murcia.catala_en.md",
+              "ticket_id": "W7-IPC-15",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "32adc27a04faea1a93488924e0e1afa6e8980f9b3c7e8103c1e7b06fa2f1a774",
+          "status": "pendiente",
+          "title": "Bonificación en el Impuesto sobre el Patrimonio."
         },
         "dt-unico": {
           "effective_snapshot": null,
@@ -9100,6 +9726,24 @@
           "status": "auditado",
           "title": "Límites y requisitos formales aplicables a determinadas deducciones."
         },
+        "art-19": {
+          "effective_snapshot": null,
+          "end_line": 872,
+          "kind": "art",
+          "label": "art. 19",
+          "line": 867,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_madrid.catala_en.md",
+              "ticket_id": "W7-IPC-14",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "2da0e8ea2f61172550ea06c67dcb55c0de5c8fac62eaef1610b4da20bf495a9b",
+          "status": "pendiente",
+          "title": "Mínimo exento."
+        },
         "art-2": {
           "effective_snapshot": null,
           "end_line": 184,
@@ -9306,6 +9950,24 @@
           "precept_sha256": "08c5f2e81f666deceaa5a266c2febc0e5d894cd2a37045890f18e6e660b4eb2f",
           "status": "auditado",
           "title": "Mínimo por ascendientes."
+        },
+        "art-20": {
+          "effective_snapshot": null,
+          "end_line": 882,
+          "kind": "art",
+          "label": "art. 20",
+          "line": 873,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_madrid.catala_en.md",
+              "ticket_id": "W7-IPC-14",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "2ccb796601f254d93965d244362b9291675857dbe296d3f05d3b8d63438d6a4f",
+          "status": "pendiente",
+          "title": "Bonificación general."
         },
         "art-22": {
           "effective_snapshot": null,
@@ -9636,6 +10298,24 @@
           "precept_sha256": "41da6fc68555aef65aadac05a8e77365c7af1e3d8f1b77c5e2d9f0603eecd69e",
           "status": "auditado",
           "title": "Deducción por donativos a fundaciones y clubes deportivos."
+        },
+        "dt-7": {
+          "effective_snapshot": null,
+          "end_line": 2015,
+          "kind": "dt",
+          "label": "DT 7",
+          "line": 2008,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_madrid.catala_en.md",
+              "ticket_id": "W7-IPC-14",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "08aa6ed1fa8eaa5414dfdeeb6444cb09d5b3599f0d639878d3f79f9050ba79f6",
+          "status": "pendiente",
+          "title": ""
         }
       },
       "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
@@ -11647,6 +12327,60 @@
           "status": "auditado",
           "title": "Deducciones autonómicas a aplicar sobre la cuota íntegra autonómica del impuesto sobre la renta de las personas físicas."
         },
+        "art-33": {
+          "effective_snapshot": null,
+          "end_line": 844,
+          "kind": "art",
+          "label": "art. 33",
+          "line": 831,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_la_rioja.catala_en.md",
+              "ticket_id": "W7-IPC-13",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "6c906c691455515002a93e560a03460ea0cdd0a4602be86033b8ba45705f0e09",
+          "status": "pendiente",
+          "title": "Mínimo exento."
+        },
+        "art-33-bis": {
+          "effective_snapshot": null,
+          "end_line": 852,
+          "kind": "art",
+          "label": "art. 33-bis",
+          "line": 845,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_la_rioja.catala_en.md",
+              "ticket_id": "W7-IPC-13",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "414a9a746827491fc3ad5cd846088ede97240abff5ec47b75a9ade249eeb5704",
+          "status": "pendiente",
+          "title": "Bonificación general."
+        },
+        "da-4": {
+          "effective_snapshot": null,
+          "end_line": 1794,
+          "kind": "da",
+          "label": "DA 4",
+          "line": 1787,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_la_rioja.catala_en.md",
+              "ticket_id": "W7-IPC-13",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "bbf7cf74cae9e6097657802b3e0cb25c2da8d091975faf3c3b90f71ab10913fe",
+          "status": "pendiente",
+          "title": "Inaplicabilidad de bonificación en el impuesto sobre el patrimonio."
+        },
         "dt-1": {
           "effective_snapshot": null,
           "end_line": 1872,
@@ -12036,6 +12770,60 @@
           "precept_sha256": "43a39a980f2901eea46b974bf027383c7641760ad611a930308ab00f29e38b48",
           "status": "auditado",
           "title": "Deducciones autonómicas."
+        },
+        "art-8": {
+          "effective_snapshot": null,
+          "end_line": 981,
+          "kind": "art",
+          "label": "art. 8",
+          "line": 962,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_comunitat_valenciana.catala_en.md",
+              "ticket_id": "W7-IPC-10",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "9f141099ab8b5964cfa8adc626ae27de0dbbbcf8128285d8f909afe384d5c936",
+          "status": "pendiente",
+          "title": "Mínimo exento."
+        },
+        "art-9": {
+          "effective_snapshot": null,
+          "end_line": 1002,
+          "kind": "art",
+          "label": "art. 9",
+          "line": 982,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_comunitat_valenciana.catala_en.md",
+              "ticket_id": "W7-IPC-10",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "c5478f006fcff1b62cb47d2c20a6e1c824b2fcb8fa524260bfd7ccb96a3c7aa7",
+          "status": "pendiente",
+          "title": "Escala del impuesto."
+        },
+        "art-9-bis": {
+          "effective_snapshot": null,
+          "end_line": 1016,
+          "kind": "art",
+          "label": "art. 9-bis",
+          "line": 1003,
+          "modules": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_comunitat_valenciana.catala_en.md",
+              "ticket_id": "W7-IPC-10",
+              "wave": "7"
+            }
+          ],
+          "precept_sha256": "9f5b5f5f92b39ee90bbe155aa19df11c4a71c7421bb6efca9f989f91c415820d",
+          "status": "pendiente",
+          "title": "Deducciones."
         }
       },
       "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
@@ -12106,6 +12894,96 @@
         }
       },
       "sha256": "c490cf145452d0d7a5d4bbf28ef23c36bdb586633f74ce8439863bb100fd8cb8"
+    },
+    "es/0f/BOE-A-2004-4214.md": {
+      "boe_id": "BOE-A-2004-4214",
+      "commit": "5ff27c7b74a8837d591657e8813cc924725c55bf",
+      "local_path": "sources/trlrhl_2_2004/2026/BOE-A-2004-4214.md",
+      "norm_id": "TRLRHL_2_2004",
+      "precepts": {
+        "art-104": {
+          "effective_snapshot": null,
+          "end_line": 2077,
+          "kind": "art",
+          "label": "art. 104",
+          "line": 2038,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Iivtnu_real_increase",
+              "module_path": "src/iivtnu/2026/iivtnu_real_increase.catala_en.md",
+              "ticket_ids": [
+                "W7-PLV-01"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "068f5d05a859b9de35ae82e17c73bd51c2e267357fef05930d7697aaccfa0699",
+          "status": "contrastado",
+          "title": "Naturaleza y hecho imponible. Supuestos de no sujeción."
+        },
+        "art-107": {
+          "effective_snapshot": {
+            "commit": "c66771591f14bfcb220e0b73d59c19bdc3cfac87",
+            "local_path": "sources/trlrhl_2_2004/2026/enero/BOE-A-2004-4214.enero-c66771591f14.md",
+            "norm_id": "TRLRHL_2_2004_ENE2026",
+            "relation": "snapshot_of",
+            "sha256": "3559ea67ab33529a106d682a74a14d9848a0c280238e97be517b4d352d9791ed"
+          },
+          "end_line": 2261,
+          "kind": "art",
+          "label": "art. 107",
+          "line": 2136,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Iivtnu_objective_base_and_tax",
+              "module_path": "src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md",
+              "ticket_ids": [
+                "W7-PLV-02"
+              ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Iivtnu_real_increase",
+              "module_path": "src/iivtnu/2026/iivtnu_real_increase.catala_en.md",
+              "ticket_ids": [
+                "W7-PLV-01"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "2e99204ec2a7a29f8778ae0ae941b5ff6609bc20b462ef0dcdb8d29c0fe1eb40",
+          "status": "contrastado",
+          "title": "Base imponible."
+        },
+        "art-108": {
+          "effective_snapshot": null,
+          "end_line": 2279,
+          "kind": "art",
+          "label": "art. 108",
+          "line": 2262,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Iivtnu_objective_base_and_tax",
+              "module_path": "src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md",
+              "ticket_ids": [
+                "W7-PLV-02"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "5c11328ce47ea205ddfb6b866f7e490e9e51fd823deea2f7e40aeaa3237edd50",
+          "status": "contrastado",
+          "title": "Tipo de gravamen. Cuota íntegra y cuota líquida."
+        }
+      },
+      "sha256": "b37bbc689478d7ca35080cac93d6c743f884d1743d1d2cb4051590e212faed85"
     },
     "es/34/BOE-A-2007-6820.md": {
       "boe_id": "BOE-A-2007-6820",
@@ -14892,7 +15770,13 @@
               ]
             }
           ],
-          "planned_tickets": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_castilla_la_mancha.catala_en.md",
+              "ticket_id": "W7-IPC-07",
+              "wave": "7"
+            }
+          ],
           "precept_sha256": "a0c9d42c4dbeb1bfe31ccc57dd9b5107023a7f583e15c68fb447d95f06bf970c",
           "status": "auditado",
           "title": "Base liquidable."
@@ -14958,7 +15842,13 @@
               ]
             }
           ],
-          "planned_tickets": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_castilla_la_mancha.catala_en.md",
+              "ticket_id": "W7-IPC-07",
+              "wave": "7"
+            }
+          ],
           "precept_sha256": "4187ae740adb52e6dca2ebc7c535c4fab4107f5c1a92029f108c56eeb9b5bff8",
           "status": "auditado",
           "title": "Cuota íntegra."
@@ -15024,7 +15914,13 @@
               ]
             }
           ],
-          "planned_tickets": [],
+          "planned_tickets": [
+            {
+              "target_file": "src/ip/2026/ip_castilla_la_mancha.catala_en.md",
+              "ticket_id": "W7-IPC-07",
+              "wave": "7"
+            }
+          ],
           "precept_sha256": "452b8d727f2830576e4fe9ec72b4b98557d02fb5f522f6a605265452593612e0",
           "status": "auditado",
           "title": "Bonificación de la cuota en Ceuta y Melilla."
@@ -19446,6 +20342,50 @@
       "local_path": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
       "norm_id": "ISD_29_1987",
       "precepts": {
+        "art-11": {
+          "effective_snapshot": null,
+          "end_line": 255,
+          "kind": "art",
+          "label": "art. 11",
+          "line": 232,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Isd_inheritance_taxable_base",
+              "module_path": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
+              "ticket_ids": [
+                "W7-SUC-01"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "00354c121d708f57033aec6c15887d168afff498928c77b698ec931edd9d5fd2",
+          "status": "contrastado",
+          "title": "Adición de bienes."
+        },
+        "art-15": {
+          "effective_snapshot": null,
+          "end_line": 283,
+          "kind": "art",
+          "label": "art. 15",
+          "line": 276,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Isd_inheritance_taxable_base",
+              "module_path": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
+              "ticket_ids": [
+                "W7-SUC-01"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "d87e459de468efe78286621db7ca68644b53044fc9de457f5bf527c9dc399825",
+          "status": "contrastado",
+          "title": "Ajuar doméstico."
+        },
         "art-16": {
           "effective_snapshot": null,
           "end_line": 289,
@@ -19526,11 +20466,20 @@
               "ticket_ids": [
                 "W5-ISD-04"
               ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Isd_inheritance_reductions",
+              "module_path": "src/isd/2026/isd_inheritance_reductions.catala_en.md",
+              "ticket_ids": [
+                "W7-SUC-02"
+              ]
             }
           ],
           "planned_tickets": [],
           "precept_sha256": "328f00a9d591bd09921f8c5dde297f3cdffae59cc78abcde3c683e4723ae02fa",
-          "status": "auditado",
+          "status": "contrastado",
           "title": "Base liquidable."
         },
         "art-21": {
@@ -19686,11 +20635,20 @@
               "ticket_ids": [
                 "W5-ISD-03"
               ]
+            },
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Isd_inheritance_taxable_base",
+              "module_path": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
+              "ticket_ids": [
+                "W7-SUC-01"
+              ]
             }
           ],
           "planned_tickets": [],
           "precept_sha256": "61022342f91f55ebab9d8e02e0eee524c93d038c7a9d71ea98a1be6f2534e13d",
-          "status": "auditado",
+          "status": "contrastado",
           "title": "Base imponible."
         }
       },
@@ -19726,6 +20684,147 @@
         }
       },
       "sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b"
+    },
+    "es/d1/BOE-A-1993-25359.md": {
+      "boe_id": "BOE-A-1993-25359",
+      "commit": "c2cc9ecb6242d1373af936120148aeb96a6d8b77",
+      "local_path": "sources/itpajd_1_1993/2026/BOE-A-1993-25359.md",
+      "norm_id": "ITPAJD_1_1993",
+      "precepts": {
+        "art-10": {
+          "effective_snapshot": null,
+          "end_line": 267,
+          "kind": "art",
+          "label": "art. 10",
+          "line": 210,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Itpajd_onerous_transfer",
+              "module_path": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
+              "ticket_ids": [
+                "W7-ITP-01"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "c82d48c74a56ff7d109b260a9686d5a7567d037068a1acba83bc1fd90fc37318",
+          "status": "contrastado",
+          "title": ""
+        },
+        "art-11": {
+          "effective_snapshot": null,
+          "end_line": 285,
+          "kind": "art",
+          "label": "art. 11",
+          "line": 268,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Itpajd_onerous_transfer",
+              "module_path": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
+              "ticket_ids": [
+                "W7-ITP-01"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "d9aacb56d9d774c94cc63d84d3f363aa6c0f5d423d8eb87d9366525aca3ea57d",
+          "status": "contrastado",
+          "title": ""
+        },
+        "art-26": {
+          "effective_snapshot": null,
+          "end_line": 513,
+          "kind": "art",
+          "label": "art. 26",
+          "line": 506,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Itpajd_notarial_and_corporate_duties",
+              "module_path": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
+              "ticket_ids": [
+                "W7-ITP-02"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "22d598dcc808f9d36bc56cc4a05c49c26271897b9befdd5c743bf91b5532e55b",
+          "status": "contrastado",
+          "title": ""
+        },
+        "art-31": {
+          "effective_snapshot": null,
+          "end_line": 581,
+          "kind": "art",
+          "label": "art. 31",
+          "line": 566,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Itpajd_notarial_and_corporate_duties",
+              "module_path": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
+              "ticket_ids": [
+                "W7-ITP-02"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "c54b7ee36f79b91c0f585c9ba923b2bcdc9f871fdc495168dce49c489cdd6554",
+          "status": "contrastado",
+          "title": ""
+        },
+        "art-45": {
+          "effective_snapshot": null,
+          "end_line": 1063,
+          "kind": "art",
+          "label": "art. 45",
+          "line": 774,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Itpajd_notarial_and_corporate_duties",
+              "module_path": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
+              "ticket_ids": [
+                "W7-ITP-02"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "4226d9b06cd80c2e97cdd88cc0a1c921dba47a5fca25e2a71fb095e0ff3817d3",
+          "status": "contrastado",
+          "title": ""
+        },
+        "art-7": {
+          "effective_snapshot": null,
+          "end_line": 177,
+          "kind": "art",
+          "label": "art. 7",
+          "line": 142,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "contrastado",
+              "module_name": "Itpajd_onerous_transfer",
+              "module_path": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
+              "ticket_ids": [
+                "W7-ITP-01"
+              ]
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "6c8adc1a72e61d4c03bdc299213d9f82f10b506443dc7c38641c94d49afec816",
+          "status": "contrastado",
+          "title": ""
+        }
+      },
+      "sha256": "44ebc70ab3e55c2e282d61dc6596bf2bdf6a8fdd6977750e173da3e93fc7291c"
     },
     "es/da/BOE-A-2010-10544.md": {
       "boe_id": "BOE-A-2010-10544",
@@ -28828,6 +29927,39 @@
       "wave": "5"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": "galicia",
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Galicia_isd_inheritance_liquidation",
+      "module_path": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2011-18161",
+          "commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
+          "legalize_path": "es-ga/5e/BOE-A-2011-18161.md",
+          "norm_id": "CCAA_GALICIA",
+          "precepts": [
+            "art-10",
+            "art-6",
+            "art-9"
+          ],
+          "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W7-SUC-03"
+      ],
+      "wave": "7"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": "galicia",
       "composes_only": false,
@@ -33065,6 +34197,70 @@
       "wave": "0"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Iivtnu_objective_base_and_tax",
+      "module_path": "src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2004-4214",
+          "commit": "5ff27c7b74a8837d591657e8813cc924725c55bf",
+          "legalize_path": "es/0f/BOE-A-2004-4214.md",
+          "norm_id": "TRLRHL_2_2004",
+          "precepts": [
+            "art-107",
+            "art-108"
+          ],
+          "sha256": "b37bbc689478d7ca35080cac93d6c743f884d1743d1d2cb4051590e212faed85"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W7-PLV-02"
+      ],
+      "wave": "7"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Iivtnu_real_increase",
+      "module_path": "src/iivtnu/2026/iivtnu_real_increase.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-2004-4214",
+          "commit": "5ff27c7b74a8837d591657e8813cc924725c55bf",
+          "legalize_path": "es/0f/BOE-A-2004-4214.md",
+          "norm_id": "TRLRHL_2_2004",
+          "precepts": [
+            "art-104",
+            "art-107"
+          ],
+          "sha256": "b37bbc689478d7ca35080cac93d6c743f884d1743d1d2cb4051590e212faed85"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W7-PLV-01"
+      ],
+      "wave": "7"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
@@ -33959,6 +35155,70 @@
       "wave": "5"
     },
     {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Isd_inheritance_reductions",
+      "module_path": "src/isd/2026/isd_inheritance_reductions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1987-28141",
+          "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+          "legalize_path": "es/cc/BOE-A-1987-28141.md",
+          "norm_id": "ISD_29_1987",
+          "precepts": [
+            "art-20"
+          ],
+          "sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W7-SUC-02"
+      ],
+      "wave": "7"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Isd_inheritance_taxable_base",
+      "module_path": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1987-28141",
+          "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+          "legalize_path": "es/cc/BOE-A-1987-28141.md",
+          "norm_id": "ISD_29_1987",
+          "precepts": [
+            "art-11",
+            "art-15",
+            "art-9"
+          ],
+          "sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W7-SUC-01"
+      ],
+      "wave": "7"
+    },
+    {
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
@@ -34033,6 +35293,72 @@
         "W5-ISD-01"
       ],
       "wave": "5"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Itpajd_notarial_and_corporate_duties",
+      "module_path": "src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1993-25359",
+          "commit": "c2cc9ecb6242d1373af936120148aeb96a6d8b77",
+          "legalize_path": "es/d1/BOE-A-1993-25359.md",
+          "norm_id": "ITPAJD_1_1993",
+          "precepts": [
+            "art-26",
+            "art-31",
+            "art-45"
+          ],
+          "sha256": "44ebc70ab3e55c2e282d61dc6596bf2bdf6a8fdd6977750e173da3e93fc7291c"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W7-ITP-02"
+      ],
+      "wave": "7"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "contrastado",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Itpajd_onerous_transfer",
+      "module_path": "src/itpajd/2026/itpajd_onerous_transfer.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1993-25359",
+          "commit": "c2cc9ecb6242d1373af936120148aeb96a6d8b77",
+          "legalize_path": "es/d1/BOE-A-1993-25359.md",
+          "norm_id": "ITPAJD_1_1993",
+          "precepts": [
+            "art-10",
+            "art-11",
+            "art-7"
+          ],
+          "sha256": "44ebc70ab3e55c2e282d61dc6596bf2bdf6a8fdd6977750e173da3e93fc7291c"
+        }
+      ],
+      "reports_present": [
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W7-ITP-01"
+      ],
+      "wave": "7"
     },
     {
       "auditor_report_present": true,
@@ -37921,8 +39247,8 @@
   "summary": {
     "indexed_primary_norms": 43,
     "inverse_index_stats": {
-      "legalize_files_indexed": 31,
-      "precepts_linked": 688
+      "legalize_files_indexed": 33,
+      "precepts_linked": 740
     },
     "manifest_norms_total": 51,
     "modules": {
@@ -37930,42 +39256,42 @@
       "auditado_without_auditor_json": 48,
       "by_state": {
         "auditado": 471,
-        "contrastado": 0,
+        "contrastado": 7,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 8,
         "validado_aeat": 36
       },
-      "planned_without_src_file": 12,
+      "planned_without_src_file": 29,
       "skeletons_only": 0,
-      "total_in_src": 515,
-      "with_effective_catala": 515
+      "total_in_src": 522,
+      "with_effective_catala": 522
     },
     "percentages": {
       "non_computational_of_total": 5.9,
-      "verified_of_computational": 9.2,
-      "verified_of_total": 8.7,
-      "with_module_of_computational": 9.5,
-      "with_module_of_total": 8.9
+      "verified_of_computational": 9.4,
+      "verified_of_total": 8.8,
+      "with_module_of_computational": 9.6,
+      "with_module_of_total": 9.1
     },
     "precepts": {
-      "auditado": 670,
-      "auditado_with_auditor_report": 475,
+      "auditado": 666,
+      "auditado_with_auditor_report": 471,
       "computational": 7259,
-      "contrastado": 0,
+      "contrastado": 16,
       "en_curso": 0,
       "no_computacional": 459,
       "no_computacional_auto": 434,
       "no_computacional_explicit": 25,
-      "pendiente": 6589,
+      "pendiente": 6577,
       "pendiente_with_code": 18,
       "pendiente_with_module": 18,
-      "pendiente_without_module": 6571,
-      "planned_only": 0,
+      "pendiente_without_module": 6559,
+      "planned_only": 40,
       "total": 7718,
       "validado_aeat": 0,
-      "with_effective_catala": 688,
-      "with_module": 688
+      "with_effective_catala": 700,
+      "with_module": 700
     },
     "primary_norms_total": 46,
     "progress_bar_computational": "██▓░░░░░░░░░░░░░░░░░",

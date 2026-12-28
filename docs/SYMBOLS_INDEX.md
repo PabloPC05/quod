@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 515 |
-| Scopes | 1133 |
+| Módulos | 522 |
+| Scopes | 1142 |
 | Estructuras | 108 |
-| Enumeraciones | 136 |
-| Variantes de enumeración | 627 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11078 |
+| Enumeraciones | 139 |
+| Variantes de enumeración | 642 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11264 |
 
 ## 1. Resumen por módulo
 
@@ -259,6 +259,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` | 3 | 0 | 0 | — |
 | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | 1 | 0 | 0 | — |
 | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_isd_inheritance_liquidation` | `src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md` | 2 | 0 | 1 | `Fiscal_types`, `Galicia_isd_multiplier_coefficient`, `Galicia_isd_tariff`, `Isd_state_tariff_and_tax` |
 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` | 1 | 0 | 2 | `Galicia_isd_multiplier_coefficient`, `Galicia_isd_tariff`, `Isd_donation_reductions`, `Isd_donation_taxable_base`, `Isd_state_tariff_and_tax`, `Isd_transfer_and_taxable_event` |
@@ -389,6 +390,8 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Navarre_work_and_activity_deduction` | `src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Iivtnu_objective_base_and_tax` | `src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md` | 1 | 0 | 0 | — |
+| `Iivtnu_real_increase` | `src/iivtnu/2026/iivtnu_real_increase.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` | 1 | 0 | 2 | — |
 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | 2 | 0 | 0 | — |
@@ -417,8 +420,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | 3 | 1 | 1 | — |
 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | 3 | 0 | 0 | — |
 | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` | 1 | 0 | 1 | — |
+| `Isd_inheritance_reductions` | `src/isd/2026/isd_inheritance_reductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_inheritance_taxable_base` | `src/isd/2026/isd_inheritance_taxable_base.catala_en.md` | 1 | 0 | 0 | — |
 | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` | 2 | 0 | 1 | `Fiscal_math` |
 | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` | 2 | 0 | 1 | — |
+| `Itpajd_notarial_and_corporate_duties` | `src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md` | 2 | 0 | 2 | — |
+| `Itpajd_onerous_transfer` | `src/itpajd/2026/itpajd_onerous_transfer.catala_en.md` | 1 | 0 | 0 | — |
 | `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` | 2 | 0 | 2 | `Fiscal_types` |
 | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` | 2 | 0 | 2 | — |
 | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | 6 | 0 | 2 | `Fiscal_types` |
@@ -5516,6 +5523,32 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `first_home_donation_reduction` (money), `first_home_donation_reduction_applies` (boolean)
 
+### `Galicia_isd_inheritance_liquidation` — `src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Galicia_isd_multiplier_coefficient`, `Galicia_isd_tariff`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`GaliciaIsdInheritanceLiquidation`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `completed_age` (integer), `life_insurance_reduction` (money), `other_compatible_reductions` (money), `preexisting_wealth` (money), `previous_disability_reduction` (money), `previous_relationship_reduction` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: `current_tax_exact` (decimal), `theoretical_tax_exact` (decimal)
+- sub-scopes: `coefficient_scope` (scope `Galicia_isd_multiplier_coefficient.GaliciaIsdMultiplierCoefficient`), `tariff_scope` (scope `Galicia_isd_tariff.GaliciaIsdTariff`)
+- salidas: `disability_reduction` (money), `gross_tax` (money), `group_i_deduction` (money), `multiplier_coefficient` (decimal), `net_tax` (money), `reduced_taxable_base` (money), `relationship_reduction` (money), `tax_liability` (money), `theoretical_taxable_base` (money)
+
+**`GaliciaSuccessionTitle`**
+
+- entradas: `agreement_date` (optional of date), `deceased_on` (optional of date), `succession_kind` (GaliciaSuccessionKind)
+- internos: —
+- sub-scopes: —
+- salidas: `accrual_date` (optional of date), `present_transfer` (boolean), `transferor_gain_or_loss_excluded` (boolean)
+
+#### Enumeraciones
+
+**`GaliciaSuccessionKind`**
+
+- variantes: `OrdinaryInheritance`, `PresentImprovementAgreement`, `DeferredImprovementAgreement`, `ApartacionAgreement`
+
 ### `Galicia_isd_multiplier_coefficient` — `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md`
 
 Dependencias: `Isd_state_tariff_and_tax`
@@ -8249,6 +8282,32 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Iivtnu_objective_base_and_tax` — `src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IivtnuObjectiveBaseAndTax`**
+
+- entradas: `accrual_date` (date), `completed_months` (integer), `evidence_complete` (boolean), `habitual_home` (boolean), `inheritance_rebate_rate` (optional of decimal), `land_cadastral_value` (money), `mortis_causa_transfer` (boolean), `municipal_cadastral_reduction` (decimal), `municipal_coefficient` (decimal), `municipal_rate` (decimal), `ordinance_conditions_met` (boolean), `ordinance_requires_habitual_home` (boolean), `previous_land_value` (optional of money), `qualifying_relative` (boolean), `real_increase_exact` (optional of decimal), `real_method_requested` (boolean), `revaluation_reduction` (decimal), `revaluation_year` (integer), `right_value_share` (decimal), `subject_to_iivtnu` (boolean)
+- internos: `adjusted_land_value` (decimal), `gross_tax_exact` (decimal), `objective_base_exact` (decimal), `taxable_base_exact` (decimal)
+- sub-scopes: —
+- salidas: `applicable_coefficient` (decimal), `generation_years` (integer), `gross_tax` (money), `inheritance_rebate` (money), `maximum_coefficient` (decimal), `minimum_base` (money), `net_tax` (money), `objective_base` (money), `real_method_applies` (boolean), `taxable_base` (money)
+
+### `Iivtnu_real_increase` — `src/iivtnu/2026/iivtnu_real_increase.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IivtnuRealIncrease`**
+
+- entradas: `acquisition_isd_value` (optional of money), `acquisition_title_value` (money), `assessed_acquisition_value` (optional of money), `assessed_transfer_value` (optional of money), `includes_building` (boolean), `land_cadastral_value` (money), `ownership_or_enjoyment_transfer` (boolean), `statutory_exclusion` (boolean), `titles_provided` (boolean), `total_cadastral_value` (money), `transfer_declared` (boolean), `transfer_isd_value` (optional of money), `transfer_title_value` (money), `urban_or_special_land` (boolean)
+- internos: `acquisition_value` (money), `transfer_value` (money)
+- sub-scopes: —
+- salidas: `evidence_complete` (boolean), `land_share` (optional of decimal), `no_increase_established` (boolean), `real_increase` (optional of money), `real_increase_exact` (optional of decimal), `subject_to_iivtnu` (boolean)
+
 ### `Ip_art_and_residual_assets` — `src/ip/2026/ip_art_and_residual_assets.catala_en.md`
 
 Dependencias: —
@@ -8815,6 +8874,32 @@ Dependencias: —
 
 - variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`
 
+### `Isd_inheritance_reductions` — `src/isd/2026/isd_inheritance_reductions.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdInheritanceReductions`**
+
+- entradas: `business_relative_eligible` (boolean), `business_retention_met` (boolean), `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `eligible_life_insurance` (money), `exceptional_life_insurance` (money), `exempt_business_value` (money), `habitual_home_value` (money), `home_direct_relative_or_spouse` (boolean), `home_retention_met` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `transitional_insurance_relief_applies` (boolean)
+- internos: `business_reduction_exact` (decimal), `home_reduction_exact` (decimal)
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `family_business_reduction` (money), `habitual_home_reduction` (money), `life_insurance_reduction` (money), `relationship_reduction` (money), `taxable_base_after_state_reductions` (money)
+
+### `Isd_inheritance_taxable_base` — `src/isd/2026/isd_inheritance_taxable_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdInheritanceTaxableBase`**
+
+- entradas: `accumulated_life_insurance` (money), `common_additions` (money), `declared_household_effects` (optional of money), `deductible_charges` (money), `deductible_debts` (money), `deductible_expenses` (money), `gross_estate` (money), `household_effects_basis` (money), `individual_additions` (money), `inheritance_share` (decimal), `proven_household_effects` (optional of money), `proven_spouse_allocation` (optional of money), `surviving_spouse_home_cadastral_value` (optional of money)
+- internos: `net_effects` (decimal), `net_estate_exact` (decimal), `presumed_effects` (decimal)
+- sub-scopes: —
+- salidas: `household_effects` (money), `net_estate` (money), `taxable_base` (money)
+
 ### `Isd_state_tariff_and_tax` — `src/isd/2026/isd_state_tariff_and_tax.catala_en.md`
 
 Dependencias: `Fiscal_math`
@@ -8866,6 +8951,49 @@ Dependencias: —
 **`IsdTransferNature`**
 
 - variantes: `LucrativeInterVivos`, `RemuneratoryInterVivos`, `OtherGratuitousInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`
+
+### `Itpajd_notarial_and_corporate_duties` — `src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ItpajdCorporateDuty`**
+
+- entradas: `contribution_base` (money), `corporate_transaction` (ItpajdCorporateTransaction), `delivered_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `corporate_duty` (money), `corporate_exemption_applies` (boolean), `corporate_taxable_base` (money), `subject_to_corporate_duty` (boolean)
+
+**`ItpajdNotarialDuty`**
+
+- entradas: `agreed_novation_with_eligible_lender` (boolean), `annual_interest_amount` (money), `certified_exempt_secured_amount` (optional of money), `declared_value` (money), `first_housing_transfer` (boolean), `housing_price` (money), `interest_or_term_only` (boolean), `loan_exclusively_for_protected_home` (boolean), `loan_principal` (money), `maximum_housing_price` (money), `mortgage_cancellation` (boolean), `mortgage_loan` (boolean), `mortgage_loan_creation` (boolean), `notarial_document` (ItpajdNotarialDocument), `protected_housing_qualified` (boolean), `real_estate_value_floor` (optional of money), `regional_rate` (optional of decimal), `registrable_act` (boolean), `secured_amount` (optional of money), `stamped_units` (integer), `subject_to_corporate_duty` (boolean), `subject_to_inheritance_and_gift_tax` (boolean), `subject_to_tpo` (boolean), `uses_double_sheets` (boolean), `valuable_object` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_rate` (decimal), `exempt_variable_base` (money), `fixed_duty` (money), `lender_is_taxpayer` (boolean), `notarial_duty` (money), `subject_to_variable_duty` (boolean), `variable_duty` (money), `variable_duty_exempt` (boolean), `variable_taxable_base` (money)
+
+#### Enumeraciones
+
+**`ItpajdCorporateTransaction`**
+
+- variantes: `OutsideCorporateDuty`, `Incorporation`, `CapitalIncrease`, `CapitalReduction`, `Dissolution`
+
+**`ItpajdNotarialDocument`**
+
+- variantes: `NoNotarialDocument`, `OriginalInstrument`, `FirstCertifiedCopy`, `LaterCertifiedCopy`, `SimpleCopy`, `NotarialTestimony`
+
+### `Itpajd_onerous_transfer` — `src/itpajd/2026/itpajd_onerous_transfer.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ItpajdOnerousTransfer`**
+
+- entradas: `agreed_price` (money), `assets_are_real_estate` (boolean), `cadastral_reference_value` (optional of money), `declared_value` (optional of money), `deductible_charges` (money), `effective_vat_exemption` (boolean), `market_value` (money), `non_taxable_business_transfer` (boolean), `onerous_inter_vivos_transfer` (boolean), `regional_rate` (optional of decimal), `subject_to_vat` (boolean), `tpo_exemption_applies` (boolean), `transfer_in_business_activity` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_rate` (decimal), `asset_value` (money), `subject_to_tpo` (boolean), `tax_liability` (money), `taxable_base` (money)
 
 ### `Iva_agriculture_compensation` — `src/iva/2026/iva_agriculture_compensation.catala_en.md`
 
@@ -13445,6 +13573,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaIsdFamilyBusinessReduction` | scope | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` |
 | `GaliciaIsdFirstHomeDonationReduction` | scope | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` |
 | `GaliciaIsdForestLandReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
+| `GaliciaIsdInheritanceLiquidation` | scope | `Galicia_isd_inheritance_liquidation` | `src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md` |
 | `GaliciaIsdMultiplierCoefficient` | scope | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` |
 | `GaliciaIsdNewBusinessReduction` | scope | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` |
 | `GaliciaIsdOrdinaryLiquidation` | scope | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
@@ -13467,6 +13596,8 @@ Dependencias: `Fiscal_types`
 | `GaliciaSchoolMaterialsDeduction` | scope | `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` |
 | `GaliciaSchoolMaterialsExpense` | structure | `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` |
 | `GaliciaSpecialInterestProjectInvestmentDeduction` | scope | `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` |
+| `GaliciaSuccessionKind` | enumeration | `Galicia_isd_inheritance_liquidation` | `src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md` |
+| `GaliciaSuccessionTitle` | scope | `Galicia_isd_inheritance_liquidation` | `src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md` |
 | `GaliciaTaxLiability` | scope | `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` |
 | `GaliciaTaxLiability2025` | scope | `Galicia_tax_liability_2025` | `src/ccaa/2025/galicia/galicia_tax_liability_2025.catala_en.md` |
 | `GaliciaTaxpayerAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
@@ -13483,6 +13614,8 @@ Dependencias: `Fiscal_types`
 | `GeneralTaxBase2025` | scope | `Tax_bases_integration_2025` | `src/lirpf/2025/tax_bases_integration_2025.catala_en.md` |
 | `GrossEmploymentIncome` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `GrossEmploymentIncome2025` | scope | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
+| `IivtnuObjectiveBaseAndTax` | scope | `Iivtnu_objective_base_and_tax` | `src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md` |
+| `IivtnuRealIncrease` | scope | `Iivtnu_real_increase` | `src/iivtnu/2026/iivtnu_real_increase.catala_en.md` |
 | `ImageRightsAndCFC` | scope | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` |
 | `ImageRightsAndCFC2025` | scope | `Imputed_income_2025` | `src/lirpf/2025/imputed_income_2025.catala_en.md` |
 | `ImputedRealEstateIncome` | scope | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` |
@@ -13543,6 +13676,8 @@ Dependencias: `Fiscal_types`
 | `IsdDonationTaxpayerKind` | enumeration | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` |
 | `IsdFamilyBusinessDonationReduction` | scope | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
 | `IsdHistoricalHeritageDonationReduction` | scope | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
+| `IsdInheritanceReductions` | scope | `Isd_inheritance_reductions` | `src/isd/2026/isd_inheritance_reductions.catala_en.md` |
+| `IsdInheritanceTaxableBase` | scope | `Isd_inheritance_taxable_base` | `src/isd/2026/isd_inheritance_taxable_base.catala_en.md` |
 | `IsdMadridCashDonationReduction` | scope | `Isd_madrid_cash_donation_reduction` | `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md` |
 | `IsdMadridDonationTaxLiability` | scope | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` |
 | `IsdMadridInterVivosBonification` | scope | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` |
@@ -13559,6 +13694,11 @@ Dependencias: `Fiscal_types`
 | `IsdStateTariff` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
 | `IsdTransferClassification` | scope | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
 | `IsdTransferNature` | enumeration | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
+| `ItpajdCorporateDuty` | scope | `Itpajd_notarial_and_corporate_duties` | `src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md` |
+| `ItpajdCorporateTransaction` | enumeration | `Itpajd_notarial_and_corporate_duties` | `src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md` |
+| `ItpajdNotarialDocument` | enumeration | `Itpajd_notarial_and_corporate_duties` | `src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md` |
+| `ItpajdNotarialDuty` | scope | `Itpajd_notarial_and_corporate_duties` | `src/itpajd/2026/itpajd_notarial_and_corporate_duties.catala_en.md` |
+| `ItpajdOnerousTransfer` | scope | `Itpajd_onerous_transfer` | `src/itpajd/2026/itpajd_onerous_transfer.catala_en.md` |
 | `ItsgfAccrual` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
 | `ItsgfCeutaMelillaBonus` | scope | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` |
 | `ItsgfExemptAssets` | scope | `Itsgf_taxable_event` | `src/ip/2026/itsgf_taxable_event.catala_en.md` |

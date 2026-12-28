@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W7-PLV-01",
+  "role": "coder",
+  "module": "Iivtnu_real_increase",
+  "thresholds_verified": [
+    "$0",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "104 TRLRHL",
+      "summary": "Cada extremo lucrativo sustituye el título por lo declarado en ISD antes de la comprobación. La fracción del suelo se aplica una vez sobre la diferencia. Con edificio y total cero el incremento queda indeterminado.",
+      "adr": "079"
+    },
+    {
+      "article": "104.5 TRLRHL",
+      "summary": "La inexistencia de incremento requiere declaración, títulos y diferencia determinable. Se conserva el signo antes del redondeo.",
+      "adr": "079"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-a18 src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-a18 src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-a18 src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md); do catala interpret --whole-program --stdlib=/tmp/quod-build-a18/libcatala -I src/isd/2026 -I src/ccaa/2026/galicia -I src/core -I src/itpajd/2026 -I src/iivtnu/2026 -s \"$scope\" src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md 2>&1 | grep -q 'Assertion failed' || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-a18",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

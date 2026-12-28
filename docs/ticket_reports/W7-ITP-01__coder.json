@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W7-ITP-01",
+  "role": "coder",
+  "module": "Itpajd_onerous_transfer",
+  "thresholds_verified": [
+    "$0",
+    "6 %",
+    "4 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "7.5 TRLITPAJD",
+      "summary": "Se encadenan la regla de sujeción, el desplazamiento por actividad empresarial o IVA y las salvedades inmobiliarias. La exención propia conserva la sujeción.",
+      "adr": "079"
+    },
+    {
+      "article": "10 y 11 TRLITPAJD",
+      "summary": "La referencia certificable sustituye al mercado en la comparación con precio y declaración. El tipo autonómico expreso de cero prevalece sobre el supletorio.",
+      "adr": "079"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-a18 src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-a18 src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-a18 src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md src/itpajd/tests/test_itpajd_notarial_and_corporate_duties.catala_en.md src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md src/isd/tests/test_isd_inheritance_reductions.catala_en.md src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md); do catala interpret --whole-program --stdlib=/tmp/quod-build-a18/libcatala -I src/isd/2026 -I src/ccaa/2026/galicia -I src/core -I src/itpajd/2026 -I src/iivtnu/2026 -s \"$scope\" src/itpajd/tests/test_itpajd_onerous_transfer.catala_en.md 2>&1 | grep -q 'Assertion failed' || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-a18",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

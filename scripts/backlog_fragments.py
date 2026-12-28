@@ -38,6 +38,7 @@ FRAGMENT_DIRS = (
     Path("docs") / "wave4_backlog",
     Path("docs") / "wave5_backlog",
     Path("docs") / "wave6_backlog",
+    Path("docs") / "wave7_backlog",
 )
 SCHEMA_NAMES = frozenset({"schema.json"})
 # Fusiones de oleada y el bloque 0, que no vive en un directorio de fragmentos.
