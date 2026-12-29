@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quod · Consola local</title>
+<style>
+:root{color-scheme:light;--ink:#172e37;--muted:#516771;--line:#d6e0df;--sea:#006b5c;--pale:#e3f3ec}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f5;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#102e36;color:white}
+main,.bar{width:min(1150px,94%);margin:auto}
+main{padding:2rem 0 4rem}
+.bar,.row,nav{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.bar{padding:1rem 0}
+.brand{font:bold 2rem Georgia,serif;letter-spacing:-.08rem}
+.bar small{color:#c6e4dd}
+.spacer{margin-left:auto}
+h1,h2,h3,p{margin:0 0 .85rem}
+h1{font:normal clamp(1.9rem,4vw,2.4rem)/1.15 Georgia,serif;letter-spacing:-.05rem}
+h2{font-size:1.2rem}
+h3{font-size:1rem}
+small,.hint,footer{color:var(--muted);font-size:.89rem}
+.kicker{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;font-weight:bold;color:var(--sea)}
+.panel,details{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(1rem,3vw,1.55rem);min-width:0}
+#login{max-width:470px;margin:6vh auto;box-shadow:0 8px 26px #103c3810}
+#login button{width:100%;margin-top:1rem}
+input,select,textarea,button{font:inherit;color:inherit;max-width:100%;padding:.63rem .8rem;border:1px solid #aebfbe;border-radius:7px;background:white}
+input,select,textarea{min-width:0;display:block;width:100%;margin:.3rem 0 0;font-weight:400}
+textarea{resize:vertical}
+input[type=checkbox]{display:inline;width:auto;accent-color:var(--sea);margin-right:.5rem}
+button,summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+button{color:var(--sea)}
+button:hover,button[aria-pressed=true],details[open]>summary{background:var(--pale)}
+.primary{background:var(--sea);border-color:var(--sea);color:white}
+.primary:hover{background:#004f44}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid #df9228;outline-offset:3px}
+nav{border-bottom:1px solid var(--line);margin-bottom:1.8rem;gap:.35rem}
+nav button{background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0}
+nav [aria-current]{color:var(--sea);border-bottom-color:currentColor}
+label,legend{font-size:.93rem;font-weight:600}
+fieldset{border:0;min-width:0;padding:0;margin:0}
+.stack>*+*{margin-top:1rem}
+.stats,.columns,.fields{display:grid;gap:1rem;align-items:start}
+.stats{grid-template-columns:repeat(3,1fr);margin:1rem 0}
+.stats strong,.total{display:block;font:normal 2rem/1.35 Georgia,serif;color:var(--sea);font-variant-numeric:tabular-nums}
+.columns{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+details{padding:.75rem 1rem;margin-top:.65rem}
+summary{font-size:.94rem}
+summary small{display:block;font-weight:400}
+details[open]>summary{margin:-.75rem -1rem .75rem;padding:.75rem 1rem}
+code,.hash{display:block;overflow-wrap:anywhere;font: .86rem/1.6 ui-monospace,monospace}
+code{padding:.55rem;background:#f4f6f5;margin:.4rem 0;border-radius:6px}
+.hash{font-size:.78rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:left;font-size:.92rem;padding:.45rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+td:last-child{text-align:right}
+.item{border-left:3px solid #8cc9b5;padding-left:.8rem;margin:1rem 0;overflow-wrap:anywhere}
+.notice,[role=alert]:not(:empty){border-radius:7px;padding:.85rem;margin:.9rem 0;background:#fff2da;color:#724108;overflow-wrap:anywhere}
+[role=alert]:not(:empty){background:#ffede9;color:#952b17}
+footer{padding:1.3rem 0}
+[hidden]{display:none!important}
+@media(max-width:720px){.columns{grid-template-columns:1fr}.stats{gap:.4rem}.stats .panel{padding:.6rem;font-size:.82rem}nav button{padding:.7rem .35rem;font-size:.94rem}.bar{gap:.6rem}#status{order:3;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="brand">Quod</span><small>Consola local</small>
+<small class="spacer" id="status" role="status">Sin conexión</small><button id="logout" hidden>Salir</button></div></header>
+<main>
+<form id="login" class="panel" autocomplete="off">
+<p class="kicker">Acceso privado</p>
+<h1>Revisión fiscal</h1>
+<p>Usa el token de tu instalación para consultar el catálogo y trabajar con tus expedientes.</p>
+<label>Token de acceso<input id="token" type="password" autocomplete="off" required spellcheck="false"></label>
+<small>Se guarda en esta pestaña hasta que salgas o la cierres.</small>
+<div id="loginError" role="alert"></div>
+<button class="primary">Conectar con Quod</button>
+</form>
+<div id="workspace" hidden>
+<nav aria-label="Secciones">
+<button data-page="catalog" aria-current="page">Catálogo BOE</button>
+<button data-page="quick">Cálculo rápido</button>
+<button data-page="review">Revisión documental</button>
+</nav>
+<section id="catalog">
+<h1>Estado y catálogo BOE</h1>
+<div class="stats">
+<div class="panel">En la matriz<strong id="count">—</strong></div>
+<div class="panel">Validados AEAT<strong id="validated">—</strong></div>
+<div class="panel">Auditados<strong id="audited">—</strong></div>
+</div>
+<p class="hint">La validación corresponde a los casos contrastados de cada módulo. No acredita el expediente completo.</p>
+<div class="panel">
+<div class="fields">
+<label>Buscar en Catala<input type="search" id="query" placeholder="Módulo, paquete, scope o parámetro" autocomplete="off"></label>
+<label>Estado<select id="coverage"><option value="">Todos los estados</option></select></label>
+</div>
+<p id="matches" class="hint" role="status"></p>
+<div id="modules"></div>
+<div class="row"><button id="prev">Anterior</button><button id="next">Siguiente</button></div>
+</div>
+</section>
+<section id="quick" hidden>
+<h1>Liquidación y optimización rápida</h1>
+<p>Simulación de perfiles sencillos. Escribe los importes en euros, sin separadores de miles.</p>
+<div class="columns">
+<form id="calculate" class="panel" autocomplete="off">
+<fieldset class="stack">
+<label>Operación<select id="model"></select></label>
+<p id="limits" class="hint"></p>
+<div id="fields" class="fields"></div>
+<button class="primary" id="run">Calcular</button>
+</fieldset>
+<div role="alert" id="calcError"></div>
+</form>
+<div class="panel" aria-live="polite" id="result">El resultado y las referencias de Catala aparecerán aquí.</div>
+</div>
+</section>
+<section id="review" hidden>
+<h1>Bandeja de revisión documental</h1>
+<p>IRPF 2025 · Madrid y Galicia · Lectura, comprobación, confirmación y generación local.</p>
+<fieldset id="dossier" class="stack">
+<form class="panel stack" id="read" autocomplete="off">
+<h2>1 · Leer documentos</h2>
+<p class="hint">Indica rutas relativas al directorio privado del servidor. Los PDF originales deben estar allí.</p>
+<div class="fields">
+<label>Residencia<select id="region"><option value="MD">Madrid</option><option value="GA">Galicia</option></select></label>
+<label>Ficha del declarante<input id="identity" required placeholder="caso/titular.json"></label>
+</div>
+<label>Justificantes · uno por línea<textarea id="files" required rows="3" placeholder="caso/sueldo.json&#10;caso/banco.pdf"></textarea></label>
+<label>Propuestas JSON opcionales · agrupadas por alias documento-N.pdf<input type="file" id="proposals" accept=".json,application/json"></label>
+<label><input required type="checkbox">El titular es asalariado, residente fiscal en España y no tiene otras rentas fuera de este perfil.</label>
+<button class="primary">Leer y comprobar</button>
+</form>
+<div id="draft" class="panel" hidden></div>
+<div id="preview" class="panel" hidden></div>
+<div id="delivery" class="panel stack" hidden>
+<h2>4 · Expediente confirmado</h2>
+<p>Los archivos se guardan en la raíz privada. No se presenta la declaración.</p>
+<div class="row"><button data-op="calcular">Calcular y optimizar</button><button data-op="xml">Generar XML Modelo 100</button></div>
+<div class="row"><label>Fecha de la memoria<input id="date" type="date" required></label><button data-op="justificante">Generar memoria justificativa PDF</button></div>
+<div id="calcular"></div><div id="xml"></div><div id="justificante"></div>
+</div>
+</fieldset>
+<div id="reviewError" role="alert"></div>
+</section>
+<footer>Quod · Borradores para revisión profesional · Sin presentación telemática</footer>
+</div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function action(text, handler, cls) {
+  const button = el('button', text, cls);
+  button.type = 'button';
+  button.onclick = handler;
+  return button;
+}
+function fold(title) {
+  const details = el('details');
+  details.append(el('summary', title));
+  return details;
+}
+const money = new Intl.NumberFormat('es-ES', {style:'currency',currency:'EUR'});
+const euros = n => n == null ? 'Sin calcular' : money.format(n / 100);
+const key = 'quod.token';
+const catalog = new Map();
+let schemas;
+function logout() {
+  sessionStorage.removeItem(key);
+  location.replace('/ui');
+}
+$('logout').onclick = logout;
+async function api(path, body, token = sessionStorage.getItem(key)) {
+  const headers = {};
+  if (path.startsWith('/v1/')) headers['X-Quod-Token'] = token;
+  if (body) headers['Content-Type'] = 'application/json';
+  const response = await fetch(path, {
+    method: body ? 'POST' : 'GET', headers, body: JSON.stringify(body),
+    cache:'no-store', credentials:'omit', mode:'same-origin', redirect:'error'
+  });
+  const result = await response.json().catch(() => ({}));
+  if (response.ok) return result;
+  if (response.status === 401) {
+    if (!$('workspace').hidden) logout();
+    throw new Error('Token incorrecto. Revisa el acceso a tu instalación.');
+  }
+  const detail = result.detail;
+  const message = Array.isArray(detail) ? 'Revisa los campos indicados por la API: ' +
+    detail.map(e => e.loc.join(' · ')).join(', ') : detail?.mensaje || detail;
+  throw Object.assign(new Error(message || 'Error local ' + response.status), {detail});
+}
+async function busy(group, warning, task) {
+  group.disabled = true;
+  warning.textContent = '';
+  try { await task(); }
+  catch (error) {
+    warning.textContent = error instanceof TypeError ? 'No se pudo completar la operación. Comprueba la conexión local.' : error.message;
+  } finally { group.disabled = false; }
+}
+async function connect(token) {
+  $('status').textContent = 'Comprobando conexión…';
+  $('token').value = '';
+  await busy($('login').querySelector('button'), $('loginError'), async () => {
+    const health = await api('/health');
+    if (health.estado !== 'ok') throw new Error('El servicio no está preparado.');
+    schemas = await api('/v1/esquemas', undefined, token);
+    $('status').textContent = 'Cargando catálogo…';
+    const modules = await api('/v1/catalogo/modulos', undefined, token);
+    sessionStorage.setItem(key, token);
+    for (const m of modules) {
+      if (!catalog.has(m.module)) catalog.set(m.module, {...m, packages:[]});
+      catalog.get(m.module).packages.push(m.package);
+    }
+    $('count').textContent = health.modulos;
+    $('validated').textContent = schemas.cobertura.validado_aeat ?? 0;
+    $('audited').textContent = schemas.cobertura.auditado ?? 0;
+    for (const state of Object.keys(schemas.cobertura)) $('coverage').add(new Option(state,state));
+    showModules();
+    $('status').textContent = 'Conectado · v' + health.version;
+    $('workspace').hidden = $('logout').hidden = false;
+    $('login').hidden = true;
+  });
+  if (!$('login').hidden) {
+    sessionStorage.removeItem(key);
+    $('status').textContent = 'Sin conexión';
+  }
+}
+$('login').onsubmit = event => { event.preventDefault(); connect($('token').value); };
+for (const tab of document.querySelectorAll('nav button')) tab.onclick = () => {
+  for (const panel of document.querySelectorAll('section')) panel.hidden = panel.id !== tab.dataset.page;
+  document.querySelector('nav [aria-current]').removeAttribute('aria-current');
+  tab.setAttribute('aria-current','page');
+};
+
+function moduleInfo(m) {
+  const box = fold(m.module);
+  box.firstChild.append(el('small',m.packages.join(' · ') + ' · ' + m.coverage_state));
+  box.append(el('small',m.path), el('div','SHA-256 · ' + m.sha256,'hash'));
+  const params = fields => Object.entries(fields).map(([name,type]) => name + ': ' + type).join(', ');
+  for (const s of m.scopes) box.append(el('code', s.scope + '(' + params(s.inputs) + ') → ' + params(s.outputs)));
+  return box;
+}
+const pageSize = 12;
+let offset = 0;
+function showModules(start = 0) {
+  const query = $('query').value.toLowerCase().trim();
+  const state = $('coverage').value;
+  const matches = [...catalog.values()].filter(m => (!state || state === m.coverage_state) &&
+    (!query || [m.module, ...m.packages, ...m.scopes.flatMap(s => [s.scope,...Object.keys(s.inputs),...Object.keys(s.outputs)])]
+      .some(name => name.toLowerCase().includes(query))));
+  offset = start;
+  const page = matches.slice(start,start + pageSize);
+  $('matches').textContent = matches.length ? (start+1) + '–' + (start+page.length) + ' de ' + matches.length + ' módulos' : 'Sin coincidencias';
+  $('modules').replaceChildren(...page.map(moduleInfo));
+  $('prev').disabled = start === 0;
+  $('next').disabled = start + pageSize >= matches.length;
+}
+$('prev').onclick = () => showModules(offset - pageSize);
+$('next').onclick = () => showModules(offset + pageSize);
+$('query').oninput = $('coverage').onchange = () => showModules();
+
+// Cada campo indica nombre de API, etiqueta y tipo. Los importes se convierten
+// desde texto para evitar el redondeo de un producto en coma flotante.
+const work = [
+  ['region','Residencia',{MD:'Madrid',GA:'Galicia'}], ['birth_date','Nacimiento','date'],
+  ['gross_employment_cents','Salario bruto anual'], ['social_security_cents','Seguridad Social'],
+  ['savings_income_cents','Intereses'], ['pension_contribution_cents','Plan individual aportado']
+];
+const isd = [
+  ['operation','Operación',{donation:'Donación dineraria',inheritance:'Sucesión simple'}],
+  ['region','Normativa',{state:'Estatal',madrid:'Madrid',galicia:'Galicia',andalucia:'Andalucía'}],
+  ['relationship_group','Parentesco',{GroupI:'Grupo I',GroupII:'Grupo II',GroupIII:'Grupo III',GroupIV:'Grupo IV'}],
+  ['amount_cents','Base imponible individual'], ['preexisting_wealth_cents','Patrimonio previo']
+];
+const models = [
+  ['IRPF 2025 · Liquidar','/v1/irpf/2025/liquidar','Individual, trabajo y ahorro, sin familiares a cargo.',
+    [...work,['withholdings_cents','Retenciones totales']]],
+  ['IRPF 2025 · Optimizar','/v1/irpf/2025/optimizar','Compara la aportación al plan individual según la liquidez disponible.',
+    [...work,['available_liquidity_cents','Liquidez disponible']]],
+  ['IVA 303 · 2026','/v1/iva/303/liquidar','Régimen general. Bases interiores trimestrales con un único tipo.',
+    [['quarter','Trimestre',{1:'Primero',2:'Segundo',3:'Tercero',4:'Cuarto'}],
+     ['rate_bps','Tipo de IVA',{0:'0 %',400:'4 %',1000:'10 %',2100:'21 %'}],
+     ['sales','Ventas','list'],['domestic_purchases','Compras deducibles','list']]],
+  ['Autónomos 130 · 2026','/v1/autonomos/130/liquidar','Profesional en estimación directa simplificada, sin pagos previos a descontar.',
+    [['gross_business_income_cents','Ingresos íntegros anuales'],['deductible_business_expenses_cents','Gastos deducibles'],
+     ['quarter_net_income_cents','Neto acumulado hasta el trimestre','signed'],['prior_year_net_income_cents','Neto del año anterior','signed'],
+     ['withheld_cents','Retenciones acumuladas'],['withheld_percentage','Ingresos con retención el año anterior (%)','percent']]],
+  ['Patrimonio 714 · 2026','/v1/patrimonio/714/liquidar','Escala estatal, sin bonificaciones autonómicas. Casillas de la plantilla 2025.',
+    [['assets_cents','Bienes y derechos'],['debts_cents','Deudas deducibles'],['ip_exempt_minimum_cents','Mínimo exento'],
+     ['irpf_general_base_cents','Base general IRPF','signed'],['irpf_savings_base_cents','Base del ahorro IRPF'],
+     ['irpf_gross_tax_cents','Cuota íntegra IRPF']]],
+  ['ISD · 2026','/v1/isd/liquidar','Operaciones individuales simples, sin acumulaciones. En sucesiones de Madrid indica la base tras reducciones.',isd]
+];
+models.forEach(([name],i) => $('model').add(new Option(name,i)));
+const selected = () => models[$('model').value];
+function newField([name,label,type = 'money']) {
+  const box = el('label',label);
+  const control = el(typeof type === 'object' ? 'select' : 'input');
+  control.required = true;
+  control.name = name;
+  if (typeof type === 'object') {
+    control.add(new Option('Selecciona…',''));
+    for (const [value,text] of Object.entries(type)) control.add(new Option(text,value));
+  } else if (type === 'date') {
+    control.type = 'date';
+    if (name === 'delivery_date') control.min = '2026-01-01';
+    control.max = name === 'delivery_date' ? '2026-12-31' : '2025-12-31';
+  } else if (type === 'integer') {
+    control.type = 'number';
+    control.min = 0;
+  } else {
+    control.placeholder = type === 'percent' ? '0–100' : '0,00 €';
+    control.inputMode = 'decimal';
+    control.pattern = (type === 'signed' ? '-?' : '') + '[0-9]+([.,][0-9]{1,2})?';
+    control.title = 'Sin separadores de miles, con dos decimales como máximo';
+    control.dataset.amount = type;
+  }
+  box.append(control);
+  return box;
+}
+function isdFields() {
+  const {operation,region} = $('calculate').elements;
+  const extra = [];
+  const yesNo = {true:'Sí',false:'No'};
+  if (operation.value === 'donation') {
+    extra.push(['formalized_in_public_deed','Escritura pública',yesNo]);
+    if (['madrid','andalucia'].includes(region.value)) extra.push(['source_of_funds_documented','Origen acreditado en escritura',yesNo]);
+    if (region.value === 'andalucia') extra.push(['delivery_date','Entrega','date']);
+    if (region.value === 'madrid') extra.push(['second_degree_collateral','Colateral de segundo grado',yesNo],
+      ['eligible_purpose','Destino admisible en plazo',yesNo],['destination_in_deed','Destino en escritura',yesNo]);
+  } else if (operation.value === 'inheritance') {
+    if (region.value === 'madrid') extra.push(['reduced_taxable_base_cents','Base liquidable']);
+    else {
+      if (['state','galicia'].includes(region.value)) extra.push(['completed_age','Edad al devengo','integer']);
+      extra.push(['taxpayer_disability_level','Discapacidad',{None:'Sin discapacidad',Between33And65:'33 % a menos de 65 %',AtLeast65:'65 % o más'}]);
+    }
+  }
+  while ($('fields').children.length > isd.length) $('fields').lastChild.remove();
+  $('fields').append(...extra.map(newField));
+}
+function changeModel() {
+  const [,path,limits,fields] = selected();
+  $('limits').textContent = limits;
+  $('fields').replaceChildren(...fields.map(newField));
+  $('run').textContent = path.endsWith('optimizar') ? 'Comparar escenarios' : 'Calcular borrador';
+  if (fields === isd) {
+    const {operation,region} = $('calculate').elements;
+    operation.onchange = region.onchange = isdFields;
+  }
+}
+function payload() {
+  const data = {};
+  for (const input of $('fields').querySelectorAll('input,select')) {
+    const {name,value} = input;
+    const type = input.dataset.amount;
+    if (type) {
+      const [whole,fraction=''] = value.split(/[.,]/);
+      const cents = Number(whole + fraction.padEnd(2,'0'));
+      if (!Number.isSafeInteger(cents)) throw new Error('El importe supera la precisión admitida.');
+      if (type === 'percent') {
+        if (cents > 10000) throw new Error('La proporción de retenciones debe estar entre 0 y 100 %.');
+        data[name] = (cents / 10000).toFixed(4);
+      } else data[name] = type === 'list' ? [cents] : cents;
+    } else if (['quarter','rate_bps','completed_age'].includes(name)) data[name] = Number(value);
+    else if (['true','false'].includes(value)) data[name] = value === 'true';
+    else data[name] = value;
+  }
+  return data;
+}
+function table(rows) {
+  const grid = el('table');
+  for (const [name,value] of rows) {
+    const tr = grid.insertRow();
+    const heading = el('th',name);
+    heading.scope = 'row';
+    tr.append(heading);
+    tr.append(el('td',value));
+  }
+  return grid;
+}
+function boxes(out, values, model) {
+  const rows = Object.entries(values).filter(([,v]) => v != null)
+    .sort(([a],[b]) => a.localeCompare(b,'es',{numeric:true}))
+    .map(([k,v]) => [k, model === '303' && ['02','05','08','23','65','151'].includes(k)
+      ? v + ' %' : typeof v === 'string' ? v : euros(v)]);
+  if (rows.length) {
+    const info = fold('Casillas calculadas · ' + rows.length);
+    info.open = true;
+    info.append(table(rows));
+    out.append(info);
+  }
+}
+function trace(out, entries) {
+  const info = fold('Trazabilidad Catala · ' + entries.length);
+  for (const t of entries) {
+    const item = el('div',undefined,'item');
+    item.append(el('code',t.module + ' · ' + t.scope),el('small',t.coverage_state),
+      el('div','SHA-256 · ' + (t.sha256 || catalog.get(t.module)?.sha256 || 'No disponible'),'hash'));
+    info.append(item);
+  }
+  out.append(info);
+}
+const gapLabels = {
+  'sales/output corrections':'Rectificaciones de ventas y cuotas repercutidas',
+  'purchase/input corrections':'Rectificaciones de compras y cuotas soportadas',
+  'boxes [01]-[09] by rate':'Desglose de las casillas 01 a 09 para otros tipos',
+  'boxes [64]-[71] adjustments':'Ajustes especiales de las casillas 64 a 71',
+  'cash accounting and special transaction boxes':'Criterio de caja y operaciones especiales'
+};
+function displayResult(data,path) {
+  const out = $('result');
+  out.replaceChildren();
+  if (data.ok === false) {
+    out.append(el('h2','Sin recomendación'),el('p',data.messages.join(' '),'notice'));
+  } else if (data.ok === true) {
+    out.append(el('h2','Ahorro estimado'), el('strong',euros(data.saving_cents),'total'),
+      table([['Cuota inicial',euros(data.baseline_total_cents)],['Cuota alternativa',euros(data.candidate_total_cents)],
+        ['Coste de la aportación',euros(data.cash_cost_cents)]]));
+    for (const a of data.actions) out.append(el('p',a.legal_ref,'hint'));
+    const terms = Object.values(data.report).flatMap(s => s?.terms || []).map(t => t.catala).filter(Boolean);
+    trace(out,[...new Map(terms.map(t => [t.module + '.' + t.scope,t])).values()]);
+  } else if (data.model) {
+    const v = data.values;
+    const total = {303:v.result,130:v.mod130_payment,714:v.ip_tax_due_cents,650:v.tax_due_cents,651:v.tax_due_cents};
+    out.append(el('h2','Borrador parcial · ' + data.model), el('strong',euros(total[data.model]),'total'));
+    if (v.mod130_obliged === false) out.append(el('p','Sin obligación de pago fraccionado para este supuesto.'));
+    if (v.gross_tax_cents != null) out.append(el('p','Cuota íntegra · ' + euros(v.gross_tax_cents)));
+    if (v.tax_before_bonification_cents != null) out.append(el('p','Cuota previa · ' + euros(v.tax_before_bonification_cents)));
+    if (data.gaps?.length) {
+      const limits = fold('Límites del borrador · ' + data.gaps.length);
+      for (const gap of data.gaps) limits.append(el('p',gapLabels[gap] || gap));
+      out.append(limits);
+    }
+    boxes(out,data.boxes,data.model);
+    trace(out,data.trace);
+  } else {
+    out.append(el('h2','Resultado IRPF · 0670'),el('strong',euros(data.resultado),'total'));
+    boxes(out,Object.fromEntries(Object.entries(data).filter(([k]) => /^\d+$/.test(k))));
+    const refs = fold('Referencias Catala del esquema');
+    refs.append(el('p','La API rápida no devuelve la traza de ejecución de IRPF. Estas firmas del catálogo son orientativas.','hint'));
+    const endpoint = schemas.endpoints.find(e => e.ruta === path);
+    for (const name of Object.keys(endpoint.modulos_de_referencia)) if (catalog.has(name)) refs.append(moduleInfo(catalog.get(name)));
+    out.append(refs);
+  }
+}
+$('model').onchange = changeModel;
+changeModel();
+$('calculate').oninput = () => { $('result').replaceChildren(); $('calcError').textContent = ''; };
+$('calculate').onsubmit = event => {
+  event.preventDefault();
+  const path = selected()[1];
+  $('result').replaceChildren();
+  busy($('calculate').querySelector('fieldset'),$('calcError'),async () => {
+    displayResult(await api(path,payload()),path);
+  });
+};
+
+const sessions = '/v1/irpf/2025/sesiones/';
+const answerLabels = {si:'Sí',no:'No',no_lo_se:'No lo sé',total_contract:'Importe total del contrato',
+  prorated_per_holder:'Solo mi parte',intereses:'Cobré intereses',dividendos:'Cobré dividendos',
+  venta:'Vendí o reembolsé títulos',traspaso:'Traspasé la inversión'};
+const itemLabels = {employment_income:'Rendimientos del trabajo',interest_income:'Intereses',
+  dividend_or_fixed_income:'Dividendos',reembolso_fondo:'Reembolso de fondo',account_balance:'Saldo de cuenta',
+  gross_cents:'Bruto',social_security_cents:'Seguridad Social',withholding_cents:'Retención',
+  spanish_withholding_cents:'Retención española',foreign_withholding_cents:'Retención extranjera',
+  acquisition_value_cents:'Adquisición',disposal_value_cents:'Transmisión',expenses_cents:'Gastos'};
+let sessionPath, confirmation;
+const review = task => busy($('dossier'),$('reviewError'),task);
+function resetReview() {
+  sessionPath = confirmation = undefined;
+  $('draft').hidden = $('preview').hidden = $('delivery').hidden = true;
+  for (const id of ['draft','preview','calcular','xml','justificante','reviewError']) $(id).replaceChildren();
+}
+function items(out, rows) {
+  for (const row of rows) {
+    const item = el('div', undefined,'item');
+    item.append(el('strong',itemLabels[row.tipo] || row.tipo),
+      el('div',row.documento + ' · pág. ' + row.pagina + ' · ' + row.cita,'hint'),
+      table(Object.entries(row.centimos).map(([k,v]) => [itemLabels[k] || k,euros(v)])));
+    if (row.efecto_centimos != null) item.append(el('strong','Efecto en el resultado · ' + euros(row.efecto_centimos)));
+    out.append(item);
+  }
+}
+function showDraft(data) {
+  const out = $('draft');
+  out.hidden = false;
+  out.replaceChildren(el('h2','2 · Comprobar partidas y resolver dudas'));
+  items(out,data.partidas);
+  for (const issue of data.incidencias) out.append(el('div',issue.documento + ' · ' + issue.codigo,'notice'));
+  for (const c of data.cuadres) out.append(el('p',c.documento + ' · ' + c.categoria + ' · Diferencia ' + euros(c.diferencia_centimos),'hint'));
+  const respuestas = {};
+  if (data.preguntas.length) out.append(el('p','«No lo sé» deja la partida bloqueada hasta aclararla o aportar otro justificante.','notice'));
+  for (const q of data.preguntas) {
+    const question = el('fieldset',undefined,'item');
+    question.append(el('legend',q.pregunta));
+    items(question,q.partidas);
+    const group = el('div',undefined,'row');
+    for (const value of q.opciones) {
+      const button = action(answerLabels[value] || value, () => {
+        respuestas[q.question_id] = value;
+        for (const option of group.children) option.setAttribute('aria-pressed',String(option === button));
+      });
+      button.setAttribute('aria-pressed','false');
+      group.append(button);
+    }
+    question.append(group);
+    out.append(question);
+  }
+  out.append(action('Ver efectos antes de confirmar', () => review(async () => {
+    try {
+      const preview = await api(sessionPath + 'confirmar',{confirmado:false,respuestas});
+      out.hidden = true;
+      showPreview(preview);
+    } catch (error) {
+      if (error.detail?.codigo === 'datos_bloqueados') showDraft(error.detail);
+      throw error;
+    }
+  }),'primary'));
+}
+function showPreview(data) {
+  const out = $('preview');
+  out.hidden = false;
+  out.replaceChildren(el('h2','3 · Revisar el efecto de cada partida'));
+  items(out,data.partidas);
+  out.append(table([['Inicial',euros(data.inicial_centimos)],['Resultado',euros(data.resultado_centimos)]]),
+    el('p','Confirma únicamente con la aceptación expresa del titular. Para corregir datos, vuelve a leer los documentos.','notice'),
+    action('Confirmar expresamente', () => review(async () => {
+      const result = await api(sessionPath + 'confirmar',{confirmado:true,respuestas:{}});
+      if (result.estado !== 'confirmado' || !result.confirmation_token) throw new Error('Falta la confirmación vigente.');
+      confirmation = result.confirmation_token;
+      out.lastChild.replaceWith(el('strong','Confirmación registrada'));
+      $('delivery').hidden = false;
+      const today = new Date();
+      $('date').value = new Date(today - today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    }),'primary'));
+}
+$('read').oninput = resetReview;
+$('read').onsubmit = event => {
+  event.preventDefault();
+  resetReview();
+  review(async () => {
+    const body = {ejercicio:2025,ccaa:$('region').value,perfil:'asalariado',residente:true,otras_rentas:[],
+      declarante:$('identity').value.trim(),documentos:$('files').value.split('\n').map(s => s.trim()).filter(Boolean)};
+    const file = $('proposals').files[0];
+    if (file) {
+      try { body.propuestas = JSON.parse(await file.text()); }
+      catch { throw new Error('No se pudo leer el archivo de propuestas JSON.'); }
+      if (!body.propuestas || typeof body.propuestas !== 'object' || Array.isArray(body.propuestas))
+        throw new Error('Agrupa las propuestas por alias documento-N.pdf.');
+    }
+    const draft = await api(sessions + 'leer',body);
+    sessionPath = sessions + encodeURIComponent(draft.session_id) + '/';
+    showDraft(draft);
+  });
+};
+$('date').oninput = () => $('justificante').replaceChildren();
+for (const button of document.querySelectorAll('[data-op]')) button.onclick = () => {
+  const op = button.dataset.op;
+  if (op === 'justificante' && !$('date').reportValidity()) return;
+  review(async () => {
+    if (!confirmation) throw new Error('Debes confirmar el expediente.');
+    const body = {confirmation_token:confirmation};
+    if (op === 'justificante') body.generated_on = $('date').value;
+    const out = $(op);
+    out.replaceChildren();
+    const result = await api(sessionPath + op,body);
+    if (op === 'xml') {
+      out.append(el('strong','Modelo 100 validado contra ' + result.xsd),el('code',result.archivo));
+    } else if (op === 'justificante') {
+      out.append(el('strong','Memoria PDF'),el('code',result.archivos.pdf),
+        el('div','SHA-256 del paquete · ' + result.package_sha256,'hash'));
+    } else {
+      out.append(el('strong',euros(result.resultado_centimos),'total'),el('p',result.aviso,'hint'));
+      for (const p of result.palancas) out.append(el('p',p.palanca + ' · Ahorro ' + euros(p.ahorro_centimos)));
+      boxes(out,result.casillas_centimos);
+    }
+  });
+};
+if (sessionStorage.getItem(key)) connect(sessionStorage.getItem(key));
+</script>
+</body>
+</html>

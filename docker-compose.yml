@@ -1,0 +1,28 @@
+services:
+  quod:
+    build: .
+    environment:
+      QUOD_API_TOKEN: ${QUOD_API_TOKEN:?Define QUOD_API_TOKEN antes de iniciar Quod}
+    command: ["--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - expedientes:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=128m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks: [privada]
+
+networks:
+  privada:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
+
+volumes:
+  expedientes:
+    driver: local
