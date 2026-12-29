@@ -13,7 +13,7 @@ from .normalizer import NormalizedDocument
 from .pdf_heuristic import extract_pdf_heuristic
 from .pii import Redactor
 from .schema import (
-    EXTRACTION_JSON_SCHEMA, ISIN_RE, ExtractedDocument, Issue, Record, SchemaError, record_from_dict,
+    EXTRACTION_JSON_SCHEMA, ISIN_RE, ExtractedDocument, FundReimbursementRecord, Issue, Record, SchemaError, record_from_dict,
 )
 
 
@@ -149,12 +149,19 @@ def extract_semantic(
 
 # Vocabulario genérico de columnas (no hay plantillas por entidad).
 _COLUMNS = {
+    "salary": ("salario bruto", "retribuciones", "rendimientos del trabajo"),
+    "social": ("seguridad social", "cotizaciones", "social security"),
+    "dividend": ("dividendos", "dividendo", "dividendo bruto"),
+    "sold": ("fecha reembolso", "fecha de reembolso"),
+    "proceeds": ("reembolso", "valor reembolso", "valor de reembolso"),
+    "acquired": ("fecha adquisicion", "fecha de adquisicion"),
+    "cost": ("valor adquisicion", "valor de adquisicion"),
     "isin": ("isin", "codigo isin"),
     "date": ("fecha", "fecha operacion", "fecha valor", "fecha contratacion", "date", "trade date", "tradedate"),
     "side": ("operacion", "tipo operacion", "tipo", "sentido", "side", "type", "action"),
     "quantity": ("titulos", "numero de titulos", "cantidad", "participaciones", "quantity", "shares", "units"),
     "amount": ("importe", "importe bruto", "efectivo", "importe efectivo", "amount", "gross amount"),
-    "gross": ("bruto", "intereses", "intereses brutos", "rendimiento bruto", "dividendo bruto", "gross"),
+    "gross": ("bruto", "intereses", "intereses brutos", "rendimiento bruto", "gross"),
     "withholding": ("retencion", "retenciones", "retencion espana", "withholding", "withholding tax"),
     "foreign": ("retencion origen", "retencion extranjera", "foreign withholding", "foreign tax"),
     "expenses": ("gastos", "comision", "comisiones", "fees", "fee", "commission"),
@@ -180,7 +187,8 @@ def _header(row: Sequence[str]) -> dict[str, int] | None:
             if folded in synonyms and name not in found:
                 found[name] = index
     trade = {"isin", "date", "quantity", "amount"} <= set(found)
-    income = "gross" in found
+    # «Reembolso» también aparece como valor en la columna Operación de una venta.
+    income = bool({"gross", "dividend", "salary"} & found.keys()) or ("proceeds" in found and "isin" in found)
     boxes = "box" in found and "amount" in found
     return found if trade or income or boxes else None
 
@@ -200,6 +208,23 @@ def _row_record(columns: dict[str, int], row: Sequence[str]) -> dict[str, Any] |
 
     currency = cell("currency").upper().replace("€", "EUR") or "EUR"
     isin = cell("isin").upper()
+    if "proceeds" in columns:
+        if not cell("proceeds"):
+            raise SchemaError("reembolso sin importe")
+        return {"kind": "security_disposal", "isin": isin, "currency": currency,
+                "disposal_date": parse_date(cell("sold") or cell("date")),
+                "acquisition_date": parse_date(cell("acquired")),
+                "acquisition_value_cents": money("cost") if cell("cost") else None,
+                "disposal_value_cents": money("proceeds"), "expenses_cents": money("expenses"),
+                "quantity": parse_quantity(cell("quantity")) if cell("quantity") else None,
+                "withholding_cents": money("withholding") if cell("withholding") else None}
+    if "salary" in columns or "social" in columns:
+        field = "salary" if "salary" in columns else "gross"
+        if not cell(field):
+            raise SchemaError("falta salario")
+        return {"kind": "employment_income", "currency": currency, "gross_cents": money(field),
+                "social_security_cents": money("social") if cell("social") else None,
+                "withholding_cents": money("withholding") if cell("withholding") else None}
     if "box" in columns and "gross" not in columns and "quantity" not in columns:
         value = parse_cents(cell("amount"))
         if not cell("box").isdigit() or value is None:
@@ -218,10 +243,11 @@ def _row_record(columns: dict[str, int], row: Sequence[str]) -> dict[str, Any] |
         return {"kind": "security_trade", "isin": isin, "side": side, "trade_date": trade_date,
                 "quantity": quantity, "amount_cents": money("amount"), "expenses_cents": money("expenses"),
                 "withholding_cents": money("withholding"), "currency": currency}
-    if not cell("gross") or parse_cents(cell("gross")) is None:
+    field = "dividend" if "dividend" in columns else "gross"
+    if not cell(field) or parse_cents(cell(field)) is None:
         return None
-    out = {"gross_cents": money("gross"), "currency": currency, "event_date": parse_date(cell("date"))}
-    if isin:
+    out = {"gross_cents": money(field), "currency": currency, "event_date": parse_date(cell("date"))}
+    if isin or field == "dividend":
         return {**out, "kind": "dividend_or_fixed_income", "isin": isin,
                 "spanish_withholding_cents": money("withholding") if cell("withholding") else None,
                 "foreign_withholding_cents": money("foreign"), "custody_expenses_cents": money("expenses")}
@@ -230,7 +256,30 @@ def _row_record(columns: dict[str, int], row: Sequence[str]) -> dict[str, Any] |
             "expenses_cents": money("expenses")}
 
 
-def extract_structured(document: NormalizedDocument) -> ExtractedDocument:
+def _check_columns(columns: dict[str, int], row: Sequence[str]) -> None:
+    """En declaraciones completas ninguna columna fiscal puede quedar sin interpretar."""
+    allowed = {"currency", "withholding"}
+    if "proceeds" in columns:
+        allowed.update(("proceeds", "sold", "acquired", "cost", "quantity", "isin", "expenses"))
+    elif "salary" in columns or "social" in columns:
+        allowed.update(("salary" if "salary" in columns else "gross", "social"))
+        if "gross" in columns and _fold(row[columns["gross"]]) not in ("bruto", "gross"):
+            raise SchemaError("salario ambiguo")
+    else:
+        allowed.update(("dividend" if "dividend" in columns else "gross", "date", "isin", "foreign", "expenses"))
+        if "gross" in columns:
+            label = _fold(row[columns["gross"]])
+            if not label.startswith("interes") or "isin" in columns:
+                raise SchemaError("rendimiento sin clasificar")
+            allowed.remove("foreign")
+    if columns.keys() - allowed or any(
+        index not in columns.values() and _fold(cell) not in ("cuenta", "titular", "nif", "iban", "entidad")
+        for index, cell in enumerate(row)
+    ):
+        raise SchemaError("columna no admitida o ambigua")
+
+
+def extract_structured(document: NormalizedDocument, *, strict: bool = False) -> ExtractedDocument:
     """Lee tablas (CSV, XLSX, XML, JSON) con cabeceras reconocibles. Sin modelo y sin plantillas."""
     records: list[Record] = []
     issues: list[Issue] = []
@@ -241,32 +290,54 @@ def extract_structured(document: NormalizedDocument) -> ExtractedDocument:
         for row, line in zip(page.rows, page.lines):
             header = _header(row)
             if header is not None:
+                if strict:
+                    _check_columns(header, row)
+                width = len(row)
                 columns, recognised, first = header, True, len(records)
                 continue
             if columns is None:
+                if strict:
+                    raise SchemaError("fila sin cabeceras")
                 continue
+            if strict and len(row) != width:
+                raise SchemaError("fila incompleta")
             if any(_fold(c).startswith(("total", "subtotal", "suma")) for c in row):
                 totals = {name: parse_cents(row[index]) for name, index in columns.items() if index < len(row)}
-                if "gross" in columns:
+                primary = next((name for name in ("gross", "salary", "proceeds", "dividend") if name in columns), None)
+                if strict and (first == len(records) or primary is None or totals.get(primary) is None):
+                    raise SchemaError("subtotal sin importe")
+                if primary:
                     for index in range(first, len(records)):
                         record = records[index]
                         ref = replace(record.provenance, section_id=f"{page.page_num}:{first}",
-                                      section_subtotal_cents=totals.get("gross"),
+                                      section_subtotal_cents=totals.get(primary),
                                       section_withholding_cents=totals.get("withholding"))
                         records[index] = replace(record, provenance=ref)
                 first = len(records)
                 continue
             try:
+                if strict:
+                    for name, index in columns.items():
+                        if name in ("date", "sold", "acquired") and row[index] and not parse_date(row[index]):
+                            raise SchemaError("fecha ilegible")
+                        if name == "quantity" and row[index] and not parse_quantity(row[index]):
+                            raise SchemaError("cantidad ilegible")
+                        if name in ("gross", "salary", "dividend", "cost", "proceeds", "expenses", "withholding"):
+                            if (value := parse_cents(row[index])) is not None and value < 0:
+                                raise SchemaError("importe negativo no admitido")
                 data = _row_record(columns, row)
                 if data is None:
                     issues.append(Issue("skipped_row", f"fila no interpretada: {line}", "warning",
                                         document.file_name, page.page_num))
                     continue
-                records.append(record_from_dict(
+                record = record_from_dict(
                     {**data, "page": page.page_num, "raw_quote": line},
                     file_sha256=document.file_sha256, file_name=document.file_name,
                     extractor_layer="structured_file",
-                ))
+                )
+                if "proceeds" in columns:
+                    record = FundReimbursementRecord(**vars(record))
+                records.append(record)
             except SchemaError as exc:
                 issues.append(Issue("invalid_record", f"{exc} — {line}", "error",
                                     document.file_name, page.page_num))

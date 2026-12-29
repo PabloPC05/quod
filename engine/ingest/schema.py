@@ -32,6 +32,7 @@ class SourceProvenance:
     extractor_layer: str = "geometric"
     section_withholding_cents: int | None = None
     withholding_declared: bool = False
+    social_security_declared: bool = False
 
 
 def _f(kind: str, *, default: Any = MISSING, **extra: Any) -> Any:
@@ -285,6 +286,7 @@ def record_from_dict(
         file_sha256, file_name, page, str(data.get("raw_quote") or ""), subtotal,
         data.get("section_id"), extractor_layer, withholding,
         any(data.get(k) is not None for k in ("withholding_cents", "spanish_withholding_cents")),
+        data.get("social_security_cents") is not None,
     )
     values = {name: data[name] for name in names if data.get(name) is not None}
     try:

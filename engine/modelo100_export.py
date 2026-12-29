@@ -1,7 +1,8 @@
-"""Modelo 100 de 2025. Exportación local de dos casos sintéticos de Renta WEB Open."""
+"""Modelo 100 de 2025. Exportación local de expedientes individuales y casos sintéticos de Renta WEB Open."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date
 from functools import cache
 from hashlib import sha256
@@ -12,15 +13,16 @@ from xml.etree import ElementTree as ET
 import xmlschema
 
 import vertical_catala as vc
-from vertical_irpf_2025 import evaluate_irpf_2025
+from ingest.confirmation import ConfirmationPackage, Individual2025, finalize_irpf
+from vertical_irpf_2025 import evaluate_irpf_2025, fund_gain_2025
 
 
 _SPEC = Path(__file__).parent / "schema" / "modelo100" / "2025"
 _XSD_SHA256 = "7b3b7921ba4f7c3c7ec5f3809a08f1d06eb8ed02cbd13e22326e2e410785a780"
-# Territorio de Quod, tipo_CCAA del XSD y nombre de la escala de Catala.
+# Ejemplos reproducibles del exportador original.
 _CASES = {
-    "rwo_2025_madrid_30000": ("MD", "12", "Madrid"),
-    "rwo_2025_galicia_30000": ("GA", "11", "Galicia"),
+    "rwo_2025_madrid_30000": "MD",
+    "rwo_2025_galicia_30000": "GA",
 }
 
 
@@ -43,11 +45,23 @@ def validar_xml(xml: str | bytes) -> None:
         raise ValueError("XML no válido para el XSD de Renta 2025") from exc
 
 
+@dataclass(frozen=True)
+class Identificacion:
+    nif: str
+    apellidos_nombre: str
+    sexo: str
+    estado_civil: str
+
+
+def _decimal(cents: int) -> str:
+    euros, fraction = divmod(abs(cents), 100)
+    return f"{'-' if cents < 0 else ''}{euros}.{fraction:02d}"
+
+
 def _amounts(parent: ET.Element, **fields: int) -> None:
     """Serializa céntimos enteros en el orden de xs:sequence."""
     for name, cents in fields.items():
-        euros, fraction = divmod(abs(cents), 100)
-        ET.SubElement(parent, name).text = f"{'-' if cents < 0 else ''}{euros}.{fraction:02d}"
+        ET.SubElement(parent, name).text = _decimal(cents)
 
 
 def _state_scale(base: int) -> int:
@@ -67,20 +81,40 @@ def generar_xml(case_id: str = "rwo_2025_madrid_30000", *, confirmed: bool = Fal
         raise PermissionError("Generar el XML requiere confirmación expresa (confirmed=True)")
     if case_id not in _CASES:
         raise ValueError("Caso fuera del alcance del exportador de Renta 2025")
-    region, code, community = _CASES[case_id]
-    birth = date(1990, 1, 1)
-    gross, contributions = 3_000_000, 195_000
-    boxes = evaluate_irpf_2025({
-        "region": region, "birth_date": birth, "gross_employment_cents": gross,
-        "social_security_cents": contributions, "filing_mode": "Individual",
-    }, backend="python")
-    # Solo trabajo, sin reducciones, ahorro, retenciones, deducciones ni incrementos.
+    region = _CASES[case_id]
+    facts = {
+        "region": region, "birth_date": date(1990, 1, 1), "gross_employment_cents": 3_000_000,
+        "social_security_cents": 195_000, "withholdings_cents": 0, "employment_withholding_cents": 0,
+        "savings_income_cents": 0, "dividend_cents": 0, "custody_expenses_cents": 0,
+        "interest_withholding_cents": 0, "fund_values": (), "fund_withholdings": (),
+    }
+    return _render(facts, evaluate_irpf_2025(facts, backend="python"),
+                   Identificacion("12345678Z", "PRUEBA QUOD", "H", "1"))
+
+
+def generar_xml_confirmado(package: ConfirmationPackage, identity: Identificacion, *, confirmed: bool = False) -> str:
+    """Reverifica los documentos y reproduce la liquidación aceptada antes de exportar."""
+    if not isinstance(package._case, Individual2025):
+        raise ValueError("Se requiere una declaración individual de 2025")
+    facts, boxes = finalize_irpf(package, confirmed=confirmed)
+    return _render(facts, boxes, identity)
+
+
+def _render(facts: dict, boxes: dict, identity: Identificacion) -> str:
+    code, community = {"MD": ("12", "Madrid"), "GA": ("11", "Galicia")}[facts["region"]]
+    birth = facts["birth_date"]
+    gross, contributions = facts["gross_employment_cents"], facts["social_security_cents"]
+    employment_ret = facts["employment_withholding_cents"]
+    funds_ret = sum(facts["fund_withholdings"])
+    movable_ret = facts["withholdings_cents"] - employment_ret - funds_ret
+    interest, dividend = facts["savings_income_cents"], facts["dividend_cents"]
+    interest_ret, custody = facts["interest_withholding_cents"], facts["custody_expenses_cents"]
     net = boxes["0025"]
     base = boxes["0505"]
     state_min, regional_min = boxes["0519"], boxes["0520"]
     regional = vc.run(
         f"{community}_scale_2025", f"{community}GeneralScale2025", "ccaa_2025",
-        general_taxable_base=vc.money(base), minimum_in_general_base=vc.money(regional_min),
+        general_taxable_base=vc.money(base), minimum_in_general_base=vc.money(boxes["0523"]),
     )
 
     root = ET.Element("Declaracion", modelo="100", ejercicio="2025", periodo="0A", versionxsd="1.02")
@@ -88,44 +122,74 @@ def generar_xml(case_id: str = "rwo_2025_madrid_30000", *, confirmed: bool = Fal
     ET.SubElement(aux, "Idioma").text = "E"
     ET.SubElement(aux, "VERSION").text = "QUOD"
     taxpayer = ET.SubElement(ET.SubElement(root, "DatosIdentificativos"), "Declarante")
-    nif = "12345678Z"
+    nif = identity.nif
     for name, value in (
-        ("INDV", "1"), ("DPNIF_D", nif), ("DP_APENOM_D", "PRUEBA QUOD"),
-        ("ECIVIL", "1"), ("DPFNAC_D", birth.strftime("%d/%m/%Y")), ("SEXO_D", "H"),
+        ("INDV", "1"), ("DPNIF_D", nif), ("DP_APENOM_D", identity.apellidos_nombre),
+        ("ECIVIL", identity.estado_civil), ("DPFNAC_D", birth.strftime("%d/%m/%Y")), ("SEXO_D", identity.sexo),
     ):
         ET.SubElement(taxpayer, name).text = value
 
     economic = ET.SubElement(root, "DatosEconomicos", codigoCADeclaracion=code, TIPOTRIBUTACION="1")
     inputs = ET.SubElement(economic, "TomaDatosAmpliada", codigoCA=code, titular="2", nif=nif)
     work = ET.SubElement(inputs, "RdtoTrabajo")
-    _amounts(ET.SubElement(work, "RendimientoTrabajo"), IDII=gross, IDRE=0, GSS=contributions)
+    _amounts(ET.SubElement(work, "RendimientoTrabajo"), IDII=gross, IDRE=employment_ret, GSS=contributions)
     prior_net = gross - contributions
     _amounts(work, TPDIN=gross, TPING=gross, TPGSS=contributions, TPRNP=prior_net)
 
+    if interest or dividend or custody:
+        movable = ET.SubElement(ET.SubElement(inputs, "RdtoCapitalMobiliario"), "RdtoCapitalMobiliarioAhorro")
+        for tag, amount, retained, expenses in (
+            ("B11", interest, interest_ret, 0), ("B13", dividend, movable_ret - interest_ret, custody),
+        ):
+            if amount or retained or expenses:
+                group = ET.SubElement(movable, tag, valor=_decimal(amount))
+                _amounts(ET.SubElement(group, "Registro" + tag), **{
+                    "IMP1D" + tag: amount, "IMP2D" + tag: retained, "IMP3D" + tag: expenses,
+                })
+        _amounts(movable, B1II=interest + dividend, B1GD=custody, B1RN=boxes["0040"], B1RNR=boxes["0040"])
+    if facts["fund_values"]:
+        funds = ET.SubElement(inputs, "GPFondos")
+        for (cost, value), retained in zip(facts["fund_values"], facts["fund_withholdings"], strict=True):
+            fund = ET.SubElement(funds, "Fondo")
+            _amounts(fund, VT1=value, VAD1=cost, RET=retained, G2VTTF=value, G2VATF=cost)
+            gain = fund_gain_2025(vc, cost, value)
+            if gain >= 0:
+                _amounts(fund, G2GANF=gain, G2A_R0=gain)
+            else:
+                _amounts(fund, G2PERF=-gain, G2A_R1=-gain)
+
     results = ET.SubElement(economic, "Resultados")
     _amounts(ET.SubElement(results, "RdtoTrabajoRes"), SUMTPRNP=prior_net,
-             TPOGD=prior_net - net, TPRDTO=net, TPTOTAL=net)
+             TPOGD=boxes["0019"], TPRDTO=net + boxes["0023"], TPRRT=boxes["0023"], TPTOTAL=net)
+    if interest or dividend or custody:
+        summary = ET.SubElement(results, "RdtoCapitalMobiliarioRes")
+        _amounts(ET.SubElement(summary, "RdtoCapitalMobiliarioAhorroRes"), SUMB1RNR=boxes["0040"])
+    if facts["fund_values"]:
+        _amounts(ET.SubElement(results, "GPFondosRes"), G2A_RT0=boxes["0324"], G2A_RT1=boxes["0325"])
     _amounts(ET.SubElement(results, "BaseImponibleRes"), SUMARDTO=net,
              BIGRALH=boxes["0435"], BIAHOH=boxes["0460"])
     _amounts(ET.SubElement(results, "BaseLiquidableRes"), BIGRALJ=boxes["0435"],
              BLGRAL=base, BLGGRAV=base, BIAHOJ=boxes["0460"], BLAHOJ=boxes["0510"])
     _amounts(ET.SubElement(results, "MinimoPerFamRes"), MPER=state_min, MPERAU=regional_min,
-             MPERFA=state_min, MPERFAAU=regional_min, MBGRAL=state_min, MBGRALAU=regional_min)
+             MPERFA=state_min, MPERFAAU=regional_min, MBGRAL=boxes["0521"], MBAHO=boxes["0522"],
+             MBGRALAU=boxes["0523"], MBAHOAU=boxes["0524"])
 
     tax = ET.SubElement(results, "CalculoImpuestoRes")
     state_net, regional_net = boxes["0570"], boxes["0571"]
     _amounts(
         ET.SubElement(tax, "GravamenesRes"),
         CEXGE1=_state_scale(base), CEXGA1=int(regional.base_scale_tax),
-        CEXGE2=_state_scale(state_min), CEXGA2=int(regional.minimum_scale_tax),
-        CIGEST=boxes["0545"], CIGAUT=boxes["0546"],
+        CEXGE2=_state_scale(boxes["0521"]), CEXGA2=int(regional.minimum_scale_tax),
+        CIGEST=boxes["0545"] - boxes["0540"], CIGAUT=boxes["0546"] - boxes["0541"],
+        CIEEST=boxes["0540"], CIEAUT=boxes["0541"],
         CINTEST=boxes["0545"], CINTAUT=boxes["0546"],
         CLIQEST=state_net, CLIQAUT=regional_net, CLEIN=state_net, CLAIN=regional_net,
     )
     # Las claves internas 0585 y 0595 representan total y diferencial (AEAT 0587 y 0610).
     total = boxes["0585"]
     _amounts(ET.SubElement(tax, "CuotaAutoliquidacionRes"), CLIQT=total, CAUTLIQ=total)
-    _amounts(ET.SubElement(tax, "RetencionesRes"), RET1=0, PAGOS=0)
+    _amounts(ET.SubElement(tax, "RetencionesRes"), RET1=employment_ret, RET2=movable_ret,
+             RET8=funds_ret, PAGOS=facts["withholdings_cents"])
     _amounts(ET.SubElement(tax, "CuotaDiferencialRes"), CDIF=boxes["0595"])
     _amounts(tax, RESULTADO=boxes["0670"])
     _amounts(ET.SubElement(results, "IrpfCCAARes"), CLAINO=regional_net, IRPFCCAA=regional_net)

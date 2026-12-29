@@ -168,7 +168,7 @@ def _read_row(columns: list[str], line: str) -> dict:
 
 
 def _record(data: dict, section: str, source: SourceProvenance, ownership: _Ownership) -> Record:
-    source = replace(source, withholding_declared="withheld" in data)
+    source = replace(source, withholding_declared="withheld" in data, social_security_declared="social" in data)
     common = dict(provenance=source, holders_count=ownership.holders,
                   ownership_basis=ownership.mortgage_basis if section == "mortgage" else ownership.basis,
                   currency=data.get("currency", "EUR"))

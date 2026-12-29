@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from .schema import (
-    DividendOrFixedIncomeRecord, FundReimbursementRecord, InterestIncomeRecord, Issue,
+    DividendOrFixedIncomeRecord, EmploymentIncomeRecord, FundReimbursementRecord, InterestIncomeRecord, Issue,
     Record, SecurityDisposalRecord, SecurityTradeRecord,
 )
 
@@ -45,6 +45,10 @@ def check_coherence(
             flag("acquisition_after_disposal", f"La compra de {record.isin} es posterior a la venta.")
     if day and not day.startswith(f"{tax_year}-"):
         flag("outside_tax_year", f"La fecha {day} queda fuera de {tax_year}.")
+
+    if isinstance(record, EmploymentIncomeRecord):
+        if not ref.withholding_declared or not ref.social_security_declared:
+            flag("missing_payroll_data", "El certificado debe acreditar la retención y las cotizaciones.")
 
     base = withheld = None
     if isinstance(record, (InterestIncomeRecord, DividendOrFixedIncomeRecord)):

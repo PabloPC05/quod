@@ -181,11 +181,30 @@ def _minor_allowances(chosen, birth, accrual, taxpayer, regional):
     return total(taxpayer, state_part), total(regional, regional_part)
 
 
+def fund_gain_2025(chosen: Any, acquisition: int, disposal: int) -> int:
+    """Reembolso ordinario con los valores fiscales netos certificados por la entidad."""
+    zero = chosen.money(0)
+    gain = chosen.run(
+        "Capital_gains_rules_2025", "CapitalGainOrLoss2025", LIRPF,
+        asset_kind=_enum(chosen, "Capital_gains_rules_2025", "CapitalAssetKind2025", "OtherAsset"),
+        is_transmission=chosen.boolean(True),
+        acquisition_title=_enum(chosen, "Capital_gains_rules_2025", "TransferTitle2025", "Onerous"),
+        transmission_title=_enum(chosen, "Capital_gains_rules_2025", "TransferTitle2025", "Onerous"),
+        acquisition_amount=chosen.money(acquisition), isd_acquisition_value=zero, acquisition_market_value=zero,
+        investment_and_improvement_costs=zero, acquisition_expenses_and_taxes=zero, amortizations=zero,
+        transmission_amount=chosen.money(disposal), isd_transmission_value=zero, normal_market_value=chosen.money(disposal),
+        transmission_expenses_and_taxes=zero, quotation_value=zero, net_equity_value=zero,
+        three_year_average_results=zero, independent_parties_price_evidence=chosen.boolean(False),
+    )
+    return _value(gain.capital_gain_or_loss)
+
+
 def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, int | str]:
     """Evaluate IRPF 2025 with Catala, returning Modelo 100 amounts in integer cents.
 
     `case_or_input` accepts a manifest case/capture or an input mapping with `region` (`GA`/`MD`),
     `gross_employment_cents`, `social_security_cents`, optional `savings_income_cents`,
+    `dividend_cents`, `custody_expenses_cents`, `fund_values` (net acquisition and disposal pairs),
     `pension_contribution_cents` (individual plan) or `pension_reduction_cents` (already computed),
     `withholdings_cents`, and joint-filing facts. The extended profiles cover a full-year
     commercial lease without expenses (`commercial_rent_cents`), a listed share sold at
@@ -212,7 +231,7 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     expenses = _employment_expenses(chosen, data)
     savings_gross = chosen.run(
         "Movable_capital_income_2025", "SavingsMovableCapital2025", LIRPF,
-        profit_participation_income=zero, share_premium_distribution_amount=zero,
+        profit_participation_income=money(data.get("dividend_cents", 0)), share_premium_distribution_amount=zero,
         share_acquisition_value=zero, share_premium_from_unlisted_securities=chosen.boolean(False),
         equity_value_of_last_closed_year=zero, benefits_distributed_from_equity_reserves=zero,
         unavailable_reserves_generated_after_acquisition=zero, interest_income=money(data["savings_income_cents"]),
@@ -224,10 +243,13 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     savings_net = chosen.run(
         "Movable_capital_income_2025", "NetMovableCapitalIncome2025", LIRPF,
         gross_movable_capital_income=savings_gross.gross_savings_movable_capital_income,
-        gross_general_movable_capital_income=zero, administration_and_deposit_expenses=zero,
+        gross_general_movable_capital_income=zero,
+        administration_and_deposit_expenses=money(data.get("custody_expenses_cents", 0)),
         assistance_technical_and_lease_expenses=zero, generation_period_exceeds_two_years=chosen.boolean(False),
         irregularly_obtained_in_time=chosen.boolean(False), accrued_in_single_tax_period=chosen.boolean(False),
     )
+    fund_gains = [fund_gain_2025(chosen, cost, proceeds) for cost, proceeds in data.get("fund_values", ())]
+    net_income = _value(savings_net.net_movable_capital_income)
     rent = data.get("commercial_rent_cents", 0)
     real_estate_inputs = {
         "amount_paid_for_all_concepts": money(rent), "value_added_tax_or_igic": zero,
@@ -275,7 +297,8 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     )
     exempted_gain = chosen.run(
         "Capital_gains_exemptions_2025", "NetCapitalGainsAndLosses2025", LIRPF,
-        computed_capital_gain_or_loss=gain.capital_gain_or_loss, unjustified_capital_gain=zero,
+        computed_capital_gain_or_loss=money(_value(gain.capital_gain_or_loss) + sum(fund_gains)),
+        unjustified_capital_gain=zero,
         primary_residence_exemption=zero, primary_residence_reinvestment_exemption=zero,
         startup_reinvestment_exemption=zero, over65_annuity_reinvestment_exemption=zero, abatement_amount=zero,
     )
@@ -284,7 +307,7 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
         expenses_excluding_other_expenses=expenses.expenses_excluding_other_expenses,
         non_employment_income_excluding_exempt=money(
-            data["savings_income_cents"] + _value(real_estate.net_real_estate_income)
+            net_income + _value(real_estate.net_real_estate_income)
             + _value(exempted_gain.savings_capital_gain_or_loss)
         ),
     )
@@ -371,7 +394,7 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     )
     # La norma estatal y autonómica del ahorro comparten la escala del art. 66; el módulo 2025 la
     # publica en Catala estatal y no existe otro scope autonómico del ahorro en `ccaa_2025`.
-    regional_gross_cents = _value(regional_general.regional_general_gross_tax) + _value(state_gross.savings_base_gross_tax)
+    regional_gross_cents = _value(regional_general.regional_general_gross_tax) + _value(regional_split.savings_base_gross_tax)
     regional_net_cents = regional_gross_cents
     donations = zero
     if donated := data.get("donations_to_foundations_cents"):
@@ -407,6 +430,18 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         withholdings=money(data["withholdings_cents"]), payments_on_account=zero,
     )
     result = {
+        "0019": _value(expenses.other_deductible_expenses),
+        "0023": _value(employment_reduction.employment_income_reduction),
+        "0040": net_income,
+        "0324": sum(max(0, gain) for gain in fund_gains),
+        "0325": sum(max(0, -gain) for gain in fund_gains),
+        "pending_savings_loss": _value(savings.pending_savings_capital_loss_carried_forward),
+        "0521": _value(state_gross.minimum_in_general_base),
+        "0522": _value(state_gross.minimum_in_savings_base),
+        "0523": _value(regional_split.minimum_in_general_base),
+        "0524": _value(regional_split.minimum_in_savings_base),
+        "0540": _value(state_gross.savings_base_gross_tax),
+        "0541": _value(regional_split.savings_base_gross_tax),
         "0025": _value(employment.net_employment_income),
         "0153": _value(real_estate.net_real_estate_income),
         "0336": _value(exempted_gain.savings_capital_gain_or_loss),

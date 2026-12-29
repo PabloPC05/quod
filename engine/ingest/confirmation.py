@@ -3,22 +3,28 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from datetime import date
 from typing import Any
 
 from .amounts import amounts_in_text, parse_cents
-from .bridge import _assess, _inputs
+from .bridge import IrpfInputs, _assess, _inputs
 from .coherence import DEFAULT_TAX_YEAR, euros
 from .firewall import VerifiedFiscalDossier, _prorate, _verify
-from .schema import Record, SourceProvenance
+from .schema import (
+    AccountBalanceRecord, DividendOrFixedIncomeRecord, EmploymentIncomeRecord, FundReimbursementRecord,
+    InterestIncomeRecord, Record, SourceProvenance,
+)
 
 
 class ConfirmationRequired(ValueError):
     """Faltan datos verificables, un caso personal o la aceptación expresa."""
 
 
-def _reported_amounts(row: Record) -> dict[str, int]:
+def reported_amounts(row: Record) -> dict[str, int]:
     """Los ceros por defecto no se presentan al titular como cifras impresas."""
     required = {row.PRIMARY, "acquisition_value_cents", "q4_average_balance_cents"}
+    if row.provenance.social_security_declared:
+        required.add("social_security_cents")
     if row.provenance.withholding_declared:
         required.update(("withholding_cents", "spanish_withholding_cents"))
     return {key: value for key in row.money_fields()
@@ -36,7 +42,7 @@ class ConfirmationItem:
 
     @property
     def amounts(self) -> dict[str, int]:
-        return _reported_amounts(self.record)
+        return reported_amounts(self.record)
 
     @property
     def effect_euros(self) -> str:
@@ -71,13 +77,57 @@ def _require_evidence(dossier: VerifiedFiscalDossier, row: Record) -> None:
     amounts = amounts_in_text(quote)
     if ref.extractor_layer == "structured_file":
         amounts.update(abs(n) for cell in quote.split(" ; ") if (n := parse_cents(cell)) is not None)
-    if any(abs(value) not in amounts for value in _reported_amounts(original).values()):
+    if any(abs(value) not in amounts for value in reported_amounts(original).values()):
         raise ConfirmationRequired(f"La cita de {ref.file_name}, pág. {ref.page}, no acredita cada cifra.")
 
 
+@dataclass(frozen=True)
+class Individual2025:
+    region: str
+    birth_date: date
+
+    def facts(self, inputs: IrpfInputs) -> dict[str, Any]:
+        return {
+            "region": self.region, "birth_date": self.birth_date,
+            "gross_employment_cents": inputs.employment_gross_cents,
+            "social_security_cents": inputs.employment_social_security_cents,
+            "savings_income_cents": inputs.interest_cents, "dividend_cents": inputs.dividend_cents,
+            "custody_expenses_cents": inputs.custody_expenses_cents,
+            "employment_withholding_cents": inputs.employment_withholding_cents,
+            "fund_withholdings": tuple(lot.withholding_cents for lot in inputs.lots),
+            "fund_values": tuple((lot.acquisition_cents, lot.disposal_cents) for lot in inputs.lots),
+            "withholdings_cents": inputs.employment_withholding_cents + inputs.savings_withholding_cents,
+        }
+
+    def check(self, dossier: VerifiedFiscalDossier) -> None:
+        if self.region not in ("MD", "GA") or not dossier.of_type(EmploymentIncomeRecord):
+            raise ConfirmationRequired("Se requiere trabajo por cuenta ajena en Madrid o Galicia.")
+        for row in dossier.verified_records:
+            if not supported_2025(row):
+                raise ConfirmationRequired("Partida fuera del alcance de IRPF 2025.")
+        if any(lot.repurchase_date or lot.released_loss_cents for lot in dossier.lots):
+            raise ConfirmationRequired("Recompras fuera del alcance de IRPF 2025.")
+
+
+def supported_2025(row: Record) -> bool:
+    if row.currency != "EUR":
+        return False
+    if isinstance(row, DividendOrFixedIncomeRecord):
+        return row.income_kind == "dividend" and not row.foreign_withholding_cents
+    if isinstance(row, InterestIncomeRecord):
+        return row.source_country == "ES" and not row.expenses_cents
+    if isinstance(row, FundReimbursementRecord):
+        return not row.is_exempt_transfer
+    return isinstance(row, (EmploymentIncomeRecord, AccountBalanceRecord))
+
+
 def _calculate(dossier: VerifiedFiscalDossier, case: Any) -> tuple[ConfirmationPackage, Any]:
-    if dossier.tax_year != DEFAULT_TAX_YEAR:
-        raise ConfirmationRequired("La ruta de liquidación de ingesta solo está disponible para 2026.")
+    if isinstance(case, Individual2025):
+        if dossier.tax_year != 2025:
+            raise ConfirmationRequired("El ejercicio no coincide con el caso individual de 2025.")
+        case.check(dossier)
+    elif dossier.tax_year != DEFAULT_TAX_YEAR:
+        raise ConfirmationRequired("Se requiere un caso compatible con el ejercicio del expediente.")
     if (not dossier.verified_records or dossier.pending_confirmations or dossier.blocked_by_unknown
             or dossier.held_records or dossier.rejected_records or any(
                 i.severity == "error" or i.code in ("skipped_row", "unreadable_document", "unrecognized_structure",
@@ -102,6 +152,15 @@ def _calculate(dossier: VerifiedFiscalDossier, case: Any) -> tuple[ConfirmationP
         inputs = _inputs(subset, dossier.tax_year, full_assessment=True)
         if inputs.pending_confirmations:
             raise ConfirmationRequired(inputs.pending_confirmations[0].question)
+        if isinstance(case, Individual2025):
+            from vertical_irpf_2025 import evaluate_irpf_2025
+
+            facts = case.facts(inputs)
+            facts["interest_withholding_cents"] = sum(
+                row.withholding_cents for row in subset.of_type(InterestIncomeRecord)
+            )
+            boxes = evaluate_irpf_2025(facts, backend="python")
+            return boxes["resultado"], (facts, boxes)
         if case is None:
             savings = inputs.evaluate_savings()
             return savings.savings_tax_base_cents, savings

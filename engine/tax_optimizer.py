@@ -867,3 +867,24 @@ def optimize_all(*, salary: SalaryPlan, transmission: TransmissionPlan, wealth: 
     )
     return Optimization(mix, sale, shield, gifts, lis, tuple(sorted(
         ranking, key=lambda x: (x.savings_cents is None, -(x.savings_cents or 0), x.lever))))
+
+
+def compare_individual_2025(facts: dict[str, Any], boxes: dict[str, Any]) -> list[dict[str, Any]]:
+    """Efecto aislado de partidas ya documentadas, sin proyectar las opciones de 2026."""
+    from vertical_irpf_2025 import evaluate_irpf_2025
+
+    alternatives = {}
+    if facts["custody_expenses_cents"]:
+        alternatives["gastos_de_custodia"] = {"custody_expenses_cents": 0}
+    if boxes["0325"]:
+        alternatives["compensacion_perdidas_fondos"] = {
+            "fund_values": tuple((cost, value) for cost, value in facts["fund_values"] if value >= cost)
+        }
+    comparisons = []
+    for name, changes in alternatives.items():
+        without = evaluate_irpf_2025({**facts, **changes}, backend="python")
+        comparisons.append({
+            "palanca": name, "estado": "simulacion", "incluida_en_calculo": True,
+            "ahorro_centimos": without["0585"] - boxes["0585"],
+        })
+    return comparisons

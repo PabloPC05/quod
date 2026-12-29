@@ -39,6 +39,7 @@ _PROMPTS = {
     "acquisition_after_disposal": "¿Coinciden las fechas de compra y venta con las del justificante?",
     "outside_tax_year": "¿Es esa la fecha de la operación en tu extracto?",
     "subtotal_mismatch": "¿Incluye el extracto más movimientos de esa categoría?",
+    "missing_payroll_data": "¿Tienes un certificado de trabajo con ambas cifras?",
     "missing_withholding": "¿Tienes un justificante de la retención del banco?",
     "withholding_rate_mismatch": "¿Coincide la retención indicada con la del justificante?",
     "art80_double_taxation": "¿Te retuvieron ese importe en el extranjero?",
