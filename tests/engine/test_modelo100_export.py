@@ -1,6 +1,7 @@
 """Contraste local del XML de Quod con el diseño y las capturas oficiales de 2025."""
 
 from decimal import Decimal
+from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from xml.etree import ElementTree as ET
 import pytest
 import xmlschema
 
-from modelo100_export import generar_xml, validar_xml
+from modelo100_export import Identificacion, XmlFueraDeAlcance, generar_xml, generar_xml_desde_hechos, validar_xml
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "engine/schema/modelo100/2025"
@@ -128,3 +129,113 @@ def test_rechaza_otro_ejercicio_y_xml_inseguro():
     ):
         with pytest.raises(ValueError, match="XSD"):
             validar_xml(invalid)
+
+
+def _extended_xml(facts, married=False):
+    identity = Identificacion("12345678Z", "PRUEBA QUOD", "H", "2" if married else "1")
+    return generar_xml_desde_hechos({
+        "region": "MD", "birth_date": date(1980, 1, 1), "gross_employment_cents": 4_000_000, **facts,
+    }, identity, confirmed=True)
+
+
+def test_inmuebles_arrendados_imputacion_y_anexo_c1(official_schema):
+    xml = _extended_xml({"properties": [
+        {"cadastral_reference": "1234567AB1234C0001DE", "situation": "1",
+         "rent_cents": 1_000_000, "rented_days": 292, "imputed_days": 73,
+         "ownership_share": "0.5", "cadastral_value_cents": 10_000_000, "cadastral_value_revised": True,
+         "financing_expenses_cents": 50_000, "repair_expenses_cents": 30_000, "other_necessary_expenses_cents": 20_000,
+         "claimed_amortization_cents": 300_000, "acquisition_cost_satisfied_cents": 10_000_000,
+         "tenant_nif": "00000000T", "contract_date": date(2025, 1, 1), "qualifying_social_housing_arrangement": True},
+        {"cadastral_reference": "1234567AB1234C0002DE", "situation": "1",
+         "commercial_rent_cents": 100_000, "financing_expenses_cents": 110_000},
+    ]})
+    official_schema.validate(xml)
+    root = ET.fromstring(xml)
+    first, second = root.findall(".//Inmueble")
+    assert first.findtext("PC") == "50.00"
+    assert first.findtext("DisposicionTitulares/C_RII") == "110.00"
+    assert first.findtext("DisposicionTitulares/C_REV") == "SI"
+    assert first.findtext(".//ElemRAR/RAR2") == "1"
+    assert first.findtext("C_RN") == "6000.00"
+    assert first.findtext("C_REDARR") == "4200.00"
+    assert first.findtext("C_AMORT") == "3000.00"
+    assert second.findtext(".//TAR2") == "1"
+    assert second.findtext("C_INTGRCEF") == second.findtext("InfAnexoC1/C1ICPFEM0") == "100.00"
+    assert root.findtext(".//InmueblesRes/IRIM") == "110.00"
+    assert root.findtext(".//InmueblesRes/RNCIT") == "1800.00"
+    assert root.findtext(".//SUMARDTO") == root.findtext(".//BIGRALH") == "39910.00"
+
+
+def test_conjunta_monoparental_familia_y_minimos(official_schema):
+    xml = _extended_xml({
+        "region": "GA", "filing_mode": "Joint", "family_unit_modality": "ParentAndChildrenModality",
+        "contributor_disability_level": "Between33And65", "contributor_requires_assistance_or_reduced_mobility": True,
+        "descendants": [
+            {"birth_date": date(2016, 1, 1), "apellidos_nombre": "PRUEBA MAYOR", "vinculacion": "B"},
+            {"birth_date": date(2024, 1, 1), "apellidos_nombre": "PRUEBA MENOR", "vinculacion": "B",
+             "disability_level": "AtLeast65"},
+        ],
+        "ascendants": [{"birth_date": date(1945, 1, 1), "apellidos_nombre": "PRUEBA ASCENDIENTE",
+                        "vinculacion": "D", "nif": "00000000T", "disability_level": "Between33And65"}],
+    })
+    official_schema.validate(xml)
+    root = ET.fromstring(xml)
+    assert root.find("DatosEconomicos").get("TIPOTRIBUTACION") == "2"
+    assert root.find(".//INDV") is None
+    assert len(root.findall(".//Hijo")) == 2
+    assert root.findtext(".//DPGMIN_D") == "2"
+    assert root.findtext(".//MINUSDLG") == "3"
+    assert root.findtext(".//PCTMINASDLG") == "1"
+    assert root.findtext(".//REDCONJUNTA") == root.findtext(".//JREDU11") == "2150.00"
+    assert root.findtext(".//MPER") == "5550.00"
+    assert root.findtext(".//MDESAU") == "8239.00"
+    assert root.findtext(".//MASCAU") == "2659.00"
+    assert root.findtext(".//MDIS") == "21000.00"
+    assert root.findtext(".//MPERFA") == "37000.00"
+
+
+def test_conjunta_conyuges_y_remanente(official_schema):
+    xml = _extended_xml({
+        "filing_mode": "Joint", "family_unit_modality": "SpousesModality",
+        "gross_employment_cents": 0, "savings_income_cents": 500_000,
+        "spouse": {"apellidos_nombre": "PRUEBA DOS", "sexo": "M", "nif": "00000000T", "birth_date": date(1980, 2, 1)},
+    }, married=True)
+    official_schema.validate(xml)
+    root = ET.fromstring(xml)
+    assert root.findtext(".//DPNIF_C") == "00000000T"
+    assert root.findtext(".//JREDU11") == "0.00"
+    assert root.findtext(".//JREDU21") == root.findtext(".//REDCONJUNTA") == "3400.00"
+    assert root.findtext(".//BLAHOJ") == "1600.00"
+
+
+@pytest.mark.parametrize("facts, missing", [
+    ({"residential_rent_cents": 1_000_000}, "cadastral_reference"),
+    ({"imputed_days": 365, "cadastral_value_cents": 1_000_000, "cadastral_reference": "ABC"}, "situation"),
+    ({"descendants": [{"birth_date": date(2024, 1, 1)}]}, "apellidos_nombre"),
+    ({"descendants": [{"birth_date": date(2024, 1, 1), "apellidos_nombre": "PRUEBA"}]}, "vinculacion"),
+    ({"ascendants": [{"birth_date": date(1945, 1, 1)}]}, "nif"),
+    ({"filing_mode": "Joint", "family_unit_modality": "SpousesModality"}, "cónyuge"),
+    ({"filing_mode": "Joint", "family_unit_modality": "ParentAndChildrenModality"}, "hijos"),
+])
+def test_bloquea_identificacion_incompleta(facts, missing):
+    with pytest.raises(XmlFueraDeAlcance, match=missing):
+        _extended_xml(facts)
+
+
+def test_xml_desde_hechos_requiere_confirmacion():
+    with pytest.raises(PermissionError):
+        generar_xml_desde_hechos({}, Identificacion("12345678Z", "PRUEBA", "M", "1"))
+
+
+def test_xml_no_inventa_el_desglose_del_gasto_agregado(official_schema):
+    xml = _extended_xml({
+        "cadastral_reference": "1234567AB1234C0001DE", "situation": "1",
+        "residential_rent_cents": 1_000_000, "financing_and_repair_expenses_cents": 125_000,
+        "withholdings_cents": 500_000,
+    })
+    official_schema.validate(xml)
+    root = ET.fromstring(xml)
+    assert root.findtext(".//C_INTGRCEA") == "1250.00"
+    assert root.find(".//C_GASFIN") is None and root.find(".//C_GRCEA") is None
+    assert root.findtext(".//RET1") == "5000.00"
+    assert root.findtext(".//RNCIT") == "4375.00"
