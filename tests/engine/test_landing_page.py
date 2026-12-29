@@ -94,45 +94,63 @@ def test_current_product_and_limits(landing):
         assert f'href="https://github.com/PabloPC05/quod/blob/main/docs/{doc}.md"' in html
 
 
-def test_video_controls_and_chapters(landing):
+def test_native_sections_and_motion(landing):
     html, page = landing
-    by_id = {attrs["id"]: attrs for _, attrs in page.elements if "id" in attrs}
-    chapters = [attrs for tag, attrs in page.elements if tag == "button" and "aria-controls" in attrs]
-    assert [button["aria-controls"] for button in chapters] == ["documentos", "controles", "motor", "salidas"]
-    for index, button in enumerate(chapters):
-        panel = by_id[button["aria-controls"]]
-        assert button["aria-pressed"] == ("true" if index == 0 else "false")
-        assert ("hidden" in panel) == (index != 0)
-    assert by_id["play"]["aria-label"] == "Reproducir"
-    assert by_id["restart"]["aria-label"] == "Reiniciar"
-    slider = by_id["position"]
-    assert slider["type"] == "range" and slider["min"] == "0" and slider["max"] == "24"
-    assert slider["aria-label"] and 0 < float(slider["step"]) <= .1
-    assert "aspect-ratio: 16 / 10" in html
-    assert "requestAnimationFrame" in html and "cancelAnimationFrame" in html
-    assert "position.addEventListener('input'" in html and "seek(i * chapterLength)" in html
+    assert not {"play", "pause", "restart", "position", "elapsed"} & page.ids
+    assert not any(attrs.get("type") == "range" for _, attrs in page.elements)
+    assert "IntersectionObserver" in html and "animation-timeline: --drawing" in html
     assert "ArrowLeft" in html and "ArrowRight" in html
     assert "matchMedia('(prefers-reduced-motion: reduce)')" in html
-    assert "playback(!reducedMotion.matches)" in html and "if (reducedMotion.matches) playback(false)" in html
+    assert "&& !reducedMotion.matches" in html
     assert re.search(r"@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*animation: none", html)
+    assert {"comparacion", "controles", "calculo", "salidas", "instalacion", "skill", "cobertura"} <= page.ids
+    for term in (
+        "Instalar en tu IA", "Ver cómo funciona", "Con IA local · 0 datos en servidores externos",
+        "IA sin motor fiscal", "Tu IA conectada a Quod", "Cuerpo jurídico para Hacienda",
+        "Anexo técnico SHA-256", "modelo100_2025.xml", "justificante_irpf.pdf", "Importar XML",
+        "Renta2025.xsd", "Renta WEB", "no cruza tus documentos",
+    ):
+        assert term in html
+
+
+def test_disclosure_panels(landing):
+    html, page = landing
+    by_id = {attrs["id"]: attrs for _, attrs in page.elements if "id" in attrs}
+    panels = [attrs for tag, attrs in page.elements
+              if tag == "button" and "aria-controls" in attrs and "data-case" not in attrs]
+    assert [button["aria-controls"] for button in panels] == [
+        "bruto", "trabajo", "custodia", "alquiler", "cuotas", "retenciones", "resultado", "cuerpo", "anexo",
+    ]
+    for button in panels:
+        target = button["aria-controls"]
+        visible = target in {"custodia", "cuerpo"}
+        assert button["aria-pressed"] == str(visible).lower()
+        assert ("hidden" in by_id[target]) != visible
+    assert "mouseenter" in html and "showPanel" in html
+    for article in ("17.1.a", "19.2.a", "26.1.a", "23.2.d", "63, 66, 74 y 76", "79.e", "79 y 103"):
+        assert article in html
 
 
 def test_safety_demo(landing):
-    html, _ = landing
-    demo = html.split('<figure id="demo"', 1)[1].split("</figure>", 1)[0]
-    assert demo.count('class="file paper"') == 3
+    html, page = landing
+    scenarios = [attrs for tag, attrs in page.elements if tag == "button" and "data-case" in attrs]
+    assert [button["data-case"] for button in scenarios] == ["dividend", "invented", "doubt"]
+    for index, button in enumerate(scenarios):
+        assert button["aria-controls"] == "route" and "route" in page.ids
+        assert button["aria-pressed"] == str(index == 0).lower()
+    assert [attrs["data-state"] for tag, attrs in page.elements if tag == "li" and "data-state" in attrs] == [
+        "pass", "pass", "pass", "warn",
+    ]
     for term in (
-        "Revísame la Renta de 2025 y dime si me puedo ahorrar algo",
-        "Todo en tu ordenador · 0 datos en la nube", "Pág. 1 · Cita literal",
-        "1. Cuadre", "2. Coherencia", "3. ¿El banco te retuvo solo 14,00 €?",
-        "No lo sé (bloquear)", "4. Falta tu confirmación expresa", 'role="status"',
-        "modelo100_2025.xml", "memoria_justificativa.pdf", "Renta2025.xsd", "Renta WEB",
+        "Pág. 1 · Cita literal", "1. Cuadre", "2. Coherencia", "3. Pregunta concreta",
+        "¿El banco te retuvo solo 14,00 €?", "No lo sé (bloquear)", "4. Confirmación final",
+        "Falta tu confirmación expresa", 'role="status"', "gate(0, 'stop'", "gate(2, 'stop'",
     ):
-        assert term in demo
+        assert term in html
     for decision in ("yes", "block", "confirm"):
         assert f"byId('{decision}').addEventListener('click'" in html
     assert "blocked = true" in html and "if (blocked) return" in html
-    assert re.findall(r"<dt><code>([0-9]+)</code>", demo) == ["0025", "0040", "0150", "0545", "0546", "0670"]
+    assert re.findall(r"<dt><code>([0-9]+)</code>", html) == ["0025", "0040", "0150", "0545", "0546", "0670"]
 
 
 @pytest.mark.synthetic_non_decisional
@@ -146,13 +164,44 @@ def test_demo_amounts_match_catala(landing):
     facts = dict(region="MD", gross_employment_cents=3_200_000, social_security_cents=200_000,
                  withholdings_cents=569_000, savings_income_cents=10_000, dividend_cents=40_000)
     before = evaluate_irpf_2025(facts, backend="python")
-    after = evaluate_irpf_2025(dict(facts, custody_expenses_cents=10_000), backend="python")
-    amounts = re.findall(r'<dt><code>([0-9]+)</code>.*?data-cents="(-?\d+)"', html)
+    verified = dict(facts, custody_expenses_cents=10_000)
+    after = evaluate_irpf_2025(verified, backend="python")
+
+    def euros(cents):
+        whole, fraction = divmod(abs(cents), 100)
+        sign = "−" if cents < 0 else ""
+        integer = f"{whole:,}".replace(",", ".")
+        return f"{sign}{integer},{fraction:02d} €"
+
+    amounts = re.findall(r'<dt><code>([0-9]+)</code>.*?data-cents="(-?\d+)">([^<]+)</dd>', html)
     assert len(amounts) == 6
-    for box, cents in amounts:
+    for box, cents, shown in amounts:
         assert int(cents) == after[box]
+        assert shown == euros(after[box])
+    stages = re.findall(r'<button class="stage reveal"[^>]*>.*?<strong>(.*?)</strong>', html, re.S)
+    assert stages == [euros(value) for value in (
+        facts["gross_employment_cents"], after["0025"], after["0040"], after["0150"],
+        after["0595"], after["0609"], -after["0670"],
+    )]
     for cents in (-before["0670"], -after["0670"], before["0670"] - after["0670"]):
         assert f"{cents // 100},{cents % 100:02d} €" in html
+    for box in ("0545", "0546"):
+        assert euros(before[box] - after[box]) in html
+    for tag, box in (("CINTEST", "0545"), ("CINTAUT", "0546"), ("RESULTADO", "0670")):
+        xml = unescape(html).replace("<b>", "").replace("</b>", "")
+        assert f"<{tag}>{after[box] / 100:.2f}</{tag}>" in xml
+
+    # Solo cambia la retención de intereses, de 19 € a 14 €.
+    clarified = evaluate_irpf_2025(dict(verified, withholdings_cents=568_500), backend="python")
+    assert euros(-clarified["0670"]) in html
+    # Variante independiente, sin incluirla en las seis casillas de Ana.
+    lease = dict(verified, residential_rent_cents=600_000)
+    reduced = evaluate_irpf_2025(lease, backend="python")
+    full = evaluate_irpf_2025(dict(lease, net_income_self_assessed_before_verification=False), backend="python")
+    rental = html.split('id="alquiler"', 1)[1].split("</div>", 1)[0]
+    assert reduced["0150"] == reduced["0154"] == 300_000 and full["0150"] == 0
+    for cents in (reduced["0670"], full["0670"], full["0670"] - reduced["0670"]):
+        assert euros(cents) in rental
 
 
 def test_installer_matches_local_guide(landing):

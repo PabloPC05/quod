@@ -10,366 +10,553 @@
   <style>
     :root {
       color-scheme: light dark;
-      --paper: #fafaf8;
-      --sheet: #fff;
-      --ink: #141413;
-      --sub: #5a5d63;
-      --rule: #dcddde;
-      --blue: #0066cc;
-      --wash: #e6eff9;
-      --desk: #ebeff3;
-      --green: #15704b;
-      --amber: #99500a;
-      --red: #b13730;
-      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-      --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-      font: 100%/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      background: var(--paper);
+      --paper: #faf9f4; --sheet: #fffefa; --ink: #162f29; --muted: #50635c;
+      --rule: #cbd4ca; --accent: #00684f; --tint: #e4efe6; --cut: #a63b21;
+      --warn: #885006; --gold: #dfab55; --plate: #b7d6c6; --deep: #104537;
+      --serif: Georgia, 'Times New Roman', serif;
+      --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --paper: #141413;
-        --sheet: #222323;
-        --ink: #fafaf8;
-        --sub: #b7bbc1;
-        --rule: #404243;
-        --blue: #82bfff;
-        --wash: #213851;
-        --desk: #191d22;
-        --green: #7ad8a9;
-        --amber: #ffc078;
-        --red: #ff998d;
+        --paper: #101c19; --sheet: #192924; --ink: #eff5e9; --muted: #b2c5ba;
+        --rule: #40564f; --accent: #8edcb8; --tint: #203931; --cut: #ff9a79;
+        --warn: #f1bd76; --plate: #295947; --deep: #164437;
       }
     }
     * { box-sizing: border-box }
-    [hidden] { display: none !important }
-    body, h1, h2, h3, p, figure, dl, dd, pre, blockquote { margin: 0 }
-    body { padding-inline: max(5%, (100% - 68rem)/2) }
-    a { color: var(--blue); text-underline-offset: .2em; text-decoration-thickness: 1px }
-    button, select, input, summary { cursor: pointer; font: inherit; color: inherit; touch-action: manipulation }
-    button { border: 0; padding: 0; background: none }
-    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
-    a:hover, button:hover, summary:hover { text-decoration: underline; text-underline-offset: .22em }
-    svg { display: block; width: 1.25em; height: 1.25em; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-    :is(header, footer, nav, .row, .actions, .brand, .btn) { display: flex; align-items: center; gap: 1rem }
+    html { scroll-padding-top: 20px }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font: 1.04rem/1.6 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+    }
+    header, main, footer { width: min(1180px, 90%); margin: auto }
+    header, footer, nav, .row, .actions, .choices {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
     header, footer, .row { justify-content: space-between }
-    header { min-height: 4.7rem; border-bottom: 1px solid var(--rule) }
-    header a, .brand, .btn { color: inherit; text-decoration: none }
-    nav, footer { font-size: .9rem; gap: clamp(.85rem, 3vw, 2rem) }
-    .brand { gap: .42rem; font-size: 1.45rem; letter-spacing: -.07em; font-weight: 690 }
-    .brand svg { width: 1.14em; height: 1.14em; stroke-width: 3.2 }
-    .btn { display: inline-flex; gap: .55em; padding: .65em 1.12em; font-weight: 590; font-size: .93rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: .62rem }
-    .btn:hover { text-decoration: none; box-shadow: inset 0 0 0 1px currentColor }
-    .primary { background: #0066cc; color: white; border-color: transparent }
-    nav .btn { padding: .5em 1em }
-    .intro { text-align: center; padding: clamp(2.4rem, 5vw, 4.3rem) 0 2.15rem }
-    h1, h2, h3 { font-weight: 580; line-height: 1.09; text-wrap: balance; letter-spacing: -.05em }
-    h1 { font-size: clamp(2.65rem, 7vw, 5.85rem); letter-spacing: -.075em }
-    h1 em { font: italic 1.06em/1 var(--serif); color: var(--blue); letter-spacing: -.066em; white-space: nowrap }
-    .intro p { font-size: clamp(1.05rem, 2vw, 1.32rem); line-height: 1.45; color: var(--sub); margin: 1rem auto 0; max-width: 39rem; text-wrap: balance; letter-spacing: -.022em }
-    .demo { max-width: 54rem; margin: auto }
-    .window {
-      container-type: inline-size;
-      aspect-ratio: 16 / 10;
-      background: var(--sheet);
-      box-shadow: 0 2px 6px #101e3310, 0 18px 48px -12px #101e3329;
-      border-radius: clamp(.8rem, 2vw, 1.28rem);
-      overflow: hidden;
-      outline: 1px solid var(--rule);
-      display: grid;
-      grid-template-rows: 10% 1fr 12%;
+    header { min-height: 84px; border-bottom: 1px solid var(--rule) }
+    nav { gap: clamp(1rem, 3vw, 2.5rem); font-size: .91rem }
+    footer { padding: 2rem 0 3rem; font-size: .92rem }
+    .brand { display: flex; align-items: center; gap: .45rem; font: bold 2rem var(--serif); letter-spacing: -.06em }
+    .brand svg { flex: none; width: 31px; fill: var(--accent) }
+    a { color: var(--accent); text-underline-offset: .26em }
+    nav a, .brand, .btn { color: inherit; text-decoration: none }
+    a:hover, summary:hover { text-decoration: underline }
+    button, select { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0 }
+    button, select, summary, .btn { min-height: 44px; font-size: .94rem; font-weight: 600 }
+    .btn, select {
+      display: inline-flex; align-items: center; justify-content: center; gap: .8rem;
+      padding: .72rem 1.12rem; border: 1px solid var(--rule); border-radius: 6px;
     }
-    .chrome { display: grid; place-items: center; position: relative; font-size: max(.69rem, 1.65cqw); font-weight: 560; letter-spacing: -.02em }
-    .lights { position: absolute; left: 3cqw; background: #fa685e; width: 1.33cqw; aspect-ratio: 1; border-radius: 50%; box-shadow: 2.35cqw 0 #f6ba41, 4.7cqw 0 #5bc96a }
-    .stage { position: relative; overflow: hidden; background: var(--desk); font-size: 2.18cqw; letter-spacing: -.017em; line-height: 1.32 }
-    .scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2cqw }
-    .scene h2 { font-size: 3.4cqw }
-    .paper { background: var(--sheet); box-shadow: 0 .22cqw .65cqw #10213b12, 0 1.5cqw 3cqw -.9cqw #132e4d24; border: 1px solid var(--rule); border-radius: 1.6cqw }
-    .files { display: flex; gap: 3cqw; align-items: center; justify-content: center; height: 21cqw; z-index: 1 }
-    .file { width: 17cqw; height: 19cqw; position: relative; display: grid; place-items: center; align-content: center; gap: 1cqw; font-size: 1.76cqw; font-weight: 620; text-align: center; line-height: 1.16 }
-    .file svg { width: 5.4cqw; height: 5.4cqw; color: var(--blue); stroke-width: 1.45 }
-    .file small, .format { font: bold 1.5cqw/1 var(--mono); color: var(--red); letter-spacing: .05em }
-    .file:first-child { transform: rotate(-9deg) translateY(1.3cqw) }
-    .file:last-child { transform: rotate(9deg) translateY(1.3cqw) }
-    .composer { width: 78%; padding: 2.1cqw 2.6cqw; border-radius: 2.45cqw; font-size: 2.42cqw; letter-spacing: -.034em; font-weight: 510 }
-    .composer p { min-height: 2.64em; max-width: 27em; text-wrap: pretty }
-    .composer .row { font-size: 1.85cqw; color: var(--sub); justify-content: start; gap: 1cqw }
-    .send { color: white; background: #0066cc; border-radius: 50%; padding: .66cqw; margin-left: auto }
-    .send svg { width: 2.5cqw; height: 2.5cqw }
-    .stamp { display: flex; gap: .55em; align-items: center; font-size: 1.85cqw; color: var(--sub); font-weight: 520 }
-    .stamp svg { color: var(--green) }
-    .review { width: 78%; padding: 2.45cqw 3cqw }
-    .review blockquote { font: 2.6cqw/1.45 var(--serif); margin: .55cqw 0 1.3cqw }
-    .eyebrow { font-size: 1.86cqw; color: var(--sub); font-weight: 560 }
-    .checks { display: flex; gap: 2cqw; justify-content: space-between; padding-block: 1.25cqw; border-block: 1px solid var(--rule); font-weight: 580; font-size: 1.97cqw }
-    .checks span:first-child, .done { color: var(--green) }
-    .checks span:last-child, .stop { color: var(--amber) }
-    .question { margin-top: 1.8cqw; font-size: 2.48cqw; font-weight: 590 }
-    .choices { display: flex; gap: 1cqw; margin-top: 1.4cqw }
-    .choices button { font-size: 2.08cqw; padding: .5em 1em; border: 1px solid var(--rule); border-radius: .9cqw; font-weight: 550 }
-    .choices button:first-child { background: #0066cc; color: white }
-    .choices button:active, .choices .selected { transform: scale(.94); box-shadow: 0 0 0 .4cqw var(--wash) }
-    .verdict { font-weight: 570; min-height: 1.4em }
-    .ledger { width: 87%; display: grid; grid-template-columns: 56% 44%; overflow: hidden }
-    .boxes, .saving { padding: 2.8cqw }
-    .boxes div { display: grid; grid-template-columns: 6.7cqw 1fr auto; gap: .55cqw; align-items: baseline; padding-block: 1cqw; font-size: 2.05cqw }
-    .boxes div + div { border-top: 1px solid var(--rule) }
-    .boxes dt { display: contents }
-    .boxes code { font-size: .92em; color: var(--sub) }
-    .boxes dd { font-weight: 590 }
-    .saving { background: var(--wash); display: flex; flex-direction: column; justify-content: center; gap: 1.2cqw; text-align: center; font-size: 2.05cqw }
-    .saving strong { color: var(--blue); font-size: 5.6cqw; letter-spacing: -.05em; line-height: 1 }
-    .saving div { display: flex; justify-content: space-between; color: var(--sub); border-top: 1px solid var(--rule); padding-top: 1cqw }
-    .deliveries { display: flex; gap: 3cqw; text-align: center }
-    .delivery { width: 41cqw; padding: 2cqw; display: grid; justify-items: center; gap: .85cqw; color: var(--sub); font-size: 2cqw }
-    .delivery strong { font-size: 2.27cqw; color: var(--ink); letter-spacing: -.03em }
-    .document { width: 12cqw; height: 14.5cqw; border: 1px solid var(--rule); box-shadow: 0 .5cqw 1cqw #0001; border-radius: .6cqw; text-align: left; padding: 1.4cqw; background: var(--paper) }
-    .document svg { width: 100%; height: 7cqw; margin-top: 1cqw; stroke-width: 2 }
-    .xml { color: var(--blue) }
-    .transport { display: flex; align-items: center; padding-inline: 1.55cqw 2.8cqw; gap: .55cqw; font-size: max(.73rem, 1.75cqw) }
-    .transport button { width: max(2rem, 4.85cqw); height: 100%; display: grid; place-items: center; font-size: 1.15em }
-    .transport button:hover { color: var(--blue) }
-    .transport button:focus-visible { outline-offset: -3px }
-    #position { appearance: none; background: transparent; margin: 0 1.45cqw; height: 100%; flex: 1; min-width: 0; width: 0 }
-    #position::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--blue) var(--progress, 0%), var(--rule) 0); border-radius: 3px }
-    #position::-moz-range-track { height: 4px; background: var(--rule); border-radius: 3px }
-    #position::-moz-range-progress { height: 4px; background: var(--blue) }
-    #position::-webkit-slider-thumb { appearance: none; margin-top: -5px; width: 14px; height: 14px; background: var(--blue); border-radius: 50% }
-    #position::-moz-range-thumb { background: var(--blue); border: none }
-    .transport span { white-space: nowrap }
-    .transport .duration { color: var(--sub) }
-    .chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.85rem 0 1rem }
-    .chapters button { padding: .8rem 0; text-align: left; font-weight: 580; letter-spacing: -.02em; border-top: 2px solid var(--rule); color: var(--sub) }
-    .chapters span { font: .8em var(--mono); margin-right: .55em }
-    .chapters button[aria-pressed="true"], .chapters button:hover { border-color: var(--blue); color: var(--blue); text-decoration: none }
-    .note, footer { color: var(--sub); font-size: .925rem }
-    .demo figcaption { text-align: center; text-wrap: balance }
-    .transcript { font-size: .94rem; max-width: 42rem; margin: 1rem auto 0 }
-    .transcript summary { text-align: center }
-    .transcript li + li { margin-top: .65rem }
-    .section { margin-top: clamp(3.2rem, 7vw, 6rem); padding-top: clamp(2.5rem, 5vw, 4.5rem); border-top: 1px solid var(--rule); scroll-margin-top: 1rem }
-    h2 { font-size: clamp(2.05rem, 4.35vw, 3.75rem); letter-spacing: -.058em }
-    h3 { font-size: 1.25rem; letter-spacing: -.028em; line-height: 1.3 }
-    .section p { margin-top: .8rem; color: var(--sub); max-width: 63ch }
-    .section strong { color: var(--ink) }
-    .split { display: grid; grid-template-columns: 5fr 6fr; gap: 6%; align-items: start }
-    .split > * { min-width: 0 }
-    .actions { margin-top: 1.6rem; flex-wrap: wrap; gap: .7rem }
-    .panel { padding: clamp(1.1rem, 3.3vw, 2.35rem); background: var(--sheet); border-radius: 1.15rem; border: 1px solid var(--rule) }
-    .panel .row { gap: .55rem; flex-wrap: wrap }
-    select { border: 1px solid var(--rule); border-radius: .55rem; padding: .55em 1em; background: var(--paper); font-weight: 550 }
-    .step { display: grid; grid-template-columns: 1.7rem 1fr; gap: .7rem; margin-top: 1.6rem; align-items: baseline }
-    .step > b { text-align: center; line-height: 1.65rem; background: var(--wash); color: var(--blue); border-radius: 50% }
-    .step > div { min-width: 0 }
-    .step p { margin-top: .4rem; font-size: .94rem }
-    #target { display: block; font-size: .9em; margin-top: .5rem; overflow-wrap: anywhere; color: var(--blue) }
-    .panel .actions button { flex: auto; justify-content: center }
-    details { margin-top: 1.35rem }
-    summary { color: var(--blue); font-weight: 540 }
-    code, pre { font-family: var(--mono); font-variant-numeric: tabular-nums }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1.25rem; margin-top: 1rem; background: var(--paper); border: 1px solid var(--rule); border-radius: .6rem; font-size: .845rem; line-height: 1.65 }
-    #skill-source { max-height: 30rem; overflow: auto }
-    .stack > div + div, .scope div + div { border-top: 1px solid var(--rule) }
-    .stack > div { padding: 1.5rem 0 }
-    .stack > div:first-child { padding-top: 0 }
-    .stack > div:last-child { padding-bottom: 0 }
-    .scope { margin-top: 1.8rem }
-    .scope div { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; padding: 1.55rem 0 }
-    .scope dt { font-weight: 620; font-size: 1.16rem; letter-spacing: -.03em }
-    .scope dd { color: var(--sub) }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin: 2.6rem 0 3.8rem; gap: 1rem }
-    .metrics div { display: flex; flex-direction: column-reverse; gap: .25rem; justify-content: start }
-    .metrics dt { color: var(--sub) }
-    .metrics dd { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1; color: var(--blue); font-weight: 510; letter-spacing: -.055em }
-    footer { border-top: 1px solid var(--rule); margin-top: 4rem; padding: 2rem 0; flex-wrap: wrap }
-    @media (max-width: 48rem) {
-      .split, .scope div { grid-template-columns: 1fr; gap: 1.6rem }
-      .scope div { gap: .55rem }
-      .chapters { grid-template-columns: repeat(2, 1fr); gap: .4rem 1.15rem; margin-top: 1.4rem }
-      .chapters button { font-size: .94rem }
-      .metrics { font-size: .86rem; gap: .5rem }
-      .metrics dd { font-size: 7.5vw }
-      nav a:first-child { display: none }
-      .intro p { max-width: 28rem }
+    .btn:hover, select:hover { border-color: var(--accent); text-decoration: none }
+    .primary { color: var(--paper); background: var(--accent); border-color: var(--accent) }
+    .primary:hover { background: var(--ink) }
+    :focus-visible { outline: 3px solid var(--warn); outline-offset: 4px }
+    [hidden] { display: none !important }
+    .actions { margin-top: 1.8rem; gap: .75rem }
+    h1, h2, h3, p, dl, figure, blockquote, ol, pre { margin: 0 }
+    h1, h2, .amount { font: 400 clamp(2.4rem, 4.7vw, 4.35rem)/1.04 var(--serif); letter-spacing: -.045em; text-wrap: balance }
+    h1 { font-size: clamp(4rem, 8.25vw, 7.6rem); line-height: .96 }
+    h1 em, .amount { color: var(--accent) }
+    h3 { font-size: 1.23rem; line-height: 1.3; letter-spacing: -.025em }
+    p { margin-top: .9rem; color: var(--muted); max-width: 62ch }
+    strong, b { color: var(--ink) }
+    code, pre, .label, .chapter, .number { font-family: var(--mono) }
+    code { font-size: .92em; overflow-wrap: anywhere }
+    .label, .chapter { font-size: .77rem; line-height: 1.5; letter-spacing: .085em; text-transform: uppercase; color: var(--accent) }
+    .chapter { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.45rem }
+    .chapter::before { content: ''; width: 2rem; height: 2px; background: currentColor }
+    .note, small { font-size: .89rem; color: var(--muted) }
+    .split, .pair, .hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 6rem) }
+    .hero { align-items: center; gap: 2%; padding: clamp(3rem, 6vw, 6rem) 0 }
+    .hero > div { min-width: 0 }
+    .hero .lead { max-width: 40ch; margin-top: 1.6rem; font-size: clamp(1.1rem, 1.5vw, 1.3rem) }
+    .hero .note { max-width: 52ch; margin-top: 1.5rem }
+    .blueprint svg { display: block; width: 100%; overflow: visible }
+    .blueprint text { fill: var(--ink); font-size: 18px; font-weight: 600 }
+    .blueprint .legend { fill: var(--muted); font: 14px var(--mono) }
+    .blueprint figcaption { display: flex; align-items: center; justify-content: center; gap: .65rem; color: var(--accent); font-weight: 600; font-size: .9rem }
+    .blueprint figcaption svg { width: 19px }
+    .grid { stroke: var(--rule); stroke-width: .8 }
+    .trace { stroke: var(--accent); stroke-dasharray: 6 13; stroke-width: 2; animation: flow 4s linear }
+    .node { transform-box: fill-box; transform-origin: center; animation: pulse 2.3s ease-in-out 2 }
+    @supports (animation-timeline: view()) {
+      .blueprint { view-timeline-name: --drawing }
+      .node { animation-timeline: --drawing; animation-range: entry 0% exit 100% }
+      .trace { animation-timeline: --drawing }
     }
-    @media (max-width: 36rem) {
-      header { min-height: 4rem }
-      nav { font-size: .85rem }
-      .intro h1 em { display: block }
-      .intro h1 { font-size: 12.2vw }
-      .demo { margin-inline: -2vw }
-      .window { grid-template-rows: 11% 1fr 15% }
-      .scene { gap: 1.4cqw }
-      .scene h2 { font-size: 4cqw }
-      .file { width: 20cqw; font-size: 2.35cqw }
-      .file small, .format { font-size: 2cqw }
-      .composer, .review { width: 91%; padding: 1.7cqw 2.4cqw; font-size: 2.85cqw }
-      .composer .row, .stamp, .eyebrow, .checks, .verdict { font-size: 2.42cqw }
-      .review blockquote { font-size: 3.15cqw }
-      .question, .choices button { font-size: 2.9cqw }
-      .choices button { padding: .6em 1.2em }
-      .ledger { width: 96%; grid-template-columns: 57% 43% }
-      .boxes, .saving { padding: 1.6cqw }
-      .boxes div, .saving, .delivery { font-size: 2.42cqw }
-      .delivery { width: 46cqw }
-      .delivery strong { font-size: 2.7cqw }
-      .document { height: 12cqw }
-      .document svg { height: 5cqw }
-      .transport { gap: .9cqw }
-      .transport button { width: 2.3rem }
-      .btn { font-size: .86rem }
+    @keyframes flow { to { stroke-dashoffset: -152 } }
+    @keyframes pulse { 50% { transform: scale(1.55) } }
+    .section { border-top: 1px solid var(--rule); padding: clamp(4rem, 8vw, 7.5rem) 0 }
+    .heading { margin-bottom: clamp(2rem, 4vw, 3.5rem) }
+    p.heading { margin-top: 1rem }
+    .heading p { font-size: 1.15rem }
+    .pair { gap: 1.4rem }
+    .compare { padding: clamp(1.4rem, 3vw, 2.8rem); background: var(--sheet); border-top: 3px solid var(--cut) }
+    .compare + .compare { background: var(--tint); border-color: var(--accent); --delay: .35s }
+    .compare .amount { display: block; margin: 1.6rem 0 .45rem }
+    del.amount { color: var(--cut); text-decoration-thickness: .045em }
+    .compare .number { font-size: 1rem }
+    .allocation { display: flex; margin-top: 1.7rem; gap: 3px; font-size: .86rem; font-weight: 600 }
+    .allocation span { position: relative; flex: 1; padding-top: .9rem }
+    .allocation span::before {
+      content: ''; position: absolute; inset: 0 0 auto; height: 7px;
+      background: var(--accent); transform-origin: left;
+    }
+    .allocation .wrong::before { width: 67.3684%; background: var(--cut) }
+    .allocation span + span::before { background: var(--gold); --delay: .72s }
+    .entered .allocation span::before { animation: extend .6s var(--delay, .18s) both }
+    .compare .note { border-top: 1px solid var(--rule); padding-top: 1rem }
+    .entered .reveal { animation: rise .65s var(--delay, 0s) both }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px) } }
+    .choices { gap: 0; border-bottom: 1px solid var(--rule) }
+    .choices button {
+      flex: 1; padding: .85rem .5rem; border-bottom: 3px solid transparent;
+      color: var(--muted); align-self: stretch;
+    }
+    .choices button:hover, button[aria-pressed="true"] { color: var(--accent); background: var(--tint) }
+    .choices button[aria-pressed="true"] { border-color: var(--accent) }
+    .evidence { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1.7rem 0 }
+    .evidence blockquote { margin-top: .3rem; font: 1.36rem/1.4 var(--serif) }
+    .gates { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); margin: 1.4rem 0 2rem }
+    .gates li { position: relative; padding-right: 1.1rem; --signal: var(--muted) }
+    .gates li[data-state="pass"] { --signal: var(--accent) }
+    .gates li[data-state="warn"] { --signal: var(--warn) }
+    .gates li[data-state="stop"] { --signal: var(--cut) }
+    .gates li:nth-child(2) { --delay: .24s }
+    .gates li:nth-child(3) { --delay: .48s }
+    .gates li:nth-child(4) { --delay: .72s }
+    .gates li:not(:last-child)::after {
+      content: ''; position: absolute; top: 24px; left: 54px; width: calc(100% - 60px);
+      border-top: 2px dashed var(--rule); transform-origin: left;
+    }
+    .gates li[data-state="pass"]::after, .gates li[data-state="warn"]::after { border-top: 2px solid var(--signal) }
+    .entered .gates li::after, .entered .bar { animation: extend .48s var(--delay, 0s) both }
+    @keyframes extend { from { transform: scaleX(0) } }
+    .signal {
+      display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid;
+      border-radius: 50%; color: var(--signal); font: bold 1.5rem var(--mono); margin-bottom: 1.15rem;
+    }
+    [data-state="pass"] .signal { background: var(--accent); color: var(--paper) }
+    .gates h3 { font-size: 1.05rem }
+    .gates p { margin: .45rem 0; font-size: .95rem }
+    .gates b { color: var(--signal); font-size: .9rem }
+    .decision { background: var(--sheet); border-left: 3px solid var(--accent); padding: 1.4rem }
+    .decision p { margin: 0; max-width: 70ch; color: var(--ink) }
+    .decision .actions { margin: 0 }
+    .ledger { display: grid; grid-template-columns: 1.18fr 1fr; gap: 3px 5%; align-items: start }
+    .explanation { grid-column: 2; grid-row: 1 / span 7 }
+    .stage {
+      grid-column: 1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: .85rem;
+      padding: 1rem; text-align: left; font-size: 1rem; border-bottom: 1px solid var(--rule);
+    }
+    .stage:hover { background: var(--tint) }
+    .stage .number { font-size: .78rem; color: var(--muted) }
+    .stage strong { text-align: right; white-space: nowrap }
+    .bar { grid-column: 2 / -1; height: 5px; background: var(--plate); transform-origin: left; margin-top: .6rem }
+    .stage[aria-pressed="true"] .bar { background: var(--accent) }
+    .entered .explanation, .entered .sheet { animation: rise .35s both }
+    .explanation { background: var(--deep); color: #fbfaf1; padding: clamp(1.5rem, 3vw, 2.6rem) }
+    .explanation .label, .explanation p { color: #d3ecdf }
+    .explanation h3 { margin: 1.35rem 0; font: 2rem/1.12 var(--serif) }
+    .explanation .number { font-size: 1.02rem; display: block; border-block: 1px solid #ffffff50; padding: 1rem 0 }
+    .explanation b { color: #ffcf81 }
+    .boxes, .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem }
+    .boxes div, .metrics div { border-top: 1px solid var(--rule); padding-top: .7rem }
+    dt { color: var(--muted); font-size: .9rem }
+    dd { margin: 0 }
+    .boxes dd { font-size: 1.35rem; letter-spacing: -.03em }
+    .sheet, .panel, .xml {
+      background: var(--sheet); padding: clamp(1.25rem, 3vw, 2.6rem);
+      border: 1px solid var(--rule); box-shadow: 0 12px 28px #14281e08;
+    }
+    .pair > *, .split > *, .ledger > * { min-width: 0 }
+    .sheet { font: 1.08rem/1.55 var(--serif); min-height: 375px; box-shadow: 4px 5px var(--tint), 5px 6px var(--rule) }
+    .sheet h3 { font: 1.8rem var(--serif); border-bottom: 3px double; padding: .7rem 0 }
+    .sheet .row { margin-top: 1.5rem; border-top: 1px solid; padding-top: .45rem }
+    .xml { background: var(--deep); color: #e3f1e7; border-color: transparent; margin: 1.3rem 0 }
+    .xml b { color: #ffd289 }
+    .delivery .choices, .delivery h3 { margin-bottom: .85rem }
+    .delivery ol { padding-left: 1.25rem; color: var(--muted) }
+    .delivery li + li { margin-top: .5rem }
+    .step { display: flex; gap: .9rem; margin: 1.7rem 0 }
+    .step > b { color: var(--accent); font-family: var(--mono) }
+    .step p { margin-top: .35rem; font-size: .95rem }
+    .stack > div + div { border-top: 1px solid var(--rule); padding-top: 1.4rem; margin-top: 1.4rem }
+    details { margin-top: 1.4rem; border-top: 1px solid var(--rule) }
+    summary { cursor: pointer; padding: 1rem 0; color: var(--accent) }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .89rem; line-height: 1.65 }
+    details pre { padding: 1rem; background: var(--tint); max-height: 30rem; overflow: auto }
+    .scope > div { display: grid; grid-template-columns: 30% 1fr; gap: 4%; padding: 1.4rem 0; border-top: 1px solid var(--rule) }
+    .scope dt { font-weight: 600; font-size: 1.1rem; color: var(--ink) }
+    .scope dd { color: var(--muted) }
+    .metrics { margin: 2.5rem 0 3.5rem }
+    .metrics dd { font: 3.5rem var(--serif); letter-spacing: -.04em }
+    #paper { margin-top: 4rem; padding: 2rem; background: var(--tint) }
+    #paper h3 { font: 2rem var(--serif) }
+    @media (max-width: 900px) {
+      .hero, .split, .ledger { grid-template-columns: minmax(0, 1fr); gap: 2rem }
+      .ledger { gap: 3px }
+      .explanation { grid-column: 1; grid-row: auto }
+      .hero { justify-items: center }
+      .hero .lead, .hero .note { max-width: 56ch }
+      h1 { font-size: clamp(3.55rem, 12vw, 6.3rem) }
+      .blueprint { width: min(100%, 530px) }
+      .gates { grid-template-columns: 1fr; margin-top: 0 }
+      .gates li { padding: .6rem 0 1.4rem 4rem }
+      .gates li:not(:last-child)::after {
+        top: 63px; left: 23px; width: 0; height: calc(100% - 60px);
+        border-top: 0; border-left: 2px dashed var(--rule);
+      }
+      .gates li:is([data-state="pass"], [data-state="warn"])::after { border-left: 2px solid var(--signal) }
+      .entered .gates li::after { transform-origin: top; animation-name: descend }
+      @keyframes descend { from { transform: scaleY(0) } }
+      .signal { position: absolute; top: .7rem; left: 0 }
+      .pair.delivery { grid-template-columns: minmax(0, 1fr); gap: 3rem }
+      .sheet { min-height: 0 }
+    }
+    @media (max-width: 680px) {
+      header { min-height: 70px }
+      nav a:not(.btn) { display: none }
+      .hero .actions .btn { flex: 1; padding: .8rem .35rem; font-size: .86rem; gap: .3rem }
+      .hero .actions { gap: .4rem }
+      .pair, .evidence, .scope > div { grid-template-columns: minmax(0, 1fr); gap: 1rem }
+      .choices { flex-direction: column }
+      .choices button { text-align: left; padding: .65rem }
+      .choices button[aria-pressed="true"] { border-left: 3px solid; border-bottom-color: transparent }
+      .stage { padding: .85rem .4rem; gap: .45rem; font-size: .9rem }
+      .bar { margin-top: .1rem }
+      .boxes { grid-template-columns: repeat(2, 1fr); gap: .8rem }
+      .boxes dd { font-size: 1.18rem }
+      .metrics { grid-template-columns: 1fr; gap: .6rem }
+      .metrics div { display: flex; align-items: center; justify-content: space-between }
+      .metrics dd { font-size: 2.3rem }
+      .panel .btn, select { width: 100% }
+      .blueprint figcaption { font-size: .78rem }
+      #paper { padding: 1.35rem }
     }
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none; transition: none }
+      *, *::before, *::after { animation: none !important; transition: none !important }
     }
   </style>
 </head>
 <body>
   <header>
     <a class="brand" href="#inicio">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="13" cy="13" r="10.5"></circle><path d="M15.5 15.5 25 25"></path></svg>
-      Quod
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path fill-rule="evenodd" d="M15 1a14 14 0 1 0 0 28 14 14 0 1 0 0-28M15 7a8 8 0 1 1 0 16 8 8 0 1 1 0-16"></path>
+        <path d="M13 16h6l12 15h-7z"></path>
+      </svg>Quod
     </a>
     <nav aria-label="Principal">
+      <a href="#controles">Comprobaciones</a>
+      <a href="#calculo">El cálculo</a>
       <a href="#capacidades">Cobertura</a>
-      <a href="#skill">La Skill</a>
-      <a class="btn primary" href="#instalacion">Instalar Quod</a>
+      <a class="btn" href="#instalacion">Instalar Quod ↓</a>
     </nav>
   </header>
   <main id="inicio">
-    <div class="intro">
-      <h1>Tu IA lee. <em>Quod calcula.</em></h1>
-      <p>Revisa la Renta con tu asistente habitual. Quod comprueba los justificantes, busca ahorros y te explica cada casilla.</p>
+    <div class="hero">
+      <div>
+        <div class="chapter">IRPF 2025 · Madrid y Galicia</div>
+        <h1>Tu Renta,<br><em>euro a euro.</em></h1>
+        <p class="lead">«¿Me sale a pagar o a devolver?» Pregunta a tu IA. Quod comprueba tus justificantes, hace las cuentas en tu ordenador y te explica de dónde sale cada cifra.</p>
+        <div class="actions">
+          <a class="btn primary" href="#instalacion">Instalar en tu IA</a>
+          <a class="btn" href="#comparacion">Ver cómo funciona ↓</a>
+        </div>
+        <p class="note">El cálculo es 100 % local. Antes de abrir un PDF, comprueba que tu IA también funciona en local. Si envía datos a la nube, detente.</p>
+      </div>
+      <figure class="blueprint">
+        <svg viewBox="0 0 560 500" role="img" aria-label="En tu ordenador, tu IA lee los documentos y Quod comprueba y calcula los impuestos.">
+          <g class="grid" fill="none">
+            <path d="M10 375l220-110 220 110-220 110zM47 356l220 110M84 338l220 110M120 320l220 110M157 301l220 110M194 283l220 110M47 394l220-110M84 412l220-110M120 430l220-110M157 449l220-110M194 467l220-110"></path>
+            <path d="M20 92l210-105 180 90M20 218l210-105 180 90M20 344l210-105 180 90M56 92v280M404 92v280M230 8v475" stroke-dasharray="3 5"></path>
+            <path d="M20 25h14m-7-7v14M20 460h14m-7-7v14M526 25h14m-7-7v14M526 460h14m-7-7v14"></path>
+          </g>
+          <!-- Three exploded layers share the same isometric projection. -->
+          <g stroke="var(--accent)" stroke-linejoin="round" stroke-width="1.5">
+            <path fill="var(--plate)" d="M75 354v19l155 78 155-78v-19z"></path>
+            <path fill="var(--deep)" d="M75 354l155-78 155 78-155 78z"></path>
+            <path fill="none" stroke="var(--gold)" d="M89 354l141-70 141 70-141 70zM117 354l113-56 113 56-113 56z"></path>
+            <g transform="matrix(1 .5 -1 .5 230 280)" fill="none" stroke="var(--gold)" stroke-width="6">
+              <path d="M28 10v12m18-12v12m18-12v12m18-12v12m18-12v12m18-12v12M28 126v12m18-12v12m18-12v12m18-12v12m18-12v12m18-12v12M10 28h12m-12 18h12m-12 18h12m-12 18h12m-12 18h12m-12 18h12M126 28h12m-12 18h12m-12 18h12m-12 18h12m-12 18h12m-12 18h12"></path>
+              <rect x="22" y="22" width="104" height="104" rx="8" stroke="#abdac6" stroke-width="2"></rect>
+              <circle cx="72" cy="72" r="29" stroke="#f8f6e8" stroke-width="12"></circle>
+              <path d="M73 74l34 34" stroke="#f8f6e8" stroke-width="12"></path>
+            </g>
+            <path d="M102 233v121M358 233v121M230 290v120" class="trace"></path>
+            <path fill="var(--plate)" d="M83 226v10l147 74 147-74v-10z"></path>
+            <path fill="var(--tint)" d="M83 226l147-74 147 74-147 74z"></path>
+            <g transform="matrix(1 .5 -1 .5 230 156)">
+              <path fill="var(--sheet)" d="M26 27h87q9 0 9 9v49q0 9-9 9H69l-24 19V94H26q-9 0-9-9V36q0-9 9-9z"></path>
+              <path stroke-width="4" d="M33 46h70M33 60h47M33 74h32"></path>
+              <path fill="var(--deep)" d="M83 72h42q7 0 7 7v24q0 7-7 7h-5v12l-15-12H83q-7 0-7-7V79q0-7 7-7z"></path>
+              <path d="M89 91h30" stroke-width="5" stroke-dasharray="5 6" stroke="var(--gold)"></path>
+            </g>
+            <path d="M102 94v132M358 94v132M230 154v130" class="trace"></path>
+            <g transform="matrix(1 .5 -1 .5 230 25)">
+              <rect width="126" height="142" x="14" y="-2" fill="var(--plate)"></rect>
+              <rect width="126" height="142" x="7" y="-9" fill="var(--tint)"></rect>
+              <path fill="var(--sheet)" d="M0-16h97l29 29v113H0z"></path>
+              <path fill="var(--plate)" d="M97-16v29h29"></path>
+              <path d="M15 4h39" stroke-width="6"></path>
+              <path d="M15 16h67M15 29h96M15 40h96M15 52h96M15 64h96M15 76h96M15 88h96M15 110h96M75 29v59"></path>
+              <path d="M20 46h26m36 0h24M20 58h37m25 0h24M20 70h22m40 0h24M20 82h36m26 0h24" stroke-width="3" opacity=".6"></path>
+              <path d="M76 100h34" stroke="var(--gold)" stroke-width="8"></path>
+            </g>
+            <path fill="none" d="M336 84l35-17h39M350 216l33-17h27M350 345l33-17h27"></path>
+            <g fill="var(--gold)">
+              <circle class="node" cx="336" cy="84" r="5"></circle>
+              <circle class="node" cx="350" cy="216" r="5"></circle>
+              <circle class="node" cx="350" cy="345" r="5"></circle>
+            </g>
+          </g>
+          <text x="419" y="72">Tus PDF</text><text x="419" y="95" class="legend">Justificantes</text>
+          <text x="419" y="204">Tu IA local</text><text x="419" y="227" class="legend">Lee y pregunta</text>
+          <text x="419" y="333">Quod</text><text x="419" y="356" class="legend">Calcula</text>
+        </svg>
+        <figcaption>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3m4 5v3"></path>
+          </svg>
+          Con IA local · 0 datos en servidores externos
+        </figcaption>
+      </figure>
     </div>
 
-    <figure id="demo" class="demo" aria-label="Demostración interactiva de la Renta en 24 segundos">
-      <div class="window">
-        <div class="chrome"><span class="lights" aria-hidden="true"></span>Renta 2025 · Madrid · Ejemplo</div>
-        <div class="stage">
-          <div class="scene" id="documentos" role="group" aria-label="Tus documentos en tu ordenador">
-            <div class="files">
-              <div class="file paper">
-                <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="19" rx="3"></rect><path d="M11 9V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3M3 16q13 6 26 0M16 17v4"></path></svg>
-                Certificado<br>laboral<small>PDF</small>
-              </div>
-              <div class="file paper">
-                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 11 13-7 13 7H3Zm0 17h26M5 25h22M7 14v8m6-8v8m6-8v8m6-8v8"></path></svg>
-                Extracto<br>bancario<small>PDF</small>
-              </div>
-              <div class="file paper">
-                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 15 16 3l14 12M6 12v15h7v-9h6v9h7V12"></path></svg>
-                Contrato de<br>alquiler<small>PDF</small>
-              </div>
-            </div>
-            <div class="composer paper">
-              <p id="prompt">Revísame la Renta de 2025 y dime si me puedo ahorrar algo</p>
-              <div class="row">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 11-9 9a5.7 5.7 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"></path></svg>
-                <span id="attached">3 PDF</span> · Claude / Codex / Cursor
-                <span class="send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"></path></svg></span>
-              </div>
-            </div>
-            <div class="stamp">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"></path></svg>
-              Con IA local · Todo en tu ordenador · 0 datos en la nube
-            </div>
-          </div>
+    <section class="section" id="comparacion">
+      <div class="heading">
+        <div class="chapter">01 / Quién hace las cuentas</div>
+        <h2>¿Cuánto te ahorras con esa comisión?</h2>
+        <p>Ana vive en Madrid. Su banco le cobró 100 € por custodiar sus acciones. Le pregunta a su asistente si eso cambia su Renta. Veamos dos posibles respuestas para este ejemplo ficticio.</p>
+      </div>
+      <div class="pair" data-reveal>
+        <article class="compare reveal">
+          <h3>IA sin motor fiscal</h3>
+          <del class="amount">12,80 €</del>
+          <div class="number">100 € × 12,8 %</div>
+          <div class="allocation"><span class="wrong">Tramo general de Madrid aplicado por error</span></div>
+          <p>«Por tu sueldo, te corresponde este tramo de Madrid». La IA ha usado un tipo autonómico de la renta general para un gasto del ahorro. No indica qué artículo justifica la cuenta.</p>
+        </article>
+        <article class="compare reveal">
+          <h3>Tu IA conectada a Quod</h3>
+          <strong class="amount">19,00 €</strong>
+          <div class="number">100 € × (9,5 % + 9,5 %)</div>
+          <div class="allocation"><span>Estado · 9,50 €</span><span>Madrid · 9,50 €</span></div>
+          <p>Tu IA localiza la comisión en el extracto. Quod resta la custodia del rendimiento del ahorro y calcula ambas partes del impuesto. En el tramo de Ana, cada una baja 9,50 €.</p>
+          <p class="note">Ley 35/2006 del IRPF · Arts. 26.1.a, 66 y 76 del BOE</p>
+        </article>
+      </div>
+    </section>
 
-          <div class="scene" id="controles" role="group" aria-labelledby="check-title" hidden>
-            <h2 id="check-title">Las 4 capas de control</h2>
-            <div class="review paper">
-              <p class="eyebrow">Tu IA · Extracto bancario · Pág. 1 · Cita literal</p>
-              <blockquote>«Intereses 100,00 € · Retención 14,00 €»</blockquote>
-              <div class="checks"><span>1. Cuadre · 100,00 € de 100,00 €</span><span>2. Coherencia · Se esperaban 19,00 €</span></div>
-              <p class="question">3. ¿El banco te retuvo solo 14,00 €?</p>
-              <div class="choices">
-                <button id="yes">Sí</button>
-                <button id="block">No lo sé (bloquear)</button>
-                <button id="confirm" hidden>Confirmar resumen</button>
-              </div>
-            </div>
-            <p class="verdict" id="verdict" role="status">4. Falta tu confirmación expresa</p>
+    <section class="section" id="controles">
+      <div class="heading">
+        <div class="chapter">02 / Cuatro capas de control</div>
+        <h2>¿Y si la IA lee mal el extracto?</h2>
+        <p>Elige una de estas tres lecturas del banco de Ana. Sigue la cifra desde la página original hasta el momento en que tú decides si se puede usar.</p>
+      </div>
+      <div class="choices" id="cases" role="group" aria-label="Escenario del extracto">
+        <button aria-pressed="true" aria-controls="route" data-case="dividend">Dividendo verificado en PDF</button>
+        <button aria-pressed="false" aria-controls="route" data-case="invented">Cifra inventada por la IA</button>
+        <button aria-pressed="false" aria-controls="route" data-case="doubt">Retención dudosa → No lo sé</button>
+      </div>
+      <div id="route" data-reveal>
+        <div class="evidence">
+          <div>
+            <div class="label">Extracto bancario · Pág. 1 · Cita literal</div>
+            <blockquote id="quote">«Dividendo 400,00 € · Retención 76,00 €»</blockquote>
           </div>
-
-          <div class="scene" id="motor" role="group" aria-labelledby="engine-title" hidden>
-            <h2 id="engine-title">Del BOE a tu Renta, al céntimo</h2>
-            <div class="ledger paper">
-              <dl class="boxes">
-                <div><dt><code>0025</code> Trabajo neto</dt><dd data-cents="2800000">28.000,00 €</dd></div>
-                <div><dt><code>0040</code> Ahorro neto</dt><dd data-cents="40000">400,00 €</dd></div>
-                <div><dt><code>0150</code> Red. alquiler</dt><dd data-cents="0">0,00 €</dd></div>
-                <div><dt><code>0545</code> Cuota estatal</dt><dd data-cents="279350">2.793,50 €</dd></div>
-                <div><dt><code>0546</code> Autonómica</dt><dd data-cents="242262">2.422,62 €</dd></div>
-                <div><dt><code>0670</code> Resultado</dt><dd data-cents="-47388">−473,88 €</dd></div>
-              </dl>
-              <div class="saving">
-                <p>Con los gastos de custodia<br>te devuelven</p>
-                <strong>19,00 € más</strong>
-                <div>Sin gastos <b>454,88 €</b></div>
-                <div>Con gastos <b>473,88 €</b></div>
-              </div>
-            </div>
-            <p class="stamp">Catala · 725 módulos · Mismos datos, mismo resultado</p>
-          </div>
-
-          <div class="scene" id="salidas" role="group" aria-labelledby="delivery-title" hidden>
-            <h2 id="delivery-title">Listo para Hacienda</h2>
-            <div class="deliveries">
-              <div class="delivery paper">
-                <div class="document xml" aria-hidden="true">
-                  <span class="format xml">XML</span>
-                  <svg viewBox="0 0 36 28"><path d="m10 6-7 8 7 8m16-16 7 8-7 8M21 3l-6 22"></path></svg>
-                </div>
-                <strong>modelo100_2025.xml</strong>
-                <p>Validado contra Renta2025.xsd.<br>Para importar en Renta WEB.</p>
-              </div>
-              <div class="delivery paper">
-                <div class="document" aria-hidden="true">
-                  <span class="format">PDF</span>
-                  <svg viewBox="0 0 36 28"><path d="M2 4h20M2 11h32M2 17h32M2 23h18"></path></svg>
-                </div>
-                <strong>memoria_justificativa.pdf</strong>
-                <p>El cálculo, artículo por artículo<br>del BOE, por si te preguntan.</p>
-              </div>
-            </div>
-            <p class="stamp">En tu escritorio · Tú revisas y presentas</p>
+          <div>
+            <div class="label">Lo que ha leído tu IA</div>
+            <blockquote id="proposal">400,00 € de dividendo y 76,00 € retenidos.</blockquote>
           </div>
         </div>
-
-        <div class="transport" role="group" aria-label="Reproducción">
-          <button id="play" aria-label="Reproducir">
-            <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l13-8Z"></path></svg>
-            <svg id="pause-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path stroke-width="4" d="M8 5v14m8-14v14"></path></svg>
-          </button>
-          <button id="restart" aria-label="Reiniciar" title="Reiniciar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1.5 7M4 4v6h6"></path></svg>
-          </button>
-          <input type="range" min="0" max="24" step="0.01" value="0" id="position" aria-label="Posición en la demostración">
-          <span id="elapsed">0:00</span><span class="duration">/ 0:24</span>
+        <ol class="gates">
+          <li class="reveal" data-state="pass">
+            <span class="signal" aria-hidden="true">✓</span>
+            <h3>1. Cuadre con el PDF</h3><b>Coincide</b><p>El banco y la IA dicen 400,00 €.</p>
+          </li>
+          <li class="reveal" data-state="pass">
+            <span class="signal" aria-hidden="true">✓</span>
+            <h3>2. Coherencia</h3><b>Todo encaja</b><p>El 19 % del dividendo son los 76,00 € retenidos.</p>
+          </li>
+          <li class="reveal" data-state="pass">
+            <span class="signal" aria-hidden="true">✓</span>
+            <h3>3. Pregunta concreta</h3><b>Sin dudas</b><p>No hace falta pedirte más datos.</p>
+          </li>
+          <li class="reveal" data-state="warn">
+            <span class="signal" aria-hidden="true">!</span>
+            <h3>4. Confirmación final</h3><b>Pendiente</b><p>Revisa el efecto en euros antes de aceptar.</p>
+          </li>
+        </ol>
+        <div class="row decision">
+          <p id="verdict" role="status">Con la custodia, la devolución pasa de 454,88 € a 473,88 €. Falta tu confirmación expresa.</p>
+          <div class="actions">
+            <button class="btn" id="block" hidden>No lo sé (bloquear)</button>
+            <button class="btn" id="yes" hidden>Sí, fueron 14,00 €</button>
+            <button class="btn primary" id="confirm">Confirmar ejemplo</button>
+          </div>
         </div>
       </div>
-      <div class="chapters" role="group" aria-label="Saltar a un capítulo">
-        <button aria-pressed="true" aria-controls="documentos"><span>01</span>Documentos</button>
-        <button aria-pressed="false" aria-controls="controles"><span>02</span>Verificación</button>
-        <button aria-pressed="false" aria-controls="motor"><span>03</span>Cálculo</button>
-        <button aria-pressed="false" aria-controls="salidas"><span>04</span>Resultados</button>
+      <p class="note">Simulación sin datos personales. Puedes volver a elegir un escenario para empezar de nuevo. Si algo cambia, Quod vuelve a pedirte permiso.</p>
+    </section>
+
+    <section class="section" id="calculo">
+      <div class="heading">
+        <div class="chapter">03 / Anatomía de un cálculo · Madrid 2025</div>
+        <h2>De 32.000 € de sueldo a 473,88 € de devolución.</h2>
+        <p>Volvamos al caso de Ana con los datos verificados y la retención habitual. Esta simulación individual está calculada con Catala. Elige una fila para ver la operación y la norma aplicada.</p>
       </div>
-      <figcaption class="note">Ejemplo ficticio con respuestas simuladas. El cálculo de Quod es 100 % local.<br>Antes de abrir un PDF, comprueba si tu IA envía datos a la nube.</figcaption>
-    </figure>
-    <details class="transcript">
-      <summary>Leer el ejemplo paso a paso</summary>
-      <ol>
-        <li>Una asalariada de Madrid aporta su certificado laboral, el extracto del banco y su contrato de alquiler. Vive de alquiler y no cobra rentas por esa vivienda.</li>
-        <li>El banco indica que retuvo 14 € por 100 € de intereses. Quod esperaba 19 €. La titular comprueba la página, aclara la diferencia y confirma el resumen. Si responde «no lo sé», la partida se bloquea.</li>
-        <li>El banco también cobró 100 € de custodia de valores. Quod compara la devolución sin ese gasto (454,88 €) y con él (473,88 €). Los 19 € de ahorro ya están incluidos.</li>
-        <li>La titular guarda el XML para importarlo en Renta WEB y el PDF para justificar las cifras. Puede revisar ambos antes de presentar la declaración.</li>
-      </ol>
-    </details>
+      <div class="ledger" role="group" aria-label="Etapas del cálculo" data-reveal>
+        <button class="stage reveal" aria-controls="bruto" aria-pressed="false">
+          <span class="number">01</span>Ingresos brutos del trabajo<strong>32.000,00 €</strong>
+          <span class="bar" style="width:100%"></span>
+        </button>
+        <div class="explanation" id="bruto" hidden>
+          <span class="label">Ley del IRPF · Art. 17.1.a</span>
+          <h3>El sueldo antes de descontar nada</h3>
+          <span class="number">32.000,00 € de salario anual</span>
+          <p>Del certificado de empresa se toma todo lo que Ana ha ganado, incluidas las pagas extra. Lo que llega a la cuenta ya lleva descuentos.</p>
+          <p><b>Punto de partida.</b> Aquí aún no hay ahorro.</p>
+        </div>
+        <button class="stage reveal" aria-controls="trabajo" aria-pressed="false" style="--delay:.12s">
+          <span class="number">02</span>Tras los gastos deducibles<strong>28.000,00 €</strong>
+          <span class="bar" style="width:87.5%"></span>
+        </button>
+        <div class="explanation" id="trabajo" hidden>
+          <span class="label">Ley del IRPF · Art. 19.2.a y f</span>
+          <h3>Lo que cuenta por el trabajo</h3>
+          <span class="number">32.000 € − 2.000 € − 2.000 € = 28.000 €</span>
+          <p>Se restan las cotizaciones a la Seguridad Social y el gasto general que corresponde a Ana. Casilla 0025.</p>
+          <p><b>4.000 € menos de rendimiento.</b> La rebaja del impuesto depende de los tramos que veremos en la cuota.</p>
+        </div>
+        <button class="stage reveal" aria-controls="custodia" aria-pressed="true" style="--delay:.24s">
+          <span class="number">03</span>Capital mobiliario y custodia<strong>400,00 €</strong>
+          <span class="bar" style="width:1.25%"></span>
+        </button>
+        <div class="explanation" id="custodia">
+          <span class="label">Ley del IRPF · Arts. 25 y 26.1.a</span>
+          <h3>La comisión que cambió la cuenta</h3>
+          <span class="number">100 € + 400 € − 100 € = 400 €</span>
+          <p>Ana cobró intereses y dividendos. El banco certifica el gasto de custodia de valores. Al restarlo, el ahorro que tributa baja de 500 € a 400 €. Casilla 0040.</p>
+          <p><b>19,00 € más de devolución.</b> Sin ese gasto recibiría 454,88 €. Con él, 473,88 €.</p>
+        </div>
+        <button class="stage reveal" aria-controls="alquiler" aria-pressed="false" style="--delay:.36s">
+          <span class="number">04</span>Reducción por alquiler<strong>0,00 €</strong>
+          <span class="bar" style="width:0%"></span>
+        </button>
+        <div class="explanation" id="alquiler" hidden>
+          <span class="label">Ley del IRPF · Art. 23.2.d</span>
+          <h3>Quien cobra el alquiler</h3>
+          <span class="number">0 € cobrados → 0 € de reducción</span>
+          <p>Ana es inquilina. Esta reducción es para quien alquila una vivienda de su propiedad. En su caso no supone ahorro. Casilla 0150.</p>
+          <p><b>Variante aparte.</b> Si cobrase 6.000 € netos por una vivienda con derecho al 50 %, tributarían 3.000 €. Pagaría 360,12 € en vez de 1.194,12 € sin reducción. La diferencia sería de 834,00 €.</p>
+        </div>
+        <button class="stage reveal" aria-controls="cuotas" aria-pressed="false" style="--delay:.48s">
+          <span class="number">05</span>Cuota estatal y autonómica<strong>5.216,12 €</strong>
+          <span class="bar" style="width:16.300375%"></span>
+        </button>
+        <div class="explanation" id="cuotas" hidden>
+          <span class="label">Ley del IRPF · Arts. 63, 66, 74 y 76</span>
+          <h3>Dos partes de un mismo impuesto</h3>
+          <span class="number">2.793,50 € + 2.422,62 € = 5.216,12 €</span>
+          <p>Quod aplica los tramos estatales y los de Madrid (art. 1 del Decreto Legislativo 1/2010), tiene en cuenta el mínimo personal y calcula aparte el ahorro. Casillas 0545 y 0546.</p>
+          <p><b>La custodia ya está incluida.</b> Reduce cada cuota en 9,50 €.</p>
+        </div>
+        <button class="stage reveal" aria-controls="retenciones" aria-pressed="false" style="--delay:.6s">
+          <span class="number">06</span>Retenciones<strong>5.690,00 €</strong>
+          <span class="bar" style="width:17.78125%"></span>
+        </button>
+        <div class="explanation" id="retenciones" hidden>
+          <span class="label">Ley del IRPF · Arts. 99 y 79.e</span>
+          <h3>Lo que Ana ya adelantó</h3>
+          <span class="number">5.595 € + 76 € + 19 € = 5.690 €</span>
+          <p>La empresa retuvo 5.595 €. El banco, 76 € por los dividendos y 19 € por los intereses. Todo cuenta como impuesto ya pagado.</p>
+          <p><b>Es un anticipo.</b> Una retención mayor cambia la devolución, pero por sí sola no ahorra impuestos.</p>
+        </div>
+        <button class="stage reveal" aria-controls="resultado" aria-pressed="false" style="--delay:.72s">
+          <span class="number">07</span>A devolver<strong>473,88 €</strong>
+          <span class="bar" style="margin-left:16.300375%;width:1.480875%"></span>
+        </button>
+        <div class="explanation" id="resultado" hidden>
+          <span class="label">Ley del IRPF · Arts. 79 y 103</span>
+          <h3>Adelantó más de lo que debía</h3>
+          <span class="number">5.216,12 € − 5.690,00 € = −473,88 €</span>
+          <p>En la casilla 0670, el signo menos indica que a Ana le sale a devolver. Hacienda tendrá que revisar la declaración.</p>
+          <p><b>473,88 € de devolución.</b> Los 19,00 € de la custodia ya forman parte del resultado.</p>
+        </div>
+      </div>
+      <dl class="boxes" aria-label="Casillas de la declaración de Ana">
+        <div><dt><code>0025</code> Trabajo neto</dt><dd data-cents="2800000">28.000,00 €</dd></div>
+        <div><dt><code>0040</code> Ahorro neto</dt><dd data-cents="40000">400,00 €</dd></div>
+        <div><dt><code>0150</code> Red. alquiler</dt><dd data-cents="0">0,00 €</dd></div>
+        <div><dt><code>0545</code> Cuota estatal</dt><dd data-cents="279350">2.793,50 €</dd></div>
+        <div><dt><code>0546</code> Autonómica</dt><dd data-cents="242262">2.422,62 €</dd></div>
+        <div><dt><code>0670</code> Resultado</dt><dd data-cents="-47388">−473,88 €</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="salidas">
+      <div class="heading">
+        <div class="chapter">04 / Archivos en tu ordenador</div>
+        <h2>Uno para explicar. Otro para importar.</h2>
+        <p>Una vez confirmado un expediente compatible, puedes guardar estos dos archivos. Aquí ves fragmentos ilustrativos del caso de Ana.</p>
+      </div>
+      <div class="pair delivery" data-reveal>
+        <div class="reveal">
+          <div class="choices" id="pages" role="group" aria-label="Páginas de la memoria">
+            <button aria-pressed="true" aria-controls="cuerpo">Cuerpo jurídico para Hacienda</button>
+            <button aria-pressed="false" aria-controls="anexo">Anexo técnico SHA-256</button>
+          </div>
+          <article class="sheet" id="cuerpo">
+            <div class="label">IRPF 2025 · Declaración individual</div>
+            <h3>Memoria justificativa</h3>
+            <b>II. Rendimientos del capital mobiliario</b>
+            <p>Constan en el extracto bancario 100,00 € de intereses y 400,00 € de dividendos. Los gastos acreditados por el depósito de valores ascienden a 100,00 €.</p>
+            <p>En aplicación del artículo 26.1.a de la Ley 35/2006 se deduce dicho importe del rendimiento íntegro.</p>
+            <div class="row"><span>0040 · Rendimiento neto</span><strong>400,00 €</strong></div>
+          </article>
+          <article class="sheet" id="anexo" hidden>
+            <div class="label">IRPF 2025 · Trazabilidad</div>
+            <h3>Anexo técnico SHA-256</h3>
+            <b>Documento 02 · Extracto bancario</b>
+            <p>Página 1 · «Custodia de valores 100,00 €»</p>
+            <p>Huella ilustrativa abreviada<br><code>8a42c17e94bc…bf6a329d73e0</code></p>
+            <p>La huella se obtiene del archivo original. Permite comprobar si el PDF que conservas sigue siendo el mismo que se usó para calcular.</p>
+            <div class="row"><span>Referencia</span><strong>Casilla 0040</strong></div>
+          </article>
+          <p class="note"><code>justificante_irpf.pdf</code> · Conserva también los justificantes originales por si Hacienda te pide acreditar un gasto.</p>
+        </div>
+        <div class="reveal" style="--delay:.25s">
+          <h3>El XML del modelo 100</h3>
+          <p>El archivo sigue el formato oficial. Quod comprueba su estructura con <code>Renta2025.xsd</code>. La aceptación por la AEAT queda pendiente.</p>
+          <div class="xml">
+            <div class="number">modelo100_2025.xml</div>
+            <pre><code>&lt;Declaracion modelo="100" ejercicio="2025"
+  periodo="0A" versionxsd="1.02"&gt;
+  …
+  &lt;CINTEST&gt;2793.50&lt;/CINTEST&gt;
+  &lt;CINTAUT&gt;2422.62&lt;/CINTAUT&gt;
+  …
+  &lt;RESULTADO&gt;<b>-473.88</b>&lt;/RESULTADO&gt;
+  …
+&lt;/Declaracion&gt;</code></pre>
+          </div>
+          <h3>Cómo llevarlo a Renta WEB</h3>
+          <ol>
+            <li>En la sede de la AEAT entra en IRPF y elige «Presentación mediante fichero».</li>
+            <li>Identifícate tú. Pulsa «Importar XML» y selecciona el archivo en tu ordenador.</li>
+            <li>Revisa el resumen y valida la declaración. Solo tú decides si la presentas.</li>
+          </ol>
+          <p class="note">No compartas contraseñas ni certificados con tu IA ni con Quod.</p>
+        </div>
+      </div>
+    </section>
 
     <section class="section split" id="instalacion">
       <div>
+        <div class="chapter">05 / Instalación</div>
         <h2>Instala Quod en tu IA en 1 minuto</h2>
         <p>Elige tu asistente y pega un solo bloque en la Terminal. Necesitas Linux o macOS, Git y Nix con <span lang="en">flakes</span>. La primera descarga y compilación pueden tardar más.</p>
         <p><a href="https://github.com/PabloPC05/quod/blob/main/docs/INSTALACION_IA.md">Guía de instalación y desinstalación</a></p>
@@ -530,7 +717,9 @@ procesos que hayas iniciado y borra los temporales al terminar.
     </section>
 
     <section class="section" id="capacidades">
+      <div class="chapter">06 / Cobertura y límites</div>
       <h2>Qué puedes revisar hoy</h2>
+      <p class="heading">El alcance depende del año, de dónde vives y del tipo de ingreso. Poder simular una operación no implica que puedas exportar la declaración completa.</p>
       <dl class="scope">
         <div>
           <dt>IRPF 2025<br>Madrid y Galicia</dt>
@@ -556,7 +745,7 @@ procesos que hayas iniciado y borra los temporales al terminar.
     </section>
 
     <section class="section" id="cobertura">
-      <h2>Qué está comprobado</h2>
+      <h2>Cómo se comprueba cada regla</h2>
       <p>Quod traduce normas del BOE y fuentes forales a Catala, un lenguaje que permite ejecutar sus reglas. Con los mismos datos, el resultado se repite al céntimo.</p>
       <dl class="metrics">
         <div><dt>Módulos Catala</dt><dd>725</dd></div>
@@ -568,7 +757,6 @@ procesos que hayas iniciado y borra los temporales al terminar.
           <h3>Honestidad técnica</h3>
           <p>A 29 de diciembre de 2026, los 725 módulos Catala cubren 1.006 de las 7.259 reglas de cálculo identificadas en las normas estudiadas (13,9 %). Quod prueba el motor en OCaml, Python y C.</p>
           <p><a href="https://github.com/PabloPC05/quod/blob/main/docs/COVERAGE.md">Matriz de cobertura</a> · <a href="https://github.com/PabloPC05/quod/blob/main/docs/API_LOCAL.md">API local</a></p>
-          <p id="paper">Artículo técnico de Pablo · Pendiente de publicación en su blog.</p>
         </div>
         <div class="stack">
           <div>
@@ -582,10 +770,18 @@ procesos que hayas iniciado y borra los temporales al terminar.
           <div>
             <h3>La última revisión es tuya</h3>
             <p>Quod no presenta declaraciones. <code>Renta2025.xsd</code> comprueba la estructura del XML. La aceptación en Renta WEB depende del expediente. El PDF explica las decisiones y contiene huellas SHA-256 de los justificantes.</p>
-            <p>Los nombres de archivo de la demo son ilustrativos. La terminal genera <code>justificante_irpf.pdf</code>. El flujo de 2025 deja fuera las otras 13 CCAA de régimen común, el IRNR y el rescate de pensiones de la DT 12.ª.</p>
+            <p>Quod no cruza tus documentos con los datos fiscales descargados de la AEAT. El flujo de 2025 deja fuera las otras 13 CCAA de régimen común, el IRNR y el rescate de pensiones de la DT 12.ª.</p>
           </div>
         </div>
       </div>
+      <aside class="row" id="paper">
+        <div>
+          <div class="label">Blog · Pendiente de publicación</div>
+          <h3>Artículo técnico de Pablo</h3>
+          <p>Cómo se convierte una norma del BOE en una regla ejecutable y qué demuestran las pruebas con casos oficiales.</p>
+        </div>
+        <a href="https://github.com/PabloPC05/quod/blob/main/docs/VISION.md">Leer la visión del proyecto →</a>
+      </aside>
     </section>
   </main>
   <footer>
@@ -595,179 +791,129 @@ procesos que hayas iniciado y borra los temporales al terminar.
   </footer>
   <script>
     const byId = id => document.getElementById(id);
-    const chapters = [...document.querySelectorAll('.chapters button')];
-    const scenes = chapters.map(button => byId(button.getAttribute('aria-controls')));
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const position = byId('position');
-    const duration = Number(position.max);
-    const chapterLength = duration / scenes.length;
-    const play = byId('play');
-    const prompt = byId('prompt');
-    const question = prompt.textContent;
-    const amounts = document.querySelectorAll('[data-cents]');
-    const euros = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+    if ('IntersectionObserver' in window && !reducedMotion.matches) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('entered');
+          observer.unobserve(entry.target);
+        }
+      }, { threshold: .12 });
+      document.querySelectorAll('[data-reveal]').forEach(section => observer.observe(section));
+    }
+
+    // Los botones nativos también admiten Tab, Intro y espacio.
+    function selector(group, activate) {
+      const buttons = [...group.querySelectorAll('button')];
+      function select(button) {
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+        activate(button, buttons);
+      }
+      buttons.forEach((button, index) => {
+        button.addEventListener('click', () => select(button));
+        button.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault();
+          const delta = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+          const next = buttons[(index + delta + buttons.length) % buttons.length];
+          next.focus();
+          select(next);
+        });
+      });
+      return select;
+    }
+
+    function showPanel(button, buttons) {
+      for (const other of buttons) {
+        byId(other.getAttribute('aria-controls')).hidden = other !== button;
+      }
+    }
+    selector(byId('pages'), showPanel);
+    const selectStage = selector(document.querySelector('.ledger'), showPanel);
+    const widePointer = matchMedia('(min-width: 901px) and (hover: hover)');
+    document.querySelectorAll('.stage').forEach(button => {
+      button.addEventListener('mouseenter', () => {
+        if (widePointer.matches) selectStage(button);
+      });
+      button.addEventListener('focus', () => selectStage(button));
+    });
+
+    const route = byId('route');
+    const gates = [...route.querySelectorAll('li')];
     const verdict = byId('verdict');
-    let time = 0;
-    let chapter = -1;
-    let playing = false;
-    let frame;
-    let previous;
+    const initial = route.cloneNode(true);
     let blocked = false;
 
-    // One clock drives the scrubber, the typed text, the decisions and every keyframe.
-    const tracks = scenes.map(() => []);
-    function track(index, selector, start, length, frames) {
-      const animation = scenes[index].querySelector(selector).animate(frames, {
-        duration: length * 1000, easing: 'cubic-bezier(.22,.74,.28,1)', fill: 'both'
-      });
-      animation.pause();
-      tracks[index].push({ animation, start, length });
-    }
-    const rise = [{ transform: 'translateY(2.5cqw)', opacity: .25 }, { transform: 'none', opacity: 1 }];
-    const fileTimes = [1.35, 2.05, 2.75];
-    fileTimes.forEach((start, i) => {
-      track(0, '.file:nth-child(' + (i + 1) + ')', start, .85, [
-        { opacity: 1 },
-        { opacity: 1, transform: 'translateY(-1.6cqw) scale(1.04)', offset: .19 },
-        { opacity: 0, transform: 'translate(' + (-31 + (1 - i) * 20) + 'cqw, 21cqw) scale(.12)' }
-      ]);
-    });
-    for (const selector of ['.composer', '.stamp']) {
-      track(0, selector, 3.32, .85, [{ transform: 'none' }, { transform: 'translateY(-10cqw)' }]);
-    }
-    track(0, '.send', 4.9, .65, [{ transform: 'none' }, { transform: 'scale(.82)' }, { transform: 'none' }]);
-    track(1, '.review', 0, .45, rise);
-    track(1, '.checks', .55, .55, rise);
-    track(1, '.choices', 1.1, .52, rise);
-    track(2, '.ledger', 0, .54, rise);
-    track(2, '.saving', 2.2, .8, [{ opacity: 0, transform: 'translateX(5cqw)' }, { opacity: 1, transform: 'none' }]);
-    track(3, '.delivery:first-child', .1, .8, rise);
-    track(3, '.delivery:last-child', .8, .8, rise);
-    track(3, '.stamp', 1.55, .8, rise);
-
-    function review(local) {
-      const answered = local >= 3.6 && !blocked;
-      const confirmed = local >= 5.1 && !blocked;
-      byId('yes').classList.toggle('selected', answered);
-      byId('block').classList.toggle('selected', blocked);
-      byId('confirm').hidden = !answered;
-      byId('confirm').classList.toggle('selected', confirmed);
-      verdict.className = 'verdict' + (blocked ? ' stop' : confirmed ? ' done' : '');
-      const label = blocked ? 'Bloqueado · Aclara la retención antes de continuar'
-        : confirmed ? '4. Resumen confirmado por el titular'
-        : answered ? '4. Revisa y confirma el resumen'
-        : '4. Falta tu confirmación expresa';
-      if (verdict.textContent !== label) verdict.textContent = label;
+    function gate(index, state, title, detail) {
+      const step = gates[index];
+      step.dataset.state = state;
+      step.querySelector('.signal').textContent = { pass: '✓', stop: '×', warn: '!', wait: '·' }[state];
+      step.querySelector('b').textContent = title;
+      step.querySelector('p').textContent = detail;
     }
 
-    function draw() {
-      const index = Math.min(Math.floor(time / chapterLength), scenes.length - 1);
-      if (index !== chapter) {
-        chapter = index;
-        chapters.forEach((button, i) => {
-          button.setAttribute('aria-pressed', String(i === index));
-          scenes[i].hidden = i !== index;
+    function decision(message, ...actions) {
+      verdict.textContent = message;
+      for (const button of route.querySelectorAll('button')) {
+        button.hidden = !actions.includes(button.id);
+      }
+    }
+
+    selector(byId('cases'), button => {
+      const scenario = button.dataset.case;
+      blocked = scenario === 'invented';
+      route.classList.remove('entered');
+      if (scenario === 'dividend') {
+        for (const id of ['quote', 'proposal']) byId(id).textContent = initial.querySelector('#' + id).textContent;
+        initial.querySelectorAll('li').forEach((step, index) => {
+          gate(index, step.dataset.state, step.querySelector('b').textContent, step.querySelector('p').textContent);
         });
+        decision(initial.querySelector('#verdict').textContent, 'confirm');
+      } else if (blocked) {
+        byId('quote').textContent = '«Dividendo 400,00 € · Retención 76,00 €»';
+        byId('proposal').textContent = '900,00 € de dividendo y 76,00 € retenidos.';
+        gate(0, 'stop', 'No coincide', 'La IA ha añadido 500,00 € que no aparecen en la página.');
+        gate(1, 'wait', 'Sin revisar', 'Primero hay que corregir la lectura.');
+        gate(2, 'wait', 'Sin pregunta', 'Tu respuesta no puede sustituir la prueba.');
+        gate(3, 'wait', 'Sin resumen', 'No se calcula con esa cifra.');
+        decision('Partida bloqueada. Revisa el original y vuelve a empezar con el importe documentado.');
+      } else {
+        byId('quote').textContent = '«Intereses 100,00 € · Retención 14,00 €»';
+        byId('proposal').textContent = '100,00 € de intereses y 14,00 € retenidos.';
+        gate(0, 'pass', 'Coincide', 'Ambas cifras constan en la página.');
+        gate(1, 'warn', 'Retención inusual', 'En este caso se esperaban 19,00 €, pero figuran 14,00 €.');
+        gate(2, 'warn', 'Te toca', '¿El banco te retuvo solo 14,00 €?');
+        gate(3, 'wait', 'En espera', 'Antes hay que aclarar la diferencia.');
+        decision('Comprueba el extracto. Si no puedes asegurarlo, elige «No lo sé».', 'yes', 'block');
       }
-      const local = time - index * chapterLength;
-      // Show a readable still when jumping to a chapter while paused.
-      const still = reducedMotion.matches || (!playing && local === 0);
-      const t = still ? [0, 2, 5, 5][index] : local;
-      for (const { animation, start, length } of tracks[index]) {
-        animation.currentTime = 1000 * Math.min(length, Math.max(0, t - start));
+      if (!reducedMotion.matches) {
+        // Reinicia la secuencia completa aunque se repita el mismo escenario.
+        void route.offsetWidth;
+        route.classList.add('entered');
       }
-      if (index === 0) {
-        const count = still ? question.length : Math.floor(12 + local * 10);
-        const line = question.slice(0, count);
-        if (prompt.textContent !== line) prompt.textContent = line;
-        const attached = fileTimes.filter(start => local >= start + .6).length;
-        const label = (still ? 3 : attached) + ' PDF';
-        if (byId('attached').textContent !== label) byId('attached').textContent = label;
-      } else if (index === 1) {
-        review(local);
-      } else if (index === 2) {
-        amounts.forEach((node, i) => {
-          const progress = Math.min(1, Math.max(0, (t - i * .2) / 1.45));
-          const value = Number(node.dataset.cents) * (1 - (1 - progress) ** 3);
-          const amount = euros.format(Math.round(value) / 100) + ' €';
-          if (node.textContent !== amount) node.textContent = amount;
-        });
-      }
-      position.value = time;
-      position.style.setProperty('--progress', (time / duration * 100) + '%');
-      const elapsed = '0:' + String(Math.floor(time)).padStart(2, '0');
-      if (byId('elapsed').textContent !== elapsed) byId('elapsed').textContent = elapsed;
-    }
-
-    function tick(now) {
-      if (previous !== undefined) time = (time + (now - previous) / 1000) % duration;
-      previous = now;
-      draw();
-      frame = requestAnimationFrame(tick);
-    }
-    function playback(run) {
-      cancelAnimationFrame(frame);
-      previous = undefined;
-      playing = run;
-      play.setAttribute('aria-label', run ? 'Pausar' : 'Reproducir');
-      play.title = play.getAttribute('aria-label');
-      byId('play-icon').toggleAttribute('hidden', run);
-      byId('pause-icon').toggleAttribute('hidden', !run);
-      if (run) frame = requestAnimationFrame(tick);
-    }
-    function seek(seconds) {
-      blocked = false;
-      previous = undefined;
-      time = seconds;
-      draw();
-    }
-    play.addEventListener('click', () => {
-      if (blocked) {
-        byId('yes').focus();
-        return;
-      }
-      if (time === duration) seek(0);
-      playback(!playing);
-    });
-    byId('restart').addEventListener('click', () => {
-      seek(0);
-      playback(!reducedMotion.matches);
-    });
-    position.addEventListener('input', () => seek(Number(position.value)));
-    chapters.forEach((button, i) => {
-      button.addEventListener('click', () => seek(i * chapterLength));
-      button.addEventListener('keydown', event => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        event.preventDefault();
-        const next = chapters[(i + (event.key === 'ArrowRight' ? 1 : -1) + chapters.length) % chapters.length];
-        next.focus();
-        next.click();
-      });
     });
     byId('block').addEventListener('click', () => {
-      playback(false);
       blocked = true;
-      draw();
+      gate(2, 'stop', 'No lo sé', 'La retención queda sin confirmar.');
+      gate(3, 'wait', 'Bloqueada', 'No se puede cerrar el cálculo.');
+      decision('Partida bloqueada. Consulta al banco antes de usar esa retención.');
     });
     byId('yes').addEventListener('click', () => {
-      playback(false);
-      seek(chapterLength + 3.75);
-      byId('confirm').focus();
+      if (blocked) return;
+      if (byId('yes').hidden) return;
+      gate(2, 'pass', 'Aclarado', 'Has verificado los 14,00 € del banco.');
+      gate(3, 'warn', 'Pendiente', 'Con 5,00 € menos retenidos, te devuelven 5,00 € menos.');
+      decision('La devolución pasa de 473,88 € a 468,88 €. Falta tu confirmación expresa.', 'confirm');
     });
     byId('confirm').addEventListener('click', () => {
       if (blocked) return;
-      seek(chapterLength + 5.25);
-      if (reducedMotion.matches) seek(2 * chapterLength);
-      play.focus();
-      playback(!reducedMotion.matches);
+      if (byId('confirm').hidden) return;
+      const dividend = byId('cases').querySelector('[aria-pressed="true"]').dataset.case === 'dividend';
+      const amount = dividend ? '473,88 €' : '468,88 €';
+      gate(3, 'pass', 'Confirmado', 'Has aceptado el resumen de este ejemplo.');
+      decision('Resultado del ejemplo confirmado. A devolver ' + amount + '. No se ha enviado nada a Hacienda.');
     });
-    reducedMotion.addEventListener('change', () => {
-      if (reducedMotion.matches) playback(false);
-      draw();
-    });
-    document.addEventListener('visibilitychange', () => { previous = undefined; });
-    playback(!reducedMotion.matches);
-    draw();
 
     const client = byId('client');
     const install = byId('install-code');
