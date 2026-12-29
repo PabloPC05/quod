@@ -19,8 +19,8 @@ dependencies = [
 quod = "engine.quod_main:main"
 
 [tool.setuptools]
-packages = ["engine", "engine.api", "engine.ingest", "skills.quod", "scripts"]
+packages = ["engine", "engine.accounting", "engine.api", "engine.ingest", "engine.verifactu", "skills.quod", "scripts"]
 
 [tool.setuptools.package-data]
-engine = ["schema/modelo100/2025/*", "templates/*.tex"]
+engine = ["schema/modelo100/2025/*", "templates/*.tex", "api/static/*.html"]
 "skills.quod" = ["SKILL.md"]
