@@ -1,0 +1,113 @@
+{
+  "manual": "AEAT, Manual práctico de Sociedades 2025, edición de 26/08/2026",
+  "pdf_sha256": "e0a6cafed7875e169cbf53df91f8baf01692c4ea6986105322ca03f47ddd813f",
+  "units": "Céntimos enteros salvo porcentajes, ejercicios y literales del PDF. Los cuadros de gastos financieros están en millones de euros.",
+  "scope": "Contraste parcial con src/lis/2026. Se conserva el ejercicio del ejemplo. Solo se comparan operaciones comunes a ambos ejercicios o filas de 2026 del propio Manual. Cada literal identifica cifras publicadas, con espacios de tabla normalizados.",
+  "mapping": {
+    "Lis_value_corrections": "Art. 12.1.a. Máximo lineal anual antes de incentivos. En L la columna contable usa expresamente el máximo de tablas. En S se toma la línea del 12 % previa a los arts. 102 y 103.",
+    "Lis_non_deductible_expenses": "Art. 15.c. Se introduce el recargo efectivamente contabilizado tras la reducción. El INCN no interviene en esta clase de gasto.",
+    "Lis_related_party_transactions": "Art. 16. Años completos, sin excepciones. Solo gasto del propio período [01256] y [01257], y en B el límite no consumido publicado. El scope no recibe arrastres previos.",
+    "Lis_loss_offset": "Solo resto de actividades [00564], [01890], saldo futuro del desglose y comprobación aritmética de [01577]. Se mantiene la asignación del Manual. El régimen especial [01887] queda fuera. Para el INCN no superior a 20 M€ se comprueban ambos tramos posibles en el extremo y un céntimo por debajo. Son representantes técnicos, no cifras declaradas. En C el enunciado menciona 2025 para la pérdida, los desgloses de las pp. 786 y 789 la sitúan en 2024.",
+    "Lis_taxable_base": "Resultado [00500], sin diferencias en los cuadros de cuota mínima, o con la corrección [01572] del traslado. Se certifican los ajustes y la compensación del ejemplo. En el traslado la AEAT publica la base sin BIN y se comprueba también el cálculo separado.",
+    "Lis_tax_rate": "Cuota mínima, ejemplos A y B. El INCN supera 20 M€. Se representa con el primer céntimo superior, sin atribuir esa cifra a la AEAT. Ambas sociedades tributan al tipo general, sin ERD ni nueva creación. Los dos ejemplos solo contrastan la misma rama del 25 %, sin validar escalas transitorias.",
+    "Lis_gross_tax": "Cuota íntegra [00562] antes de deducciones y tributación mínima. No se contrasta la cuota líquida ni se infieren deducciones nulas."
+  },
+  "cases": [
+    {
+      "id": "Recargo_A",
+      "section": "Cap. 5, Correcciones permanentes positivas, entidad A, 2025, pp. 201-202",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=202",
+      "literal": "2025 - 150 0 + 150 Casilla [01815]",
+      "inputs": {"surcharge": 15000},
+      "expected": {"deductible": 0, "01815": 15000}
+    },
+    {
+      "id": "Maquinaria_C",
+      "section": "Cap. 5, Correcciones temporarias positivas con origen en el ejercicio, sociedad C, columna fiscal de 2026, p. 206",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=206",
+      "literal": "200.000 x 12% = 24.000",
+      "inputs": {"asset_class": "Machinery", "asset_value": 20000000},
+      "expected": {"maximum_linear_depreciation": 2400000}
+    },
+    {
+      "id": "Ordenador_L",
+      "section": "Cap. 10, ERD, amortización acelerada, ejemplo 1, sociedad L, máximo lineal contable de 2026, p. 632",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=632",
+      "literal": "6.000 x 25% = 1.500",
+      "inputs": {"asset_class": "DataProcessingEquipment", "asset_value": 600000},
+      "expected": {"maximum_linear_depreciation": 150000}
+    },
+    {
+      "id": "Maquinaria_S",
+      "section": "Cap. 10, ERD, amortización acelerada, ejemplo 2, entidad S, coeficiente máximo de tablas de 2025, pp. 633-634",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=634",
+      "literal": "500.000 x 0,12 = 60.000",
+      "inputs": {"asset_class": "Machinery", "asset_value": 50000000},
+      "expected": {"maximum_linear_depreciation": 6000000}
+    },
+    {
+      "id": "Financieros_A",
+      "section": "Cap. 5, Limitación en la deducibilidad de gastos financieros, ejemplo 1, entidad A, año 0, pp. 294-296",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=295",
+      "literal": "GF deducibles = 30 millones € / GF pendientes de deducir = 50 millones €",
+      "inputs": {"operating_profit": 10000000000, "01248": 8000000000},
+      "expected": {"01256": 3000000000, "01257": 5000000000}
+    },
+    {
+      "id": "Financieros_B",
+      "section": "Cap. 5, Limitación en la deducibilidad de gastos financieros, ejemplo 2, entidad B, año 0, pp. 296-297",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=296",
+      "literal": "[01256] 20 10 60 / [01257] 0 0 0 / Límite del BO no consumido en el año 0 = 10 millones €",
+      "inputs": {"operating_profit": 10000000000, "01248": 2000000000},
+      "expected": {"01256": 2000000000, "01257": 0, "unused_limit": 1000000000}
+    },
+    {
+      "id": "Financieros_C",
+      "section": "Cap. 5, Limitación en la deducibilidad de gastos financieros, ejemplo 3, entidad C, año 1, pp. 297-299",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=298",
+      "literal": "[01248] 0,8 1,1 0,8 / [01256] 0,8 1 0,8 / [01257] 0 0,1 0",
+      "inputs": {"operating_profit": 200000000, "01248": 110000000},
+      "expected": {"01256": 100000000, "01257": 10000000}
+    },
+    {
+      "id": "Minima_A",
+      "section": "Cap. 6, Cuota líquida mínima (00619), ejemplo 1, sociedad A, liquidación 2025, pp. 403-407",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=407",
+      "literal": "[00550] 2.000.000 / [00552] 2.000.000 / Tipo de gravamen 25% / [00562] 500.000",
+      "inputs": {"00500": 200000000, "00547": 0, "turnover_above": 2000000000},
+      "expected": {"00550": 200000000, "00552": 200000000, "percent": 25, "00562": 50000000}
+    },
+    {
+      "id": "Minima_B",
+      "section": "Cap. 6, Cuota líquida mínima (00619), ejemplo 2, sociedad B, liquidación 2025, pp. 407-412",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=412",
+      "literal": "[00550] 1.000.000 / [00552] 1.000.000 / Tipo de gravamen 25% / [00562] 250.000",
+      "inputs": {"00500": 100000000, "00547": 0, "turnover_above": 2000000000},
+      "expected": {"00550": 100000000, "00552": 100000000, "percent": 25, "00562": 25000000}
+    },
+    {
+      "id": "Traslado_A",
+      "section": "Cap. 6, Opción de fraccionamiento en supuestos de cambios de residencia, sociedad A, 2025, pp. 538-539",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=539",
+      "literal": "Base imponible: 65.000 euros / Base imponible: 60.000 euros",
+      "inputs": {"00500": 6000000, "01572": 500000},
+      "expected": {"with_adjustment": 6500000, "without_adjustment": 6000000}
+    },
+    {
+      "id": "Naviera_B",
+      "section": "Cap. 12, Buques y empresas navieras en Canarias, compensación de BIN, ejemplo 2, B, resto de actividades 2025, pp. 778 y 781-783",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=782",
+      "literal": "[00564] 5.000.000 / [01890] 2.000.000 / [01577] 3.000.000 / -2.000.000 2.000.000 0",
+      "inputs": {"00564": 500000000, "turnover_at_most": 2000000000, "generation_year": 2024, "pending": 200000000},
+      "expected": {"01890": 200000000, "remaining": 0, "01577": 300000000}
+    },
+    {
+      "id": "Naviera_C",
+      "section": "Cap. 12, Buques y empresas navieras en Canarias, compensación de BIN, ejemplo 3, C, resto de actividades 2025, pp. 784 y 786-789",
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf#page=787",
+      "literal": "[00564] 9.000.000 / [01890] 2.000.000 / [01577] 7.000.000 / - 2.000.000 2.000.000 0",
+      "inputs": {"00564": 900000000, "turnover_at_most": 2000000000, "generation_year": 2024, "pending": 200000000},
+      "expected": {"01890": 200000000, "remaining": 0, "01577": 700000000}
+    }
+  ]
+}
