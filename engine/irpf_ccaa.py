@@ -7,13 +7,64 @@ de sus interfaces.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Any
 
 import vertical_catala as vc
+from vertical_states import Evidence
 
 CCAA = "ccaa_2026"
+
+# La clave es la salida monetaria del scope. El llamador solo selecciona deducciones
+# de su territorio y no puede indicar un módulo, una salida arbitraria o un importe.
+DEDUCTIONS = {
+    "MD": {
+        "primary_residence_lease_deduction": ("Madrid_housing_lease_deductions", "MadridPrimaryResidenceLeaseDeduction"),
+        "birth_or_adoption_deduction": ("Madrid_birth_and_adoption_deductions", "MadridBirthOrAdoptionDeduction"),
+        "international_adoption_deduction": ("Madrid_birth_and_adoption_deductions", "MadridInternationalAdoptionDeduction"),
+        "birth_or_adoption_housing_deduction": (
+            "Madrid_deferred_housing_deductions", "MadridBirthOrAdoptionHousingDeduction",
+        ),
+        "education_expenses_deduction": ("Madrid_education_deductions", "MadridEducationExpensesDeduction"),
+        "studies_loan_interest_deduction": ("Madrid_studies_deductions", "MadridStudiesLoanInterestDeduction"),
+        "young_studies_deduction": ("Madrid_studies_deductions", "MadridYoungStudiesDeduction"),
+        "new_entity_investment_deduction": ("Madrid_investment_deductions", "MadridNewEntityInvestmentDeduction"),
+        "household_employee_contributions_deduction": (
+            "Madrid_education_deductions", "MadridHouseholdEmployeeContributionsDeduction",
+        ),
+        "ascendants_care_deduction": ("Madrid_ascendants_and_selfemployment_deductions", "MadridAscendantsCareDeduction"),
+        "family_foster_care_deduction": ("Madrid_foster_care_deductions", "MadridFamilyFosterCareDeduction"),
+        "unpaid_elderly_foster_care_deduction": ("Madrid_foster_care_deductions", "MadridUnpaidElderlyFosterCareDeduction"),
+        "donations_deduction": ("Madrid_donations_deduction", "MadridDonationsDeduction"),
+    },
+    "GA": {
+        "primary_residence_rent_deduction": ("Galicia_care_and_rent_deductions", "GaliciaPrimaryResidenceRentDeduction"),
+        "birth_or_adoption_deduction": ("Galicia_birth_deduction", "GaliciaBirthOrAdoptionDeduction"),
+        "school_materials_deduction": ("Galicia_school_materials_deduction", "GaliciaSchoolMaterialsDeduction"),
+        "new_company_investment_deduction": ("Galicia_new_company_deductions", "GaliciaNewCompanyInvestmentDeduction"),
+        "new_company_financing_deduction": ("Galicia_new_company_deductions", "GaliciaNewCompanyFinancingDeduction"),
+        "childcare_deduction": ("Galicia_care_and_rent_deductions", "GaliciaChildcareDeduction"),
+        "disabled_senior_assistance_deduction": (
+            "Galicia_assistance_and_internet_deductions", "GaliciaDisabledSeniorAssistanceDeduction",
+        ),
+        "foster_care_deduction": ("Galicia_family_deductions", "GaliciaFosterCareDeduction"),
+        "research_donations_deduction": ("Galicia_donations_and_agrarian_deductions", "GaliciaResearchDonationsDeduction"),
+    },
+}
+
+Facts = Mapping[str, Any]
+DeductionFacts = Mapping[str, Facts | list[Facts]]
+
+
+@dataclass(frozen=True)
+class SettlementWithDeductions:
+    settlement: Any
+    deduction_evidence: tuple[Evidence, ...]
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.settlement, name)
 
 
 @dataclass(frozen=True)
@@ -187,18 +238,92 @@ def personal_minimum(
     return result.regional_personal_and_family_allowance
 
 
+def _input_names(backend: Any, module: str, scope: str) -> set[str]:
+    if hasattr(backend, "scope_spec"):
+        return set(backend.scope_spec(module, scope, CCAA).input_names)
+    generated = backend.module(module, CCAA)
+    struct = getattr(generated, f"{scope}In")
+    return {name[:-3] if name.endswith("_in") else name for name in struct.fields}
+
+
 def _scope_inputs(backend: Any, module: str, scope: str, candidates: dict[str, Any]) -> dict[str, Any]:
     """Select inputs from the generated Catala declaration and reject unknown requirements."""
-    if hasattr(backend, "scope_spec"):
-        names = set(backend.scope_spec(module, scope, CCAA).input_names)
-    else:
-        generated = backend.module(module, CCAA)
-        struct = getattr(generated, f"{scope}In")
-        names = {name[:-3] if name.endswith("_in") else name for name in struct.fields}
+    names = _input_names(backend, module, scope)
     missing = names - candidates.keys()
     if missing:
         raise backend.ScopeError(f"{module}.{scope}: el enrutador no tiene hechos para: {', '.join(sorted(missing))}")
     return {name: candidates[name] for name in names}
+
+
+def _deduction_inputs(
+    backend: Any, code: str, required: set[str],
+    common: Facts, madrid_income: Facts | None,
+) -> dict[str, Any]:
+    """Calcula una vez los límites compartidos que necesitan las deducciones solicitadas."""
+    if code == "GA" and "regional_gross_tax" in required:
+        module, scope = "Galicia_scale", "GaliciaGrossTax"
+        gross = backend.run(module, scope, CCAA, **_scope_inputs(backend, module, scope, common))
+        return {"regional_gross_tax": gross.regional_gross_tax}
+    if code != "MD":
+        return {}
+
+    limits = (
+        "articles_6_7_8_income_limit_met", "article_4_income_limit_met",
+        "family_unit_income_limit_met", "articles_10_to_13_bis_income_limit_met", "donations_base_limit",
+    )
+    if madrid_income is None:
+        if required.intersection(limits):
+            raise ValueError("faltan los hechos de madrid_income para MadridDeductionsIncomeLimits")
+        return {}
+    result = backend.run(
+        "Madrid_deduction_limits", "MadridDeductionsIncomeLimits", CCAA,
+        general_taxable_base=common["general_taxable_base"],
+        savings_taxable_base=common["savings_taxable_base"],
+        **madrid_income,
+    )
+    return {**madrid_income, **{name: getattr(result, name) for name in limits}}
+
+
+def _validate_deductions(code: str, deductions: DeductionFacts) -> None:
+    if code not in DEDUCTIONS:
+        raise ValueError(f"deducciones autonómicas no conectadas para {code}")
+    if not isinstance(deductions, Mapping):
+        raise ValueError("regional_deductions debe ser un mapa de deducciones y hechos")
+    unknown = deductions.keys() - DEDUCTIONS[code].keys()
+    if unknown:
+        raise ValueError(f"deducciones no conectadas para {code}: {', '.join(sorted(map(str, unknown)))}")
+    # Los hechos agregados de los apartados 9 y 10 no identifican las inversiones.
+    # Sin esa identificación no se puede descartar que se deduzca dos veces la misma.
+    if {"new_company_investment_deduction", "new_company_financing_deduction"} <= deductions.keys():
+        raise ValueError("GA: elige una sola deducción por inversión o financiación de la nueva empresa")
+
+
+def _evaluate_deductions(
+    backend: Any, code: str, deductions: DeductionFacts,
+    common: Facts, madrid_income: Facts | None,
+) -> tuple[list[Any], tuple[Evidence, ...]]:
+    names = {output: _input_names(backend, *DEDUCTIONS[code][output]) for output in deductions}
+    shared = _deduction_inputs(backend, code, set().union(*names.values()), common, madrid_income)
+    amounts = []
+    evidence = []
+    for output, facts in deductions.items():
+        module, scope = DEDUCTIONS[code][output]
+        inputs = {name: shared[name] for name in names[output] & shared.keys()}
+        # Galicia calcula por hijo. Los demás scopes ya agregan sus hechos y aplican
+        # el tope anual en una sola invocación.
+        cases = facts if scope == "GaliciaBirthOrAdoptionDeduction" and isinstance(facts, list) else [facts]
+        if not cases:
+            raise ValueError(f"{scope}: falta al menos un hijo")
+        for case in cases:
+            if not isinstance(case, Mapping):
+                raise ValueError(f"{scope}: se esperaba un mapa de hechos")
+            if case.keys() & inputs.keys():
+                raise ValueError(f"{scope}: no se pueden sustituir las entradas calculadas o compartidas")
+            result = backend.run(module, scope, CCAA, **inputs, **case)
+            amounts.append(getattr(result, output))
+            evidence.append(backend.reading(module, scope, result, output).evidence("Deducción autonómica"))
+
+    return amounts, tuple(evidence)
 
 
 def evaluate(
@@ -211,14 +336,26 @@ def evaluate(
     food_annuities_to_children: Any | None = None,
     children_entitled_to_descendants_allowance: Any | None = None,
     article_68_2_to_68_5_deductions: Any | None = None,
+    regional_deductions: DeductionFacts | None = None,
+    madrid_income: Facts | None = None,
     backend: Any = vc,
 ) -> tuple[Route, Any]:
-    """Evalúa el cierre autonómico real; rentas y deducciones sin hechos se envían como cero."""
+    """Evalúa el cierre de 2026. Sin deducciones conserva el resultado Catala original.
+
+    En regional_deductions cada clave de DEDUCTIONS selecciona un mapa de entradas
+    Catala del backend. Para nacimientos en Galicia se admite una lista, uno por hijo.
+    Si se requiere el art. 18, Madrid recibe en madrid_income sus hechos (general_tax_base,
+    savings_tax_base, family_unit_tax_bases_sum, family_unit_members y filing_mode).
+    Las bases liquidables, los límites y la cuota íntegra se toman de la cadena.
+    El resultado con hechos incluye deduction_evidence en orden de invocación.
+    """
     key = code.strip().upper()
     try:
         route = ROUTES[key]
     except KeyError as exc:
         raise ValueError(f"territorio fuera_de_alcance: {code!r}") from exc
+    if regional_deductions:
+        _validate_deductions(key, regional_deductions)
 
     zero = backend.money(0)
     regional_min = regional_personal_and_family_allowance or state_personal_and_family_allowance
@@ -235,6 +372,13 @@ def evaluate(
         "housing_deductions": backend.array([]),
         "total_regional_deductions": zero,
     }
+    evidence = ()
+    if regional_deductions:
+        amounts, evidence = _evaluate_deductions(backend, key, regional_deductions, common, madrid_income)
+        if key == "MD":
+            common["total_regional_deductions"] = backend.money(sum(_cents(value) for value in amounts))
+        else:
+            common["regional_deductions"] = backend.array(amounts)
 
     if route.kind == "madrid":
         gross = backend.run(
@@ -253,7 +397,7 @@ def evaluate(
             "savings_base_regional_gross_tax": gross.regional_savings_gross_tax,
         }
         result = backend.run(route.module, route.scope, CCAA, **_scope_inputs(backend, route.module, route.scope, candidates))
-        return route, result
+        return route, SettlementWithDeductions(result, evidence) if evidence else result
 
     if route.kind == "valencia":
         allocation = backend.run(
@@ -359,7 +503,7 @@ def evaluate(
         return route, result
 
     result = backend.run(route.module, route.scope, CCAA, **_scope_inputs(backend, route.module, route.scope, common))
-    return route, result
+    return route, SettlementWithDeductions(result, evidence) if evidence else result
 
 
 def result_run(route: Route, result: Any, output: str) -> vc.ScopeRun:
