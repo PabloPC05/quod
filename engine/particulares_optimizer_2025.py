@@ -7,6 +7,7 @@ Los hechos no incluidos en esos scopes se mantienen fuera del alcance.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from typing import Any, Mapping
 
@@ -91,30 +92,25 @@ def evaluate_irpf_2025_validated(case: Any, *, backend: str = "c") -> Mapping[tb
     """Evalúa las cuotas íntegras estatal y autonómica con módulos Catala IRPF 2025 validados.
 
     Acepta una captura Renta WEB Open registrada o los hechos normalizados que acepta
-    ``vertical_irpf_2025``. No ejecuta módulos de mínimos estatales ni de deducciones.
+    ``vertical_irpf_2025``. Solo cubre el perfil validado de trabajo y ahorro.
     """
     chosen = _selected_backend(backend)
     data = v25._inputs(case)
     region = str(data["region"]).strip().upper()
     if region not in REGIONS:
         raise ValueError(f"territorio IRPF 2025 no soportado: {region!r}")
+    if any(data.get(key) is not None for key in (
+        "commercial_rent_cents", "listed_share_sale_cents", "listed_share_cost_cents",
+        "sole_minor_birth_date", "donations_to_foundations_cents",
+    )):
+        raise ValueError("perfil fuera del alcance del optimizador de IRPF 2025")
     birth: date = data["birth_date"]
     accrual: date = data.get("accrual_date", date(2025, 12, 31))
     money = chosen.money
     zero = money(0)
     enum = lambda module, cls, label: chosen.enum(getattr(chosen.module(module, LIRPF), cls), label)
     try:
-        expenses = chosen.run(
-            "Employment_net_2025", "DeductibleEmploymentExpenses2025", LIRPF,
-            gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
-            social_security_contributions=money(data["social_security_cents"]), passive_rights_deductions=zero,
-            orphan_school_contributions=zero, union_fees=zero, professional_college_fees=zero,
-            legal_defence_expenses=zero, disability_level=enum("Fiscal_types", "DisabilityLevel", "None"),
-            active_worker=chosen.boolean(data["gross_employment_cents"] > 0),
-            requires_assistance_or_reduced_mobility=chosen.boolean(False),
-            unemployed_registered_at_employment_office=chosen.boolean(False),
-            relocation_requires_change_of_residence=chosen.boolean(False), relocation_period_offset=chosen.option(None),
-        )
+        expenses = v25._employment_expenses(chosen, data)
         employment_reduction = chosen.run(
             "Employment_net_2025", "EmploymentIncomeReduction2025", LIRPF,
             gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
@@ -156,7 +152,8 @@ def evaluate_irpf_2025_validated(case: Any, *, backend: str = "c") -> Mapping[tb
             filing_mode=filing_mode,
             family_unit_modality=enum("Joint_filing", "FamilyUnitModality", data["family_unit_modality"]),
             lives_with_parent_of_a_member_child=lives_with_parent,
-            prevision_social_reduction=money(data["pension_reduction_cents"]), disability_plan_reduction=zero,
+            prevision_social_reduction=money(v25._pension_reduction(chosen, data, expenses)),
+            disability_plan_reduction=zero,
             protected_patrimony_reduction=zero, compensatory_pension_and_alimony_reduction=zero,
             professional_athletes_mutuality_reduction=zero,
         )
@@ -207,11 +204,14 @@ def evaluate_irpf_2025_validated(case: Any, *, backend: str = "c") -> Mapping[tb
 
 def _lever_specs(case: Any, levers: Any) -> tuple[lv.LeverSpec, ...]:
     data = v25._inputs(case)
-    net = int(data["gross_employment_cents"]) - int(data["social_security_cents"]) - 20_000
     out = []
     for name in levers:
         if name == "pension_plan_contribution":
-            out.append(lv.pension_plan_contribution(net_work_and_activity_income_cents=max(0, net)))
+            net = _money_cents(v25._net_work(vc, data, v25._employment_expenses(vc, data)))
+            spec = lv.pension_plan_contribution(net_work_and_activity_income_cents=net)
+            used = data.get("pension_contribution_cents", 0) or data["pension_reduction_cents"]
+            room = max(0, spec.max_value - used)
+            out.append(replace(spec, max_value=room, breakpoints_cents=(room,) if room else ()))
         elif name == "joint_filing":
             out.append(lv.joint_filing())
         else:
@@ -225,7 +225,12 @@ def _evaluate_for(case: Any, backend: str, names: tuple[str, ...]):
     def evaluate(assignment: Mapping[str, int]) -> Mapping[tb.Tax, int]:
         current = dict(base)
         if assignment.get("pension_plan_contribution", 0):
-            current["pension_reduction_cents"] += assignment["pension_plan_contribution"]
+            if current["pension_reduction_cents"]:
+                current["pension_reduction_cents"] += assignment["pension_plan_contribution"]
+            else:
+                current["pension_contribution_cents"] = (
+                    base.get("pension_contribution_cents", 0) + assignment["pension_plan_contribution"]
+                )
         if "joint_filing" in names:
             if assignment.get("joint_filing", 0):
                 current["filing_mode"] = "Joint"

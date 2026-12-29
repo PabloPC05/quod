@@ -507,7 +507,7 @@ def _annual_quota(item: HistoricalReturnInput, data: dict[str, Any], reasons: li
     result = evaluate_irpf_2025({**data, "withholdings_cents": withheld}, backend="python")
     if _needs_settlement(data):
         return _settle_2025(data, result, withheld, reasons), None
-    return int(result["0595"]), alternative
+    return int(result["0610"]), alternative
 
 
 def audit_historical_returns(returns: Iterable[HistoricalReturnInput], *, as_of_date: date) -> RectificationReport:

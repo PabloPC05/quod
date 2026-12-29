@@ -1,0 +1,123 @@
+{
+  "id": "rwo_2025_galicia_plan",
+  "tax_year": 2025,
+  "source_exercise": 2025,
+  "source": "Renta WEB Open 2025 (PARE-RW25), 2026-12-29T03:13:16+00:00. rwo_2025_extended_cache/galicia_plan.response.json SHA-256 fa34f7c1c645b47a4696118075a1b10119adb64e9d3669af8dff968240a6bf01.",
+  "source_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "inputs": {
+    "Employment_net_2025.NetEmploymentIncome2025.gross_employment_income": 30000,
+    "Employment_net_2025.NetEmploymentIncome2025.irregular_work_reduction": 0,
+    "Employment_net_2025.NetEmploymentIncome2025.deductible_employment_expenses": 3950,
+    "Employment_net_2025.NetEmploymentIncome2025.employment_income_reduction": 0,
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.accrual_date": "2025-12-31",
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_employment_income": 26050,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.net_general_movable_capital_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.business_net_income_after_reductions": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.imputed_real_estate_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.cfc_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.image_rights_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.tax_haven_iic_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.corporate_transparency_imputed_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.excess_related_party_income": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_capital_gain_or_loss": 0,
+    "Tax_bases_integration_2025.GeneralTaxBase2025.pending_capital_losses_from_prior_years": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.general_tax_base": 26050,
+    "Tax_base_reductions_2025.TaxableBases2025.savings_tax_base": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.filing_mode": "Individual",
+    "Tax_base_reductions_2025.TaxableBases2025.family_unit_modality": "NotInFamilyUnit",
+    "Tax_base_reductions_2025.TaxableBases2025.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions_2025.TaxableBases2025.prevision_social_reduction": 1500,
+    "Tax_base_reductions_2025.TaxableBases2025.disability_plan_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.protected_patrimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.compensatory_pension_and_alimony_reduction": 0,
+    "Tax_base_reductions_2025.TaxableBases2025.professional_athletes_mutuality_reduction": 0,
+    "State_gross_tax_2025.StateGrossTax2025.general_taxable_base": 24550,
+    "State_gross_tax_2025.StateGrossTax2025.savings_taxable_base": 0,
+    "State_gross_tax_2025.StateGrossTax2025.state_personal_and_family_allowance": 5550,
+    "State_gross_tax_2025.StateGrossTax2025.food_annuities_to_children": 0,
+    "State_gross_tax_2025.StateGrossTax2025.children_entitled_to_descendants_allowance": false,
+    "State_deductions_2025.StateNetTaxLiability2025.state_gross_tax": 2238,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_1_deduction": 0,
+    "State_deductions_2025.StateNetTaxLiability2025.article_68_2_to_68_5_deductions": 0,
+    "Galicia_minimum_2025.GaliciaTaxpayerAllowance2025.taxpayer_birth_date": "1990-01-01",
+    "Galicia_minimum_2025.GaliciaTaxpayerAllowance2025.accrual_date": "2025-12-31",
+    "Galicia_scale_2025.GaliciaGeneralScale2025.general_taxable_base": 24550,
+    "Galicia_scale_2025.GaliciaGeneralScale2025.minimum_in_general_base": 5789.0,
+    "Galicia_tax_liability_2025.GaliciaTaxLiability2025.general_taxable_base": 24550,
+    "Galicia_tax_liability_2025.GaliciaTaxLiability2025.savings_taxable_base": 0,
+    "Galicia_tax_liability_2025.GaliciaTaxLiability2025.regional_personal_and_family_allowance": 5789.0,
+    "Galicia_tax_liability_2025.GaliciaTaxLiability2025.article_68_2_to_68_5_deductions": 0,
+    "Galicia_tax_liability_2025.GaliciaTaxLiability2025.regional_deductions": [],
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.net_employment_and_business_income": 26050,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.business_contributions": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.employee_contributions_to_same_instrument": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.gross_employment_income_from_contributing_employer": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.sectoral_and_own_business_plan_contributions": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.pension_plan_contributions": 1500,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.carried_forward_contributions": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.dependency_insurance_premiums": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.company_collective_dependency_premiums": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.spouse_prevision_social_contributions": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.spouse_net_employment_and_business_income": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.disability_plan_contributions_by_taxpayer": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.disability_plan_contributions_by_related_persons": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.other_declarants_disability_plan_reductions": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.protected_patrimony_contributions": 0,
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.other_declarants_protected_patrimony_reductions": 0,
+    "Filing_obligation_and_modelo100_2025.Modelo100StateReturn2025.state_net_tax_liability": 2238,
+    "Filing_obligation_and_modelo100_2025.Modelo100StateReturn2025.regional_net_tax_liability": 2108.1,
+    "Filing_obligation_and_modelo100_2025.Modelo100StateReturn2025.international_double_taxation_deduction": 0,
+    "Filing_obligation_and_modelo100_2025.Modelo100StateReturn2025.other_differential_deductions": 0,
+    "Filing_obligation_and_modelo100_2025.Modelo100StateReturn2025.withholdings": 0,
+    "Filing_obligation_and_modelo100_2025.Modelo100StateReturn2025.payments_on_account": 0
+  },
+  "expected_boxes": {
+    "Employment_net_2025.NetEmploymentIncome2025.net_employment_income": {
+      "value": 26050.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Rendimiento neto reducido (antes de la reducción por tributación conjunta)."
+    },
+    "Minimo_personal_2025.TaxpayerPersonalAllowance2025.taxpayer_personal_allowance": {
+      "value": 5550.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0519: Mínimo personal y familiar. Parte estatal."
+    },
+    "Tax_bases_integration_2025.GeneralTaxBase2025.general_tax_base": {
+      "value": 26050.0,
+      "aeat_line": "Renta WEB Open 2025, resumen: Base imponible general antes de la reducción por tributación conjunta."
+    },
+    "Tax_base_reductions_2025.TaxableBases2025.general_taxable_base": {
+      "value": 24550,
+      "aeat_line": "Renta WEB Open 2025, casilla 0505: Base liquidable general sometida a gravamen."
+    },
+    "State_gross_tax_2025.StateGrossTax2025.state_gross_tax": {
+      "value": 2238,
+      "aeat_line": "Renta WEB Open 2025, casilla 0545: Cuota íntegra estatal."
+    },
+    "State_deductions_2025.StateNetTaxLiability2025.state_net_tax_liability": {
+      "value": 2238,
+      "aeat_line": "Renta WEB Open 2025, casilla 0570: Cuota líquida estatal incrementada; sin deducciones estatales aplicadas."
+    },
+    "Galicia_minimum_2025.GaliciaTaxpayerAllowance2025.regional_taxpayer_personal_allowance": {
+      "value": 5789.0,
+      "aeat_line": "Renta WEB Open 2025, casilla 0520: Mínimo personal y familiar. Parte autonómica."
+    },
+    "Galicia_scale_2025.GaliciaGeneralScale2025.regional_general_gross_tax": {
+      "value": 2108.1,
+      "aeat_line": "Renta WEB Open 2025, casilla 0546: Cuota íntegra autonómica."
+    },
+    "Galicia_tax_liability_2025.GaliciaTaxLiability2025.regional_net_tax_liability": {
+      "value": 2108.1,
+      "aeat_line": "Renta WEB Open 2025, casilla 0571: Cuota líquida autonómica incrementada."
+    },
+    "Tax_base_reductions_2025.PensionPlanReductionLimit2025.prevision_social_reduction": {
+      "value": 1500,
+      "aeat_line": "Renta WEB Open 2025, Por aportaciones y contribuciones a sistemas de previsión social (régimen general)."
+    },
+    "Filing_obligation_and_modelo100_2025.Modelo100StateReturn2025.differential_tax": {
+      "value": 4346.1,
+      "aeat_line": "Renta WEB Open 2025, resumen, Cuota diferencial."
+    }
+  },
+  "case_status": "official_aeat_example"
+}

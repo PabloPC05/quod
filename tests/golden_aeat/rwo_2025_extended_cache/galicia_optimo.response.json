@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "simulator": "renta-web-open",
+  "source_exercise": 2025,
+  "dtid": "z_LRn3pknJ8OdTTcMTdcpP_Q",
+  "input_applied": {
+    "declarante": {
+      "nif": "12345678Z",
+      "nombre": "PRUEBA QUOD",
+      "ecivil": "SOLTERO/A",
+      "fnac": "01/01/1990",
+      "sexo": "H",
+      "ccaa": "GALICIA"
+    },
+    "aportacion_plan_pensiones": 1499.97,
+    "casillas": {
+      "0003": 30000,
+      "0013": 1950,
+      "0465": 1499.97
+    }
+  },
+  "resumen": {
+    "Resultado de la declaración": 4346.1,
+    "Total ingresos íntegros computables": 30000,
+    "Rendimiento neto": 26050,
+    "Rendimiento neto reducido": 26050,
+    "Base imponible general": 26050,
+    "Por aportaciones y contribuciones a sistemas de previsión social (régimen general).": 1499.97,
+    "Base liquidable general": 24550.03,
+    "Base liquidable general sometida a gravamen": 24550.03,
+    "Base imponible del ahorro": 0,
+    "Base liquidable del ahorro": 0,
+    "Mínimo personal y familiar. Parte estatal": 5550,
+    "Mínimo personal y familiar. Parte autonómica": 5789,
+    "Cuota íntegra estatal": 2238,
+    "Cuota íntegra autonómica": 2108.1,
+    "Suma de deducciones autonómicas": 0,
+    "Cuota líquida estatal": 2238,
+    "Cuota líquida autonómica": 2108.1,
+    "Cuota líquida estatal incrementada": 2238,
+    "Cuota líquida autonómica incrementada": 2108.1,
+    "Cuota líquida incrementada total": 4346.1,
+    "Cuota resultante de la autoliquidación": 4346.1,
+    "Retenciones y demás pagos a cuenta": 0,
+    "Cuota diferencial": 4346.1,
+    "Deducción por maternidad": 0,
+    "Deducción por maternidad. Incremento por gastos en guardería": 0,
+    "Deducción por descendientes con discapacidad a cargo": 0,
+    "Deducción por ascendientes con discapacidad a cargo": 0,
+    "Deducción por cónyuge no separado legalmente con discapacidad": 0,
+    "Deducción por familia numerosa": 0,
+    "Deducción por ascendiente con dos hijos sin derecho a anualidades por alimentos": 0
+  },
+  "casillas": {
+    "0505": 24550.03,
+    "0519": 5550,
+    "0520": 5789,
+    "0545": 2238,
+    "0546": 2108.1,
+    "0570": 2238,
+    "0571": 2108.1,
+    "0595": 4346.1,
+    "0609": 0
+  },
+  "cached": false
+}

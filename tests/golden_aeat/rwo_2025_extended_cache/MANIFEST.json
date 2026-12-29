@@ -1,0 +1,101 @@
+{
+  "simulator": "Renta WEB Open",
+  "source_exercise": 2025,
+  "minimum_delay_ms": 2500,
+  "cases": [
+    {
+      "case_id": "galicia_optimo",
+      "captured_at_utc": "2026-12-29T03:24:34+00:00",
+      "input_file": "galicia_optimo.input.json",
+      "input_sha256": "14230b509add99b138ba86a971eb89327e18b3ebad391fdf7727a5304a340104",
+      "response_file": "galicia_optimo.response.json",
+      "response_sha256": "240da48df914f68039223cb264fdcd2c4541de7f699cfe4e4e8e193e1f713a67",
+      "trace_file": "galicia_optimo.requests.json.gz",
+      "trace_sha256": "5fae07067a958410ac970b29b644032ffddf2ad4ca706b747478e2bd9529ec90",
+      "request_count": 23
+    },
+    {
+      "case_id": "galicia_plan",
+      "captured_at_utc": "2026-12-29T03:13:16+00:00",
+      "input_file": "galicia_plan.input.json",
+      "input_sha256": "a4bcd428e8d9b89174ee1ec16e589e11797898be7d7f4a57efd5c112ec82d46c",
+      "response_file": "galicia_plan.response.json",
+      "response_sha256": "fa34f7c1c645b47a4696118075a1b10119adb64e9d3669af8dff968240a6bf01",
+      "trace_file": "galicia_plan.requests.json.gz",
+      "trace_sha256": "1b96780cb89dcac29a56154f80071fbcb5be564f7f3995bdf2275d1a2958a9dc",
+      "request_count": 23
+    },
+    {
+      "case_id": "madrid_acciones",
+      "captured_at_utc": "2026-12-29T03:17:27+00:00",
+      "input_file": "madrid_acciones.input.json",
+      "input_sha256": "4a67a897ccce3a02afac288a1c0a6f075ec9c23b36a60235750dbaaf18c88984",
+      "response_file": "madrid_acciones.response.json",
+      "response_sha256": "81e461ff632457dda37c3339b6506828ae409214b1f6979b1d5eceb85434478f",
+      "trace_file": "madrid_acciones.requests.json.gz",
+      "trace_sha256": "b861495c683b20933a3eda8302d5284608780c446b1f7276976038b4811491a1",
+      "request_count": 23
+    },
+    {
+      "case_id": "madrid_alquiler",
+      "captured_at_utc": "2026-12-29T03:19:47+00:00",
+      "input_file": "madrid_alquiler.input.json",
+      "input_sha256": "4a67a897ccce3a02afac288a1c0a6f075ec9c23b36a60235750dbaaf18c88984",
+      "response_file": "madrid_alquiler.response.json",
+      "response_sha256": "d6f4c5af643bca9ba4f7fe7671f18c8614386efe5e834b184a97cfe09a3d2bea",
+      "trace_file": "madrid_alquiler.requests.json.gz",
+      "trace_sha256": "a37a2ace8edfe919dbc3feabf7ddabf7dd1faf774c5bb20b7299a691c2b2cc65",
+      "request_count": 34
+    },
+    {
+      "case_id": "madrid_donativo",
+      "captured_at_utc": "2026-12-29T03:16:12+00:00",
+      "input_file": "madrid_donativo.input.json",
+      "input_sha256": "4a67a897ccce3a02afac288a1c0a6f075ec9c23b36a60235750dbaaf18c88984",
+      "response_file": "madrid_donativo.response.json",
+      "response_sha256": "951c7f881945b8b767cec5b5d3fe7c3165e5844cfe8147a77f2b8555ab50e138",
+      "trace_file": "madrid_donativo.requests.json.gz",
+      "trace_sha256": "9696d58d76d333a4e37d56a548fd042b6138e994bb4a0c1bbf3ab72ed82f9813",
+      "request_count": 23
+    },
+    {
+      "case_id": "madrid_hijo",
+      "captured_at_utc": "2026-12-29T03:14:56+00:00",
+      "input_file": "madrid_hijo.input.json",
+      "input_sha256": "4a67a897ccce3a02afac288a1c0a6f075ec9c23b36a60235750dbaaf18c88984",
+      "response_file": "madrid_hijo.response.json",
+      "response_sha256": "6c69f5d7913bdfb18478d648319144e6c5ec17a46ac855f680b219a63c8430bc",
+      "trace_file": "madrid_hijo.requests.json.gz",
+      "trace_sha256": "3c3550e82f2fa71fc3b0b37cb62d2398fe0acc9cda0c568a04008445e1fee0a9",
+      "request_count": 20
+    },
+    {
+      "case_id": "madrid_optimo",
+      "captured_at_utc": "2026-12-29T03:23:36+00:00",
+      "input_file": "madrid_optimo.input.json",
+      "input_sha256": "78a9e4271952e43c55766dccf9ce0e612e4ec4063516c74b8b13fa46388e8b49",
+      "response_file": "madrid_optimo.response.json",
+      "response_sha256": "0a94a930b2989c79bbe603f73924a84280f0d4db401f623dc6a24da12d79e7a5",
+      "trace_file": "madrid_optimo.requests.json.gz",
+      "trace_sha256": "21ccf051ffa95f9c4d9ee5e044ed5f1072bc7dd6d16dab46a4f6cce134b77595",
+      "request_count": 23
+    },
+    {
+      "case_id": "madrid_plan",
+      "captured_at_utc": "2026-12-29T03:12:10+00:00",
+      "input_file": "madrid_plan.input.json",
+      "input_sha256": "abb78391e5711360da039b191dff4080e2908374d35986d3e35169d16af00f55",
+      "response_file": "madrid_plan.response.json",
+      "response_sha256": "8a3dd26a0315b500ee4ade870a6e519584a65266dbbe5d068060e08b484ae3b2",
+      "trace_file": "madrid_plan.requests.json.gz",
+      "trace_sha256": "3efcdfe50c065bd624f1b65345974a1ab9a8a75724b90ff04130431eb13ef083",
+      "request_count": 23
+    }
+  ],
+  "endpoint_url": "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025",
+  "control_sha256": {
+    "rwo_2025_cache/galicia_30000.response.json": "48328afd5a298b917d1e466d271e908c429d66c634c5f20cd9bb08317ff59e9e",
+    "rwo_2025_cache/madrid_30000.response.json": "d066289d7f42254f71ee63b7c36d9792aee2a1ca67c8ae47be8fa520a98729a3",
+    "rwo_2025_secondary_cache/interest_0027_withholding_152.response.json": "c0485714dcc7b72eff4d7b4c0fd627476052a779a0b07502efd70663d197812a"
+  }
+}

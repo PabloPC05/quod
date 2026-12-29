@@ -26,8 +26,8 @@ import run_golden_aeat as runner  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GOLDEN_DIR = REPO_ROOT / "tests" / "golden_aeat"
 
-CASES_BY_YEAR = {2022: 4, 2023: 4, 2024: 7, 2025: 23, 2026: 16}
-EXECUTED_CASES = 53  # casos que ejecutan al menos una aserción (el resto es documental)
+CASES_BY_YEAR = {2022: 4, 2023: 4, 2024: 7, 2025: 25, 2026: 16}
+EXECUTED_CASES = 55  # casos que ejecutan al menos una aserción (el resto es documental)
 
 _SOURCE = (
     "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 14 «Adecuación del impuesto a las "
@@ -624,8 +624,8 @@ class ExecutionTest(unittest.TestCase):
             if assertion.status != "pass"
         ]
         self.assertEqual(failures, [])
-        self.assertEqual(executed, 378)
-        for year, count in {2022: 24, 2023: 24, 2024: 42, 2025: 212, 2026: 76}.items():
+        self.assertEqual(executed, 400)
+        for year, count in {2022: 24, 2023: 24, 2024: 42, 2025: 234, 2026: 76}.items():
             self.assertEqual(sum(len(r.assertions) for r in results if r.case.tax_year == year), count)
         self.assertEqual(sum(1 for result in results if result.assertions), EXECUTED_CASES)
 

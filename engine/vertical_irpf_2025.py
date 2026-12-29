@@ -64,12 +64,17 @@ def _inputs(case_or_input: Any) -> dict[str, Any]:
             "birth_date": birth,
             "gross_employment_cents": _box_cents(boxes.get("0003", 0)),
             "social_security_cents": _box_cents(boxes.get("0013", 0)),
-            "withholdings_cents": _box_cents(boxes.get("0596", 0)),
+            "withholdings_cents": _box_cents(boxes.get("0596", 0)) + _box_cents(
+                case_or_input.get("casilla_componentes", {}).get("0027", {}).get("retenciones", 0)
+            ),
             "filing_mode": "Joint" if not case_or_input.get("individual", True) else "Individual",
             "family_unit_modality": case_or_input.get("family_unit_modality", "SpousesModality"),
             "lives_with_parent_of_a_member_child": case_or_input.get("lives_with_parent_of_a_member_child", False),
             "savings_income_cents": _box_cents(boxes.get("0027", 0)),
-            "pension_reduction_cents": _box_cents(boxes.get("0465", 0)),
+            "pension_reduction_cents": 0,
+            "pension_contribution_cents": _box_cents(
+                boxes.get("0465", case_or_input.get("aportacion_plan_pensiones", 0))
+            ),
         }
     out = dict(case_or_input)
     out.setdefault("region", out.pop("ccaa", "MD"))
@@ -86,12 +91,107 @@ def _inputs(case_or_input: Any) -> dict[str, Any]:
     return out
 
 
+def _employment_expenses(chosen: Any, data: dict[str, Any]) -> Any:
+    money = chosen.money
+    zero = money(0)
+    return chosen.run(
+        "Employment_net_2025", "DeductibleEmploymentExpenses2025", LIRPF,
+        gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
+        social_security_contributions=money(data["social_security_cents"]), passive_rights_deductions=zero,
+        orphan_school_contributions=zero, union_fees=zero, professional_college_fees=zero,
+        legal_defence_expenses=zero, disability_level=_enum(chosen, "Fiscal_types", "DisabilityLevel", "None"),
+        active_worker=chosen.boolean(data["gross_employment_cents"] > 0),
+        requires_assistance_or_reduced_mobility=chosen.boolean(False),
+        unemployed_registered_at_employment_office=chosen.boolean(False),
+        relocation_requires_change_of_residence=chosen.boolean(False), relocation_period_offset=chosen.option(None),
+    )
+
+
+def _net_work(chosen: Any, data: dict[str, Any], expenses: Any) -> Any:
+    # Art. 52.1.a, rendimiento neto antes de la reducción del art. 20.
+    return chosen.run(
+        "Employment_net_2025", "NetEmploymentIncome2025", LIRPF,
+        gross_employment_income=chosen.money(data["gross_employment_cents"]),
+        irregular_work_reduction=chosen.money(0),
+        deductible_employment_expenses=expenses.deductible_employment_expenses,
+        employment_income_reduction=chosen.money(0),
+    ).net_employment_income
+
+
+def _pension_reduction(chosen: Any, data: dict[str, Any], expenses: Any) -> int:
+    """La 0465 es una aportación individual. La reducción ya calculada sigue siendo admisible."""
+    contribution = data.get("pension_contribution_cents", 0)
+    if not contribution:
+        return data["pension_reduction_cents"]
+    if data["pension_reduction_cents"]:
+        raise ValueError("indique la aportación o la reducción ya calculada")
+    zero = chosen.money(0)
+    return _value(chosen.run(
+        "Tax_base_reductions_2025", "PensionPlanReductionLimit2025", LIRPF,
+        net_employment_and_business_income=_net_work(chosen, data, expenses),
+        pension_plan_contributions=chosen.money(contribution),
+        business_contributions=zero, employee_contributions_to_same_instrument=zero,
+        gross_employment_income_from_contributing_employer=zero,
+        sectoral_and_own_business_plan_contributions=zero, carried_forward_contributions=zero,
+        dependency_insurance_premiums=zero, company_collective_dependency_premiums=zero,
+        spouse_prevision_social_contributions=zero, spouse_net_employment_and_business_income=zero,
+        disability_plan_contributions_by_taxpayer=zero, disability_plan_contributions_by_related_persons=zero,
+        other_declarants_disability_plan_reductions=zero, protected_patrimony_contributions=zero,
+        other_declarants_protected_patrimony_reductions=zero,
+    ).prevision_social_reduction)
+
+
+def _minor_allowances(chosen, birth, accrual, taxpayer, regional):
+    """Un menor sin rentas ni discapacidad, mínimo íntegro del declarante en Madrid."""
+    zero = chosen.money(0)
+    day = chosen.date(accrual.year, accrual.month, accrual.day)
+
+    def child(module, name, package):
+        fields = dict(
+            descendant_birth_date=chosen.date(birth.year, birth.month, birth.day),
+            disability_level=chosen.enum(chosen.module("Fiscal_types", package).DisabilityLevel, "None"),
+            requires_assistance_or_reduced_mobility=chosen.boolean(False),
+            lives_with_taxpayer=chosen.boolean(True), non_exempt_annual_income=zero,
+            files_declaration=chosen.boolean(False), declaration_income=zero,
+            adoption_or_foster_care_increase_period=chosen.boolean(False),
+            death_date=chosen.option(None), taxpayers_sharing_minimum=chosen.integer(1),
+        )
+        if chosen is vc:
+            return getattr(chosen.module(module, package), name)(**fields)
+        return chosen.structure(module, name, package, **fields)
+
+    state_child = child("Minimo_personal_2025", "Descendant2025", LIRPF)
+    state_part = chosen.run(
+        "Minimo_personal_2025", "DescendantsAllowance2025", LIRPF,
+        accrual_date=day, descendants=chosen.array([state_child]),
+    ).descendants_allowance
+    regional_child = child("Minimo_personal", "Descendant", CCAA)
+    regional_part = chosen.run(
+        "Madrid_minimum_2025", "MadridDescendantsAllowance2025", CCAA,
+        accrual_date=day, allowance_generating_descendants=chosen.array([regional_child]),
+    ).regional_descendants_allowance
+
+    def total(personal, descendants):
+        return _value(chosen.run(
+            "Minimo_personal_2025", "TotalPersonalAndFamilyAllowance2025", LIRPF,
+            taxpayer_personal_allowance=personal, descendants_allowance=descendants,
+            ascendants_allowance=zero, disability_allowance=zero, regional_allowance_adjustment=zero,
+        ).total_personal_and_family_allowance)
+
+    return total(taxpayer, state_part), total(regional, regional_part)
+
+
 def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, int | str]:
     """Evaluate IRPF 2025 with Catala, returning Modelo 100 amounts in integer cents.
 
     `case_or_input` accepts a manifest case/capture or an input mapping with `region` (`GA`/`MD`),
     `gross_employment_cents`, `social_security_cents`, optional `savings_income_cents`,
-    `pension_reduction_cents`, `withholdings_cents`, and joint-filing facts.
+    `pension_contribution_cents` (individual plan) or `pension_reduction_cents` (already computed),
+    `withholdings_cents`, and joint-filing facts. The extended profiles cover a full-year
+    commercial lease without expenses (`commercial_rent_cents`), a listed share sold at
+    quotation (`listed_share_sale_cents`, `listed_share_cost_cents`), and in Madrid a sole
+    qualifying minor (`sole_minor_birth_date`) or a donation outside Ley 49/2002
+    (`donations_to_foundations_cents`).
     """
     if backend not in {"c", "python"}:
         raise ValueError("backend debe ser 'c' o 'python'")
@@ -109,30 +209,7 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     money = chosen.money
     zero = money(0)
 
-    expenses = chosen.run(
-        "Employment_net_2025", "DeductibleEmploymentExpenses2025", LIRPF,
-        gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
-        social_security_contributions=money(data["social_security_cents"]), passive_rights_deductions=zero,
-        orphan_school_contributions=zero, union_fees=zero, professional_college_fees=zero,
-        legal_defence_expenses=zero, disability_level=_enum(chosen, "Fiscal_types", "DisabilityLevel", "None"),
-        active_worker=chosen.boolean(data["gross_employment_cents"] > 0),
-        requires_assistance_or_reduced_mobility=chosen.boolean(False),
-        unemployed_registered_at_employment_office=chosen.boolean(False),
-        relocation_requires_change_of_residence=chosen.boolean(False), relocation_period_offset=chosen.option(None),
-    )
-    employment_reduction = chosen.run(
-        "Employment_net_2025", "EmploymentIncomeReduction2025", LIRPF,
-        gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
-        expenses_excluding_other_expenses=expenses.expenses_excluding_other_expenses,
-        non_employment_income_excluding_exempt=money(data["savings_income_cents"]),
-    )
-    employment = chosen.run(
-        "Employment_net_2025", "NetEmploymentIncome2025", LIRPF,
-        gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
-        deductible_employment_expenses=expenses.deductible_employment_expenses,
-        employment_income_reduction=employment_reduction.employment_income_reduction,
-    )
-
+    expenses = _employment_expenses(chosen, data)
     savings_gross = chosen.run(
         "Movable_capital_income_2025", "SavingsMovableCapital2025", LIRPF,
         profit_participation_income=zero, share_premium_distribution_amount=zero,
@@ -151,8 +228,9 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         assistance_technical_and_lease_expenses=zero, generation_period_exceeds_two_years=chosen.boolean(False),
         irregularly_obtained_in_time=chosen.boolean(False), accrued_in_single_tax_period=chosen.boolean(False),
     )
+    rent = data.get("commercial_rent_cents", 0)
     real_estate_inputs = {
-        "amount_paid_for_all_concepts": zero, "value_added_tax_or_igic": zero,
+        "amount_paid_for_all_concepts": money(rent), "value_added_tax_or_igic": zero,
         "total_deductible_expenses": zero, "residential_lease_reduction": zero,
         "imputed_income": zero, "tenant_is_relative_up_to_third_degree": chosen.boolean(False),
     }
@@ -172,7 +250,7 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         "Imputed_income_2025", "ImputedRealEstateIncome2025", LIRPF,
         is_urban_estate=chosen.boolean(False),
         is_rustic_estate_with_non_essential_constructions=chosen.boolean(False),
-        affected_to_economic_activity=chosen.boolean(False), generates_capital_income=chosen.boolean(False),
+        affected_to_economic_activity=chosen.boolean(False), generates_capital_income=chosen.boolean(bool(rent)),
         is_habitual_dwelling=chosen.boolean(False), is_non_built_land=chosen.boolean(False),
         under_construction_or_not_susceptible_of_use=chosen.boolean(False), cadastral_value=chosen.option(None),
         cadastral_value_notified=chosen.boolean(False), value_verified_by_administration=zero,
@@ -181,16 +259,18 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         is_shared_use_right=chosen.boolean(False), shared_use_right_annual_days=chosen.integer(0),
         shared_use_right_acquisition_price=zero,
     )
+    sale = data.get("listed_share_sale_cents")
     gain = chosen.run(
         "Capital_gains_rules_2025", "CapitalGainOrLoss2025", LIRPF,
-        asset_kind=_enum(chosen, "Capital_gains_rules_2025", "CapitalAssetKind2025", "UnlistedSecurity"),
-        is_transmission=chosen.boolean(False),
+        asset_kind=_enum(chosen, "Capital_gains_rules_2025", "CapitalAssetKind2025", "ListedSecurity"),
+        is_transmission=chosen.boolean(sale is not None),
         acquisition_title=_enum(chosen, "Capital_gains_rules_2025", "TransferTitle2025", "Onerous"),
         transmission_title=_enum(chosen, "Capital_gains_rules_2025", "TransferTitle2025", "Onerous"),
-        acquisition_amount=zero, isd_acquisition_value=zero, acquisition_market_value=zero,
+        acquisition_amount=money(data["listed_share_cost_cents"]) if sale is not None else zero,
+        isd_acquisition_value=zero, acquisition_market_value=zero,
         investment_and_improvement_costs=zero, acquisition_expenses_and_taxes=zero, amortizations=zero,
-        transmission_amount=zero, isd_transmission_value=zero, normal_market_value=zero,
-        transmission_expenses_and_taxes=zero, quotation_value=zero, net_equity_value=zero,
+        transmission_amount=money(sale or 0), isd_transmission_value=zero, normal_market_value=zero,
+        transmission_expenses_and_taxes=zero, quotation_value=money(sale or 0), net_equity_value=zero,
         three_year_average_results=zero, independent_parties_price_evidence=chosen.boolean(False),
     )
     exempted_gain = chosen.run(
@@ -199,6 +279,22 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         primary_residence_exemption=zero, primary_residence_reinvestment_exemption=zero,
         startup_reinvestment_exemption=zero, over65_annuity_reinvestment_exemption=zero, abatement_amount=zero,
     )
+    employment_reduction = chosen.run(
+        "Employment_net_2025", "EmploymentIncomeReduction2025", LIRPF,
+        gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
+        expenses_excluding_other_expenses=expenses.expenses_excluding_other_expenses,
+        non_employment_income_excluding_exempt=money(
+            data["savings_income_cents"] + _value(real_estate.net_real_estate_income)
+            + _value(exempted_gain.savings_capital_gain_or_loss)
+        ),
+    )
+    employment = chosen.run(
+        "Employment_net_2025", "NetEmploymentIncome2025", LIRPF,
+        gross_employment_income=money(data["gross_employment_cents"]), irregular_work_reduction=zero,
+        deductible_employment_expenses=expenses.deductible_employment_expenses,
+        employment_income_reduction=employment_reduction.employment_income_reduction,
+    )
+
     general = chosen.run(
         "Tax_bases_integration_2025", "GeneralTaxBase2025", LIRPF,
         net_employment_income=employment.net_employment_income, net_real_estate_income=real_estate.net_real_estate_income,
@@ -227,13 +323,14 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         general_tax_base=general.general_tax_base, savings_tax_base=savings.savings_tax_base,
         lives_with_parent_of_a_member_child=chosen.boolean(data["lives_with_parent_of_a_member_child"]),
     )
+    pension = _pension_reduction(chosen, data, expenses)
     taxable = chosen.run(
         "Tax_base_reductions_2025", "TaxableBases2025", LIRPF,
         general_tax_base=general.general_tax_base, savings_tax_base=savings.savings_tax_base,
         filing_mode=_enum(chosen, "Fiscal_types", "FilingMode", data["filing_mode"]),
         family_unit_modality=_enum(chosen, "Joint_filing", "FamilyUnitModality", data["family_unit_modality"]),
         lives_with_parent_of_a_member_child=chosen.boolean(data["lives_with_parent_of_a_member_child"]),
-        prevision_social_reduction=money(data["pension_reduction_cents"]), disability_plan_reduction=zero,
+        prevision_social_reduction=money(pension), disability_plan_reduction=zero,
         protected_patrimony_reduction=zero, compensatory_pension_and_alimony_reduction=zero,
         professional_athletes_mutuality_reduction=zero,
     )
@@ -249,17 +346,24 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     regional_minimum = minimum_backend.run(min_mod, min_scope, CCAA, **minimum_inputs)
     state_allowance = _value(taxpayer.taxpayer_personal_allowance)
     region_allowance = _value(regional_minimum.regional_taxpayer_personal_allowance)
+    if child_birth := data.get("sole_minor_birth_date"):
+        if region != "MD" or data["filing_mode"] != "Individual" or not 0 <= _age(child_birth, accrual) < 18:
+            raise ValueError("menor a cargo solo disponible en declaración individual de Madrid")
+        state_allowance, region_allowance = _minor_allowances(
+            chosen, child_birth, accrual, taxpayer.taxpayer_personal_allowance,
+            regional_minimum.regional_taxpayer_personal_allowance,
+        )
     state_gross = chosen.run(
         "State_gross_tax_2025", "StateGrossTax2025", LIRPF,
         general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
         state_personal_and_family_allowance=money(state_allowance), food_annuities_to_children=zero,
-        children_entitled_to_descendants_allowance=chosen.boolean(False),
+        children_entitled_to_descendants_allowance=chosen.boolean(bool(child_birth)),
     )
     regional_split = chosen.run(
         "State_gross_tax_2025", "StateGrossTax2025", LIRPF,
         general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
         state_personal_and_family_allowance=money(region_allowance), food_annuities_to_children=zero,
-        children_entitled_to_descendants_allowance=chosen.boolean(False),
+        children_entitled_to_descendants_allowance=chosen.boolean(bool(child_birth)),
     )
     regional_general = chosen.run(
         scale_mod, scale_scope, CCAA, general_taxable_base=taxable.general_taxable_base,
@@ -269,10 +373,32 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     # publica en Catala estatal y no existe otro scope autonómico del ahorro en `ccaa_2025`.
     regional_gross_cents = _value(regional_general.regional_general_gross_tax) + _value(state_gross.savings_base_gross_tax)
     regional_net_cents = regional_gross_cents
+    donations = zero
+    if donated := data.get("donations_to_foundations_cents"):
+        settlements = {
+            "MD": ("Madrid_regional_settlement_2025", "MadridRegionalSettlement2025"),
+            "GA": ("Galicia_tax_liability_2025", "GaliciaTaxLiability2025"),
+        }
+        if region not in settlements:
+            raise ValueError("donativos de 2025 solo disponibles en Madrid y Galicia")
+        donations = chosen.run(
+            "State_deductions_2025", "DonationsDeduction2025", LIRPF,
+            ley_49_2002_deduction_base=zero, ley_49_2002_effective_rate=chosen.decimal("0"),
+            donations_to_foundations_and_public_utility_associations=money(donated),
+            political_party_dues_and_contributions=zero,
+            general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
+        ).donations_deduction
+        settlement = chosen.run(
+            *settlements[region], CCAA,
+            general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
+            regional_personal_and_family_allowance=money(region_allowance),
+            article_68_2_to_68_5_deductions=donations, regional_deductions=chosen.array([]),
+        )
+        regional_net_cents = _value(settlement.regional_net_tax_liability)
     state_net = chosen.run(
         "State_deductions_2025", "StateNetTaxLiability2025", LIRPF,
         state_gross_tax=state_gross.state_gross_tax, article_68_1_deduction=zero,
-        article_68_2_to_68_5_deductions=zero,
+        article_68_2_to_68_5_deductions=donations,
     )
     model = chosen.run(
         "Filing_obligation_and_modelo100_2025", "Modelo100StateReturn2025", LIRPF,
@@ -282,8 +408,11 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     )
     result = {
         "0025": _value(employment.net_employment_income),
+        "0153": _value(real_estate.net_real_estate_income),
+        "0336": _value(exempted_gain.savings_capital_gain_or_loss),
         "0435": _value(general.general_tax_base),
         "0460": _value(savings.savings_tax_base),
+        "0468": pension,
         "0505": _value(taxable.general_taxable_base),
         "0510": _value(taxable.savings_taxable_base),
         "0519": state_allowance,
@@ -293,7 +422,9 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         "0570": _value(state_net.state_net_tax_liability),
         "0571": regional_net_cents,
         "0585": _value(model.total_liquid_tax),
-        "0595": _value(model.differential_tax),
+        "0595": _value(model.total_liquid_tax),
+        "0609": data["withholdings_cents"],
+        "0610": _value(model.differential_tax),
         "0670": _value(model.amount_due) if _value(model.refund_amount) == 0 else -_value(model.refund_amount),
         "resultado": _value(model.amount_due) if _value(model.refund_amount) == 0 else -_value(model.refund_amount),
         "joint_reduction_2025": _value(joint.joint_filing_reduction),

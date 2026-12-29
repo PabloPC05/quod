@@ -17,11 +17,12 @@ def test_rwo_2025_goldens_register_and_accredit_all_2025_modules() -> None:
 
     assert registry.errors == {}
     cases = [case for case in registry.cases if case.ref.startswith("rwo_2025_")]
-    assert len(cases) == 23
+    assert len(cases) == 25
     assert all(case.kind == KIND_OFFICIAL and case.executable for case in cases)
 
     expected_modules = {
         "Employment_net_2025",
+        "Filing_obligation_and_modelo100_2025",
         "Minimo_personal_2025",
         "Tax_bases_integration_2025",
         "Tax_base_reductions_2025",
