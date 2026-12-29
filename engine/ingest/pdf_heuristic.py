@@ -168,6 +168,7 @@ def _read_row(columns: list[str], line: str) -> dict:
 
 
 def _record(data: dict, section: str, source: SourceProvenance, ownership: _Ownership) -> Record:
+    source = replace(source, withholding_declared="withheld" in data)
     common = dict(provenance=source, holders_count=ownership.holders,
                   ownership_basis=ownership.mortgage_basis if section == "mortgage" else ownership.basis,
                   currency=data.get("currency", "EUR"))
@@ -290,7 +291,10 @@ def _read_page(document: NormalizedDocument, page: Page, ownership: _Ownership,
             field = _SUBTOTAL_FIELDS.get(row.PRIMARY)
             if field in totals and not isinstance(row, AeatBoxSummaryRecord):
                 provenance = replace(row.provenance, section_id=f"{page.page_num}:{first_row}:{field}",
-                                     section_subtotal_cents=totals[field])
+                                     section_subtotal_cents=totals[field],
+                                     section_withholding_cents=totals.get("withheld") if hasattr(
+                                         row, "withholding_cents") or isinstance(row, DividendOrFixedIncomeRecord)
+                                     else None)
                 records[index] = replace(row, provenance=provenance)
 
     for pos, literal, line in _lines(page):

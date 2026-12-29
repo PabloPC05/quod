@@ -9,20 +9,19 @@ from __future__ import annotations
 import calendar
 import math
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date
 from fractions import Fraction
 from typing import Sequence
 
 from .amounts import amounts_in_text, parse_cents
+from .coherence import DEFAULT_TAX_YEAR, check_coherence, euros
 from .normalizer import NormalizedDocument, Page
+from .pdf_heuristic import _columns, _fold, _money
 from .schema import (
     AccountBalanceRecord, DividendOrFixedIncomeRecord, ExtractedDocument, InterestIncomeRecord, Issue, Record,
     SecurityDisposalRecord, SecurityTradeRecord,
 )
-
-# Retención general del capital mobiliario (art. 101.4 LIRPF): solo para avisar, no para calcular.
-SAVINGS_WITHHOLDING_PERCENT = 19
 
 
 @dataclass(frozen=True)
@@ -31,6 +30,22 @@ class PendingConfirmation:
     question: str
     file_name: str = ""
     record: Record | None = None
+    affected: tuple[Record, ...] = ()
+
+
+@dataclass(frozen=True)
+class Reconciliation:
+    file_name: str
+    category: str
+    declared_cents: int
+    observed_cents: int
+    pages: tuple[int, ...]
+    section_id: str | None = None
+    file_sha256: str = ""
+
+    @property
+    def difference_cents(self) -> int:
+        return self.observed_cents - self.declared_cents
 
 
 @dataclass(frozen=True)
@@ -48,9 +63,20 @@ class MatchedLot:
     is_exempt_transfer: bool = False
     released_loss_cents: int = 0  # pérdida diferida antes (≤ 0) que se integra al vender la recompra
 
+    sale: Record | None = field(default=None, repr=False, compare=False)
+
     @property
     def gain_cents(self) -> int:
         return self.disposal_cents - self.acquisition_cents
+
+
+@dataclass(frozen=True)
+class _Review:
+    """Permite repetir la verificación sin conservar archivos binarios ni volver a consultar a la IA."""
+    documents: tuple[NormalizedDocument, ...]
+    extracted: tuple[ExtractedDocument, ...]
+    decisions: tuple[tuple[str, Record, str], ...] = ()
+    unknown_totals: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -61,9 +87,18 @@ class VerifiedFiscalDossier:
     pending_confirmations: tuple[PendingConfirmation, ...] = ()
     rejected_records: tuple[Record, ...] = ()
     held_records: tuple[Record, ...] = ()
+    reconciliations: tuple[Reconciliation, ...] = ()
+    blocked_by_unknown: tuple[Record, ...] = ()
+    tax_year: int = DEFAULT_TAX_YEAR
+    _review: _Review | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def verified_records(self) -> tuple[Record, ...]:
+        """Las filas legibles de tablas parciales siguen visibles en records para revisión."""
+        return tuple(r for r in self.records if r not in self.held_records and r not in self.blocked_by_unknown)
 
     def of_type(self, cls: type[Record]) -> tuple[Record, ...]:
-        return tuple(r for r in self.records if isinstance(r, cls))
+        return tuple(r for r in self.verified_records if isinstance(r, cls))
 
 
 # ---------------------------------------------------------------- anclaje
@@ -84,11 +119,24 @@ def _squash(text: str) -> str:
     return re.sub(r"\s+", "", text).lower()
 
 
+def _source_line(record: Record, document: NormalizedDocument) -> str:
+    """Contrasta también la línea original si el modelo citó solo el número y omitió la etiqueta."""
+    ref = record.provenance
+    page = next(p for p in document.pages if p.page_num == ref.page)
+    if ref.raw_quote:
+        needle = _squash(ref.raw_quote)
+        matches = [line for line in page.text.splitlines() if needle in _squash(line)]
+    else:
+        amount = abs(getattr(record, record.PRIMARY))
+        matches = [line for line in page.text.splitlines() if amount in amounts_in_text(line)]
+    return matches[0] if len(matches) == 1 else ref.raw_quote
+
+
 def _ground(record: Record, document: NormalizedDocument | None, issues: list[Issue]) -> str:
     """`ok`, `rejected` (hay texto y el número no está) o `unverifiable` (no hay texto)."""
     where = record.provenance
     page = next((p for p in document.pages if p.page_num == where.page), None) if document else None
-    meta = dict(file_name=where.file_name, page=where.page, record_kind=record.KIND)
+    meta = dict(file_name=where.file_name, page=where.page, record_kind=record.KIND, record=record)
     if page is None:
         issues.append(Issue("ungrounded_value", "la página citada no existe", "error", **meta))
         return "rejected"
@@ -96,54 +144,115 @@ def _ground(record: Record, document: NormalizedDocument | None, issues: list[Is
         return "unverifiable"
     for name in record.money_fields():
         value = getattr(record, name)
+        if name == "acquisition_value_cents" and value == 0 and 0 not in amounts_in_text(where.raw_quote):
+            issues.append(Issue("ungrounded_value", "El valor de compra cero no figura en la cita.", "error", **meta))
+            return "rejected"
         if value and not quote_in_source(value, page):
             issues.append(Issue("ungrounded_value", f"{name}={value} no aparece en la página", "error", **meta))
             return "rejected"
     if where.raw_quote and _squash(where.raw_quote) not in _squash(page.text):
-        issues.append(Issue("quote_not_found", "la cita literal no coincide con la página", "warning", **meta))
+        issues.append(Issue("quote_not_found", "la cita literal no coincide con la página", "error", **meta))
+        return "rejected"
     return "ok"
 
 
 # ---------------------------------------------------------------- subtotales y coherencia
 
 
-def _check_subtotals(records: Sequence[Record], issues: list[Issue], pending: list[PendingConfirmation]) -> None:
+_TOTAL = re.compile(
+    r"^\s*total(?:es)?\s+(?:de\s+)?(intereses|dividendos|reembolsos(?:\s*(?:/|y)\s*ventas)?|"
+    r"ventas|retenciones|saldos)\b", re.I)
+
+
+def _category(row: Record) -> str:
+    if isinstance(row, InterestIncomeRecord):
+        return "intereses"
+    if isinstance(row, DividendOrFixedIncomeRecord):
+        return "dividendos"
+    if isinstance(row, AccountBalanceRecord):
+        return "saldos"
+    if isinstance(row, SecurityDisposalRecord) or isinstance(row, SecurityTradeRecord) and row.side == "sell":
+        return "reembolsos/ventas"
+    return row.KIND
+
+
+def _withholding(row: Record) -> int | None:
+    if isinstance(row, DividendOrFixedIncomeRecord):
+        return row.spanish_withholding_cents
+    return getattr(row, "withholding_cents", None)
+
+
+def _check_subtotals(
+    extraction: ExtractedDocument, document: NormalizedDocument | None, issues: list[Issue],
+    pending: list[PendingConfirmation], checks: list[Reconciliation],
+) -> set[Record]:
+    """Cuadra antes de prorratear o deduplicar. Un total solo en la última fila cubre todo el bloque."""
+    blocked: set[Record] = set()
+
+    def compare(rows: list[Record], category: str, declared: int, section: str | None,
+                total_page: int | None = None) -> None:
+        pages = {r.provenance.page for r in rows}
+        if total_page:
+            pages.add(total_page)
+        observed = sum((_withholding(r) or 0) if category == "retenciones" else getattr(r, r.PRIMARY)
+                       for r in rows)
+        check = Reconciliation(extraction.file_name, category, declared, observed, tuple(sorted(pages)),
+                               section, extraction.file_sha256)
+        checks.append(check)
+        if not check.difference_cents:
+            return
+        message = (f"{category}, páginas {', '.join(map(str, check.pages))}. Filas {euros(observed)}, "
+                   f"total declarado {euros(declared)}, diferencia {euros(check.difference_cents)}.")
+        first = rows[0] if rows else None
+        issues.append(Issue("subtotal_mismatch", message, "error", extraction.file_name, check.pages[0],
+                            first.KIND if first else ""))
+        pending.append(PendingConfirmation("subtotal_mismatch", message, extraction.file_name, first, tuple(rows)))
+        blocked.update(rows)
+
     groups: dict[tuple, list[Record]] = {}
-    for record in records:
-        where = record.provenance
-        if where.section_subtotal_cents is None:
-            continue
-        section = where.section_id or f"{record.KIND}:{where.section_subtotal_cents}"
-        groups.setdefault((where.file_sha256, section), []).append(record)
-    for rows in groups.values():
-        declared = {r.provenance.section_subtotal_cents for r in rows}
-        total = sum(getattr(r, r.PRIMARY) for r in rows)
-        if declared != {total}:
-            first = rows[0].provenance
-            message = f"las filas suman {total} y el subtotal declarado es {sorted(declared)} (céntimos)"
-            issues.append(Issue("subtotal_mismatch", message, "error", first.file_name, first.page, rows[0].KIND))
-            pending.append(PendingConfirmation("subtotal_mismatch", message, first.file_name, rows[0]))
+    for row in extraction.records:
+        groups.setdefault((row.provenance.section_id, _category(row)), []).append(row)
+    for (section, category), rows in groups.items():
+        for field, label in (("section_subtotal_cents", category), ("section_withholding_cents", "retenciones")):
+            totals = {getattr(r.provenance, field) for r in rows} - {None}
+            for declared in sorted(totals):
+                compare(rows, label, declared, section)
 
-
-def _check_coherence(record: Record, issues: list[Issue], pending: list[PendingConfirmation]) -> None:
-    where = record.provenance
-    meta = dict(file_name=where.file_name, page=where.page, record_kind=record.KIND)
-    withheld = None
-    if isinstance(record, InterestIncomeRecord) and record.source_country == "ES":
-        withheld = record.withholding_cents
-    elif isinstance(record, DividendOrFixedIncomeRecord):
-        if record.foreign_withholding_cents:
-            message = ("retención en origen: revisar la deducción por doble imposición internacional "
-                       f"(art. 80 LIRPF): {record.foreign_withholding_cents} céntimos")
-            issues.append(Issue("foreign_withholding", message, "warning", **meta))
-            pending.append(PendingConfirmation("art80_double_taxation", message, where.file_name, record))
-        elif not record.isin or record.isin.startswith("ES"):
-            withheld = record.spanish_withholding_cents
-    if withheld is not None and record.currency == "EUR":
-        expected = (record.gross_cents * SAVINGS_WITHHOLDING_PERCENT + 50) // 100
-        if abs(withheld - expected) > 1:
-            issues.append(Issue("withholding_rate_mismatch",
-                                f"retención {withheld} frente al 19 % esperado {expected}", "warning", **meta))
+    # El modelo puede omitir tanto un total impreso como una categoría entera.
+    # En una tabla sin etiquetas en la última fila solo usamos columnas inequívocas.
+    categories = {_category(r) for r in extraction.records}
+    if document is None:
+        return blocked
+    for page in document.pages:
+        columns = []
+        for line in page.text.splitlines():
+            if not re.match(r"^\s*total(?:es)?\b", line, re.I):
+                if not amounts_in_text(line):
+                    columns = [k for k in _columns(_fold(line)) if k not in ("date", "acquired", "sold", "quantity")]
+                continue
+            amounts = _money(line)
+            match = _TOTAL.match(line)
+            if match and len(amounts) == 1:
+                category = match[1].lower()
+                if category.startswith(("venta", "reembolso")):
+                    category = "reembolsos/ventas"
+                if category == "retenciones":
+                    rows = [r for r in extraction.records if _withholding(r) is not None]
+                else:
+                    rows = [r for r in extraction.records if _category(r) == category]
+                compare(rows, category, amounts[0], None, page.page_num)
+            elif (len(categories) == 1 and len(amounts) == len(columns)
+                  and not any(r.provenance.section_subtotal_cents is not None for r in extraction.records)):
+                category = next(iter(categories))
+                primary = {"intereses": "gross", "dividendos": "gross",
+                           "saldos": "balance", "reembolsos/ventas": "proceeds"}.get(category)
+                if primary in columns:
+                    rows = list(extraction.records)
+                    compare(rows, category, amounts[columns.index(primary)], None, page.page_num)
+                    if "withheld" in columns:
+                        compare(rows, "retenciones", amounts[columns.index("withheld")], None, page.page_num)
+            columns = []
+    return blocked
 
 
 # ---------------------------------------------------------------- cotitulares y divisa
@@ -252,21 +361,16 @@ def _fifo(records: list[Record], issues: list[Issue], pending: list[PendingConfi
         rows = [r for r in records
                 if isinstance(r, (SecurityTradeRecord, SecurityDisposalRecord)) and r.isin == isin]
         disposals = [r for r in rows if isinstance(r, SecurityDisposalRecord)]
-        unsized = [r for r in disposals
-                   if r.quantity is None or r.acquisition_date is None or r.acquisition_value_cents is None]
+        unsized = [r for r in disposals if r.quantity is None]
         others = len({r.provenance.file_sha256 for r in rows}) > 1
         for r in unsized:
-            if r.acquisition_date is None or r.acquisition_value_cents is None:
-                message = f"venta de {isin} del {r.disposal_date} sin fecha o valor de adquisición"
-                pending.append(PendingConfirmation("missing_acquisition", message, r.provenance.file_name, r))
-                continue
             if others:
                 message = f"{isin}: venta sin número de títulos; no se puede aplicar el FIFO global"
                 pending.append(PendingConfirmation("fifo_quantity_missing", message, r.provenance.file_name, r))
             lots.append(MatchedLot(
                 isin, r.quantity or "1", r.acquisition_date, r.disposal_date, r.acquisition_value_cents,
                 r.disposal_value_cents - r.expenses_cents, r.withholding_cents,
-                is_exempt_transfer=r.is_exempt_transfer,
+                is_exempt_transfer=r.is_exempt_transfer, sale=r,
             ))
         buys: list[list] = []  # [fecha, cantidad restante, reparto del coste, cantidad original]
         sells: list[tuple] = []
@@ -320,13 +424,15 @@ def _fifo(records: list[Record], issues: list[Issue], pending: list[PendingConfi
                         released += portion.take(step)
                         pool -= step
                 matched.append(MatchedLot(isin, _qty(used), lot[0], day, lot[2].take(used), money.take(used),
-                                          tax.take(used), is_exempt_transfer=exempt, released_loss_cents=released))
+                                          tax.take(used), is_exempt_transfer=exempt,
+                                          released_loss_cents=released, sale=record))
             declared = getattr(record, "acquisition_date", None)
             if declared and any(m.acquisition_date != declared for m in matched):
                 issues.append(Issue(
                     "fifo_reassigned",
                     f"{isin}: la venta del {day} declara adquisición del {declared}; el FIFO global "
                     "(art. 37.2 LIRPF) le asigna otra", "warning", record.provenance.file_name,
+                    record.provenance.page, record.KIND, record,
                 ))
             for match in matched:
                 lots.extend(_wash_sale(match, buys, claimed, deferred, issues))
@@ -381,16 +487,33 @@ def _wash_sale(
 
 
 def verify(
-    documents: Sequence[NormalizedDocument], extracted: Sequence[ExtractedDocument]
+    documents: Sequence[NormalizedDocument], extracted: Sequence[ExtractedDocument], *, tax_year: int = DEFAULT_TAX_YEAR
 ) -> VerifiedFiscalDossier:
+    review = _Review(tuple(replace(d, raw_bytes=b"") for d in documents), tuple(extracted))
+    return _verify(review, tax_year)
+
+
+def _verify(review: _Review, tax_year: int) -> VerifiedFiscalDossier:
+    decisions = {(code, row): answer for code, row, answer in review.decisions}
+    unknown = tuple(dict.fromkeys(row for code, row, answer in review.decisions if answer == "no_lo_se"))
+    documents, extracted = review.documents, review.extracted
     by_sha = {d.file_sha256: d for d in documents}
     issues: list[Issue] = []
     pending: list[PendingConfirmation] = []
     rejected: list[Record] = []
     held: list[Record] = []
     per_document: list[list[Record]] = []
+    checks: list[Reconciliation] = []
+    partial: list[Record] = []
     seen_files: set[str] = set()
 
+    for file_name in sorted(review.unknown_totals):
+        issues.append(Issue("blocked_by_unknown", "El titular no puede identificar las filas del total.",
+                            "error", file_name))
+    for row in unknown:
+        ref = row.provenance
+        issues.append(Issue("blocked_by_unknown", "El titular ha respondido «No lo sé».", "error",
+                            ref.file_name, ref.page, row.KIND))
     for doc in documents:
         for warning in doc.warnings:
             issues.append(Issue("unreadable_document", warning, "warning", doc.file_name))
@@ -401,13 +524,16 @@ def verify(
             issues.append(Issue("duplicate_file", "fichero aportado dos veces", "info", extraction.file_name))
             continue
         seen_files.add(extraction.file_sha256)
-        _check_subtotals(extraction.records, issues, pending)
+        document = by_sha.get(extraction.file_sha256)
+        mismatched = _check_subtotals(extraction, document, issues, pending, checks)
         accepted: list[Record] = []
         for record in extraction.records:
             name = record.provenance.file_name
-            status = _ground(record, by_sha.get(record.provenance.file_sha256), issues)
+            ref = record.provenance
+            status = _ground(record, document if ref.file_sha256 == extraction.file_sha256 else None, issues)
             if status == "rejected":
                 rejected.append(record)
+                pending.append(PendingConfirmation(issues[-1].code, issues[-1].message, name, record))
                 continue
             if status == "unverifiable":
                 held.append(record)
@@ -417,7 +543,28 @@ def verify(
                     name, record,
                 ))
                 continue
-            _check_coherence(record, issues, pending)
+            failures = check_coherence(record, tax_year, source_line=_source_line(record, document))
+            if decisions.get(("withholding_rate_mismatch", record)) == "si":
+                failures = tuple(i for i in failures if i.code != "withholding_rate_mismatch")
+                issues.append(Issue("withholding_confirmed", "El titular confirmó la retención del documento.",
+                                    "info", name, ref.page, record.KIND))
+            issues.extend(failures)
+            pending.extend(PendingConfirmation(i.code, i.message, name, record) for i in failures)
+            if any(i.severity == "error" for i in failures) or record in mismatched:
+                held.append(record)
+                if not failures and any(i.code == "skipped_row" and i.page == ref.page for i in extraction.issues):
+                    partial.append(record)
+                continue
+            if isinstance(record, DividendOrFixedIncomeRecord) and record.foreign_withholding_cents:
+                message = f"Retención en origen de {euros(record.foreign_withholding_cents)}. Revisar doble imposición."
+                issues.append(Issue("foreign_withholding", message, "warning", name, ref.page, record.KIND, record))
+                pending.append(PendingConfirmation("art80_double_taxation", message, name, record))
+            if record in unknown and any(p.record == record for p in pending):
+                held.append(record)
+                continue
+            basis = decisions.get(("ownership_basis_unknown", record))
+            if basis in ("total_contract", "prorated_per_holder"):
+                record = replace(record, ownership_basis=basis)
             if record.holders_count > 1:
                 if record.ownership_basis == "total_contract":
                     record = _prorate(record)
@@ -441,6 +588,13 @@ def verify(
 
     records = _deduplicate(per_document, issues)
     lots = _fifo(records, issues, pending)
+    unmatched = [p.record for p in pending if p.code in ("missing_acquisition", "fifo_quantity_missing")
+                 and p.record in records]
+    held.extend(unmatched)
     return VerifiedFiscalDossier(
-        tuple(records), tuple(lots), tuple(issues), tuple(pending), tuple(rejected), tuple(held),
+        tuple(r for r in records if r not in unmatched) + tuple(partial),
+        tuple(lot for lot in lots if lot.sale not in unmatched),
+        issues=tuple(issues), pending_confirmations=tuple(pending), rejected_records=tuple(rejected),
+        held_records=tuple(held), reconciliations=tuple(checks), blocked_by_unknown=unknown,
+        tax_year=tax_year, _review=review,
     )

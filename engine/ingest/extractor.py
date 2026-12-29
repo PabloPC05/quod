@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Iterator, Mapping, Protocol, Sequence, runtime_checkable
 
 from .amounts import parse_cents, parse_date, parse_quantity
@@ -57,7 +57,8 @@ Reglas:
   no lo dice. holders_count: número de titulares que declare el documento (1 si no consta).
 - section_subtotal_cents: total impreso del bloque al que pertenece la fila, referido a su importe
   principal (bruto, saldo, valor de venta o importe); null si no hay total. section_id: un mismo
-  texto corto para las filas del mismo bloque.
+  texto corto para las filas del mismo bloque. section_withholding_cents: total impreso de las
+  retenciones españolas del bloque o null. No sumes las filas ni calcules el impuesto.
 - Si un dato no consta, usa null. No inventes registros ni rellenes huecos.
 - Conserva tal cual los marcadores de anonimización como [NIF_1] o [IBAN_1].{images}
 
@@ -222,9 +223,10 @@ def _row_record(columns: dict[str, int], row: Sequence[str]) -> dict[str, Any] |
     out = {"gross_cents": money("gross"), "currency": currency, "event_date": parse_date(cell("date"))}
     if isin:
         return {**out, "kind": "dividend_or_fixed_income", "isin": isin,
-                "spanish_withholding_cents": money("withholding"),
+                "spanish_withholding_cents": money("withholding") if cell("withholding") else None,
                 "foreign_withholding_cents": money("foreign"), "custody_expenses_cents": money("expenses")}
-    return {**out, "kind": "interest_income", "withholding_cents": money("withholding"),
+    return {**out, "kind": "interest_income",
+            "withholding_cents": money("withholding") if cell("withholding") else None,
             "expenses_cents": money("expenses")}
 
 
@@ -235,12 +237,24 @@ def extract_structured(document: NormalizedDocument) -> ExtractedDocument:
     recognised = False
     for page in document.pages:
         columns: dict[str, int] | None = None
+        first = len(records)
         for row, line in zip(page.rows, page.lines):
             header = _header(row)
             if header is not None:
-                columns, recognised = header, True
+                columns, recognised, first = header, True, len(records)
                 continue
-            if columns is None or any(_fold(c).startswith(("total", "subtotal", "suma")) for c in row):
+            if columns is None:
+                continue
+            if any(_fold(c).startswith(("total", "subtotal", "suma")) for c in row):
+                totals = {name: parse_cents(row[index]) for name, index in columns.items() if index < len(row)}
+                if "gross" in columns:
+                    for index in range(first, len(records)):
+                        record = records[index]
+                        ref = replace(record.provenance, section_id=f"{page.page_num}:{first}",
+                                      section_subtotal_cents=totals.get("gross"),
+                                      section_withholding_cents=totals.get("withholding"))
+                        records[index] = replace(record, provenance=ref)
+                first = len(records)
                 continue
             try:
                 data = _row_record(columns, row)

@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any
 
+from .coherence import DEFAULT_TAX_YEAR
 from .firewall import MatchedLot, PendingConfirmation, VerifiedFiscalDossier
 from .schema import (
     AccountBalanceRecord, AeatBoxSummaryRecord, DeductibleCustodyExpenseRecord, DividendOrFixedIncomeRecord,
@@ -19,7 +20,6 @@ from .schema import (
 
 LIRPF = "lirpf_2026"
 IP = "ip_2026"
-DEFAULT_TAX_YEAR = 2026
 
 
 def _vc() -> Any:
@@ -185,6 +185,11 @@ def _in_year(record: Record, tax_year: int) -> bool:
 
 
 def to_irpf_inputs(dossier: VerifiedFiscalDossier, tax_year: int = DEFAULT_TAX_YEAR) -> IrpfInputs:
+    """Entradas para simulación. La liquidación de ingesta se entrega mediante finalize_irpf."""
+    return _inputs(dossier, tax_year, full_assessment=False)
+
+
+def _inputs(dossier: VerifiedFiscalDossier, tax_year: int, *, full_assessment: bool) -> IrpfInputs:
     pending = list(dossier.pending_confirmations)
     issues = list(dossier.issues)
 
@@ -213,12 +218,12 @@ def to_irpf_inputs(dossier: VerifiedFiscalDossier, tax_year: int = DEFAULT_TAX_Y
     pensions = of(PensionPlanEventRecord)
     contributions = sum(r.amount_cents for r in pensions if r.event_kind != "redemption")
 
-    if withheld:
-        ask("not_routed_to_engine", f"retenciones del ahorro por {withheld} céntimos: `assess` no las admite; "
-            "hay que restarlas de la cuota")
-    if custody:
+    if withheld and not full_assessment:
+        ask("not_routed_to_engine", f"retenciones del ahorro por {withheld} céntimos: "
+            "apply_to no las traslada al caso. Usar finalize_irpf para liquidar.")
+    if custody and not full_assessment:
         ask("not_routed_to_engine", f"gastos de custodia por {custody} céntimos: se deducen en "
-            "`evaluate_savings`, pero `assess` no los admite")
+            "`evaluate_savings`, apply_to no los traslada al caso. Usar finalize_irpf")
     if any(r.expenses_cents for r in interests):
         ask("interest_expenses", "gastos sobre cuentas: el art. 26.1.a LIRPF solo admite los de valores; no se deducen")
     for r in pensions:
@@ -258,6 +263,17 @@ def to_irpf_inputs(dossier: VerifiedFiscalDossier, tax_year: int = DEFAULT_TAX_Y
         aeat_boxes=dossier.of_type(AeatBoxSummaryRecord),
         issues=tuple(issues),
         pending_confirmations=tuple(pending),
+    )
+
+
+def _assess(inputs: IrpfInputs, case: Any) -> Any:
+    import vertical_irpf
+
+    # apply_to agrega los dividendos al campo genérico. Aquí tienen su entrada propia en Catala.
+    facts = replace(inputs, dividend_cents=0).apply_to(case)
+    return vertical_irpf.assess_with_savings(
+        facts, _vc(), dividend_cents=inputs.dividend_cents, savings_withholding_cents=inputs.savings_withholding_cents,
+        custody_expenses_cents=inputs.custody_expenses_cents,
     )
 
 

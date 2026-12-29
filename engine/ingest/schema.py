@@ -30,6 +30,8 @@ class SourceProvenance:
     section_subtotal_cents: int | None = None
     section_id: str | None = None
     extractor_layer: str = "geometric"
+    section_withholding_cents: int | None = None
+    withholding_declared: bool = False
 
 
 def _f(kind: str, *, default: Any = MISSING, **extra: Any) -> Any:
@@ -115,6 +117,9 @@ class InterestIncomeRecord(Record):
     expenses_cents: int = _f("money", default=0)
     source_country: str = _f("str", default="ES")
     event_date: str | None = _f("date", default=None)
+    # Conservar una propuesta contradictoria permite apartarla y preguntar por ella.
+    acquisition_date: str | None = _f("date", default=None)
+    acquisition_value_cents: int | None = _f("money", default=None)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -129,6 +134,9 @@ class DividendOrFixedIncomeRecord(Record):
     foreign_withholding_cents: int = _f("money", default=0)
     custody_expenses_cents: int = _f("money", default=0)
     event_date: str | None = _f("date", default=None)
+    # Conservar una propuesta contradictoria permite apartarla y preguntar por ella.
+    acquisition_date: str | None = _f("date", default=None)
+    acquisition_value_cents: int | None = _f("money", default=None)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -246,7 +254,7 @@ RECORD_TYPES: dict[str, type[Record]] = {
 }
 
 # Campos de procedencia que rellena el extractor semántico; el resto los pone el código.
-_MODEL_PROVENANCE = ("page", "raw_quote", "section_subtotal_cents", "section_id")
+_MODEL_PROVENANCE = ("page", "raw_quote", "section_subtotal_cents", "section_id", "section_withholding_cents")
 
 
 def record_from_dict(
@@ -268,9 +276,15 @@ def record_from_dict(
         raise SchemaError(f"{cls.KIND}: page debe ser un entero >= 1")
     if subtotal is not None and type(subtotal) is not int:
         raise SchemaError(f"{cls.KIND}: section_subtotal_cents debe ser entero en céntimos")
+    withholding = data.get("section_withholding_cents")
+    if withholding is not None and type(withholding) is not int:
+        raise SchemaError("section_withholding_cents debe ser entero en céntimos")
+    if data.get("section_id") is not None and not isinstance(data["section_id"], str):
+        raise SchemaError("section_id debe ser texto")
     provenance = SourceProvenance(
         file_sha256, file_name, page, str(data.get("raw_quote") or ""), subtotal,
-        data.get("section_id"), extractor_layer,
+        data.get("section_id"), extractor_layer, withholding,
+        any(data.get(k) is not None for k in ("withholding_cents", "spanish_withholding_cents")),
     )
     values = {name: data[name] for name in names if data.get(name) is not None}
     try:
@@ -299,11 +313,13 @@ def _record_schema(cls: type[Record]) -> dict[str, Any]:
         "page": {"type": "integer"},
         "raw_quote": {"type": "string"},
         "section_subtotal_cents": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "section_withholding_cents": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
         "section_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
     }
     for f in fields(cls):
         if "t" in f.metadata:
-            properties[f.name] = _json_type(f.metadata, f.default is None)
+            nullable = f.default is None or f.name in ("withholding_cents", "spanish_withholding_cents")
+            properties[f.name] = _json_type(f.metadata, nullable)
     return {
         "type": "object", "properties": properties,
         "required": list(properties), "additionalProperties": False,
@@ -328,6 +344,7 @@ class Issue:
     file_name: str = ""
     page: int = 0
     record_kind: str = ""
+    record: Record | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)

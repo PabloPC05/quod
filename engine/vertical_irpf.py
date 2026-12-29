@@ -410,6 +410,14 @@ def professional_withholding(case: Case) -> ProfessionalWithholding:
 
 def assess(case: Case) -> Assessment:
     """Ejecuta la cadena estatal y el cierre territorial del ejercicio de `case`."""
+    # El optimizador enlaza su adaptador de Catala en el espacio de nombres de assess.
+    return assess_with_savings(case, vc)
+
+
+def assess_with_savings(
+    case: Case, vc, *, savings_withholding_cents: int = 0, custody_expenses_cents: int = 0, dividend_cents: int = 0,
+) -> Assessment:
+    """Misma cadena con dividendos, gastos de custodia y retenciones adicionales documentados."""
     person = case.person
     if person.birth_date is None:
         raise ValueError("la cadena del IRPF necesita la fecha de nacimiento (art. 57 LIRPF)")
@@ -642,13 +650,13 @@ def assess(case: Case) -> Assessment:
         )
 
     # ------------------------------------------------------------------ #
-    # 3. Capital mobiliario (arts. 25-26): el caso no lo tiene
+    # 3. Capital mobiliario (arts. 25-26)
     # ------------------------------------------------------------------ #
     movable_gross = vc.run(
         "Movable_capital_income",
         "SavingsMovableCapital",
         LIRPF,
-        profit_participation_income=_zero(),
+        profit_participation_income=vc.money(dividend_cents),
         share_premium_distribution_amount=_zero(),
         share_acquisition_value=_zero(),
         share_premium_from_unlisted_securities=vc.boolean(False),
@@ -674,7 +682,7 @@ def assess(case: Case) -> Assessment:
         LIRPF,
         gross_movable_capital_income=movable_gross.gross_savings_movable_capital_income,
         gross_general_movable_capital_income=_zero(),
-        administration_and_deposit_expenses=_zero(),
+        administration_and_deposit_expenses=vc.money(custody_expenses_cents),
         assistance_technical_and_lease_expenses=_zero(),
         generation_period_exceeds_two_years=vc.boolean(False),
         irregularly_obtained_in_time=vc.boolean(False),
@@ -1063,6 +1071,8 @@ def assess(case: Case) -> Assessment:
     # ------------------------------------------------------------------ #
     # 8. Integrador del Modelo 100 (art. 96): cierra la cuota diferencial
     # ------------------------------------------------------------------ #
+    if withholding_cents is not None:
+        withholding_cents += savings_withholding_cents
     declaration = vc.run(
         "Filing_obligation_and_modelo100",
         "Modelo100StateReturn",
