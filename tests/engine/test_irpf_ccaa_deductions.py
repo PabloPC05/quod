@@ -164,6 +164,36 @@ def test_galicia_nacimiento_por_hijo_y_suelo_de_cuota(catala):
     assert int(result.regional_net_tax_liability) == 0
 
 
+@pytest.mark.parametrize(("periods", "population", "income", "expected"), [
+    (0, 4_000, 2_000_000, 43_200),
+    (1, 4_000, 2_000_000, 43_200),
+    (1, 4_000, 2_500_000, 36_000),
+    (1, 20_000, 2_500_000, 30_000),
+])
+def test_galicia_incremento_municipal_por_nacimiento(catala, periods, population, income, expected):
+    b = catala
+    result = b.run(
+        "Galicia_birth_deduction", "GaliciaBirthOrAdoptionDeduction", irpf_ccaa.CCAA,
+        periods_since_birth_or_adoption=b.integer(periods), multiple_birth=b.boolean(False),
+        child_position_among_qualifying_children=b.integer(1),
+        tax_base_minus_personal_and_family_allowance=b.money(income),
+        municipality_population=b.integer(population), municipality_from_merger_or_incorporation=b.boolean(False),
+        taxpayers_sharing_deduction=b.integer(1), child_disability_level=_enum(b, "DisabilityLevel", "None"),
+    )
+    assert int(result.birth_or_adoption_deduction) == expected
+
+
+def test_galicia_familia_numerosa_de_tres_hijos(catala):
+    b = catala
+    result = b.run(
+        "Galicia_family_deductions", "GaliciaChildrenFamilyDeduction", irpf_ccaa.CCAA,
+        descendants_generating_allowance=b.integer(3), large_family_title=b.boolean(True),
+        large_family_special_category=b.boolean(False), qualifying_children_count=b.integer(3),
+        taxpayer_or_descendant_disability_at_least_65=b.boolean(False), taxpayers_sharing_deduction=b.integer(1),
+    )
+    assert int(result.large_family_deduction) == 50_000
+
+
 def test_galicia_material_escolar_mayores_y_tope_donativos_en_cuota_integra(catala):
     b = catala
     descendants = _records(

@@ -12,7 +12,7 @@ Quod combina un motor fiscal determinista para la legislación española, escrit
 | Barrido simbólico | 798/798 *scopes* analizados sobre `6d00fddd`, con 0 conflictos reproducidos. Hubo 106 *scopes* con diagnósticos, condiciones fuera del fragmento decidible o una hipótesis de conflicto. [Resultados del barrido](https://github.com/PabloPC05/quod/blob/f2824b7e/paper/artifact/public_bundle/results/symbolic_scan_unified.json). |
 | Optimización | Puente a Catala compilado en C, solver de niveles 1 y 2 y catálogo de ocho palancas para particulares. El cableado integral de las palancas queda en la [hoja de ruta](docs/PLAN.md). |
 
-De los **40 módulos validados al céntimo**, 36 corresponden al IRPF de 2022 a 2025, tres al IVA de 2026 y uno al Impuesto sobre Sociedades de 2026. El IRPF 2026 sigue pendiente de contraste oficial. `solve_in_production` exige módulos aplicables en `validado_aeat` y evidencia oficial. La matriz distingue la cobertura del plan de la cobertura normativa global, que alcanza 740 de los 7.259 preceptos computacionales de las 43 normas indexadas (10,2 %).
+De los **40 módulos validados al céntimo**, 36 corresponden al IRPF de 2022 a 2025, tres al IVA de 2026 y uno al Impuesto sobre Sociedades de 2026. El IRPF 2026 sigue pendiente de contraste oficial. `solve_in_production` exige módulos aplicables en `validado_aeat` y evidencia oficial. El [resumen de cobertura](docs/COVERAGE.md#resumen-global) distingue la cobertura del plan de la cobertura normativa global, que alcanza 1.006 de los 7.259 preceptos computacionales de las 43 normas indexadas (13,9 %).
 
 ## Repositorios y ramas
 

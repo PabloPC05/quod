@@ -1,5 +1,11 @@
 # IR de `lean-ley-espanola` para los Planners y oráculo diferencial automático
 
+> **Experimento archivado.** Los comandos y las cifras corresponden al
+> [árbol del ensayo](https://github.com/PabloPC05/quod/tree/731e4e58af828eaa79c069aa2dd43c69f074fb53).
+> La [auditoría del 14 de diciembre](../AUDIT_2026-12-14.md) recoge la decisión de excluir Lean
+> como oráculo. Las cinco comprobaciones de importes de Quod para `W2-GA-03` y `W2-GA-04` se
+> ejecutan en [las pruebas del motor](../../tests/engine/test_irpf_ccaa_deductions.py) con Python y C.
+
 Rama `feat/pipe-lean-differential`. Todo lo que hay aquí vive en `scripts/` y `tests/`: no se ha
 tocado `src/`, `clerk.toml`, `docs/wave2_backlog/` ni el backlog. No hay push ni PR.
 
@@ -8,10 +14,10 @@ Clon de referencia de `PabloPC05/lean-ley-espanola`: commit
 
 | Pieza | Qué hace |
 | :--- | :--- |
-| [`scripts/extract_lean_ir.py`](../../scripts/extract_lean_ir.py) | Lee los módulos Lean y escribe la IR en JSON (escalas, parametrizaciones, `Criterios`, notas jurídicas, mapa de artículos) o los avisos del Planner (`--planner-hints`). |
-| [`scripts/tests/test_extract_lean_ir.py`](../../scripts/tests/test_extract_lean_ir.py) | 32 casos sobre un repositorio Lean mínimo montado en un directorio temporal: sin red, sin clon, sin `clerk`. |
-| [`tests/differential/test_lean_differential.py`](../../tests/differential/test_lean_differential.py) | 39 casos de pytest que cruzan Galicia y Madrid contra `_target/python` y clasifican cada diferencia. |
-| [`tests/differential/README.md`](../../tests/differential/README.md) | Cómo se ejecuta el cruce y qué significa cada clase. |
+| [`scripts/extract_lean_ir.py`](https://github.com/PabloPC05/quod/blob/731e4e58af828eaa79c069aa2dd43c69f074fb53/scripts/extract_lean_ir.py) | Lee los módulos Lean y escribe la IR en JSON (escalas, parametrizaciones, `Criterios`, notas jurídicas, mapa de artículos) o los avisos del Planner (`--planner-hints`). |
+| [`scripts/tests/test_extract_lean_ir.py`](https://github.com/PabloPC05/quod/blob/731e4e58af828eaa79c069aa2dd43c69f074fb53/scripts/tests/test_extract_lean_ir.py) | 32 casos sobre un repositorio Lean mínimo montado en un directorio temporal: sin red, sin clon, sin `clerk`. |
+| [`tests/differential/test_lean_differential.py`](https://github.com/PabloPC05/quod/blob/731e4e58af828eaa79c069aa2dd43c69f074fb53/tests/differential/test_lean_differential.py) | 39 casos de pytest que cruzan Galicia y Madrid contra `_target/python` y clasifican cada diferencia. |
+| [`tests/differential/README.md`](https://github.com/PabloPC05/quod/blob/731e4e58af828eaa79c069aa2dd43c69f074fb53/tests/differential/README.md) | Cómo se ejecuta el cruce y qué significa cada clase. |
 
 Reproducción completa:
 

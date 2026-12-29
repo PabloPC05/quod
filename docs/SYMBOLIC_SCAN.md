@@ -2,7 +2,7 @@
 
 Documento del runner pedido en la auditoría `audit/symbolic-batch-20261214`: recorrer **todos**
 los *scopes* de los módulos registrados de `src/` con el piloto
-[`scripts/verify_symbolic.py`](verify_symbolic) —sin modificarlo—, contabilizar lo analizado y lo
+[`scripts/verify_symbolic.py`](../scripts/verify_symbolic.py) —sin modificarlo—, contabilizar lo analizado y lo
 que queda sin analizar, y publicar el resultado sin convertir nunca un fallo ni una omisión en
 verde. No introduce Lean, no usa SMT y **no corrige ningún módulo fiscal**: solo mide.
 
