@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W8-CT-33",
+  "role": "coder",
+  "module": "Isd_cataluna_donation_base",
+  "thresholds_verified": [
+    "$0.00",
+    "3 años",
+    "|2026-07-14|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-1",
+      "summary": "Se suman las reducciones exactas compatibles y el remanente estatal antes del suelo. Se rechaza la concurrencia agraria con negocio o participaciones familiares. El expediente selecciona bases previas dentro de tres años. La cita estatal del artículo 20 conserva en bloque de texto la nota que Catala leería como directiva.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/core -I src/isd/2026 -I src/ccaa/2026/cataluna -s Reject_Ct33FarmAndBusiness src/ccaa/tests/test_isd_cataluna_donation_base.catala_en.md 2>&1 | grep 'Assertion failed'",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/core -I src/isd/2026 -I src/ccaa/2026/cataluna -s Reject_Ct33FarmAndShares src/ccaa/tests/test_isd_cataluna_donation_base.catala_en.md 2>&1 | grep 'Assertion failed'",
+      "status": "ok"
+    }
+  ]
+}

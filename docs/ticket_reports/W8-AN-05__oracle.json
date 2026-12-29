@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W8-AN-05",
+  "role": "oracle",
+  "module": "Isd_andalucia_donation_startup",
+  "thresholds_verified": [
+    "$0.00",
+    "6 meses",
+    "3 años",
+    "99 %",
+    "$1,000,000.00",
+    "$1,010,101.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "34.1",
+      "summary": "Se contrastan los grupos del donante, destino íntegro y exclusivo, actividad y mantenimiento local acreditado. El plazo de seis meses desde el 31 de marzo vence el 30 de septiembre.",
+      "adr": "083"
+    },
+    {
+      "article": "34.2",
+      "summary": "Para una entrega el máximo recae en la reducción y se alcanza al céntimo con 1.010.101,01 €. Para varias se limita la base agregada a un millón y se resta lo disfrutado con mínimo cero.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . -I src/core -I src/isd/2026 test_isd_andalucia_donation_startup_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

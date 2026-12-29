@@ -1,0 +1,55 @@
+{
+  "ticket_id": "W8-CT-30",
+  "role": "oracle",
+  "module": "Isd_cataluna_donation_nonprofit",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "2 años",
+    "1 mes",
+    "6 meses",
+    "12 meses"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "632-23, 632-24",
+      "summary": "El documento bilateral se otorga dentro de un mes. La aplicación del dinero recibido por el donatario se cuenta desde ese documento. La prórroga justificada añade seis meses. La reversión pactada requiere prueba.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_cataluna_donation_nonprofit_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

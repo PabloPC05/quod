@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W8-IB-23",
+  "role": "coder",
+  "module": "Isd_illes_balears_donation_home",
+  "thresholds_verified": [
+    "$0.00",
+    "$270,151.20",
+    "100 %",
+    "99 %",
+    "65 %",
+    "33 %",
+    "6 meses",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 48, CCAA_ILLES_BALEARS 49, CCAA_ILLES_BALEARS 50",
+      "summary": "La opción inmobiliaria excluye las otras dos mediante aserción. El acceso se comprueba por el mayor valor y el artículo 48 se cuantifica por el real. En dinero se descuenta lo consumido por los ascendientes y se prueba el sexto mes con ajuste de fin de mes. Las bandas de discapacidad llegan de Fiscal_types y la complementaria al mes se controla fuera del cálculo.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir \"$D/build\"",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/isd_illes_balears_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for s in Reject_W8IB23_PropertyProtected Reject_W8IB23_PropertyCash; do catala interpret --whole-program --stdlib=\"$D/suites/libcatala\" -I src/core -I src/isd/2026 -I src/ccaa/2026/illes_balears -s \"$s\" src/ccaa/tests/test_isd_illes_balears_donation_home.catala_en.md 2>&1 | grep -q \"Assertion failed\" || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

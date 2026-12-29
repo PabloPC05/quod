@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W8-AR-04",
+  "role": "coder",
+  "module": "Isd_aragon_fiduciary",
+  "thresholds_verified": [
+    "$0.00",
+    "6 meses"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "133-2",
+      "summary": "La opción por la herencia yacente sustituye al régimen informativo ordinario. Las complementarias requieren ejecución completa. La lista se filtra por beneficiario y el crédito solo usa saldo disponible y cuota de bienes coincidentes o subrogados.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/isd_aragon_fiduciary.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend ocaml src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend python src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend c src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

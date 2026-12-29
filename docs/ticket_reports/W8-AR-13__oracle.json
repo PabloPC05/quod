@@ -1,0 +1,54 @@
+{
+  "ticket_id": "W8-AR-13",
+  "role": "oracle",
+  "module": "Isd_aragon_inheritance_tax",
+  "thresholds_verified": [
+    "$0.00",
+    "$300,000.00",
+    "65 %",
+    "5 años",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ARAGON 131-10, CCAA_ARAGON 131-12",
+      "summary": "El 65 % recae sobre la cuota atribuible al valor neto incorporado, con límite de 300.000 € sobre la vivienda completa y permanencia de cinco años ya acreditada. El grupo I recibe el 99 % y el crédito fiduciario se descuenta una sola vez.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 -I /tmp/quod-oracle-a51 src/ccaa/tests/test_isd_aragon_inheritance_tax_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/isd_aragon_inheritance_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

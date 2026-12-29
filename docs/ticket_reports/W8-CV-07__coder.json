@@ -1,0 +1,60 @@
+{
+  "ticket_id": "W8-CV-07",
+  "role": "coder",
+  "module": "Isd_comunitat_valenciana_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$7,993.46",
+    "$15,662.38",
+    "$23,493.56",
+    "$31,324.75",
+    "$39,155.94",
+    "$46,987.13",
+    "$54,818.31",
+    "$62,649.50",
+    "$70,480.69",
+    "$78,311.88",
+    "$117,407.71",
+    "$156,503.55",
+    "$234,695.23",
+    "$390,958.37",
+    "$781,916.75"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 11",
+      "summary": "Las anchuras se calculan por diferencia de suelos. Para la íntegra se usa la cuota fija publicada de la fila de la base teórica, incluidas las discontinuidades.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_comunitat_valenciana_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_comunitat_valenciana_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_comunitat_valenciana_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "ticket_id": "W8-AS-03",
+  "role": "auditor",
+  "module": "Isd_asturias_inheritance_business",
+  "thresholds_verified": [
+    "$0.00",
+    "4 %",
+    "95 %",
+    "4 grados",
+    "5 años",
+    "10 años",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "18 y 18 ter",
+      "summary": "La reducción familiar ordinaria del 4 % y la especial del 99 % para colateral consanguíneo de cuarto grado sin descendientes se resuelven como excepción etiquetada; la vía sin parentesco aplica el 95 % con sus requisitos propios.",
+      "adr": "083"
+    },
+    {
+      "article": "003 §3.d",
+      "summary": "Los cálculos compuestos se mantienen en decimal y convierten a money una sola vez al final; no se detectó una condición negativa añadida para silenciar conflictos.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "sha256sum sources/ccaa/2026/asturias/BOE-A-2015-945.md docs/wave8_backlog/isd_ccaa_tanda2.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/isd_asturias_relationship.catala_en.md src/ccaa/2026/asturias/isd_asturias_inheritance_personal.catala_en.md src/ccaa/2026/asturias/isd_asturias_inheritance_business.catala_en.md src/ccaa/2026/asturias/isd_asturias_inheritance_farm.catala_en.md src/ccaa/2026/asturias/isd_asturias_inheritance_startup.catala_en.md src/ccaa/2026/asturias/isd_asturias_donation_business.catala_en.md src/ccaa/2026/asturias/isd_asturias_donation_farm.catala_en.md src/ccaa/2026/asturias/isd_asturias_donation_startup.catala_en.md src/ccaa/2026/asturias/isd_asturias_donation_home.catala_en.md src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md src/ccaa/2026/asturias/isd_asturias_inheritance_bonus.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "manual review of all 11 modules against the frozen W8-AS metadata, ADR 083 and ADR 003 §3.d",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command bash -lc 'scripts/clerk_slot.sh clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command bash -lc 'scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_asturias_relationship.catala_en.md src/ccaa/tests/test_isd_asturias_relationship_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_personal.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_personal_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_business.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_business_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_farm.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_farm_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_startup.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_startup_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_business.catala_en.md src/ccaa/tests/test_isd_asturias_donation_business_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_farm.catala_en.md src/ccaa/tests/test_isd_asturias_donation_farm_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_startup.catala_en.md src/ccaa/tests/test_isd_asturias_donation_startup_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_home.catala_en.md src/ccaa/tests/test_isd_asturias_donation_home_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_tariff.catala_en.md src/ccaa/tests/test_isd_asturias_tariff_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_bonus.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_bonus_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command bash -lc 'scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_asturias_relationship.catala_en.md src/ccaa/tests/test_isd_asturias_relationship_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_personal.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_personal_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_business.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_business_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_farm.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_farm_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_startup.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_startup_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_business.catala_en.md src/ccaa/tests/test_isd_asturias_donation_business_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_farm.catala_en.md src/ccaa/tests/test_isd_asturias_donation_farm_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_startup.catala_en.md src/ccaa/tests/test_isd_asturias_donation_startup_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_home.catala_en.md src/ccaa/tests/test_isd_asturias_donation_home_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_tariff.catala_en.md src/ccaa/tests/test_isd_asturias_tariff_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_bonus.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_bonus_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command bash -lc 'scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_asturias_relationship.catala_en.md src/ccaa/tests/test_isd_asturias_relationship_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_personal.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_personal_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_business.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_business_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_farm.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_farm_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_startup.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_startup_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_business.catala_en.md src/ccaa/tests/test_isd_asturias_donation_business_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_farm.catala_en.md src/ccaa/tests/test_isd_asturias_donation_farm_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_startup.catala_en.md src/ccaa/tests/test_isd_asturias_donation_startup_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_donation_home.catala_en.md src/ccaa/tests/test_isd_asturias_donation_home_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_tariff.catala_en.md src/ccaa/tests/test_isd_asturias_tariff_oracle.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_bonus.catala_en.md src/ccaa/tests/test_isd_asturias_inheritance_bonus_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

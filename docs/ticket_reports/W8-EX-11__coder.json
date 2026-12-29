@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W8-EX-11",
+  "role": "coder",
+  "module": "Isd_extremadura_donation_farm",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_EXTREMADURA 28, CCAA_EXTREMADURA 32",
+      "summary": "La aplicación del 99 % exige que la porción esté libre de otra ventaja por naturaleza y que no se opte por el artículo 25. El artículo 30 comprueba la incompatibilidad en cuota.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/isd_extremadura_donation_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

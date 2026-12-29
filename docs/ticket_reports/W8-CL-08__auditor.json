@@ -1,0 +1,54 @@
+{
+  "ticket_id": "W8-CL-08",
+  "role": "auditor",
+  "module": "Isd_castilla_y_leon_donation_business",
+  "thresholds_verified": [
+    "$0.00",
+    "3 grados",
+    "6 meses",
+    "5 años",
+    "3 años",
+    "95 %",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La interfaz `catala-metadata` coincide literalmente con el backlog congelado; SHA-256 `da32f2cdc405073e1ebe3e86dddecdbc43fd3e7b9de6d31bdc3a38abba1b8a98`.",
+      "adr": "083"
+    },
+    {
+      "article": null,
+      "summary": "La fuente fijada `sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md` coincide con `sources/MANIFEST.json` (SHA-256 `1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c`); se verificó la huella de sus 152694 bytes.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_CASTILLA_Y_LEON 20",
+      "summary": "`check_legal_text.py` revisó el módulo frente a la fuente fijada y no emitió avisos. Las reducciones de empresa y participaciones aplican el porcentaje sobre el valor decimal y convierten a money al final.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command bash -euo pipefail -c 'mapfile -t files < <(python3 - <<\"PY\"\nimport json\np=json.load(open(\"docs/wave8_backlog/isd_ccaa_tanda2.json\"))\nfor t in p[\"tickets\"]:\n if t[\"id\"].startswith((\"W8-CL-\",\"W8-LR-\")):\n  print(t[\"test_file\"])\n  print(t[\"oracle_test_file\"])\nPY\n)\nfor backend in ocaml python c; do\n  scripts/clerk_slot.sh clerk test --backend \"$backend\" \"${files[@]}\" || exit $?\ndone')",
+      "status": "ok"
+    }
+  ]
+}

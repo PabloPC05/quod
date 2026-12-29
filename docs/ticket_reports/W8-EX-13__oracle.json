@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-EX-13",
+  "role": "oracle",
+  "module": "Isd_extremadura_donation_base",
+  "thresholds_verified": [
+    "$0.00",
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "32",
+      "summary": "Art. 32. Los tres años del art. 30 LISD se filtran antes de formar la lista. Se contrasta el saldo individual con signo frente al estatal y se suman los antecedentes admisibles y el incremento por desmembración solo a la base teórica.",
+      "adr": "084"
+    },
+    {
+      "article": "32",
+      "summary": "Tras el tipado estático contra las declaraciones congeladas, los 14 casos y 42 aserciones del Oracle pasaron contra la implementación en OCaml, Python y C en Nix.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_extremadura_donation_base_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-CT-13",
+  "role": "coder",
+  "module": "Isd_cataluna_inheritance_forest",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "3 grados",
+    "25 años",
+    "50 %",
+    "10 años",
+    "|2026-07-14|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-20, CCAA_CATALUNA_PRE2027_A 631-21",
+      "summary": "La versión empieza el 14 de julio. El intervalo de incendio incluye el año 25. La vivienda no turística requiere más de la mitad de superficie ordenada. El parentesco hasta tercer grado y los diez años de permanencia se reciben acreditados.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_inheritance_forest.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend ocaml src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend python src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend c src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

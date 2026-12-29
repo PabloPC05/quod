@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-IB-04",
+  "role": "coder",
+  "module": "Isd_illes_balears_inheritance_personal",
+  "thresholds_verified": [
+    "21 años",
+    "$25,000.00",
+    "$6,250.00",
+    "$50,000.00",
+    "$8,000.00",
+    "$1,000.00",
+    "33 %",
+    "65 %",
+    "$48,000.00",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "21, 22",
+      "summary": "El suplemento del grupo I se limita junto con la cuantía inicial. La pareja asimilada recibe el tratamiento del grupo II. La discapacidad depende de la obligación personal, del tramo y de la naturaleza psíquica.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_personal.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

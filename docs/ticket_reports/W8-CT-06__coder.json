@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W8-CT-06",
+  "role": "coder",
+  "module": "Isd_cataluna_inheritance_insurance",
+  "thresholds_verified": [
+    "$0.00",
+    "100 %",
+    "$25,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-5",
+      "summary": "Se limita una sola vez el agregado de seguros acreditados del sujeto. La elección transitoria excluye el importe autonómico.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_inheritance_insurance.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend ocaml src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend python src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend c src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

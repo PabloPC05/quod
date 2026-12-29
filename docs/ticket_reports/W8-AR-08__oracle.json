@@ -1,0 +1,55 @@
+{
+  "ticket_id": "W8-AR-08",
+  "role": "oracle",
+  "module": "Isd_aragon_inheritance_business",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "2 años",
+    "3 años",
+    "1 trabajador",
+    "5 años",
+    "3 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ARAGON 131-3, CCAA_ARAGON 131-4, CCAA_ARAGON 131-6",
+      "summary": "Se verifica el 99 % del valor neto y la opción en plazo. La exención de los dos ejercicios previos, el parentesco hasta tercer grado, la actividad de tres años y la permanencia de cinco llegan como indicadores. En terceros se compara la plantilla equivalente con la del año anterior.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/isd/2026 -I /tmp/quod-oracle-a51 src/ccaa/tests/test_isd_aragon_inheritance_business_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/isd_aragon_inheritance_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

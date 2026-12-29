@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W8-CV-01",
+  "role": "coder",
+  "module": "Isd_comunitat_valenciana_filing_and_relationship",
+  "thresholds_verified": [
+    "6 meses",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 12 ter, CCAA_COMUNITAT_VALENCIANA 12 quáter",
+      "summary": "Los vencimientos ordinarios se calculan por meses naturales con ajuste al último día del mes de destino. El llamador aplica los inhábiles, prórrogas y plazos especiales.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_filing_and_relationship.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_comunitat_valenciana_filing_and_relationship.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_comunitat_valenciana_filing_and_relationship.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_comunitat_valenciana_filing_and_relationship.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

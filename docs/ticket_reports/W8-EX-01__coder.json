@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W8-EX-01",
+  "role": "coder",
+  "module": "Isd_extremadura_common_rules",
+  "thresholds_verified": [
+    "$0.00",
+    "$3,000.00",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_EXTREMADURA 31",
+      "summary": "La separación impide la equiparación. Las arras se comprueban incluso si el resto del pago es bancario. La prórroga concedida permite ejercer la opción expresa aplicada en la declaración.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/isd_extremadura_common_rules.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

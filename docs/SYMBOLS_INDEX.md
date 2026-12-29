@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 551 |
-| Scopes | 1201 |
+| Módulos | 725 |
+| Scopes | 1415 |
 | Estructuras | 117 |
 | Enumeraciones | 141 |
 | Variantes de enumeración | 655 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 11728 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14468 |
 
 ## 1. Resumen por módulo
 
@@ -79,6 +79,15 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Andalucia_tax_liability` | `src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Andalucia_scale`, `Fiscal_types` |
+| `Isd_andalucia_donation_bonus` | `src/ccaa/2026/andalucia/isd_andalucia_donation_bonus.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_andalucia_donation_business` | `src/ccaa/2026/andalucia/isd_andalucia_donation_business.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_andalucia_donation_home` | `src/ccaa/2026/andalucia/isd_andalucia_donation_home.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Isd_andalucia_donation_startup` | `src/ccaa/2026/andalucia/isd_andalucia_donation_startup.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_andalucia_inheritance_bonus` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_bonus.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_andalucia_inheritance_business` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_business.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_andalucia_inheritance_personal` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_personal.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_andalucia_relationship` | `src/ccaa/2026/andalucia/isd_andalucia_relationship.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_andalucia_tariff` | `src/ccaa/2026/andalucia/isd_andalucia_tariff.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
 | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Aragon_childcare_deduction` | `src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
@@ -93,6 +102,24 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Aragon_tax_liability` | `src/ccaa/2026/aragon/aragon_tax_liability.catala_en.md` | 1 | 0 | 0 | `Aragon_scale`, `Fiscal_types` |
+| `Isd_aragon_breach` | `src/ccaa/2026/aragon/isd_aragon_breach.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_donation_base` | `src/ccaa/2026/aragon/isd_aragon_donation_base.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_donation_business` | `src/ccaa/2026/aragon/isd_aragon_donation_business.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_donation_family` | `src/ccaa/2026/aragon/isd_aragon_donation_family.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_donation_startup` | `src/ccaa/2026/aragon/isd_aragon_donation_startup.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_donation_tax` | `src/ccaa/2026/aragon/isd_aragon_donation_tax.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_aragon_election` | `src/ccaa/2026/aragon/isd_aragon_election.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_fiduciary` | `src/ccaa/2026/aragon/isd_aragon_fiduciary.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_filing` | `src/ccaa/2026/aragon/isd_aragon_filing.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_inheritance_base` | `src/ccaa/2026/aragon/isd_aragon_inheritance_base.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_inheritance_business` | `src/ccaa/2026/aragon/isd_aragon_inheritance_business.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_inheritance_family` | `src/ccaa/2026/aragon/isd_aragon_inheritance_family.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_aragon_inheritance_home` | `src/ccaa/2026/aragon/isd_aragon_inheritance_home.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_inheritance_personal` | `src/ccaa/2026/aragon/isd_aragon_inheritance_personal.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_aragon_inheritance_siblings` | `src/ccaa/2026/aragon/isd_aragon_inheritance_siblings.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_inheritance_startup` | `src/ccaa/2026/aragon/isd_aragon_inheritance_startup.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_aragon_inheritance_tax` | `src/ccaa/2026/aragon/isd_aragon_inheritance_tax.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_aragon_share_assets` | `src/ccaa/2026/aragon/isd_aragon_share_assets.catala_en.md` | 1 | 0 | 0 | — |
 | `Asturias_birth_and_adoption_deductions` | `src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Asturias_childcare_deductions` | `src/ccaa/2026/asturias/asturias_childcare_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Asturias_company_investment_deduction` | `src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -113,6 +140,17 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Asturias_tax_liability` | `src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md` | 1 | 0 | 0 | `Asturias_scale`, `Fiscal_types` |
 | `Asturias_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Asturias_work_accident_descendants_deduction` | `src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_asturias_donation_business` | `src/ccaa/2026/asturias/isd_asturias_donation_business.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_asturias_donation_farm` | `src/ccaa/2026/asturias/isd_asturias_donation_farm.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_asturias_donation_home` | `src/ccaa/2026/asturias/isd_asturias_donation_home.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_asturias_donation_startup` | `src/ccaa/2026/asturias/isd_asturias_donation_startup.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_asturias_inheritance_bonus` | `src/ccaa/2026/asturias/isd_asturias_inheritance_bonus.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_asturias_inheritance_business` | `src/ccaa/2026/asturias/isd_asturias_inheritance_business.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_asturias_inheritance_farm` | `src/ccaa/2026/asturias/isd_asturias_inheritance_farm.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_asturias_inheritance_personal` | `src/ccaa/2026/asturias/isd_asturias_inheritance_personal.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_asturias_inheritance_startup` | `src/ccaa/2026/asturias/isd_asturias_inheritance_startup.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_asturias_relationship` | `src/ccaa/2026/asturias/isd_asturias_relationship.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_asturias_tariff` | `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md` | 5 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
 | `Bizkaia_age_deduction` | `src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Bizkaia_ascendants_and_disability_deduction` | `src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md` | 2 | 2 | 2 | `Fiscal_types` |
 | `Bizkaia_benefit_in_kind` | `src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
@@ -160,6 +198,22 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Canarias_scale` | `src/ccaa/2026/canarias/canarias_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Canarias_study_expense_deductions` | `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md` | 2 | 2 | 0 | `Fiscal_types` |
 | `Canarias_tax_liability` | `src/ccaa/2026/canarias/canarias_tax_liability.catala_en.md` | 1 | 0 | 0 | `Canarias_deduction_limits`, `Canarias_home_works_deductions`, `Canarias_scale`, `Fiscal_types` |
+| `Isd_canarias_common` | `src/ccaa/2026/canarias/isd_canarias_common.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_canarias_donation_bonus` | `src/ccaa/2026/canarias/isd_canarias_donation_bonus.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_canarias_donation_business` | `src/ccaa/2026/canarias/isd_canarias_donation_business.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_canarias_donation_choice` | `src/ccaa/2026/canarias/isd_canarias_donation_choice.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_canarias_donation_home` | `src/ccaa/2026/canarias/isd_canarias_donation_home.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_canarias_donation_protected` | `src/ccaa/2026/canarias/isd_canarias_donation_protected.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_canarias_donation_startup` | `src/ccaa/2026/canarias/isd_canarias_donation_startup.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_canarias_filing` | `src/ccaa/2026/canarias/isd_canarias_filing.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_canarias_inheritance_base` | `src/ccaa/2026/canarias/isd_canarias_inheritance_base.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_canarias_inheritance_bonus` | `src/ccaa/2026/canarias/isd_canarias_inheritance_bonus.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_canarias_inheritance_business` | `src/ccaa/2026/canarias/isd_canarias_inheritance_business.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_canarias_inheritance_heritage` | `src/ccaa/2026/canarias/isd_canarias_inheritance_heritage.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_canarias_inheritance_home` | `src/ccaa/2026/canarias/isd_canarias_inheritance_home.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_canarias_inheritance_personal` | `src/ccaa/2026/canarias/isd_canarias_inheritance_personal.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_canarias_insurance` | `src/ccaa/2026/canarias/isd_canarias_insurance.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_canarias_successive_transfers` | `src/ccaa/2026/canarias/isd_canarias_successive_transfers.catala_en.md` | 1 | 0 | 0 | — |
 | `Cantabria_childcare_deductions` | `src/ccaa/2026/cantabria/cantabria_childcare_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Cantabria_depopulation_relocation_deductions` | `src/ccaa/2026/cantabria/cantabria_depopulation_relocation_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Cantabria_depopulation_residence_deduction` | `src/ccaa/2026/cantabria/cantabria_depopulation_residence_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -178,6 +232,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Cantabria_tax_liability` | `src/ccaa/2026/cantabria/cantabria_tax_liability.catala_en.md` | 1 | 0 | 0 | `Cantabria_scale`, `Fiscal_types` |
 | `Cantabria_vacant_dwelling_deduction` | `src/ccaa/2026/cantabria/cantabria_vacant_dwelling_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Cantabria_young_home_acquisition_deduction` | `src/ccaa/2026/cantabria/cantabria_young_home_acquisition_deduction.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Isd_cantabria_donation_reductions` | `src/ccaa/2026/cantabria/isd_cantabria_donation_reductions.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cantabria_inheritance_reductions` | `src/ccaa/2026/cantabria/isd_cantabria_inheritance_reductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cantabria_multiplier` | `src/ccaa/2026/cantabria/isd_cantabria_multiplier.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_cantabria_relationship` | `src/ccaa/2026/cantabria/isd_cantabria_relationship.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_cantabria_tariff` | `src/ccaa/2026/cantabria/isd_cantabria_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
 | `CastileLaMancha_assistance_dog_deduction` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_assistance_dog_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `CastileLaMancha_birth_and_family_deductions` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_birth_and_family_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `CastileLaMancha_disability_and_elderly_deductions` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_disability_and_elderly_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
@@ -192,6 +251,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `CastileLaMancha_rural_residence_deduction` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_rural_residence_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `CastileLaMancha_scale` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `CastileLaMancha_tax_liability` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_tax_liability.catala_en.md` | 1 | 0 | 0 | `CastileLaMancha_scale`, `Fiscal_types` |
+| `Isd_castilla_la_mancha_cultural_assignment` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_cultural_assignment.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_castilla_la_mancha_donation_bonus` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_bonus.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_castilla_la_mancha_donation_reductions` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_reductions.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_castilla_la_mancha_inheritance_bonus` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_bonus.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_castilla_la_mancha_inheritance_reductions` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_reductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `CastileAndLeon_birth_and_adoption_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `CastileAndLeon_childcare_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `CastileAndLeon_disability_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_disability_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -207,6 +271,15 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `CastileAndLeon_scale` | `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `CastileAndLeon_tax_liability` | `src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md` | 1 | 0 | 0 | `CastileAndLeon_scale`, `Fiscal_types` |
 | `CastileAndLeon_young_tenant_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Isd_castilla_y_leon_common` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_common.catala_en.md` | 3 | 0 | 0 | — |
+| `Isd_castilla_y_leon_donation_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_bonus.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_castilla_y_leon_donation_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_business.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_castilla_y_leon_donation_home` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_home.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_castilla_y_leon_donation_protection` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_protection.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_castilla_y_leon_inheritance_assets` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_assets.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_castilla_y_leon_inheritance_base` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_castilla_y_leon_inheritance_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_bonus.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_castilla_y_leon_inheritance_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_business.catala_en.md` | 3 | 0 | 0 | — |
 | `Catalonia_angel_investor_deduction` | `src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Catalonia_birth_and_foster_deductions` | `src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Catalonia_cooperative_deduction` | `src/ccaa/2026/cataluna/catalonia_cooperative_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -220,6 +293,51 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Catalonia_tax_liability` | `src/ccaa/2026/cataluna/catalonia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Catalonia_scale`, `Fiscal_types` |
 | `Catalonia_thalidomide_deduction` | `src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Catalonia_widowhood_and_celiac_deductions` | `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Isd_cataluna_business_assets` | `src/ccaa/2026/cataluna/isd_cataluna_business_assets.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_donation_base` | `src/ccaa/2026/cataluna/isd_cataluna_donation_base.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_business` | `src/ccaa/2026/cataluna/isd_cataluna_donation_business.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_employee_shares` | `src/ccaa/2026/cataluna/isd_cataluna_donation_employee_shares.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_farm` | `src/ccaa/2026/cataluna/isd_cataluna_donation_farm.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_forest` | `src/ccaa/2026/cataluna/isd_cataluna_donation_forest.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_heritage` | `src/ccaa/2026/cataluna/isd_cataluna_donation_heritage.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_home` | `src/ccaa/2026/cataluna/isd_cataluna_donation_home.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_cataluna_donation_investment` | `src/ccaa/2026/cataluna/isd_cataluna_donation_investment.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_cataluna_donation_maintenance` | `src/ccaa/2026/cataluna/isd_cataluna_donation_maintenance.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_nonprofit` | `src/ccaa/2026/cataluna/isd_cataluna_donation_nonprofit.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_protected` | `src/ccaa/2026/cataluna/isd_cataluna_donation_protected.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_relocation` | `src/ccaa/2026/cataluna/isd_cataluna_donation_relocation.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_cataluna_donation_shares` | `src/ccaa/2026/cataluna/isd_cataluna_donation_shares.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_donation_tariff` | `src/ccaa/2026/cataluna/isd_cataluna_donation_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_donation_tax` | `src/ccaa/2026/cataluna/isd_cataluna_donation_tax.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_cataluna_inheritance_asset_base` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_asset_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_base` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_business` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_business.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_employee_shares` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_employee_shares.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_farm` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_farm.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_forest` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_forest.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_heritage` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_heritage.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_home` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_home.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_insurance` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_insurance.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_maintenance` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_maintenance.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_nature` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_nature.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_personal` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_personal.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_repeat` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_repeat.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_shares` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_shares.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_tariff` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_inheritance_tax` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tax.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_investment_company` | `src/ccaa/2026/cataluna/isd_cataluna_investment_company.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_kinship` | `src/ccaa/2026/cataluna/isd_cataluna_kinship.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_cataluna_mutual_support` | `src/ccaa/2026/cataluna/isd_cataluna_mutual_support.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_comunitat_valenciana_donation_bonus` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_bonus.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_comunitat_valenciana_donation_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_business.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_comunitat_valenciana_donation_documents` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_documents.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_comunitat_valenciana_donation_reductions` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_reductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_comunitat_valenciana_filing_and_relationship` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_filing_and_relationship.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_comunitat_valenciana_inheritance_bonus` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_bonus.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_comunitat_valenciana_inheritance_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_business.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_comunitat_valenciana_inheritance_reductions` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_reductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_comunitat_valenciana_multiplier` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_multiplier.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_comunitat_valenciana_tariff` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Valencia_birth_and_foster_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Valencia_business_investment_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_business_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Valencia_childcare_and_reconciliation_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
@@ -260,6 +378,20 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Extremadura_tax_liability` | `src/ccaa/2026/extremadura/extremadura_tax_liability.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_vacant_housing_and_rehabilitation_deductions` | `src/ccaa/2026/extremadura/extremadura_vacant_housing_and_rehabilitation_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_veterinary_expenses_deduction` | `src/ccaa/2026/extremadura/extremadura_veterinary_expenses_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Isd_extremadura_common_rules` | `src/ccaa/2026/extremadura/isd_extremadura_common_rules.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_donation_base` | `src/ccaa/2026/extremadura/isd_extremadura_donation_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_donation_business` | `src/ccaa/2026/extremadura/isd_extremadura_donation_business.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_donation_farm` | `src/ccaa/2026/extremadura/isd_extremadura_donation_farm.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_donation_home` | `src/ccaa/2026/extremadura/isd_extremadura_donation_home.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_donation_investment` | `src/ccaa/2026/extremadura/isd_extremadura_donation_investment.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_donation_sponsorship` | `src/ccaa/2026/extremadura/isd_extremadura_donation_sponsorship.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_donation_tax` | `src/ccaa/2026/extremadura/isd_extremadura_donation_tax.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_filing` | `src/ccaa/2026/extremadura/isd_extremadura_filing.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_inheritance_base` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_inheritance_business` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_business.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_inheritance_personal` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_personal.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_inheritance_tax` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_tax.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_extremadura_special_relationship` | `src/ccaa/2026/extremadura/isd_extremadura_special_relationship.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
 | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Galicia_birth_deduction` | `src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
@@ -298,6 +430,41 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `BalearicIslands_selfemployment_and_hard_to_fill_deductions` | `src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `BalearicIslands_subsidy_average_rate_deductions` | `src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `BalearicIslands_tax_liability` | `src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md` | 1 | 0 | 0 | `BalearicIslands_scale`, `Fiscal_types` |
+| `Isd_illes_balears_donation_base` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_bonus` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_bonus.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_business` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_business.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_farm` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_farm.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_heritage` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_heritage.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_home` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_home.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_partition` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_partition.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_retention` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_retention.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_startup` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_startup.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_tariff` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_donation_tax` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tax.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_fiduciary` | `src/ccaa/2026/illes_balears/isd_illes_balears_fiduciary.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_base` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_base.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_bonus` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_bonus.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_inheritance_business` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_business.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_farm` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_farm.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_heritage` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_heritage.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_home` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_home.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_personal` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_personal.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_inheritance_repeat` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_repeat.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_startup` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_startup.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_inheritance_tariff` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_inheritance_tax` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tax.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_illes_balears_inheritance_vehicle` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_vehicle.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_partnership` | `src/ccaa/2026/illes_balears/isd_illes_balears_partnership.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_property_deed` | `src/ccaa/2026/illes_balears/isd_illes_balears_property_deed.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_illes_balears_succession_titles` | `src/ccaa/2026/illes_balears/isd_illes_balears_succession_titles.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_la_rioja_donation_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_assets.catala_en.md` | 3 | 0 | 0 | — |
+| `Isd_la_rioja_donation_choice` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_choice.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_la_rioja_donation_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_credit.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_la_rioja_inheritance_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md` | 4 | 0 | 0 | — |
+| `Isd_la_rioja_inheritance_base` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_base.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_la_rioja_inheritance_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_credit.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_la_rioja_micropatronage` | `src/ccaa/2026/la_rioja/isd_la_rioja_micropatronage.catala_en.md` | 1 | 0 | 0 | — |
+| `Isd_la_rioja_relationship` | `src/ccaa/2026/la_rioja/isd_la_rioja_relationship.catala_en.md` | 1 | 0 | 0 | — |
 | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` | 3 | 2 | 0 | `Fiscal_types` |
@@ -337,6 +504,13 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` | 2 | 1 | 0 | — |
 | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Isd_murcia_donation_bonus` | `src/ccaa/2026/murcia/isd_murcia_donation_bonus.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_murcia_donation_cash` | `src/ccaa/2026/murcia/isd_murcia_donation_cash.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Isd_state_tariff_and_tax` |
+| `Isd_murcia_donation_reductions` | `src/ccaa/2026/murcia/isd_murcia_donation_reductions.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_murcia_inheritance_bonus` | `src/ccaa/2026/murcia/isd_murcia_inheritance_bonus.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_murcia_inheritance_reductions` | `src/ccaa/2026/murcia/isd_murcia_inheritance_reductions.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_murcia_relationship` | `src/ccaa/2026/murcia/isd_murcia_relationship.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_murcia_tariff` | `src/ccaa/2026/murcia/isd_murcia_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math` |
 | `Murcia_birth_and_disability_deductions` | `src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Murcia_business_investment_deductions` | `src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Murcia_childcare_deduction` | `src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
@@ -1852,6 +2026,172 @@ Dependencias: `Andalucia_scale`, `Fiscal_types`
 - sub-scopes: `gross_tax_scope` (scope `Andalucia_scale.AndaluciaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
+### `Isd_andalucia_donation_bonus` — `src/ccaa/2026/andalucia/isd_andalucia_donation_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaDonationBonus`**
+
+- entradas: `cash_installments` (boolean), `cash_or_article_12_assets` (boolean), `constitutive_public_document` (boolean), `current_tax_exact` (decimal), `delivery_date` (date), `previous_non_formal_gifts` (money), `public_document_date` (optional of date), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `simultaneous_delivery` (boolean), `single_deed_all_installments` (boolean), `source_of_funds_declared` (boolean), `source_of_funds_proven` (boolean), `spontaneous_share` (decimal), `state_deductions` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money)
+
+### `Isd_andalucia_donation_business` — `src/ccaa/2026/andalucia/isd_andalucia_donation_business.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaDonationBusiness`**
+
+- entradas: `current_service_contract` (boolean), `management_duties_proven` (boolean), `management_years` (integer), `net_business_value` (money), `qualifying_relative_active_and_paid` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retention_met` (boolean), `retired_or_incapacitated` (boolean), `service_years` (integer), `transferor_active_and_paid` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money)
+
+**`IsdAndaluciaDonationShares`**
+
+- entradas: `activity_debts` (money), `current_service_contract` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_duties_proven` (boolean), `management_years` (integer), `necessary_assets` (money), `net_equity` (money), `non_passive_entity` (boolean), `paid_family_management` (boolean), `qualifying_financial_assets` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retention_met` (boolean), `service_years` (integer), `share_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_andalucia_donation_home` — `src/ccaa/2026/andalucia/isd_andalucia_donation_home.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdAndaluciaHomeCash`**
+
+- entradas: `domestic_violence_victim` (boolean), `donation_amount` (money), `donation_date` (date), `donee_completed_age` (integer), `filing_deadline` (date), `from_ascendant` (boolean), `fully_applied` (boolean), `habitual_home_kept_three_years` (boolean), `home_acquisition_date` (date), `home_in_andalusia` (boolean), `preexisting_wealth` (money), `previous_reduction_base` (money), `purchase_deed_records_donation` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `terrorism_victim_or_affected` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `home_cash_reduction` (money)
+
+**`IsdAndaluciaHomeGift`**
+
+- entradas: `domestic_violence_victim` (boolean), `donation_amount` (money), `donee_completed_age` (integer), `from_ascendant` (boolean), `full_ownership` (boolean), `habitual_home_kept_three_years` (boolean), `habitual_use_and_retention_in_deed` (boolean), `preexisting_wealth` (money), `previous_reduction_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `terrorism_victim_or_affected` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `home_donation_reduction` (money)
+
+### `Isd_andalucia_donation_startup` — `src/ccaa/2026/andalucia/isd_andalucia_donation_startup.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaStartupGift`**
+
+- entradas: `deed_date` (date), `donation_amount` (money), `donor_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `exclusive_purpose_in_public_document` (boolean), `fully_applied` (boolean), `investment_date` (date), `local_management_kept` (boolean), `multiple_gifts` (boolean), `non_passive_business` (boolean), `previous_donations_to_same_donee_amount` (money), `previous_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `startup_reduction` (money)
+
+### `Isd_andalucia_inheritance_bonus` — `src/ccaa/2026/andalucia/isd_andalucia_inheritance_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaInheritanceBonus`**
+
+- entradas: `current_tax_exact` (decimal), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_deductions` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money)
+
+### `Isd_andalucia_inheritance_business` — `src/ccaa/2026/andalucia/isd_andalucia_inheritance_business.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaInheritanceBusiness`**
+
+- entradas: `current_service_contract` (boolean), `management_duties_proven` (boolean), `management_years` (integer), `net_business_value` (money), `qualifying_relative_active_and_paid` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retention_met` (boolean), `retired_or_incapacitated` (boolean), `service_years` (integer), `transferor_active_and_paid` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money)
+
+**`IsdAndaluciaInheritanceShares`**
+
+- entradas: `activity_debts` (money), `current_service_contract` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_duties_proven` (boolean), `management_years` (integer), `necessary_assets` (money), `net_equity` (money), `non_passive_entity` (boolean), `paid_family_management` (boolean), `qualifying_financial_assets` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retention_met` (boolean), `service_years` (integer), `share_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_andalucia_inheritance_personal` — `src/ccaa/2026/andalucia/isd_andalucia_inheritance_personal.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaInheritanceBase`**
+
+- entradas: `habitual_home_reduction` (money), `life_insurance_reduction` (money), `other_compatible_reductions` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `reduced_taxable_base` (money), `relationship_reduction` (money)
+
+**`IsdAndaluciaInheritanceHome`**
+
+- entradas: `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `habitual_home_value` (money), `home_direct_relative_or_spouse` (boolean), `home_retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `habitual_home_reduction` (money)
+
+### `Isd_andalucia_relationship` — `src/ccaa/2026/andalucia/isd_andalucia_relationship.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaRelationship`**
+
+- entradas: `completed_age` (integer), `foster_child_or_adoption_custody` (boolean), `foster_parent_or_guardian` (boolean), `registered_partnership` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `equivalent_adopted_child` (boolean), `equivalent_adopter` (boolean), `equivalent_spouse` (boolean)
+
+### `Isd_andalucia_tariff` — `src/ccaa/2026/andalucia/isd_andalucia_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAndaluciaDonationScale`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_tax` (money), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket), `theoretical_taxable_base` (money)
+
+**`IsdAndaluciaDonationTariff`**
+
+- entradas: `gross_tax` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `current_tax_exact` (decimal), `multiplier_coefficient` (decimal), `tax_liability` (money)
+
+**`IsdAndaluciaInheritanceScale`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_tax` (money), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket), `theoretical_taxable_base` (money)
+
+**`IsdAndaluciaInheritanceTariff`**
+
+- entradas: `gross_tax` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `current_tax_exact` (decimal), `multiplier_coefficient` (decimal), `tax_liability` (money)
+
 ### `Aragon_adoption_and_first_child_deductions` — `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -2146,6 +2486,240 @@ Dependencias: `Aragon_scale`, `Fiscal_types`
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
 - sub-scopes: —
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `Isd_aragon_breach` — `src/ccaa/2026/aragon/isd_aragon_breach.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdBreach`**
+
+- entradas: `breach_date` (date), `covered_breach` (boolean), `late_interest` (money), `unpaid_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amended_return_due` (boolean), `amendment_deadline` (date), `amount_due` (money)
+
+### `Isd_aragon_donation_base` — `src/ccaa/2026/aragon/isd_aragon_donation_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdDonationBase`**
+
+- entradas: `donation_benefits` (boolean), `family_business_reduction_exact` (decimal), `family_reduction_exact` (decimal), `first_home_reduction_exact` (decimal), `prior_reduced_bases` (list of money), `retained_state_reductions` (decimal), `split_ownership_increment` (money), `startup_reduction_exact` (decimal), `state_comparator` (money), `succession_agreement_base` (money), `succession_state_comparator` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money)
+
+### `Isd_aragon_donation_business` — `src/ccaa/2026/aragon/isd_aragon_donation_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdDonationBusiness`**
+
+- entradas: `acquirer_died` (boolean), `active_three_periods` (boolean), `asset_is_shares` (boolean), `business_or_shares_elected` (boolean), `business_value` (money), `direction_income_share` (decimal), `donor_age` (integer), `donor_incapacitated` (boolean), `elected_in_time` (boolean), `exempt_in_prior_two_years` (boolean), `exemption_met` (boolean), `full_time_employees` (integer), `minimum_workforce` (decimal), `other_recipient` (boolean), `permitted_transfer` (boolean), `prior_workforce` (decimal), `qualifying_share_value` (decimal), `recipient_directs` (boolean), `relative_eligible` (boolean), `retained_five_years` (boolean), `share_right_eligible` (boolean), `value_preserved` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_aragon_donation_family` — `src/ccaa/2026/aragon/isd_aragon_donation_family.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdDonationFamily`**
+
+- entradas: `accrual_date` (date), `cash_gift` (boolean), `child_or_orphaned_grandchild` (boolean), `eligible_home_amount` (money), `equivalent_spouse` (boolean), `first_home_in_aragon` (boolean), `home_elected_first` (boolean), `home_retained` (boolean), `other_current_reductions` (money), `preexisting_wealth` (money), `prior_gift_reductions` (money), `purchase_date` (date), `replacement_in_aragon` (boolean), `spouse` (boolean), `taxable_base` (money), `timely_filing` (boolean), `vulnerable_child_after_foreclosure` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_reduction` (money), `family_reduction_exact` (decimal), `first_home_reduction` (money), `first_home_reduction_exact` (decimal)
+
+### `Isd_aragon_donation_startup` — `src/ccaa/2026/aragon/isd_aragon_donation_startup.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdDonationStartup`**
+
+- entradas: `accrual_date` (date), `active_business` (boolean), `elected_in_time` (boolean), `invested_amount` (money), `investment_date` (date), `jobs_and_activity_retained` (boolean), `other_full_time_workers` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `startup_reduction` (money), `startup_reduction_exact` (decimal)
+
+### `Isd_aragon_donation_tax` — `src/ccaa/2026/aragon/isd_aragon_donation_tax.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`AragonIsdDonationTax`**
+
+- entradas: `donation_benefits` (boolean), `gross_tax` (money), `multiplier_coefficient` (decimal), `payments_on_account` (money), `prior_gift_values` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_bonuses` (money), `state_deductions` (money), `succession_agreement_base` (money), `taxable_base` (money), `theoretical_liability` (money), `theoretical_taxable_base` (money), `timely_filing` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money), `tax_payable` (money)
+
+### `Isd_aragon_election` — `src/ccaa/2026/aragon/isd_aragon_election.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdElection`**
+
+- entradas: `accrual_date` (date), `civil_record_compliant` (boolean), `connecting_marriage` (boolean), `connecting_spouse_deceased` (boolean), `present_succession_agreement` (boolean), `prohibited_kinship` (boolean), `regional_choice_in_time` (boolean), `registration_date` (optional of date), `registration_valid` (boolean), `remarried` (boolean), `subsequent_condition` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `affinity_preserved` (boolean), `donation_benefits` (boolean), `equivalent_spouse` (boolean), `state_default` (boolean)
+
+### `Isd_aragon_fiduciary` — `src/ccaa/2026/aragon/isd_aragon_fiduciary.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdFiduciary`**
+
+- entradas: `already_credited` (money), `deceased_on` (date), `eligible_execution_tax` (money), `estate_election_date` (optional of date), `execution_complete` (boolean), `execution_made` (boolean), `other_credit_available` (boolean), `previous_executions` (list of money), `prior_family_relief` (money), `provisional_payment` (money), `refund_requested` (boolean), `unassigned_assets` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `annual_information_due` (boolean), `estate_election` (boolean), `family_limit_used` (money), `fiduciary_credit` (money), `prior_fiduciary_base` (money), `supplementary_assessment` (boolean)
+
+### `Isd_aragon_filing` — `src/ccaa/2026/aragon/isd_aragon_filing.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdFiling`**
+
+- entradas: `accrual_date` (date), `authorized_channel` (boolean), `deferred_usufruct` (boolean), `extended_deadline` (optional of date), `extension_request` (optional of date), `filing_date` (date), `next_working_day` (date), `on_death` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `extension_requested_in_time` (boolean), `filing_deadline` (date), `timely_filing` (boolean)
+
+### `Isd_aragon_inheritance_base` — `src/ccaa/2026/aragon/isd_aragon_inheritance_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdInheritanceBase`**
+
+- entradas: `disability_reduction_exact` (decimal), `family_business_reduction_exact` (decimal), `family_reduction_exact` (decimal), `habitual_home_reduction_exact` (decimal), `minor_reduction_exact` (decimal), `prior_fiduciary_base` (money), `prior_reduced_bases` (list of money), `relationship_reduction_exact` (decimal), `retained_state_reductions` (decimal), `split_ownership_increment` (money), `startup_reduction_exact` (decimal), `state_comparator` (money), `taxable_base` (money), `victim_reduction_exact` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money)
+
+### `Isd_aragon_inheritance_business` — `src/ccaa/2026/aragon/isd_aragon_inheritance_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdInheritanceBusiness`**
+
+- entradas: `acquirer_died` (boolean), `active_three_periods` (boolean), `alternative_relative` (boolean), `asset_is_shares` (boolean), `business_value` (money), `elected_in_time` (boolean), `eligible_share_right` (boolean), `exempt_in_prior_two_years` (boolean), `exemption_met` (boolean), `full_time_employees` (integer), `minimum_workforce` (decimal), `no_descendants` (boolean), `permitted_transfer` (boolean), `prior_workforce` (decimal), `qualifying_share_value` (decimal), `retained_five_years` (boolean), `shares_preserved` (boolean), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_aragon_inheritance_family` — `src/ccaa/2026/aragon/isd_aragon_inheritance_family.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonIsdInheritanceFamily`**
+
+- entradas: `cohabiting_minor_children` (integer), `direct_relative` (boolean), `equivalent_spouse` (boolean), `family_limit_used` (money), `family_option` (boolean), `life_insurance_reduction` (money), `line_base` (money), `mixed_generations` (boolean), `previous_individual_base` (money), `prior_bonus_bases` (money), `prior_gift_reductions` (money), `prior_reductions_excluding_insurance` (decimal), `spouse` (boolean), `spouse_child` (boolean), `startup_elected` (boolean), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `family_reduction` (money), `family_reduction_exact` (decimal)
+
+### `Isd_aragon_inheritance_home` — `src/ccaa/2026/aragon/isd_aragon_inheritance_home.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdInheritanceHome`**
+
+- entradas: `acquirer_died` (boolean), `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `habitual_home_value` (money), `home_direct_relative_or_spouse` (boolean), `housing_option` (boolean), `retained_five_years` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `habitual_home_reduction` (money), `habitual_home_reduction_exact` (decimal)
+
+### `Isd_aragon_inheritance_personal` — `src/ccaa/2026/aragon/isd_aragon_inheritance_personal.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonIsdInheritancePersonal`**
+
+- entradas: `child` (boolean), `completed_age` (integer), `recognized_fatal_violence_or_terrorism` (boolean), `spouse_or_direct_relative` (boolean), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `disability_reduction_exact` (decimal), `minor_reduction` (money), `minor_reduction_exact` (decimal), `victim_reduction` (money), `victim_reduction_exact` (decimal)
+
+### `Isd_aragon_inheritance_siblings` — `src/ccaa/2026/aragon/isd_aragon_inheritance_siblings.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdInheritanceSiblings`**
+
+- entradas: `sibling` (boolean), `state_relationship` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `relationship_reduction` (money), `relationship_reduction_exact` (decimal)
+
+### `Isd_aragon_inheritance_startup` — `src/ccaa/2026/aragon/isd_aragon_inheritance_startup.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdInheritanceStartup`**
+
+- entradas: `accrual_date` (date), `active_business` (boolean), `article_131_8_option` (boolean), `elected_in_time` (boolean), `family_option` (boolean), `housing_bonus_elected` (boolean), `invested_amount` (money), `investing_heir` (boolean), `investment_date` (date), `jobs_and_activity_retained` (boolean), `other_full_time_workers` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `cross_reference_review` (boolean), `startup_reduction` (money), `startup_reduction_exact` (decimal)
+
+### `Isd_aragon_inheritance_tax` — `src/ccaa/2026/aragon/isd_aragon_inheritance_tax.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`AragonIsdInheritanceTax`**
+
+- entradas: `eligible_home_relative` (boolean), `fiduciary_credit` (money), `gross_tax` (money), `home_retained_or_death` (boolean), `home_value` (money), `housing_bonus_elected` (boolean), `multiplier_coefficient` (decimal), `net_home_in_reduced_base` (money), `payments_on_account` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_bonuses` (money), `state_deductions` (money), `theoretical_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money), `tax_payable` (money)
+
+### `Isd_aragon_share_assets` — `src/ccaa/2026/aragon/isd_aragon_share_assets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonIsdShareAssets`**
+
+- entradas: `activity_debts` (money), `direction_test_current` (boolean), `direction_test_previous` (boolean), `family_share` (decimal), `individual_share` (decimal), `managed_in_aragon` (boolean), `net_equity` (money), `operating_assets` (money), `other_exemption_conditions` (boolean), `other_operating_profits` (money), `profits_retained` (boolean), `qualifying_dividend_share` (decimal), `qualifying_financial_assets` (money), `share_value` (money), `undistributed_qualifying_dividends` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `exemption_met` (boolean), `qualifying_share_value` (decimal)
 
 ### `Asturias_birth_and_adoption_deductions` — `src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md`
 
@@ -2536,6 +3110,198 @@ Dependencias: `Fiscal_types`
 - internos: —
 - sub-scopes: —
 - salidas: `work_accident_descendants_deduction` (money)
+
+### `Isd_asturias_donation_business` — `src/ccaa/2026/asturias/isd_asturias_donation_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdAsturiasDonationEmployeeBusiness`**
+
+- entradas: `business_value` (money), `current_service_contract` (boolean), `domicile_kept_five_years` (boolean), `donor_ceased_director_functions_and_remuneration` (boolean), `donor_completed_age` (integer), `effective_non_passive_activity` (boolean), `local_business` (boolean), `management_duties_proven` (boolean), `management_years` (integer), `no_substantial_loss` (boolean), `permanent_total_or_greater_disability` (boolean), `retention_met_five_years` (boolean), `service_years` (integer), `staff_retained_five_years` (boolean), `unrelated` (boolean), `wealth_tax_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `employee_business_reduction` (money)
+
+**`IsdAsturiasDonationFamilyBusiness`**
+
+- entradas: `activity_debts` (money), `business_value` (money), `collateral_by_blood` (boolean), `collateral_degree` (integer), `domicile_kept_five_years` (boolean), `donor_ceased_director_functions_and_remuneration` (boolean), `donor_completed_age` (integer), `local_business` (boolean), `necessary_assets` (money), `net_equity` (money), `no_substantial_loss` (boolean), `non_passive_entity` (boolean), `permanent_total_or_greater_disability` (boolean), `retention_met_five_years` (boolean), `shares_transferred` (boolean), `spouse_or_direct_relative` (boolean), `wealth_tax_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_business_reduction` (money)
+
+### `Isd_asturias_donation_farm` — `src/ccaa/2026/asturias/isd_asturias_donation_farm.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdAsturiasDonationFarm`**
+
+- entradas: `accrual_date` (date), `activity_start` (date), `collateral_by_blood` (boolean), `collateral_degree` (integer), `domicile_kept_five_years` (boolean), `donor_farmer` (boolean), `farm_in_asturias` (boolean), `farm_value` (money), `recipient_or_spouse_professional_holder` (boolean), `retention_without_impairment` (boolean), `spouse_or_direct_relative` (boolean), `whole_farm` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money)
+
+### `Isd_asturias_donation_home` — `src/ccaa/2026/asturias/isd_asturias_donation_home.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdAsturiasHomeGift`**
+
+- entradas: `deed_confirms_full_destination` (boolean), `donation_amount` (money), `donation_date` (date), `donee_completed_age` (integer), `first_donation_date` (date), `first_protected_home_in_asturias` (boolean), `from_ascendant_or_foster_parent` (boolean), `home_acquisition_date` (date), `home_retention_met` (boolean), `income` (money), `iprem` (money), `previous_reduction_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `first_home_donation_reduction` (money)
+
+### `Isd_asturias_donation_startup` — `src/ccaa/2026/asturias/isd_asturias_donation_startup.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdAsturiasDonationStartup`**
+
+- entradas: `effective_non_passive_activity` (boolean), `first_deed_date` (date), `full_time_outside_hire_one_year` (boolean), `fully_applied` (boolean), `investment_date` (date), `investment_value` (money), `joint_formation` (boolean), `local_domicile` (boolean), `local_employment_and_domicile_retained` (boolean), `partner_count` (integer), `previous_reduction_base` (money), `public_purpose_in_time` (boolean), `qualifying_project` (boolean), `registered_entrepreneur` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `wealth_excluding_home` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `startup_reduction` (money)
+
+### `Isd_asturias_inheritance_bonus` — `src/ccaa/2026/asturias/isd_asturias_inheritance_bonus.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdAsturiasInheritanceBonus`**
+
+- entradas: `current_tax_exact` (decimal), `other_regional_deductions` (money), `preexisting_wealth` (money), `state_deductions` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money)
+
+### `Isd_asturias_inheritance_business` — `src/ccaa/2026/asturias/isd_asturias_inheritance_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdAsturiasInheritanceEmployeeBusiness`**
+
+- entradas: `business_value` (money), `current_service_contract` (boolean), `domicile_kept_five_years` (boolean), `effective_non_passive_activity` (boolean), `local_business` (boolean), `management_duties_proven` (boolean), `management_years` (integer), `no_substantial_loss` (boolean), `retention_met_five_years` (boolean), `service_years` (integer), `staff_retained_five_years` (boolean), `unrelated` (boolean), `wealth_tax_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `employee_business_reduction` (money)
+
+**`IsdAsturiasInheritanceFamilyBusiness`**
+
+- entradas: `business_value` (money), `collateral_by_blood` (boolean), `collateral_degree` (integer), `domicile_kept_five_years` (boolean), `local_business` (boolean), `no_descendants_or_adoptees` (boolean), `no_substantial_loss` (boolean), `retention_met_five_years` (boolean), `retention_met_ten_years` (boolean), `spouse_or_direct_relative` (boolean), `wealth_tax_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_business_reduction` (money)
+
+### `Isd_asturias_inheritance_farm` — `src/ccaa/2026/asturias/isd_asturias_inheritance_farm.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdAsturiasInheritanceFarm`**
+
+- entradas: `accrual_date` (date), `activity_start` (date), `collateral_by_blood` (boolean), `collateral_degree` (integer), `deceased_or_spouse_farmer` (boolean), `domicile_kept_five_years` (boolean), `farm_in_asturias` (boolean), `farm_value` (money), `recipient_or_spouse_professional_holder` (boolean), `retention_without_impairment` (boolean), `spouse_or_direct_relative` (boolean), `whole_farm` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money)
+
+### `Isd_asturias_inheritance_personal` — `src/ccaa/2026/asturias/isd_asturias_inheritance_personal.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAsturiasInheritanceBase`**
+
+- entradas: `family_business_reduction` (money), `habitual_home_reduction` (money), `life_insurance_reduction` (money), `other_compatible_reductions` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_disability_reduction` (money), `state_relationship_reduction` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `relationship_reduction` (money)
+
+**`IsdAsturiasInheritanceHome`**
+
+- entradas: `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `habitual_home_value` (money), `home_direct_relative_or_spouse` (boolean), `home_retention_met` (boolean), `whole_home_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `habitual_home_reduction` (money), `home_rate` (decimal)
+
+### `Isd_asturias_inheritance_startup` — `src/ccaa/2026/asturias/isd_asturias_inheritance_startup.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdAsturiasInheritanceStartup`**
+
+- entradas: `effective_non_passive_activity` (boolean), `first_deed_date` (date), `full_time_outside_hire_one_year` (boolean), `investment_date` (date), `investment_value` (money), `joint_formation` (boolean), `local_domicile` (boolean), `local_employment_and_domicile_retained` (boolean), `partner_count` (integer), `previous_reduction_base` (money), `public_purpose_in_time` (boolean), `qualifying_project` (boolean), `registered_entrepreneur` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `wealth_at_acceptance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `startup_reduction` (money)
+
+### `Isd_asturias_relationship` — `src/ccaa/2026/asturias/isd_asturias_relationship.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAsturiasRelationship`**
+
+- entradas: `completed_age` (integer), `foster_child` (boolean), `foster_parent` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `stable_partner` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `equivalent_adopted_child` (boolean), `equivalent_adopter` (boolean), `equivalent_spouse` (boolean)
+
+### `Isd_asturias_tariff` — `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdAsturiasDonationScale`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `additional_decennial_bases` (money), `cash_or_article_12_assets` (boolean), `public_document_in_time` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `source_and_delivery_proven` (boolean), `wealth_excluding_home` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_tax` (money), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket), `theoretical_taxable_base` (money)
+
+**`IsdAsturiasDonationSettlement`**
+
+- entradas: `current_tax_exact` (decimal), `state_deductions` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money)
+
+**`IsdAsturiasDonationTariff`**
+
+- entradas: `gross_tax` (money), `reduced_taxable_base` (money), `state_coefficient` (decimal), `state_excess_reduction` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `current_tax_exact` (decimal), `multiplier_coefficient` (decimal), `tax_liability` (money)
+
+**`IsdAsturiasInheritanceScale`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_tax` (money), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket), `theoretical_taxable_base` (money)
+
+**`IsdAsturiasInheritanceTariff`**
+
+- entradas: `gross_tax` (money), `preexisting_wealth` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_coefficient` (decimal), `state_excess_reduction` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `current_tax_exact` (decimal), `multiplier_coefficient` (decimal), `tax_liability` (money)
 
 ### `Bizkaia_age_deduction` — `src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md`
 
@@ -3622,6 +4388,263 @@ Dependencias: `Canarias_deduction_limits`, `Canarias_home_works_deductions`, `Ca
 - sub-scopes: `gross_tax_scope` (scope `Canarias_scale.CanariasGrossTax`), `housing_cap_scope` (scope `Canarias_home_works_deductions.CanariasHousingDeductionsCap`), `total_limit_scope` (scope `Canarias_deduction_limits.CanariasDeductionsTotalLimit`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
+### `Isd_canarias_common` — `src/ccaa/2026/canarias/isd_canarias_common.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCanariasNetRight`**
+
+- entradas: `deductible_charges` (money), `deductible_debts` (money), `individual_acquisition_value` (money), `matrimonial_share` (decimal), `right_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_base` (money)
+
+**`IsdCanariasRelationship`**
+
+- entradas: `completed_age` (integer), `foster_child` (boolean), `foster_parent` (boolean), `proven_partner` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `equivalent_adopted_child` (boolean), `equivalent_adopter` (boolean), `equivalent_spouse` (boolean)
+
+### `Isd_canarias_donation_bonus` — `src/ccaa/2026/canarias/isd_canarias_donation_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCanariasDonationAccumulation`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `theoretical_taxable_base` (money)
+
+**`IsdCanariasDonationSettlement`**
+
+- entradas: `accrual_date` (date), `excess_reduction` (money), `gross_tax` (money), `insurance_taxed_as_gift` (boolean), `intervening_inheritance_date` (optional of date), `multiplier_coefficient` (decimal), `previous_bonus_date` (optional of date), `public_document` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_deductions` (money), `state_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_canarias_donation_business` — `src/ccaa/2026/canarias/isd_canarias_donation_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasDonationBusiness`**
+
+- entradas: `adjusted_business_income_share` (decimal), `current_service_contract` (boolean), `direct_personal_activity` (boolean), `donation_formalized_in_public_deed` (boolean), `donor_ceased_activity_and_income` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `management_duties_proven` (boolean), `management_years` (integer), `net_business_value` (money), `retention_met` (boolean), `service_years` (integer), `spouse_descendant_or_adopted` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money)
+
+**`IsdCanariasDonationShares`**
+
+- entradas: `activity_debts` (money), `collective_investment` (boolean), `current_service_contract` (boolean), `donation_formalized_in_public_deed` (boolean), `donor_completed_age` (integer), `donor_director` (boolean), `donor_permanent_absolute_or_greater_disability` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_duties_proven` (boolean), `management_years` (integer), `necessary_assets` (money), `net_equity` (money), `passive_days` (integer), `resulting_donee_share` (decimal), `retention_met` (boolean), `service_years` (integer), `share_value` (money), `spouse_descendant_or_adopted` (boolean), `unlisted` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_canarias_donation_choice` — `src/ccaa/2026/canarias/isd_canarias_donation_choice.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasDonationChoice`**
+
+- entradas: `other_nature_benefit_claimed` (boolean), `regional_amount` (money), `regional_improvement` (boolean), `state_business_reduction` (money), `state_heritage_reduction` (money), `state_preferred_on_tie` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_selected` (boolean), `replaced_state_reduction_amount` (money), `selected_reduction` (money)
+
+### `Isd_canarias_donation_home` — `src/ccaa/2026/canarias/isd_canarias_donation_home.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdCanariasHomeGift`**
+
+- entradas: `completion_date` (optional of date), `construction_or_rehabilitation` (boolean), `donation_amount` (money), `donee_completed_age` (integer), `first_donation_date` (date), `first_home` (boolean), `from_ascendant_or_foster_parent` (boolean), `fully_applied_to_limit` (boolean), `home_retention_met` (boolean), `no_attributable_interruption` (boolean), `previous_reduction_base` (money), `purchase_or_start_date` (date), `purpose_in_public_deed` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `first_home_donation_reduction` (money)
+
+### `Isd_canarias_donation_protected` — `src/ccaa/2026/canarias/isd_canarias_donation_protected.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasProtectedGift`**
+
+- entradas: `protected_estate_formalities` (boolean), `protected_taxable_excess` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `protected_reduction` (money)
+
+### `Isd_canarias_donation_startup` — `src/ccaa/2026/canarias/isd_canarias_donation_startup.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasStartupGift`**
+
+- entradas: `acquired_share` (decimal), `assets_or_equivalent_retained` (boolean), `deed_date` (date), `donation_amount` (money), `donee_completed_age` (integer), `effective_management` (boolean), `from_ascendant` (boolean), `investment_date` (date), `local_domiciles` (boolean), `management_retained` (boolean), `net_wealth` (money), `new_business` (boolean), `non_passive_entity` (boolean), `previous_reduction_base` (money), `professional_practice` (boolean), `related_party` (boolean), `shares_acquired` (boolean), `social_economy_exception` (boolean), `turnover` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `startup_reduction` (money)
+
+### `Isd_canarias_filing` — `src/ccaa/2026/canarias/isd_canarias_filing.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasAppraisal`**
+
+- entradas: `deadline_after_finality` (optional of date), `final_resolution_date` (optional of date), `first_claim_deadline` (date), `joint_notice` (boolean), `reasoned_reservation` (boolean), `request_date` (optional of date), `separate_notice_date` (optional of date), `transferor_request` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `payment_and_claims_suspended` (boolean), `request_deadline` (date), `timely_request` (boolean)
+
+**`IsdCanariasFiling`**
+
+- entradas: `accrual_date` (date), `breach_date` (optional of date), `death_or_pending_usufruct` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `filing_deadline` (date), `supplementary_deadline` (optional of date)
+
+### `Isd_canarias_inheritance_base` — `src/ccaa/2026/canarias/isd_canarias_inheritance_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasAssetChoice`**
+
+- entradas: `other_nature_benefit_claimed` (boolean), `regional_asset_reduction` (money), `state_asset_reduction` (money), `state_preferred_on_tie` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `selected_asset_reduction` (money)
+
+**`IsdCanariasInheritanceBase`**
+
+- entradas: `life_insurance_reduction` (money), `other_compatible_reductions` (money), `relationship_reduction` (money), `selected_asset_reductions` (money), `selected_personal_reduction` (money), `successive_transfer_reductions` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money)
+
+### `Isd_canarias_inheritance_bonus` — `src/ccaa/2026/canarias/isd_canarias_inheritance_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCanariasInheritanceAccumulation`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `theoretical_taxable_base` (money)
+
+**`IsdCanariasInheritanceSettlement`**
+
+- entradas: `eligible_inheritance_share` (decimal), `excess_reduction` (money), `gross_tax` (money), `multiplier_coefficient` (decimal), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_deductions` (money), `state_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_canarias_inheritance_business` — `src/ccaa/2026/canarias/isd_canarias_inheritance_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasInheritanceBusiness`**
+
+- entradas: `ascendant_adopter_or_collateral_to_third` (boolean), `exempt_in_either_prior_year` (boolean), `local_activity_management_control_kept` (boolean), `net_business_value` (money), `no_descendants_or_adoptees` (boolean), `retained_and_used_or_exempt_exchange` (boolean), `spouse_descendant_or_adopted` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money)
+
+**`IsdCanariasInheritanceShares`**
+
+- entradas: `activity_debts` (money), `ascendant_adopter_or_collateral_to_third` (boolean), `collective_investment` (boolean), `effective_management` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_income_share` (decimal), `necessary_assets` (money), `net_equity` (money), `no_descendants_or_adoptees` (boolean), `passive_days` (integer), `retention_met` (boolean), `share_value` (money), `spouse_descendant_or_adopted` (boolean), `unlisted` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_canarias_inheritance_heritage` — `src/ccaa/2026/canarias/isd_canarias_inheritance_heritage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasInheritanceHeritage`**
+
+- entradas: `acquired_by_local_public_body` (boolean), `protected_cultural_asset` (boolean), `qualifying_natural_land` (boolean), `reduction_base` (money), `retention_met` (boolean), `spouse_descendant_or_adopted` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `cultural_reduction` (money), `natural_reduction` (money)
+
+### `Isd_canarias_inheritance_home` — `src/ccaa/2026/canarias/isd_canarias_inheritance_home.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasInheritanceHome`**
+
+- entradas: `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `habitual_home_value` (money), `home_retention_met` (boolean), `home_share` (decimal), `qualifying_local_home` (boolean), `spouse_descendant_or_adopted` (boolean), `state_home_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `habitual_home_reduction` (money)
+
+### `Isd_canarias_inheritance_personal` — `src/ccaa/2026/canarias/isd_canarias_inheritance_personal.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCanariasPersonal`**
+
+- entradas: `child_or_adopted` (boolean), `completed_age` (integer), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `spouse` (boolean), `state_disability_reduction` (money), `state_relationship_reduction` (money), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `age_reduction` (money), `disability_reduction` (money), `relationship_reduction` (money), `selected_personal_reduction` (money)
+
+### `Isd_canarias_insurance` — `src/ccaa/2026/canarias/isd_canarias_insurance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasInsurance`**
+
+- entradas: `elects_transitional_regime` (boolean), `eligible_life_insurance` (money), `exceptional_life_insurance` (money), `state_insurance_reduction` (money), `transitional_insurance_relief_applies` (boolean), `transitional_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `life_insurance_reduction` (money)
+
+### `Isd_canarias_successive_transfers` — `src/ccaa/2026/canarias/isd_canarias_successive_transfers.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCanariasSuccessiveTransfers`**
+
+- entradas: `accrual_date` (date), `previous_tax_paid` (money), `previous_transfer_date` (date), `prior_effective_taxation` (boolean), `reduction_base` (money), `same_or_subrogated_asset` (boolean), `spouse_or_direct_relative` (boolean), `value_already_reduced` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `remaining_value` (money), `successive_transfer_reduction` (money)
+
 ### `Cantabria_childcare_deductions` — `src/ccaa/2026/cantabria/cantabria_childcare_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -3972,6 +4995,71 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `young_home_deposit_deduction` (money)
 
+### `Isd_cantabria_donation_reductions` — `src/ccaa/2026/cantabria/isd_cantabria_donation_reductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCantabriaDonationReductions`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `business_retention_met` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `exempt_business_value` (money), `heritage_retention_met` (boolean), `historical_heritage_value` (money), `is_shareholding` (boolean), `no_family_acquirers` (boolean), `protected_assets_formalities_met` (boolean), `protected_contribution_subject_to_isd` (money), `relative_through_fourth_degree` (boolean), `spouse_descendant_or_adopted` (boolean), `taxable_base` (money), `unrelated_donee` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `historical_heritage_reduction` (money), `protected_assets_reduction` (money), `reduced_taxable_base` (money), `theoretical_taxable_base` (money)
+
+### `Isd_cantabria_inheritance_reductions` — `src/ccaa/2026/cantabria/isd_cantabria_inheritance_reductions.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCantabriaInheritanceReductions`**
+
+- entradas: `accrual_date` (date), `accumulated_previous_taxable_bases` (money), `business_retention_met` (boolean), `cohabitation_years` (integer), `cohabitation_years_excluding_care_home` (integer), `collateral_relative` (boolean), `completed_age` (integer), `eligible_life_insurance` (money), `exceptional_life_insurance` (money), `exempt_business_value` (money), `habitual_home_value` (money), `heritage_retention_met` (boolean), `historical_heritage_value` (money), `home_retention_met` (boolean), `no_group_one_or_two_acquirers` (boolean), `prior_tax_on_repeated_transfers` (money), `protected_assets_reversion` (money), `qualifying_repeated_transfer` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `relative_through_fourth_degree` (boolean), `second_degree_blood_collateral` (boolean), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `transitional_insurance_relief_applies` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `family_business_reduction` (money), `habitual_home_reduction` (money), `historical_heritage_reduction` (money), `life_insurance_reduction` (money), `reduced_taxable_base` (money), `relationship_reduction` (money), `repeated_transfer_reduction` (money), `reversion_reduction` (money), `theoretical_taxable_base` (money)
+
+### `Isd_cantabria_multiplier` — `src/ccaa/2026/cantabria/isd_cantabria_multiplier.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCantabriaMultiplier`**
+
+- entradas: `gross_tax` (money), `preexisting_wealth` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money), `unknown_heirs` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `excess_reduction` (money), `multiplier_coefficient` (decimal), `tax_liability` (money), `tax_with_multiplier` (money), `theoretical_tax_liability` (money)
+
+### `Isd_cantabria_relationship` — `src/ccaa/2026/cantabria/isd_cantabria_relationship.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCantabriaRelationship`**
+
+- entradas: `administrative_recognition` (boolean), `cohabitation_years` (integer), `de_facto_guardian` (boolean), `deceased_disabled` (boolean), `deed_at_deceased_request` (boolean), `is_inheritance` (boolean), `judicial_support_role` (boolean), `registered_partner_meeting_law` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `treated_as_descendant` (boolean), `treated_as_spouse` (boolean)
+
+### `Isd_cantabria_tariff` — `src/ccaa/2026/cantabria/isd_cantabria_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCantabriaTariff`**
+
+- entradas: `donation_base` (money), `donation_theoretical_base` (money), `inheritance_base` (money), `inheritance_theoretical_base` (money), `is_inheritance` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money), `reduced_taxable_base` (money), `theoretical_taxable_base` (money)
+
 ### `CastileLaMancha_assistance_dog_deduction` — `src/ccaa/2026/castilla_la_mancha/castilelamancha_assistance_dog_deduction.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -4272,6 +5360,71 @@ Dependencias: `CastileLaMancha_scale`, `Fiscal_types`
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
 - sub-scopes: `gross_tax_scope` (scope `CastileLaMancha_scale.CastileLaManchaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `Isd_castilla_la_mancha_cultural_assignment` — `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_cultural_assignment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCastillaLaManchaCulturalAssignment`**
+
+- entradas: `assignment_years` (decimal), `catalogued_asset` (boolean), `claimed_in_return` (boolean), `cultural_assets_value` (money), `eligible_free_cultural_assignment` (boolean), `permanent_assignment` (boolean), `proof_within_two_years` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `cultural_reduction` (money)
+
+### `Isd_castilla_la_mancha_donation_bonus` — `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_bonus.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCastillaLaManchaDonationBonus`**
+
+- entradas: `cash_or_equivalent` (boolean), `cohabitation_years` (integer), `exempt_business_meets_article_twenty` (boolean), `fiscal_identification_complete` (boolean), `origin_and_location_stated` (boolean), `partnership_in_public_document` (boolean), `permanent_or_preadoptive_foster_care` (boolean), `prior_deductions` (money), `protected_contribution_share` (decimal), `public_deed` (boolean), `reduced_taxable_base` (money), `registered_partner` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retention_met` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `theoretical_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_rate` (decimal), `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_castilla_la_mancha_donation_reductions` — `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_reductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCastillaLaManchaDonationReductions`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `business_net_value` (money), `cultural_reduction` (money), `eligible_assets_net_of_debt` (money), `entity_net_equity` (money), `is_shareholding` (boolean), `operating_business` (boolean), `regional_location_and_domicile` (boolean), `retention_met` (boolean), `state_business_requirements_except_term` (boolean), `taxable_base_after_state_reductions` (money), `unlisted_shares` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `additional_business_reduction` (money), `reduced_taxable_base` (money), `theoretical_taxable_base` (money)
+
+### `Isd_castilla_la_mancha_inheritance_bonus` — `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_bonus.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCastillaLaManchaInheritanceBonus`**
+
+- entradas: `cohabitation_years` (integer), `partnership_in_public_document` (boolean), `permanent_or_preadoptive_foster_care` (boolean), `prior_deductions` (money), `protected_contribution_share` (decimal), `reduced_taxable_base` (money), `registered_partner` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `theoretical_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_rate` (decimal), `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_castilla_la_mancha_inheritance_reductions` — `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_reductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdCastillaLaManchaInheritanceReductions`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `business_net_value` (money), `cultural_reduction` (money), `eligible_assets_net_of_debt` (money), `entity_net_equity` (money), `family_business_reduction` (money), `habitual_home_reduction` (money), `is_shareholding` (boolean), `life_insurance_reduction` (money), `operating_business` (boolean), `other_compatible_reductions` (money), `regional_location_and_domicile` (boolean), `relationship_reduction` (money), `retention_met` (boolean), `state_business_requirements_except_term` (boolean), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `unlisted_shares` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `additional_business_reduction` (money), `disability_reduction` (money), `reduced_taxable_base` (money), `theoretical_taxable_base` (money)
 
 ### `CastileAndLeon_birth_and_adoption_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md`
 
@@ -4578,6 +5731,186 @@ Dependencias: `Fiscal_types`
 
 - datos: `distance_to_provincial_capital_km` (integer), `municipality_population` (integer), `public_housing_aid_received` (money), `rent_amount_paid` (money)
 
+### `Isd_castilla_y_leon_common` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_common.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCastillaYLeonBreach`**
+
+- entradas: `breach_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `supplementary_deadline` (date)
+
+**`IsdCastillaYLeonInheritanceChoice`**
+
+- entradas: `business_selected` (boolean), `farm_selected` (boolean), `state_asset_selected` (boolean), `substantial_impairment` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `selection_valid` (boolean)
+
+**`IsdCastillaYLeonRegisteredPartner`**
+
+- entradas: `cohabitation_years` (integer), `registered_partnership` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `equivalent_spouse` (boolean)
+
+### `Isd_castilla_y_leon_donation_bonus` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCastillaYLeonDonationAccumulation`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `theoretical_taxable_base` (money)
+
+**`IsdCastillaYLeonDonationSettlement`**
+
+- entradas: `cash_or_article_12_assets` (boolean), `excess_reduction` (money), `gross_tax` (money), `multiplier_coefficient` (decimal), `public_document` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `source_of_funds_declared` (boolean), `source_of_funds_proven` (boolean), `state_deductions` (money), `state_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_castilla_y_leon_donation_business` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCastillaYLeonBusinessGift`**
+
+- entradas: `cash_gift` (boolean), `deed_date` (date), `donated_business_acquisition_value` (money), `donation_formalized_in_public_deed` (boolean), `exclusive_purpose_in_deed` (boolean), `investment_date` (optional of date), `local_domiciles` (boolean), `non_passive_business` (boolean), `qualifying_donor` (boolean), `retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `business_donation_reduction` (money)
+
+**`IsdCastillaYLeonShareGift`**
+
+- entradas: `share_value` (money), `staff_retained_three_years` (boolean), `state_eligible` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `improved_reduction_applies` (boolean), `improved_share_reduction` (money)
+
+### `Isd_castilla_y_leon_donation_home` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_home.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdCastillaYLeonHomeGift`**
+
+- entradas: `donation_amount` (money), `donation_date` (date), `donee_completed_age` (integer), `filing_deadline` (date), `from_ascendant_or_foster_parent` (boolean), `full_destination_first_local_home` (boolean), `home_acquisition_date` (date), `previous_reduction_base` (money), `purchase_document_records_gift` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `first_home_donation_reduction` (money)
+
+### `Isd_castilla_y_leon_donation_protection` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_protection.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCastillaYLeonProtectedGift`**
+
+- entradas: `protected_taxable_value` (money), `valid_protected_estate` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `protected_reduction` (money)
+
+**`IsdCastillaYLeonVictimGift`**
+
+- entradas: `taxable_base` (money), `terrorism_victim` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `victim_reduction` (money)
+
+### `Isd_castilla_y_leon_inheritance_assets` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_assets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCastillaYLeonCulturalAssets`**
+
+- entradas: `exhibition_end` (date), `free_public_exhibition` (boolean), `inventory_value` (money), `transfer_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `cultural_reduction` (money)
+
+**`IsdCastillaYLeonVictims`**
+
+- entradas: `benefits_taxable_in_irpf` (boolean), `compensation_taxable_in_irpf` (boolean), `deceased_terrorism_or_gender_victim` (boolean), `heir_terrorism_victim` (boolean), `taxable_base` (money), `terrorism_benefits` (money), `toxic_syndrome_compensation` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `compensation_reduction` (money), `victim_reduction` (money)
+
+### `Isd_castilla_y_leon_inheritance_base` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_base.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCastillaYLeonInheritanceBase`**
+
+- entradas: `compensation_reduction` (money), `completed_age` (integer), `cultural_reduction` (money), `life_insurance_reduction` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `remaining_state_reductions` (money), `selected_farm_or_business_reduction` (money), `selection_valid` (boolean), `state_relationship_reduction` (money), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `victim_reduction` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `reduced_taxable_base` (money), `relationship_reduction` (money), `variable_reduction` (money)
+
+### `Isd_castilla_y_leon_inheritance_bonus` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdCastillaYLeonInheritanceAccumulation`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `theoretical_taxable_base` (money)
+
+**`IsdCastillaYLeonInheritanceSettlement`**
+
+- entradas: `eligible_inheritance_share` (decimal), `excess_reduction` (money), `gross_tax` (money), `multiplier_coefficient` (decimal), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_deductions` (money), `state_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_castilla_y_leon_inheritance_business` — `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdCastillaYLeonBusiness`**
+
+- entradas: `collateral_by_blood` (boolean), `collateral_degree` (integer), `expropriated` (boolean), `local_business` (boolean), `net_business_value` (money), `no_substantial_loss` (boolean), `personal_direct_activity` (boolean), `qualifying_income_share` (decimal), `qualifying_successor_keeps_seven_years` (boolean), `retained_five_years_or_death` (boolean), `spouse_or_direct_relative` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money)
+
+**`IsdCastillaYLeonFarm`**
+
+- entradas: `collateral_by_blood` (boolean), `collateral_degree` (integer), `deceased_professional_farmer` (boolean), `farm_value` (money), `local_farm` (boolean), `no_substantial_loss` (boolean), `retention_met` (boolean), `spouse_or_direct_relative` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money)
+
+**`IsdCastillaYLeonShares`**
+
+- entradas: `both_domiciles_local` (boolean), `collateral_by_blood` (boolean), `collateral_degree` (integer), `effective_management` (boolean), `expropriated` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_income_share` (decimal), `no_substantial_loss` (boolean), `passive_days` (integer), `qualifying_successor_keeps_seven_years` (boolean), `retained_five_years_or_death` (boolean), `share_value` (money), `spouse_or_direct_relative` (boolean), `tax_domicile_kept` (boolean), `unlisted` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
 ### `Catalonia_angel_investor_deduction` — `src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -4816,6 +6149,605 @@ Dependencias: `Fiscal_types`
 - internos: `deduction_applies` (boolean), `general_amount` (money), `with_dependent_descendants_amount` (money)
 - sub-scopes: —
 - salidas: `widowhood_deduction` (money)
+
+### `Isd_cataluna_business_assets` — `src/ccaa/2026/cataluna/isd_cataluna_business_assets.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdBusinessAssets`**
+
+- entradas: `asset_value` (money), `business_use_fraction` (decimal), `full_time_employees` (integer), `necessary_asset` (boolean), `organized_activity` (boolean), `private_or_excluded_asset` (boolean), `rental_activity` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `affected_value` (decimal), `economic_activity` (boolean)
+
+### `Isd_cataluna_donation_base` — `src/ccaa/2026/cataluna/isd_cataluna_donation_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationBase`**
+
+- entradas: `accrual_date` (date), `employee_shares_reduction_exact` (decimal), `family_business_reduction_exact` (decimal), `farm_reduction_exact` (decimal), `first_home_reduction_exact` (decimal), `forest_reduction_exact` (decimal), `historical_heritage_reduction_exact` (decimal), `investment_reduction_exact` (decimal), `nonprofit_reduction_exact` (decimal), `prior_reduced_bases` (list of money), `protected_assets_reduction_exact` (decimal), `relocation_reduction_exact` (decimal), `retained_state_reductions` (decimal), `shares_reduction_exact` (decimal), `split_ownership_increment` (money), `state_comparator` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money), `version_applicable` (boolean)
+
+### `Isd_cataluna_donation_business` — `src/ccaa/2026/cataluna/isd_cataluna_donation_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationBusiness`**
+
+- entradas: `activity_income_share` (decimal), `direct_personal_activity` (boolean), `donor_age` (integer), `donor_incapacitated` (boolean), `early_farm_retirement` (boolean), `economic_activity` (boolean), `eligible_relative` (boolean), `management_and_pay_ceased` (boolean), `management_years` (integer), `net_affected_assets` (money), `retention_met` (boolean), `service_years` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_employee_shares` — `src/ccaa/2026/cataluna/isd_cataluna_donation_employee_shares.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationEmployeeShares`**
+
+- entradas: `active_throughout` (boolean), `activity_debts` (money), `collective_investment` (boolean), `direction_income_share` (decimal), `director` (boolean), `donor_age` (integer), `donor_incapacitated` (boolean), `eligible_relative` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_and_pay_ceased` (boolean), `management_years` (integer), `net_equity` (money), `operating_assets` (money), `passive_company` (boolean), `resulting_share` (decimal), `retention_met` (boolean), `service_years` (integer), `share_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `employee_shares_reduction` (money), `employee_shares_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_farm` — `src/ccaa/2026/cataluna/isd_cataluna_donation_farm.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationFarm`**
+
+- entradas: `accrual_date` (date), `acquirer_in_professional_group` (boolean), `activity_debts` (money), `completed_age` (integer), `corporate_farm` (boolean), `direct_income_share` (decimal), `donor_death_date` (optional of date), `exclusive_farm_purpose` (boolean), `family_share` (decimal), `farm_income_share` (decimal), `farm_manager` (boolean), `farm_retention_or_substitution` (boolean), `farm_value` (money), `farmer_in_time` (boolean), `incompatible_business_option` (boolean), `individual_share` (decimal), `net_equity` (money), `operating_assets` (money), `professional_capital_share` (decimal), `professional_holder` (boolean), `shares_acquired` (boolean), `status_preserved` (boolean), `training_hours` (integer), `training_in_time` (boolean), `work_units` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money), `farm_reduction_exact` (decimal), `retention_pending` (boolean), `version_applicable` (boolean)
+
+### `Isd_cataluna_donation_forest` — `src/ccaa/2026/cataluna/isd_cataluna_donation_forest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationForest`**
+
+- entradas: `accrual_date` (date), `eligible_relative` (boolean), `forest_agreement` (boolean), `land_and_exclusive_buildings` (money), `managed_fraction` (decimal), `plan_approved_in_time` (boolean), `residential_non_tourist_value` (money), `retention_met` (boolean), `urgent_zone` (boolean), `years_since_fire` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `forest_reduction` (money), `forest_reduction_exact` (decimal), `version_applicable` (boolean)
+
+### `Isd_cataluna_donation_heritage` — `src/ccaa/2026/cataluna/isd_cataluna_donation_heritage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationHeritage`**
+
+- entradas: `eligible_relative` (boolean), `gratuitous_public_transfer` (boolean), `heritage_value` (money), `registered_or_exempt_asset` (boolean), `retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `historical_heritage_reduction` (money), `historical_heritage_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_home` — `src/ccaa/2026/cataluna/isd_cataluna_donation_home.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaIsdDonationHome`**
+
+- entradas: `acquisition_date` (date), `cash_gift` (boolean), `completed_age` (integer), `completion_date` (optional of date), `deed_date` (date), `delivery_date` (date), `descendant` (boolean), `first_gift_date` (date), `first_home` (boolean), `forced_move` (boolean), `gift_value` (money), `income_tax_bases` (money), `land_for_construction` (boolean), `occupation_date` (optional of date), `parking_spaces` (integer), `personal_and_family_allowance` (money), `prior_relief` (money), `purpose_in_deed` (boolean), `qualifying_full_ownership` (boolean), `residence_three_years` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `first_home_reduction` (money), `first_home_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_investment` — `src/ccaa/2026/cataluna/isd_cataluna_donation_investment.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaIsdDonationInvestment`**
+
+- entradas: `acquired_share` (decimal), `acquisition` (boolean), `both_domiciles_in_region` (boolean), `delivery_date` (date), `descendant` (boolean), `director` (boolean), `gift_amount` (money), `investment_date` (date), `passive_company` (boolean), `preexisting_wealth` (money), `prior_relief` (money), `professional_practice` (boolean), `purpose_deed_date` (date), `retention_met` (boolean), `shares_acquired` (boolean), `social_economy_exception` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `turnover` (money), `unrelated` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `investment_reduction` (money), `investment_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_maintenance` — `src/ccaa/2026/cataluna/isd_cataluna_donation_maintenance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationMaintenance`**
+
+- entradas: `compulsory_loss` (boolean), `eligible_right` (boolean), `expropriation` (boolean), `force_majeure` (boolean), `late_interest` (money), `specific_retention_met` (boolean), `substantial_loss` (boolean), `unpaid_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amendment_required` (boolean), `amount_due` (money), `retention_met` (boolean)
+
+### `Isd_cataluna_donation_nonprofit` — `src/ccaa/2026/cataluna/isd_cataluna_donation_nonprofit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationNonprofit`**
+
+- entradas: `accounts_current` (boolean), `application_date` (optional of date), `delivery_date` (date), `direct_creditor_transfer` (boolean), `document_date` (date), `excluded_entity` (boolean), `extension_justified` (boolean), `general_interest_entity` (boolean), `gift_amount` (money), `mandatory_contents` (boolean), `money_gift` (boolean), `operating_since_creation` (boolean), `proven_return` (money), `purpose_met` (boolean), `real_estate` (boolean), `recipient_transfer` (boolean), `registration_years` (integer), `return_clause` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `nonprofit_reduction` (money), `nonprofit_reduction_exact` (decimal), `rectification_available` (boolean)
+
+### `Isd_cataluna_donation_protected` — `src/ccaa/2026/cataluna/isd_cataluna_donation_protected.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationProtected`**
+
+- entradas: `contribution` (money), `employment_income_part` (money), `protected_assets_formalities` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `protected_assets_reduction` (money), `protected_assets_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_relocation` — `src/ccaa/2026/cataluna/isd_cataluna_donation_relocation.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaIsdDonationRelocation`**
+
+- entradas: `acquisition_date` (date), `cash_gift` (boolean), `completion_date` (optional of date), `deed_date` (date), `delivery_date` (date), `dependent_minor` (boolean), `descendant` (boolean), `eligible_relationship` (boolean), `first_gift_date` (date), `first_home` (boolean), `forced_move` (boolean), `gift_value` (money), `income_tax_bases` (money), `land_for_construction` (boolean), `necessary_relocation` (boolean), `occupation_date` (optional of date), `parking_spaces` (integer), `personal_and_family_allowance` (money), `prior_relief` (money), `purpose_in_deed` (boolean), `residence_three_years` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `victim_status_proven` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `relocation_reduction` (money), `relocation_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_shares` — `src/ccaa/2026/cataluna/isd_cataluna_donation_shares.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationShares`**
+
+- entradas: `activity_debts` (money), `collective_investment` (boolean), `company_and_donor_conditions_retained` (boolean), `direction_income_share` (decimal), `director` (boolean), `donor_age` (integer), `donor_incapacitated` (boolean), `eligible_relative` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_and_pay_ceased` (boolean), `net_equity` (money), `operating_assets` (money), `passive_company` (boolean), `retention_met` (boolean), `share_value` (money), `worker_owned` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `shares_reduction` (money), `shares_reduction_exact` (decimal)
+
+### `Isd_cataluna_donation_tariff` — `src/ccaa/2026/cataluna/isd_cataluna_donation_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdDonationTariff`**
+
+- entradas: `deed_date` (optional of date), `deed_required_for_validity` (boolean), `delivery_or_contract_date` (date), `excluded_insurance` (boolean), `judicial_ruling` (boolean), `preexisting_wealth` (money), `public_deed` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money), `multiplier_coefficient` (decimal), `tax_liability` (money)
+
+### `Isd_cataluna_donation_tax` — `src/ccaa/2026/cataluna/isd_cataluna_donation_tax.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CataloniaIsdDonationTax`**
+
+- entradas: `payments_on_account` (money), `state_bonuses` (money), `state_deductions` (money), `tax_liability` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `tax_payable` (money)
+
+### `Isd_cataluna_inheritance_asset_base` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_asset_base.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceAssetBase`**
+
+- entradas: `community_property` (boolean), `deceased_share` (decimal), `deductible_charges` (money), `right_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduction_base` (decimal)
+
+### `Isd_cataluna_inheritance_base` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_base.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceBase`**
+
+- entradas: `disability_reduction_exact` (decimal), `employee_shares_reduction_exact` (decimal), `family_business_reduction_exact` (decimal), `farm_reduction_exact` (decimal), `forest_reduction_exact` (decimal), `habitual_home_reduction_exact` (decimal), `historical_heritage_reduction_exact` (decimal), `life_insurance_reduction_exact` (decimal), `nature_reduction_exact` (decimal), `overlap_by_asset` (boolean), `prior_reduced_bases` (list of money), `relationship_reduction_exact` (decimal), `repeat_reduction_exact` (decimal), `retained_state_reductions` (decimal), `senior_reduction_exact` (decimal), `shares_reduction_exact` (decimal), `split_ownership_increment` (money), `state_comparator` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money)
+
+### `Isd_cataluna_inheritance_business` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_business.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceBusiness`**
+
+- entradas: `business_use_fraction` (decimal), `economic_activity` (boolean), `eligible_relative` (boolean), `management_years` (integer), `necessary_assets` (boolean), `reduction_base` (decimal), `retention_met` (boolean), `service_years` (integer), `surviving_spouse_operator` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_employee_shares` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_employee_shares.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceEmployeeShares`**
+
+- entradas: `activity_debts` (money), `collective_investment` (boolean), `direction_income_share` (decimal), `director` (boolean), `eligible_relative` (boolean), `family_share` (decimal), `individual_share` (decimal), `management_years` (integer), `net_equity` (money), `operating_assets` (money), `passive_company` (boolean), `resulting_share` (decimal), `retention_met` (boolean), `service_years` (integer), `share_value` (money), `worker_owned` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `employee_shares_reduction` (money), `employee_shares_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_farm` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_farm.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceFarm`**
+
+- entradas: `accrual_date` (date), `acquirer_in_professional_group` (boolean), `activity_debts` (money), `completed_age` (integer), `corporate_farm` (boolean), `direct_income_share` (decimal), `exclusive_farm_purpose` (boolean), `family_share` (decimal), `farm_income_share` (decimal), `farm_manager` (boolean), `farm_retention_or_substitution` (boolean), `farm_value` (money), `farmer_in_time` (boolean), `incompatible_business_option` (boolean), `individual_share` (decimal), `net_equity` (money), `operating_assets` (money), `professional_capital_share` (decimal), `professional_holder` (boolean), `retention_met` (boolean), `shares_acquired` (boolean), `status_preserved` (boolean), `training_hours` (integer), `training_in_time` (boolean), `work_units` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money), `farm_reduction_exact` (decimal), `version_applicable` (boolean)
+
+### `Isd_cataluna_inheritance_forest` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_forest.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceForest`**
+
+- entradas: `accrual_date` (date), `eligible_relative` (boolean), `forest_agreement` (boolean), `land_and_exclusive_buildings` (money), `managed_fraction` (decimal), `plan_approved_in_time` (boolean), `residential_non_tourist_value` (money), `retention_met` (boolean), `urgent_zone` (boolean), `years_since_fire` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `forest_reduction` (money), `forest_reduction_exact` (decimal), `version_applicable` (boolean)
+
+### `Isd_cataluna_inheritance_heritage` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_heritage.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceHeritage`**
+
+- entradas: `eligible_relative` (boolean), `gratuitous_public_transfer` (boolean), `heritage_value` (money), `qualifying_own_work` (boolean), `registered_or_exempt_asset` (boolean), `retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `historical_heritage_reduction` (money), `historical_heritage_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_home` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_home.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceHome`**
+
+- entradas: `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `dwelling_qualified` (boolean), `equivalent_reinvestment` (boolean), `home_direct_relative_or_spouse` (boolean), `last_residence_in_care` (boolean), `mutual_support_equivalence` (boolean), `ownership_fraction` (decimal), `parking_spaces` (integer), `reduction_base` (decimal), `reinvestment_date` (optional of date), `residence_in_unowned_home` (boolean), `retained_or_death` (boolean), `sale_date` (optional of date), `years_since_move` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `habitual_home_reduction` (money), `habitual_home_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_insurance` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_insurance.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceInsurance`**
+
+- entradas: `eligible_life_insurance` (money), `transitional_insurance_elected` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `life_insurance_reduction` (money), `life_insurance_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_maintenance` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_maintenance.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceMaintenance`**
+
+- entradas: `compulsory_loss` (boolean), `eligible_right` (boolean), `expropriation` (boolean), `force_majeure` (boolean), `late_interest` (money), `specific_retention_met` (boolean), `substantial_loss` (boolean), `unpaid_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amendment_required` (boolean), `amount_due` (money), `retention_met` (boolean)
+
+### `Isd_cataluna_inheritance_nature` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_nature.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceNature`**
+
+- entradas: `eligible_relative` (boolean), `forest_land` (boolean), `protected_area` (boolean), `reduction_base` (decimal), `retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `nature_reduction` (money), `nature_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_personal` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_personal.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritancePersonal`**
+
+- entradas: `ascending_link` (boolean), `completed_age` (integer), `equivalent_spouse` (boolean), `mutual_support_equivalence` (boolean), `parent_child_equivalence` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `senior_option` (boolean), `spouse_or_child` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `disability_reduction_exact` (decimal), `relationship_reduction` (money), `relationship_reduction_exact` (decimal), `senior_reduction` (money), `senior_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_repeat` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_repeat.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceRepeat`**
+
+- entradas: `accrual_date` (date), `direct_relative_or_spouse` (boolean), `matching_or_subrogated` (boolean), `other_asset_reductions` (decimal), `previous_transfer_date` (date), `prior_paid_tax` (money), `real_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `repeat_reduction` (money), `repeat_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_shares` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_shares.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceShares`**
+
+- entradas: `activity_debts` (money), `collective_investment` (boolean), `direction_income_share` (decimal), `director` (boolean), `eligible_relative` (boolean), `family_share` (decimal), `individual_share` (decimal), `net_equity` (money), `operating_assets` (money), `passive_company` (boolean), `retention_met` (boolean), `share_value` (money), `worker_owned` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `shares_reduction` (money), `shares_reduction_exact` (decimal)
+
+### `Isd_cataluna_inheritance_tariff` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceTariff`**
+
+- entradas: `mutual_support_equivalence` (boolean), `preexisting_wealth` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money), `multiplier_coefficient` (decimal), `tax_liability` (money)
+
+### `Isd_cataluna_inheritance_tax` — `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInheritanceTax`**
+
+- entradas: `blood_direct_relative` (boolean), `bonus_claimed` (boolean), `equivalent_spouse` (boolean), `fatal_gender_violence_proven` (boolean), `incompatible_last_election` (boolean), `payments_on_account` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `split_ownership` (boolean), `spouse` (boolean), `state_bonuses` (money), `state_deductions` (money), `tax_liability` (money), `taxable_base` (money), `theoretical_gross_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_rate` (decimal), `net_tax` (money), `regional_bonus_amount` (money), `tax_payable` (money)
+
+### `Isd_cataluna_investment_company` — `src/ccaa/2026/cataluna/isd_cataluna_investment_company.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdInvestmentCompany`**
+
+- entradas: `acquisition_cost` (money), `days_over_half_after_exclusions` (integer), `dividend_activity_share` (decimal), `dividends_received` (money), `management_resources` (boolean), `other_excluded_securities` (money), `undistributed_operating_profits` (money), `voting_rights` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `excluded_participation` (boolean), `excluded_retained_assets` (money), `passive_company` (boolean)
+
+### `Isd_cataluna_kinship` — `src/ccaa/2026/cataluna/isd_cataluna_kinship.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdKinship`**
+
+- entradas: `child_by_adoption` (boolean), `current_or_former_lawful_foster_care` (boolean), `natural_child` (boolean), `partner_child_link` (boolean), `stable_partnership_proven` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `child_link` (boolean), `equivalent_spouse` (boolean), `parent_child_equivalence` (boolean)
+
+### `Isd_cataluna_mutual_support` — `src/ccaa/2026/cataluna/isd_cataluna_mutual_support.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`CataloniaIsdMutualSupport`**
+
+- entradas: `deceased_on` (date), `deed_date` (optional of date), `mutual_support` (boolean), `notarized_cohabitation_years` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `mutual_support_equivalence` (boolean)
+
+### `Isd_comunitat_valenciana_donation_bonus` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_bonus.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdComunitatValencianaDonationBonus`**
+
+- entradas: `accrual_date` (date), `bonus_document_met` (boolean), `declared_reduced_base` (money), `disability_document_met` (boolean), `listed_relative` (boolean), `permanent_mental_disability` (boolean), `prior_deductions` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `second_or_third_degree_blood_collateral` (boolean), `tax_liability` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_rate` (decimal), `net_tax` (money), `regional_bonus_amount` (money)
+
+### `Isd_comunitat_valenciana_donation_business` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdComunitatValencianaDonationBusiness`**
+
+- entradas: `accrual_date` (date), `acquirer_meets_substitution` (boolean), `activity_personally_exercised` (boolean), `agricultural_business` (boolean), `ascendant` (boolean), `business_net_value` (money), `child_or_adopted` (boolean), `collateral_degree` (integer), `grandchild_of_predeceased_child` (boolean), `main_income_source` (boolean), `no_children` (boolean), `no_descendants` (boolean), `parent_or_adopter` (boolean), `recipient_personally_qualifies` (boolean), `retention_met` (boolean), `retired_or_incapacitated` (boolean), `retirement_age` (optional of integer), `spouse_or_descendant` (boolean), `substantial_value_loss` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `agricultural_reduction` (money), `family_business_reduction` (money)
+
+**`IsdComunitatValencianaDonationShares`**
+
+- entradas: `accrual_date` (date), `acquirer_meets_substitution` (boolean), `ascendant` (boolean), `collateral_degree` (integer), `eligible_assets_net_of_debt` (money), `entity_net_equity` (money), `family_participation` (decimal), `individual_participation` (decimal), `joint_holding` (boolean), `legacy_passive_assets_share` (decimal), `main_income_source` (boolean), `management_exercised` (boolean), `no_descendants` (boolean), `operating_business` (boolean), `parent_or_adopter` (boolean), `recipient_personally_qualifies` (boolean), `retention_met` (boolean), `retired_or_incapacitated` (boolean), `retirement_age` (optional of integer), `share_value` (money), `spouse_or_descendant` (boolean), `substantial_value_loss` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_comunitat_valenciana_donation_documents` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_documents.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdComunitatValencianaDonationDocuments`**
+
+- entradas: `accrual_date` (date), `article_twelve_deposit` (boolean), `cash_gift` (boolean), `current_gift_value` (money), `funds_evidence_met` (boolean), `housing_purpose_stated` (boolean), `legacy_funds_proof` (boolean), `ordinary_filing_deadline` (date), `original_public_document` (boolean), `previous_gifts_three_years` (money), `private_registered_vehicle` (boolean), `public_deed` (boolean), `public_document_date` (optional of date), `public_form_mandatory` (boolean), `qualified_signature` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_document_met` (boolean), `disability_document_met` (boolean), `housing_document_met` (boolean), `relationship_document_met` (boolean)
+
+### `Isd_comunitat_valenciana_donation_reductions` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_reductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IsdComunitatValencianaDonationReductions`**
+
+- entradas: `accrual_date` (date), `accumulated_previous_taxable_bases` (money), `activity_equity` (money), `agricultural_reduction` (money), `child_or_grandchild` (boolean), `completed_age` (integer), `disability_document_met` (boolean), `family_business_reduction` (money), `historical_heritage_reduction` (money), `housing_document_met` (boolean), `housing_gift` (money), `listed_relative` (boolean), `no_disqualifying_home` (boolean), `other_compatible_reductions` (money), `permanent_mental_disability` (boolean), `previous_gifts_all_donors` (money), `previous_gifts_same_donor` (money), `prior_cash_same_donor` (money), `prior_home_gifts` (money), `purchase_or_debt_paid_in_time` (boolean), `qualifying_activity_cash` (money), `regional_home` (boolean), `relationship_document_met` (boolean), `share_reduction` (money), `state_business_reduction` (money), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `violence_status_proven` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `activity_reduction` (money), `disability_reduction` (money), `housing_reduction` (money), `reduced_taxable_base` (money), `relationship_reduction` (money), `theoretical_taxable_base` (money)
+
+### `Isd_comunitat_valenciana_filing_and_relationship` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_filing_and_relationship.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdComunitatValencianaFilingAndRelationship`**
+
+- entradas: `accrual_date` (date), `breach_date` (optional of date), `consolidation_on_death` (boolean), `death_or_life_insurance` (boolean), `filing_start_date` (date), `partner_meets_regional_law` (boolean), `registered_partner` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `ordinary_filing_deadline` (date), `regularization_deadline` (optional of date), `treated_as_spouse` (boolean)
+
+### `Isd_comunitat_valenciana_inheritance_bonus` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_bonus.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdComunitatValencianaInheritanceBonus`**
+
+- entradas: `accrual_date` (date), `declared_reduced_base` (money), `permanent_mental_disability` (boolean), `prior_deductions` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `second_or_third_degree_blood_collateral` (boolean), `tax_liability` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_rate` (decimal), `net_tax` (money), `regional_bonus_amount` (money)
+
+### `Isd_comunitat_valenciana_inheritance_business` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdComunitatValencianaInheritanceBusiness`**
+
+- entradas: `accrual_date` (date), `acquirer_meets_substitution` (boolean), `activity_personally_exercised` (boolean), `agricultural_business` (boolean), `ascendant` (boolean), `business_net_value` (money), `collateral_degree` (integer), `main_income_source` (boolean), `parent_or_adopter` (boolean), `recipient_personally_qualifies` (boolean), `retention_met` (boolean), `retired_or_incapacitated` (boolean), `retirement_age` (optional of integer), `spouse_or_descendant` (boolean), `substantial_value_loss` (boolean), `surviving_spouse_assets_awarded` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `agricultural_reduction` (money), `family_business_reduction` (money)
+
+**`IsdComunitatValencianaInheritanceShares`**
+
+- entradas: `accrual_date` (date), `acquirer_meets_substitution` (boolean), `ascendant` (boolean), `collateral_degree` (integer), `eligible_assets_net_of_debt` (money), `entity_net_equity` (money), `family_participation` (decimal), `individual_participation` (decimal), `joint_holding` (boolean), `legacy_passive_assets_share` (decimal), `main_income_source` (boolean), `management_exercised` (boolean), `operating_business` (boolean), `parent_or_adopter` (boolean), `recipient_personally_qualifies` (boolean), `retention_met` (boolean), `retired_or_incapacitated` (boolean), `retirement_age` (optional of integer), `share_value` (money), `spouse_or_descendant` (boolean), `substantial_value_loss` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_comunitat_valenciana_inheritance_reductions` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_reductions.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdComunitatValencianaInheritanceReductions`**
+
+- entradas: `accrual_date` (date), `accumulated_previous_taxable_bases` (money), `agricultural_reduction` (money), `assignment_years` (decimal), `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `cultural_assets_value` (money), `eligible_free_cultural_assignment` (boolean), `family_business_reduction` (money), `habitual_home_value` (money), `home_direct_relative_or_spouse` (boolean), `home_retention_met` (boolean), `life_insurance_reduction` (money), `other_compatible_reductions` (money), `permanent_mental_disability` (boolean), `registered_by_deadline` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `share_reduction` (money), `state_business_reduction` (money), `state_relationship_reduction` (money), `taxable_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `cultural_reduction` (money), `disability_reduction` (money), `habitual_home_reduction` (money), `reduced_taxable_base` (money), `relationship_reduction` (money), `theoretical_taxable_base` (money)
+
+### `Isd_comunitat_valenciana_multiplier` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_multiplier.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdComunitatValencianaMultiplier`**
+
+- entradas: `gross_tax` (money), `preexisting_wealth` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `excess_reduction` (money), `multiplier_coefficient` (decimal), `tax_liability` (money), `tax_with_multiplier` (money), `theoretical_tax_liability` (money)
+
+### `Isd_comunitat_valenciana_tariff` — `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IsdComunitatValencianaTariff`**
+
+- entradas: `donation_base` (money), `donation_theoretical_base` (money), `inheritance_base` (money), `inheritance_theoretical_base` (money), `is_inheritance` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money), `reduced_taxable_base` (money), `theoretical_taxable_base` (money)
 
 ### `Valencia_birth_and_foster_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md`
 
@@ -5590,6 +7522,188 @@ Dependencias: `Fiscal_types`
 - internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money), `veterinary_expenses_total` (money)
 - sub-scopes: —
 - salidas: `veterinary_expenses_deduction` (money)
+
+### `Isd_extremadura_common_rules` — `src/ccaa/2026/extremadura/isd_extremadura_common_rules.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdCommonRules`**
+
+- entradas: `applied_in_return` (boolean), `breach_date` (optional of date), `certified_registration` (boolean), `election_in_ordinary_period` (boolean), `explicit_option` (boolean), `future_requirement` (boolean), `granted_extension` (boolean), `no_payment_required` (boolean), `private_cash_deposit` (money), `public_partnership_document` (boolean), `separated` (boolean), `spouse` (boolean), `traceable_payment` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amendment_deadline` (optional of date), `equivalent_spouse` (boolean), `option_valid` (boolean), `payment_valid` (boolean)
+
+### `Isd_extremadura_donation_base` — `src/ccaa/2026/extremadura/isd_extremadura_donation_base.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdDonationBase`**
+
+- entradas: `family_business_reduction_exact` (decimal), `farm_reduction_exact` (decimal), `first_home_reduction_exact` (decimal), `investment_reduction_exact` (decimal), `prior_reduced_bases` (list of money), `retained_state_reductions` (decimal), `split_ownership_increment` (money), `sponsorship_reduction_exact` (decimal), `state_comparator` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money)
+
+### `Isd_extremadura_donation_business` — `src/ccaa/2026/extremadura/isd_extremadura_donation_business.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdDonationBusiness`**
+
+- entradas: `acquirer_family_share` (decimal), `activity_debts` (money), `adjudicated` (boolean), `business_or_shares_elected` (boolean), `continuous_management_years` (integer), `current_contract` (boolean), `direction_income_share` (decimal), `donor_age` (integer), `donor_incapacitated` (boolean), `equivalent_spouse` (boolean), `exempt_business_value` (money), `family_share` (decimal), `fiscal_domicile_maintained` (boolean), `income_ceased` (boolean), `individual_share` (decimal), `management_ceased` (boolean), `net_equity` (money), `operating_assets` (money), `option_valid` (boolean), `paid_director` (boolean), `payment_valid` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retained_or_death` (boolean), `service_years` (integer), `share_value` (money), `shares_acquired` (boolean), `unlisted` (boolean), `value_preserved` (boolean), `wealth_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_extremadura_donation_farm` — `src/ccaa/2026/extremadura/isd_extremadura_donation_farm.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdDonationFarm`**
+
+- entradas: `business_option` (boolean), `equivalent_spouse` (boolean), `option_valid` (boolean), `payment_valid` (boolean), `regional_farm_or_usufruct` (money), `same_portion_claimed` (boolean), `spouse_or_descendant` (boolean), `state_farm_conditions` (boolean), `value_preserved` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money), `farm_reduction_exact` (decimal)
+
+### `Isd_extremadura_donation_home` — `src/ccaa/2026/extremadura/isd_extremadura_donation_home.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdDonationHome`**
+
+- entradas: `accrual_date` (date), `acquisition_date` (date), `cash_gift` (boolean), `completed_age` (integer), `completion_date` (optional of date), `correction_in_time` (boolean), `deed_date` (optional of date), `descendant` (boolean), `documented_purpose` (boolean), `donation_date` (date), `filing_mode` (Fiscal_types.FilingMode), `first_gift_date` (date), `first_home_in_region` (boolean), `gift_amount` (money), `income_tax_bases` (money), `land_gift` (boolean), `occupancy_certificate` (boolean), `option_valid` (boolean), `ownership_compliant` (boolean), `payment_valid` (boolean), `preexisting_wealth` (money), `previous_same_donor_gifts` (money), `recorded_maintenance_commitment` (boolean), `retained_or_death` (boolean), `transfer_proven` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `first_home_reduction` (money), `first_home_reduction_exact` (decimal), `version_applicable` (boolean)
+
+### `Isd_extremadura_donation_investment` — `src/ccaa/2026/extremadura/isd_extremadura_donation_investment.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdDonationInvestment`**
+
+- entradas: `accrual_date` (date), `active_local_business` (boolean), `adult_or_emancipated` (boolean), `collateral_degree` (integer), `creation_date` (date), `director` (boolean), `disabled` (boolean), `donation_date` (date), `eligible_company` (boolean), `entire_investment_declared` (boolean), `gift_amount` (money), `invested_in_full` (boolean), `option_valid` (boolean), `payment_valid` (boolean), `prior_qualifying_gifts` (money), `public_deed` (boolean), `public_deed_date` (optional of date), `purpose_recorded` (boolean), `retained_or_death` (boolean), `share_fraction` (decimal), `shares_acquired` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `investment_reduction` (money), `investment_reduction_exact` (decimal), `version_applicable` (boolean)
+
+### `Isd_extremadura_donation_sponsorship` — `src/ccaa/2026/extremadura/isd_extremadura_donation_sponsorship.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdDonationSponsorship`**
+
+- entradas: `already_reduced_this_year` (money), `excluded_relationship` (boolean), `gift_amount` (money), `payment_valid` (boolean), `qualifying_extremadura_athlete` (boolean), `timely_filing` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `sponsorship_reduction` (money), `sponsorship_reduction_exact` (decimal)
+
+### `Isd_extremadura_donation_tax` — `src/ccaa/2026/extremadura/isd_extremadura_donation_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdDonationTax`**
+
+- entradas: `accrual_date` (date), `average_rate_applies` (boolean), `bank_receipt` (boolean), `delivery_date` (date), `disabled` (boolean), `equivalent_spouse` (boolean), `farm_reduction_exact` (decimal), `filing_date` (date), `financial_gift` (boolean), `financial_origin_proven` (boolean), `full_acquisition_value` (money), `funds_origin_recorded` (boolean), `gross_tax` (money), `insurance` (boolean), `multiplier_coefficient` (decimal), `payment_valid` (boolean), `payments_on_account` (money), `prior_full_value` (money), `prior_same_donor_bases` (money), `public_document` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_bonuses` (money), `state_deductions` (money), `taxable_base` (money), `theoretical_liability` (money), `theoretical_taxable_base` (money), `timely_filing` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money), `tax_payable` (money), `version_applicable` (boolean)
+
+### `Isd_extremadura_filing` — `src/ccaa/2026/extremadura/isd_extremadura_filing.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdFiling`**
+
+- entradas: `accrual_date` (date), `adjusted_deadline` (date), `bank_accounts` (integer), `challenge_timely` (boolean), `filing_date` (date), `joint_notice` (boolean), `on_death` (boolean), `right_reserved` (boolean), `valid_certificates` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `collection_suspended` (boolean), `missing_certificates` (integer), `timely_filing` (boolean)
+
+### `Isd_extremadura_inheritance_base` — `src/ccaa/2026/extremadura/isd_extremadura_inheritance_base.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdInheritanceBase`**
+
+- entradas: `disability_reduction_exact` (decimal), `family_business_reduction_exact` (decimal), `prior_reduced_bases` (list of money), `relationship_reduction_exact` (decimal), `retained_state_reductions` (decimal), `split_ownership_increment` (money), `state_comparator` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money)
+
+### `Isd_extremadura_inheritance_business` — `src/ccaa/2026/extremadura/isd_extremadura_inheritance_business.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdInheritanceBusiness`**
+
+- entradas: `acquirer_family_share` (decimal), `active_business` (boolean), `activity_debts` (money), `adjudicated` (boolean), `business_or_shares_elected` (boolean), `continuous_management_years` (integer), `current_contract` (boolean), `direction_income_share` (decimal), `equivalent_spouse` (boolean), `exempt_business_value` (money), `family_share` (decimal), `fiscal_domicile_maintained` (boolean), `individual_share` (decimal), `net_equity` (money), `operating_assets` (money), `option_valid` (boolean), `paid_director` (boolean), `payment_valid` (boolean), `registered_office_maintained` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retained_or_death` (boolean), `service_years` (integer), `share_value` (money), `shares_acquired` (boolean), `special_relationship` (boolean), `unlisted` (boolean), `wealth_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_extremadura_inheritance_personal` — `src/ccaa/2026/extremadura/isd_extremadura_inheritance_personal.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdInheritancePersonal`**
+
+- entradas: `disability_rate` (decimal), `equivalent_spouse` (boolean), `prior_representative_guardianship` (boolean), `recognized_pension` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `special_relationship` (boolean), `state_relationship` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `disability_reduction_exact` (decimal), `relationship_reduction` (money), `relationship_reduction_exact` (decimal)
+
+### `Isd_extremadura_inheritance_tax` — `src/ccaa/2026/extremadura/isd_extremadura_inheritance_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdInheritanceTax`**
+
+- entradas: `allocation_chosen` (boolean), `complete_inventory` (boolean), `equivalent_spouse` (boolean), `gross_tax` (money), `multiplier_coefficient` (decimal), `payments_on_account` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `special_relationship` (boolean), `state_bonuses` (money), `state_deductions` (money), `theoretical_liability` (money), `theoretical_taxable_base` (money), `timely_filing` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `allocated_tax` (money), `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money), `tax_payable` (money)
+
+### `Isd_extremadura_special_relationship` — `src/ccaa/2026/extremadura/isd_extremadura_special_relationship.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`ExtremaduraIsdSpecialRelationship`**
+
+- entradas: `accrual_date` (date), `ancestor_partner` (boolean), `application_effective` (boolean), `cohabitation_years` (integer), `direct_descendants` (boolean), `domestic_service_link` (boolean), `nephew_or_niece` (boolean), `partner_descendant` (boolean), `registered` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `special_relationship` (boolean), `version_applicable` (boolean)
 
 ### `Galicia_assistance_and_internet_deductions` — `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md`
 
@@ -6466,6 +8580,517 @@ Dependencias: `BalearicIslands_scale`, `Fiscal_types`
 - sub-scopes: `gross_tax_scope` (scope `BalearicIslands_scale.BalearicIslandsGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
+### `Isd_illes_balears_donation_base` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_base.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationBase`**
+
+- entradas: `family_business_reduction_exact` (decimal), `farm_reduction_exact` (decimal), `historical_heritage_reduction_exact` (decimal), `home_reduction_exact` (decimal), `partition_reduction_exact` (decimal), `prior_reduced_bases` (list of money), `protected_assets_reduction_exact` (decimal), `retained_state_reductions` (decimal), `split_ownership_increment` (money), `startup_reduction_exact` (decimal), `state_comparator` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money)
+
+### `Isd_illes_balears_donation_bonus` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_bonus.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationBonus`**
+
+- entradas: `disability_rate` (decimal), `excess_share_of_gross_tax` (decimal), `first_transfer` (boolean), `gross_tax` (money), `property_value` (money), `qualifying_excess` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retained_or_death` (boolean), `state_bonuses` (money), `tax_liability` (money), `transferor_age` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_bonus_amount` (money), `tax_after_bonuses` (money)
+
+### `Isd_illes_balears_donation_business` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_business.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationBusiness`**
+
+- entradas: `employment_option` (boolean), `exempt_business_value` (money), `initial_workforce` (decimal), `retained_workforce` (decimal), `retention_met` (boolean), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_illes_balears_donation_farm` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_farm.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationFarm`**
+
+- entradas: `accessory_area` (decimal), `accessory_home_value` (money), `affected_assets` (boolean), `balearic_farm` (boolean), `eligible_agricultural_partner` (boolean), `farm_income_share` (decimal), `farm_value` (money), `professional_farmer` (boolean), `professional_member_share` (decimal), `qualified_relationship` (boolean), `retained_or_death` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money), `farm_reduction_exact` (decimal)
+
+### `Isd_illes_balears_donation_heritage` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_heritage.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationHeritage`**
+
+- entradas: `balearic_heritage` (boolean), `heritage_value` (money), `other_exempt_heritage` (boolean), `permanence_met` (boolean), `qualifying_public_donation` (boolean), `spouse_or_descendant` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `historical_heritage_reduction` (money), `historical_heritage_reduction_exact` (decimal)
+
+### `Isd_illes_balears_donation_home` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_home.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationHome`**
+
+- entradas: `cash_gift` (boolean), `declared_value` (money), `deed_date` (date), `descendant` (boolean), `documented_purpose` (boolean), `eligible_cash` (money), `eligible_family` (boolean), `first_home` (boolean), `full_ownership` (boolean), `main_residence` (boolean), `mental_disability` (boolean), `prior_eligible_cash` (money), `property_option` (boolean), `protected_assets_value` (money), `protected_option` (boolean), `purchase_date` (date), `real_home_value` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `home_reduction` (money), `home_reduction_exact` (decimal), `protected_assets_reduction` (money), `protected_assets_reduction_exact` (decimal)
+
+### `Isd_illes_balears_donation_partition` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_partition.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationPartition`**
+
+- entradas: `agreed_partition` (boolean), `compensable_in_estate` (boolean), `excess_value` (money), `immovable_or_indivisible` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `partition_reduction` (money), `partition_reduction_exact` (decimal)
+
+### `Isd_illes_balears_donation_retention` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_retention.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationRetention`**
+
+- entradas: `acquirer_died` (boolean), `donor_age` (integer), `donor_incapacitated` (boolean), `managed_business` (boolean), `management_and_pay_ceased` (boolean), `retained_and_exempt` (boolean), `value_preserved` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `retention_met` (boolean)
+
+### `Isd_illes_balears_donation_startup` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_startup.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationStartup`**
+
+- entradas: `accrual_date` (date), `active_business` (boolean), `cultural_or_scientific` (boolean), `deed_with_purpose` (boolean), `descendant_or_collateral` (boolean), `employment_and_investment_date` (date), `four_year_commitments` (boolean), `investment_value` (money), `local_employees` (integer), `maximum_turnover` (money), `original_shares` (boolean), `ownership_fraction` (decimal), `preexisting_wealth` (money), `sports` (boolean), `unrelated_partners` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `startup_reduction` (money), `startup_reduction_exact` (decimal)
+
+### `Isd_illes_balears_donation_tariff` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationTariff`**
+
+- entradas: `collateral_by_affinity` (boolean), `preexisting_wealth` (money), `prior_taxed_gifts` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `excess_reduction` (money), `gross_tax` (money), `multiplier_coefficient` (decimal), `tax_liability` (money)
+
+### `Isd_illes_balears_donation_tax` — `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdDonationTax`**
+
+- entradas: `all_other_properties_compliant` (boolean), `blood_collateral_second_or_third` (boolean), `deduction_claimed` (boolean), `financial_gift` (boolean), `origin_in_deed` (boolean), `origin_proven` (boolean), `payments_on_account` (money), `property_compliant` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_deductions` (money), `tax_after_bonuses` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_deduction` (money), `tax_payable` (money)
+
+### `Isd_illes_balears_fiduciary` — `src/ccaa/2026/illes_balears/isd_illes_balears_fiduciary.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdFiduciary`**
+
+- entradas: `civil_section_applies` (boolean), `designated_assets` (boolean), `distribution_by_testator_or_heir` (boolean), `fiduciary_assignment` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `specific_assignment_rules` (boolean)
+
+### `Isd_illes_balears_inheritance_base` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceBase`**
+
+- entradas: `disability_reduction_exact` (decimal), `family_business_reduction_exact` (decimal), `farm_reduction_exact` (decimal), `habitual_home_reduction_exact` (decimal), `historical_heritage_reduction_exact` (decimal), `life_insurance_reduction_exact` (decimal), `prior_reduced_bases` (list of money), `relationship_reduction_exact` (decimal), `repeat_reduction_exact` (decimal), `retained_state_reductions` (decimal), `split_ownership_increment` (money), `startup_reduction_exact` (decimal), `state_comparator` (money), `taxable_base` (money), `vehicle_reduction_exact` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money), `state_difference` (money), `theoretical_taxable_base` (money)
+
+### `Isd_illes_balears_inheritance_bonus` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_bonus.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceBonus`**
+
+- entradas: `all_other_properties_compliant` (boolean), `blood_collateral_second_or_third` (boolean), `bonus_claimed` (boolean), `competing_non_disinherited_descendant` (boolean), `property_compliant` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_bonuses` (money), `tax_liability` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_bonus_amount` (money), `tax_after_bonuses` (money)
+
+### `Isd_illes_balears_inheritance_business` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_business.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceBusiness`**
+
+- entradas: `alternative_relative` (boolean), `cultural_scientific_or_sports` (boolean), `exempt_business_value` (money), `no_descendants` (boolean), `retained_or_death` (boolean), `spouse_or_descendant` (boolean), `value_preserved` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_exact` (decimal)
+
+### `Isd_illes_balears_inheritance_farm` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_farm.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceFarm`**
+
+- entradas: `accessory_area` (decimal), `accessory_home_value` (money), `affected_assets` (boolean), `balearic_farm` (boolean), `farm_income_share` (decimal), `farm_value` (money), `income_met_before_fourth_year_end` (boolean), `qualified_relationship` (boolean), `registry_notified` (boolean), `retained_or_death` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money), `farm_reduction_exact` (decimal)
+
+### `Isd_illes_balears_inheritance_heritage` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_heritage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceHeritage`**
+
+- entradas: `balearic_heritage` (boolean), `heritage_value` (money), `other_exempt_heritage` (boolean), `retained_or_death` (boolean), `spouse_or_descendant` (boolean), `value_preserved` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `historical_heritage_reduction` (money), `historical_heritage_reduction_exact` (decimal)
+
+### `Isd_illes_balears_inheritance_home` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_home.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceHome`**
+
+- entradas: `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `eligible_life_insurance` (money), `exceptional_life_insurance` (money), `habitual_home_value` (money), `home_direct_relative_or_spouse` (boolean), `previous_usufruct_relief` (money), `retained_or_death` (boolean), `transitional_insurance_relief_applies` (boolean), `usufruct_consolidation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `habitual_home_reduction` (money), `habitual_home_reduction_exact` (decimal), `life_insurance_reduction` (money), `life_insurance_reduction_exact` (decimal)
+
+### `Isd_illes_balears_inheritance_personal` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_personal.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritancePersonal`**
+
+- entradas: `completed_age` (integer), `equivalent_spouse` (boolean), `mental_disability` (boolean), `personal_obligation` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: —
+- sub-scopes: —
+- salidas: `disability_reduction` (money), `disability_reduction_exact` (decimal), `relationship_reduction` (money), `relationship_reduction_exact` (decimal)
+
+### `Isd_illes_balears_inheritance_repeat` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_repeat.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceRepeat`**
+
+- entradas: `accrual_date` (date), `descendant` (boolean), `matching_or_replaced_assets` (boolean), `prior_paid_tax` (money), `prior_transfer_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `repeat_reduction` (money), `repeat_reduction_exact` (decimal)
+
+### `Isd_illes_balears_inheritance_startup` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_startup.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceStartup`**
+
+- entradas: `accrual_date` (date), `active_business` (boolean), `cultural_assets` (boolean), `cultural_or_scientific` (boolean), `employment_and_investment_date` (date), `four_year_commitments` (boolean), `investing_heir` (boolean), `investment_value` (money), `local_employees` (integer), `maximum_turnover` (money), `original_shares` (boolean), `ownership_fraction` (decimal), `preexisting_wealth` (money), `sports` (boolean), `unrelated_partners` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `startup_reduction` (money), `startup_reduction_exact` (decimal)
+
+### `Isd_illes_balears_inheritance_tariff` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceTariff`**
+
+- entradas: `collateral_by_affinity` (boolean), `marital_property_received` (money), `preexisting_wealth` (money), `prior_taxed_gifts` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_taxable_base` (money), `unknown_heirs` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `excess_reduction` (money), `gross_tax` (money), `multiplier_coefficient` (decimal), `tax_liability` (money)
+
+### `Isd_illes_balears_inheritance_tax` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceTax`**
+
+- entradas: `partial_assessments` (money), `payments_on_account` (money), `state_deductions` (money), `tax_after_bonuses` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `tax_payable` (money)
+
+### `Isd_illes_balears_inheritance_vehicle` — `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_vehicle.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdInheritanceVehicle`**
+
+- entradas: `eco` (boolean), `spouse_or_direct_relative` (boolean), `vehicle_value` (money), `zero_emissions` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `vehicle_reduction` (money), `vehicle_reduction_exact` (decimal)
+
+### `Isd_illes_balears_partnership` — `src/ccaa/2026/illes_balears/isd_illes_balears_partnership.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdPartnership`**
+
+- entradas: `analogous_public_register` (boolean), `civil_section_applies` (boolean), `partnership_requirements` (boolean), `surviving_partner` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `equivalent_spouse` (boolean), `widow_rights` (boolean)
+
+### `Isd_illes_balears_property_deed` — `src/ccaa/2026/illes_balears/isd_illes_balears_property_deed.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdPropertyDeed`**
+
+- entradas: `certifiable_reference` (boolean), `declared_value` (money), `deed_records_value` (boolean), `market_value` (money), `reference_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `property_compliant` (boolean)
+
+### `Isd_illes_balears_succession_titles` — `src/ccaa/2026/illes_balears/isd_illes_balears_succession_titles.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearicIslandsIsdSuccessionTitles`**
+
+- entradas: `balearic_civil_law` (boolean), `regional_competence` (boolean), `title_three_agreement` (boolean), `title_two_agreement` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `civil_section_applies` (boolean), `succession_title` (boolean)
+
+### `Isd_la_rioja_donation_assets` — `src/ccaa/2026/la_rioja/isd_la_rioja_donation_assets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdLaRiojaDonationBusiness`**
+
+- entradas: `business_relative_eligible` (boolean), `cultural_business` (boolean), `donee_keeps_exemption` (boolean), `donor_ceased_activity` (boolean), `donor_ceased_director_functions_and_remuneration` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `local_domiciles_kept` (boolean), `net_business_value` (money), `retention_without_impairment` (boolean), `wealth_tax_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money)
+
+**`IsdLaRiojaDonationFarm`**
+
+- entradas: `documented_force_majeure` (boolean), `donor_professional_farmer` (boolean), `eligible_farm_relative` (boolean), `farm_value` (money), `professional_holder_by_next_year` (boolean), `retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money)
+
+**`IsdLaRiojaDonationShares`**
+
+- entradas: `activity_debts` (money), `business_relative_eligible` (boolean), `cultural_business` (boolean), `donee_keeps_exemption` (boolean), `donor_ceased_director_functions_and_remuneration` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `family_share` (decimal), `individual_share` (decimal), `local_domiciles_kept` (boolean), `management_income_share` (decimal), `necessary_assets` (money), `net_equity` (money), `other_wealth_exemption_requirements` (boolean), `retention_without_impairment` (boolean), `share_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_la_rioja_donation_choice` — `src/ccaa/2026/la_rioja/isd_la_rioja_donation_choice.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdLaRiojaDonationChoice`**
+
+- entradas: `agrarian_amount` (money), `agrarian_relief_selected` (boolean), `eligible_state_amount` (money), `regional_amount` (money), `regional_requirements_met` (boolean), `regional_selected` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `selected_reduction` (money), `selection_valid` (boolean)
+
+### `Isd_la_rioja_donation_credit` — `src/ccaa/2026/la_rioja/isd_la_rioja_donation_credit.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdLaRiojaDonationAccumulation`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `theoretical_taxable_base` (money)
+
+**`IsdLaRiojaDonationSettlement`**
+
+- entradas: `article_12_assets` (boolean), `bank_transfer` (boolean), `business_days_to_filing` (integer), `cash_gift` (boolean), `cohabitation_years` (integer), `excess_reduction` (money), `gross_tax` (money), `insurance_with_distinct_beneficiary` (boolean), `multiplier_coefficient` (decimal), `necessary_care_transfer` (boolean), `notarial_document` (boolean), `receipt_and_private_document` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `source_of_funds_declared` (boolean), `source_of_funds_proven` (boolean), `state_deductions` (money), `state_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_tax` (money), `regional_deduction_amount` (money), `tax_liability` (money)
+
+### `Isd_la_rioja_inheritance_assets` — `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdLaRiojaInheritanceBusiness`**
+
+- entradas: `business_relative_eligible` (boolean), `cultural_business` (boolean), `local_domiciles_kept` (boolean), `net_business_value` (money), `retention_without_impairment` (boolean), `wealth_tax_exemption` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money)
+
+**`IsdLaRiojaInheritanceFarm`**
+
+- entradas: `deceased_farmer_lessor_or_assignor` (boolean), `documented_force_majeure` (boolean), `eligible_farm_relative` (boolean), `farm_value` (money), `professional_holder_by_next_year` (boolean), `retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `farm_reduction` (money)
+
+**`IsdLaRiojaInheritanceHome`**
+
+- entradas: `cohabitation_years` (integer), `collateral_relative` (boolean), `completed_age` (integer), `habitual_home_value` (money), `home_direct_relative_or_spouse` (boolean), `home_retention_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `habitual_home_reduction` (money)
+
+**`IsdLaRiojaInheritanceShares`**
+
+- entradas: `activity_debts` (money), `business_relative_eligible` (boolean), `family_share` (decimal), `individual_share` (decimal), `local_domiciles_kept` (boolean), `necessary_assets` (money), `net_equity` (money), `other_wealth_exemption_requirements` (boolean), `retention_without_impairment` (boolean), `share_value` (money), `unlisted` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `share_reduction` (money)
+
+### `Isd_la_rioja_inheritance_base` — `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdLaRiojaInheritanceBase`**
+
+- entradas: `life_insurance_reduction` (money), `other_compatible_reductions` (money), `selected_asset_reductions` (money), `state_disability_reduction` (money), `state_relationship_reduction` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `reduced_taxable_base` (money)
+
+**`IsdLaRiojaInheritanceChoice`**
+
+- entradas: `agrarian_amount` (money), `agrarian_relief_selected` (boolean), `eligible_state_amount` (money), `regional_amount` (money), `regional_requirements_met` (boolean), `regional_selected` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `selected_reduction` (money), `selection_valid` (boolean)
+
+### `Isd_la_rioja_inheritance_credit` — `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_credit.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdLaRiojaInheritanceAccumulation`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `reduced_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `theoretical_taxable_base` (money)
+
+**`IsdLaRiojaInheritanceSettlement`**
+
+- entradas: `accrual_date` (date), `claims_foundation_deduction` (boolean), `cohabitation_years` (integer), `contribution_committed_within_year` (boolean), `contribution_date` (optional of date), `eligible_registered_foundation` (boolean), `excess_reduction` (money), `foundation_contribution` (money), `gross_tax` (money), `multiplier_coefficient` (decimal), `necessary_care_transfer` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `state_deductions` (money), `state_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `foundation_deduction` (money), `net_tax` (money), `relationship_deduction` (money), `tax_liability` (money), `unused_foundation_credit` (money)
+
+### `Isd_la_rioja_micropatronage` — `src/ccaa/2026/la_rioja/isd_la_rioja_micropatronage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdLaRiojaMicropatronage`**
+
+- entradas: `accrual_date` (date), `amount_and_date_reported` (boolean), `authentic_in_kind_document` (boolean), `cash_gift` (boolean), `donor_identified` (boolean), `filing_date` (optional of date), `previous_annual_gifts` (money), `purpose_stated` (boolean), `qualifying_project` (boolean), `registered_patronage_recipient` (boolean), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `joint_filing_available` (boolean), `joint_filing_compliant` (boolean), `patronage_reduction` (money)
+
+### `Isd_la_rioja_relationship` — `src/ccaa/2026/la_rioja/isd_la_rioja_relationship.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdLaRiojaRegisteredPartner`**
+
+- entradas: `cohabitation_years` (integer), `registered_partnership` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `equivalent_spouse` (boolean)
+
 ### `LaRioja_agrarian_and_celiac_deductions` — `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -7307,6 +9932,97 @@ Dependencias: —
 - internos: `deduction_amount` (decimal)
 - sub-scopes: —
 - salidas: `vacant_housing_lease_deduction` (money)
+
+### `Isd_murcia_donation_bonus` — `src/ccaa/2026/murcia/isd_murcia_donation_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMurciaDonationBonus`**
+
+- entradas: `cash_or_deposit` (boolean), `origin_in_document` (boolean), `origin_proven` (boolean), `prior_deductions` (money), `public_document_in_time` (boolean), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_rate` (decimal), `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_murcia_donation_cash` — `src/ccaa/2026/murcia/isd_murcia_donation_cash.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMurciaDonationCash`**
+
+- entradas: `acquires_enterprise` (boolean), `acquires_professional_practice` (boolean), `adaptation_deed_met` (boolean), `adaptation_gift` (money), `adaptation_within_six_months` (boolean), `business_gift` (money), `business_purpose_documented` (boolean), `investment_retention_met` (boolean), `investment_within_six_months` (boolean), `net_wealth` (money), `operating_business` (boolean), `previous_adaptation_gifts` (money), `previous_business_gifts` (money), `regional_adaptation` (boolean), `regional_business` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `required_expenses_invoiced` (boolean), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `turnover` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `adaptation_reduction` (money), `business_cash_reduction` (money)
+
+### `Isd_murcia_donation_reductions` — `src/ccaa/2026/murcia/isd_murcia_donation_reductions.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMurciaDonationReductions`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `adaptation_reduction` (money), `aggregate_base_before_regional_reductions` (money), `aggregate_regional_reductions` (money), `assignment_years` (decimal), `business_cash_reduction` (money), `business_retention_met` (boolean), `continues_management` (boolean), `cultural_assets_value` (money), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `elects_joint_reductions` (boolean), `eligible_free_cultural_assignment` (boolean), `exempt_business_value` (money), `family_participation` (decimal), `farm_retention_met` (boolean), `fourth_degree_collateral` (boolean), `individual_participation` (decimal), `is_shareholding` (boolean), `land_registration_met` (boolean), `only_eligible_assets` (boolean), `permanent_assignment` (boolean), `professional_farmer_and_holding` (boolean), `public_document_in_time` (boolean), `regional_domiciles_met` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `retained_participation` (decimal), `rural_land_value` (money), `state_business_claimed` (boolean), `substantial_value_loss` (boolean), `taxable_base_after_state_reductions` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `cultural_reduction` (money), `family_business_reduction` (money), `reduced_taxable_base` (money), `rural_land_reduction` (money), `theoretical_taxable_base` (money)
+
+### `Isd_murcia_inheritance_bonus` — `src/ccaa/2026/murcia/isd_murcia_inheritance_bonus.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMurciaInheritanceBonus`**
+
+- entradas: `prior_deductions` (money), `reduced_taxable_base` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `theoretical_tax_liability` (money), `theoretical_taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `bonus_rate` (decimal), `net_tax` (money), `regional_bonus_amount` (money), `tax_liability` (money)
+
+### `Isd_murcia_inheritance_reductions` — `src/ccaa/2026/murcia/isd_murcia_inheritance_reductions.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMurciaInheritanceReductions`**
+
+- entradas: `accumulated_previous_taxable_bases` (money), `assignment_years` (decimal), `business_awarded` (boolean), `business_retention_met` (boolean), `claims_business_reduction` (boolean), `claims_cultural_reduction` (boolean), `cultural_assets_value` (money), `delivery_working_days` (integer), `eligible_free_cultural_assignment` (boolean), `exempt_business_value` (money), `family_participation` (decimal), `farm_retention_met` (boolean), `favourable_opinion_in_document` (boolean), `fourth_degree_collateral` (boolean), `individual_participation` (decimal), `is_shareholding` (boolean), `land_awarded` (boolean), `land_registration_met` (boolean), `other_compatible_reductions` (money), `permanent_assignment` (boolean), `professional_farmer_and_holding` (boolean), `public_document_in_time` (boolean), `regional_domiciles_met` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `rural_land_value` (money), `state_article_twenty_c_claimed` (boolean), `state_cultural_claimed` (boolean), `substantial_value_loss` (boolean), `taxable_base_after_state_reductions` (money), `transfer_within_year` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `cultural_reduction` (money), `family_business_reduction` (money), `reduced_taxable_base` (money), `rural_land_reduction` (money), `theoretical_taxable_base` (money)
+
+### `Isd_murcia_relationship` — `src/ccaa/2026/murcia/isd_murcia_relationship.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMurciaRelationship`**
+
+- entradas: `eu_or_eea_registration` (boolean), `is_inheritance` (boolean), `regional_partner` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `treated_as_spouse` (boolean)
+
+### `Isd_murcia_tariff` — `src/ccaa/2026/murcia/isd_murcia_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IsdMurciaTariff`**
+
+- entradas: `donation_base` (money), `donation_theoretical_base` (money), `inheritance_base` (money), `inheritance_theoretical_base` (money), `is_inheritance` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money), `reduced_taxable_base` (money), `theoretical_taxable_base` (money)
 
 ### `Murcia_birth_and_disability_deductions` — `src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md`
 
@@ -13777,6 +16493,24 @@ Dependencias: `Fiscal_types`
 | `AragonGeneralScale` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
 | `AragonGrossTax` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
 | `AragonInternationalAdoptionDeduction` | scope | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
+| `AragonIsdBreach` | scope | `Isd_aragon_breach` | `src/ccaa/2026/aragon/isd_aragon_breach.catala_en.md` |
+| `AragonIsdDonationBase` | scope | `Isd_aragon_donation_base` | `src/ccaa/2026/aragon/isd_aragon_donation_base.catala_en.md` |
+| `AragonIsdDonationBusiness` | scope | `Isd_aragon_donation_business` | `src/ccaa/2026/aragon/isd_aragon_donation_business.catala_en.md` |
+| `AragonIsdDonationFamily` | scope | `Isd_aragon_donation_family` | `src/ccaa/2026/aragon/isd_aragon_donation_family.catala_en.md` |
+| `AragonIsdDonationStartup` | scope | `Isd_aragon_donation_startup` | `src/ccaa/2026/aragon/isd_aragon_donation_startup.catala_en.md` |
+| `AragonIsdDonationTax` | scope | `Isd_aragon_donation_tax` | `src/ccaa/2026/aragon/isd_aragon_donation_tax.catala_en.md` |
+| `AragonIsdElection` | scope | `Isd_aragon_election` | `src/ccaa/2026/aragon/isd_aragon_election.catala_en.md` |
+| `AragonIsdFiduciary` | scope | `Isd_aragon_fiduciary` | `src/ccaa/2026/aragon/isd_aragon_fiduciary.catala_en.md` |
+| `AragonIsdFiling` | scope | `Isd_aragon_filing` | `src/ccaa/2026/aragon/isd_aragon_filing.catala_en.md` |
+| `AragonIsdInheritanceBase` | scope | `Isd_aragon_inheritance_base` | `src/ccaa/2026/aragon/isd_aragon_inheritance_base.catala_en.md` |
+| `AragonIsdInheritanceBusiness` | scope | `Isd_aragon_inheritance_business` | `src/ccaa/2026/aragon/isd_aragon_inheritance_business.catala_en.md` |
+| `AragonIsdInheritanceFamily` | scope | `Isd_aragon_inheritance_family` | `src/ccaa/2026/aragon/isd_aragon_inheritance_family.catala_en.md` |
+| `AragonIsdInheritanceHome` | scope | `Isd_aragon_inheritance_home` | `src/ccaa/2026/aragon/isd_aragon_inheritance_home.catala_en.md` |
+| `AragonIsdInheritancePersonal` | scope | `Isd_aragon_inheritance_personal` | `src/ccaa/2026/aragon/isd_aragon_inheritance_personal.catala_en.md` |
+| `AragonIsdInheritanceSiblings` | scope | `Isd_aragon_inheritance_siblings` | `src/ccaa/2026/aragon/isd_aragon_inheritance_siblings.catala_en.md` |
+| `AragonIsdInheritanceStartup` | scope | `Isd_aragon_inheritance_startup` | `src/ccaa/2026/aragon/isd_aragon_inheritance_startup.catala_en.md` |
+| `AragonIsdInheritanceTax` | scope | `Isd_aragon_inheritance_tax` | `src/ccaa/2026/aragon/isd_aragon_inheritance_tax.catala_en.md` |
+| `AragonIsdShareAssets` | scope | `Isd_aragon_share_assets` | `src/ccaa/2026/aragon/isd_aragon_share_assets.catala_en.md` |
 | `AragonMABExpansionInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
 | `AragonMinimumAllocation` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
 | `AragonNewCompanyInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
@@ -13866,6 +16600,33 @@ Dependencias: `Fiscal_types`
 | `BalearicIslandsHardToFillPostDeduction` | scope | `BalearicIslands_selfemployment_and_hard_to_fill_deductions` | `src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md` |
 | `BalearicIslandsHigherEducationAwayFromIslandDeduction` | scope | `BalearicIslands_education_deductions` | `src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md` |
 | `BalearicIslandsIllegallyOccupiedHomeDeduction` | scope | `BalearicIslands_landlord_and_occupied_home_deductions` | `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md` |
+| `BalearicIslandsIsdDonationBase` | scope | `Isd_illes_balears_donation_base` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_base.catala_en.md` |
+| `BalearicIslandsIsdDonationBonus` | scope | `Isd_illes_balears_donation_bonus` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_bonus.catala_en.md` |
+| `BalearicIslandsIsdDonationBusiness` | scope | `Isd_illes_balears_donation_business` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_business.catala_en.md` |
+| `BalearicIslandsIsdDonationFarm` | scope | `Isd_illes_balears_donation_farm` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_farm.catala_en.md` |
+| `BalearicIslandsIsdDonationHeritage` | scope | `Isd_illes_balears_donation_heritage` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_heritage.catala_en.md` |
+| `BalearicIslandsIsdDonationHome` | scope | `Isd_illes_balears_donation_home` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_home.catala_en.md` |
+| `BalearicIslandsIsdDonationPartition` | scope | `Isd_illes_balears_donation_partition` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_partition.catala_en.md` |
+| `BalearicIslandsIsdDonationRetention` | scope | `Isd_illes_balears_donation_retention` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_retention.catala_en.md` |
+| `BalearicIslandsIsdDonationStartup` | scope | `Isd_illes_balears_donation_startup` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_startup.catala_en.md` |
+| `BalearicIslandsIsdDonationTariff` | scope | `Isd_illes_balears_donation_tariff` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tariff.catala_en.md` |
+| `BalearicIslandsIsdDonationTax` | scope | `Isd_illes_balears_donation_tax` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tax.catala_en.md` |
+| `BalearicIslandsIsdFiduciary` | scope | `Isd_illes_balears_fiduciary` | `src/ccaa/2026/illes_balears/isd_illes_balears_fiduciary.catala_en.md` |
+| `BalearicIslandsIsdInheritanceBase` | scope | `Isd_illes_balears_inheritance_base` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_base.catala_en.md` |
+| `BalearicIslandsIsdInheritanceBonus` | scope | `Isd_illes_balears_inheritance_bonus` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_bonus.catala_en.md` |
+| `BalearicIslandsIsdInheritanceBusiness` | scope | `Isd_illes_balears_inheritance_business` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_business.catala_en.md` |
+| `BalearicIslandsIsdInheritanceFarm` | scope | `Isd_illes_balears_inheritance_farm` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_farm.catala_en.md` |
+| `BalearicIslandsIsdInheritanceHeritage` | scope | `Isd_illes_balears_inheritance_heritage` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_heritage.catala_en.md` |
+| `BalearicIslandsIsdInheritanceHome` | scope | `Isd_illes_balears_inheritance_home` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_home.catala_en.md` |
+| `BalearicIslandsIsdInheritancePersonal` | scope | `Isd_illes_balears_inheritance_personal` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_personal.catala_en.md` |
+| `BalearicIslandsIsdInheritanceRepeat` | scope | `Isd_illes_balears_inheritance_repeat` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_repeat.catala_en.md` |
+| `BalearicIslandsIsdInheritanceStartup` | scope | `Isd_illes_balears_inheritance_startup` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_startup.catala_en.md` |
+| `BalearicIslandsIsdInheritanceTariff` | scope | `Isd_illes_balears_inheritance_tariff` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tariff.catala_en.md` |
+| `BalearicIslandsIsdInheritanceTax` | scope | `Isd_illes_balears_inheritance_tax` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tax.catala_en.md` |
+| `BalearicIslandsIsdInheritanceVehicle` | scope | `Isd_illes_balears_inheritance_vehicle` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_vehicle.catala_en.md` |
+| `BalearicIslandsIsdPartnership` | scope | `Isd_illes_balears_partnership` | `src/ccaa/2026/illes_balears/isd_illes_balears_partnership.catala_en.md` |
+| `BalearicIslandsIsdPropertyDeed` | scope | `Isd_illes_balears_property_deed` | `src/ccaa/2026/illes_balears/isd_illes_balears_property_deed.catala_en.md` |
+| `BalearicIslandsIsdSuccessionTitles` | scope | `Isd_illes_balears_succession_titles` | `src/ccaa/2026/illes_balears/isd_illes_balears_succession_titles.catala_en.md` |
 | `BalearicIslandsJobRelocationRentDeduction` | scope | `BalearicIslands_rent_deductions` | `src/ccaa/2026/illes_balears/balearicislands_rent_deductions.catala_en.md` |
 | `BalearicIslandsLandlordExpensesDeduction` | scope | `BalearicIslands_landlord_and_occupied_home_deductions` | `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md` |
 | `BalearicIslandsLandlordInsurancePremiumDeduction` | scope | `BalearicIslands_landlord_and_occupied_home_deductions` | `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md` |
@@ -14125,6 +16886,41 @@ Dependencias: `Fiscal_types`
 | `CataloniaGeneralScale2024` | scope | `Catalonia_scale_2024` | `src/ccaa/2024/cataluna/catalonia_scale_2024.catala_en.md` |
 | `CataloniaGeneralScale2025` | scope | `Catalonia_scale_2025` | `src/ccaa/2025/cataluna/catalonia_scale_2025.catala_en.md` |
 | `CataloniaGrossTax` | scope | `Catalonia_scale` | `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md` |
+| `CataloniaIsdBusinessAssets` | scope | `Isd_cataluna_business_assets` | `src/ccaa/2026/cataluna/isd_cataluna_business_assets.catala_en.md` |
+| `CataloniaIsdDonationBase` | scope | `Isd_cataluna_donation_base` | `src/ccaa/2026/cataluna/isd_cataluna_donation_base.catala_en.md` |
+| `CataloniaIsdDonationBusiness` | scope | `Isd_cataluna_donation_business` | `src/ccaa/2026/cataluna/isd_cataluna_donation_business.catala_en.md` |
+| `CataloniaIsdDonationEmployeeShares` | scope | `Isd_cataluna_donation_employee_shares` | `src/ccaa/2026/cataluna/isd_cataluna_donation_employee_shares.catala_en.md` |
+| `CataloniaIsdDonationFarm` | scope | `Isd_cataluna_donation_farm` | `src/ccaa/2026/cataluna/isd_cataluna_donation_farm.catala_en.md` |
+| `CataloniaIsdDonationForest` | scope | `Isd_cataluna_donation_forest` | `src/ccaa/2026/cataluna/isd_cataluna_donation_forest.catala_en.md` |
+| `CataloniaIsdDonationHeritage` | scope | `Isd_cataluna_donation_heritage` | `src/ccaa/2026/cataluna/isd_cataluna_donation_heritage.catala_en.md` |
+| `CataloniaIsdDonationHome` | scope | `Isd_cataluna_donation_home` | `src/ccaa/2026/cataluna/isd_cataluna_donation_home.catala_en.md` |
+| `CataloniaIsdDonationInvestment` | scope | `Isd_cataluna_donation_investment` | `src/ccaa/2026/cataluna/isd_cataluna_donation_investment.catala_en.md` |
+| `CataloniaIsdDonationMaintenance` | scope | `Isd_cataluna_donation_maintenance` | `src/ccaa/2026/cataluna/isd_cataluna_donation_maintenance.catala_en.md` |
+| `CataloniaIsdDonationNonprofit` | scope | `Isd_cataluna_donation_nonprofit` | `src/ccaa/2026/cataluna/isd_cataluna_donation_nonprofit.catala_en.md` |
+| `CataloniaIsdDonationProtected` | scope | `Isd_cataluna_donation_protected` | `src/ccaa/2026/cataluna/isd_cataluna_donation_protected.catala_en.md` |
+| `CataloniaIsdDonationRelocation` | scope | `Isd_cataluna_donation_relocation` | `src/ccaa/2026/cataluna/isd_cataluna_donation_relocation.catala_en.md` |
+| `CataloniaIsdDonationShares` | scope | `Isd_cataluna_donation_shares` | `src/ccaa/2026/cataluna/isd_cataluna_donation_shares.catala_en.md` |
+| `CataloniaIsdDonationTariff` | scope | `Isd_cataluna_donation_tariff` | `src/ccaa/2026/cataluna/isd_cataluna_donation_tariff.catala_en.md` |
+| `CataloniaIsdDonationTax` | scope | `Isd_cataluna_donation_tax` | `src/ccaa/2026/cataluna/isd_cataluna_donation_tax.catala_en.md` |
+| `CataloniaIsdInheritanceAssetBase` | scope | `Isd_cataluna_inheritance_asset_base` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_asset_base.catala_en.md` |
+| `CataloniaIsdInheritanceBase` | scope | `Isd_cataluna_inheritance_base` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_base.catala_en.md` |
+| `CataloniaIsdInheritanceBusiness` | scope | `Isd_cataluna_inheritance_business` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_business.catala_en.md` |
+| `CataloniaIsdInheritanceEmployeeShares` | scope | `Isd_cataluna_inheritance_employee_shares` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_employee_shares.catala_en.md` |
+| `CataloniaIsdInheritanceFarm` | scope | `Isd_cataluna_inheritance_farm` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_farm.catala_en.md` |
+| `CataloniaIsdInheritanceForest` | scope | `Isd_cataluna_inheritance_forest` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_forest.catala_en.md` |
+| `CataloniaIsdInheritanceHeritage` | scope | `Isd_cataluna_inheritance_heritage` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_heritage.catala_en.md` |
+| `CataloniaIsdInheritanceHome` | scope | `Isd_cataluna_inheritance_home` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_home.catala_en.md` |
+| `CataloniaIsdInheritanceInsurance` | scope | `Isd_cataluna_inheritance_insurance` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_insurance.catala_en.md` |
+| `CataloniaIsdInheritanceMaintenance` | scope | `Isd_cataluna_inheritance_maintenance` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_maintenance.catala_en.md` |
+| `CataloniaIsdInheritanceNature` | scope | `Isd_cataluna_inheritance_nature` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_nature.catala_en.md` |
+| `CataloniaIsdInheritancePersonal` | scope | `Isd_cataluna_inheritance_personal` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_personal.catala_en.md` |
+| `CataloniaIsdInheritanceRepeat` | scope | `Isd_cataluna_inheritance_repeat` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_repeat.catala_en.md` |
+| `CataloniaIsdInheritanceShares` | scope | `Isd_cataluna_inheritance_shares` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_shares.catala_en.md` |
+| `CataloniaIsdInheritanceTariff` | scope | `Isd_cataluna_inheritance_tariff` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tariff.catala_en.md` |
+| `CataloniaIsdInheritanceTax` | scope | `Isd_cataluna_inheritance_tax` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tax.catala_en.md` |
+| `CataloniaIsdInvestmentCompany` | scope | `Isd_cataluna_investment_company` | `src/ccaa/2026/cataluna/isd_cataluna_investment_company.catala_en.md` |
+| `CataloniaIsdKinship` | scope | `Isd_cataluna_kinship` | `src/ccaa/2026/cataluna/isd_cataluna_kinship.catala_en.md` |
+| `CataloniaIsdMutualSupport` | scope | `Isd_cataluna_mutual_support` | `src/ccaa/2026/cataluna/isd_cataluna_mutual_support.catala_en.md` |
 | `CataloniaLanguageDonationsDeduction` | scope | `Catalonia_language_and_research_donations_deductions` | `src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md` |
 | `CataloniaMasterLoanInterestDeduction` | scope | `Catalonia_master_loan_and_multipayer_deductions` | `src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md` |
 | `CataloniaMinimumAllocation` | scope | `Catalonia_scale` | `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md` |
@@ -14207,6 +17003,20 @@ Dependencias: `Fiscal_types`
 | `ExtremaduraFosterCareDeduction` | scope | `Extremadura_birth_and_foster_deductions` | `src/ccaa/2026/extremadura/extremadura_birth_and_foster_deductions.catala_en.md` |
 | `ExtremaduraGeneralScale` | scope | `Extremadura_scale` | `src/ccaa/2026/extremadura/extremadura_scale.catala_en.md` |
 | `ExtremaduraGrossTax` | scope | `Extremadura_scale` | `src/ccaa/2026/extremadura/extremadura_scale.catala_en.md` |
+| `ExtremaduraIsdCommonRules` | scope | `Isd_extremadura_common_rules` | `src/ccaa/2026/extremadura/isd_extremadura_common_rules.catala_en.md` |
+| `ExtremaduraIsdDonationBase` | scope | `Isd_extremadura_donation_base` | `src/ccaa/2026/extremadura/isd_extremadura_donation_base.catala_en.md` |
+| `ExtremaduraIsdDonationBusiness` | scope | `Isd_extremadura_donation_business` | `src/ccaa/2026/extremadura/isd_extremadura_donation_business.catala_en.md` |
+| `ExtremaduraIsdDonationFarm` | scope | `Isd_extremadura_donation_farm` | `src/ccaa/2026/extremadura/isd_extremadura_donation_farm.catala_en.md` |
+| `ExtremaduraIsdDonationHome` | scope | `Isd_extremadura_donation_home` | `src/ccaa/2026/extremadura/isd_extremadura_donation_home.catala_en.md` |
+| `ExtremaduraIsdDonationInvestment` | scope | `Isd_extremadura_donation_investment` | `src/ccaa/2026/extremadura/isd_extremadura_donation_investment.catala_en.md` |
+| `ExtremaduraIsdDonationSponsorship` | scope | `Isd_extremadura_donation_sponsorship` | `src/ccaa/2026/extremadura/isd_extremadura_donation_sponsorship.catala_en.md` |
+| `ExtremaduraIsdDonationTax` | scope | `Isd_extremadura_donation_tax` | `src/ccaa/2026/extremadura/isd_extremadura_donation_tax.catala_en.md` |
+| `ExtremaduraIsdFiling` | scope | `Isd_extremadura_filing` | `src/ccaa/2026/extremadura/isd_extremadura_filing.catala_en.md` |
+| `ExtremaduraIsdInheritanceBase` | scope | `Isd_extremadura_inheritance_base` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_base.catala_en.md` |
+| `ExtremaduraIsdInheritanceBusiness` | scope | `Isd_extremadura_inheritance_business` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_business.catala_en.md` |
+| `ExtremaduraIsdInheritancePersonal` | scope | `Isd_extremadura_inheritance_personal` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_personal.catala_en.md` |
+| `ExtremaduraIsdInheritanceTax` | scope | `Isd_extremadura_inheritance_tax` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_tax.catala_en.md` |
+| `ExtremaduraIsdSpecialRelationship` | scope | `Isd_extremadura_special_relationship` | `src/ccaa/2026/extremadura/isd_extremadura_special_relationship.catala_en.md` |
 | `ExtremaduraMinimumAllocation` | scope | `Extremadura_scale` | `src/ccaa/2026/extremadura/extremadura_scale.catala_en.md` |
 | `ExtremaduraMultipleBirthDeduction` | scope | `Extremadura_birth_and_foster_deductions` | `src/ccaa/2026/extremadura/extremadura_birth_and_foster_deductions.catala_en.md` |
 | `ExtremaduraPrimaryResidenceRentDeduction` | scope | `Extremadura_primary_housing_deductions` | `src/ccaa/2026/extremadura/extremadura_primary_housing_deductions.catala_en.md` |
@@ -14412,6 +17222,103 @@ Dependencias: `Fiscal_types`
 | `IpUnlistedSharesValue` | scope | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `IrregularWorkReduction2025` | scope | `Employment_gross_2025` | `src/lirpf/2025/employment_gross_2025.catala_en.md` |
+| `IsdAndaluciaDonationBonus` | scope | `Isd_andalucia_donation_bonus` | `src/ccaa/2026/andalucia/isd_andalucia_donation_bonus.catala_en.md` |
+| `IsdAndaluciaDonationBusiness` | scope | `Isd_andalucia_donation_business` | `src/ccaa/2026/andalucia/isd_andalucia_donation_business.catala_en.md` |
+| `IsdAndaluciaDonationScale` | scope | `Isd_andalucia_tariff` | `src/ccaa/2026/andalucia/isd_andalucia_tariff.catala_en.md` |
+| `IsdAndaluciaDonationShares` | scope | `Isd_andalucia_donation_business` | `src/ccaa/2026/andalucia/isd_andalucia_donation_business.catala_en.md` |
+| `IsdAndaluciaDonationTariff` | scope | `Isd_andalucia_tariff` | `src/ccaa/2026/andalucia/isd_andalucia_tariff.catala_en.md` |
+| `IsdAndaluciaHomeCash` | scope | `Isd_andalucia_donation_home` | `src/ccaa/2026/andalucia/isd_andalucia_donation_home.catala_en.md` |
+| `IsdAndaluciaHomeGift` | scope | `Isd_andalucia_donation_home` | `src/ccaa/2026/andalucia/isd_andalucia_donation_home.catala_en.md` |
+| `IsdAndaluciaInheritanceBase` | scope | `Isd_andalucia_inheritance_personal` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_personal.catala_en.md` |
+| `IsdAndaluciaInheritanceBonus` | scope | `Isd_andalucia_inheritance_bonus` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_bonus.catala_en.md` |
+| `IsdAndaluciaInheritanceBusiness` | scope | `Isd_andalucia_inheritance_business` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_business.catala_en.md` |
+| `IsdAndaluciaInheritanceHome` | scope | `Isd_andalucia_inheritance_personal` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_personal.catala_en.md` |
+| `IsdAndaluciaInheritanceScale` | scope | `Isd_andalucia_tariff` | `src/ccaa/2026/andalucia/isd_andalucia_tariff.catala_en.md` |
+| `IsdAndaluciaInheritanceShares` | scope | `Isd_andalucia_inheritance_business` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_business.catala_en.md` |
+| `IsdAndaluciaInheritanceTariff` | scope | `Isd_andalucia_tariff` | `src/ccaa/2026/andalucia/isd_andalucia_tariff.catala_en.md` |
+| `IsdAndaluciaRelationship` | scope | `Isd_andalucia_relationship` | `src/ccaa/2026/andalucia/isd_andalucia_relationship.catala_en.md` |
+| `IsdAndaluciaStartupGift` | scope | `Isd_andalucia_donation_startup` | `src/ccaa/2026/andalucia/isd_andalucia_donation_startup.catala_en.md` |
+| `IsdAsturiasDonationEmployeeBusiness` | scope | `Isd_asturias_donation_business` | `src/ccaa/2026/asturias/isd_asturias_donation_business.catala_en.md` |
+| `IsdAsturiasDonationFamilyBusiness` | scope | `Isd_asturias_donation_business` | `src/ccaa/2026/asturias/isd_asturias_donation_business.catala_en.md` |
+| `IsdAsturiasDonationFarm` | scope | `Isd_asturias_donation_farm` | `src/ccaa/2026/asturias/isd_asturias_donation_farm.catala_en.md` |
+| `IsdAsturiasDonationScale` | scope | `Isd_asturias_tariff` | `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md` |
+| `IsdAsturiasDonationSettlement` | scope | `Isd_asturias_tariff` | `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md` |
+| `IsdAsturiasDonationStartup` | scope | `Isd_asturias_donation_startup` | `src/ccaa/2026/asturias/isd_asturias_donation_startup.catala_en.md` |
+| `IsdAsturiasDonationTariff` | scope | `Isd_asturias_tariff` | `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md` |
+| `IsdAsturiasHomeGift` | scope | `Isd_asturias_donation_home` | `src/ccaa/2026/asturias/isd_asturias_donation_home.catala_en.md` |
+| `IsdAsturiasInheritanceBase` | scope | `Isd_asturias_inheritance_personal` | `src/ccaa/2026/asturias/isd_asturias_inheritance_personal.catala_en.md` |
+| `IsdAsturiasInheritanceBonus` | scope | `Isd_asturias_inheritance_bonus` | `src/ccaa/2026/asturias/isd_asturias_inheritance_bonus.catala_en.md` |
+| `IsdAsturiasInheritanceEmployeeBusiness` | scope | `Isd_asturias_inheritance_business` | `src/ccaa/2026/asturias/isd_asturias_inheritance_business.catala_en.md` |
+| `IsdAsturiasInheritanceFamilyBusiness` | scope | `Isd_asturias_inheritance_business` | `src/ccaa/2026/asturias/isd_asturias_inheritance_business.catala_en.md` |
+| `IsdAsturiasInheritanceFarm` | scope | `Isd_asturias_inheritance_farm` | `src/ccaa/2026/asturias/isd_asturias_inheritance_farm.catala_en.md` |
+| `IsdAsturiasInheritanceHome` | scope | `Isd_asturias_inheritance_personal` | `src/ccaa/2026/asturias/isd_asturias_inheritance_personal.catala_en.md` |
+| `IsdAsturiasInheritanceScale` | scope | `Isd_asturias_tariff` | `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md` |
+| `IsdAsturiasInheritanceStartup` | scope | `Isd_asturias_inheritance_startup` | `src/ccaa/2026/asturias/isd_asturias_inheritance_startup.catala_en.md` |
+| `IsdAsturiasInheritanceTariff` | scope | `Isd_asturias_tariff` | `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md` |
+| `IsdAsturiasRelationship` | scope | `Isd_asturias_relationship` | `src/ccaa/2026/asturias/isd_asturias_relationship.catala_en.md` |
+| `IsdCanariasAppraisal` | scope | `Isd_canarias_filing` | `src/ccaa/2026/canarias/isd_canarias_filing.catala_en.md` |
+| `IsdCanariasAssetChoice` | scope | `Isd_canarias_inheritance_base` | `src/ccaa/2026/canarias/isd_canarias_inheritance_base.catala_en.md` |
+| `IsdCanariasDonationAccumulation` | scope | `Isd_canarias_donation_bonus` | `src/ccaa/2026/canarias/isd_canarias_donation_bonus.catala_en.md` |
+| `IsdCanariasDonationBusiness` | scope | `Isd_canarias_donation_business` | `src/ccaa/2026/canarias/isd_canarias_donation_business.catala_en.md` |
+| `IsdCanariasDonationChoice` | scope | `Isd_canarias_donation_choice` | `src/ccaa/2026/canarias/isd_canarias_donation_choice.catala_en.md` |
+| `IsdCanariasDonationSettlement` | scope | `Isd_canarias_donation_bonus` | `src/ccaa/2026/canarias/isd_canarias_donation_bonus.catala_en.md` |
+| `IsdCanariasDonationShares` | scope | `Isd_canarias_donation_business` | `src/ccaa/2026/canarias/isd_canarias_donation_business.catala_en.md` |
+| `IsdCanariasFiling` | scope | `Isd_canarias_filing` | `src/ccaa/2026/canarias/isd_canarias_filing.catala_en.md` |
+| `IsdCanariasHomeGift` | scope | `Isd_canarias_donation_home` | `src/ccaa/2026/canarias/isd_canarias_donation_home.catala_en.md` |
+| `IsdCanariasInheritanceAccumulation` | scope | `Isd_canarias_inheritance_bonus` | `src/ccaa/2026/canarias/isd_canarias_inheritance_bonus.catala_en.md` |
+| `IsdCanariasInheritanceBase` | scope | `Isd_canarias_inheritance_base` | `src/ccaa/2026/canarias/isd_canarias_inheritance_base.catala_en.md` |
+| `IsdCanariasInheritanceBusiness` | scope | `Isd_canarias_inheritance_business` | `src/ccaa/2026/canarias/isd_canarias_inheritance_business.catala_en.md` |
+| `IsdCanariasInheritanceHeritage` | scope | `Isd_canarias_inheritance_heritage` | `src/ccaa/2026/canarias/isd_canarias_inheritance_heritage.catala_en.md` |
+| `IsdCanariasInheritanceHome` | scope | `Isd_canarias_inheritance_home` | `src/ccaa/2026/canarias/isd_canarias_inheritance_home.catala_en.md` |
+| `IsdCanariasInheritanceSettlement` | scope | `Isd_canarias_inheritance_bonus` | `src/ccaa/2026/canarias/isd_canarias_inheritance_bonus.catala_en.md` |
+| `IsdCanariasInheritanceShares` | scope | `Isd_canarias_inheritance_business` | `src/ccaa/2026/canarias/isd_canarias_inheritance_business.catala_en.md` |
+| `IsdCanariasInsurance` | scope | `Isd_canarias_insurance` | `src/ccaa/2026/canarias/isd_canarias_insurance.catala_en.md` |
+| `IsdCanariasNetRight` | scope | `Isd_canarias_common` | `src/ccaa/2026/canarias/isd_canarias_common.catala_en.md` |
+| `IsdCanariasPersonal` | scope | `Isd_canarias_inheritance_personal` | `src/ccaa/2026/canarias/isd_canarias_inheritance_personal.catala_en.md` |
+| `IsdCanariasProtectedGift` | scope | `Isd_canarias_donation_protected` | `src/ccaa/2026/canarias/isd_canarias_donation_protected.catala_en.md` |
+| `IsdCanariasRelationship` | scope | `Isd_canarias_common` | `src/ccaa/2026/canarias/isd_canarias_common.catala_en.md` |
+| `IsdCanariasStartupGift` | scope | `Isd_canarias_donation_startup` | `src/ccaa/2026/canarias/isd_canarias_donation_startup.catala_en.md` |
+| `IsdCanariasSuccessiveTransfers` | scope | `Isd_canarias_successive_transfers` | `src/ccaa/2026/canarias/isd_canarias_successive_transfers.catala_en.md` |
+| `IsdCantabriaDonationReductions` | scope | `Isd_cantabria_donation_reductions` | `src/ccaa/2026/cantabria/isd_cantabria_donation_reductions.catala_en.md` |
+| `IsdCantabriaInheritanceReductions` | scope | `Isd_cantabria_inheritance_reductions` | `src/ccaa/2026/cantabria/isd_cantabria_inheritance_reductions.catala_en.md` |
+| `IsdCantabriaMultiplier` | scope | `Isd_cantabria_multiplier` | `src/ccaa/2026/cantabria/isd_cantabria_multiplier.catala_en.md` |
+| `IsdCantabriaRelationship` | scope | `Isd_cantabria_relationship` | `src/ccaa/2026/cantabria/isd_cantabria_relationship.catala_en.md` |
+| `IsdCantabriaTariff` | scope | `Isd_cantabria_tariff` | `src/ccaa/2026/cantabria/isd_cantabria_tariff.catala_en.md` |
+| `IsdCastillaLaManchaCulturalAssignment` | scope | `Isd_castilla_la_mancha_cultural_assignment` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_cultural_assignment.catala_en.md` |
+| `IsdCastillaLaManchaDonationBonus` | scope | `Isd_castilla_la_mancha_donation_bonus` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_bonus.catala_en.md` |
+| `IsdCastillaLaManchaDonationReductions` | scope | `Isd_castilla_la_mancha_donation_reductions` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_reductions.catala_en.md` |
+| `IsdCastillaLaManchaInheritanceBonus` | scope | `Isd_castilla_la_mancha_inheritance_bonus` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_bonus.catala_en.md` |
+| `IsdCastillaLaManchaInheritanceReductions` | scope | `Isd_castilla_la_mancha_inheritance_reductions` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_reductions.catala_en.md` |
+| `IsdCastillaYLeonBreach` | scope | `Isd_castilla_y_leon_common` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_common.catala_en.md` |
+| `IsdCastillaYLeonBusiness` | scope | `Isd_castilla_y_leon_inheritance_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_business.catala_en.md` |
+| `IsdCastillaYLeonBusinessGift` | scope | `Isd_castilla_y_leon_donation_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_business.catala_en.md` |
+| `IsdCastillaYLeonCulturalAssets` | scope | `Isd_castilla_y_leon_inheritance_assets` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_assets.catala_en.md` |
+| `IsdCastillaYLeonDonationAccumulation` | scope | `Isd_castilla_y_leon_donation_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_bonus.catala_en.md` |
+| `IsdCastillaYLeonDonationSettlement` | scope | `Isd_castilla_y_leon_donation_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_bonus.catala_en.md` |
+| `IsdCastillaYLeonFarm` | scope | `Isd_castilla_y_leon_inheritance_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_business.catala_en.md` |
+| `IsdCastillaYLeonHomeGift` | scope | `Isd_castilla_y_leon_donation_home` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_home.catala_en.md` |
+| `IsdCastillaYLeonInheritanceAccumulation` | scope | `Isd_castilla_y_leon_inheritance_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_bonus.catala_en.md` |
+| `IsdCastillaYLeonInheritanceBase` | scope | `Isd_castilla_y_leon_inheritance_base` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_base.catala_en.md` |
+| `IsdCastillaYLeonInheritanceChoice` | scope | `Isd_castilla_y_leon_common` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_common.catala_en.md` |
+| `IsdCastillaYLeonInheritanceSettlement` | scope | `Isd_castilla_y_leon_inheritance_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_bonus.catala_en.md` |
+| `IsdCastillaYLeonProtectedGift` | scope | `Isd_castilla_y_leon_donation_protection` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_protection.catala_en.md` |
+| `IsdCastillaYLeonRegisteredPartner` | scope | `Isd_castilla_y_leon_common` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_common.catala_en.md` |
+| `IsdCastillaYLeonShareGift` | scope | `Isd_castilla_y_leon_donation_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_business.catala_en.md` |
+| `IsdCastillaYLeonShares` | scope | `Isd_castilla_y_leon_inheritance_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_business.catala_en.md` |
+| `IsdCastillaYLeonVictimGift` | scope | `Isd_castilla_y_leon_donation_protection` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_protection.catala_en.md` |
+| `IsdCastillaYLeonVictims` | scope | `Isd_castilla_y_leon_inheritance_assets` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_assets.catala_en.md` |
+| `IsdComunitatValencianaDonationBonus` | scope | `Isd_comunitat_valenciana_donation_bonus` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_bonus.catala_en.md` |
+| `IsdComunitatValencianaDonationBusiness` | scope | `Isd_comunitat_valenciana_donation_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_business.catala_en.md` |
+| `IsdComunitatValencianaDonationDocuments` | scope | `Isd_comunitat_valenciana_donation_documents` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_documents.catala_en.md` |
+| `IsdComunitatValencianaDonationReductions` | scope | `Isd_comunitat_valenciana_donation_reductions` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_reductions.catala_en.md` |
+| `IsdComunitatValencianaDonationShares` | scope | `Isd_comunitat_valenciana_donation_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_business.catala_en.md` |
+| `IsdComunitatValencianaFilingAndRelationship` | scope | `Isd_comunitat_valenciana_filing_and_relationship` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_filing_and_relationship.catala_en.md` |
+| `IsdComunitatValencianaInheritanceBonus` | scope | `Isd_comunitat_valenciana_inheritance_bonus` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_bonus.catala_en.md` |
+| `IsdComunitatValencianaInheritanceBusiness` | scope | `Isd_comunitat_valenciana_inheritance_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_business.catala_en.md` |
+| `IsdComunitatValencianaInheritanceReductions` | scope | `Isd_comunitat_valenciana_inheritance_reductions` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_reductions.catala_en.md` |
+| `IsdComunitatValencianaInheritanceShares` | scope | `Isd_comunitat_valenciana_inheritance_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_business.catala_en.md` |
+| `IsdComunitatValencianaMultiplier` | scope | `Isd_comunitat_valenciana_multiplier` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_multiplier.catala_en.md` |
+| `IsdComunitatValencianaTariff` | scope | `Isd_comunitat_valenciana_tariff` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_tariff.catala_en.md` |
 | `IsdDonationAssetValue` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
 | `IsdDonationDeductibleAmounts` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
 | `IsdDonationReduction` | structure | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
@@ -14424,6 +17331,22 @@ Dependencias: `Fiscal_types`
 | `IsdHistoricalHeritageDonationReduction` | scope | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
 | `IsdInheritanceReductions` | scope | `Isd_inheritance_reductions` | `src/isd/2026/isd_inheritance_reductions.catala_en.md` |
 | `IsdInheritanceTaxableBase` | scope | `Isd_inheritance_taxable_base` | `src/isd/2026/isd_inheritance_taxable_base.catala_en.md` |
+| `IsdLaRiojaDonationAccumulation` | scope | `Isd_la_rioja_donation_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_credit.catala_en.md` |
+| `IsdLaRiojaDonationBusiness` | scope | `Isd_la_rioja_donation_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_assets.catala_en.md` |
+| `IsdLaRiojaDonationChoice` | scope | `Isd_la_rioja_donation_choice` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_choice.catala_en.md` |
+| `IsdLaRiojaDonationFarm` | scope | `Isd_la_rioja_donation_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_assets.catala_en.md` |
+| `IsdLaRiojaDonationSettlement` | scope | `Isd_la_rioja_donation_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_credit.catala_en.md` |
+| `IsdLaRiojaDonationShares` | scope | `Isd_la_rioja_donation_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_assets.catala_en.md` |
+| `IsdLaRiojaInheritanceAccumulation` | scope | `Isd_la_rioja_inheritance_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_credit.catala_en.md` |
+| `IsdLaRiojaInheritanceBase` | scope | `Isd_la_rioja_inheritance_base` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_base.catala_en.md` |
+| `IsdLaRiojaInheritanceBusiness` | scope | `Isd_la_rioja_inheritance_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md` |
+| `IsdLaRiojaInheritanceChoice` | scope | `Isd_la_rioja_inheritance_base` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_base.catala_en.md` |
+| `IsdLaRiojaInheritanceFarm` | scope | `Isd_la_rioja_inheritance_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md` |
+| `IsdLaRiojaInheritanceHome` | scope | `Isd_la_rioja_inheritance_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md` |
+| `IsdLaRiojaInheritanceSettlement` | scope | `Isd_la_rioja_inheritance_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_credit.catala_en.md` |
+| `IsdLaRiojaInheritanceShares` | scope | `Isd_la_rioja_inheritance_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md` |
+| `IsdLaRiojaMicropatronage` | scope | `Isd_la_rioja_micropatronage` | `src/ccaa/2026/la_rioja/isd_la_rioja_micropatronage.catala_en.md` |
+| `IsdLaRiojaRegisteredPartner` | scope | `Isd_la_rioja_relationship` | `src/ccaa/2026/la_rioja/isd_la_rioja_relationship.catala_en.md` |
 | `IsdMadridCashDonationReduction` | scope | `Isd_madrid_cash_donation_reduction` | `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md` |
 | `IsdMadridDonationTaxLiability` | scope | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` |
 | `IsdMadridInterVivosBonification` | scope | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` |
@@ -14433,6 +17356,13 @@ Dependencias: `Fiscal_types`
 | `IsdMadridRelationshipAssimilation` | scope | `Isd_madrid_relationship_assimilation` | `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md` |
 | `IsdMadridTariff` | scope | `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` |
 | `IsdMultiplierCoefficient` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
+| `IsdMurciaDonationBonus` | scope | `Isd_murcia_donation_bonus` | `src/ccaa/2026/murcia/isd_murcia_donation_bonus.catala_en.md` |
+| `IsdMurciaDonationCash` | scope | `Isd_murcia_donation_cash` | `src/ccaa/2026/murcia/isd_murcia_donation_cash.catala_en.md` |
+| `IsdMurciaDonationReductions` | scope | `Isd_murcia_donation_reductions` | `src/ccaa/2026/murcia/isd_murcia_donation_reductions.catala_en.md` |
+| `IsdMurciaInheritanceBonus` | scope | `Isd_murcia_inheritance_bonus` | `src/ccaa/2026/murcia/isd_murcia_inheritance_bonus.catala_en.md` |
+| `IsdMurciaInheritanceReductions` | scope | `Isd_murcia_inheritance_reductions` | `src/ccaa/2026/murcia/isd_murcia_inheritance_reductions.catala_en.md` |
+| `IsdMurciaRelationship` | scope | `Isd_murcia_relationship` | `src/ccaa/2026/murcia/isd_murcia_relationship.catala_en.md` |
+| `IsdMurciaTariff` | scope | `Isd_murcia_tariff` | `src/ccaa/2026/murcia/isd_murcia_tariff.catala_en.md` |
 | `IsdOrdinaryLiquidationStatus` | enumeration | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
 | `IsdOrdinaryTariffOrigin` | enumeration | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
 | `IsdReductionOrigin` | enumeration | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |

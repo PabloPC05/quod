@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W8-CT-35",
+  "role": "coder",
+  "module": "Isd_cataluna_donation_tax",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 633-3",
+      "summary": "El saldo tras partidas estatales tiene suelo cero. Se conserva el signo al descontar anticipos y no se aplica la bonificación propia de sucesiones.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

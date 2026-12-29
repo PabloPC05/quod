@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W8-CA-16",
+  "role": "coder",
+  "module": "Isd_canarias_filing",
+  "thresholds_verified": [
+    "6 meses",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 27, CCAA_CANARIAS 27 bis",
+      "summary": "Se ajustan los vencimientos al último día del mes de destino. El día siguiente es el inicio en complementarias y notificación separada. Pendiente la firmeza, la reserva conserva la referencia inicial y solo suspende con notificación conjunta.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/isd_canarias_filing.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_canarias_filing.catala_en.md); do catala interpret --whole-program --stdlib=_build/libcatala -I src/isd/2026 -I src/ccaa/2026/canarias -I src/core -s \"$scope\" src/ccaa/tests/test_isd_canarias_filing.catala_en.md 2>&1 | grep -q 'Assertion failed' || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

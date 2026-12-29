@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W8-IB-03",
+  "role": "coder",
+  "module": "Isd_illes_balears_partnership",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "60",
+      "summary": "La inscripción acreditada incluye registros análogos extranjeros. Se distingue la asimilación fiscal de los derechos del conviviente supérstite.",
+      "adr": "084"
+    },
+    {
+      "article": "56, 60.1 y 60.2",
+      "summary": "El cruce corrige la exigencia de civil_section_applies en OutsideSection. El artículo 56 delimita la sección 3.ª y el artículo 60 integra la 4.ª. Acreditada la competencia por el llamador, la pareja que cumple los requisitos y la inscripción conserva la equiparación fiscal y el supérstite sus derechos.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/isd_illes_balears_partnership.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W8-CV-08",
+  "role": "oracle",
+  "module": "Isd_comunitat_valenciana_multiplier",
+  "thresholds_verified": [
+    "$0.00",
+    "$390,657.87",
+    "$1,965,309.58",
+    "$3,936,629.28"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 12",
+      "summary": "Se prueban los techos inclusivos en los cuatro grupos y el céntimo siguiente sin corrección estatal. Se contrasta el prorrateo de la cuota teórica con base nula y con base actual parcial.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

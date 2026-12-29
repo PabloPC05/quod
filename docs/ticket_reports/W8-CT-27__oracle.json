@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W8-CT-27",
+  "role": "oracle",
+  "module": "Isd_cataluna_donation_forest",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "3 grados",
+    "25 años",
+    "50 %",
+    "10 años",
+    "|2026-07-14|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "632-16, 632-17",
+      "summary": "Desde el 14 de julio, el uso residencial no turístico se suma solo por encima del 50 % ordenado. Los 25 años del incendio se prueban sin plan ni convenio. El parentesco hasta tercer grado y la permanencia de diez años son hechos acreditados.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_cataluna_donation_forest_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

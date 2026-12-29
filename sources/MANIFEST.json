@@ -1094,6 +1094,44 @@
       "commit": null,
       "adr": "docs/ADR/008-fuentes-forales-oficiales.md",
       "notes": "Fecha de corte según la última modificación incorporada, (38) NF 23/2026, BOTHA 137 de 27-11-2026 (pp. 144 y 211). Para 2026 consultar también CCAA_ALAVA_NF_28_2026. Las cabeceras de las escalas de los arts. 75 y 76 se reparten entre varias líneas del Markdown. Véanse las columnas originales en las pp. 100 y 101 del PDF."
+    },
+    {
+      "id": "CCAA_COMUNITAT_VALENCIANA_PRE20260811",
+      "boe_id": "BOE-A-1998-8202",
+      "ccaa": "comunitat_valenciana",
+      "title": "Ley 13/1997 de la Comunitat Valenciana (instantánea vigente hasta 10-08-2026, ADR 082)",
+      "tax_year": 2026,
+      "legalize_path": "es-vc/d1/BOE-A-1998-8202.md",
+      "local_path": "sources/ccaa/2026/comunitat_valenciana/pre20260811/BOE-A-1998-8202.md",
+      "commit": "3b8962d8c79947f3962291150da88984d730bbf0",
+      "sha256": "755f73deafb9cdc25e77a718c05099db211c6d0c1404535e2037b95c604b988e",
+      "bytes": 408795,
+      "source_updated_at": "2026-09-18T10:53:11Z",
+      "source_effective_date": "2026-07-03",
+      "historical_of": "CCAA_COMUNITAT_VALENCIANA",
+      "use_for": [
+        "Ley 13/1997 arts. 10 bis y 12 bis (devengos hasta 10-08-2026, ADR 082)"
+      ],
+      "reason": "Instantánea histórica intra-2026 (anterior a la reforma del 11-08-2026) requerida por ADR 082 para devengos del 01-01-2026 al 10-08-2026."
+    },
+    {
+      "id": "CCAA_CANTABRIA_PRE20260501",
+      "boe_id": "BOCT-c-2008-90028",
+      "ccaa": "cantabria",
+      "title": "Decreto Legislativo 62/2008 de Cantabria (instantánea vigente hasta 30-04-2026, ADR 082)",
+      "tax_year": 2026,
+      "legalize_path": "es-cb/34/BOCT-c-2008-90028.md",
+      "local_path": "sources/ccaa/2026/cantabria/pre20260501/BOCT-c-2008-90028.md",
+      "commit": "cb265807e354e8259265e528f429c814c905eedf",
+      "sha256": "c027b077f87ca976ee8fc8303f9165b6e046603a3fc976327ecf7b4f3e6c2bef",
+      "bytes": 173797,
+      "source_updated_at": "2026-05-14T11:27:22Z",
+      "source_effective_date": "2025-01-01",
+      "historical_of": "CCAA_CANTABRIA",
+      "use_for": [
+        "DL 62/2008 arts. 5 a 7 (devengos hasta 30-04-2026, ADR 082)"
+      ],
+      "reason": "Instantánea histórica intra-2026 (anterior a la reforma del 01-05-2026) documentada en ADR 082."
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."

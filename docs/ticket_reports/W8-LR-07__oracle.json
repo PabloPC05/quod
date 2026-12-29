@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W8-LR-07",
+  "role": "oracle",
+  "module": "Isd_la_rioja_micropatronage",
+  "thresholds_verified": [
+    "$0.00",
+    "$1,000.00",
+    "$10,000.00",
+    "1 enero",
+    "31 enero"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 39, CCAA_LA_RIOJA 41 bis",
+      "summary": "Se distinguen el máximo individual de 1.000 €, el saldo anual de 10.000 € y la opción de presentar en enero siguiente. La documentación de la entrega dineraria difiere de la exigida para bienes y usufructos.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_la_rioja_micropatronage_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_{castilla_y_leon,la_rioja}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_{castilla_y_leon,la_rioja}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_{castilla_y_leon,la_rioja}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

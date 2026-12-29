@@ -1,0 +1,55 @@
+{
+  "ticket_id": "W8-AR-10",
+  "role": "coder",
+  "module": "Isd_aragon_inheritance_home",
+  "thresholds_verified": [
+    "$0.00",
+    "100 %",
+    "$200,000.00",
+    "65 años",
+    "2 años",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "131-8",
+      "summary": "Se conserva el criterio de parentesco de W7-SUC-02 para colaterales, con edad cumplida superior a 65 y dos años de convivencia. Se contrasta la opción sustitutiva por persona con límite de 200.000 y muerte anticipada.",
+      "adr": "084"
+    },
+    {
+      "article": "20 LISD",
+      "summary": "El intervalo estatal completo se delimita como Markdown para que Catala no interprete la nota de la línea 380 como directiva. Se ha cotejado byte a byte el intervalo íntegro con la fuente fijada.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/isd_aragon_inheritance_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend ocaml src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend python src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend c src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

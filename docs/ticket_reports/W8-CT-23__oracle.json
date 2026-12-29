@@ -1,0 +1,58 @@
+{
+  "ticket_id": "W8-CT-23",
+  "role": "oracle",
+  "module": "Isd_cataluna_donation_shares",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "97 %",
+    "5 %",
+    "20 %",
+    "50 %",
+    "3 grados",
+    "5 años",
+    "65 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "632-5, 632-6, 632-7",
+      "summary": "La fracción afecta es (800 − 200) / 1.000. Sobre 1.000 corresponden 570 al 95 % o 582 al 97 % en sociedad laboral. El vínculo hasta tercer grado y los cinco años de mantenimiento entran acreditados por separado.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_cataluna_donation_shares_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

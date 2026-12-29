@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W8-IB-04",
+  "role": "oracle",
+  "module": "Isd_illes_balears_inheritance_personal",
+  "thresholds_verified": [
+    "21 años",
+    "$25,000.00",
+    "$6,250.00",
+    "$50,000.00",
+    "$8,000.00",
+    "$1,000.00",
+    "33 %",
+    "65 %",
+    "$48,000.00",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 21, CCAA_ILLES_BALEARS 22",
+      "summary": "Se contrasta el suplemento por cada año que falta para los 21 y el máximo alcanzado a los 17. La discapacidad se añade solo por obligación personal y la psíquica alcanza el importe superior desde el 33 %.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

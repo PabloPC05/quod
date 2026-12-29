@@ -1,0 +1,55 @@
+{
+  "ticket_id": "W8-AN-05",
+  "role": "coder",
+  "module": "Isd_andalucia_donation_startup",
+  "thresholds_verified": [
+    "$0.00",
+    "6 meses",
+    "3 años",
+    "99 %",
+    "$1,000,000.00",
+    "$1,010,101.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ANDALUCIA 34",
+      "summary": "El caso individual limita la reducción. En entregas múltiples se limita primero la base agregada y se descuenta la reducción consumida sin reabrir entregas previas. El plazo de inversión se ajusta al último día del mes de destino.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-a38/build-global",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/isd_andalucia_donation_startup.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-a38/build src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-a38/build src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-a38/build src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for s in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_andalucia_donation_startup.catala_en.md); do if msg=$(catala interpret --whole-program --stdlib=/tmp/quod-build-a38/build/libcatala -I src/core -I src/isd/2026 -I src/ccaa/2026/andalucia -s \"$s\" src/ccaa/tests/test_isd_andalucia_donation_startup.catala_en.md 2>&1) || ! grep -q 'Assertion failed' <<<\"$msg\"; then exit 1; fi; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

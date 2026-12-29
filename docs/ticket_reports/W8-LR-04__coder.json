@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W8-LR-04",
+  "role": "coder",
+  "module": "Isd_la_rioja_inheritance_credit",
+  "thresholds_verified": [
+    "$0.00",
+    "1 año",
+    "25 %",
+    "99 %",
+    "10 años",
+    "15 años",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_LA_RIOJA 37, CCAA_LA_RIOJA 37 bis",
+      "summary": "Se acumulan bases ya depuradas por pareja y acto de los cuatro años anteriores. La cuota estatal sirve de comprobación al céntimo. La cuota actual se prorratea sin redondeo intermedio. La aportación realizada prevalece sobre el compromiso. Se reserva el crédito no absorbido y se aplica una sola deducción por parentesco o convivencia al saldo.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_credit.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_la_rioja_inheritance_credit.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_la_rioja_inheritance_credit.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_la_rioja_inheritance_credit.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/isd/2026 -I src/ccaa/2026/castilla_y_leon -I src/ccaa/2026/la_rioja -I src/core src/ccaa/tests/test_isd_la_rioja_inheritance_credit.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_la_rioja_inheritance_credit.catala_en.md); do catala interpret --whole-program -I src/isd/2026 -I src/ccaa/2026/castilla_y_leon -I src/ccaa/2026/la_rioja -I src/core -s \"$scope\" src/ccaa/tests/test_isd_la_rioja_inheritance_credit.catala_en.md 2>&1 | grep -q \"Assertion failed\" || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

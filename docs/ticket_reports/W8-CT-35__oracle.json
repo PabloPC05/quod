@@ -1,0 +1,49 @@
+{
+  "ticket_id": "W8-CT-35",
+  "role": "oracle",
+  "module": "Isd_cataluna_donation_tax",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "633-3",
+      "summary": "La cuota de donaciones no recibe la bonificación sucesoria. Se limita la cuota líquida a cero y se conserva el signo al descontar los anticipos.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_cataluna_donation_tax_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

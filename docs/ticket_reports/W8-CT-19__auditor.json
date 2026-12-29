@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W8-CT-19",
+  "role": "auditor",
+  "module": "Isd_cataluna_inheritance_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$50,000.00",
+    "$150,000.00",
+    "$400,000.00",
+    "$800,000.00",
+    "$500,000.00",
+    "$2,000,000.00",
+    "$4,000,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "633-1/633-3",
+      "summary": "El bloque catala-metadata coincide byte a byte con la spec congelada del ticket; SHA-256 796d778a2a49e10f19e1065716d75acc192a43ed4614158e50a43a81cf8fc598 verificado.",
+      "adr": null
+    },
+    {
+      "article": "633-1/633-3",
+      "summary": "El chequeo legal confirma que los párrafos incluidos son idénticos byte a byte a CCAA_CATALUNA_PRE2027_A y no emite avisos.",
+      "adr": null
+    },
+    {
+      "article": "633-1/633-3",
+      "summary": "La cuota íntegra no se convierte a money dentro del cálculo de tax_liability: se conserva unrounded_gross_tax en decimal, se aplica en decimal el coeficiente y el prorrateo, y se convierte a money una sola vez al final. El caso de $0.04 con coeficiente 2.0 produce $0.01; el test previo que redondeaba la cuota antes de multiplicar queda corregido.",
+      "adr": "003"
+    },
+    {
+      "article": "633-1/633-3",
+      "summary": "No se detectan condiciones negativas artificiales para silenciar conflictos. Las excepciones de tarifa reducida de donaciones están representadas con label y exception; las demás ramas corresponden a criterios expresos de la norma.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "SHA-256 catala-metadata y bloque incrustado de W8-CT-19",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_inheritance_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "Auditoría estática de redondeo ADR 003 §3.d y hacks anti-conflicto de src/ccaa/2026/cataluna/isd_cataluna_inheritance_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'for b in ocaml python c; do clerk test --backend \"$b\" --color=never src/ccaa/tests/test_isd_cataluna_inheritance_tariff.catala_en.md src/ccaa/tests/test_isd_cataluna_inheritance_tariff_oracle.catala_en.md src/ccaa/tests/test_isd_cataluna_donation_tariff.catala_en.md src/ccaa/tests/test_isd_cataluna_donation_tariff_oracle.catala_en.md; done'",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

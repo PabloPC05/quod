@@ -1,0 +1,64 @@
+{
+  "ticket_id": "W8-CL-03",
+  "role": "coder",
+  "module": "Isd_castilla_y_leon_inheritance_business",
+  "thresholds_verified": [
+    "$0.00",
+    "3 grados",
+    "4 grados",
+    "5 años",
+    "7 años",
+    "99 %",
+    "5 %",
+    "20 %",
+    "50 %",
+    "90 días",
+    "90 %",
+    "10 ejercicios"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CASTILLA_Y_LEON 16, CCAA_CASTILLA_Y_LEON 17",
+      "summary": "El valor agrario incluye el usufructo cuando corresponda. Para el último IRPF se acredita el ejercicio del causante o del cónyuge adjudicatario y se depuran los rendimientos por entidad. El expediente aporta el capital familiar hasta cuarto grado y los días pasivos tras las exclusiones del ADR 083 §2. La permanencia incorpora el fallecimiento cuando proceda.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_castilla_y_leon_inheritance_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_castilla_y_leon_inheritance_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_castilla_y_leon_inheritance_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/isd/2026 -I src/ccaa/2026/castilla_y_leon -I src/ccaa/2026/la_rioja -I src/core src/ccaa/tests/test_isd_castilla_y_leon_inheritance_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_castilla_y_leon_inheritance_business.catala_en.md); do catala interpret --whole-program -I src/isd/2026 -I src/ccaa/2026/castilla_y_leon -I src/ccaa/2026/la_rioja -I src/core -s \"$scope\" src/ccaa/tests/test_isd_castilla_y_leon_inheritance_business.catala_en.md 2>&1 | grep -q \"Assertion failed\" || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

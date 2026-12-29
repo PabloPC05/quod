@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W8-CV-04",
+  "role": "coder",
+  "module": "Isd_comunitat_valenciana_donation_business",
+  "thresholds_verified": [
+    "$0.00",
+    "5 %",
+    "20 %",
+    "50 %",
+    "60 años",
+    "64 años",
+    "65 años",
+    "5 años",
+    "2 grados",
+    "3 grados",
+    "4 grados",
+    "2026-08-11"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10 bis.1, CCAA_COMUNITAT_VALENCIANA 10 bis.2.c",
+      "summary": "La fecha de devengo determina los familiares admisibles y quién puede cumplir la sustitución. La participación conjunta mantiene el requisito de dirección efectiva incluso con jubilación del transmitente.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10 bis.1, CCAA_COMUNITAT_VALENCIANA 10 bis.2.c",
+      "summary": "El control de literalidad incluye temporalmente la instantánea de legalize-es 3b8962d8c79947f3962291150da88984d730bbf0, verificada por SHA-256. Su registro definitivo corresponde al Integrador.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 10 bis.1, CCAA_COMUNITAT_VALENCIANA 10 bis.2.c",
+      "summary": "Los plazos y circunstancias sin fechas de entrada se acreditan mediante los indicadores e importes del contrato. Las pruebas ejercitan esos datos y el efecto de perder el beneficio. El cálculo de intereses queda fuera del módulo.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_comunitat_valenciana_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_comunitat_valenciana_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_comunitat_valenciana_donation_business.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

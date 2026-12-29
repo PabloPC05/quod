@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W8-LR-02",
+  "role": "auditor",
+  "module": "Isd_la_rioja_inheritance_assets",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "99.5 %",
+    "95 %",
+    "3 años",
+    "12 meses",
+    "$122,606.47",
+    "$129,059.44",
+    "65 años",
+    "2 años",
+    "5 años",
+    "5 %",
+    "20 %",
+    "2 grados",
+    "3 grados",
+    "4 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La interfaz `catala-metadata` coincide literalmente con el backlog congelado; SHA-256 `d15f90a9ce2f3e9496a93a3544ddd6807c96cc746eac52a2e22580e26ef746b2`.",
+      "adr": "083"
+    },
+    {
+      "article": null,
+      "summary": "La fuente fijada `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md` coincide con `sources/MANIFEST.json` (SHA-256 `5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16`); se verificó la huella de sus 272292 bytes.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_LA_RIOJA 35",
+      "summary": "`check_legal_text.py` revisó el módulo frente a la fuente fijada y no emitió avisos. Las reducciones por empresa, participaciones, explotaciones y vivienda realizan las operaciones compuestas en decimal y convierten a money una vez al final.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command bash -euo pipefail -c 'mapfile -t files < <(python3 - <<\"PY\"\nimport json\np=json.load(open(\"docs/wave8_backlog/isd_ccaa_tanda2.json\"))\nfor t in p[\"tickets\"]:\n if t[\"id\"].startswith((\"W8-CL-\",\"W8-LR-\")):\n  print(t[\"test_file\"])\n  print(t[\"oracle_test_file\"])\nPY\n)\nfor backend in ocaml python c; do\n  scripts/clerk_slot.sh clerk test --backend \"$backend\" \"${files[@]}\" || exit $?\ndone')",
+      "status": "ok"
+    }
+  ]
+}

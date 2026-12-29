@@ -1,0 +1,61 @@
+{
+  "ticket_id": "W8-CT-32",
+  "role": "coder",
+  "module": "Isd_cataluna_donation_farm",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "99 %",
+    "40 años",
+    "150 horas",
+    "2 años",
+    "50 %",
+    "25 %",
+    "0,5 UTA",
+    "5 %",
+    "20 %",
+    "5 años",
+    "3 grados",
+    "1 mes",
+    "|2026-05-23|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-27, CCAA_CATALUNA_PRE2027_A 632-28, CCAA_CATALUNA_PRE2027_A 632-29",
+      "summary": "Se reciben acreditados los plazos de formación y profesionalidad, el grupo familiar y la conservación. En participaciones se toma la muerte del donante y se indica el seguimiento pendiente al devengo si falta el hito o no han transcurrido cinco años. La interfaz carece de fecha de revisión posterior. La regularización en un mes corresponde al expediente.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_donation_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_donation_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_donation_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_donation_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

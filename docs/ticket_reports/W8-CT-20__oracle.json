@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W8-CT-20",
+  "role": "oracle",
+  "module": "Isd_cataluna_inheritance_tax",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "$100,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$500,000.00",
+    "$750,000.00",
+    "$1,000,000.00",
+    "$1,500,000.00",
+    "$2,000,000.00",
+    "$2,500,000.00",
+    "$3,000,000.00",
+    "5 milésimas",
+    "6 milésimas"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "633-4",
+      "summary": "Se suman marginales, sin reutilizar las medias de la tabla. En el grupo II, 717.500 / 2.000.000 da el 35,875 % y se conserva el 35,87 % (art. 633-4.5). Entre 100.000 y 200.000 la media en puntos es 55 + 500.000 / base. Con cuota de 10.000 cada centésima de punto representa un euro.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_cataluna_inheritance_tax_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

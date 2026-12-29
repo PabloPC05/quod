@@ -1,0 +1,60 @@
+{
+  "ticket_id": "W8-CT-14",
+  "role": "coder",
+  "module": "Isd_cataluna_inheritance_farm",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "99 %",
+    "40 años",
+    "150 horas",
+    "2 años",
+    "50 %",
+    "25 %",
+    "0,5 UTA",
+    "5 %",
+    "20 %",
+    "5 años",
+    "3 grados",
+    "|2026-05-23|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-22, CCAA_CATALUNA_PRE2027_A 631-23, CCAA_CATALUNA_PRE2027_A 631-24",
+      "summary": "La versión empieza el 23 de mayo. El titular profesional puede ser nudo propietario o usufructuario. El plazo de dos años llega en farmer_in_time y training_in_time. Se distinguen conservación de bienes con subrogación y permanencia de participaciones, con condición profesional durante cinco años. El grupo hasta tercer grado viene agregado en family_share.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_inheritance_farm.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend ocaml src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend python src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend c src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

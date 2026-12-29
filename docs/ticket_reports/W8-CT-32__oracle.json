@@ -1,0 +1,65 @@
+{
+  "ticket_id": "W8-CT-32",
+  "role": "oracle",
+  "module": "Isd_cataluna_donation_farm",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "99 %",
+    "40 años",
+    "150 horas",
+    "2 años",
+    "50 %",
+    "25 %",
+    "0,5 UTA",
+    "5 %",
+    "20 %",
+    "5 años",
+    "3 grados",
+    "1 mes",
+    "|2026-05-23|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "632-27, 632-28, 632-29",
+      "summary": "La acreditación en dos años y el mantenimiento quinquenal se aportan como hechos. La edad y la formación determinan el 99 % frente al 95 %. En participaciones se toma la fracción (800 − 200) / 1.000 y, sin fecha de muerte, queda pendiente el plazo del art. 632-29.2. La regularización en un mes es posterior al cálculo.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_cataluna_donation_farm_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_isd_cataluna_{donation_*,inheritance_tariff*,inheritance_tax*}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W8-CT-09",
+  "role": "coder",
+  "module": "Isd_cataluna_investment_company",
+  "thresholds_verified": [
+    "$0.00",
+    "90 días",
+    "50 %",
+    "5 %",
+    "90 %",
+    "10 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-12",
+      "summary": "El recuento anual incorpora los días que superan la mitad tras las exclusiones. management_resources acredita la dirección con medios de una participada admisible. El coste agregado restante se limita a beneficios computables del ejercicio y diez anteriores más dividendos admisibles. Otros valores excluidos se suman aparte.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_investment_company.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend ocaml src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend python src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend c src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

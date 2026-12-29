@@ -1,0 +1,93 @@
+{
+  "ticket_id": "W8-AS-10",
+  "role": "coder",
+  "module": "Isd_asturias_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$8,000.00",
+    "$16,000.00",
+    "$24,000.00",
+    "$32,000.00",
+    "$40,000.00",
+    "$48,000.00",
+    "$56,000.00",
+    "$64,000.00",
+    "$72,000.00",
+    "$80,000.00",
+    "$120,000.00",
+    "$160,000.00",
+    "$240,000.00",
+    "$400,000.00",
+    "$800,000.00",
+    "$216,000.00",
+    "$616,000.00",
+    "$150,000.00",
+    "$300,000.00",
+    "$450,000.00",
+    "$600,000.00",
+    "$402,678.11",
+    "$2,007,380.43",
+    "$4,020,770.98",
+    "3 años",
+    "4 años",
+    "10 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ASTURIAS 21, CCAA_ASTURIAS 22",
+      "summary": "Las escalas usan el grupo original y las bases previas que el expediente clasifica por pareja y fecha. Los casos de tres, cuatro y diez años reciben esos agregados. Solo la tarifa especial de donaciones añade las bases decenales adicionales. El coeficiente usa el grupo efectivo y solo en sucesión I prescinde del exceso estatal. Se conserva la cuota exacta hasta cada salida monetaria.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk start",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/core -I src/isd/2026 -I src/ccaa/2026/asturias -s As10RejectNegativeBase src/ccaa/tests/test_isd_asturias_tariff.catala_en.md 2>&1 | grep -F 'Assertion failed'",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/core -I src/isd/2026 -I src/ccaa/2026/asturias -s As10RejectZeroTheoretical src/ccaa/tests/test_isd_asturias_tariff.catala_en.md 2>&1 | grep -F 'Assertion failed'",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/core -I src/isd/2026 -I src/ccaa/2026/asturias -s As10RejectNegativeHistory src/ccaa/tests/test_isd_asturias_tariff.catala_en.md 2>&1 | grep -F 'Assertion failed'",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/core -I src/isd/2026 -I src/ccaa/2026/asturias src/ccaa/tests/test_isd_asturias_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_asturias_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_asturias_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_asturias_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

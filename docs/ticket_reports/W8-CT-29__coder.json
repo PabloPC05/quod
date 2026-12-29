@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W8-CT-29",
+  "role": "coder",
+  "module": "Isd_cataluna_donation_protected",
+  "thresholds_verified": [
+    "$0.00",
+    "90 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-22",
+      "summary": "Se descuenta la parte ya imputada como trabajo y se aplica el 90 % al exceso positivo sujeto a ISD, previa acreditación de las formalidades del patrimonio protegido.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_donation_protected.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_donation_protected.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_donation_protected.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_donation_protected.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

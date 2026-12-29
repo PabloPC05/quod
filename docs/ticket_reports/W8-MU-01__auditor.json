@@ -1,0 +1,45 @@
+{
+  "ticket_id": "W8-MU-01",
+  "role": "auditor",
+  "module": "Isd_murcia_relationship",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "CCAA_MURCIA 3.Seis, CCAA_MURCIA 4.Nueve",
+      "summary": "La transcripción del módulo coincide literalmente con la fuente fijada; la revisión no encontró excepciones resueltas mediante negaciones artificiales. Las operaciones compuestas revisadas conservan decimal y convierten a money en el cierre de cada magnitud legal, conforme al ADR 003 §3.d.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command bash -c \"files=(src/ccaa/tests/test_isd_cantabria_*.catala_en.md src/ccaa/tests/test_isd_murcia_*.catala_en.md); scripts/clerk_slot.sh clerk test --backend ocaml \\\"${files[@]}\\\"\"",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command bash -c \"files=(src/ccaa/tests/test_isd_cantabria_*.catala_en.md src/ccaa/tests/test_isd_murcia_*.catala_en.md); scripts/clerk_slot.sh clerk test --backend python \\\"${files[@]}\\\"\"",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command bash -c \"files=(src/ccaa/tests/test_isd_cantabria_*.catala_en.md src/ccaa/tests/test_isd_murcia_*.catala_en.md); scripts/clerk_slot.sh clerk test --backend c \\\"${files[@]}\\\"\"",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file <12 módulos W8 Murcia/Cantabria>",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

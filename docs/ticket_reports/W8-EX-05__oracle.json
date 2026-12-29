@@ -1,0 +1,58 @@
+{
+  "ticket_id": "W8-EX-05",
+  "role": "oracle",
+  "module": "Isd_extremadura_inheritance_business",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "5 años",
+    "3 años",
+    "5 %",
+    "20 %",
+    "50 %",
+    "3 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "19, 19 bis",
+      "summary": "Arts. 19 y 19 bis. Se distingue el domicilio social de las participaciones del fiscal del negocio. El 99 % se aplica a la porción afecta. Las participaciones familiares ya incluyen solo los grados admisibles. Se prueba el tercer grado con el grupo III y el acceso laboral separado del IV.",
+      "adr": "084"
+    },
+    {
+      "article": "19, 19 bis",
+      "summary": "Tras el tipado estático contra las declaraciones congeladas, los 59 casos y 118 aserciones del Oracle pasaron contra la implementación en OCaml, Python y C en Nix.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_extremadura_inheritance_business_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

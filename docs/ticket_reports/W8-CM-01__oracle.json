@@ -1,0 +1,46 @@
+{
+  "ticket_id": "W8-CM-01",
+  "role": "oracle",
+  "module": "Isd_castilla_la_mancha_cultural_assignment",
+  "thresholds_verified": [
+    "$0.00",
+    "5 años",
+    "10 años",
+    "20 años",
+    "2 años",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CASTILLA_LA_MANCHA 16 bis",
+      "summary": "Sobre 1.000 € se comprueban los aniversarios estrictos y la cesión permanente. La prueba en dos años se recibe como indicador y la complementaria de un mes queda fuera del cálculo.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

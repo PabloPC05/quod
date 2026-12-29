@@ -1,0 +1,44 @@
+{
+  "ticket_id": "W8-IB-08",
+  "role": "oracle",
+  "module": "Isd_illes_balears_inheritance_heritage",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "95 %",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 29, CCAA_ILLES_BALEARS 30",
+      "summary": "El patrimonio balear da el 99 % y el resto de patrimonio exento el 95 %. En ambas vías se exige parentesco, permanencia de cinco años o fallecimiento y conservación del valor.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

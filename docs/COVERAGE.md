@@ -11,17 +11,17 @@ Estados: `pendiente` | `en_curso` | `contrastado` | `auditado` | `validado_aeat`
 
 Sección generada de forma determinista por `scripts/build_coverage.py` a partir de `sources/MANIFEST.json`, `docs/NORMATIVE_COVERAGE_MAP.json`, los backlogs, `docs/ticket_reports/` y las tablas de este documento. **No editar a mano:** regenerar con `python3 scripts/build_coverage.py` y verificar con `python3 scripts/build_coverage.py --check`. Artefacto máquina-legible e índice inverso (`legalize_path` + precepto → módulos Catala): `docs/NORMATIVE_COVERAGE.json`.
 
-Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditado` + `contrastado`), `▓` en progreso (`en_curso` + `pendiente` con código Catala efectivo en `src/`), `░` pendiente sin formalizar. Las 5 instantáneas (`snapshot_of`/`historical_of`) se enlazan a su norma primaria sin duplicar el denominador; las normas sin índice Markdown (`CCAA_ALAVA`, `CCAA_ALAVA_NF_28_2026`, `CCAA_BIZKAIA`) se reportan explícitamente sin fingir un índice vacío.
+Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditado` + `contrastado`), `▓` en progreso (`en_curso` + `pendiente` con código Catala efectivo en `src/`), `░` pendiente sin formalizar. Las 7 instantáneas (`snapshot_of`/`historical_of`) se enlazan a su norma primaria sin duplicar el denominador; las normas sin índice Markdown (`CCAA_ALAVA`, `CCAA_ALAVA_NF_28_2026`, `CCAA_BIZKAIA`) se reportan explícitamente sin fingir un índice vacío.
 
 ### Resumen global
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (43 normas indexadas) | `██░░░░░░░░░░░░░░░░░░` | 740/7259 (10.2%) | 740/7259 (10.2%) | 7259 | `validado_aeat`: 6 · `auditado`: 734 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6519 (0 en `src/`, 0 planif.) |
-| Universo **total** `legalize-es` (43 normas indexadas) | `██░░░░░░░░░░░░░░░░░░` | 740/7718 (9.6%) | 740/7718 (9.6%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 551/551 (100.0%) | 551/551 (100.0%) | 551 | `validado_aeat`: 40 · `auditado`: 511 (463 con `__auditor.json`, 48 heredados) · `pendiente`: 0 (0 con código, 0 esqueletos) · planif. sin `src/`: 0 |
+| Preceptos **computacionales** (43 normas indexadas) | `███░░░░░░░░░░░░░░░░░` | 1006/7259 (13.9%) | 1006/7259 (13.9%) | 7259 | `validado_aeat`: 6 · `auditado`: 1000 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6253 (0 en `src/`, 0 planif.) |
+| Universo **total** `legalize-es` (43 normas indexadas) | `███░░░░░░░░░░░░░░░░░` | 1006/7718 (13.0%) | 1006/7718 (13.0%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 725/725 (100.0%) | 725/725 (100.0%) | 725 | `validado_aeat`: 40 · `auditado`: 685 (637 con `__auditor.json`, 48 heredados) · `pendiente`: 0 (0 con código, 0 esqueletos) · planif. sin `src/`: 0 |
 
-Índice inverso determinista: **740 preceptos** vinculados a módulos/tickets en **33 ficheros `legalize-es`**.
+Índice inverso determinista: **1006 preceptos** vinculados a módulos/tickets en **33 ficheros `legalize-es`**.
 
 ### Progreso por oleada
 
@@ -34,6 +34,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 5 — ISD donaciones, IP e ITSGF | `████████████████████` | 42/42 (100.0%) | `████████████████████` | 56/56 (100.0%) | `val`: 0 · `aud`: 56 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 7 | `████████████████████` | 24/24 (100.0%) | `████████████████████` | 59/59 (100.0%) | `val`: 0 · `aud`: 59 · `con`: 0 · `cur`: 0 · `pen`: 0 |
+| Oleada 8 | `████████████████████` | 174/174 (100.0%) | `████████████████████` | 266/266 (100.0%) | `val`: 0 · `aud`: 266 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
 
@@ -41,22 +42,22 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: | :--- |
 | `CCAA_ALAVA` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-33-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 12 en `src/`, 0 tickets planificados |
 | `CCAA_ALAVA_NF_28_2026` | `foral_official_pdf` (`sources/ccaa/2026/alava/NF-28-2026.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 0 tickets planificados |
-| `CCAA_ANDALUCIA` | `es-an/ea/BOE-A-2021-17915.md` | 94 | 3 | 91 | `█████░░░░░░░░░░░░░░░` | 21/91 (23.1%) | 21/94 (22.3%) | 0/21/0/0/70 |
-| `CCAA_ARAGON` | `es-ar/a8/BOA-d-2005-90006.md` | 118 | 10 | 108 | `████░░░░░░░░░░░░░░░░` | 24/108 (22.2%) | 24/118 (20.3%) | 0/24/0/0/84 |
-| `CCAA_ASTURIAS` | `es-as/57/BOE-A-2015-945.md` | 97 | 6 | 91 | `███████░░░░░░░░░░░░░` | 34/91 (37.4%) | 34/97 (35.1%) | 0/34/0/0/57 |
+| `CCAA_ANDALUCIA` | `es-an/ea/BOE-A-2021-17915.md` | 94 | 3 | 91 | `████████░░░░░░░░░░░░` | 36/91 (39.6%) | 36/94 (38.3%) | 0/36/0/0/55 |
+| `CCAA_ARAGON` | `es-ar/a8/BOA-d-2005-90006.md` | 118 | 10 | 108 | `█████████░░░░░░░░░░░` | 49/108 (45.4%) | 49/118 (41.5%) | 0/49/0/0/59 |
+| `CCAA_ASTURIAS` | `es-as/57/BOE-A-2015-945.md` | 97 | 6 | 91 | `███████████░░░░░░░░░` | 49/91 (53.8%) | 49/97 (50.5%) | 0/49/0/0/42 |
 | `CCAA_BIZKAIA` | `foral_official_pdf` (`sources/ccaa/2026/bizkaia/NF-13-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 29 en `src/`, 0 tickets planificados |
-| `CCAA_CANARIAS` | `es-cn/3c/BOC-j-2009-90008.md` | 93 | 2 | 91 | `████████░░░░░░░░░░░░` | 37/91 (40.7%) | 37/93 (39.8%) | 0/37/0/0/54 |
-| `CCAA_CANTABRIA` | `es-cb/34/BOCT-c-2008-90028.md` | 34 | 3 | 31 | `████░░░░░░░░░░░░░░░░` | 6/31 (19.4%) | 6/34 (17.6%) | 0/6/0/0/25 |
-| `CCAA_CASTILLA_LA_MANCHA` | `es-cm/98/BOE-A-2014-1368.md` | 59 | 8 | 51 | `███████████░░░░░░░░░` | 27/51 (52.9%) | 27/59 (45.8%) | 0/27/0/0/24 |
-| `CCAA_CASTILLA_Y_LEON` | `es-cl/9c/BOCL-h-2013-90254.md` | 88 | 23 | 65 | `███░░░░░░░░░░░░░░░░░` | 11/65 (16.9%) | 11/88 (12.5%) | 0/11/0/0/54 |
-| `CCAA_CATALUNA` | `es-ct/4a/BOE-A-2024-6951.md` | 167 | 5 | 162 | `███░░░░░░░░░░░░░░░░░` | 23/162 (14.2%) | 23/167 (13.8%) | 0/23/0/0/139 |
-| `CCAA_COMUNITAT_VALENCIANA` | `es-vc/d1/BOE-A-1998-8202.md` | 52 | 8 | 44 | `███░░░░░░░░░░░░░░░░░` | 7/44 (15.9%) | 7/52 (13.5%) | 0/7/0/0/37 |
-| `CCAA_EXTREMADURA` | `es-ex/a1/BOE-A-2018-8159.md` | 133 | 12 | 121 | `█████░░░░░░░░░░░░░░░` | 28/121 (23.1%) | 28/133 (21.1%) | 0/28/0/0/93 |
+| `CCAA_CANARIAS` | `es-cn/3c/BOC-j-2009-90008.md` | 93 | 2 | 91 | `█████████████░░░░░░░` | 60/91 (65.9%) | 60/93 (64.5%) | 0/60/0/0/31 |
+| `CCAA_CANTABRIA` | `es-cb/34/BOCT-c-2008-90028.md` | 34 | 3 | 31 | `██████░░░░░░░░░░░░░░` | 9/31 (29.0%) | 9/34 (26.5%) | 0/9/0/0/22 |
+| `CCAA_CASTILLA_LA_MANCHA` | `es-cm/98/BOE-A-2014-1368.md` | 59 | 8 | 51 | `█████████████░░░░░░░` | 34/51 (66.7%) | 34/59 (57.6%) | 0/34/0/0/17 |
+| `CCAA_CASTILLA_Y_LEON` | `es-cl/9c/BOCL-h-2013-90254.md` | 88 | 23 | 65 | `████████░░░░░░░░░░░░` | 25/65 (38.5%) | 25/88 (28.4%) | 0/25/0/0/40 |
+| `CCAA_CATALUNA` | `es-ct/4a/BOE-A-2024-6951.md` | 167 | 5 | 162 | `███████████░░░░░░░░░` | 93/162 (57.4%) | 93/167 (55.7%) | 0/93/0/0/69 |
+| `CCAA_COMUNITAT_VALENCIANA` | `es-vc/d1/BOE-A-1998-8202.md` | 52 | 8 | 44 | `██████░░░░░░░░░░░░░░` | 14/44 (31.8%) | 14/52 (26.9%) | 0/14/0/0/30 |
+| `CCAA_EXTREMADURA` | `es-ex/a1/BOE-A-2018-8159.md` | 133 | 12 | 121 | `████████░░░░░░░░░░░░` | 51/121 (42.1%) | 51/133 (38.3%) | 0/51/0/0/70 |
 | `CCAA_GALICIA` | `es-ga/5e/BOE-A-2011-18161.md` | 55 | 6 | 49 | `████░░░░░░░░░░░░░░░░` | 10/49 (20.4%) | 10/55 (18.2%) | 0/10/0/0/39 |
-| `CCAA_ILLES_BALEARS` | `es-ib/ad/BOE-A-2014-6925.md` | 154 | 5 | 149 | `████░░░░░░░░░░░░░░░░` | 31/149 (20.8%) | 31/154 (20.1%) | 0/31/0/0/118 |
-| `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `██░░░░░░░░░░░░░░░░░░` | 8/95 (8.4%) | 8/99 (8.1%) | 0/8/0/0/87 |
+| `CCAA_ILLES_BALEARS` | `es-ib/ad/BOE-A-2014-6925.md` | 154 | 5 | 149 | `███████████░░░░░░░░░` | 81/149 (54.4%) | 81/154 (52.6%) | 0/81/0/0/68 |
+| `CCAA_LA_RIOJA` | `es-ri/f9/BOE-A-2017-13750.md` | 99 | 4 | 95 | `████░░░░░░░░░░░░░░░░` | 19/95 (20.0%) | 19/99 (19.2%) | 0/19/0/0/76 |
 | `CCAA_MADRID` | `es-md/c3/BOCM-m-2010-90068.md` | 94 | 7 | 87 | `█████████░░░░░░░░░░░` | 39/87 (44.8%) | 39/94 (41.5%) | 0/39/0/0/48 |
-| `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `████░░░░░░░░░░░░░░░░` | 6/30 (20.0%) | 6/33 (18.2%) | 0/6/0/0/24 |
+| `CCAA_MURCIA` | `es-mc/a5/BOE-A-2011-10542.md` | 33 | 3 | 30 | `██████░░░░░░░░░░░░░░` | 9/30 (30.0%) | 9/33 (27.3%) | 0/9/0/0/21 |
 | `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `████████░░░░░░░░░░░░` | 81/196 (41.3%) | 81/202 (40.1%) | 0/81/0/0/115 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
 | `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `███████████████░░░░░` | 34/44 (77.3%) | 34/47 (72.3%) | 0/34/0/0/10 |
@@ -91,22 +92,22 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | CCAA | Norma | Módulos (barra) | Módulos verif. / total | Preceptos norma (barra comp.) | Verif. / Comp. |
 | :--- | :--- | :--- | ---: | :--- | ---: |
 | `alava` | `CCAA_ALAVA` | `████████████████████` | 12/12 (100.0%) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
-| `andalucia` | `CCAA_ANDALUCIA` | `████████████████████` | 18/18 (100.0%) | `█████░░░░░░░░░░░░░░░` | 21/91 (23.1%) |
-| `aragon` | `CCAA_ARAGON` | `████████████████████` | 14/14 (100.0%) | `████░░░░░░░░░░░░░░░░` | 24/108 (22.2%) |
-| `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 20/20 (100.0%) | `███████░░░░░░░░░░░░░` | 34/91 (37.4%) |
+| `andalucia` | `CCAA_ANDALUCIA` | `████████████████████` | 27/27 (100.0%) | `████████░░░░░░░░░░░░` | 36/91 (39.6%) |
+| `aragon` | `CCAA_ARAGON` | `████████████████████` | 32/32 (100.0%) | `█████████░░░░░░░░░░░` | 49/108 (45.4%) |
+| `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 31/31 (100.0%) | `███████████░░░░░░░░░` | 49/91 (53.8%) |
 | `bizkaia` | `CCAA_BIZKAIA` | `████████████████████` | 29/29 (100.0%) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
-| `canarias` | `CCAA_CANARIAS` | `████████████████████` | 18/18 (100.0%) | `████████░░░░░░░░░░░░` | 37/91 (40.7%) |
-| `cantabria` | `CCAA_CANTABRIA` | `████████████████████` | 18/18 (100.0%) | `████░░░░░░░░░░░░░░░░` | 6/31 (19.4%) |
-| `castilla_la_mancha` | `CCAA_CASTILLA_LA_MANCHA` | `████████████████████` | 14/14 (100.0%) | `███████████░░░░░░░░░` | 27/51 (52.9%) |
-| `castilla_y_leon` | `CCAA_CASTILLA_Y_LEON` | `████████████████████` | 15/15 (100.0%) | `███░░░░░░░░░░░░░░░░░` | 11/65 (16.9%) |
-| `cataluna` | `CCAA_CATALUNA` | `████████████████████` | 17/17 (100.0%) | `███░░░░░░░░░░░░░░░░░` | 23/162 (14.2%) |
-| `comunitat_valenciana` | `CCAA_COMUNITAT_VALENCIANA` | `████████████████████` | 30/30 (100.0%) | `███░░░░░░░░░░░░░░░░░` | 7/44 (15.9%) |
-| `extremadura` | `CCAA_EXTREMADURA` | `████████████████████` | 16/16 (100.0%) | `█████░░░░░░░░░░░░░░░` | 28/121 (23.1%) |
+| `canarias` | `CCAA_CANARIAS` | `████████████████████` | 34/34 (100.0%) | `█████████████░░░░░░░` | 60/91 (65.9%) |
+| `cantabria` | `CCAA_CANTABRIA` | `████████████████████` | 23/23 (100.0%) | `██████░░░░░░░░░░░░░░` | 9/31 (29.0%) |
+| `castilla_la_mancha` | `CCAA_CASTILLA_LA_MANCHA` | `████████████████████` | 19/19 (100.0%) | `█████████████░░░░░░░` | 34/51 (66.7%) |
+| `castilla_y_leon` | `CCAA_CASTILLA_Y_LEON` | `████████████████████` | 24/24 (100.0%) | `████████░░░░░░░░░░░░` | 25/65 (38.5%) |
+| `cataluna` | `CCAA_CATALUNA` | `████████████████████` | 52/52 (100.0%) | `███████████░░░░░░░░░` | 93/162 (57.4%) |
+| `comunitat_valenciana` | `CCAA_COMUNITAT_VALENCIANA` | `████████████████████` | 40/40 (100.0%) | `██████░░░░░░░░░░░░░░` | 14/44 (31.8%) |
+| `extremadura` | `CCAA_EXTREMADURA` | `████████████████████` | 30/30 (100.0%) | `████████░░░░░░░░░░░░` | 51/121 (42.1%) |
 | `galicia` | `CCAA_GALICIA` | `████████████████████` | 32/32 (100.0%) | `████░░░░░░░░░░░░░░░░` | 10/49 (20.4%) |
-| `illes_balears` | `CCAA_ILLES_BALEARS` | `████████████████████` | 15/15 (100.0%) | `████░░░░░░░░░░░░░░░░` | 31/149 (20.8%) |
-| `la_rioja` | `CCAA_LA_RIOJA` | `████████████████████` | 16/16 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 8/95 (8.4%) |
+| `illes_balears` | `CCAA_ILLES_BALEARS` | `████████████████████` | 42/42 (100.0%) | `███████████░░░░░░░░░` | 81/149 (54.4%) |
+| `la_rioja` | `CCAA_LA_RIOJA` | `████████████████████` | 24/24 (100.0%) | `████░░░░░░░░░░░░░░░░` | 19/95 (20.0%) |
 | `madrid` | `CCAA_MADRID` | `████████████████████` | 32/32 (100.0%) | `█████████░░░░░░░░░░░` | 39/87 (44.8%) |
-| `murcia` | `CCAA_MURCIA` | `████████████████████` | 18/18 (100.0%) | `████░░░░░░░░░░░░░░░░` | 6/30 (20.0%) |
+| `murcia` | `CCAA_MURCIA` | `████████████████████` | 25/25 (100.0%) | `██████░░░░░░░░░░░░░░` | 9/30 (30.0%) |
 | `navarra` | `CCAA_NAVARRA` | `████████████████████` | 45/45 (100.0%) | `████████░░░░░░░░░░░░` | 81/196 (41.3%) |
 <!-- END:NORMATIVE_COVERAGE_PROGRESS -->
 
@@ -701,6 +702,187 @@ Congelados en `docs/wave7_backlog/ip_autonomico.json` y arbitrados en `docs/ADR/
 | W7-IPC-15 | `Ip_murcia` | `src/ip/2026/ip_murcia.catala_en.md` | `auditado` |
 | W7-IPC-16 | `Ip_cantabria_bonuses` | `src/ip/2026/ip_cantabria_bonuses.catala_en.md` | `auditado` |
 | W7-IPC-17 | `Ip_cataluna_bonuses` | `src/ip/2026/ip_cataluna_bonuses.catala_en.md` | `auditado` |
+
+## Oleada 8 — Impuesto sobre Sucesiones y Donaciones autonómico (13 CCAA restantes de régimen común)
+
+Los 174 módulos de las 13 comunidades autónomas restantes (Tanda 1: Murcia, Cantabria, Castilla-La Mancha y Comunitat Valenciana, `ADR 082`; Tanda 2: Andalucía, Asturias, Castilla y León, La Rioja y Canarias, `ADR 083`; Tanda 3: Aragón, Extremadura, Illes Balears y Cataluña, `ADR 084`) están congelados en `docs/wave8_backlog/`, implementados, cruzados en OCaml/Python/C contra Oracle ciego y aprobados por el Blind Auditor (`174/174 auditado`).
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W8-MU-01 | `Isd_murcia_relationship` | `src/ccaa/2026/murcia/isd_murcia_relationship.catala_en.md` | `auditado` |
+| W8-MU-02 | `Isd_murcia_inheritance_reductions` | `src/ccaa/2026/murcia/isd_murcia_inheritance_reductions.catala_en.md` | `auditado` |
+| W8-MU-03 | `Isd_murcia_donation_cash` | `src/ccaa/2026/murcia/isd_murcia_donation_cash.catala_en.md` | `auditado` |
+| W8-MU-04 | `Isd_murcia_donation_reductions` | `src/ccaa/2026/murcia/isd_murcia_donation_reductions.catala_en.md` | `auditado` |
+| W8-MU-05 | `Isd_murcia_tariff` | `src/ccaa/2026/murcia/isd_murcia_tariff.catala_en.md` | `auditado` |
+| W8-MU-06 | `Isd_murcia_inheritance_bonus` | `src/ccaa/2026/murcia/isd_murcia_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-MU-07 | `Isd_murcia_donation_bonus` | `src/ccaa/2026/murcia/isd_murcia_donation_bonus.catala_en.md` | `auditado` |
+| W8-CB-01 | `Isd_cantabria_relationship` | `src/ccaa/2026/cantabria/isd_cantabria_relationship.catala_en.md` | `auditado` |
+| W8-CB-02 | `Isd_cantabria_inheritance_reductions` | `src/ccaa/2026/cantabria/isd_cantabria_inheritance_reductions.catala_en.md` | `auditado` |
+| W8-CB-03 | `Isd_cantabria_donation_reductions` | `src/ccaa/2026/cantabria/isd_cantabria_donation_reductions.catala_en.md` | `auditado` |
+| W8-CB-04 | `Isd_cantabria_tariff` | `src/ccaa/2026/cantabria/isd_cantabria_tariff.catala_en.md` | `auditado` |
+| W8-CB-05 | `Isd_cantabria_multiplier` | `src/ccaa/2026/cantabria/isd_cantabria_multiplier.catala_en.md` | `auditado` |
+| W8-CM-01 | `Isd_castilla_la_mancha_cultural_assignment` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_cultural_assignment.catala_en.md` | `auditado` |
+| W8-CM-02 | `Isd_castilla_la_mancha_inheritance_reductions` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_reductions.catala_en.md` | `auditado` |
+| W8-CM-03 | `Isd_castilla_la_mancha_donation_reductions` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_reductions.catala_en.md` | `auditado` |
+| W8-CM-04 | `Isd_castilla_la_mancha_inheritance_bonus` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-CM-05 | `Isd_castilla_la_mancha_donation_bonus` | `src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_donation_bonus.catala_en.md` | `auditado` |
+| W8-CV-01 | `Isd_comunitat_valenciana_filing_and_relationship` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_filing_and_relationship.catala_en.md` | `auditado` |
+| W8-CV-02 | `Isd_comunitat_valenciana_donation_documents` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_documents.catala_en.md` | `auditado` |
+| W8-CV-03 | `Isd_comunitat_valenciana_inheritance_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_business.catala_en.md` | `auditado` |
+| W8-CV-04 | `Isd_comunitat_valenciana_donation_business` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_business.catala_en.md` | `auditado` |
+| W8-CV-05 | `Isd_comunitat_valenciana_inheritance_reductions` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_reductions.catala_en.md` | `auditado` |
+| W8-CV-06 | `Isd_comunitat_valenciana_donation_reductions` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_reductions.catala_en.md` | `auditado` |
+| W8-CV-07 | `Isd_comunitat_valenciana_tariff` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_tariff.catala_en.md` | `auditado` |
+| W8-CV-08 | `Isd_comunitat_valenciana_multiplier` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_multiplier.catala_en.md` | `auditado` |
+| W8-CV-09 | `Isd_comunitat_valenciana_inheritance_bonus` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-CV-10 | `Isd_comunitat_valenciana_donation_bonus` | `src/ccaa/2026/comunitat_valenciana/isd_comunitat_valenciana_donation_bonus.catala_en.md` | `auditado` |
+| W8-AN-01 | `Isd_andalucia_relationship` | `src/ccaa/2026/andalucia/isd_andalucia_relationship.catala_en.md` | `auditado` |
+| W8-AN-02 | `Isd_andalucia_inheritance_personal` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_personal.catala_en.md` | `auditado` |
+| W8-AN-03 | `Isd_andalucia_inheritance_business` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_business.catala_en.md` | `auditado` |
+| W8-AN-04 | `Isd_andalucia_donation_home` | `src/ccaa/2026/andalucia/isd_andalucia_donation_home.catala_en.md` | `auditado` |
+| W8-AN-05 | `Isd_andalucia_donation_startup` | `src/ccaa/2026/andalucia/isd_andalucia_donation_startup.catala_en.md` | `auditado` |
+| W8-AN-06 | `Isd_andalucia_donation_business` | `src/ccaa/2026/andalucia/isd_andalucia_donation_business.catala_en.md` | `auditado` |
+| W8-AN-07 | `Isd_andalucia_tariff` | `src/ccaa/2026/andalucia/isd_andalucia_tariff.catala_en.md` | `auditado` |
+| W8-AN-08 | `Isd_andalucia_inheritance_bonus` | `src/ccaa/2026/andalucia/isd_andalucia_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-AN-09 | `Isd_andalucia_donation_bonus` | `src/ccaa/2026/andalucia/isd_andalucia_donation_bonus.catala_en.md` | `auditado` |
+| W8-AS-01 | `Isd_asturias_relationship` | `src/ccaa/2026/asturias/isd_asturias_relationship.catala_en.md` | `auditado` |
+| W8-AS-02 | `Isd_asturias_inheritance_personal` | `src/ccaa/2026/asturias/isd_asturias_inheritance_personal.catala_en.md` | `auditado` |
+| W8-AS-03 | `Isd_asturias_inheritance_business` | `src/ccaa/2026/asturias/isd_asturias_inheritance_business.catala_en.md` | `auditado` |
+| W8-AS-04 | `Isd_asturias_inheritance_farm` | `src/ccaa/2026/asturias/isd_asturias_inheritance_farm.catala_en.md` | `auditado` |
+| W8-AS-05 | `Isd_asturias_inheritance_startup` | `src/ccaa/2026/asturias/isd_asturias_inheritance_startup.catala_en.md` | `auditado` |
+| W8-AS-06 | `Isd_asturias_donation_business` | `src/ccaa/2026/asturias/isd_asturias_donation_business.catala_en.md` | `auditado` |
+| W8-AS-07 | `Isd_asturias_donation_farm` | `src/ccaa/2026/asturias/isd_asturias_donation_farm.catala_en.md` | `auditado` |
+| W8-AS-08 | `Isd_asturias_donation_startup` | `src/ccaa/2026/asturias/isd_asturias_donation_startup.catala_en.md` | `auditado` |
+| W8-AS-09 | `Isd_asturias_donation_home` | `src/ccaa/2026/asturias/isd_asturias_donation_home.catala_en.md` | `auditado` |
+| W8-AS-10 | `Isd_asturias_tariff` | `src/ccaa/2026/asturias/isd_asturias_tariff.catala_en.md` | `auditado` |
+| W8-AS-11 | `Isd_asturias_inheritance_bonus` | `src/ccaa/2026/asturias/isd_asturias_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-CL-01 | `Isd_castilla_y_leon_common` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_common.catala_en.md` | `auditado` |
+| W8-CL-02 | `Isd_castilla_y_leon_inheritance_assets` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_assets.catala_en.md` | `auditado` |
+| W8-CL-03 | `Isd_castilla_y_leon_inheritance_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_business.catala_en.md` | `auditado` |
+| W8-CL-04 | `Isd_castilla_y_leon_inheritance_base` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_base.catala_en.md` | `auditado` |
+| W8-CL-05 | `Isd_castilla_y_leon_inheritance_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-CL-06 | `Isd_castilla_y_leon_donation_protection` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_protection.catala_en.md` | `auditado` |
+| W8-CL-07 | `Isd_castilla_y_leon_donation_home` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_home.catala_en.md` | `auditado` |
+| W8-CL-08 | `Isd_castilla_y_leon_donation_business` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_business.catala_en.md` | `auditado` |
+| W8-CL-09 | `Isd_castilla_y_leon_donation_bonus` | `src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_donation_bonus.catala_en.md` | `auditado` |
+| W8-LR-01 | `Isd_la_rioja_relationship` | `src/ccaa/2026/la_rioja/isd_la_rioja_relationship.catala_en.md` | `auditado` |
+| W8-LR-02 | `Isd_la_rioja_inheritance_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_assets.catala_en.md` | `auditado` |
+| W8-LR-03 | `Isd_la_rioja_inheritance_base` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_base.catala_en.md` | `auditado` |
+| W8-LR-04 | `Isd_la_rioja_inheritance_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_inheritance_credit.catala_en.md` | `auditado` |
+| W8-LR-05 | `Isd_la_rioja_donation_assets` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_assets.catala_en.md` | `auditado` |
+| W8-LR-06 | `Isd_la_rioja_donation_choice` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_choice.catala_en.md` | `auditado` |
+| W8-LR-07 | `Isd_la_rioja_micropatronage` | `src/ccaa/2026/la_rioja/isd_la_rioja_micropatronage.catala_en.md` | `auditado` |
+| W8-LR-08 | `Isd_la_rioja_donation_credit` | `src/ccaa/2026/la_rioja/isd_la_rioja_donation_credit.catala_en.md` | `auditado` |
+| W8-CA-01 | `Isd_canarias_common` | `src/ccaa/2026/canarias/isd_canarias_common.catala_en.md` | `auditado` |
+| W8-CA-02 | `Isd_canarias_inheritance_personal` | `src/ccaa/2026/canarias/isd_canarias_inheritance_personal.catala_en.md` | `auditado` |
+| W8-CA-03 | `Isd_canarias_insurance` | `src/ccaa/2026/canarias/isd_canarias_insurance.catala_en.md` | `auditado` |
+| W8-CA-04 | `Isd_canarias_inheritance_business` | `src/ccaa/2026/canarias/isd_canarias_inheritance_business.catala_en.md` | `auditado` |
+| W8-CA-05 | `Isd_canarias_inheritance_home` | `src/ccaa/2026/canarias/isd_canarias_inheritance_home.catala_en.md` | `auditado` |
+| W8-CA-06 | `Isd_canarias_inheritance_heritage` | `src/ccaa/2026/canarias/isd_canarias_inheritance_heritage.catala_en.md` | `auditado` |
+| W8-CA-07 | `Isd_canarias_successive_transfers` | `src/ccaa/2026/canarias/isd_canarias_successive_transfers.catala_en.md` | `auditado` |
+| W8-CA-08 | `Isd_canarias_inheritance_base` | `src/ccaa/2026/canarias/isd_canarias_inheritance_base.catala_en.md` | `auditado` |
+| W8-CA-09 | `Isd_canarias_inheritance_bonus` | `src/ccaa/2026/canarias/isd_canarias_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-CA-10 | `Isd_canarias_donation_business` | `src/ccaa/2026/canarias/isd_canarias_donation_business.catala_en.md` | `auditado` |
+| W8-CA-11 | `Isd_canarias_donation_home` | `src/ccaa/2026/canarias/isd_canarias_donation_home.catala_en.md` | `auditado` |
+| W8-CA-12 | `Isd_canarias_donation_startup` | `src/ccaa/2026/canarias/isd_canarias_donation_startup.catala_en.md` | `auditado` |
+| W8-CA-13 | `Isd_canarias_donation_protected` | `src/ccaa/2026/canarias/isd_canarias_donation_protected.catala_en.md` | `auditado` |
+| W8-CA-14 | `Isd_canarias_donation_choice` | `src/ccaa/2026/canarias/isd_canarias_donation_choice.catala_en.md` | `auditado` |
+| W8-CA-15 | `Isd_canarias_donation_bonus` | `src/ccaa/2026/canarias/isd_canarias_donation_bonus.catala_en.md` | `auditado` |
+| W8-CA-16 | `Isd_canarias_filing` | `src/ccaa/2026/canarias/isd_canarias_filing.catala_en.md` | `auditado` |
+| W8-AR-01 | `Isd_aragon_election` | `src/ccaa/2026/aragon/isd_aragon_election.catala_en.md` | `auditado` |
+| W8-AR-02 | `Isd_aragon_filing` | `src/ccaa/2026/aragon/isd_aragon_filing.catala_en.md` | `auditado` |
+| W8-AR-03 | `Isd_aragon_breach` | `src/ccaa/2026/aragon/isd_aragon_breach.catala_en.md` | `auditado` |
+| W8-AR-04 | `Isd_aragon_fiduciary` | `src/ccaa/2026/aragon/isd_aragon_fiduciary.catala_en.md` | `auditado` |
+| W8-AR-05 | `Isd_aragon_inheritance_personal` | `src/ccaa/2026/aragon/isd_aragon_inheritance_personal.catala_en.md` | `auditado` |
+| W8-AR-06 | `Isd_aragon_inheritance_siblings` | `src/ccaa/2026/aragon/isd_aragon_inheritance_siblings.catala_en.md` | `auditado` |
+| W8-AR-07 | `Isd_aragon_share_assets` | `src/ccaa/2026/aragon/isd_aragon_share_assets.catala_en.md` | `auditado` |
+| W8-AR-08 | `Isd_aragon_inheritance_business` | `src/ccaa/2026/aragon/isd_aragon_inheritance_business.catala_en.md` | `auditado` |
+| W8-AR-09 | `Isd_aragon_inheritance_startup` | `src/ccaa/2026/aragon/isd_aragon_inheritance_startup.catala_en.md` | `auditado` |
+| W8-AR-10 | `Isd_aragon_inheritance_home` | `src/ccaa/2026/aragon/isd_aragon_inheritance_home.catala_en.md` | `auditado` |
+| W8-AR-11 | `Isd_aragon_inheritance_family` | `src/ccaa/2026/aragon/isd_aragon_inheritance_family.catala_en.md` | `auditado` |
+| W8-AR-12 | `Isd_aragon_inheritance_base` | `src/ccaa/2026/aragon/isd_aragon_inheritance_base.catala_en.md` | `auditado` |
+| W8-AR-13 | `Isd_aragon_inheritance_tax` | `src/ccaa/2026/aragon/isd_aragon_inheritance_tax.catala_en.md` | `auditado` |
+| W8-AR-14 | `Isd_aragon_donation_business` | `src/ccaa/2026/aragon/isd_aragon_donation_business.catala_en.md` | `auditado` |
+| W8-AR-15 | `Isd_aragon_donation_startup` | `src/ccaa/2026/aragon/isd_aragon_donation_startup.catala_en.md` | `auditado` |
+| W8-AR-16 | `Isd_aragon_donation_family` | `src/ccaa/2026/aragon/isd_aragon_donation_family.catala_en.md` | `auditado` |
+| W8-AR-17 | `Isd_aragon_donation_base` | `src/ccaa/2026/aragon/isd_aragon_donation_base.catala_en.md` | `auditado` |
+| W8-AR-18 | `Isd_aragon_donation_tax` | `src/ccaa/2026/aragon/isd_aragon_donation_tax.catala_en.md` | `auditado` |
+| W8-EX-01 | `Isd_extremadura_common_rules` | `src/ccaa/2026/extremadura/isd_extremadura_common_rules.catala_en.md` | `auditado` |
+| W8-EX-02 | `Isd_extremadura_special_relationship` | `src/ccaa/2026/extremadura/isd_extremadura_special_relationship.catala_en.md` | `auditado` |
+| W8-EX-03 | `Isd_extremadura_filing` | `src/ccaa/2026/extremadura/isd_extremadura_filing.catala_en.md` | `auditado` |
+| W8-EX-04 | `Isd_extremadura_inheritance_personal` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_personal.catala_en.md` | `auditado` |
+| W8-EX-05 | `Isd_extremadura_inheritance_business` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_business.catala_en.md` | `auditado` |
+| W8-EX-06 | `Isd_extremadura_inheritance_base` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_base.catala_en.md` | `auditado` |
+| W8-EX-07 | `Isd_extremadura_inheritance_tax` | `src/ccaa/2026/extremadura/isd_extremadura_inheritance_tax.catala_en.md` | `auditado` |
+| W8-EX-08 | `Isd_extremadura_donation_home` | `src/ccaa/2026/extremadura/isd_extremadura_donation_home.catala_en.md` | `auditado` |
+| W8-EX-09 | `Isd_extremadura_donation_investment` | `src/ccaa/2026/extremadura/isd_extremadura_donation_investment.catala_en.md` | `auditado` |
+| W8-EX-10 | `Isd_extremadura_donation_business` | `src/ccaa/2026/extremadura/isd_extremadura_donation_business.catala_en.md` | `auditado` |
+| W8-EX-11 | `Isd_extremadura_donation_farm` | `src/ccaa/2026/extremadura/isd_extremadura_donation_farm.catala_en.md` | `auditado` |
+| W8-EX-12 | `Isd_extremadura_donation_sponsorship` | `src/ccaa/2026/extremadura/isd_extremadura_donation_sponsorship.catala_en.md` | `auditado` |
+| W8-EX-13 | `Isd_extremadura_donation_base` | `src/ccaa/2026/extremadura/isd_extremadura_donation_base.catala_en.md` | `auditado` |
+| W8-EX-14 | `Isd_extremadura_donation_tax` | `src/ccaa/2026/extremadura/isd_extremadura_donation_tax.catala_en.md` | `auditado` |
+| W8-IB-01 | `Isd_illes_balears_succession_titles` | `src/ccaa/2026/illes_balears/isd_illes_balears_succession_titles.catala_en.md` | `auditado` |
+| W8-IB-02 | `Isd_illes_balears_fiduciary` | `src/ccaa/2026/illes_balears/isd_illes_balears_fiduciary.catala_en.md` | `auditado` |
+| W8-IB-03 | `Isd_illes_balears_partnership` | `src/ccaa/2026/illes_balears/isd_illes_balears_partnership.catala_en.md` | `auditado` |
+| W8-IB-04 | `Isd_illes_balears_inheritance_personal` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_personal.catala_en.md` | `auditado` |
+| W8-IB-05 | `Isd_illes_balears_inheritance_home` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_home.catala_en.md` | `auditado` |
+| W8-IB-06 | `Isd_illes_balears_inheritance_business` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_business.catala_en.md` | `auditado` |
+| W8-IB-07 | `Isd_illes_balears_inheritance_startup` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_startup.catala_en.md` | `auditado` |
+| W8-IB-08 | `Isd_illes_balears_inheritance_heritage` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_heritage.catala_en.md` | `auditado` |
+| W8-IB-09 | `Isd_illes_balears_inheritance_repeat` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_repeat.catala_en.md` | `auditado` |
+| W8-IB-10 | `Isd_illes_balears_inheritance_farm` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_farm.catala_en.md` | `auditado` |
+| W8-IB-11 | `Isd_illes_balears_inheritance_vehicle` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_vehicle.catala_en.md` | `auditado` |
+| W8-IB-12 | `Isd_illes_balears_inheritance_base` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_base.catala_en.md` | `auditado` |
+| W8-IB-13 | `Isd_illes_balears_inheritance_tariff` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tariff.catala_en.md` | `auditado` |
+| W8-IB-14 | `Isd_illes_balears_property_deed` | `src/ccaa/2026/illes_balears/isd_illes_balears_property_deed.catala_en.md` | `auditado` |
+| W8-IB-15 | `Isd_illes_balears_inheritance_bonus` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_bonus.catala_en.md` | `auditado` |
+| W8-IB-16 | `Isd_illes_balears_inheritance_tax` | `src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_tax.catala_en.md` | `auditado` |
+| W8-IB-17 | `Isd_illes_balears_donation_retention` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_retention.catala_en.md` | `auditado` |
+| W8-IB-18 | `Isd_illes_balears_donation_business` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_business.catala_en.md` | `auditado` |
+| W8-IB-19 | `Isd_illes_balears_donation_startup` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_startup.catala_en.md` | `auditado` |
+| W8-IB-20 | `Isd_illes_balears_donation_partition` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_partition.catala_en.md` | `auditado` |
+| W8-IB-21 | `Isd_illes_balears_donation_heritage` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_heritage.catala_en.md` | `auditado` |
+| W8-IB-22 | `Isd_illes_balears_donation_farm` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_farm.catala_en.md` | `auditado` |
+| W8-IB-23 | `Isd_illes_balears_donation_home` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_home.catala_en.md` | `auditado` |
+| W8-IB-24 | `Isd_illes_balears_donation_base` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_base.catala_en.md` | `auditado` |
+| W8-IB-25 | `Isd_illes_balears_donation_tariff` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tariff.catala_en.md` | `auditado` |
+| W8-IB-26 | `Isd_illes_balears_donation_bonus` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_bonus.catala_en.md` | `auditado` |
+| W8-IB-27 | `Isd_illes_balears_donation_tax` | `src/ccaa/2026/illes_balears/isd_illes_balears_donation_tax.catala_en.md` | `auditado` |
+| W8-CT-01 | `Isd_cataluna_kinship` | `src/ccaa/2026/cataluna/isd_cataluna_kinship.catala_en.md` | `auditado` |
+| W8-CT-02 | `Isd_cataluna_mutual_support` | `src/ccaa/2026/cataluna/isd_cataluna_mutual_support.catala_en.md` | `auditado` |
+| W8-CT-03 | `Isd_cataluna_inheritance_asset_base` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_asset_base.catala_en.md` | `auditado` |
+| W8-CT-04 | `Isd_cataluna_inheritance_maintenance` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_maintenance.catala_en.md` | `auditado` |
+| W8-CT-05 | `Isd_cataluna_inheritance_personal` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_personal.catala_en.md` | `auditado` |
+| W8-CT-06 | `Isd_cataluna_inheritance_insurance` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_insurance.catala_en.md` | `auditado` |
+| W8-CT-07 | `Isd_cataluna_business_assets` | `src/ccaa/2026/cataluna/isd_cataluna_business_assets.catala_en.md` | `auditado` |
+| W8-CT-08 | `Isd_cataluna_inheritance_business` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_business.catala_en.md` | `auditado` |
+| W8-CT-09 | `Isd_cataluna_investment_company` | `src/ccaa/2026/cataluna/isd_cataluna_investment_company.catala_en.md` | `auditado` |
+| W8-CT-10 | `Isd_cataluna_inheritance_shares` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_shares.catala_en.md` | `auditado` |
+| W8-CT-11 | `Isd_cataluna_inheritance_employee_shares` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_employee_shares.catala_en.md` | `auditado` |
+| W8-CT-12 | `Isd_cataluna_inheritance_home` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_home.catala_en.md` | `auditado` |
+| W8-CT-13 | `Isd_cataluna_inheritance_forest` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_forest.catala_en.md` | `auditado` |
+| W8-CT-14 | `Isd_cataluna_inheritance_farm` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_farm.catala_en.md` | `auditado` |
+| W8-CT-15 | `Isd_cataluna_inheritance_heritage` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_heritage.catala_en.md` | `auditado` |
+| W8-CT-16 | `Isd_cataluna_inheritance_nature` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_nature.catala_en.md` | `auditado` |
+| W8-CT-17 | `Isd_cataluna_inheritance_repeat` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_repeat.catala_en.md` | `auditado` |
+| W8-CT-18 | `Isd_cataluna_inheritance_base` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_base.catala_en.md` | `auditado` |
+| W8-CT-19 | `Isd_cataluna_inheritance_tariff` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tariff.catala_en.md` | `auditado` |
+| W8-CT-20 | `Isd_cataluna_inheritance_tax` | `src/ccaa/2026/cataluna/isd_cataluna_inheritance_tax.catala_en.md` | `auditado` |
+| W8-CT-21 | `Isd_cataluna_donation_maintenance` | `src/ccaa/2026/cataluna/isd_cataluna_donation_maintenance.catala_en.md` | `auditado` |
+| W8-CT-22 | `Isd_cataluna_donation_business` | `src/ccaa/2026/cataluna/isd_cataluna_donation_business.catala_en.md` | `auditado` |
+| W8-CT-23 | `Isd_cataluna_donation_shares` | `src/ccaa/2026/cataluna/isd_cataluna_donation_shares.catala_en.md` | `auditado` |
+| W8-CT-24 | `Isd_cataluna_donation_employee_shares` | `src/ccaa/2026/cataluna/isd_cataluna_donation_employee_shares.catala_en.md` | `auditado` |
+| W8-CT-25 | `Isd_cataluna_donation_investment` | `src/ccaa/2026/cataluna/isd_cataluna_donation_investment.catala_en.md` | `auditado` |
+| W8-CT-26 | `Isd_cataluna_donation_heritage` | `src/ccaa/2026/cataluna/isd_cataluna_donation_heritage.catala_en.md` | `auditado` |
+| W8-CT-27 | `Isd_cataluna_donation_forest` | `src/ccaa/2026/cataluna/isd_cataluna_donation_forest.catala_en.md` | `auditado` |
+| W8-CT-28 | `Isd_cataluna_donation_home` | `src/ccaa/2026/cataluna/isd_cataluna_donation_home.catala_en.md` | `auditado` |
+| W8-CT-29 | `Isd_cataluna_donation_protected` | `src/ccaa/2026/cataluna/isd_cataluna_donation_protected.catala_en.md` | `auditado` |
+| W8-CT-30 | `Isd_cataluna_donation_nonprofit` | `src/ccaa/2026/cataluna/isd_cataluna_donation_nonprofit.catala_en.md` | `auditado` |
+| W8-CT-31 | `Isd_cataluna_donation_relocation` | `src/ccaa/2026/cataluna/isd_cataluna_donation_relocation.catala_en.md` | `auditado` |
+| W8-CT-32 | `Isd_cataluna_donation_farm` | `src/ccaa/2026/cataluna/isd_cataluna_donation_farm.catala_en.md` | `auditado` |
+| W8-CT-33 | `Isd_cataluna_donation_base` | `src/ccaa/2026/cataluna/isd_cataluna_donation_base.catala_en.md` | `auditado` |
+| W8-CT-34 | `Isd_cataluna_donation_tariff` | `src/ccaa/2026/cataluna/isd_cataluna_donation_tariff.catala_en.md` | `auditado` |
+| W8-CT-35 | `Isd_cataluna_donation_tax` | `src/ccaa/2026/cataluna/isd_cataluna_donation_tax.catala_en.md` | `auditado` |
 
 ## Oleada 2C — IRPF Foral de Álava 2026 (NF 33/2013 + NF 28/2026)
 

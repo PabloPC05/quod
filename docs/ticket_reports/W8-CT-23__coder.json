@@ -1,0 +1,54 @@
+{
+  "ticket_id": "W8-CT-23",
+  "role": "coder",
+  "module": "Isd_cataluna_donation_shares",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "97 %",
+    "5 %",
+    "20 %",
+    "50 %",
+    "3 grados",
+    "5 años",
+    "65 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-5, CCAA_CATALUNA_PRE2027_A 632-6, CCAA_CATALUNA_PRE2027_A 632-7",
+      "summary": "La dirección y su remuneración se acreditan por quien corresponda dentro del grupo. El cese recoge la obligación aplicable al donante. Se exigen las condiciones durante cinco años, se excluyen las IIC y se limita la proporción neta a la porción transmitida.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_donation_shares.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_donation_shares.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_donation_shares.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_donation_shares.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W8-AR-09",
+  "role": "coder",
+  "module": "Isd_aragon_inheritance_startup",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "18 meses",
+    "1 trabajador",
+    "5 años",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "131-7",
+      "summary": "La elección de 131-5 impide la reducción. Ambas referencias de vivienda activan la revisión del ADR 084 y suspenden la combinación. El plazo especial de un mes desde el incumplimiento se contrasta en los casos del llamador porque el contrato solo devuelve reducción y señal de revisión.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/isd_aragon_inheritance_startup.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend ocaml src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend python src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir _build/aragon_tests --backend c src/ccaa/tests/test_isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

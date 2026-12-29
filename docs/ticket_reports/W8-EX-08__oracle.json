@@ -1,0 +1,65 @@
+{
+  "ticket_id": "W8-EX-08",
+  "role": "oracle",
+  "module": "Isd_extremadura_donation_home",
+  "thresholds_verified": [
+    "$0.00",
+    "36 años",
+    "$30,000.00",
+    "$55,000.00",
+    "$402,678.11",
+    "$200,000.00",
+    "$120,000.00",
+    "$10,000.00",
+    "100 %",
+    "3 años",
+    "1 mes",
+    "6 meses",
+    "4 años",
+    "5 años",
+    "|2026-08-05|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "21, 22, 23",
+      "summary": "Arts. 21 a 23 y 52. Se distingue el límite de escritura acumulado en tres años del tope del 100 % por vía. La rectificación en un mes y la permanencia de cinco años llegan como hechos acreditados. Se prueban las fechas de adquisición y de obra desde su inicio propio.",
+      "adr": "084"
+    },
+    {
+      "article": "21, 22, 23",
+      "summary": "Tras el tipado estático contra las declaraciones congeladas, los 72 casos y 214 aserciones del Oracle pasaron contra la implementación en OCaml, Python y C en Nix.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_extremadura_donation_home_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "ticket_id": "W8-CA-09",
+  "role": "oracle",
+  "module": "Isd_canarias_inheritance_bonus",
+  "thresholds_verified": [
+    "$0.00",
+    "99.9 %",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 24 ter",
+      "summary": "El grupo III participa en la bonificación y el IV queda fuera. La fracción elegible distingue los seguros acumulados. El historial de cuatro años llega agregado. La cuota de 10,01 € repartida a un tercio produce 3,34 € de cuota, 3,33 € de bonificación y 0,00 € de neto tras redondear cada salida por separado.",
+      "adr": "083"
+    },
+    {
+      "article": "CCAA_CANARIAS 24 ter",
+      "summary": "El céntimo negativo se introduce como rectificación del importe que aporta el llamador. El agregado resultante se mantiene dentro del dominio de la interfaz.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . -I src/core -I src/isd/2026 test_isd_canarias_inheritance_bonus_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

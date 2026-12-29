@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-CA-09",
+  "role": "coder",
+  "module": "Isd_canarias_inheritance_bonus",
+  "thresholds_verified": [
+    "$0.00",
+    "99.9 %",
+    "4 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 24 ter",
+      "summary": "La acumulación recibe las bases previamente filtradas por el plazo de cuatro años. Se contrasta la cuota teórica estatal y se bonifica la fracción elegible de I a III con el límite del saldo después de deducciones, sin reutilizar cantidades redondeadas.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/isd_canarias_inheritance_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_canarias_inheritance_bonus.catala_en.md); do catala interpret --whole-program --stdlib=_build/libcatala -I src/isd/2026 -I src/ccaa/2026/canarias -I src/core -s \"$scope\" src/ccaa/tests/test_isd_canarias_inheritance_bonus.catala_en.md 2>&1 | grep -q 'Assertion failed' || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "ticket_id": "W8-CT-20",
+  "role": "coder",
+  "module": "Isd_cataluna_inheritance_tax",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "$100,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$500,000.00",
+    "$750,000.00",
+    "$1,000,000.00",
+    "$1,500,000.00",
+    "$2,000,000.00",
+    "$2,500,000.00",
+    "$3,000,000.00",
+    "5 milésimas",
+    "6 milésimas"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 633-4",
+      "summary": "La suma marginal se divide por la base imponible positiva, teórica al desmembrar. Se trunca tras añadir 0,4 centésimas de punto, lo que conserva la tercera cifra 5 y eleva desde 6. El 99 % fijo prevalece sobre la última opción incompatible con la ponderación.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_inheritance_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_inheritance_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_inheritance_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_inheritance_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

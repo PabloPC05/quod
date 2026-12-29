@@ -1,0 +1,48 @@
+{
+  "ticket_id": "W8-IB-21",
+  "role": "coder",
+  "module": "Isd_illes_balears_donation_heritage",
+  "thresholds_verified": [
+    "$0.00",
+    "99 %",
+    "95 %",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 46, CCAA_ILLES_BALEARS 47",
+      "summary": "La calificación balear tiene prioridad cuando coinciden las dos clasificaciones. La donación pública admisible sustituye únicamente la permanencia quinquenal, acreditada en la entrada.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir \"$D/build\"",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/isd_illes_balears_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

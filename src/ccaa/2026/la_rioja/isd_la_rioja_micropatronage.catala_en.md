@@ -1,0 +1,142 @@
+> Module Isd_la_rioja_micropatronage
+
+# W8-LR-07 · ISD 2026 · La Rioja · Donaciones · micromecenazgo
+
+## `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:975-1047`
+
+###### Artículo 39. Reducciones propias de la Comunidad Autónoma de La Rioja en las adquisiciones de empresas individuales, negocios profesionales, participaciones en entidades, explotaciones agrarias, fincas rústicas y en las donaciones objeto de micromecenazgo.
+
+1\. Reducción por adquisición de empresas individuales y negocios profesionales.
+
+Cuando en la base imponible de una adquisición esté incluido el valor de una empresa individual o de un negocio profesional situado en La Rioja, para obtener la base liquidable se aplicará en la imponible una reducción del 99 % del mencionado valor, siempre que concurran las siguientes circunstancias:
+
+a) Que la empresa individual o el negocio profesional estén exentos del impuesto sobre el patrimonio.
+
+b) Que el donante tuviese 60 o más años o se encontrase en situación de incapacidad permanente, en grado de absoluta o gran invalidez.
+
+c) Que el donante dejara de ejercer de forma habitual, personal y directa la actividad empresarial o profesional, así como las funciones de dirección de la misma, y deje de percibir remuneraciones por su ejercicio desde el momento de la transmisión.
+
+d) Que se mantenga el domicilio fiscal y, en su caso, social de la empresa o negocio en el territorio de La Rioja durante los cinco años siguientes a la fecha de la escritura pública de donación.
+
+e) Que la transmisión se realice a favor del cónyuge, descendientes, adoptados o personas objeto de un acogimiento familiar permanente o guarda con fines de adopción, ascendientes, adoptantes o personas que realicen un acogimiento familiar permanente o guarda con fines de adopción, y colaterales, por consanguinidad hasta el cuarto grado o por afinidad hasta el tercer grado, del donante.
+
+f) En cuanto al donatario, deberá mantener lo adquirido y tener derecho a la exención conforme a lo establecido en el artículo 4.Ocho de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, durante los cinco años siguientes a la fecha de la escritura pública de donación, salvo que falleciera dentro de este plazo.
+
+Asimismo, el donatario no podrá realizar, en el mismo plazo de cinco años, actos de disposición y operaciones societarias que, directa o indirectamente, puedan dar lugar a una minoración sustancial del valor de la adquisición.
+
+Si la empresa o negocio profesional están incluidos dentro del concepto de empresa cultural del artículo 2.2 de la Ley de Mecenazgo de la Comunidad Autónoma de La Rioja, la reducción de la base imponible será del 99,5 %.
+
+2\. Reducción por adquisición de participaciones en entidades.
+
+Cuando en la base imponible de una adquisición esté incluido el valor de participaciones en entidades cuyo domicilio fiscal y social se encuentre en La Rioja, para obtener la base liquidable se aplicará en la imponible una reducción del 99  % del mencionado valor, siempre que concurran las siguientes circunstancias:
+
+a) Que se cumplan los requisitos establecidos en el artículo 4.Ocho.Dos de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, para la exención de participaciones en entidades, en la fecha de devengo, con la salvedad de que, a los solos efectos de aplicar esta reducción, el requisito establecido en su párrafo b) se entenderá cumplido cuando la participación del donante en el capital de la entidad sea al menos del 5  % computado de forma individual o del 20  % conjuntamente con el cónyuge, descendientes, adoptados o personas objeto de un acogimiento familiar permanente o guarda con fines de adopción, ascendientes, adoptantes o personas que realicen un acogimiento familiar permanente o guarda con fines de adopción, y colaterales, por consanguinidad, hasta el cuarto grado, por afinidad, hasta el tercer grado, o, por origen del parentesco en la adopción, hasta el segundo grado, del donante.
+
+b) Que, bien el donante, bien el miembro del grupo familiar con el que se ostente el porcentaje de participación, ejerza efectivamente funciones de dirección en la entidad, percibiendo por ello una remuneración que represente más del 50  % de la totalidad de los rendimientos empresariales, profesionales y de trabajo personal. A los efectos de lo dispuesto en esta letra, será de aplicación lo dispuesto en el artículo 4.Ocho.Dos de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio.
+
+c) Que el donante tuviese 65 o más años o se encontrase en situación de incapacidad permanente, en grado de absoluta o gran invalidez.
+
+d) Que, si el donante viniere ejerciendo funciones de dirección, dejara de ejercer y de percibir remuneraciones por el ejercicio de dichas funciones desde el momento de la transmisión.
+
+A estos efectos, no se entenderá comprendida entre las funciones de dirección la mera pertenencia al Consejo de Administración de la sociedad.
+
+e) Que la transmisión se realice a favor del cónyuge, descendientes, adoptados o personas objeto de un acogimiento familiar permanente o guarda con fines de adopción, ascendientes, adoptantes o personas que realicen un acogimiento familiar permanente o guarda con fines de adopción, y colaterales, por consanguinidad hasta el cuarto grado o por afinidad hasta el tercer grado, del donante.
+
+f) Que se mantenga el domicilio fiscal y, en su caso, social de la entidad en el territorio de La Rioja durante los cinco años siguientes a la fecha de la escritura pública de donación.
+
+g) En cuanto al donatario, deberá mantener lo adquirido y cumplir los requisitos establecidos en el artículo 4.Ocho.Dos de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, para la exención de participaciones en entidades, con la salvedad establecida en el párrafo a) de este apartado, durante los cinco años siguientes a la fecha de la escritura pública de donación, salvo que falleciera dentro de este plazo.
+
+Asimismo, el donatario no podrá realizar, en el mismo plazo de cinco años, actos de disposición y operaciones societarias que, directa o indirectamente, puedan dar lugar a una minoración sustancial del valor de la adquisición.
+
+El importe de la reducción solo alcanzará al valor de las participaciones, en la parte que corresponda a la proporción existente entre los activos necesarios para el ejercicio de la actividad empresarial o profesional, minorados en el importe de las deudas derivadas de la misma, y el valor del patrimonio neto de la entidad, aplicándose estas mismas reglas en la valoración de las participaciones de entidades participadas para determinar el valor de las de su entidad tenedora.
+
+Si la entidad está incluida dentro del concepto de empresa cultural del artículo 2.2 de la Ley de Mecenazgo de la Comunidad Autónoma de La Rioja, la reducción de la base imponible será del 99,5  %.
+
+3\. Reducción por adquisición de explotaciones agrarias y fincas rústicas.
+
+En el caso de transmisión de una explotación agraria o de una finca rústica, para obtener la base liquidable se aplicará en la imponible una reducción del 99 % de su valor siempre que se cumplan los siguientes requisitos:
+
+a) El donante, a la fecha de devengo del impuesto, ha de tener la condición de agricultor profesional.
+
+b) El adquirente ha de conservar en su patrimonio la explotación agraria o la finca rústica durante los cinco años siguientes a la donación, salvo que durante ese plazo fallezca a su vez el adquirente o concurran otras causas de fuerza mayor, debidamente acreditadas, que imposibiliten el ejercicio de una actividad agraria o complementaria.
+
+c) El adquirente ha de tener en la fecha de devengo del impuesto la condición de agricultor profesional y ser titular de una explotación agraria a la que se incorporen los elementos que se transmiten o cumplir estos requisitos en el ejercicio de devengo o en el siguiente.
+
+d) La adquisición ha de corresponder al cónyuge, descendientes, adoptados o personas objeto de un acogimiento familiar permanente o guarda con fines de adopción, ascendientes, adoptantes o personas que realicen un acogimiento familiar permanente o guarda con fines de adopción, y colaterales, por consanguinidad o afinidad hasta el cuarto grado del donante.
+
+4\. Incumplimiento de los requisitos de permanencia.
+
+En caso de incumplirse alguno de los requisitos regulados en los apartados anteriores de este artículo, el adquirente beneficiario de esta reducción deberá comunicar tal circunstancia a la dirección general competente en materia de tributos de la Comunidad Autónoma de La Rioja, dentro del plazo de treinta días hábiles desde la fecha en que se produzca el incumplimiento, y pagar la parte del impuesto que se hubiese dejado de ingresar como consecuencia de la reducción practicada, así como los correspondientes intereses de demora.
+
+5\. Reducción por donaciones objeto de micromecenazgo.
+
+Las personas físicas a las que se refiere el artículo 3.h) de la Ley de Mecenazgo, inscritas en el censo de entidades y actividades en materia de mecenazgo podrán aplicar una reducción de 1.000 euros en la base imponible del impuesto devengado por las donaciones recibidas para la efectiva realización de proyectos o actividades culturales, de investigación científica, desarrollo e innovación tecnológica, o de deporte en los términos previstos en la Ley de Mecenazgo de la Comunidad Autónoma de La Rioja.
+
+El límite máximo de donaciones a las que cada contribuyente podrá aplicar esta reducción en un año es de 10.000 euros.
+
+Cuando las donaciones o aportaciones consistan en medios materiales, el valor de las mismas se calculará de conformidad con los criterios de valoración contenidos en el artículo 18 de la Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin fines lucrativos y de los incentivos fiscales al mecenazgo.
+
+En caso de incumplirse alguno de los requisitos exigidos, o de que las donaciones o aportaciones no sean efectivamente destinadas a la realización de proyectos o actividades beneficiados por la Ley de Mecenazgo de la Comunidad Autónoma de La Rioja, los sujetos pasivos beneficiarios de esta reducción quedarán obligados a comunicar tal circunstancia a la Dirección General de Tributos de la Comunidad Autónoma de La Rioja, durante el mes de enero del año siguiente al del incumplimiento, y pagar la parte del impuesto que se hubiese dejado de ingresar como consecuencia del beneficio fiscal practicado, así como los correspondientes intereses de demora.
+
+## `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:1093-1105`
+
+###### Artículo 41 bis. Simplificación de las obligaciones formales para las donaciones objeto de micromecenazgo.
+
+En los supuestos de donaciones recibidas por aquellos beneficiarios de mecenazgo a las que se refiere el artículo 39.5 de esta ley cuya base imponible sea igual o inferior a 1.000,00 euros, el sujeto pasivo podrá dar por cumplida su obligación de presentación en plazo mediante una única declaración comprensiva de todas las donaciones recibidas a lo largo del año natural que deberá presentarse en el mes de enero del año inmediato posterior.
+
+Esta declaración conjunta deberá contener, respecto de cada una de las donaciones recibidas, la siguiente información:
+
+Nombre, apellidos o denominación social, domicilio y número de identificación fiscal del donante.
+
+Fecha e importe de la donación cuando esta sea dineraria.
+
+Documento público u otro documento auténtico que acredite la entrega del bien dado, o la constitución del derecho de usufructo, cuando no se trate de donaciones dinerarias.
+
+Finalidad a la cual se tiene que aplicar la donación.
+
+## Contrato de cálculo · ADR 083
+
+El cálculo se limita al art. 39.5 y al art. 41 bis. La valoración en especie y el consumo anual anterior proceden del expediente. Se separa la posibilidad de presentación conjunta de su ejercicio en plazo con documentación completa.
+
+Remisiones de entrada del expediente · `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:1057-1063`.
+
+```catala-metadata
+declaration scope IsdLaRiojaMicropatronage:
+  input taxable_base content money
+  input registered_patronage_recipient content boolean
+  input qualifying_project content boolean
+  input previous_annual_gifts content money
+  input accrual_date content date
+  input filing_date content optional of date
+  input donor_identified content boolean
+  input purpose_stated content boolean
+  input cash_gift content boolean
+  input amount_and_date_reported content boolean
+  input authentic_in_kind_document content boolean
+  output patronage_reduction content money
+  output joint_filing_available content boolean
+  output joint_filing_compliant content boolean
+```
+
+```catala
+scope IsdLaRiojaMicropatronage:
+  assertion previous_annual_gifts >= $0
+  definition patronage_reduction equals
+    let annual_balance equals Decimal.max of 0.0, (10000.0 - (decimal of previous_annual_gifts)) in
+    let gift_base equals Decimal.max of 0.0, (decimal of taxable_base) in
+    if registered_patronage_recipient and qualifying_project
+    then money of (Decimal.min of 1000.0, (Decimal.min of gift_base, annual_balance))
+    else $0
+
+  definition joint_filing_available equals
+    registered_patronage_recipient and qualifying_project
+    and taxable_base >= $0 and taxable_base <= $1,000
+  definition joint_filing_compliant equals
+    joint_filing_available and donor_identified and purpose_stated
+    and (if cash_gift then amount_and_date_reported else authentic_in_kind_document)
+    and (match filing_date with pattern
+      -- Absent: false
+      -- Present content filed:
+        (Date.get_year of filed) = (Date.get_year of accrual_date) + 1
+        and (Date.get_month of filed) = 1)
+```

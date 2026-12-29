@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-CT-27",
+  "role": "coder",
+  "module": "Isd_cataluna_donation_forest",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "3 grados",
+    "25 años",
+    "50 %",
+    "10 años",
+    "|2026-07-14|"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-16, CCAA_CATALUNA_PRE2027_A 632-17",
+      "summary": "Desde el 14 de julio se incluye el uso residencial no turístico solo por encima del 50 %. El parentesco y los diez años de permanencia se reciben calificados. Un incendio fuera de la ventana se representa con más de 25 años o con un valor negativo si no consta incendio.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_donation_forest.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_donation_forest.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_donation_forest.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_donation_forest.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

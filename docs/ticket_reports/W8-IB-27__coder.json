@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W8-IB-27",
+  "role": "coder",
+  "module": "Isd_illes_balears_donation_tax",
+  "thresholds_verified": [
+    "$0.00",
+    "100 %",
+    "60 %",
+    "35 %",
+    "7 %",
+    "2 grados",
+    "3 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 53 ter, CCAA_ILLES_BALEARS 54, CCAA_ILLES_BALEARS 55",
+      "summary": "La deducción se calcula sobre el saldo tras las estatales. Se prueban los grupos según el grado ya calificado, la alternativa del 7 %, el resto de escrituras y ambas pruebas del origen de fondos. El ingreso se obtiene de la cuota líquida legal y conserva su signo.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir \"$D/build\"",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/isd_illes_balears_donation_tax.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

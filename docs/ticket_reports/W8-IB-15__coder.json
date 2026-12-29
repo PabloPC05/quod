@@ -1,0 +1,50 @@
+{
+  "ticket_id": "W8-IB-15",
+  "role": "coder",
+  "module": "Isd_illes_balears_inheritance_bonus",
+  "thresholds_verified": [
+    "$0.00",
+    "100 %",
+    "60 %",
+    "35 %",
+    "2 grados",
+    "3 grados"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 35, CCAA_ILLES_BALEARS 36, CCAA_ILLES_BALEARS 36 bis",
+      "summary": "La cuota corregida determina el porcentaje y el saldo tras la bonificación estatal limita el importe. El expediente aporta el grado y la concurrencia ya calificados. Los casos distinguen los cuatro grupos, la desheredación y el incumplimiento de otra escritura.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir \"$D/build\"",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_inheritance_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_inheritance_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_inheritance_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/isd_illes_balears_inheritance_bonus.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

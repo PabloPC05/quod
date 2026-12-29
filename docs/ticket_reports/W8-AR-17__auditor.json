@@ -1,0 +1,59 @@
+{
+  "ticket_id": "W8-AR-17",
+  "role": "auditor",
+  "module": "AragonIsdDonationBase",
+  "thresholds_verified": [
+    "$0.00",
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "132-2",
+      "summary": "La base de donaciones conserva acumulación y mejoras en decimal, aplica el suelo cero y convierte a money al cierre.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file <18 módulos Aragón>",
+      "status": "ok"
+    },
+    {
+      "command": "SHA-256 del backlog y de las 18 catala-metadata congeladas; contraste de módulos, scopes y rutas de tests",
+      "status": "ok"
+    },
+    {
+      "command": "rg -n 'under condition[[:space:]]+not|under condition.*\\band not\\b' src/ccaa/2026/aragon/isd_aragon_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "Revisión de redondeo único a money según ADR 003 §3.d",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop -c scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop -c bash -c 'scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_aragon_*.catala_en.md'",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop -c bash -c 'scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_aragon_*.catala_en.md'",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop -c bash -c 'scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_aragon_*.catala_en.md'",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

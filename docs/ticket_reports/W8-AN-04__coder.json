@@ -1,0 +1,60 @@
+{
+  "ticket_id": "W8-AN-04",
+  "role": "coder",
+  "module": "Isd_andalucia_donation_home",
+  "thresholds_verified": [
+    "$0.00",
+    "35 años",
+    "33 %",
+    "65 %",
+    "10 años",
+    "$402,678.11",
+    "$150,000.00",
+    "$250,000.00",
+    "3 años",
+    "2 meses",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ANDALUCIA 32, CCAA_ANDALUCIA 33",
+      "summary": "Se limita la base actual al saldo por destino. El expediente acredita la discapacidad, la condición de víctima y la permanencia. Solo el dinero exige compra local dentro del plazo efectivo proporcionado.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir /tmp/quod-build-a38/build-global",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/isd_andalucia_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir /tmp/quod-build-a38/build src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir /tmp/quod-build-a38/build src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir /tmp/quod-build-a38/build src/ccaa/tests/test_isd_andalucia_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for s in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_andalucia_donation_home.catala_en.md); do if msg=$(catala interpret --whole-program --stdlib=/tmp/quod-build-a38/build/libcatala -I src/core -I src/isd/2026 -I src/ccaa/2026/andalucia -s \"$s\" src/ccaa/tests/test_isd_andalucia_donation_home.catala_en.md 2>&1) || ! grep -q 'Assertion failed' <<<\"$msg\"; then exit 1; fi; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

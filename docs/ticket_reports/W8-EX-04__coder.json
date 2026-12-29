@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W8-EX-04",
+  "role": "coder",
+  "module": "Isd_extremadura_inheritance_personal",
+  "thresholds_verified": [
+    "$0.00",
+    "$500,000.00",
+    "33 %",
+    "50 %",
+    "65 %",
+    "$60,000.00",
+    "$120,000.00",
+    "$180,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_EXTREMADURA 16, CCAA_EXTREMADURA 17, CCAA_EXTREMADURA 18",
+      "summary": "Se sustituye el importe estatal por parentesco en los grupos habilitados. La pensión garantiza el tramo inferior y la curatela representativa previa prevalece sobre la prueba ordinaria.",
+      "adr": "084"
+    },
+    {
+      "article": "ISD_29_1987 20",
+      "summary": "El bloque Markdown conserva el intervalo 326–386 íntegro para que Catala trate la nota de la línea 380 como texto. Se cotejó el intervalo completo byte a byte con la fuente.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/isd_extremadura_inheritance_personal.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_extremadura_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

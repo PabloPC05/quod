@@ -1,0 +1,52 @@
+{
+  "ticket_id": "W8-CT-17",
+  "role": "coder",
+  "module": "Isd_cataluna_inheritance_repeat",
+  "thresholds_verified": [
+    "$0.00",
+    "10 años",
+    "1 año",
+    "5 años",
+    "50 %",
+    "30 %",
+    "10 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 631-29",
+      "summary": "El 50 % se aplica en el año natural siguiente. Se comprueban el quinto y el décimo aniversario con sus días adyacentes. En el mismo año solo se compara la cuota ya satisfecha. El porcentaje temporal recae sobre el remanente exacto.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_inheritance_repeat.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend ocaml src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend python src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --build-dir \"$D/build\" --backend c src/ccaa/tests/test_isd_cataluna*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

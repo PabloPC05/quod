@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W8-IB-01",
+  "role": "oracle",
+  "module": "Isd_illes_balears_succession_titles",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 56, CCAA_ILLES_BALEARS 57, CCAA_ILLES_BALEARS 59",
+      "summary": "Los pactos de los títulos II y III dan acceso por separado al régimen sucesorio. El ámbito de la sección exige tanto derecho civil balear como competencia autonómica.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_illes_balears_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

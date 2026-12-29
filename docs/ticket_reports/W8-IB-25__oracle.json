@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W8-IB-25",
+  "role": "oracle",
+  "module": "Isd_illes_balears_donation_tariff",
+  "thresholds_verified": [
+    "$0.00",
+    "$8,000.00",
+    "$16,000.00",
+    "$24,000.00",
+    "$32,000.00",
+    "$40,000.00",
+    "$48,000.00",
+    "$56,000.00",
+    "$64,000.00",
+    "$72,000.00",
+    "$80,000.00",
+    "$120,000.00",
+    "$160,000.00",
+    "$240,000.00",
+    "$400,000.00",
+    "$800,000.00",
+    "$2,000,000.00",
+    "$4,000,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "51, 52",
+      "summary": "Arts. 51 y 52. Los céntimos contiguos a cada corte conservan la cuota publicada al redondear. Sobre una íntegra de 6.800 €, el paso de 1 a 1,05 genera 340 € de diferencia. A un céntimo del corte se corrigen 339,99 €.",
+      "adr": "084"
+    },
+    {
+      "article": "51, 52",
+      "summary": "La matriz separa las dos columnas de III. Se excluyen del patrimonio los bienes acumulados ya gravados y se corrige el salto antes de imputar la cuota a la base actual.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I . test_isd_illes_balears_donation_tariff_oracle.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_illes_balears_{donation_{base,bonus,business,farm,heritage,home,partition,retention,startup,tariff,tax},inheritance_{bonus,tax}}{,_oracle}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_illes_balears_{donation_{base,bonus,business,farm,heritage,home,partition,retention,startup,tariff,tax},inheritance_{bonus,tax}}{,_oracle}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_illes_balears_{donation_{base,bonus,business,farm,heritage,home,partition,retention,startup,tariff,tax},inheritance_{bonus,tax}}{,_oracle}.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

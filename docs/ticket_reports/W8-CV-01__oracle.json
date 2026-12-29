@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W8-CV-01",
+  "role": "oracle",
+  "module": "Isd_comunitat_valenciana_filing_and_relationship",
+  "thresholds_verified": [
+    "6 meses",
+    "1 mes"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 12 ter, CCAA_COMUNITAT_VALENCIANA 12 quáter",
+      "summary": "Se distinguen fecha del acto, firmeza y consolidación, con ajuste al último día del mes de destino. Se exige tanto registro como vínculo acreditado para pasar al grupo II.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA 12 quáter",
+      "summary": "En Breach29, Breach30 y Breach31 se conserva el grupo civil IV. No se acredita la unión ni la inscripción exigidas para equiparar a la pareja a un cónyuge. Las fechas y los plazos se mantienen.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_isd_{castilla_la_mancha,comunitat_valenciana}_*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W8-CL-02",
+  "role": "coder",
+  "module": "Isd_castilla_y_leon_inheritance_assets",
+  "thresholds_verified": [
+    "$0.00",
+    "10 años",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CASTILLA_Y_LEON 14, CCAA_CASTILLA_Y_LEON 15",
+      "summary": "El expediente acredita la inscripción del bien y la entidad cesionaria. Se agregan solo las prestaciones excluidas del IRPF antes de redondear. La concurrencia de víctimas activa una única reducción sobre la base positiva. Se comprueban por separado 0,02 + 0,03, 0,03 + 0,03 y 0,30 + 0,30 euros para detectar redondeos por prestación.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/isd_castilla_y_leon_inheritance_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_castilla_y_leon_inheritance_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_castilla_y_leon_inheritance_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_castilla_y_leon_inheritance_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "catala interpret --whole-program -I src/isd/2026 -I src/ccaa/2026/castilla_y_leon -I src/ccaa/2026/la_rioja -I src/core src/ccaa/tests/test_isd_castilla_y_leon_inheritance_assets.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_castilla_y_leon_inheritance_assets.catala_en.md); do catala interpret --whole-program -I src/isd/2026 -I src/ccaa/2026/castilla_y_leon -I src/ccaa/2026/la_rioja -I src/core -s \"$scope\" src/ccaa/tests/test_isd_castilla_y_leon_inheritance_assets.catala_en.md 2>&1 | grep -q \"Assertion failed\" || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

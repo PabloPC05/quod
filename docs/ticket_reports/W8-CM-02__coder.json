@@ -1,0 +1,58 @@
+{
+  "ticket_id": "W8-CM-02",
+  "role": "coder",
+  "module": "Isd_castilla_la_mancha_inheritance_reductions",
+  "thresholds_verified": [
+    "$0.00",
+    "5 años",
+    "1 mes",
+    "4 años",
+    "33 %",
+    "65 %",
+    "$125,000.00",
+    "$225,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CASTILLA_LA_MANCHA 14, CCAA_CASTILLA_LA_MANCHA 15",
+      "summary": "El 4 % recae en el valor original afecto. El saldo descuenta por separado la empresa estatal y la discapacidad mejorada y suma las bases previas después del suelo cero.",
+      "adr": "082"
+    },
+    {
+      "article": "CCAA_CASTILLA_LA_MANCHA 14, CCAA_CASTILLA_LA_MANCHA 15",
+      "summary": "Los plazos y circunstancias sin fechas de entrada se acreditan mediante los indicadores e importes del contrato. Las pruebas ejercitan esos datos y el efecto de perder el beneficio. El cálculo de intereses queda fuera del módulo.",
+      "adr": "082"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/isd_castilla_la_mancha_inheritance_reductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_castilla_la_mancha_inheritance_reductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_castilla_la_mancha_inheritance_reductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_castilla_la_mancha_inheritance_reductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

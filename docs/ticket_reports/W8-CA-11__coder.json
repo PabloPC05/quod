@@ -1,0 +1,62 @@
+{
+  "ticket_id": "W8-CA-11",
+  "role": "coder",
+  "module": "Isd_canarias_donation_home",
+  "thresholds_verified": [
+    "$0.00",
+    "35 años",
+    "33 %",
+    "65 %",
+    "$24,040.00",
+    "$25,242.00",
+    "$26,444.00",
+    "85 %",
+    "90 %",
+    "95 %",
+    "6 meses",
+    "2 años",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CANARIAS 26 ter",
+      "summary": "El saldo agregado se limita antes de multiplicar según la banda acreditada de discapacidad. Para obras se comprueba la terminación en dos años y la ausencia de interrupción imputable. La permanencia se acredita desde compra o fin de obras.",
+      "adr": "083"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_canarias*.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/isd_canarias_donation_home.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "for scope in $(sed -n 's/^declaration scope \\(Reject_[A-Za-z0-9_]*\\):$/\\1/p' src/ccaa/tests/test_isd_canarias_donation_home.catala_en.md); do catala interpret --whole-program --stdlib=_build/libcatala -I src/isd/2026 -I src/ccaa/2026/canarias -I src/core -s \"$scope\" src/ccaa/tests/test_isd_canarias_donation_home.catala_en.md 2>&1 | grep -q 'Assertion failed' || exit 1; done",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

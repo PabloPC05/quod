@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W8-IB-24",
+  "role": "coder",
+  "module": "Isd_illes_balears_donation_base",
+  "thresholds_verified": [
+    "$0.00",
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_ILLES_BALEARS 40",
+      "summary": "Se resta una sola vez cada concepto compatible y el remanente estatal. Se calculan las tres salidas desde la base exacta. La lista se recibe filtrada por el plazo de tres años y se prueba vacía, unitaria y múltiple. El artículo 20 LISD se conserva como bloque de texto por la directiva Markdown de su nota.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk typecheck --build-dir \"$D/build\"",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c --build-dir \"$D/suites\" src/ccaa/tests/test_isd_illes_balears_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/isd_illes_balears_donation_base.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}

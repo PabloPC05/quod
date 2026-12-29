@@ -1,0 +1,47 @@
+{
+  "ticket_id": "W8-CT-26",
+  "role": "coder",
+  "module": "Isd_cataluna_donation_heritage",
+  "thresholds_verified": [
+    "$0.00",
+    "95 %",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_CATALUNA_PRE2027_A 632-14, CCAA_CATALUNA_PRE2027_A 632-15",
+      "summary": "El expediente acredita cónyuge o descendiente, calificación del bien y mantenimiento durante cinco años con la salvedad de fallecimiento. La adquisición pública gratuita se admite como alternativa de permanencia.",
+      "adr": "084"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/isd_cataluna_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_isd_cataluna_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_isd_cataluna_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_isd_cataluna_donation_heritage.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok"
+    }
+  ]
+}
