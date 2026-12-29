@@ -45,6 +45,7 @@
               (pkgs.python3.withPackages (
                 ps: [
                   ps.hypothesis
+                  ps.xmlschema
                   ps.pymupdf
                   ps.pytest
                   # `pytest -n auto` en `tests/fuzzing/`: reparte los tests

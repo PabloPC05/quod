@@ -1,0 +1,3 @@
+# Originales de la AEAT. Conservar sus bytes, incluidos CRLF y la codificación.
+*.xsd binary
+*.properties binary
