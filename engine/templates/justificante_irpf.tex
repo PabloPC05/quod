@@ -1,21 +1,34 @@
-\documentclass[10pt,a4paper]{article}
-\usepackage[margin=19mm,headheight=14pt]{geometry}
+\documentclass[11pt,a4paper]{article}
+% La identificación automática del PDF depende del directorio de compilación.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfvariable\pdfvariable suppressoptionalinfo 512\relax\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\usepackage[margin=20mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern,textcomp,booktabs,longtable,array,xcolor}
-\definecolor{ink}{HTML}{15334B}
-\definecolor{teal}{HTML}{006961}
-\renewcommand{\familydefault}{\sfdefault}
-\pagestyle{myheadings}
-\markright{\textcolor{teal}{\textbf{QUOD}\quad /\quad IRPF\quad /\quad MODELO 100}}
+\usepackage{lmodern,textcomp,booktabs,longtable,array,fancyhdr}
+\usepackage[table]{xcolor}
+\definecolor{ink}{HTML}{20354A}
+\definecolor{accent}{HTML}{185D61}
+\definecolor{shade}{HTML}{EBF3F3}
+\definecolor{pale}{HTML}{F4F7F9}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{accent}\bfseries IRPF 2025\quad / \quad MODELO 100}
+\fancyhead[R]{\sffamily\small\color{ink}Memoria justificativa}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Quod \quad / \quad Tributación individual}
+\fancyfoot[R]{\sffamily\footnotesize Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.2pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlength{\tabcolsep}{4pt}
-\setlength{\LTpre}{4pt}
+\setlength{\LTpre}{5pt}
 \setlength{\LTpost}{5pt}
-\renewcommand{\arraystretch}{1.32}
-\newcommand{\chaptertitle}[1]{{\color{ink}\LARGE\bfseries #1\par}\medskip}
-\newcommand{\subtitle}[1]{{\color{teal}\large\bfseries #1\par}\nopagebreak}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\emergencystretch}{2em}
+\newcommand{\chaptertitle}[1]{{\sffamily\raggedright\color{ink}\LARGE\bfseries #1\par}\medskip}
+\newcommand{\subtitle}[1]{\medskip{\sffamily\raggedright\color{accent}\large\bfseries #1\par}\nopagebreak}
 \newcommand{\digest}[1]{{\footnotesize\ttfamily #1}}
 \begin{document}
 \color{ink}
