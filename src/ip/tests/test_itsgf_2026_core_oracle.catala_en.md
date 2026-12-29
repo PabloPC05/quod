@@ -35,7 +35,8 @@ scope Test_ItsgfNetBase_NegativeNetWealth_Oracle:
       -- attributed_share: 1.0
     }
   assertion (res.net_wealth = -$110,000.00)
-  assertion (res.taxable_base = -$110,000.00)
+  # Conforme a ADR 003 §4.1 y art. 3.Ocho.1 L38/2022, la base imponible tiene suelo legal de 0 €.
+  assertion (res.taxable_base = $0.00)
 
 #[test]
 declaration scope Test_ItsgfLiquidable_Minimum_Oracle:
