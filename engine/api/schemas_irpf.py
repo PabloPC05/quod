@@ -6,6 +6,15 @@ from typing import Annotated, ClassVar, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
+from mcp_server import DECLARANTE_SCHEMA
+
+WORK_ROOT_DESCRIPTION = (
+    'work_root es el directorio autorizado para leer y generar archivos. Las rutas relativas parten de él. '
+    'La API usa --work-root y el MCP usa QUOD_MCP_ROOT. Por defecto es el directorio de trabajo. '
+    'Para compartir la raíz del MCP, inicia la API con --work-root "$QUOD_MCP_ROOT".'
+)
+DECLARANTE_DESCRIPTION = "Ruta al archivo dentro de work_root. " + DECLARANTE_SCHEMA["description"]
+
 
 def law(article: str, meaning: str, default=..., *, statute="LIRPF", **kwargs):
     return Field(default, description=f"BOE · {statute}, art. {article}. {meaning}", **kwargs)
@@ -38,7 +47,7 @@ Modality = Literal["NotInFamilyUnit", "SpousesModality", "ParentAndChildrenModal
 
 class Quotation(Input):
     page: Positive = proof("Página del PDF, desde 1.")
-    raw_quote: str = proof("Cita literal con los importes, texto sin reformular.", min_length=1)
+    raw_quote: str = proof("Cita literal con los importes. Solo se normalizan espacios y saltos de línea.", min_length=1)
     currency: Literal["EUR"] = proof("Código de divisa de los importes transcritos.", "EUR")
 
 
@@ -99,7 +108,7 @@ class ReadSession(Input):
     perfil: Literal["asalariado"] = law("17.1", "Perfil de rendimientos del trabajo.")
     residente: StrictBool = law("9.1", "Residencia fiscal en España, debe ser verdadero.")
     otras_rentas: list[str] = law("6.2", "Lista vacía solo si no existen otras rentas.", max_length=0)
-    declarante: str = law("96.1", "Ruta local al JSON de identificación.", min_length=1)
+    declarante: str = law("96.1", DECLARANTE_DESCRIPTION, min_length=1)
     documentos: list[str] = proof("Rutas dentro de work_root, en orden de alias.", min_length=1)
     propuestas: dict[str, list[Proposal]] | None = proof(
         "Partidas por alias documento-N.pdf, con N desde 1 en documentos. Requiere el PDF original.", None)

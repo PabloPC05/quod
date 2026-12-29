@@ -26,7 +26,10 @@ def install_auth(app: FastAPI, token: str | None) -> None:
         if request.scope["path"].startswith("/v1/"):
             values = request.headers.getlist(HEADER)
             if len(values) != 1 or not values[0].isascii() or not secrets.compare_digest(values[0], token):
-                return JSONResponse({"detail": "Token de API ausente o incorrecto"}, status_code=401)
+                return JSONResponse(
+                    {"detail": f"Token de API ausente o incorrecto en la cabecera {HEADER}."},
+                    status_code=401, headers={"WWW-Authenticate": HEADER},
+                )
             response = await call_next(request)
             response.headers["Cache-Control"] = "no-store"
             return response

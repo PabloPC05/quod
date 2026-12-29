@@ -14,7 +14,13 @@ scripts/clerk_slot.sh clerk build
 python3 -m engine.api --host 127.0.0.1 --port 8765 --work-root "$HOME/quod-privado"
 ```
 
-El directorio debe existir. Sin `--work-root` se usa el directorio actual. El arranque admite
+El directorio `work_root` debe existir. Es la raíz autorizada para leer justificantes y guardar
+resultados. Las rutas relativas parten de ella. La API la recibe mediante `--work-root` y el MCP
+mediante `QUOD_MCP_ROOT`. Ambos usan por defecto el directorio de trabajo. Si ya tienes definida
+la variable del MCP, inicia la API con `--work-root "$QUOD_MCP_ROOT"` para compartir la raíz.
+Las rutas que salgan de ella, incluso mediante enlaces simbólicos, se rechazan.
+
+El arranque admite
 `127.0.0.1`, `::1` y `localhost` (resuelto a `127.0.0.1`). Usa un proceso por titular, sin proxy
 ni reenvío de puertos. Para integrar en Python, importa `create_app` de `engine.api` y pasa
 `work_root=Path(...)` y, opcionalmente, `token=...`. Si usas otro servidor ASGI, configura
@@ -30,7 +36,7 @@ expediente) fuera de las URL, el historial y los registros.
 | `/health` | Local | Estado del servicio, versión y número de módulos de la matriz |
 | `/openapi.json` | Local | Contrato OpenAPI 3.1, tipos, unidades, artículos y opciones |
 | `/docs`, `/redoc` | Local | Documentación interactiva y de consulta |
-| `/v1/esquemas` | Con token | Rutas instaladas, parámetros obligatorios y cobertura global |
+| `/v1/esquemas` | Con token | Rutas, parámetros, cobertura, esquema de identidad (`declarante_schema`) y configuración de `work_root` sin revelar la ruta |
 
 El recuento procede de [la matriz](COVERAGE.md). `auditado` indica auditoría registrada y
 `validado_aeat` exige además el contraste oficial de la sección 3 de [AGENTS.md](../AGENTS.md).
@@ -82,19 +88,32 @@ print(response.json()["resultado"])
 
 ## Expediente individual de 2025
 
-El [contrato documental del MCP](MCP_SERVER.md) detalla los cinco campos del JSON de identidad,
-las tablas admitidas y los límites del perfil. El cortafuegos exige los justificantes originales
+Guarda `declarante.json` dentro de `work_root` e indica su ruta en `declarante`. El archivo debe
+contener un objeto JSON con exactamente cinco campos, todos cadenas de texto no vacías.
+
+| Campo | Valor |
+| --- | --- |
+| `nif` | NIF válido del titular |
+| `apellidos_nombre` | Apellidos y nombre del titular |
+| `fecha_nacimiento` | Fecha `YYYY-MM-DD` hasta el 31 de diciembre de 2025 |
+| `sexo` | `"H"` o `"M"` |
+| `estado_civil` | `"1"`, `"2"`, `"3"` o `"4"` entre comillas |
+
+El [contrato documental del MCP](MCP_SERVER.md) detalla las tablas admitidas y los límites
+del perfil. El cortafuegos exige los justificantes originales
 incluso si la IA propone todas las partidas de un PDF. Usa la misma instancia de `client` del
 ejemplo anterior y conserva las respuestas localmente.
 
 1. Envía el borrador a `2025/sesiones/leer`. Cada alias cuenta desde 1 entre **todos** los
-   documentos. La cita debe figurar literalmente en la página indicada. El motor contrasta las
-   cifras y los totales y comprueba la coherencia de las partidas.
+   documentos. La cita `raw_quote` debe figurar literalmente en la página indicada. Al comparar
+   se ignoran los blancos exteriores y cada secuencia de espacios, tabulaciones o saltos de línea
+   equivale a un espacio. Conserva la puntuación y cada importe tal como aparece en el PDF.
+   El motor comprueba las filas originales, las cifras, los totales y la coherencia de las partidas.
 
 ```python
 draft = client.post("2025/sesiones/leer", json={
     "ccaa": "Madrid", "perfil": "asalariado", "residente": True, "otras_rentas": [],
-    "declarante": "titular.json", "documentos": ["sueldo.json", "banco.pdf"],
+    "declarante": "declarante.json", "documentos": ["sueldo.json", "banco.pdf"],
     "propuestas": {"documento-2.pdf": [{
         "kind": "interest_income", "page": 1,
         "raw_quote": "Abono de intereses en cuenta  100,00  Ret. IRPF  14,00",
@@ -127,7 +146,11 @@ Contienen datos sensibles sin cifrar. Elimínalos cuando ya no hagan falta.
 
 ## Errores y verificación
 
-El servicio responde 401 ante un token ausente o incorrecto, 404 para sesión desconocida,
+Si falta el token o es incorrecto, la respuesta 401 indica la cabecera `X-Quod-Token` en
+`detail` y devuelve `WWW-Authenticate: X-Quod-Token`. Si recibes `declarante_invalido` (422),
+revisa los cinco campos de `declarante_schema` en `GET /v1/esquemas`. El mensaje omite los datos del titular.
+
+El servicio responde 404 para sesión desconocida,
 409 ante dudas o falta de confirmación, 422 para datos incompatibles, 501 para Gipuzkoa
 y 503 si falta el backend Catala. En errores del cortafuegos consulta `detail.codigo` y
 `detail.mensaje`. El estado de `/health` permite descubrir el contrato incluso antes de compilar.

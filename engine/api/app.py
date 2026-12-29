@@ -13,7 +13,7 @@ import trust_budget
 import vertical_catala
 import vertical_coverage
 
-from . import routes_irpf
+from . import routes_irpf, schemas_irpf
 from .auth import api_key, install_auth
 
 
@@ -50,7 +50,8 @@ def create_app(*, token: str | None = None, work_root: Path | None = None) -> Fa
     v1 = APIRouter(prefix="/v1", dependencies=[Security(api_key)],
                    responses={401: {"description": "Se requiere X-Quod-Token."}})
 
-    @v1.get("/esquemas", summary="Operaciones registradas y cobertura global de la matriz")
+    @v1.get("/esquemas", summary="Operaciones registradas y cobertura global de la matriz",
+            description="Incluye el contrato de declarante.json en declarante_schema y la configuración de work_root.")
     def schemas():
         spec = app.openapi()
         operations = []
@@ -70,7 +71,8 @@ def create_app(*, token: str | None = None, work_root: Path | None = None) -> Fa
                                    "modulos_de_referencia": {
                                        module: states.get(module) for module in routes_irpf.REFERENCE_MODULES.get(path, ())
                                    }})
-        return {"cobertura": dict(coverage), "endpoints": operations}
+        return {"cobertura": dict(coverage), "endpoints": operations,
+                "declarante_schema": mcp_server.DECLARANTE_SCHEMA, "work_root": schemas_irpf.WORK_ROOT_DESCRIPTION}
 
     v1.include_router(routes_irpf.router)
     app.include_router(v1)

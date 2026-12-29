@@ -56,7 +56,8 @@ def _operation():
         raise HTTPException(422, "No se ha podido leer o escribir el archivo local") from None
 
 
-@router.post(SESSIONS + "/leer", summary="Verificar documentos y propuestas sin liquidar")
+@router.post(SESSIONS + "/leer", summary="Verificar documentos y propuestas sin liquidar",
+             description=f"{s.WORK_ROOT_DESCRIPTION}\n\n`declarante` · {s.DECLARANTE_DESCRIPTION}")
 def read(request: Request, body: s.ReadSession) -> s.Draft:
     state = request.app.state
     args = body.model_dump(mode="json", exclude_none=True)

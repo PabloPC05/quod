@@ -37,6 +37,21 @@ SCOPE = ("IRPF 2025 individual, asalariado residente en Madrid o Galicia. "
          "Salario, cuentas, dividendos, fondos, plan individual, una ganancia de acciones cotizadas, "
          "donativos fuera de Ley 49/2002, alquiler comercial anual sin gastos y un menor solo en Madrid.")
 STRING = {"type": "string", "minLength": 1}
+_DECLARANTE_FIELDS = {
+    "nif": {**STRING, "description": "NIF válido del titular."},
+    "apellidos_nombre": STRING,
+    "fecha_nacimiento": {**STRING, "format": "date", "description": "YYYY-MM-DD, hasta 2025-12-31."},
+    "sexo": {"type": "string", "enum": ["H", "M"]},
+    "estado_civil": {"type": "string", "enum": ["1", "2", "3", "4"]},
+}
+DECLARANTE_SCHEMA = {
+    "type": "object", "properties": _DECLARANTE_FIELDS,
+    "required": list(_DECLARANTE_FIELDS), "additionalProperties": False,
+    "description": (
+        'declarante.json exige exactamente cinco campos de texto no vacíos. Revisa nif, apellidos_nombre, '
+        'fecha_nacimiento (YYYY-MM-DD), sexo ("H" o "M") y estado_civil (cadena "1", "2", "3" o "4").'
+    ),
+}
 SESSION = {"session_id": STRING}
 CONFIRMED = {**SESSION, "confirmation_token": STRING}
 
@@ -56,7 +71,7 @@ TOOLS = {
          "perfil": {"type": "string", "enum": ["asalariado"]},
          "residente": {"type": "boolean", "enum": [True]},
          "otras_rentas": {"type": "array", "maxItems": 0, "items": STRING},
-         "declarante": {**STRING, "description": "Ruta al JSON local de identificación, según docs/MCP_SERVER.md."},
+         "declarante": {**STRING, "description": "Ruta local. " + DECLARANTE_SCHEMA["description"]},
          "documentos": {"type": "array", "items": STRING, "minItems": 1}},
     ),
     "confirmar_datos": _tool(
@@ -109,16 +124,20 @@ def _read(root: Path, relative: str, extensions: tuple[str, ...]) -> tuple[str, 
 
 
 def _identity(data: bytes, region: str):
-    fields = _json(data)
-    if not isinstance(fields, dict) or set(fields) != {
-        "nif", "apellidos_nombre", "sexo", "estado_civil", "fecha_nacimiento",
-    } or not all(isinstance(v, str) and v.strip() for v in fields.values()):
-        raise Rejection("declarante_invalido", "Revisa los cinco campos del JSON de identificación.")
-    birth = date.fromisoformat(fields.pop("fecha_nacimiento"))
-    identity = modelo.Identificacion(**fields)
-    if (birth > date(2025, 12, 31) or not valid_nif(identity.nif)
-            or identity.sexo not in ("H", "M") or identity.estado_civil not in ("1", "2", "3", "4")):
-        raise Rejection("declarante_invalido", "Revisa la identificación y la fecha de nacimiento.")
+    try:
+        fields = _json(data)
+        if (not isinstance(fields, dict) or fields.keys() != _DECLARANTE_FIELDS.keys()
+                or not all(isinstance(v, str) and v.strip() for v in fields.values())):
+            raise ValueError
+        day = fields.pop("fecha_nacimiento")
+        birth = date.fromisoformat(day)
+        identity = modelo.Identificacion(**fields)
+        if (day != birth.isoformat() or birth > date(2025, 12, 31) or not valid_nif(identity.nif)
+                or identity.sexo not in _DECLARANTE_FIELDS["sexo"]["enum"]
+                or identity.estado_civil not in _DECLARANTE_FIELDS["estado_civil"]["enum"]):
+            raise ValueError
+    except (ValueError, RecursionError):
+        raise Rejection("declarante_invalido", DECLARANTE_SCHEMA["description"]) from None
     return identity, Individual2025(region, birth)
 
 
@@ -206,6 +225,28 @@ _PROPOSAL_LABELS = {
 }
 
 
+def _literal_quote(text: str, raw_quote: str) -> str | None:
+    """Normaliza los blancos al buscar y conserva las filas originales para contar importes."""
+    if raw_quote in text:
+        return raw_quote
+    needle = " ".join(raw_quote.split())
+    start = " ".join(text.split()).find(needle)
+    if start < 0:
+        return None
+    # Trasladar los dos extremos de la coincidencia al texto original, sin ampliar la cita.
+    end = start + len(needle)
+    offset = 0
+    first = None
+    for word in re.finditer(r"\S+", text):
+        limit = offset + len(word[0])
+        if offset <= start < limit:
+            first = word.start() + start - offset
+        if first is not None and end <= limit:
+            return text[first:word.end() - (limit - end)]
+        offset = limit + 1
+    return None
+
+
 def _proposed_pdf(document, proposals):
     """La IA solo transcribe. La identidad del archivo y las comprobaciones son locales."""
     ownership = _ownership(document)
@@ -218,10 +259,11 @@ def _proposed_pdf(document, proposals):
         row = ingest.record_from_dict(data, file_sha256=document.file_sha256,
                                       file_name=document.file_name, extractor_layer="geometric")
         ref = row.provenance
-        quote = ref.raw_quote
-        if (ref.page > len(document.pages) or not document.pages[ref.page - 1].has_text_layer
-                or quote not in document.pages[ref.page - 1].text):
+        page = document.pages[ref.page - 1] if ref.page <= len(document.pages) else None
+        quote = _literal_quote(page.text, ref.raw_quote) if page and page.has_text_layer else None
+        if not quote:
             raise Rejection("propuestas_invalidas", "La cita no figura en la página indicada.")
+        row = replace(row, provenance=replace(ref, raw_quote=quote))
         if row.KIND not in _PROPOSAL_LABELS:
             outside("Tipo de propuesta fuera de alcance.")
         # La coherencia de ingesta formula la pregunta cuando contradice la categoría.

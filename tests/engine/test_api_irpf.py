@@ -1,5 +1,6 @@
 """Contrato HTTP real con datos sintéticos. Requiere clerk build para las liquidaciones."""
 
+import json
 import os
 import stat
 import subprocess
@@ -26,6 +27,7 @@ pytestmark = pytest.mark.synthetic_non_decisional
 BASE = "/v1/irpf/"
 SESSIONS = BASE + "2025/sesiones/"
 HEADERS = {"X-Quod-Token": "token-local-de-prueba"}
+IDENTITY_FIELDS = {"nif", "apellidos_nombre", "fecha_nacimiento", "sexo", "estado_civil"}
 WORK = {"birth_date": "1990-01-01", "gross_employment_cents": 3_000_000}
 
 
@@ -55,6 +57,9 @@ def test_discovery_token_and_openapi(tmp_path, monkeypatch, capsys):
             for headers in ({}, HEADERS):
                 result = client.request(method, path, headers=headers, content=b"{")
                 assert result.status_code == 401 and token not in result.text
+                assert result.headers["WWW-Authenticate"] == "X-Quod-Token"
+                assert "X-Quod-Token" in result.json()["detail"]
+                assert HEADERS["X-Quod-Token"] not in result.text
     models = schema["components"]["schemas"]
     salary = models["Irpf2025"]["properties"]["gross_employment_cents"]
     assert all(term in salary["description"] for term in ("BOE", "17.1", "céntimos"))
@@ -66,6 +71,25 @@ def test_discovery_token_and_openapi(tmp_path, monkeypatch, capsys):
     assert direct["modulos_de_referencia"]["State_gross_tax_2025"] == "validado_aeat"
     assert direct["modulos_de_referencia"]["Real_estate_income_2025"] == "auditado"
     assert {row["ruta"] for row in summary["endpoints"]} == {p for p in schema["paths"] if p.startswith("/v1/")}
+
+
+def test_read_contract(client, tmp_path):
+    summary = client.get("/v1/esquemas").json()
+    schema = summary["declarante_schema"]
+    assert set(schema["required"]) == schema["properties"].keys() == IDENTITY_FIELDS
+    assert schema["additionalProperties"] is False
+    assert all(field["type"] == "string" for field in schema["properties"].values())
+    assert schema["properties"]["fecha_nacimiento"]["format"] == "date"
+    assert schema["properties"]["sexo"]["enum"] == ["H", "M"]
+    assert schema["properties"]["estado_civil"]["enum"] == ["1", "2", "3", "4"]
+    spec = client.get("/openapi.json").json()
+    operation = spec["paths"][SESSIONS + "leer"]["post"]["description"]
+    field = spec["components"]["schemas"]["ReadSession"]["properties"]["declarante"]
+    for description in (field["description"], operation):
+        assert all(key in description for key in IDENTITY_FIELDS | {"YYYY-MM-DD"})
+    for description in (summary["work_root"], operation):
+        assert all(term in description for term in ("work_root", "--work-root", "QUOD_MCP_ROOT", "directorio de trabajo"))
+        assert str(tmp_path) not in description
 
 
 def test_environment_token(tmp_path, monkeypatch, capsys):
@@ -151,6 +175,49 @@ def test_confirm_calculate_xml_and_report(client, tmp_path, proposal, region):
     for operation in ("calcular", "xml", "justificante"):
         response = client.post(prefix + operation, json=args if operation == "justificante" else credential)
         assert response.status_code == 409 and credential["confirmation_token"] not in response.text
+
+
+@pytest.mark.parametrize("changes", [
+    {"estado_civil": 1}, {"estado_civil": "5"}, {"sexo": "X"},
+    {"fecha_nacimiento": "1980-02-31"}, {"fecha_nacimiento": "19800305"},
+    {"campo_privado": "secreto"},
+])
+def test_invalid_identity_is_actionable_and_private(client, tmp_path, case, changes):
+    path = tmp_path / case["declarante"]
+    path.write_text(json.dumps({**json.loads(path.read_text()), **changes}))
+    response = client.post(SESSIONS + "leer", json=case)
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert detail["codigo"] == "declarante_invalido"
+    assert all(key in detail["mensaje"] for key in IDENTITY_FIELDS | {"cadena", '"1"', '"2"', '"3"', '"4"'})
+    for secret in ("00000000T", "PRUEBA FICTICIA", "1980", "campo_privado", "secreto", str(tmp_path)):
+        assert secret not in response.text
+
+
+def test_quote_whitespace_preserves_literal_evidence(client, proposal):
+    row, = proposal["propuestas"]["documento-2.pdf"]
+    row["raw_quote"] = "  Certificado fiscal 2025 Abono de  intereses\nen cuenta\t100,00   Ret. IRPF\n14,00\n"
+    draft = client.post(SESSIONS + "leer", json=proposal).raise_for_status().json()
+    question, = draft["preguntas"]
+    preview = client.post(SESSIONS + draft["session_id"] + "/confirmar", json={
+        "confirmado": False, "respuestas": {question["question_id"]: "si"}})
+    assert preview.status_code == 200
+    interest, = [item for item in preview.json()["partidas"] if item["tipo"] == "interest_income"]
+    assert interest["centimos"] == {"gross_cents": 10000, "withholding_cents": 1400}
+
+    for changes, code in [
+        ({"gross_cents": 10001}, "fuera_de_alcance"),
+        ({"withholding_cents": None}, "fuera_de_alcance"),
+        ({"raw_quote": "Abono de intereses en cuenta\n100,00", "withholding_cents": None}, "fuera_de_alcance"),
+        ({"raw_quote": row["raw_quote"].replace("100,00", "100,01"), "gross_cents": 10001}, "propuestas_invalidas"),
+        ({"raw_quote": row["raw_quote"].replace("Ret.", "Ret")}, "propuestas_invalidas"),
+    ]:
+        body = dict(proposal, propuestas={"documento-2.pdf": [dict(row, **changes)]})
+        response = client.post(SESSIONS + "leer", json=body)
+        assert response.status_code == 422 and response.json()["detail"]["codigo"] == code
+    proposal["propuestas"]["documento-2.pdf"].append(dict(row))
+    duplicate = client.post(SESSIONS + "leer", json=proposal)
+    assert duplicate.status_code == 422 and duplicate.json()["detail"]["codigo"] == "fuera_de_alcance"
 
 
 def test_firewall_and_work_root(client, proposal, tmp_path):
