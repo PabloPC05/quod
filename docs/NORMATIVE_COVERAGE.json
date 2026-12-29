@@ -2269,8 +2269,8 @@
       "ccaa": null,
       "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
       "counts": {
-        "auditado": 13,
-        "auditado_with_auditor_report": 12,
+        "auditado": 4,
+        "auditado_with_auditor_report": 3,
         "computational": 197,
         "contrastado": 0,
         "en_curso": 0,
@@ -2283,7 +2283,7 @@
         "pendiente_without_module": 183,
         "planned_only": 0,
         "total": 213,
-        "validado_aeat": 1,
+        "validado_aeat": 10,
         "with_effective_catala": 14,
         "with_module": 14
       },
@@ -2313,8 +2313,8 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 36,
-        "auditado_with_auditor_report": 36,
+        "auditado": 18,
+        "auditado_with_auditor_report": 18,
         "computational": 230,
         "contrastado": 0,
         "en_curso": 0,
@@ -2327,7 +2327,7 @@
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
-        "validado_aeat": 9,
+        "validado_aeat": 27,
         "with_effective_catala": 45,
         "with_module": 45
       },
@@ -2949,12 +2949,12 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 50,
+        "auditado": 38,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 7
+        "validado_aeat": 19
       },
       "modules_in_src": 57,
       "modules_progress_bar": "████████████████████",
@@ -2963,11 +2963,11 @@
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 82,
+        "auditado": 55,
         "contrastado": 0,
         "en_curso": 0,
         "pendiente": 0,
-        "validado_aeat": 11
+        "validado_aeat": 38
       },
       "precepts_in_wave_scope": 93,
       "precepts_progress_bar": "████████████████████",
@@ -26346,7 +26346,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_taxable_base",
               "module_path": "src/lis/2026/lis_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -26356,7 +26356,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "be474b6d7c06a519d6c95cae43558328968faadd71935b9d4c1139e7b391ca2a",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Concepto y determinación de la base imponible."
         },
         "art-11": {
@@ -26395,7 +26395,7 @@
             },
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_taxable_base",
               "module_path": "src/lis/2026/lis_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -26417,7 +26417,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_value_corrections",
               "module_path": "src/lis/2026/lis_value_corrections.catala_en.md",
               "ticket_ids": [
@@ -26427,7 +26427,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9dc5b7f7c05fb9ebdc7f658e93ea211a16aeae60ac4c58a1fcbc04f98b62b23d",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Correcciones de valor: amortizaciones."
         },
         "art-13": {
@@ -26439,7 +26439,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_value_corrections",
               "module_path": "src/lis/2026/lis_value_corrections.catala_en.md",
               "ticket_ids": [
@@ -26449,7 +26449,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "802cf4ec15a8889e4055cd3c847d13ae6b7eb308a8e8cb6d2ff231a989ed4aa1",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Correcciones de valor: pérdida por deterioro del valor de los elementos patrimoniales."
         },
         "art-14": {
@@ -26505,7 +26505,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_related_party_transactions",
               "module_path": "src/lis/2026/lis_related_party_transactions.catala_en.md",
               "ticket_ids": [
@@ -26515,7 +26515,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "28ee15b7592e421484b3b0661a05ef6e4f5c5296bf5a361f9419ebc18c3da224",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Limitación en la deducibilidad de gastos financieros."
         },
         "art-17": {
@@ -26527,7 +26527,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_related_party_transactions",
               "module_path": "src/lis/2026/lis_related_party_transactions.catala_en.md",
               "ticket_ids": [
@@ -26537,7 +26537,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "818a16c899c6c0b6678243114dfe195593900cb032b1dfcc310c9ccbd13f2ea3",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Regla general y reglas especiales de valoración en los supuestos de transmisiones lucrativas y societarias."
         },
         "art-18": {
@@ -26549,7 +26549,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_related_party_transactions",
               "module_path": "src/lis/2026/lis_related_party_transactions.catala_en.md",
               "ticket_ids": [
@@ -26559,7 +26559,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "3ed46a5d89484bf331be25b403e444cf3e7dd1d79670ba5314687a00cf54d7c4",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Operaciones vinculadas."
         },
         "art-26": {
@@ -26571,7 +26571,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_loss_offset",
               "module_path": "src/lis/2026/lis_loss_offset.catala_en.md",
               "ticket_ids": [
@@ -26581,7 +26581,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f14dc06d3dd2fb0fc9aa2f08a95cecc6a04c3352be8fcbede252e8bac9163818",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Compensación de bases imponibles negativas."
         },
         "art-29": {
@@ -26593,7 +26593,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_tax_rate",
               "module_path": "src/lis/2026/lis_tax_rate.catala_en.md",
               "ticket_ids": [
@@ -26603,7 +26603,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "db84a3f4dc7347f86972d5d18fe2b3b7c630dabab6797d82e2d6e782e3b12f16",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "El tipo de gravamen."
         },
         "art-30": {
@@ -26664,7 +26664,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Lis_loss_offset",
               "module_path": "src/lis/2026/lis_loss_offset.catala_en.md",
               "ticket_ids": [
@@ -26674,7 +26674,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "19af5e70b33166cd7d58aedd3a83ec3b9685e15d7208de1c4b1ba3b1b7c41726",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Límites aplicables a las grandes empresas en períodos impositivos iniciados a partir de 1 de enero de 2024."
         }
       },
@@ -27621,7 +27621,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_prorrata_general",
               "module_path": "src/iva/2026/iva_prorrata_general.catala_en.md",
               "ticket_ids": [
@@ -27631,7 +27631,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1ee098165733fe14b9be2bcde698dc4e9fbbf0cb700df15b074bfa33841aafc7",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Regla de prorrata."
         },
         "art-103": {
@@ -27643,7 +27643,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_prorrata_general",
               "module_path": "src/iva/2026/iva_prorrata_general.catala_en.md",
               "ticket_ids": [
@@ -27653,7 +27653,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "babe3ea34f443b94603a4be8b73ed1909210938fef1fc23881973928dda3d1d8",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Clases de prorrata y criterios de aplicación."
         },
         "art-104": {
@@ -27665,7 +27665,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_prorrata_general",
               "module_path": "src/iva/2026/iva_prorrata_general.catala_en.md",
               "ticket_ids": [
@@ -27675,7 +27675,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b7d4e08edbb97080e077e14a36098f48ec009f4488f87041cb0b1b8fac992d35",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "La prorrata general."
         },
         "art-105": {
@@ -27731,7 +27731,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -27741,7 +27741,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f17c193d510e0e2f537c56418f6dabae3a4428d21fdc7479f0b3efacf34644b8",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Regularización de deducciones por bienes de inversión."
         },
         "art-108": {
@@ -27753,7 +27753,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -27763,7 +27763,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "c3a90179417573451789bbab4747e83d3b91b42ada94f8ca6de32725c2392160",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Concepto de bienes de inversión."
         },
         "art-109": {
@@ -27775,7 +27775,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_investment_goods_regularisation",
               "module_path": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
               "ticket_ids": [
@@ -27785,7 +27785,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f9a27cf6d2c916ef72a08bfa4d9814fc5ae9fa146ea0018c8479d8cb2f0ed38c",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Procedimiento para practicar la regularización de deducciones por bienes de inversión."
         },
         "art-110": {
@@ -27797,7 +27797,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_investment_goods_delivery",
               "module_path": "src/iva/2026/iva_investment_goods_delivery.catala_en.md",
               "ticket_ids": [
@@ -27807,7 +27807,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9a60f6106dab9e6ff51f551bb972b305367811cccc5183b3182ae1bad520c012",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Entregas de bienes de inversión durante el período de regularización."
         },
         "art-115": {
@@ -27951,7 +27951,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_agriculture_compensation",
               "module_path": "src/iva/2026/iva_agriculture_compensation.catala_en.md",
               "ticket_ids": [
@@ -27961,7 +27961,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "f4a6654af307a6ddde20b1dffff801e881f96e934667be72237222846023eb2e",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Régimen de deducciones y compensaciones."
         },
         "art-131": {
@@ -27973,7 +27973,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_agriculture_compensation",
               "module_path": "src/iva/2026/iva_agriculture_compensation.catala_en.md",
               "ticket_ids": [
@@ -27983,7 +27983,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d1d681d2b156f6e0906d42aa28753c080c1e033f120799cc648e575e25ee367f",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Obligados al reintegro de las compensaciones."
         },
         "art-134": {
@@ -27995,7 +27995,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_agriculture_compensation",
               "module_path": "src/iva/2026/iva_agriculture_compensation.catala_en.md",
               "ticket_ids": [
@@ -28005,7 +28005,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "068aa58aa3a23bd10fe84bd087ed5d0dc07e54f5dcb2aeab1634bf44d6183ae2",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Deducción de las compensaciones correspondientes al régimen especial de la agricultura, ganadería y pesca."
         },
         "art-148": {
@@ -28061,7 +28061,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_retail_surcharge_subjection",
               "module_path": "src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
               "ticket_ids": [
@@ -28071,7 +28071,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "1a01293df87a75784c2e8b3993b55592e3f53bc2820ab3ad27f21be090f83797",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Recargo de equivalencia."
         },
         "art-157": {
@@ -28083,7 +28083,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_retail_surcharge_subjection",
               "module_path": "src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
               "ticket_ids": [
@@ -28093,7 +28093,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7108d72892f2fb9baad95afa07d2182f4e15e2056b4ea8dff546f646456c05e2",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Supuestos de no aplicación del recargo de equivalencia."
         },
         "art-160": {
@@ -28105,7 +28105,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_retail_surcharge_subjection",
               "module_path": "src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
               "ticket_ids": [
@@ -28115,7 +28115,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "7f908a7a92bc5294181b61780120a0330abee030c6001dd3de21f4032973083e",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Base imponible."
         },
         "art-161": {
@@ -28215,7 +28215,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_cash_basis_accrual",
               "module_path": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
               "ticket_ids": [
@@ -28225,7 +28225,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "b2245f74f0a9a6cba991c63d32bcedc8383ae5f3470264f79e29a78b6ef88c7e",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Operaciones afectadas por el régimen especial del criterio de caja."
         },
         "art-163-sexiesdecies": {
@@ -28237,7 +28237,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_cash_basis_accrual",
               "module_path": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
               "ticket_ids": [
@@ -28247,7 +28247,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a94710bb4e5b9299b2db957ae9fb7b346623ba3762243c46132b342dfbc7e53a",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Efectos del auto de declaración del concurso."
         },
         "art-163-terdecies": {
@@ -28259,7 +28259,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_cash_basis_accrual",
               "module_path": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
               "ticket_ids": [
@@ -28269,7 +28269,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "d3324d0d5cd7bde286df7be95eaf0da355b13d8a6c0afbb0ecef3a3275eed9f3",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Contenido del régimen especial del criterio de caja."
         },
         "art-163-undecies": {
@@ -28523,7 +28523,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_deduction_requirements",
               "module_path": "src/iva/2026/iva_deduction_requirements.catala_en.md",
               "ticket_ids": [
@@ -28533,7 +28533,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a1fd3bed52bce836ee3485a0f268861deb3a36f171e2414e947b1000eb4c948b",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Requisitos formales de la deducción."
         },
         "art-98": {
@@ -28545,7 +28545,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_deduction_requirements",
               "module_path": "src/iva/2026/iva_deduction_requirements.catala_en.md",
               "ticket_ids": [
@@ -28555,7 +28555,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "37be5901aae748a93dc69608ee31f33b853eb54cc6057a90ecd56b4ee4cbfd2e",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Nacimiento del derecho a deducir."
         },
         "art-99": {
@@ -48375,7 +48375,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_agriculture_compensation",
@@ -48507,7 +48507,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_cash_basis_accrual",
@@ -48640,7 +48640,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_deduction_requirements",
@@ -48707,7 +48707,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_investment_goods_delivery",
@@ -48739,7 +48739,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_investment_goods_regularisation",
@@ -48805,7 +48805,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_prorrata_general",
@@ -48935,7 +48935,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_retail_surcharge_subjection",
@@ -51701,7 +51701,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_loss_offset",
@@ -51855,7 +51855,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_related_party_transactions",
@@ -51889,7 +51889,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_tax_rate",
@@ -51921,7 +51921,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_taxable_base",
@@ -51954,7 +51954,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Lis_value_corrections",
@@ -52263,15 +52263,15 @@
     },
     "manifest_norms_total": 53,
     "modules": {
-      "auditado_with_auditor_json": 634,
+      "auditado_with_auditor_json": 622,
       "auditado_without_auditor_json": 48,
       "by_state": {
-        "auditado": 682,
+        "auditado": 670,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 43
+        "validado_aeat": 55
       },
       "planned_without_src_file": 0,
       "skeletons_only": 0,
@@ -52286,8 +52286,8 @@
       "with_module_of_total": 13.0
     },
     "precepts": {
-      "auditado": 995,
-      "auditado_with_auditor_report": 800,
+      "auditado": 968,
+      "auditado_with_auditor_report": 773,
       "computational": 7259,
       "contrastado": 0,
       "en_curso": 0,
@@ -52300,7 +52300,7 @@
       "pendiente_without_module": 6253,
       "planned_only": 0,
       "total": 7718,
-      "validado_aeat": 11,
+      "validado_aeat": 38,
       "with_effective_catala": 1006,
       "with_module": 1006
     },
