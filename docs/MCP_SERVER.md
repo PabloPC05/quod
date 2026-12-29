@@ -16,29 +16,84 @@ python3 -m engine.cli confirmar --session caso.json
 python3 -m engine.cli confirmar --session caso.json --confirmar
 python3 -m engine.cli calcular --session caso.json
 python3 -m engine.cli xml --session caso.json --out renta.xml
+python3 -m engine.cli justificante --session caso.json --out-dir informe --fecha 2026-12-29 --format json
 ```
 
 En la CLI, `leer` presupone `--ejercicio 2025 --perfil asalariado`, residencia fiscal en España
 y ausencia de otras rentas. Un ejercicio, perfil o territorio incompatible, `--no-residente` o
 `--otras-rentas concepto` detiene el flujo. Usa rutas absolutas o relativas al directorio actual.
-Si defines `QUOD_MCP_ROOT`, los justificantes y el declarante deben estar dentro de esa raíz.
+Si defines `QUOD_MCP_ROOT`, los justificantes, el declarante y las propuestas deben estar dentro de esa raíz.
 
 - Sin `--session` al leer, conserva el `session_id` y pásalo a los demás comandos con `--session q-…`.
   La sesión queda en `/tmp/quod-sessions/<session_id>.json` dentro de un directorio propio con
   permisos 0700. Si eliges una ruta, reutiliza esa ruta. Tanto la sesión como el XML se crean
   con permisos 0600 y requieren un destino nuevo. La sesión contiene identificación, copias de
-  los justificantes y respuestas **sin cifrar**. Bórrala cuando termines.
+  los justificantes, propuestas y respuestas **sin cifrar**. Bórrala cuando termines.
 - `leer` muestra el número de páginas por documento, partidas verificadas y solo las dudas
   pendientes. `1/p2` significa primer archivo, página 2. Para responder usa
   `confirmar --session caso.json --answer ID=si`, con un `--answer` por pregunta y las opciones
   que aparezcan. `no_lo_se` deja la partida bloqueada entre invocaciones. Una discrepancia de
   totales requiere justificantes corregidos y una sesión nueva.
 - `confirmar` sin `--confirmar` solo da una vista previa. Cada revisión revoca la aceptación
-  anterior. Los efectos en euros son incrementales, en orden de expediente. `calcular` y `xml`
+  anterior. Los efectos en euros son incrementales, en orden de expediente. `calcular`, `xml` y `justificante`
   reproducen la verificación y comprueban la huella de los datos y la vista aceptada.
+- `justificante` usa la fecha local de hoy salvo que indiques `--fecha YYYY-MM-DD`. Crea o sustituye
+  `justificante_irpf.tex`, `justificante_irpf.md` y `justificante_irpf.pdf` con permisos 0600.
+  Elige un directorio privado distinto para cada informe que quieras conservar. En ambos formatos
+  devuelve `tex_path`, `md_path` y `pdf_path` relativos a `--out-dir`, junto con `pdf_engine`,
+  `coverage_state` y `package_sha256`. El informe contiene datos económicos.
 - La salida predeterminada (`--format compact`) usa euros. `--format json` conserva importes en
   céntimos y los efectos formateados en euros. Un fallo devuelve un código distinto de cero y
   el diagnóstico por stderr. Las simulaciones de ahorro ya están incluidas y no son aditivas.
+
+### Proponer partidas de un PDF en la CLI
+
+Si un agente ya ha leído el PDF, puede transcribir las partidas en un JSON local. La CLI
+no contacta con un modelo. El JSON solo sustituye la extracción heurística de los PDF enumerados.
+Los demás documentos mantienen su lector habitual.
+
+```sh
+python3 -m engine.cli leer --ccaa Madrid --declarante titular.json sueldo.csv banco.pdf \
+  --propuestas propuestas.json --session caso.json
+```
+
+En este ejemplo `banco.pdf` es el segundo justificante. Su alias es `documento-2.pdf`.
+Un ejemplo de `propuestas.json` para un abono y su retención sería
+
+```json
+{
+  "documento-2.pdf": [
+    {
+      "kind": "interest_income",
+      "page": 1,
+      "raw_quote": "Abono de intereses en cuenta  100,00  Ret. IRPF  19,00",
+      "gross_cents": 10000,
+      "withholding_cents": 1900
+    }
+  ]
+}
+```
+
+Cada alias se refiere a la posición del archivo entre **todos** los justificantes, empezando en 1.
+Indica todas las partidas de ese PDF. Usa `page` desde 1 y `raw_quote` con líneas completas y
+literales del texto normalizado de la página, incluidos los espacios. Si hace falta el encabezado
+para identificar la operación, inclúyelo en la cita con `\n`. Los importes son céntimos enteros.
+Transcribe también los ceros impresos. Las fechas se expresan como `YYYY-MM-DD`.
+
+| `kind` | Campos habituales |
+| --- | --- |
+| `interest_income` | `gross_cents`, `withholding_cents` |
+| `dividend_or_fixed_income` | Solo dividendos. `gross_cents`, `spanish_withholding_cents`, `custody_expenses_cents` |
+| `security_disposal` | Solo reembolsos de fondos identificados. `isin`, `acquisition_date`, `acquisition_value_cents`, `disposal_date`, `disposal_value_cents`, `withholding_cents` |
+| `employment_income` | `gross_cents`, `social_security_cents`, `withholding_cents` |
+| `account_balance` | `balance_dec31_cents`, `q4_average_balance_cents` |
+
+El lector comprueba la cita y sus importes contra el PDF. Obtiene las huellas, la titularidad
+y los totales del original. Omite las filas de totales en el JSON. No se admiten campos de cálculo,
+aceptación ni tokens. Un importe sin clasificar impide la lectura. Si hay dudas de coherencia
+o descuadres, revisa las preguntas y aporta nueva evidencia cuando sea necesario. La opción
+`no_lo_se` bloquea el dato. La sesión guarda las propuestas y repite la verificación antes de
+permitir la confirmación expresa y la entrega.
 
 ## Arranque del servidor MCP
 
@@ -83,6 +138,10 @@ Incluye solo gastos de administración y depósito deducibles en dividendos. Los
 valores fiscales de adquisición y transmisión acreditados por la entidad. La compra puede ser
 anterior a 2025. El lector local de PDF es heurístico. Comprueba el ejercicio, la clasificación,
 la integridad y los importes en el original antes de aceptar. Un escaneo necesita texto verificable.
+Las menciones informativas y los apartados excluidos vacíos o a cero no generan partidas.
+Se rechazan declaraciones explícitas incompatibles, filas o importes de operaciones excluidas
+y totales monetarios que el cortafuegos no pueda clasificar. Las tablas CSV, XLSX y JSON
+mantienen la validación estricta de sus cabeceras y filas.
 
 ## Partidas adicionales de 2025 en la CLI y el MCP
 

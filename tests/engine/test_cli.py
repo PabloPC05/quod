@@ -244,3 +244,154 @@ def test_donation_rounding_and_base_limit(run, tmp_path, schema):
     root = ET.parse(path)
     assert root.findtext(".//IMPFAUP") == "5000.00"
     assert root.findtext(".//FAUP") == "2800.00" and root.findtext(".//DEDAUP") == "280.00"
+
+
+def test_justificante_confirmation_privacy_and_formats(tmp_path, run):
+    out = tmp_path / "00000000T"
+    report = ("justificante", "--out-dir", out)
+    run(*READ)
+    run(*report, error="confirmacion_requerida")
+    run("confirmar")
+    run(*report, error="confirmacion_requerida")
+    assert not out.exists()
+    run("confirmar", "--confirmar")
+    for day in ("2026-02-29", "20261229"):
+        run(*report, "--fecha", day, error="datos_invalidos")
+    assert not out.exists()
+    result = run(*report, "--fecha", "2026-12-29", process=True)
+    assert set(result) == {"tex_path", "md_path", "pdf_path", "pdf_engine", "coverage_state", "package_sha256"}
+    assert result["coverage_state"] == "auditado" and result["pdf_engine"] in ("latex", "pymupdf_fallback")
+    assert len(result["package_sha256"]) == 64
+    for ext in ("tex", "md", "pdf"):
+        path = out / result[ext + "_path"]
+        assert path.suffix == "." + ext and stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert path.stat().st_size
+    content = (out / result["md_path"]).read_text()
+    assert "2026-12-29" in content and result["package_sha256"] in content
+    compact = run(*report, compact=True)
+    assert dict(line.split("=", 1) for line in compact.splitlines()) == result
+    state = tmp_path / "state.json"
+    data = json.loads(state.read_bytes())
+    data["ccaa"] = "GA"
+    state.write_text(json.dumps(data))
+    run("justificante", "--out-dir", tmp_path / "otro", error="confirmacion_requerida")
+    assert not (tmp_path / "otro").exists()
+
+
+PROPOSE = (*READ, "banco.pdf", "--propuestas", "propuestas.json")
+QUOTE = "Abono de intereses en cuenta  100,00  Ret. IRPF  14,00"
+INTEREST = {"kind": "interest_income", "page": 1, "raw_quote": QUOTE, "gross_cents": 10000, "withholding_cents": 1400}
+
+
+def proposal_files(tmp_path, *lines, rows=None, alias="documento-2.pdf"):
+    from test_ingest_pipeline import doc
+
+    _, pdf = doc("banco.pdf", "Certificado fiscal 2025", *lines)
+    (tmp_path / "banco.pdf").write_bytes(pdf)
+    (tmp_path / "propuestas.json").write_text(json.dumps({alias: rows if rows is not None else [INTEREST]}))
+
+
+def test_proposals_replay_and_unknown(tmp_path, run):
+    proposal_files(tmp_path, QUOTE, "Total intereses 100,00", "Total retenciones 14,00")
+    draft = run(*PROPOSE, process=True)
+    assert "resultado_centimos" not in draft and QUOTE not in str(draft)
+    question, = draft["preguntas"]
+    assert question["codigo"] == "withholding_rate_mismatch" and "no_lo_se" in question["opciones"]
+    answer = question["question_id"] + "="
+    (tmp_path / "propuestas.json").unlink()
+    (tmp_path / "banco.pdf").unlink()
+    blocked = run("confirmar", "--answer", answer + "no_lo_se", "--confirmar", error="datos_bloqueados")
+    assert blocked["estado"] == "bloqueado"
+    run("confirmar", "--confirmar", error="datos_bloqueados")
+    run("calcular", error="confirmacion_requerida")
+    preview = run("confirmar", "--answer", answer + "si")
+    assert preview["partidas"][1]["centimos"] == {"gross_cents": 10000, "withholding_cents": 1400}
+    run("calcular", error="confirmacion_requerida")
+    run("confirmar", "--confirmar", process=True)
+    assert run("calcular")["resultado_centimos"] == preview["resultado_centimos"]
+    state = tmp_path / "state.json"
+    data = json.loads(state.read_bytes())
+    data["propuestas"]["documento-2.pdf"][0]["currency"] = "EUR"
+    state.write_text(json.dumps(data))
+    run("calcular", error="confirmacion_requerida")
+
+
+@pytest.mark.parametrize("changes,error", [
+    ({"raw_quote": "Falso 100,00 14,00"}, "propuestas_invalidas"),
+    ({"page": 2}, "propuestas_invalidas"), ({"raw_quote": ""}, "fuera_de_alcance"),
+    ({"gross_cents": 10001}, "fuera_de_alcance"), ({"gross_cents": 10000.0}, "fuera_de_alcance"),
+    ({"withholding_cents": 0}, "fuera_de_alcance"), ({"resultado_centimos": 0}, "fuera_de_alcance"),
+    ({"confirmation_token": "aceptado"}, "fuera_de_alcance"), ({"section_subtotal_cents": 10000}, "fuera_de_alcance"),
+    ({"file_sha256": "falso"}, "fuera_de_alcance"), ({"holders_count": 3}, "fuera_de_alcance"),
+])
+def test_proposals_untrusted_fields(tmp_path, run, changes, error):
+    proposal_files(tmp_path, QUOTE, rows=[{**INTEREST, **changes}])
+    run(*PROPOSE, error=error)
+    assert not (tmp_path / "state.json").exists()
+
+
+@pytest.mark.parametrize("alias", ["documento-1.json", "documento-3.pdf", "banco.pdf"])
+def test_proposals_must_reference_input_pdf(tmp_path, run, alias):
+    proposal_files(tmp_path, QUOTE, alias=alias)
+    run(*PROPOSE, error="propuestas_invalidas")
+
+
+@pytest.mark.parametrize("extra", [
+    "Criptoactivos 100,00", "Otros ingresos 0,01", QUOTE, "Total sin clasificar 2,00", "TOTAL 0,00",
+])
+def test_proposals_cannot_omit_other_amounts(tmp_path, run, extra):
+    proposal_files(tmp_path, QUOTE, extra)
+    run(*PROPOSE, error="fuera_de_alcance")
+
+
+def test_proposals_cannot_duplicate_rows(tmp_path, run):
+    proposal_files(tmp_path, QUOTE, rows=[INTEREST, INTEREST])
+    run(*PROPOSE, error="fuera_de_alcance")
+
+
+@pytest.mark.parametrize("quote,total,code", [
+    (QUOTE, "Total intereses 101,00", "subtotal_mismatch"),
+    ("Dividendos 100,00  Retención 14,00", "Total intereses 100,00", "classification_mismatch"),
+])
+def test_proposed_mismatch_cannot_be_confirmed(tmp_path, run, quote, total, code):
+    proposal_files(tmp_path, quote, total, rows=[dict(INTEREST, raw_quote=quote)])
+    draft = run(*PROPOSE)
+    assert code in {q["codigo"] for q in draft["preguntas"]}
+    run("confirmar", "--confirmar", error="datos_bloqueados")
+
+
+def test_proposals_confined_to_root(tmp_path, run):
+    (tmp_path / "propuestas.json").symlink_to(__file__)
+    run(*PROPOSE, error="archivo_no_admitido")
+
+
+def test_proposals_cover_multiple_pdfs_and_reconcile_table(tmp_path, run):
+    header = "Cuenta  Intereses  Retención"
+    line = "A  100,00  19,00"
+    proposal_files(tmp_path, header, line, "TOTAL  100,00  19,00")
+    fund = ("Reembolso de fondos de inversión\n"
+            "ISIN  Fecha adquisición  Valor adquisición  Fecha transmisión  Valor transmisión  Retención\n"
+            "ES0000000001  01/05/2024  1.000,00  30/06/2025  1.200,00  38,00")
+    (tmp_path / "propuestas.json").write_text(json.dumps({
+        "documento-2.pdf": [dict(INTEREST, raw_quote=header + "\n" + line, withholding_cents=1900)],
+        "documento-3.pdf": [{"kind": "security_disposal", "page": 1, "raw_quote": fund,
+                             "isin": "ES0000000001", "acquisition_date": "2024-05-01",
+                             "acquisition_value_cents": 100000, "disposal_date": "2025-06-30",
+                             "disposal_value_cents": 120000, "withholding_cents": 3800}],
+    }))
+    draft = run(*READ, "banco.pdf", "fondo.pdf", "--propuestas", "propuestas.json")
+    assert [row["tipo"] for row in draft["partidas"]] == ["employment_income", "interest_income", "reembolso_fondo"]
+    assert "preguntas" not in draft
+    run("calcular", error="confirmacion_requerida")
+    run("confirmar", "--confirmar")
+    boxes = run("calcular")["casillas_centimos"]
+    assert boxes["0040"] == 10000 and boxes["0324"] == 20000
+    assert boxes["0460"] == 30000
+
+
+def test_proposal_cannot_relabel_income_as_balance(tmp_path, run):
+    proposal_files(tmp_path, QUOTE, rows=[{
+        "kind": "account_balance", "page": 1, "raw_quote": QUOTE,
+        "balance_dec31_cents": 10000, "q4_average_balance_cents": 1400,
+    }])
+    run(*PROPOSE, error="fuera_de_alcance")

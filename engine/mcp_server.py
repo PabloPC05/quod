@@ -9,7 +9,8 @@ import secrets
 import sys
 import tempfile
 import unicodedata
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -22,10 +23,11 @@ import ingest
 import modelo100_export as modelo
 import tax_optimizer
 import vertical_catala
-from ingest.amounts import amount_tokens
+from ingest.amounts import amount_tokens, parse_date
 from ingest.coherence import euros
 from ingest.confirmation import Individual2025, reported_amounts, supported_2025
 from ingest.normalizer import MAX_BYTES
+from ingest.pdf_heuristic import _DATE, _ISIN, _fold, _money, _ownership
 from ingest.pii import valid_nif
 from ingest.profiles_2025 import COLUMNS, check_profiles
 
@@ -121,23 +123,39 @@ def _identity(data: bytes, region: str):
 
 
 _EXCLUDED = {
-    "trabajo por cuenta propia": r"(?<!comunidad )autonom[oa]s?|actividades economicas|actividad economica|reta",
+    "trabajo por cuenta propia": r"(?<!comunidad )autonom[oa]s?|actividades economicas|actividad economica|"
+                                 r"trabajo por cuenta propia|reta",
     "inmuebles o alquileres": r"inmuebles?|inmobiliari\w*|alquiler\w*|arrendamiento\w*|hipoteca\w*|catastral",
     "criptoactivos": r"cripto\w*|crypto\w*|bitcoin|btc|ethereum|eth|monedas? virtuales?",
-    "no residentes": r"no residentes?|irnr",
-    "otras operaciones": r"traspasos?|renta fija|cupones?|bonos?|(?:plan|planes) de pensiones|venta de acciones|etf",
+    "no residentes": r"no[ -]residentes?|irnr",
+    "otras operaciones": r"traspasos?|renta fija|cupon(?:es)?|bonos?|(?:plan|planes) de pensiones|venta de acciones|etf",
 }
+_EXCLUDED_PATTERNS = [(reason, re.compile(r"\b(?:" + pattern + r")\b")) for reason, pattern in _EXCLUDED.items()]
+_DECLARATION = re.compile(
+    r"(?:(?:titular|residencia fiscal|condicion fiscal|perfil)\s*[:=-]?\s*)?"
+    r"(?:no[ -]residente|autonom[oa]|rendimientos de actividades economicas)\s*[:.]?(?:\s*si)?"
+)
+_NEW_SECTION = re.compile(
+    r"^(?:\d+[.)-]?\s*)?(?:cuentas?|depositos?|intereses de (?:cuentas?|depositos?)|"
+    r"dividendos?|reembolsos? de fondos|rendimientos del trabajo|salario bruto|"
+    r"rendimientos del capital mobiliario|abono de intereses en cuenta)\b"
+)
+_NOTICE = re.compile(
+    r"\b(?:aviso legal|nota (?:informativa|legal)|consulte|informacion (?:general|sobre)|normativa|ley|"
+    r"fecha (?:de )?emision)\b"
+)
+_EMPTY = re.compile(r"\bsin (?:datos|operaciones|movimientos)\b")
+_INTEGER = re.compile(r"(?:^|[\s;|:€])[-+]?[1-9]\d*(?:\.\d{3})*(?=\s*(?:euros?|eur|€|[;|]|$)|\s+[-+]?\d)")
+_TOTAL_LINE = re.compile(r"^\s*(?:(?:sub)?total(?:es)?|suma)\b", re.I)
 
 
-def _scope_text(text: str, region: str, *, structured: bool):
-    folded = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower().replace("_", " ")
+def _scope_text(text: str, region: str, *, structured: bool) -> set[int]:
+    """Devuelve las líneas de plantilla que deben quedar fuera del lector heurístico."""
+    folded = _fold(unicodedata.normalize("NFKC", text)).replace("_", " ")
     if structured:
         # El lector estricto valida las cabeceras completas de estos tres perfiles.
         for key in ("pension_contribution_cents", "listed_share_sale_cents", "commercial_rent_cents"):
             folded = folded.replace(COLUMNS[key], "")
-    for reason, pattern in _EXCLUDED.items():
-        if re.search(r"\b(?:" + pattern + r")\b", folded):
-            outside(f"El documento indica {reason}.")
     for label in re.findall(r"\b(?:ccaa|comunidad autonoma)(?: de residencia)?[ \t]*(?:[:=-]|de )\s*([a-z]+)", folded):
         if REGIONS.get(label.upper()) != region:
             outside("El territorio del documento no coincide con la comunidad declarada.")
@@ -145,12 +163,131 @@ def _scope_text(text: str, region: str, *, structured: bool):
         if year != "2025":
             outside("El documento indica un ejercicio distinto de 2025.")
 
+    ignored = set()
+    section = None
+    empty = False
+    for i, original in enumerate(folded.split("\n")):
+        line = " ".join(original.split())
+        reason = next((name for name, pattern in _EXCLUDED_PATTERNS if pattern.search(line)), None)
+        if reason and (structured or _DECLARATION.fullmatch(line)):
+            outside(f"El documento indica {reason}.")
+        if structured:
+            continue
+        # La cabecera puede ir separada de las filas por columnas, notas o un salto de página.
+        if reason:
+            section = reason
+            empty = False
+        elif _NEW_SECTION.match(line) or (empty and re.match(r"intereses\b", line)):
+            section = None
+        if not section:
+            continue
+        amounts = _money(line.upper())
+        # También hay tablas sin decimales ni símbolo de moneda.
+        notice = _NOTICE.search(line)
+        integer = _INTEGER.search(line) and not re.search(r"\b(?:ley|articulo|pagina|ejercicio|irpf)\b", line)
+        if (any(amounts) or _ISIN.search(line.upper()) or integer or (not notice and _DATE.search(line))
+                or re.search(r"\b\d+[.,]\d{3,}\s*(?:btc|eth)\b", line)):
+            outside(f"El documento indica {section}.")
+        ignored.add(i)
+        if amounts:
+            empty = True
+        if _EMPTY.search(line) or (reason and notice):
+            section = None
+    return ignored
+
 
 EXTENSIONS = (".pdf", ".csv", ".xlsx", ".json")
+_PROPOSAL_LABELS = {
+    "interest_income": r"interes(?:es)?|cuentas?|depositos?",
+    "dividend_or_fixed_income": r"dividendos?",
+    "employment_income": r"salario|trabajo|retribuciones|nomina",
+    "security_disposal": r"reembolsos?",
+    "account_balance": r"saldos?",
+}
 
 
-def _ingest(files, region: str):
+def _proposed_pdf(document, proposals):
+    """La IA solo transcribe. La identidad del archivo y las comprobaciones son locales."""
+    ownership = _ownership(document)
+    records = []
+    for data in proposals:
+        if (not isinstance(data, dict) or not isinstance(data.get("raw_quote"), str)
+                or not data["raw_quote"].strip() or any(key.startswith("section_") for key in data)
+                or data.keys() & {"holders_count", "ownership_basis", "account_ref", "quantity"}):
+            raise ingest.SchemaError("Propuesta no admitida")
+        row = ingest.record_from_dict(data, file_sha256=document.file_sha256,
+                                      file_name=document.file_name, extractor_layer="geometric")
+        ref = row.provenance
+        quote = ref.raw_quote
+        if (ref.page > len(document.pages) or not document.pages[ref.page - 1].has_text_layer
+                or quote not in document.pages[ref.page - 1].text):
+            raise Rejection("propuestas_invalidas", "La cita no figura en la página indicada.")
+        if row.KIND not in _PROPOSAL_LABELS:
+            outside("Tipo de propuesta fuera de alcance.")
+        # La coherencia de ingesta formula la pregunta cuando contradice la categoría.
+        # Una cita sin ninguna referencia al tipo tampoco acredita una clasificación.
+        label = re.search(r"\b(?:" + _PROPOSAL_LABELS[row.KIND] + r")\b", _fold(quote))
+        if not label and not any(i.code == "classification_mismatch" for i in ingest.check_coherence(row, 2025)):
+            outside("La cita debe identificar el tipo de operación.")
+        if isinstance(row, ingest.SecurityDisposalRecord):
+            if not row.isin or not label or not re.search(r"\bfondos?\b", quote, re.I):
+                outside("El justificante debe identificar el reembolso de fondos.")
+            row = ingest.FundReimbursementRecord(**vars(row))
+        dates = {parse_date(day) for day in _DATE.findall(quote)}
+        if (getattr(row, "isin", "") not in quote.upper() or any(
+                (day := getattr(row, field, None)) and day not in dates
+                for field in ("event_date", "acquisition_date", "disposal_date"))):
+            raise Rejection("propuestas_invalidas", "La cita no acredita las fechas o el ISIN.")
+        # Cada cifra declarada (también el cero) requiere su propia aparición en la cita.
+        printed = Counter(_money(quote))
+        proposed = Counter(reported_amounts(row).values())
+        if proposed - printed or any(value != 0 for value in printed - proposed):
+            outside("La cita contiene importes sin clasificar o distintos de los propuestos.")
+        records.append(replace(row, holders_count=ownership.holders, ownership_basis=ownership.basis))
+    return ingest.ExtractedDocument(document.file_sha256, document.file_name, tuple(records))
+
+
+def _pdf_extraction(document, ignored, proposals):
+    # La heurística no debe abrir una hipoteca por un pie legal ni extraer una fila de ceros.
+    # Se conserva el documento original íntegro para el cortafuegos y la confirmación.
+    pages = []
+    offset = 0
+    for page in document.pages:
+        lines = tuple("" if offset + i in ignored else line for i, line in enumerate(page.lines))
+        pages.append(replace(page, lines=lines))
+        offset += max(1, len(lines))
+    if proposals is None:
+        extraction = ingest.extract_pdf_heuristic(replace(document, pages=tuple(pages)))
+    else:
+        if any(not page.has_text_layer for page in pages):
+            outside("Todas las páginas deben tener texto verificable.")
+        extraction = _proposed_pdf(document, proposals)
+    totals = Counter()
+    for page in pages:
+        # Una cita no puede cubrir dos filas idénticas ni convertir un total en otro ingreso.
+        cited = Counter(line for row in extraction.records if row.provenance.page == page.page_num
+                        for line in row.provenance.raw_quote.splitlines() if any(_money(line)))
+        printed = Counter(line for line in page.lines if any(_money(line)) and not _TOTAL_LINE.match(line))
+        if printed - cited or (proposals is not None and cited - printed):
+            outside(f"{document.file_name}, página {page.page_num}. Hay un importe sin clasificar o repetido.")
+        # Los totales también exigen un cuadre cuando declaran cero. Las secciones vacías
+        # fuera de alcance ya se han separado de estas líneas.
+        totals.update((document.file_name, value) for line in page.lines
+                      if _TOTAL_LINE.match(line) for value in _money(line))
+    return extraction, totals
+
+
+def _ingest(files, region: str, proposals=None):
     documents, extractions = [], []
+    pdf_totals = Counter()
+    files = list(files)
+    if proposals is not None:
+        pdfs = {f"documento-{i}.pdf" for i, (ext, _) in enumerate(files, 1) if ext == ".pdf"}
+        if (not isinstance(proposals, dict) or not proposals or proposals.keys() - pdfs
+                or not all(isinstance(rows, list) and rows for rows in proposals.values())):
+            raise Rejection("propuestas_invalidas", "Indica una lista de partidas por alias de PDF de la sesión.")
+    else:
+        proposals = {}
     for index, (ext, raw) in enumerate(files, 1):
         if ext not in EXTENSIONS:
             outside("Formato de justificante no admitido.")
@@ -167,20 +304,15 @@ def _ingest(files, region: str):
         document = ingest.normalize((f"documento-{index}{ext}", raw))
         if document.media_type != ({"pdf": "application/pdf"}.get(ext[1:], ext[1:])):
             raise Rejection("formato_invalido", f"El documento {index} no corresponde al formato declarado.")
-        for page in document.pages:
-            _scope_text(page.text, region, structured=ext != ".pdf")
+        ignored = _scope_text("\n".join(page.text for page in document.pages), region, structured=ext != ".pdf")
         try:
-            extraction = (ingest.extract_pdf_heuristic(document) if ext == ".pdf"
-                          else ingest.extract_structured(document, strict=True))
+            if ext == ".pdf":
+                extraction, totals = _pdf_extraction(document, ignored, proposals.get(document.file_name))
+                pdf_totals.update(totals)
+            else:
+                extraction = ingest.extract_structured(document, strict=True)
         except ingest.SchemaError:
             outside(f"El documento {index} tiene columnas o filas fuera de las tablas admitidas.")
-        if ext == ".pdf":
-            for page in document.pages:
-                quotes = [r.provenance.raw_quote for r in extraction.records if r.provenance.page == page.page_num]
-                for line in page.lines:
-                    if (next(amount_tokens(line), None) and not any(line in quote for quote in quotes)
-                            and not re.match(r"^\s*(?:(?:sub)?total(?:es)?|suma)\b", line, re.I)):
-                        outside(f"Documento {index}, página {page.page_num}. Hay un importe sin clasificar.")
         if not extraction.records:
             raise Rejection("documento_no_interpretado", f"No hay partidas legibles en el documento {index}.")
         for record in extraction.records:
@@ -193,6 +325,8 @@ def _ingest(files, region: str):
     except ValueError as exc:
         outside(str(exc))
     dossier = ingest.verify(documents, extractions, tax_year=2025)
+    if pdf_totals - Counter((check.file_name, check.declared_cents) for check in dossier.reconciliations):
+        outside("Hay un total sin clasificar en los PDF.")
     if any(issue.code == "outside_tax_year" for issue in dossier.issues):
         outside("Hay operaciones de otro ejercicio. Solo se admiten adquisiciones históricas de fondos.")
     if any(lot.repurchase_date or lot.released_loss_cents for lot in dossier.lots):
@@ -296,7 +430,7 @@ class Session:
                 "aviso": "Simulaciones ya incluidas, no aditivas y sin validación oficial propia."}
 
 
-def read_session(root: Path, args: dict):
+def read_session(root: Path, args: dict, *, proposals=None):
     if type(args.get("ejercicio")) is not int or args["ejercicio"] != 2025:
         outside("El ejercicio debe ser 2025.")
     region = REGIONS.get(str(args.get("ccaa")).upper())
@@ -313,7 +447,7 @@ def read_session(root: Path, args: dict):
         raise Rejection("argumentos_invalidos", "Faltan rutas locales de documentos o del declarante.")
     identity, case = _identity(_read(root, args["declarante"], (".json",))[1], region)
     sources = [_read(root, name, EXTENSIONS) for name in files]
-    return Session(case, identity, _ingest(sources, region)), sources
+    return Session(case, identity, _ingest(sources, region, proposals)), sources
 
 
 class Server:

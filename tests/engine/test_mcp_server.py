@@ -307,3 +307,54 @@ def test_second_page_and_ordinary_territory_header(tmp_path, case):
     draft = call(server, NAMES[0], case)
     accepted = call(server, NAMES[1], {"session_id": draft["session_id"], "confirmado": True})
     assert accepted["partidas"][1]["pagina"] == 2 and "100,00" in accepted["partidas"][1]["cita"]
+
+
+@pytest.mark.parametrize("before,after", [
+    (("CaixaBank - Información fiscal. Ejercicio 2025", "Inmuebles: sin datos", "Hipoteca",
+      "Capital amortizado  Intereses", "0,00 €  0,00 €"),
+     ("Nota informativa: consulte el régimen de los no residentes.",)),
+    (("Bestinver - Certificado de participaciones", "Traspasos  0,00 €", "Planes de pensiones: sin movimientos"),
+     ("La normativa sobre traspasos se detalla al dorso.",)),
+    (("MyInvestor - Información fiscal", "Renta fija", "Cupones  Retención", "0,00  0,00"),
+     ("Aviso legal: no aplicable a no residentes ni a autónomos.", "Hipotecas e inmuebles")),
+    (("Traspasos", "TOTAL  0,00 €", "Fecha de emisión 01/04/2026"), ("Inmuebles  0,00 €",)),
+])
+def test_pdf_empty_sections_do_not_change_account(tmp_path, case, before, after):
+    _, pdf = doc("banco.pdf", *before, "Cuenta  Intereses  Retención", "A  100,00  19,00",
+                 "Total  100,00  19,00", *after)
+    (tmp_path / "banco.pdf").write_bytes(pdf)
+    server = mcp.Server(tmp_path)
+    draft = call(server, NAMES[0], dict(case, documentos=["sueldo.json", "banco.pdf"]))
+    assert not draft["preguntas"] and not draft["incidencias"]
+    assert [row["tipo"] for row in draft["partidas"]] == ["employment_income", "interest_income"]
+    accepted = call(server, NAMES[1], {"session_id": draft["session_id"], "confirmado": True})
+    assert accepted["partidas"][1]["centimos"] == {"gross_cents": 10000, "withholding_cents": 1900}
+
+
+@pytest.mark.parametrize("lines", [
+    ("Hipoteca 0,00 €  Intereses 0,01 €",), ("Total traspasos 250,00",),
+    ("Actividades económicas", "Bruto  Retención", "400,00  76,00"),
+    ("Criptoactivos", "Rendimiento íntegro  Retención", "A  100,00  19,00"),
+    ("Alquileres", "Dirección  Importe", "Local  850"),
+    ("Renta fija", "ISIN  Fecha", "ES0000000001  01/05/2025"),
+    ("Planes de pensiones", "Aportaciones  0,00", "Rescate  3.000,00"),
+    ("No residentes", "Bruto  Retención", "A  80,00  15,20"),
+    ("Aviso legal: BTC 10,00 €",), ("Total otros cobros 83,50",),
+    ("Inmuebles: sin datos", "Otros conceptos 123,45"),
+    ("Cupón 150,00  Retención 28,50",), ("Traspaso 100 €",),
+    ("Trabajo por cuenta propia", "Bruto  Retención", "100  0"),
+    ("No-residentes", "Bruto  Retención", "100,00  19,00"), ("Venta 0,001254 BTC",),
+])
+def test_pdf_unsupported_operations_and_unclassified_totals(tmp_path, case, lines):
+    _, pdf = doc("mixto.pdf", "Cuenta  Intereses  Retención", "A  100,00  19,00", *lines)
+    (tmp_path / "mixto.pdf").write_bytes(pdf)
+    call(mcp.Server(tmp_path), NAMES[0], dict(case, documentos=["sueldo.json", "mixto.pdf"]), "fuera_de_alcance")
+
+
+def test_excluded_table_continues_on_next_page(tmp_path, case):
+    from test_ingest_pipeline import at, make_pdf
+
+    (tmp_path / "mixto.pdf").write_bytes(make_pdf(
+        at(40, 710, "Criptoactivos"), at(40, 720, "Bruto  Retención") + at(40, 706, "A  100,00  19,00"),
+    ))
+    call(mcp.Server(tmp_path), NAMES[0], dict(case, documentos=["sueldo.json", "mixto.pdf"]), "fuera_de_alcance")

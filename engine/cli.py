@@ -14,6 +14,7 @@ import stat
 import sys
 import tempfile
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 
 if __package__:
@@ -76,7 +77,8 @@ def _load(path):
             raise mcp.Rejection("sesion_insegura", "Se requiere un archivo propio regular con permisos 0600.")
         state = mcp._json(stream.read())
     fields = {"session_id", "ejercicio", "ccaa", "declarante", "documentos", "respuestas", "aceptacion"}
-    if (not isinstance(state, dict) or set(state) != fields or not SESSION_ID.fullmatch(state["session_id"])
+    if (not isinstance(state, dict) or set(state) not in (fields, fields | {"propuestas"})
+            or not SESSION_ID.fullmatch(state["session_id"])
             or not isinstance(state["respuestas"], list)
             or not all(isinstance(item, dict) for item in state["respuestas"])):
         raise mcp.Rejection("sesion_invalida", "Se requiere una sesión creada por leer.")
@@ -84,7 +86,7 @@ def _load(path):
         mcp.outside(mcp.SCOPE)
     identity, case = mcp._identity(_json(state["declarante"]).encode(), state["ccaa"])
     files = ((ext, base64.b64decode(raw, validate=True)) for ext, raw in state["documentos"])
-    session = mcp.Session(case, identity, mcp._ingest(files, case.region))
+    session = mcp.Session(case, identity, mcp._ingest(files, case.region, state.get("propuestas")))
     for answers in state["respuestas"]:
         session.dossier = mcp.ingest.apply_clarifications(session.dossier, answers)
     return state, session
@@ -97,11 +99,16 @@ def _read(args):
     def local(name):
         return name if "QUOD_MCP_ROOT" in os.environ else str(Path(name).absolute())
 
+    proposals = None
+    if args.propuestas is not None:
+        proposals = mcp._json(mcp._read(root, local(args.propuestas), (".json",))[1])
+        if not isinstance(proposals, dict) or not proposals:
+            raise mcp.Rejection("propuestas_invalidas", "Indica las partidas por documento PDF.")
     session, sources = mcp.read_session(root, {
         "ejercicio": args.ejercicio, "ccaa": args.ccaa, "perfil": args.perfil,
         "residente": not args.no_residente, "otras_rentas": args.otras_rentas,
         "declarante": local(args.declarante), "documentos": [local(f) for f in args.documentos],
-    })
+    }, proposals=proposals)
     draft = session.summary()
     sid = "q-" + secrets.token_urlsafe(24)
     documents = session.dossier._review.documents
@@ -111,6 +118,8 @@ def _read(args):
         "documentos": [(ext, base64.b64encode(raw).decode()) for ext, raw in sources],
         "respuestas": [], "aceptacion": None,
     }
+    if proposals is not None:
+        state["propuestas"] = proposals
     _write(_path(args.session, sid), _json(state))
     return {"session_id": sid, "estado": draft["estado"], "ccaa": session.case.region,
             "paginas": [len(d.pages) for d in documents], **_summary(draft)}
@@ -170,6 +179,17 @@ def _operate(args, path):
     token = view.pop("confirmation_token")
     if _digest(state, view) != state["aceptacion"]:
         raise mcp.Rejection("confirmacion_requerida", "La sesión ha cambiado. Revisa y vuelve a confirmar.")
+    if args.command == "justificante":
+        from justification_report import generate_justification_report
+
+        day = date.today() if args.fecha is None else date.fromisoformat(args.fecha)
+        if args.fecha is not None and args.fecha != day.isoformat():
+            raise ValueError("Fecha no válida")
+        report = generate_justification_report(session.package, args.out_dir, generated_on=day, confirmed=True)
+        # Rutas relativas al directorio elegido para no imprimir nombres personales de la ruta.
+        return {"tex_path": report.tex_path.name, "md_path": report.md_path.name, "pdf_path": report.pdf_path.name,
+                "pdf_engine": report.pdf_engine, "coverage_state": report.coverage_state,
+                "package_sha256": report.package_sha256}
     if args.command == "xml":
         _write(Path(args.out), session.xml())
         return {"xsd": "Renta2025.xsd", "validado_xsd": True, "presentado": False}
@@ -196,6 +216,9 @@ def _compact(data):
         yield f'{data["codigo"]} {data["mensaje"]}'
     elif "xsd" in data:
         yield "XML válido Renta2025.xsd · sin presentar"
+    elif "package_sha256" in data:
+        for key, value in data.items():
+            yield f"{key}={value}"
     elif "casillas_centimos" in data:
         boxes = data["casillas_centimos"]
         keys = ("0025", "0040", "0153", "0324", "0325", "0336", "0435", "0460", "0465", "0468",
@@ -233,12 +256,16 @@ def main(argv=None):
     read.add_argument("--perfil", default="asalariado")
     read.add_argument("--no-residente", action="store_true")
     read.add_argument("--otras-rentas", action="append", default=[])
+    read.add_argument("--propuestas", metavar="ARCHIVO.json", help="partidas propuestas por PDF con citas literales")
     read.add_argument("documentos", nargs="+")
     confirm = commands.add_parser("confirmar", parents=[common], allow_abbrev=False)
     confirm.add_argument("--answer", action="append", default=[], metavar="id=valor")
     confirm.add_argument("--confirmar", action="store_true", help="aceptación expresa del titular")
     commands.add_parser("calcular", parents=[common])
     commands.add_parser("xml", parents=[common]).add_argument("--out", required=True)
+    report = commands.add_parser("justificante", parents=[common])
+    report.add_argument("--out-dir", required=True)
+    report.add_argument("--fecha", metavar="YYYY-MM-DD", help="fecha del informe (por defecto, hoy)")
     args = parser.parse_args(argv)
     args.session = getattr(args, "session", None)
     try:
