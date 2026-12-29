@@ -17,9 +17,9 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (43 normas indexadas) | `███░░░░░░░░░░░░░░░░░` | 1006/7259 (13.9%) | 1006/7259 (13.9%) | 7259 | `validado_aeat`: 6 · `auditado`: 1000 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6253 (0 en `src/`, 0 planif.) |
+| Preceptos **computacionales** (43 normas indexadas) | `███░░░░░░░░░░░░░░░░░` | 1006/7259 (13.9%) | 1006/7259 (13.9%) | 7259 | `validado_aeat`: 11 · `auditado`: 995 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6253 (0 en `src/`, 0 planif.) |
 | Universo **total** `legalize-es` (43 normas indexadas) | `███░░░░░░░░░░░░░░░░░` | 1006/7718 (13.0%) | 1006/7718 (13.0%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 725/725 (100.0%) | 725/725 (100.0%) | 725 | `validado_aeat`: 40 · `auditado`: 685 (637 con `__auditor.json`, 48 heredados) · `pendiente`: 0 (0 con código, 0 esqueletos) · planif. sin `src/`: 0 |
+| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 725/725 (100.0%) | 725/725 (100.0%) | 725 | `validado_aeat`: 43 · `auditado`: 682 (634 con `__auditor.json`, 48 heredados) · `pendiente`: 0 (0 con código, 0 esqueletos) · planif. sin `src/`: 0 |
 
 Índice inverso determinista: **1006 preceptos** vinculados a módulos/tickets en **33 ficheros `legalize-es`**.
 
@@ -30,7 +30,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 47/47 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `████████████████████` | 366/366 (100.0%) | `████████████████████` | 354/354 (100.0%) | `val`: 0 · `aud`: 354 · `con`: 0 · `cur`: 0 · `pen`: 0 |
-| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `████████████████████` | 57/57 (100.0%) | `████████████████████` | 93/93 (100.0%) | `val`: 6 · `aud`: 87 · `con`: 0 · `cur`: 0 · `pen`: 0 |
+| Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `████████████████████` | 57/57 (100.0%) | `████████████████████` | 93/93 (100.0%) | `val`: 11 · `aud`: 82 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `████████████████████` | 42/42 (100.0%) | `████████████████████` | 56/56 (100.0%) | `val`: 0 · `aud`: 56 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 6 — LGT deuda y sanciones | `████████████████████` | 14/14 (100.0%) | `████████████████████` | 20/20 (100.0%) | `val`: 0 · `aud`: 20 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 7 | `████████████████████` | 24/24 (100.0%) | `████████████████████` | 59/59 (100.0%) | `val`: 0 · `aud`: 59 · `con`: 0 · `cur`: 0 · `pen`: 0 |
@@ -74,7 +74,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█░░░░░░░░░░░░░░░░░░░` | 20/317 (6.3%) | 20/335 (6.0%) | 0/20/0/0/297 |
 | `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `█████████░░░░░░░░░░░` | 86/202 (42.6%) | 86/227 (37.9%) | 0/86/0/0/116 |
 | `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█░░░░░░░░░░░░░░░░░░░` | 14/197 (7.1%) | 14/213 (6.6%) | 1/13/0/0/183 |
-| `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `████░░░░░░░░░░░░░░░░` | 45/230 (19.6%) | 45/242 (18.6%) | 4/41/0/0/185 |
+| `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `████░░░░░░░░░░░░░░░░` | 45/230 (19.6%) | 45/242 (18.6%) | 9/36/0/0/185 |
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█░░░░░░░░░░░░░░░░░░░` | 16/603 (2.7%) | 16/628 (2.5%) | 0/16/0/0/587 |
 | `ORDEN_HFP_792_2023_DIETAS` | `es/aa/BOE-A-2023-16461.md` | 2 | 1 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/2 (0.0%) | 0/0/0/0/1 |
 | `ORDEN_HFP_793_2023_VEHICULO` | `es/55/BOE-A-2023-16462.md` | 3 | 2 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/3 (0.0%) | 0/0/0/0/1 |
@@ -960,15 +960,43 @@ publica las cuotas, recargos y liquidaciones de los cuatro períodos. El
 da 0,00 € de diferencia en Python y C. El [fuzzing](../tests/fuzzing/test_iva_303.py) cubre los tres
 módulos. Queda fuera el caso de régimen simplificado.
 
+### Contraste adicional del Modelo 303 de 2026
+
+La [suite de contraste](../tests/golden_aeat/test_quod_bench_official_promotion.py) usa la
+[copia local](../tests/golden_aeat/ref_aeat_iva_2026.jsonl) de `aeat-2026/iva.jsonl`, idéntica por
+SHA-256 a la que el [manifiesto de quod-bench en f9c7631](https://github.com/PabloPC05/quod-bench/blob/f9c7631/data/aeat-2026/manifest.json)
+clasifica como `official_manual`. Los números entre paréntesis identifican las operaciones del
+[Manual práctico de IVA 2026, capítulo 9](https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=288).
+La prueba incorpora los importes originales de las facturas, ejecuta cada módulo y lleva su
+salida a la liquidación. El Δ máximo abarca todas las casillas publicadas del trimestre y el
+resultado final en ambos backends.
+
+| Módulo promovido | Caso oficial | Magnitud contrastada | Resultado del 303 | Δ máximo Python y C |
+| :--- | :--- | :--- | ---: | ---: |
+| `Iva_taxable_base` | `vat-2-2026` | (12) Base tras descuento 67.000,00 € | −2.106,00 € | 0,00 € |
+| `Iva_taxable_base` | `vat-3-2026` | (33) Base con transporte y seguro 42.000,00 € | 18.258,00 € | 0,00 € |
+| `Iva_base_modification` | `vat-2-2026` | (19/25) Rectificación por devolución parcial −1.260,00 € | −2.106,00 € | 0,00 € |
+| `Iva_base_modification` | `vat-4-2026` | (30/46) Rectificación por devolución total −630,00 € | −2.226,00 € | 0,00 € |
+| `Iva_deduction_right` | `vat-1-2026` | (6) Importación deducible 2.520,00 € | 3.288,00 € | 0,00 € |
+| `Iva_deduction_right` | `vat-2-2026` | (11) Importación deducible 7.560,00 € | −2.106,00 € | 0,00 € |
+| `Iva_deduction_right` | `vat-3-2026` | (31) Importación deducible 1.260,00 € | 18.258,00 € | 0,00 € |
+
+El contraste cubre `IvaTaxableBase`, `IvaBaseReduction` e `IvaDeductionRight` en estas operaciones.
+El cableado adicional vive en la prueba. Los cuatro cierres por ticket constan en
+[`ticket_reports/`](ticket_reports/). La prueba de fronteras y las 10.000 entradas de fuzzing
+se contabilizan aparte de la evidencia AEAT.
+
+### Registro de módulos
+
 Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`). W4-IVA-01 se cierra en su propia auditoría del 2026-12-15 (`docs/AUDIT_W4-IVA-01_2026-12-15.md`): base imponible del art. 78 en la prestación de servicios con devengo ordinario y deducción de la cuota solo en el caso ordinario, sin regímenes especiales, sin modificación de base (W4-IVA-03) y sin prorrata. Los 67 casos de sus dos ficheros pasan en `interpret`, `ocaml`, `python` y `c`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W4-IVA-01 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | `auditado` |
+| W4-IVA-01 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | `validado_aeat` |
 | W4-IVA-02 | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` | `auditado` |
-| W4-IVA-03 | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | `auditado` |
+| W4-IVA-03 | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | `validado_aeat` |
 | W4-IVA-04 | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | `validado_aeat` |
-| W4-IVA-05 | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` | `auditado` |
+| W4-IVA-05 | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` | `validado_aeat` |
 | W4-IVA-06 | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` | `auditado` |
 | W4-IVA-07 | `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` | `auditado` |
 | W4-IVA-08 | `Iva_deduction_exercise` | `src/iva/2026/iva_deduction_exercise.catala_en.md` | `auditado` |
@@ -1172,6 +1200,15 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | W5-IP-25 | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` | `auditado` |
 
 ## Ejercicio 2025 — LIRPF estatal y CCAA (Fase 1.3)
+
+Las ocho filas `official_rwo` de `rwo_extended.jsonl` en `quod-bench` (`f9c7631`) remiten a
+[las mismas capturas](../tests/golden_aeat/rwo_2025_extended_cache/MANIFEST.json). La
+[suite](../tests/golden_aeat/test_quod_bench_official_promotion.py) las contrasta una vez por
+backend. Previsión social, mínimos y deducciones estatales ya estaban validados. Solo hay una
+transmisión de acciones, un alquiler de local y una imputación del Manual (`irpf-2025-imputacion-playa-11`).
+Los candidatos estatales de 2025 que siguen en `auditado` solo tienen cierre de auditoría por
+ticket. Las referencias `boe_statutory_reference` quedan fuera. Los casos de Sociedades de 2025
+no se trasladan a la LIS de 2026, cuyos pagos oficiales de M ya cubren W4-IS-08.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |

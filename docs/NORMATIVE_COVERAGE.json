@@ -2313,8 +2313,8 @@
       "ccaa": null,
       "commit": "0867881142a53c353d9a33b19995bfa3eec1d349",
       "counts": {
-        "auditado": 41,
-        "auditado_with_auditor_report": 41,
+        "auditado": 36,
+        "auditado_with_auditor_report": 36,
         "computational": 230,
         "contrastado": 0,
         "en_curso": 0,
@@ -2327,7 +2327,7 @@
         "pendiente_without_module": 185,
         "planned_only": 0,
         "total": 242,
-        "validado_aeat": 4,
+        "validado_aeat": 9,
         "with_effective_catala": 45,
         "with_module": 45
       },
@@ -2949,12 +2949,12 @@
     "4": {
       "label": "Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta",
       "modules_by_state": {
-        "auditado": 53,
+        "auditado": 50,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 4
+        "validado_aeat": 7
       },
       "modules_in_src": 57,
       "modules_progress_bar": "████████████████████",
@@ -2963,11 +2963,11 @@
       "modules_with_effective_catala": 57,
       "planned_without_src_file": 0,
       "precepts_by_state": {
-        "auditado": 87,
+        "auditado": 82,
         "contrastado": 0,
         "en_curso": 0,
         "pendiente": 0,
-        "validado_aeat": 6
+        "validado_aeat": 11
       },
       "precepts_in_wave_scope": 93,
       "precepts_progress_bar": "████████████████████",
@@ -28303,7 +28303,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_taxable_base",
               "module_path": "src/iva/2026/iva_taxable_base.catala_en.md",
               "ticket_ids": [
@@ -28313,7 +28313,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "438b37adc30e1ec3f7edb52535e8ea2914f3b4521c09a9d9698b21771fd1d268",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Base imponible. Regla general."
         },
         "art-79": {
@@ -28347,7 +28347,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_base_modification",
               "module_path": "src/iva/2026/iva_base_modification.catala_en.md",
               "ticket_ids": [
@@ -28357,7 +28357,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "9317424691c0eff4d6517a73c4fb0dd3be5e18355569f74510918e3a809e12a4",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Modificación de la base imponible."
         },
         "art-90": {
@@ -28413,7 +28413,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -28423,7 +28423,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "a38f223d9a231f3e63c76f87069f1e0832a0395d3ca3e8fce4c1d06232b4595c",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Cuotas tributarias deducibles."
         },
         "art-93": {
@@ -28435,7 +28435,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -28445,7 +28445,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "4fce36b724feb23c74f26de1e1fbd92f1313a091e747420fa6dc856172bd4134",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Requisitos subjetivos de la deducción."
         },
         "art-94": {
@@ -28457,7 +28457,7 @@
           "modules": [
             {
               "composes_only": false,
-              "coverage_state": "auditado",
+              "coverage_state": "validado_aeat",
               "module_name": "Iva_deduction_right",
               "module_path": "src/iva/2026/iva_deduction_right.catala_en.md",
               "ticket_ids": [
@@ -28467,7 +28467,7 @@
           ],
           "planned_tickets": [],
           "precept_sha256": "e8bbe25c88c93e3e270d4975d34dab6d2f9b8ced38f3ff0a03b79054d0fd36b5",
-          "status": "auditado",
+          "status": "validado_aeat",
           "title": "Operaciones cuya realización origina el derecho a la deducción."
         },
         "art-95": {
@@ -48443,7 +48443,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_base_modification",
@@ -48673,7 +48673,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_deduction_right",
@@ -49099,7 +49099,7 @@
       "auditor_report_present": true,
       "ccaa": null,
       "composes_only": false,
-      "coverage_state": "auditado",
+      "coverage_state": "validado_aeat",
       "has_effective_catala": true,
       "mapping_source": "backlog",
       "module_name": "Iva_taxable_base",
@@ -52263,15 +52263,15 @@
     },
     "manifest_norms_total": 53,
     "modules": {
-      "auditado_with_auditor_json": 637,
+      "auditado_with_auditor_json": 634,
       "auditado_without_auditor_json": 48,
       "by_state": {
-        "auditado": 685,
+        "auditado": 682,
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
         "pendiente": 0,
-        "validado_aeat": 40
+        "validado_aeat": 43
       },
       "planned_without_src_file": 0,
       "skeletons_only": 0,
@@ -52286,8 +52286,8 @@
       "with_module_of_total": 13.0
     },
     "precepts": {
-      "auditado": 1000,
-      "auditado_with_auditor_report": 805,
+      "auditado": 995,
+      "auditado_with_auditor_report": 800,
       "computational": 7259,
       "contrastado": 0,
       "en_curso": 0,
@@ -52300,7 +52300,7 @@
       "pendiente_without_module": 6253,
       "planned_only": 0,
       "total": 7718,
-      "validado_aeat": 6,
+      "validado_aeat": 11,
       "with_effective_catala": 1006,
       "with_module": 1006
     },
