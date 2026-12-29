@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import generate_ccaa_fuzzing  # noqa: E402
+import wire_wave2  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -649,6 +650,25 @@ class RepositorioActualTest(unittest.TestCase):
         # con signo sin que nadie lo decida. Falla aquí y no en el fuzzing de una comunidad.
         self.assertEqual(generate_ccaa_fuzzing.unclassified_money_inputs(REPO_ROOT), [])
 
+    def test_dominios_de_las_entradas_forales_de_cuota(self) -> None:
+        source, _summary = generate_ccaa_fuzzing.generate(
+            REPO_ROOT,
+            modules=[
+                "Alava_scale", "Bizkaia_scale", "Bizkaia_tax_liability",
+                "Navarre_scale", "Navarre_tax_liability",
+            ],
+        )
+        self.assertIn("listed_securities_special_levy_in=money(extra)", source)
+        self.assertIn("BizkaiaListedSecuritiesSpecialLevy", source)
+        for field in (
+            "business_gains_in_positive_net_income", "business_loss_offset",
+            "business_losses_already_deducted", "alimentary_annuities_to_children",
+            "total_deductions", "double_taxation_deduction", "installment_payments",
+            "nonresident_tax_paid_on_residence_change", "transparency_and_image_rights_deductions",
+            "withholdings_and_payments_on_account",
+        ):
+            self.assertIn(f"{field}_in=signed_money(extra)", source)
+
     def test_el_dominio_del_contrato_llega_a_las_comunidades_del_triaje(self) -> None:
         source, summary = generate_ccaa_fuzzing.generate(
             REPO_ROOT, ccaa=["illes_balears", "la_rioja"]
@@ -664,11 +684,27 @@ class RepositorioActualTest(unittest.TestCase):
         self.assertIn("LaRioja_scale.LaRiojaSavingsScale", contratos)
 
     def test_los_esqueletos_de_la_oleada_2b_no_se_fuzzean(self) -> None:
-        _source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
-        # Los esqueletos aún sin implementar en ccaa_2026 no se fuzzean; los cierres ya
-        # implementados (incluidos Valencia_scale y Valencia_tax_liability tras W2-CV-24) sí.
+        # W5-ISD-MD-04 ya está implementado. Reconstruimos su esqueleto desde la spec
+        # congelada para probar la exclusión incluso cuando no quedan tickets pendientes.
+        fragment = wire_wave2.load_fragment(REPO_ROOT, "isd_donaciones_madrid")
+        ticket = next(t for t in fragment["tickets"] if t["id"] == "W5-ISD-MD-04")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / ticket["target_file"]
+            path.parent.mkdir(parents=True)
+            path.write_text(wire_wave2.module_skeleton(ticket, fragment, "madrid"), encoding="utf-8")
+            source, summary = generate_ccaa_fuzzing.generate(Path(tmp))
         self.assertIn("Isd_madrid_tariff_and_coefficient", summary["esqueletos"])
         self.assertNotIn("Isd_madrid_tariff_and_coefficient", summary["modulos"])
+        self.assertNotIn("def test_isd_madrid_tariff_and_coefficient_", source)
+
+    def test_los_modulos_implementados_de_madrid_y_valencia_se_fuzzean(self) -> None:
+        _source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
+        self.assertNotIn("Isd_madrid_tariff_and_coefficient", summary["esqueletos"])
+        self.assertIn("Isd_madrid_tariff_and_coefficient", summary["modulos"])
+        self.assertIn("Isd_madrid_tariff_and_coefficient.IsdMadridTariff", summary["scopes"])
+        self.assertIn(
+            "Isd_madrid_tariff_and_coefficient.IsdMadridMultiplierCoefficient", summary["scopes"]
+        )
         self.assertIn("Valencia_tax_liability", summary["modulos"])
         self.assertIn("Valencia_scale", summary["modulos"])
 

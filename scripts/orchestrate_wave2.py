@@ -725,6 +725,10 @@ CHEATSHEET = (
     "  contradice el BOE, ábrelo como duda, no lo cambies.\n"
 )
 
+TEST_FILE_RULES = """Antes de commitear, comprueba que tu test empieza con `> Using` de tu módulo y que sus
+scopes llevan tu prefijo. Solo las directivas Catala admiten `>` inicial.
+**Ninguna otra línea de tu fichero puede empezar por `>`**."""
+
 # Guía de reparación para el Coder y el Oracle (auditoría `docs/RATTLE_PATTERNS_AUDIT.md`, patrones
 # P1–P4). Texto genérico y sin nada del módulo de ningún rol: inyectarlo al Oracle no rompe su ceguera.
 REPAIR_LOOP = (
@@ -1656,13 +1660,10 @@ Ticket `{ticket_id}` — {scope['subject']} — artículos: {articles}.
 {render_boe_excerpts(extract_boe_excerpts(root, ticket), scope['norm_line'], scope['norm_label'])}
 ## Spec congelada por el Planner (no la cambies)
 
-Esta es la `catala-metadata` congelada del ticket, con su huella
-`{ticket.get('catala_metadata_sha256') or backlog.get('freeze', {}).get('catala_metadata_sha256')}`.
-Si crees que está mal, **no la edites**: cierra el ticket con la duda en `open_doubts`.
-Tu módulo ya existe como esqueleto en `main`, con la interfaz pública de esta spec. Si el
-esqueleto lleva líneas de sub-scope comentadas (`# [sub-scope de la spec congelada; …]`), sustituye
-su bloque `catala-metadata` por la spec de aquí **completa y sin cambios** al escribir el bloque
-`catala` que define las entradas de esos sub-scopes.
+Huella `{ticket.get('catala_metadata_sha256') or backlog.get('freeze', {}).get('catala_metadata_sha256')}`.
+Si detectas errores, regístralos en `open_doubts` sin editar la spec. Si el esqueleto de `main`
+tiene sub-scopes comentados, sustituye su `catala-metadata` por esta spec **completa y sin cambios**
+al definir las entradas de esos sub-scopes en el bloque `catala`.
 
 ```catala-metadata
 {metadata}
@@ -1687,9 +1688,8 @@ Cualquier otro cambio hace fallar `verify-scope`. **No escribas ni leas el fiche
 
 ## Verificación (rápida: una sola sesión de `nix develop`)
 
-Mientras escribes, itera **solo** con el intérprete: detecta el error de sintaxis o de contrato en
-segundos y no compila los tres backends para nada (el cruce compilado lo corre
-`cross_check_wave2.py` al fusionar tu rama con la del Oracle).
+Itera **solo** con el intérprete. `cross_check_wave2.py` prueba los tres backends compilados
+al fusionar tu rama con la del Oracle.
 
 **Toda** llamada a `clerk` va dentro de `scripts/clerk_slot.sh`: la máquina admite como mucho dos
 compilaciones a la vez (`flock`) y el script espera su plaza; no lo saltes ni lances `clerk` suelto.
@@ -1718,9 +1718,8 @@ Escribe `{report_path(ticket_id, 'coder')}` con el esquema de `docs/ticket_repor
 `thresholds_verified`, `edge_classes_verified` (solo las cuatro clases cerradas), `decisions`
 (con `adr` cuando la decisión se apoye en un ADR), `open_doubts` y `checks_run` con `status` y
 `duration_seconds` medidos.
-**No uses ficheros compartidos en `/tmp`** (copias de seguridad, sondas, borradores): otros agentes trabajan en paralelo y se pisan. Usa un directorio propio creado con `mktemp -d` o uno dentro de tu worktree que no commitees. Antes de commitear, comprueba que tu fichero empieza por `> Using` de TU módulo y que sus scopes llevan TU prefijo.
 
-**Ninguna otra línea de tu fichero puede empezar por `>`**: fuera de las directivas Catala (`> Module`, `> Using`, `> Include`), Catala lee cualquier `>` inicial como directiva de módulo y el `typecheck` global rompe. Las notas del BOE tipo `> <small>…</small>` que copies del extracto van **sin el `>` inicial** o sangradas.
+{TEST_FILE_RULES}
 Commits en español en la rama del worktree; sin push ni PR."""
 
 
@@ -1798,9 +1797,7 @@ compilaciones a la vez (`flock`) y el script espera su plaza; no lo saltes ni la
    `open_doubts` para cada discrepancia entre la spec congelada y el texto legal (severidad
    `alta` y `needs_adr: true` si la spec contradice el BOE).
 
-**No uses ficheros compartidos en `/tmp`** (copias de seguridad, sondas, borradores): otros agentes trabajan en paralelo y se pisan. Usa un directorio propio creado con `mktemp -d` o uno dentro de tu worktree que no commitees. Antes de commitear, comprueba que tu fichero empieza por `> Using` de TU módulo y que sus scopes llevan TU prefijo.
-
-**Ninguna otra línea de tu fichero puede empezar por `>`**: fuera de las directivas Catala (`> Module`, `> Using`, `> Include`), Catala lee cualquier `>` inicial como directiva de módulo y el `typecheck` global rompe. Las notas del BOE tipo `> <small>…</small>` que copies del extracto van **sin el `>` inicial** o sangradas.
+{TEST_FILE_RULES}
 Commits en español en la rama del worktree; sin push ni PR. En el informe, di qué casos escribiste,
 con el cálculo a mano de cada valor esperado desde el BOE, para que la auditoría *streaming* los
 cruce con la implementación."""

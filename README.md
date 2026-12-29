@@ -2,17 +2,17 @@
 
 Quod combina un motor fiscal determinista para la legislación española, escrito en **Catala 1.3.2**, con un optimizador de la carga total en [`engine/`](engine/). El objetivo es revisar y optimizar tributaciones de ejercicios no prescritos y planificar las de ejercicios futuros. Catala calcula con trazabilidad al texto fijado en [`sources/`](sources/). El optimizador usa esos resultados para evaluar opciones y su coste de caja.
 
-## Estado a 2026-12-23
+## Estado a 2026-12-29
 
 | Área | Estado |
 | :--- | :--- |
-| IRPF estatal | 21/21 módulos planificados del núcleo estatal (LIRPF, RIRPF y Modelo 100) en `auditado`. |
-| IRPF autonómico de régimen común | 10/15 CCAA tienen el 100 % de sus módulos IRPF planificados auditados. Con la Comunitat Valenciana, Galicia y Madrid, 13/15 tienen el IRPF completo o casi completo. |
-| Cobertura global | 281/455 módulos planificados en `auditado` y 362/455 presentes en `src/`, incluidos los esqueletos que distingue la matriz. [Cobertura normativa](docs/COVERAGE.md). |
+| IRPF estatal (oleada 1) | 47/47 módulos verificados, 16 en `validado_aeat` y 31 en `auditado`. |
+| Capa autonómica y foral (oleada 2) | 366/366 módulos verificados, 20 en `validado_aeat` y 346 en `auditado`. |
+| Cobertura global | [La matriz de cobertura](docs/COVERAGE.md) registra 551/551 módulos planificados con implementación en `src/`. Hay 40 en `validado_aeat`, 511 en `auditado` y 0 en `pendiente`. |
 | Barrido simbólico | 798/798 *scopes* analizados sobre `6d00fddd`, con 0 conflictos reproducidos. Hubo 106 *scopes* con diagnósticos, condiciones fuera del fragmento decidible o una hipótesis de conflicto. [Resultados del barrido](https://github.com/PabloPC05/quod/blob/f2824b7e/paper/artifact/public_bundle/results/symbolic_scan_unified.json). |
 | Optimización | Puente a Catala compilado en C, solver de niveles 1 y 2 y catálogo de ocho palancas para particulares. El cableado integral de las palancas queda en la [hoja de ruta](docs/PLAN.md). |
 
-**`validado_aeat = 0`**. La auditoría y el barrido simbólico acreditan comprobaciones distintas del contraste oficial al céntimo. `solve_in_production` exige módulos aplicables en `validado_aeat` y evidencia oficial. El IRPF 2026 espera Renta WEB Open 2026. Las prioridades inmediatas son contrastar el IRPF 2025 contra Renta WEB Open 2025 con `quod-bench` y cablear el Modelo 303 de IVA 2026.
+De los **40 módulos validados al céntimo**, 36 corresponden al IRPF de 2022 a 2025, tres al IVA de 2026 y uno al Impuesto sobre Sociedades de 2026. El IRPF 2026 sigue pendiente de contraste oficial. `solve_in_production` exige módulos aplicables en `validado_aeat` y evidencia oficial. La matriz distingue la cobertura del plan de la cobertura normativa global, que alcanza 740 de los 7.259 preceptos computacionales de las 43 normas indexadas (10,2 %).
 
 ## Repositorios y ramas
 

@@ -152,7 +152,8 @@ UNCONSTRAINED_SCOPE_SUFFIXES = ("MinimumAllocation",)
 # Entradas monetarias que el modelo publica como cuota, mínimo o cuantía del mínimo: nunca
 # son negativas (arts. 56.3 y 73 a 76 LIRPF).
 NON_NEGATIVE_INPUT_SUFFIXES = ("_allowance", "_minimum", "_gross_tax", "_net_tax_liability")
-BARE_NON_NEGATIVE_INPUTS = ("gross_tax",)
+# BizkaiaListedSecuritiesSpecialLevy publica cero o el 3 % del valor positivo de transmisión.
+BARE_NON_NEGATIVE_INPUTS = ("gross_tax", "listed_securities_special_levy")
 
 # Parte del mínimo que el art. 56.2 atribuye a cada base: la publica el *scope* del reparto
 # acotada en `[0, max(0, base)]`, y la base que la acota es `general_taxable_base` o
@@ -174,21 +175,33 @@ BOUNDED_INPUT_RELATIONS: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
 # Importes que se siguen sorteando con signo dentro de esos módulos: bases liquidables
 # (arts. 48.a y 50.3 LIRPF, que conservan el signo), anualidades por alimentos y todo
 # agregado de deducciones, que el módulo acota en `$0` por ADR 003 §4.1 y cuya prueba es
-# justamente esa entrada negativa. La lista es una foto explícita: un importe nuevo que no
-# encaje en ninguna regla hace fallar la auditoría del contrato en vez de colarse.
+# justamente esa entrada negativa. Álava aplica `positive` a cada componente del ajuste
+# empresarial (art. 75). En Navarra también se prueba el signo de los pagos del art. 66,
+# que entran directamente en la cuota diferencial sin suelo ni precondición de no negatividad.
+# Un importe nuevo que no encaje en ninguna regla hace fallar la auditoría del contrato.
 SIGNED_MONEY_INPUTS = frozenset(
     {
         "additional_provision_48_deduction_imputed_to_regional_quota",
+        "alimentary_annuities_to_children",
         "article_68_2_to_68_5_deductions",
+        "business_gains_in_positive_net_income",
+        "business_loss_offset",
+        "business_losses_already_deducted",
+        "double_taxation_deduction",
         "family_unit_tax_bases_sum",
         "food_annuities_to_children",
         "general_taxable_base",
         "housing_deductions",
+        "installment_payments",
+        "nonresident_tax_paid_on_residence_change",
         "other_regional_deductions",
         "patronage_and_heritage_deductions_total",
         "regional_deductions",
         "savings_taxable_base",
+        "total_deductions",
         "total_regional_deductions",
+        "transparency_and_image_rights_deductions",
+        "withholdings_and_payments_on_account",
     }
 )
 
@@ -834,6 +847,11 @@ class Generator:
                 sentence = (
                     f"`{name}` ∈ `[0, max(0, {domain.bound})]`, el rango que publica el reparto "
                     f"del mínimo del art. 56.2 LIRPF."
+                )
+            elif name == "listed_securities_special_levy":
+                sentence = (
+                    f"`{name}` ∈ `[0, 500.000 €]`: BizkaiaListedSecuritiesSpecialLevy publica "
+                    "un gravamen no negativo (DA 24.ª de la NF 13/2013 de Bizkaia)."
                 )
             else:
                 sentence = (
