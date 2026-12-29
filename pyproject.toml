@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quod"
+version = "0.1.0"
+description = "Motor fiscal local de Quod en Python y Catala"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn",
+    "pydantic>=2",
+    "xmlschema",
+    "pymupdf>=1.24.3",
+]
+
+[project.scripts]
+quod = "engine.quod_main:main"
+
+[tool.setuptools]
+packages = ["engine", "engine.api", "engine.ingest", "skills.quod", "scripts"]
+
+[tool.setuptools.package-data]
+engine = ["schema/modelo100/2025/*", "templates/*.tex"]
+"skills.quod" = ["SKILL.md"]
