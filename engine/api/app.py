@@ -82,7 +82,7 @@ def create_app(*, token: str | None = None, work_root: Path | None = None) -> Fa
         versioned = router.routes and all(getattr(r, "path", "").startswith("/v1/") for r in router.routes)
         app.include_router(router, prefix="" if versioned else "/v1", dependencies=[Security(api_key)])
 
-    for mod_name in ("routes_empresa", "routes_patrimonio", "routes_accounting", "routes_verifactu_boe", "routes_payroll"):
+    for mod_name in ("routes_empresa", "routes_patrimonio", "routes_accounting", "routes_importers", "routes_verifactu_boe", "routes_payroll"):
         try:
             mod = __import__(f"{__package__}.{mod_name}", fromlist=["router"])
         except ImportError as exc:
