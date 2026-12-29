@@ -129,7 +129,8 @@ _BOXES = {
     "0336": ("Saldo de ganancias y pérdidas del ahorro", "F1, F2"),
     "0435": ("Base imponible general", "T3, I1, I2, F2, B1"),
     "0460": ("Base imponible del ahorro", "A2, F2, B2"),
-    "0468": ("Previsión social sin aportación, entrada", "B4"),
+    "0465": ("Aportación a plan de pensiones individual", "B4"),
+    "0468": ("Reducción por previsión social aplicada", "B4"),
     "0505": ("Base liquidable general", "B1, B3, B4"),
     "0510": ("Base liquidable del ahorro", "B2, B3, B4"),
     "0519": ("Mínimo estatal", "M1"),
@@ -142,6 +143,8 @@ _BOXES = {
     "0541": ("Gravamen autonómico del ahorro", "M2, C1"),
     "0545": ("Cuota íntegra estatal", "C1"),
     "0546": ("Cuota íntegra autonómica, general más 0541", "C2, C1"),
+    "0552": ("Deducción estatal por donativos", "C3"),
+    "0553": ("Deducción autonómica por donativos", "C2, C3"),
     "0570": ("Cuota líquida estatal", "C3"),
     "0571": ("Cuota líquida autonómica, traslado de 0546", "C2, C1"),
     "0585": ("Cuota líquida total (clave interna, AEAT 0587)", "R1"),
@@ -149,6 +152,7 @@ _BOXES = {
     "0609": ("Retenciones confirmadas, entrada", "R1"),
     "0610": ("Cuota diferencial", "R1"),
     "0670": ("Resultado de la declaración", "R1"),
+    "0724": ("Deducción total por donativos", "C3"),
 }
 
 
