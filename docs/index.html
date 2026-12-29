@@ -16,6 +16,8 @@
       --muted: #5c5c59;
       --line: #d7d7d2;
       --link: #0066cc;
+      --pass: #167043;
+      --stop: #b3261e;
       --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
     }
     @media (prefers-color-scheme: dark) {
@@ -26,6 +28,8 @@
         --muted: #b7b7b1;
         --line: #41413e;
         --link: #70b6ff;
+        --pass: #72d6a1;
+        --stop: #ff938b;
       }
     }
     * { box-sizing: border-box }
@@ -91,7 +95,7 @@
     .result .box { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .25rem }
     .result strong { font-size: clamp(1.9rem, 3vw, 2.6rem); letter-spacing: -.05em; white-space: nowrap }
     .return small { display: block; color: var(--muted); margin-top: 1.25rem }
-    .figures { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 2rem; border-block: 1px solid var(--line) }
+    .figures { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 2rem; border-bottom: 1px solid var(--line) }
     .figures dl { display: flex; flex-direction: column-reverse }
     .figures dt { color: var(--muted); font-size: .95rem }
     .figures dd { font-size: 2.3rem; line-height: 1.25; letter-spacing: -.04em; font-weight: 550 }
@@ -120,6 +124,58 @@
     button:hover { text-decoration-thickness: 2px }
     .stack .after { font-size: .92rem; margin-top: .75rem }
     footer { flex-wrap: wrap; color: var(--muted); padding-bottom: 2.5rem }
+
+    .panel { border: 1px solid var(--line); background: var(--sheet); padding: clamp(1rem, 3vw, 2rem) }
+    .interactive button { text-decoration: none; min-height: 2.75rem; align-self: stretch }
+    .interactive button:hover, .interactive button[aria-pressed="true"] { color: var(--link) }
+    .interactive svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+    .circuit { border-top: 1px solid var(--line) }
+    .circuit h2 { max-width: 29ch; text-wrap: balance }
+    .circuit figcaption { text-align: center; font-size: .94rem; font-weight: 550; text-wrap: balance }
+    .circuit figcaption small { display: block; font-size: .87rem; font-weight: 400; color: var(--muted) }
+    .nodes { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-block: 1.8rem }
+    .rail { position: absolute; width: 75%; height: 4px; left: 12.5%; top: calc(2rem - 2px); color: var(--line) }
+    .vertical { display: none }
+    .pulse { stroke: var(--link); stroke-width: 2.5; stroke-dasharray: 6 100; stroke-dashoffset: 6 }
+    .nodes:is(:hover, :focus-within) .pulse { animation: travel 3.2s ease-in-out }
+    @keyframes travel { to { stroke-dashoffset: -100 } }
+    .nodes button { position: relative; padding: 0 .45rem; display: flex; flex-direction: column; align-items: center; gap: .45rem; line-height: 1.4 }
+    .nodes button svg { width: 4rem; height: 4rem; padding: .9rem; background: var(--sheet); border: 1px solid var(--line); border-radius: 50%; margin-bottom: .35rem }
+    .nodes button:hover svg { border-color: var(--link) }
+    .nodes [aria-pressed="true"] svg { background: var(--link); color: var(--sheet); border-color: var(--link) }
+    .nodes strong { font-size: 1.05rem; letter-spacing: -.025em }
+    .nodes span { color: var(--muted); text-wrap: balance; overflow-wrap: anywhere }
+    .explanation { border-top: 1px solid var(--line); padding-top: 1.25rem; text-align: center; text-wrap: balance }
+    .explanation span { display: block }
+    .note { color: var(--muted); font-size: .9rem; margin-top: 1rem }
+
+    .examples { display: grid; gap: .6rem; margin-top: 1.5rem }
+    .examples button { background: var(--sheet); border: 1px solid var(--line); border-radius: 5px; font-weight: 550; padding: .65rem }
+    .examples [aria-pressed="true"] { border-color: currentColor }
+    .review { margin: 0; padding: 0; list-style: none }
+    .review li { display: grid; grid-template-columns: 2rem 1fr; column-gap: .85rem; padding-block: .85rem; border-top: 1px solid var(--line); align-items: center }
+    .review svg { grid-row: span 2; width: 2rem; height: 2rem }
+    .review small, .review li, .demo-result { color: var(--muted) }
+    .review path + path { display: none }
+    [data-state="pass"] .tick, [data-state="stop"] .cross { display: block }
+    .review [data-state="pass"], .demo-result[data-state="pass"] { color: var(--pass) }
+    .review [data-state="stop"], .demo-result[data-state="stop"] { color: var(--stop) }
+    .review li[data-state] svg { animation: appear .24s ease-out }
+    .bank { padding-bottom: 1.2rem }
+    .bank strong { display: block; font-size: 1.2rem; letter-spacing: -.025em }
+    .proposal { margin-top: .4rem; font-size: .94rem }
+    .demo-result { border-top: 1px solid var(--line); padding-top: 1rem; font-weight: 550; min-height: 4.3rem }
+
+    [role="tablist"] { display: inline-flex; background: var(--paper); border: 1px solid var(--line); padding: .2rem; border-radius: .65rem }
+    [role="tab"] { padding: .5rem 1.1rem; color: var(--muted); font-weight: 550; line-height: 1.25; border-radius: .45rem }
+    [role="tab"][aria-selected="true"] { background: var(--sheet); box-shadow: 0 1px 3px var(--line); color: var(--ink) }
+    [role="tabpanel"] { margin-top: 2rem; animation: appear .3s ease-out }
+    [role="tabpanel"] dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4rem }
+    [role="tabpanel"] dt { font-weight: 600; font-size: 1.2rem; letter-spacing: -.025em; position: relative }
+    [role="tabpanel"] dd { color: var(--muted); margin-top: .45rem }
+    [role="tabpanel"] div + div dt::before { content: "→" / ""; position: absolute; left: -2.7rem; color: var(--link) }
+    @keyframes appear { from { opacity: .45; transform: translateY(3px) } }
+    #transparencia .actions { margin-top: 1.2rem }
     @media (max-width: 58rem) {
       .hero { grid-template-columns: 1fr; gap: 2.6rem }
       h1 { font-size: clamp(2rem, 10vw, 4.6rem) }
@@ -128,6 +184,22 @@
       .split { grid-template-columns: 1fr; gap: 2rem }
       .split > :first-child { padding: 0 }
       .split > :last-child { border: 0; padding: 0 }
+      .examples { grid-template-columns: 1fr 1fr }
+      [role="tabpanel"] dl { gap: 3rem }
+      [role="tabpanel"] div + div dt::before { left: -2.1rem }
+    }
+    @media (max-width: 50rem) {
+      .nodes { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); margin-block: 1rem }
+      .rail { height: 75%; width: 4px; top: 12.5%; left: calc(1.5rem - 2px) }
+      .horizontal { display: none }
+      .vertical { display: block }
+      .nodes button { display: grid; grid-template-columns: 3rem 1fr; gap: .2rem 1rem; padding: .55rem 0; text-align: left }
+      .nodes button svg { grid-row: span 2; width: 3rem; height: 3rem; padding: .6rem; margin: 0 }
+      .nodes strong { align-self: end }
+      .nodes span { align-self: start; text-wrap: wrap }
+      .explanation { text-align: left; text-wrap: wrap }
+      [role="tabpanel"] dl { grid-template-columns: 1fr; gap: 2.6rem }
+      [role="tabpanel"] div + div dt::before { content: "↓" / ""; left: 0; top: -2.2rem }
     }
     @media (max-width: 40rem) {
       header { display: block; padding-block: .9rem }
@@ -141,6 +213,12 @@
       .capabilities td { padding-block: .5rem 1.3rem }
       .command { align-items: flex-start; flex-direction: column; padding: .75rem }
       button { align-self: flex-end }
+      .examples { grid-template-columns: 1fr }
+      [role="tablist"] { display: flex }
+      [role="tab"] { flex: 1; font-size: .8rem; padding-inline: .2rem; overflow-wrap: anywhere }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nodes:is(:hover, :focus-within) .pulse, .review li[data-state] svg, [role="tabpanel"] { animation: none }
     }
   </style>
 </head>
@@ -165,11 +243,12 @@
     <div class="hero">
       <div>
         <h1>Motor fiscal y<br>contable español</h1>
-        <p>Quod calcula tus impuestos y explica cada casilla a partir de las reglas formalizadas en <strong>Catala</strong> sobre el texto literal del BOE.</p>
+        <p>Quod calcula tus impuestos y te enseña de dónde sale cada cifra, desde el documento original hasta el artículo del BOE.</p>
         <p>Código abierto y ejecución <strong>100 % local</strong>. Tus datos fiscales se quedan en tu ordenador o en tu propia infraestructura.</p>
         <div class="actions">
           <a class="primary" href="#instalacion">Instalar Quod</a>
-          <a href="#memoria">Ver cómo se calcula</a>
+          <a href="#circuito">Cómo funciona</a>
+          <a href="#perfiles">Ver mi perfil</a>
         </div>
       </div>
       <figure class="return">
@@ -189,6 +268,159 @@
         <small>Ejemplo sintético · Madrid · Tributación individual</small>
       </figure>
     </div>
+
+    <section class="interactive circuit" id="circuito">
+      <h2 class="section-title">Cómo funciona sin que tus datos salgan de tu ordenador</h2>
+      <figure class="panel">
+        <figcaption>
+          Tu ordenador o servidor · 0 datos fiscales en la nube
+          <small>Elige un paso para ver qué ocurre.</small>
+        </figcaption>
+        <div class="nodes" role="group" aria-label="Elige un paso para ver los detalles">
+          <svg class="rail" aria-hidden="true">
+            <g class="horizontal">
+              <line y1="50%" x2="100%" y2="50%"></line>
+              <line class="pulse" pathLength="100" y1="50%" x2="100%" y2="50%"></line>
+            </g>
+            <g class="vertical">
+              <line x1="50%" x2="50%" y2="100%"></line>
+              <line class="pulse" pathLength="100" x1="50%" x2="50%" y2="100%"></line>
+            </g>
+          </svg>
+          <button type="button" aria-pressed="true" aria-controls="documentos">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M9 3h11l6 6v16H9z M20 3v7h6 M13 15h9 M13 20h6 M5 8v21h16"></path>
+            </svg>
+            <strong>Tus documentos</strong>
+            <span>PDF bancarios, facturas Facturae, Norma 43 y CSV</span>
+          </button>
+          <button type="button" aria-pressed="false" aria-controls="controles">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 3 5 7v8q0 9 11 14 11-5 11-14V7z M11 16l4 4 7-8"></path>
+            </svg>
+            <strong>4 capas de control</strong>
+            <span>Cuadre, coherencia, «No lo sé» y confirmación</span>
+          </button>
+          <button type="button" aria-pressed="false" aria-controls="motor">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M3 11 16 4l13 7H3z M7 14v10 M13 14v10 M19 14v10 M25 14v10 M5 24h22 M3 28h26"></path>
+            </svg>
+            <strong>Motor legal del BOE</strong>
+            <span>725 módulos Catala · 0 alucinaciones en el cálculo</span>
+          </button>
+          <button type="button" aria-pressed="false" aria-controls="salidas">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M25 14V3H6v25h10 M10 9h11 M10 14h7 M10 19h4 M19 23l3 3 7-8"></path>
+            </svg>
+            <strong>Listo para Hacienda</strong>
+            <span>XML Modelo 100, BOE 303/130/111/202, enlace QR Veri*Factu y memoria PDF</span>
+          </button>
+        </div>
+        <div class="explanation" aria-live="polite">
+          <div id="documentos">
+            <strong>Elige las facturas y los extractos que quieres revisar.</strong>
+            <span>Puedes leer el PDF tú mismo o pedir ayuda a una IA local.</span>
+          </div>
+          <div id="controles" hidden>
+            <strong>Quod compara cada cifra con el documento original.</strong>
+            <span>Si falta algo, te pregunta y espera a que lo aclares.</span>
+          </div>
+          <div id="motor" hidden>
+            <strong>La IA no hace las cuentas. Quod aplica las reglas de la ley.</strong>
+            <span>Con los mismos datos y las mismas reglas, siempre obtienes la misma cifra.</span>
+          </div>
+          <div id="salidas" hidden>
+            <strong>Descarga el borrador y la explicación de cada casilla.</strong>
+            <span>Tú decides cuándo presentarlo. Quod no lo envía. <a href="#memoria">Ver un ejemplo</a></span>
+          </div>
+        </div>
+      </figure>
+      <p class="note">Este circuito es local. Si compartes documentos con una IA externa, esa copia puede salir de tu equipo.</p>
+    </section>
+
+    <section class="split interactive" id="demo">
+      <div>
+        <h2>¿Y si la IA se inventa una cifra?</h2>
+        <p>Prueba los dos importes con el mismo extracto bancario. Observa hasta dónde llega cada uno.</p>
+        <div class="examples" role="group" aria-label="Simular la lectura del extracto">
+          <button type="button" data-example="real" aria-pressed="false">Simular dato real del banco</button>
+          <button type="button" data-example="inventado" aria-pressed="false">Simular dato inventado por la IA</button>
+        </div>
+        <p class="note">Ejemplo ficticio. La simulación incluye tu confirmación final si el dato es correcto.</p>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="bank">
+            <span class="label">Extracto del banco · PDF</span>
+            <strong>Dividendos 117,27 € · pág. 1</strong>
+            <p class="proposal">Lectura de la IA · <span id="propuesta">Elige un ejemplo</span></p>
+          </div>
+          <ol class="review">
+            <li>
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 3 5 7v8q0 9 11 14 11-5 11-14V7z"></path>
+                <path class="tick" d="M11 16l4 4 7-8"></path>
+                <path class="cross" d="M12 12l8 8m0-8-8 8"></path>
+              </svg>
+              <strong>1. Cuadre</strong><small>¿Aparece ese importe en la página indicada?</small>
+            </li>
+            <li>
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 3 5 7v8q0 9 11 14 11-5 11-14V7z"></path>
+                <path class="tick" d="M11 16l4 4 7-8"></path>
+              </svg>
+              <strong>2. Coherencia</strong><small>¿Es un dividendo o se trata de otra operación?</small>
+            </li>
+            <li>
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 3 5 7v8q0 9 11 14 11-5 11-14V7z"></path>
+                <path class="tick" d="M11 16l4 4 7-8"></path>
+              </svg>
+              <strong>3. «No lo sé»</strong><small>Si tienes dudas, el dato queda en espera.</small>
+            </li>
+            <li>
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 3 5 7v8q0 9 11 14 11-5 11-14V7z"></path>
+                <path class="tick" d="M11 16l4 4 7-8"></path>
+              </svg>
+              <strong>4. Confirmación</strong><small>Revisas la cifra y das tu visto bueno.</small>
+            </li>
+          </ol>
+          <p class="demo-result" role="status">Solo los datos que pasan los cuatro controles llegan al cálculo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="interactive" id="perfiles">
+      <h2 class="section-title">¿Qué puedes hacer con Quod?</h2>
+      <div role="tablist" aria-label="Tu perfil">
+        <button type="button" role="tab" id="tab-autonomos" aria-selected="true" aria-controls="autonomos">Autónomos</button>
+        <button type="button" role="tab" id="tab-gestorias" aria-selected="false" aria-controls="gestorias" tabindex="-1">Gestorías y Pymes</button>
+        <button type="button" role="tab" id="tab-particulares" aria-selected="false" aria-controls="particulares" tabindex="-1">Particulares</button>
+      </div>
+      <div role="tabpanel" id="autonomos" aria-labelledby="tab-autonomos" tabindex="0">
+        <dl>
+          <div><dt>Qué metes</dt><dd>Las facturas que has emitido o recibido y los movimientos de tu banco.</dd></div>
+          <div><dt>Qué hace Quod</dt><dd>Empareja facturas y movimientos, ordena tus libros y calcula el IVA y el IRPF del trimestre.</dd></div>
+          <div><dt>Qué descargas</dt><dd>Los borradores del IVA (303) y del pago a cuenta del IRPF (130) para revisarlos.</dd></div>
+        </dl>
+      </div>
+      <div role="tabpanel" id="gestorias" aria-labelledby="tab-gestorias" tabindex="0" hidden>
+        <dl>
+          <div><dt>Qué metes</dt><dd>Las facturas del programa de gestión y los datos de las nóminas de cada empresa.</dd></div>
+          <div><dt>Qué hace Quod</dt><dd>Comprueba las facturas, suma las retenciones de las nóminas y calcula el IVA.</dd></div>
+          <div><dt>Qué descargas</dt><dd>Los ficheros de retenciones (111) e IVA (303) y los registros de facturación Veri*Factu.</dd></div>
+        </dl>
+      </div>
+      <div role="tabpanel" id="particulares" aria-labelledby="tab-particulares" tabindex="0" hidden>
+        <dl>
+          <div><dt>Qué metes</dt><dd>Tu certificado de ingresos, los datos del banco y la situación de tu familia.</dd></div>
+          <div><dt>Qué hace Quod</dt><dd>Compara la renta individual y la conjunta y te muestra la diferencia en euros.</dd></div>
+          <div><dt>Qué descargas</dt><dd>El borrador de la renta (Modelo 100) y un PDF que explica las cuentas.</dd></div>
+        </dl>
+      </div>
+      <p class="note">Consulta la <a href="#cobertura">cobertura por año y territorio</a> antes de preparar tus modelos.</p>
+    </section>
 
     <div class="figures" role="group" aria-label="El motor en cifras">
       <dl><dt>Módulos Catala</dt><dd>725</dd></dl>
@@ -305,6 +537,17 @@ nix develop --command scripts/clerk_slot.sh clerk build</code></pre></div>
         </div>
       </div>
     </section>
+    <section class="split" id="transparencia">
+      <h2>Artículo técnico y transparencia</h2>
+      <div>
+        <p>¿Cómo se convierte un artículo del BOE en una cuenta que puedes comprobar? El artículo de Pablo sobre el desarrollo de Quod se publicará en su blog.</p>
+        <!-- Cuando se publique, enlazar el artículo del blog en el párrafo anterior. -->
+        <div class="actions">
+          <a href="https://github.com/PabloPC05/quod/blob/main/docs/VISION.md">Cómo se diseñó Quod</a>
+          <a href="https://github.com/PabloPC05/quod/blob/main/docs/COVERAGE.md">Qué se ha comprobado</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -312,6 +555,81 @@ nix develop --command scripts/clerk_slot.sh clerk build</code></pre></div>
     <a href="#inicio">Volver arriba ↑</a>
   </footer>
   <script>
+    const nodes = document.querySelectorAll('.nodes button');
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+
+    function showPanel(buttons, selected, attribute) {
+      for (const button of buttons) {
+        const active = button === selected;
+        button.setAttribute(attribute, String(active));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+        if (attribute === 'aria-selected') button.tabIndex = active ? 0 : -1;
+      }
+    }
+
+    for (const node of nodes) {
+      node.addEventListener('click', () => showPanel(nodes, node, 'aria-pressed'));
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => showPanel(tabs, tab, 'aria-selected'));
+      tab.addEventListener('keydown', event => {
+        const destinations = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        const next = tabs[destinations[event.key]];
+        if (!next) return;
+        event.preventDefault();
+        next.focus();
+        next.click();
+      });
+    });
+
+    const examples = document.querySelectorAll('[data-example]');
+    const checks = document.querySelectorAll('.review li');
+    const proposal = document.getElementById('propuesta');
+    const result = document.querySelector('.demo-result');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer;
+
+    function simulate(selected) {
+      clearTimeout(timer);
+      for (const button of examples) button.setAttribute('aria-pressed', String(button === selected));
+      for (const check of checks) delete check.dataset.state;
+      delete result.dataset.state;
+      const real = selected.dataset.example === 'real';
+      proposal.textContent = real ? '117,27 €' : '99.999,99 €';
+      result.textContent = 'Comprobando el importe…';
+
+      function advance(index) {
+        if (!real) {
+          checks[0].dataset.state = 'stop';
+          result.dataset.state = 'stop';
+          result.textContent = 'Bloqueado en la capa 1. Los 99.999,99 € no aparecen en el PDF y no llegan al cálculo.';
+          return;
+        }
+        checks[index].dataset.state = 'pass';
+        if (index + 1 < checks.length) {
+          schedule(index + 1);
+        } else {
+          result.dataset.state = 'pass';
+          result.textContent = '4 de 4 controles superados. Entran al cálculo 117,27 € de dividendos.';
+        }
+      }
+
+      function schedule(index) {
+        if (reducedMotion.matches) advance(index);
+        else timer = setTimeout(() => advance(index), 380);
+      }
+      schedule(0);
+    }
+
+    for (const example of examples) {
+      example.addEventListener('click', () => simulate(example));
+    }
+
     for (const command of document.querySelectorAll('.command')) {
       const code = command.querySelector('code');
       const button = document.createElement('button');
