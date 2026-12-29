@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Quod es un motor fiscal y contable español de código abierto. Calcula en local, revisa las casillas y consulta la norma aplicada.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Quod — Motor fiscal y contable español</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fafaf8;
+      --sheet: #fff;
+      --ink: #141413;
+      --muted: #5c5c59;
+      --line: #d7d7d2;
+      --link: #0066cc;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #141413;
+        --sheet: #1e1e1d;
+        --ink: #fafaf8;
+        --muted: #b7b7b1;
+        --line: #41413e;
+        --link: #70b6ff;
+      }
+    }
+    * { box-sizing: border-box }
+    body {
+      max-width: 80rem;
+      padding: 0 clamp(1.25rem, 5vw, 4rem);
+      margin: auto;
+      font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    h1, h2, h3, p, figure, blockquote, pre, dl, dd { margin: 0 }
+    h1, h2, h3, strong, th { font-weight: 600 }
+    h1 { font-size: clamp(2.5rem, 5.65vw, 4.65rem); line-height: 1.03; letter-spacing: -.055em }
+    h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; letter-spacing: -.045em }
+    h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.025em }
+    p + p { margin-top: 1em }
+    code, .label, .box, .amount { font-family: var(--mono); font-size: .9em }
+    code { overflow-wrap: anywhere }
+    .label { font-size: .76rem; letter-spacing: .065em; text-transform: uppercase; color: var(--muted) }
+    a { color: var(--link); text-underline-offset: .22em; text-decoration-thickness: 1px }
+    a:hover { text-decoration-thickness: 2px }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
+    header, nav, footer, .actions, .row, .command { display: flex; align-items: center; gap: 1rem }
+    header, footer, .row, .command { justify-content: space-between }
+    header, footer { padding-block: 1.25rem }
+    header { border-bottom: 1px solid var(--line) }
+    .brand { display: flex; align-items: center; gap: .45rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -.055em }
+    nav, .actions { gap: clamp(1rem, 2.4vw, 2rem); flex-wrap: wrap }
+    nav, footer { font-size: .92rem }
+    nav a, .brand { text-decoration: none; color: inherit }
+    nav a:hover, .brand:hover { text-decoration: underline }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 6%;
+      align-items: center;
+      padding-block: clamp(3rem, 7.6vw, 6.5rem);
+    }
+    .hero p { color: var(--muted); font-size: clamp(1.1rem, 1.55vw, 1.27rem); max-width: 46ch; margin-top: 1.45rem }
+    .hero strong { color: var(--ink) }
+    .actions { margin-top: 2rem; font-size: .98rem; font-weight: 550 }
+    .primary { display: inline-block; padding: .68rem 1.2rem; background: var(--link); color: var(--sheet); border-radius: 5px; text-decoration: none }
+    .primary:hover { text-decoration: underline }
+    .return {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      padding: clamp(1.2rem, 2.5vw, 2rem);
+      box-shadow: 5px 5px var(--sheet), 6px 6px var(--line);
+      margin-right: 6px;
+    }
+    .return figcaption { border-bottom: 2px solid; padding-bottom: .9rem; margin-bottom: .6rem }
+    .return strong { font-size: 1.25rem; letter-spacing: -.035em }
+    table { border-collapse: collapse; width: 100%; text-align: left }
+    .return table { font-size: .9rem }
+    .return td, .return th { padding-block: .52rem }
+    .return th { font-weight: 400 }
+    .return .box { width: 15%; color: var(--muted); padding-right: .8rem }
+    .amount { text-align: right; white-space: nowrap; padding-left: .5rem; font-size: .95em }
+    .return tr + tr { border-top: 1px solid var(--line) }
+    .result { margin-top: .55rem; padding-top: 1rem; border-top: 1px solid; line-height: 1.3 }
+    .result .box { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .25rem }
+    .result strong { font-size: clamp(1.9rem, 3vw, 2.6rem); letter-spacing: -.05em; white-space: nowrap }
+    .return small { display: block; color: var(--muted); margin-top: 1.25rem }
+    .figures { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 2rem; border-block: 1px solid var(--line) }
+    .figures dl { display: flex; flex-direction: column-reverse }
+    .figures dt { color: var(--muted); font-size: .95rem }
+    .figures dd { font-size: 2.3rem; line-height: 1.25; letter-spacing: -.04em; font-weight: 550 }
+    section { padding-block: clamp(3.2rem, 6.5vw, 5.5rem); border-bottom: 1px solid var(--line) }
+    .section-title { margin-bottom: 2rem }
+    .capabilities tr { border-top: 1px solid var(--line) }
+    .capabilities th, .capabilities td { vertical-align: top; padding: 1.45rem 0 }
+    .capabilities th { width: 33%; padding-right: 2.25rem; font-size: 1.14rem; letter-spacing: -.02em }
+    .capabilities td { color: var(--muted) }
+    .capabilities td strong { color: var(--ink) }
+    .capabilities tr:last-child > * { padding-bottom: 0 }
+    .split { display: grid; grid-template-columns: 33% minmax(0, 1fr) }
+    .split > :first-child { padding-right: clamp(1.5rem, 4vw, 4rem) }
+    .split > :last-child { border-inline-start: 1px solid var(--line); padding-left: clamp(1.5rem, 4vw, 4rem) }
+    .split h2 + p { margin-top: 1.25rem; color: var(--muted) }
+    .excerpt h3 { margin: 1.2rem 0 .75rem }
+    blockquote { font-size: clamp(1.1rem, 1.65vw, 1.32rem); line-height: 1.55; letter-spacing: -.012em }
+    .excerpt figcaption { font-size: .9rem; margin-top: 1.25rem }
+    .stack > * + * { margin-top: 1.75rem }
+    .stack h3 { margin-bottom: .55rem }
+    .stack p { color: var(--muted) }
+    .stack strong { color: var(--ink) }
+    .command { margin-top: 1rem; padding: .9rem 1rem; background: var(--sheet); border: 1px solid var(--line) }
+    pre { min-width: 0; white-space: pre-wrap; font-size: 1rem }
+    button { background: none; border: 0; padding: .35rem; font: inherit; font-size: .88rem; cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: .25em }
+    button:hover { text-decoration-thickness: 2px }
+    .stack .after { font-size: .92rem; margin-top: .75rem }
+    footer { flex-wrap: wrap; color: var(--muted); padding-bottom: 2.5rem }
+    @media (max-width: 58rem) {
+      .hero { grid-template-columns: 1fr; gap: 2.6rem }
+      h1 { font-size: clamp(2rem, 10vw, 4.6rem) }
+      .hero p { max-width: 55ch }
+      .figures { display: grid; grid-template-columns: 1fr 1fr }
+      .split { grid-template-columns: 1fr; gap: 2rem }
+      .split > :first-child { padding: 0 }
+      .split > :last-child { border: 0; padding: 0 }
+    }
+    @media (max-width: 40rem) {
+      header { display: block; padding-block: .9rem }
+      nav { justify-content: space-between; margin-top: .8rem; font-size: .82rem; gap: .6rem }
+      .return { padding: 1rem }
+      .return table, .return small, .figures dt { font-size: .82rem }
+      .row, .command { gap: .5rem }
+      .result strong { font-size: 1.65rem }
+      .capabilities th, .capabilities td { display: block; width: auto; padding: 0 }
+      .capabilities th { padding-top: 1.3rem }
+      .capabilities td { padding-block: .5rem 1.3rem }
+      .command { align-items: flex-start; flex-direction: column; padding: .75rem }
+      button { align-self: flex-end }
+    }
+  </style>
+</head>
+<body id="inicio">
+  <header>
+    <a class="brand" href="#inicio">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="5"></circle>
+        <path d="M15 17h7l10 13h-7z" fill="currentColor"></path>
+      </svg>
+      Quod
+    </a>
+    <nav aria-label="Principal">
+      <a href="#capacidades">Capacidades</a>
+      <a href="#cobertura">Cobertura</a>
+      <a href="#instalacion">Instalación</a>
+      <a href="https://github.com/PabloPC05/quod">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Motor fiscal y<br>contable español</h1>
+        <p>Quod calcula tus impuestos y explica cada casilla a partir de las reglas formalizadas en <strong>Catala</strong> sobre el texto literal del BOE.</p>
+        <p>Código abierto y ejecución <strong>100 % local</strong>. Tus datos fiscales se quedan en tu ordenador o en tu propia infraestructura.</p>
+        <div class="actions">
+          <a class="primary" href="#instalacion">Instalar Quod</a>
+          <a href="#memoria">Ver cómo se calcula</a>
+        </div>
+      </div>
+      <figure class="return">
+        <figcaption class="row"><strong>Modelo 100</strong><span class="label">IRPF 2025</span></figcaption>
+        <table aria-label="Resumen de casillas en euros">
+          <tbody>
+            <tr><td class="box">0545</td><th scope="row">Cuota íntegra estatal</th><td class="amount">2.821,05 €</td></tr>
+            <tr><td class="box">0546</td><th scope="row">Cuota íntegra autonómica</th><td class="amount">2.450,17 €</td></tr>
+            <tr><td class="box">0587</td><th scope="row">Cuota líquida total</th><td class="amount">5.271,22 €</td></tr>
+            <tr><td class="box">0609</td><th scope="row">Retenciones y pagos a cuenta</th><td class="amount">5.728,00 €</td></tr>
+          </tbody>
+        </table>
+        <div class="result row">
+          <span><span class="box">0670</span>A devolver</span>
+          <strong>456,78 €</strong>
+        </div>
+        <small>Ejemplo sintético · Madrid · Tributación individual</small>
+      </figure>
+    </div>
+
+    <div class="figures" role="group" aria-label="El motor en cifras">
+      <dl><dt>Módulos Catala</dt><dd>725</dd></dl>
+      <dl><dt>Scopes ejecutables</dt><dd>1.415</dd></dl>
+      <dl><dt>Endpoints OpenAPI</dt><dd>34</dd></dl>
+      <dl><dt>Backends compilados</dt><dd>3</dd></dl>
+    </div>
+
+    <section id="capacidades">
+      <h2 class="section-title">Capacidades</h2>
+      <table class="capabilities" aria-label="Operaciones y alcance por área">
+        <tbody>
+          <tr>
+            <th scope="row">Autónomos y pymes</th>
+            <td>Diario por partida doble con cuentas del PGC en SQLite (permisos <code>0600</code>). Los <strong>4 libros de autónomos</strong> registran facturas emitidas, recibidas, bienes de inversión y provisiones y suplidos. Conciliación bancaria con Norma 43 (CSB43), exportación a Beancount y <a href="https://github.com/PabloPC05/quod/blob/main/docs/CONTABILIDAD_LOCAL.md">borradores trimestrales de IVA e IRPF</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Importación de facturas</th>
+            <td>Los <a href="https://github.com/PabloPC05/quod/blob/main/docs/CONECTORES_ERP.md">conectores deterministas</a> leen Facturae XML (3.2, 3.2.1 y 3.2.2) y CSV de FacturaScripts, Odoo (<code>l10n-spain</code>), Holded y A3. Trabajan sobre archivos exportados, sin credenciales del banco ni del ERP.</td>
+          </tr>
+          <tr>
+            <th scope="row">Veri*Factu y modelos oficiales</th>
+            <td>Encadenamiento SHA-256 de altas y anulaciones (RD 1007/2023), XML según el XSD de facturación y URL del QR de la AEAT. Exportación a <a href="https://github.com/PabloPC05/quod/blob/main/docs/VERIFACTU_Y_BOE.md">ficheros BOE de longitud fija</a> para los modelos <strong>303, 130, 111, 115 y 202</strong>. El XML oficial del <a href="https://github.com/PabloPC05/quod/blob/main/docs/MODELO100_2025_EXPORT.md">Modelo 100</a> se valida contra <code>Renta2025.xsd</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Nóminas y Seguridad Social</th>
+            <td>Cálculo mensual del Régimen General en Catala (<code>lgss_2026</code>) para meses completos de salario dinerario. Desglose de cotizaciones, líquido y coste empresarial. Agregación para el Modelo 111 y <a href="https://github.com/PabloPC05/quod/blob/main/docs/NOMINAS_LOCAL.md">borrador CRA para SILTRA</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row">IRPF 2025 y rectificativas</th>
+            <td>Compara tributación individual y conjunta. Calcula mínimos familiares, aportaciones a planes de pensiones, ventas de acciones, donativos, imputación inmobiliaria y reducciones del <strong>50–90 %</strong> por alquiler de vivienda según el supuesto. Revisa diferencias, plazos, recargos e intereses en rectificativas de 2022–2025.</td>
+          </tr>
+          <tr>
+            <th scope="row">IRPF 2026</th>
+            <td>Escalas y mínimos de las <strong>15 CCAA de régimen común</strong> y 183 scopes de deducciones autonómicas. Hay módulos para 4 territorios forales. La liquidación de trabajo y ahorro está conectada en Navarra, Bizkaia y Álava. Gipuzkoa sigue pendiente.</td>
+          </tr>
+          <tr>
+            <th scope="row">Patrimonio y transmisiones</th>
+            <td>Patrimonio (Modelo 714), impuesto de solidaridad de las grandes fortunas (ITSGF) e ITP/AJD. Sucesiones y Donaciones (ISD) tiene módulos para las 15 CCAA de régimen común. La API ofrece el perfil estatal y supuestos de Madrid, Galicia y Andalucía.</td>
+          </tr>
+          <tr>
+            <th scope="row">Sociedades y socios de S.L.</th>
+            <td>Calcula el pago fraccionado de Sociedades y compara <strong>sueldo y dividendo</strong> para optimizar la remuneración del socio. Revisa el efecto conjunto del impuesto de la sociedad, el IRPF, las cotizaciones y el dinero disponible.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="split" id="memoria">
+      <div>
+        <h2>Memoria justificativa</h2>
+        <p>Para documentar el cálculo ante la AEAT, Quod genera un informe determinista en PDF, LaTeX y Markdown.</p>
+        <p>Detalla los artículos aplicados, las operaciones y las decisiones del titular. Un anexo técnico separado recoge las huellas SHA-256 de los justificantes.</p>
+      </div>
+      <figure class="excerpt">
+        <div class="label">Extracto del ejemplo · IRPF 2025</div>
+        <h3>Bases, mínimos y liquidación del impuesto</h3>
+        <blockquote>
+          <p>El mínimo personal y familiar asciende a 5.550,00 € en el tramo estatal y 5.956,65 € en el autonómico (arts. 56–61 LIRPF y art. 2 del Decreto Legislativo 1/2010 de Madrid).</p>
+          <p>De la cuota calculada con cada escala se descuenta la correspondiente al mínimo (arts. 62–67 y 73–77 LIRPF y art. 1 del Decreto Legislativo 1/2010 de Madrid). De la cuota resultante de 5.271,22 € se restan 5.728,00 € de retenciones. La cuota diferencial es -456,78 € (arts. 79 y 97 LIRPF).</p>
+        </blockquote>
+        <figcaption><a href="https://github.com/PabloPC05/quod/blob/10cbd9676/tests/engine/test_justification_report.py">Consultar los datos y la prueba del informe</a></figcaption>
+      </figure>
+    </section>
+
+    <section class="split" id="cobertura">
+      <div>
+        <h2>Cobertura y límites</h2>
+        <p>Estado del 29 de diciembre de 2026. La matriz registra 725 módulos y 1.006 de los 7.259 preceptos computacionales de las normas indexadas (13,9 %).</p>
+        <p><a href="https://github.com/PabloPC05/quod/blob/10cbd9676/docs/COVERAGE.md#resumen-global">Abrir la matriz de cobertura</a></p>
+      </div>
+      <div class="stack">
+        <div>
+          <h3>43 módulos en <code>validado_aeat</code></h3>
+          <p>Sus casillas intermedias y el resultado coinciden al céntimo con casos oficiales de la AEAT. Son 36 de IRPF 2022–2025, 6 de IVA y 1 de Sociedades de 2026. El contraste se limita a los casos comprobados.</p>
+        </div>
+        <div>
+          <h3>682 módulos en <code>auditado</code></h3>
+          <p>La auditoría revisa la implementación frente al texto del BOE o la fuente foral correspondiente. Queda pendiente el contraste oficial. Los tres backends de Catala, OCaml, Python y C, conservan el cálculo decimal exacto hasta un único redondeo final.</p>
+        </div>
+        <div>
+          <h3>Qué queda fuera</h3>
+          <p>El expediente y la liquidación directa por API del IRPF 2025 cubren Madrid y Galicia. Faltan las otras 13 CCAA de régimen común en ese flujo. En 2026 falta conectar la cadena foral de Gipuzkoa y contrastar el IRPF con la AEAT. Tampoco se liquidan el IRNR ni el rescate de pensiones acogido a la DT 12.ª.</p>
+          <p><strong>Quod no presenta declaraciones automáticamente</strong>, no firma ni accede a la AEAT con tus credenciales. Los ficheros requieren revisión. La generación de registros Veri*Factu no incluye su remisión.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="split" id="instalacion">
+      <div>
+        <h2>Instalación local</h2>
+        <p>Necesitas Git y Nix con soporte para flakes. Compila el motor y elige cómo usarlo.</p>
+        <p><a href="https://github.com/PabloPC05/quod/blob/main/docs/API_LOCAL.md">Documentación de la API</a></p>
+      </div>
+      <div class="stack">
+        <div>
+          <h3>Preparar el motor</h3>
+          <div class="command"><pre><code>git clone https://github.com/PabloPC05/quod.git
+cd quod
+nix develop --command scripts/clerk_slot.sh clerk build</code></pre></div>
+        </div>
+        <div>
+          <h3>Consola web y MCP HTTP en Docker</h3>
+          <p>Para el despliegue <span lang="en">self-hosted</span>, usa Docker Compose v2 y exporta <code>QUOD_API_TOKEN</code> con un secreto aleatorio de al menos 32 bytes. La <a href="https://github.com/PabloPC05/quod/blob/main/docs/SELF_HOSTED.md">guía del despacho</a> explica cómo cargarlo en Bash.</p>
+          <div class="command"><pre><code>docker compose up -d</code></pre></div>
+          <p class="after"><code>quod-api</code> sirve la consola en <code>127.0.0.1:8765/ui</code> y el contrato en <code>/openapi.json</code>. El autodescubrimiento en <code>/v1/esquemas</code> permite consultar operaciones, parámetros y cobertura. <code>quod-mcp</code> escucha en <code>127.0.0.1:8766/mcp</code>.</p>
+        </div>
+        <div>
+          <h3>Conectar un asistente de IA</h3>
+          <p>Con la <a href="https://github.com/PabloPC05/quod/blob/main/docs/INSTALACION_IA.md">CLI instalada</a>, un comando detecta y configura los clientes disponibles en tu equipo. Admite Claude Desktop, Claude Code, Cursor, Codex, Antigravity y OpenCode.</p>
+          <div class="command"><pre><code>quod install</code></pre></div>
+          <p class="after">La IA puede leer PDF y conversar contigo. Quod aplica cuatro controles antes de cerrar el cálculo en Catala. Comprueba que las cifras cuadren, revisa su coherencia, pregunta por las discrepancias y exige confirmación expresa. Responder «no lo sé» deja la partida bloqueada.</p>
+          <p class="after">Si usas un asistente externo, comprueba dónde procesa los documentos antes de compartirlos. Puedes usar Quod sin IA.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Quod · <a href="https://github.com/PabloPC05/quod/tree/10cbd9676">Código fuente <code>10cbd9676</code></a></span>
+    <a href="#inicio">Volver arriba ↑</a>
+  </footer>
+  <script>
+    for (const command of document.querySelectorAll('.command')) {
+      const code = command.querySelector('code');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Copiar';
+      button.setAttribute('aria-live', 'polite');
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = 'Copiado';
+        } catch {
+          window.getSelection().selectAllChildren(code);
+          button.textContent = 'Texto seleccionado';
+        }
+        setTimeout(() => { button.textContent = 'Copiar'; }, 2500);
+      });
+      command.append(button);
+    }
+  </script>
+</body>
+</html>
