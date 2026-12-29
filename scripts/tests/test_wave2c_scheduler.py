@@ -2346,7 +2346,7 @@ class LimpiezaTest(RealGitTestCase):
 
     def setUp(self) -> None:
         super().setUp()
-        self.pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=2, mode="project")
+        self.pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=2, mode="t3-worktree")
         self.pool.init()
         self.store = ws.TaskStore(self.root / ws.TASKS_FILE)
         self.logs: list[str] = []
