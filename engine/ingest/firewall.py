@@ -147,7 +147,13 @@ def _ground(record: Record, document: NormalizedDocument | None, issues: list[Is
         if name == "acquisition_value_cents" and value == 0 and 0 not in amounts_in_text(where.raw_quote):
             issues.append(Issue("ungrounded_value", "El valor de compra cero no figura en la cita.", "error", **meta))
             return "rejected"
-        if value and not quote_in_source(value, page):
+        if not value:
+            continue
+        if where.amounts_in_cents:
+            grounded = any(where.cell_cents(cell) == value for row in page.rows for cell in row)
+        else:
+            grounded = quote_in_source(value, page)
+        if not grounded:
             issues.append(Issue("ungrounded_value", f"{name}={value} no aparece en la página", "error", **meta))
             return "rejected"
     if where.raw_quote and _squash(where.raw_quote) not in _squash(page.text):
@@ -281,7 +287,8 @@ def _identity(record: Record) -> tuple:
     amounts = tuple(getattr(record, n) for n in record.money_fields()
                     if n in ("withholding_cents", "spanish_withholding_cents") or n in (record.PRIMARY, "gross_cents", "acquisition_value_cents"))
     extra = tuple(getattr(record, n, None) for n in
-                  ("side", "event_kind", "model", "box", "quantity", "acquisition_date"))
+                  ("side", "event_kind", "model", "box", "quantity", "acquisition_date",
+                   "sole_minor_birth_date", "listed_share_cost_cents", "issuer"))
     return (record.KIND, record.currency, amounts, extra)
 
 

@@ -6,13 +6,16 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Any
 
-from .amounts import amounts_in_text, parse_cents
+from .amounts import amounts_in_text, parse_date
 from .bridge import IrpfInputs, _assess, _inputs
 from .coherence import DEFAULT_TAX_YEAR, euros
 from .firewall import VerifiedFiscalDossier, _prorate, _verify
+from .profiles_2025 import (
+    CommercialRentRecord, DonationRecord, ListedShareRecord, SoleMinorRecord, check_profiles, profile_facts,
+)
 from .schema import (
     AccountBalanceRecord, DividendOrFixedIncomeRecord, EmploymentIncomeRecord, FundReimbursementRecord,
-    InterestIncomeRecord, Record, SourceProvenance,
+    InterestIncomeRecord, PensionPlanEventRecord, Record, SourceProvenance,
 )
 
 
@@ -22,7 +25,7 @@ class ConfirmationRequired(ValueError):
 
 def reported_amounts(row: Record) -> dict[str, int]:
     """Los ceros por defecto no se presentan al titular como cifras impresas."""
-    required = {row.PRIMARY, "acquisition_value_cents", "q4_average_balance_cents"}
+    required = {row.PRIMARY, "acquisition_value_cents", "q4_average_balance_cents", "listed_share_cost_cents"}
     if row.provenance.social_security_declared:
         required.add("social_security_cents")
     if row.provenance.withholding_declared:
@@ -74,9 +77,13 @@ def _require_evidence(dossier: VerifiedFiscalDossier, row: Record) -> None:
     original = next((r for doc in review.extracted for r in doc.records
                      if r.provenance == ref and type(r) is type(row) and r.holders_count > 1
                      and _prorate(r) == row), row)
-    amounts = amounts_in_text(quote)
+    if isinstance(row, SoleMinorRecord) and not any(
+        parse_date(cell) == row.sole_minor_birth_date for cell in quote.split(" ; ")
+    ):
+        raise ConfirmationRequired("Falta la fecha de nacimiento en el justificante.")
+    amounts = set() if ref.amounts_in_cents else amounts_in_text(quote)
     if ref.extractor_layer == "structured_file":
-        amounts.update(abs(n) for cell in quote.split(" ; ") if (n := parse_cents(cell)) is not None)
+        amounts.update(abs(n) for cell in quote.split(" ; ") if (n := ref.cell_cents(cell)) is not None)
     if any(abs(value) not in amounts for value in reported_amounts(original).values()):
         raise ConfirmationRequired(f"La cita de {ref.file_name}, pág. {ref.page}, no acredita cada cifra.")
 
@@ -91,6 +98,7 @@ class Individual2025:
             "region": self.region, "birth_date": self.birth_date,
             "gross_employment_cents": inputs.employment_gross_cents,
             "social_security_cents": inputs.employment_social_security_cents,
+            "pension_contribution_cents": inputs.pension_contributions_cents,
             "savings_income_cents": inputs.interest_cents, "dividend_cents": inputs.dividend_cents,
             "custody_expenses_cents": inputs.custody_expenses_cents,
             "employment_withholding_cents": inputs.employment_withholding_cents,
@@ -102,6 +110,10 @@ class Individual2025:
     def check(self, dossier: VerifiedFiscalDossier) -> None:
         if self.region not in ("MD", "GA") or not dossier.of_type(EmploymentIncomeRecord):
             raise ConfirmationRequired("Se requiere trabajo por cuenta ajena en Madrid o Galicia.")
+        try:
+            check_profiles(dossier.verified_records, self.region)
+        except ValueError as exc:
+            raise ConfirmationRequired(str(exc)) from exc
         for row in dossier.verified_records:
             if not supported_2025(row):
                 raise ConfirmationRequired("Partida fuera del alcance de IRPF 2025.")
@@ -118,7 +130,10 @@ def supported_2025(row: Record) -> bool:
         return row.source_country == "ES" and not row.expenses_cents
     if isinstance(row, FundReimbursementRecord):
         return not row.is_exempt_transfer
-    return isinstance(row, (EmploymentIncomeRecord, AccountBalanceRecord))
+    if isinstance(row, PensionPlanEventRecord):
+        return row.event_kind == "individual_contribution" and not row.withholding_cents
+    return isinstance(row, (EmploymentIncomeRecord, AccountBalanceRecord, ListedShareRecord,
+                            SoleMinorRecord, CommercialRentRecord, DonationRecord))
 
 
 def _calculate(dossier: VerifiedFiscalDossier, case: Any) -> tuple[ConfirmationPackage, Any]:
@@ -149,13 +164,14 @@ def _calculate(dossier: VerifiedFiscalDossier, case: Any) -> tuple[ConfirmationP
         sales = {id(r) for r in prefix}
         lots = tuple(lot for lot in verified.lots if id(lot.sale) in sales)
         subset = replace(dossier, records=prefix, lots=lots)
-        inputs = _inputs(subset, dossier.tax_year, full_assessment=True)
+        inputs = _inputs(subset, dossier.tax_year, full_assessment=True,
+                         individual_2025=isinstance(case, Individual2025))
         if inputs.pending_confirmations:
             raise ConfirmationRequired(inputs.pending_confirmations[0].question)
         if isinstance(case, Individual2025):
             from vertical_irpf_2025 import evaluate_irpf_2025
 
-            facts = case.facts(inputs)
+            facts = case.facts(inputs) | profile_facts(subset)
             facts["interest_withholding_cents"] = sum(
                 row.withholding_cents for row in subset.of_type(InterestIncomeRecord)
             )

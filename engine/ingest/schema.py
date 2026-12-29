@@ -12,6 +12,8 @@ from dataclasses import MISSING, dataclass, field, fields
 from datetime import date
 from typing import Any, ClassVar, Mapping
 
+from .amounts import parse_cents
+
 OWNERSHIP_BASES = ("total_contract", "prorated_per_holder", "unknown")
 EXTRACTOR_LAYERS = ("geometric", "ocr_vlm", "structured_file")
 ISIN_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
@@ -33,6 +35,12 @@ class SourceProvenance:
     section_withholding_cents: int | None = None
     withholding_declared: bool = False
     social_security_declared: bool = False
+    amounts_in_cents: bool = False
+
+    def cell_cents(self, cell: str) -> int | None:
+        if self.amounts_in_cents:
+            return int(cell) if re.fullmatch(r"[0-9]{1,15}", cell) else None
+        return parse_cents(cell)
 
 
 def _f(kind: str, *, default: Any = MISSING, **extra: Any) -> Any:

@@ -1,11 +1,46 @@
-# Quod MCP local · IRPF 2025
+# Quod local · CLI y MCP de IRPF 2025
 
 Declaración individual de asalariados residentes en Madrid o Galicia con intereses de cuentas,
-dividendos y reembolsos ordinarios de fondos en euros. Quedan fuera otros ejercicios y territorios,
-actividades económicas, inmuebles, criptoactivos, no residentes, traspasos, recompras, doble
-imposición, otros valores y situaciones personales o deducciones que esta ruta no modela.
+dividendos, reembolsos ordinarios de fondos y las partidas de 2025 descritas más abajo.
+Quedan fuera otros ejercicios y territorios, actividades económicas, criptoactivos, no residentes,
+traspasos, recompras, doble imposición y cualquier otra renta o situación no descrita.
 
-## Arranque desde la raíz de Quod
+## CLI desde la raíz de Quod
+
+```sh
+nix develop
+scripts/clerk_slot.sh clerk build
+python3 -m engine.cli leer --ccaa Madrid --declarante titular.json renta.csv --session caso.json
+python3 -m engine.cli confirmar --session caso.json
+# Solo tras la aceptación expresa del titular
+python3 -m engine.cli confirmar --session caso.json --confirmar
+python3 -m engine.cli calcular --session caso.json
+python3 -m engine.cli xml --session caso.json --out renta.xml
+```
+
+En la CLI, `leer` presupone `--ejercicio 2025 --perfil asalariado`, residencia fiscal en España
+y ausencia de otras rentas. Un ejercicio, perfil o territorio incompatible, `--no-residente` o
+`--otras-rentas concepto` detiene el flujo. Usa rutas absolutas o relativas al directorio actual.
+Si defines `QUOD_MCP_ROOT`, los justificantes y el declarante deben estar dentro de esa raíz.
+
+- Sin `--session` al leer, conserva el `session_id` y pásalo a los demás comandos con `--session q-…`.
+  La sesión queda en `/tmp/quod-sessions/<session_id>.json` dentro de un directorio propio con
+  permisos 0700. Si eliges una ruta, reutiliza esa ruta. Tanto la sesión como el XML se crean
+  con permisos 0600 y requieren un destino nuevo. La sesión contiene identificación, copias de
+  los justificantes y respuestas **sin cifrar**. Bórrala cuando termines.
+- `leer` muestra el número de páginas por documento, partidas verificadas y solo las dudas
+  pendientes. `1/p2` significa primer archivo, página 2. Para responder usa
+  `confirmar --session caso.json --answer ID=si`, con un `--answer` por pregunta y las opciones
+  que aparezcan. `no_lo_se` deja la partida bloqueada entre invocaciones. Una discrepancia de
+  totales requiere justificantes corregidos y una sesión nueva.
+- `confirmar` sin `--confirmar` solo da una vista previa. Cada revisión revoca la aceptación
+  anterior. Los efectos en euros son incrementales, en orden de expediente. `calcular` y `xml`
+  reproducen la verificación y comprueban la huella de los datos y la vista aceptada.
+- La salida predeterminada (`--format compact`) usa euros. `--format json` conserva importes en
+  céntimos y los efectos formateados en euros. Un fallo devuelve un código distinto de cero y
+  el diagnóstico por stderr. Las simulaciones de ahorro ya están incluidas y no son aditivas.
+
+## Arranque del servidor MCP
 
 ```sh
 nix develop
@@ -49,7 +84,37 @@ valores fiscales de adquisición y transmisión acreditados por la entidad. La c
 anterior a 2025. El lector local de PDF es heurístico. Comprueba el ejercicio, la clasificación,
 la integridad y los importes en el original antes de aceptar. Un escaneo necesita texto verificable.
 
-## Secuencia de llamadas
+## Partidas adicionales de 2025 en la CLI y el MCP
+
+Añade tablas CSV, XLSX o JSON de una categoría por fila. Estas cabeceras explícitas identifican
+los supuestos de la ruta vertical. El lector heurístico de PDF sigue reservado a las partidas
+originales. Incluye siempre el certificado de trabajo. Ejemplo de un segundo justificante JSON
+
+```json
+[
+  {"pension_contribution_cents":150000},
+  {"listed_share_sale_cents":750000,"listed_share_cost_cents":500000,"listed_share_issuer":"QUOD SA"},
+  {"donations_to_foundations_cents":20000}
+]
+```
+
+Las columnas con sufijo `_cents` contienen **céntimos enteros no negativos**. Las alternativas
+en castellano de la tabla contienen euros. No mezcles unidades en una venta.
+
+| Partida y cabecera en castellano | Condiciones del cálculo y del XML |
+| --- | --- |
+| Aportación plan de pensiones individual | Aportación propia de 2025 en 0465 y reducción calculada por Catala en 0468. El XML incluye el detalle del régimen general y la 0492. Si hay aportaciones sin aplicar se bloquea por falta de datos sobre los excesos. |
+| Venta de acciones cotizadas · Coste de acciones cotizadas · Entidad emisora | Una venta a cotización con ganancia, sin gastos adicionales ni exenciones. La 0336 excluye los fondos. Para XML, `GPAcciones/EntidadAccion/G2B_A/ENTIDAD` requiere la denominación de la emisora de hasta 20 caracteres. Sin ella se permite calcular. |
+| Donativos a fundaciones fuera de Ley 49/2002 | Solo fundaciones o asociaciones de utilidad pública fuera de esa ley. El anexo A recoge importe, base aplicada y deducción en 0724. Las partes estatal y autonómica se reflejan en 0552 y 0553. |
+| Nacimiento hijo menor único | `{"sole_minor_birth_date":"2015-03-10"}`. Solo Madrid, un menor conviviente sin rentas ni discapacidad, mínimo íntegro del declarante. XML bloqueado porque faltan la identificación y la vinculación de `Hijos/Hijo`. |
+| Alquiler comercial anual sin gastos | `{"commercial_rent_cents":600000}`. Un inmueble al 100 % todo el año, importe sin IVA, sin gastos ni retenciones. XML bloqueado porque faltan la identificación y los datos catastrales de `Inmuebles/Inmueble`. |
+
+Si falta información para exportar, `xml` y `generar_xml` devuelven `xml_fuera_de_alcance`
+sin crear un archivo parcial. La validación utiliza el diseño original `Renta2025.xsd`
+y los nombres del diccionario de casillas y diálogos de 2025. Es una comprobación estructural.
+No implica una validación de la declaración por la AEAT ni realiza su presentación.
+
+## Secuencia de llamadas MCP
 
 1. `leer_documentos` devuelve un borrador, cuadres, preguntas y referencias. Los alias
    `documento-1.csv`, etc. siguen el orden de entrada. Las citas conservan fragmentos monetarios
@@ -68,7 +133,7 @@ la integridad y los importes en el original antes de aceptar. Un escaneo necesit
 3. `calcular_y_optimizar` y `generar_xml` solo reciben
    `{"session_id":"…","confirmation_token":"…"}`. Ambos vuelven a verificar la instantánea aceptada.
    El cálculo devuelve céntimos y compara la cuota con y sin los gastos de custodia y pérdidas de
-   fondos documentados, cuando existen. Son efectos ya incluidos, sin validación oficial propia.
+   fondos, aportaciones al plan y donativos documentados, cuando existen. Son efectos ya incluidos, sin validación oficial propia.
    La lista queda vacía si no hay palancas aplicables.
 4. `generar_xml` valida en memoria contra el XSD fijado y devuelve en `archivo` el nombre de un
    XML privado dentro de `QUOD_MCP_ROOT`. Contiene datos personales. La validación estructural

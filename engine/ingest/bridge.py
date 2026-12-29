@@ -189,7 +189,8 @@ def to_irpf_inputs(dossier: VerifiedFiscalDossier, tax_year: int = DEFAULT_TAX_Y
     return _inputs(dossier, tax_year, full_assessment=False)
 
 
-def _inputs(dossier: VerifiedFiscalDossier, tax_year: int, *, full_assessment: bool) -> IrpfInputs:
+def _inputs(dossier: VerifiedFiscalDossier, tax_year: int, *, full_assessment: bool,
+            individual_2025: bool = False) -> IrpfInputs:
     pending = list(dossier.pending_confirmations)
     issues = list(dossier.issues)
 
@@ -229,7 +230,8 @@ def _inputs(dossier: VerifiedFiscalDossier, tax_year: int, *, full_assessment: b
     for r in pensions:
         if r.event_kind == "redemption":
             ask("pension_redemption", "rescate de plan de pensiones (rendimiento del trabajo): no se ha sumado", r)
-    if contributions:
+    # Individual2025 comprueba la clase de aportación y aplica el límite en Catala.
+    if contributions and not individual_2025:
         ask("pension_art52_limit", f"aportaciones a previsión social por {contributions} céntimos: aplicar el "
             "límite del art. 52 LIRPF antes de reducir la base; no se han trasladado")
     for r in of(MortgagePaymentRecord):

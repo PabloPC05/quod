@@ -874,6 +874,10 @@ def compare_individual_2025(facts: dict[str, Any], boxes: dict[str, Any]) -> lis
     from vertical_irpf_2025 import evaluate_irpf_2025
 
     alternatives = {}
+    if facts.get("pension_contribution_cents"):
+        alternatives["plan_individual"] = {"pension_contribution_cents": 0}
+    if facts.get("donations_to_foundations_cents"):
+        alternatives["donativos_fundaciones"] = {"donations_to_foundations_cents": 0}
     if facts["custody_expenses_cents"]:
         alternatives["gastos_de_custodia"] = {"custody_expenses_cents": 0}
     if boxes["0325"]:

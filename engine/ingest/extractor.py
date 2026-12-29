@@ -12,8 +12,10 @@ from .amounts import parse_cents, parse_date, parse_quantity
 from .normalizer import NormalizedDocument
 from .pdf_heuristic import extract_pdf_heuristic
 from .pii import Redactor
+from . import profiles_2025 as profiles
 from .schema import (
-    EXTRACTION_JSON_SCHEMA, ISIN_RE, ExtractedDocument, FundReimbursementRecord, Issue, Record, SchemaError, record_from_dict,
+    EXTRACTION_JSON_SCHEMA, ISIN_RE, ExtractedDocument, FundReimbursementRecord, Issue, Record,
+    SchemaError, SourceProvenance, record_from_dict,
 )
 
 
@@ -288,10 +290,13 @@ def extract_structured(document: NormalizedDocument, *, strict: bool = False) ->
         columns: dict[str, int] | None = None
         first = len(records)
         for row, line in zip(page.rows, page.lines):
-            header = _header(row)
+            profile = profiles.profile_header(row) if strict else None
+            header = profile[0] if profile else _header(row)
             if header is not None:
-                if strict:
+                if strict and not profile:
                     _check_columns(header, row)
+                is_profile = bool(profile)
+                cents = profile[1] if profile else False
                 width = len(row)
                 columns, recognised, first = header, True, len(records)
                 continue
@@ -301,9 +306,16 @@ def extract_structured(document: NormalizedDocument, *, strict: bool = False) ->
                 continue
             if strict and len(row) != width:
                 raise SchemaError("fila incompleta")
-            if any(_fold(c).startswith(("total", "subtotal", "suma")) for c in row):
-                totals = {name: parse_cents(row[index]) for name, index in columns.items() if index < len(row)}
-                primary = next((name for name in ("gross", "salary", "proceeds", "dividend") if name in columns), None)
+            ref = SourceProvenance(document.file_sha256, document.file_name, page.page_num, line,
+                                   extractor_layer="structured_file", amounts_in_cents=cents)
+            # Una emisora como TOTALENERGIES no es una fila de totales.
+            labels = row
+            if is_profile:
+                labels = (row[columns["titular"]],) if "titular" in columns else ()
+            if any(_fold(c).startswith(("total", "subtotal", "suma")) for c in labels):
+                totals = {name: ref.cell_cents(row[index]) for name, index in columns.items() if index < len(row)}
+                names = profiles.AMOUNTS if is_profile else ("gross", "salary", "proceeds", "dividend")
+                primary = next((name for name in names if name in columns), None)
                 if strict and (first == len(records) or primary is None or totals.get(primary) is None):
                     raise SchemaError("subtotal sin importe")
                 if primary:
@@ -314,6 +326,9 @@ def extract_structured(document: NormalizedDocument, *, strict: bool = False) ->
                                       section_withholding_cents=totals.get("withholding"))
                         records[index] = replace(record, provenance=ref)
                 first = len(records)
+                continue
+            if is_profile:
+                records.append(profiles.profile_record({k: row[i] for k, i in columns.items()}, ref))
                 continue
             try:
                 if strict:

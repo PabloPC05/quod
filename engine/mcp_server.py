@@ -22,16 +22,18 @@ import ingest
 import modelo100_export as modelo
 import tax_optimizer
 import vertical_catala
-from ingest.amounts import amount_tokens, parse_cents
+from ingest.amounts import amount_tokens
 from ingest.coherence import euros
 from ingest.confirmation import Individual2025, reported_amounts, supported_2025
 from ingest.normalizer import MAX_BYTES
 from ingest.pii import valid_nif
+from ingest.profiles_2025 import COLUMNS, check_profiles
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 REGIONS = {"MADRID": "MD", "MD": "MD", "GALICIA": "GA", "GA": "GA"}
 SCOPE = ("IRPF 2025 individual, asalariado residente en Madrid o Galicia. "
-         "Solo salarios, cuentas, dividendos y reembolsos ordinarios de fondos en euros.")
+         "Salario, cuentas, dividendos, fondos, plan individual, una ganancia de acciones cotizadas, "
+         "donativos fuera de Ley 49/2002, alquiler comercial anual sin gastos y un menor solo en Madrid.")
 STRING = {"type": "string", "minLength": 1}
 SESSION = {"session_id": STRING}
 CONFIRMED = {**SESSION, "confirmation_token": STRING}
@@ -104,8 +106,7 @@ def _read(root: Path, relative: str, extensions: tuple[str, ...]) -> tuple[str, 
     return ext, data
 
 
-def _identity(root, filename, region):
-    _, data = _read(root, filename, (".json",))
+def _identity(data: bytes, region: str):
     fields = _json(data)
     if not isinstance(fields, dict) or set(fields) != {
         "nif", "apellidos_nombre", "sexo", "estado_civil", "fecha_nacimiento",
@@ -128,8 +129,12 @@ _EXCLUDED = {
 }
 
 
-def _scope_text(text: str, region: str):
+def _scope_text(text: str, region: str, *, structured: bool):
     folded = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower().replace("_", " ")
+    if structured:
+        # El lector estricto valida las cabeceras completas de estos tres perfiles.
+        for key in ("pension_contribution_cents", "listed_share_sale_cents", "commercial_rent_cents"):
+            folded = folded.replace(COLUMNS[key], "")
     for reason, pattern in _EXCLUDED.items():
         if re.search(r"\b(?:" + pattern + r")\b", folded):
             outside(f"El documento indica {reason}.")
@@ -141,10 +146,14 @@ def _scope_text(text: str, region: str):
             outside("El documento indica un ejercicio distinto de 2025.")
 
 
-def _ingest(root: Path, filenames: list[str], region: str):
+EXTENSIONS = (".pdf", ".csv", ".xlsx", ".json")
+
+
+def _ingest(files, region: str):
     documents, extractions = [], []
-    for index, filename in enumerate(filenames, 1):
-        ext, raw = _read(root, filename, (".pdf", ".csv", ".xlsx", ".json"))
+    for index, (ext, raw) in enumerate(files, 1):
+        if ext not in EXTENSIONS:
+            outside("Formato de justificante no admitido.")
         if ext == ".json":
             # El normalizador general permite sobres y omite filas no tabulares.
             rows = _json(raw)
@@ -159,7 +168,7 @@ def _ingest(root: Path, filenames: list[str], region: str):
         if document.media_type != ({"pdf": "application/pdf"}.get(ext[1:], ext[1:])):
             raise Rejection("formato_invalido", f"El documento {index} no corresponde al formato declarado.")
         for page in document.pages:
-            _scope_text(page.text, region)
+            _scope_text(page.text, region, structured=ext != ".pdf")
         try:
             extraction = (ingest.extract_pdf_heuristic(document) if ext == ".pdf"
                           else ingest.extract_structured(document, strict=True))
@@ -179,6 +188,10 @@ def _ingest(root: Path, filenames: list[str], region: str):
                 outside(f"Documento {index}, página {record.provenance.page}. Partida no admitida ({record.KIND}).")
         documents.append(document)
         extractions.append(extraction)
+    try:
+        check_profiles([row for doc in extractions for row in doc.records], region)
+    except ValueError as exc:
+        outside(str(exc))
     dossier = ingest.verify(documents, extractions, tax_year=2025)
     if any(issue.code == "outside_tax_year" for issue in dossier.issues):
         outside("Hay operaciones de otro ejercicio. Solo se admiten adquisiciones históricas de fondos.")
@@ -199,7 +212,7 @@ def _item(row, redactor):
     values = {abs(v) for v in amounts.values()}
     if row.holders_count > 1:
         values.update(abs(v) * row.holders_count for v in amounts.values())
-    snippets = [t for t in tokens if (n := parse_cents(t)) is not None and
+    snippets = [t for t in tokens if (n := ref.cell_cents(t)) is not None and
                 any(abs(abs(n) - v) < row.holders_count for v in values)]
     return {"tipo": "reembolso_fondo" if isinstance(row, ingest.FundReimbursementRecord) else row.KIND,
             "centimos": amounts, "documento": ref.file_name, "pagina": ref.page, "cita": " […] ".join(snippets)}
@@ -254,6 +267,14 @@ class Session:
             result.update(estado="confirmado", confirmation_token=self.token)
         return result
 
+    def xml(self):
+        if not self.package or not self.token:
+            raise Rejection("confirmacion_requerida", "Falta la confirmación expresa.")
+        try:
+            return modelo.generar_xml_confirmado(self.package, self.identity, confirmed=True)
+        except modelo.XmlFueraDeAlcance as exc:
+            raise Rejection("xml_fuera_de_alcance", str(exc)) from None
+
     def deliver(self, name, args, root):
         token = args.get("confirmation_token")
         if (not self.package or not self.token or not isinstance(token, str)
@@ -261,19 +282,38 @@ class Session:
             raise Rejection("confirmacion_requerida", "Se requiere un expediente sin bloqueos y su token de "
                             "confirmación expresa (confirmado=true).")
         if name == "generar_xml":
-            xml = modelo.generar_xml_confirmado(self.package, self.identity, confirmed=True)
+            xml = self.xml()
             with tempfile.NamedTemporaryFile(dir=root, prefix="modelo100-", suffix=".xml", delete=False) as output:
                 output.write(xml.encode("utf-8"))
             return {"archivo": Path(output.name).name, "xsd": "Renta2025.xsd", "validado_xsd": True,
                     "presentado": False}
         facts, boxes = ingest.finalize_irpf(self.package, confirmed=True)
         return {"resultado_centimos": boxes["resultado"], "resultado_euros": euros(boxes["resultado"]),
-                "casillas_centimos": {k: v for k, v in boxes.items() if k.isdigit() and k not in ("0585", "0595")}
-                | {"0587": boxes["0585"], "0595": boxes["0585"], "0610": boxes["0595"],
-                   "0609": facts["withholdings_cents"]},
+                "casillas_centimos": {k: v for k, v in boxes.items() if k.isdigit() and k != "0585"}
+                | {"0587": boxes["0585"]},
                 "perdida_fondos_pendiente_centimos": boxes["pending_savings_loss"],
                 "palancas": tax_optimizer.compare_individual_2025(facts, boxes),
                 "aviso": "Simulaciones ya incluidas, no aditivas y sin validación oficial propia."}
+
+
+def read_session(root: Path, args: dict):
+    if type(args.get("ejercicio")) is not int or args["ejercicio"] != 2025:
+        outside("El ejercicio debe ser 2025.")
+    region = REGIONS.get(str(args.get("ccaa")).upper())
+    if not region:
+        outside("Comunidad o territorio no admitido. Se requiere Madrid o Galicia.")
+    if args.get("perfil") != "asalariado" or args.get("residente") is not True:
+        outside("Se requiere ser asalariado y residente fiscal en España.")
+    if args.get("otras_rentas") != []:
+        outside("Declara otras_rentas como lista vacía solo si no existen otras rentas.")
+    files = args.get("documentos")
+    if not isinstance(files, list) or not files or not all(
+        isinstance(f, str) and f for f in [args.get("declarante"), *files]
+    ):
+        raise Rejection("argumentos_invalidos", "Faltan rutas locales de documentos o del declarante.")
+    identity, case = _identity(_read(root, args["declarante"], (".json",))[1], region)
+    sources = [_read(root, name, EXTENSIONS) for name in files]
+    return Session(case, identity, _ingest(sources, region)), sources
 
 
 class Server:
@@ -288,25 +328,10 @@ class Server:
         if args.keys() - schema["properties"].keys():
             outside("Se han indicado campos adicionales. Los hechos solo se leen de los justificantes.")
         if name == "leer_documentos":
-            if type(args.get("ejercicio")) is not int or args["ejercicio"] != 2025:
-                outside("El ejercicio debe ser 2025.")
-            region = REGIONS.get(str(args.get("ccaa")).upper())
-            if not region:
-                outside("Comunidad o territorio no admitido. Se requiere Madrid o Galicia.")
-            if args.get("perfil") != "asalariado" or args.get("residente") is not True:
-                outside("Se requiere ser asalariado y residente fiscal en España.")
-            if args.get("otras_rentas") != []:
-                outside("Declara otras_rentas como lista vacía solo si no existen otras rentas.")
-            files = args.get("documentos")
-            if not isinstance(files, list) or not files or not all(
-                isinstance(f, str) and f for f in [args.get("declarante"), *files]
-            ):
-                raise Rejection("argumentos_invalidos", "Faltan rutas locales de documentos o del declarante.")
-            identity, case = _identity(self.root, args["declarante"], region)
-            session = Session(case, identity, _ingest(self.root, files, region))
+            session, _ = read_session(self.root, args)
             sid = secrets.token_urlsafe(24)
             self.sessions[sid] = session
-            return {"session_id": sid, "ejercicio": 2025, "ccaa": region, **session.summary()}
+            return {"session_id": sid, "ejercicio": 2025, "ccaa": session.case.region, **session.summary()}
         sid = args.get("session_id")
         if not isinstance(sid, str) or sid not in self.sessions:
             raise Rejection("sesion_invalida", "La sesión no existe. Lee y confirma los documentos en este proceso.")

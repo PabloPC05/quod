@@ -208,9 +208,9 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     `pension_contribution_cents` (individual plan) or `pension_reduction_cents` (already computed),
     `withholdings_cents`, and joint-filing facts. The extended profiles cover a full-year
     commercial lease without expenses (`commercial_rent_cents`), a listed share sold at
-    quotation (`listed_share_sale_cents`, `listed_share_cost_cents`), and in Madrid a sole
-    qualifying minor (`sole_minor_birth_date`) or a donation outside Ley 49/2002
-    (`donations_to_foundations_cents`).
+    quotation (`listed_share_sale_cents`, `listed_share_cost_cents`), a donation outside Ley 49/2002
+    (`donations_to_foundations_cents`) in Madrid or Galicia, and in Madrid a sole
+    qualifying minor (`sole_minor_birth_date`).
     """
     if backend not in {"c", "python"}:
         raise ValueError("backend debe ser 'c' o 'python'")
@@ -397,6 +397,7 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
     regional_gross_cents = _value(regional_general.regional_general_gross_tax) + _value(regional_split.savings_base_gross_tax)
     regional_net_cents = regional_gross_cents
     donations = zero
+    donation_base = donation_total = donation_part = 0
     if donated := data.get("donations_to_foundations_cents"):
         settlements = {
             "MD": ("Madrid_regional_settlement_2025", "MadridRegionalSettlement2025"),
@@ -404,13 +405,23 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         }
         if region not in settlements:
             raise ValueError("donativos de 2025 solo disponibles en Madrid y Galicia")
-        donations = chosen.run(
+        deduction = chosen.run(
             "State_deductions_2025", "DonationsDeduction2025", LIRPF,
             ley_49_2002_deduction_base=zero, ley_49_2002_effective_rate=chosen.decimal("0"),
             donations_to_foundations_and_public_utility_associations=money(donated),
             political_party_dues_and_contributions=zero,
             general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
-        ).donations_deduction
+        )
+        donations = deduction.donations_deduction
+        donation_base = _value(deduction.applied_deduction_base)
+        donation_total = _value(donations)
+        # El suelo de la cuota líquida puede ocultar parte de la deducción.
+        # Aislar el reparto del art. 67 en Catala con cuota suficiente para observarlo.
+        after_deduction = chosen.run(
+            "State_deductions_2025", "StateNetTaxLiability2025", LIRPF,
+            state_gross_tax=donations, article_68_1_deduction=zero, article_68_2_to_68_5_deductions=donations,
+        )
+        donation_part = donation_total - _value(after_deduction.state_net_tax_liability)
         settlement = chosen.run(
             *settlements[region], CCAA,
             general_taxable_base=taxable.general_taxable_base, savings_taxable_base=taxable.savings_taxable_base,
@@ -444,7 +455,13 @@ def evaluate_irpf_2025(case_or_input: Any, *, backend: str = "c") -> dict[str, i
         "0541": _value(regional_split.savings_base_gross_tax),
         "0025": _value(employment.net_employment_income),
         "0153": _value(real_estate.net_real_estate_income),
-        "0336": _value(exempted_gain.savings_capital_gain_or_loss),
+        "0336": max(0, _value(gain.capital_gain_or_loss)),
+        "0465": data.get("pension_contribution_cents", 0),
+        "donation_base": donation_base,
+        "0724": donation_total,
+        "0552": donation_part,
+        # La liquidación autonómica redondea la cuota tras restar la mitad en decimal.
+        "0553": donation_total - donation_part,
         "0435": _value(general.general_tax_base),
         "0460": _value(savings.savings_tax_base),
         "0468": pension,

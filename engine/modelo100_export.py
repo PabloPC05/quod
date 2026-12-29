@@ -45,6 +45,10 @@ def validar_xml(xml: str | bytes) -> None:
         raise ValueError("XML no válido para el XSD de Renta 2025") from exc
 
 
+class XmlFueraDeAlcance(ValueError):
+    """El cálculo es posible, pero faltan datos para representar la declaración."""
+
+
 @dataclass(frozen=True)
 class Identificacion:
     nif: str
@@ -101,6 +105,18 @@ def generar_xml_confirmado(package: ConfirmationPackage, identity: Identificacio
 
 
 def _render(facts: dict, boxes: dict, identity: Identificacion) -> str:
+    if facts.get("sole_minor_birth_date"):
+        raise XmlFueraDeAlcance("XML del menor bloqueado. Faltan identificación y vinculación del hijo.")
+    if "commercial_rent_cents" in facts:
+        raise XmlFueraDeAlcance("XML del alquiler bloqueado. Faltan identificación y datos catastrales del inmueble.")
+    sale = facts.get("listed_share_sale_cents")
+    issuer = facts.get("listed_share_issuer", "").strip().upper()
+    if sale is not None and not 1 <= len(issuer) <= 20:
+        raise XmlFueraDeAlcance("XML de acciones bloqueado. Se requiere la entidad emisora (1 a 20 caracteres).")
+    pension = boxes["0465"]
+    if pension != boxes["0468"] or (pension and boxes["0435"] - boxes["0505"] != pension):
+        raise XmlFueraDeAlcance("XML del plan bloqueado. Falta el tratamiento de aportaciones no aplicadas.")
+    donation = facts.get("donations_to_foundations_cents", 0)
     code, community = {"MD": ("12", "Madrid"), "GA": ("11", "Galicia")}[facts["region"]]
     birth = facts["birth_date"]
     gross, contributions = facts["gross_employment_cents"], facts["social_security_cents"]
@@ -158,6 +174,21 @@ def _render(facts: dict, boxes: dict, identity: Identificacion) -> str:
             else:
                 _amounts(fund, G2PERF=-gain, G2A_R1=-gain)
 
+    if sale is not None:
+        cost = facts["listed_share_cost_cents"]
+        equity = ET.SubElement(ET.SubElement(inputs, "GPAcciones"), "EntidadAccion")
+        ET.SubElement(equity, "G2B_DE").text = issuer
+        transactions = ET.SubElement(equity, "G2B_A", valor=_decimal(sale))
+        ET.SubElement(transactions, "ENTIDAD").text = issuer
+        _amounts(ET.SubElement(transactions, "TRANSACCION"), IT=sale, IA=cost)
+        _amounts(equity, G2B_B=cost, G2B_C=boxes["0336"], G2B_D=boxes["0336"])
+    if pension:
+        social = ET.SubElement(ET.SubElement(inputs, "RedBaseImponible"), "RedPrevisionSocial")
+        _amounts(ET.SubElement(social, "RedRegimenGeneral"),
+                 V01PP2ORGEA=pension, RGAP=pension, RSUMAD=boxes["0468"])
+    if donation:
+        _amounts(ET.SubElement(ET.SubElement(inputs, "AnexoA"), "DeduccionDonativos"), IMPFAUP=donation)
+
     results = ET.SubElement(economic, "Resultados")
     _amounts(ET.SubElement(results, "RdtoTrabajoRes"), SUMTPRNP=prior_net,
              TPOGD=boxes["0019"], TPRDTO=net + boxes["0023"], TPRRT=boxes["0023"], TPTOTAL=net)
@@ -166,9 +197,14 @@ def _render(facts: dict, boxes: dict, identity: Identificacion) -> str:
         _amounts(ET.SubElement(summary, "RdtoCapitalMobiliarioAhorroRes"), SUMB1RNR=boxes["0040"])
     if facts["fund_values"]:
         _amounts(ET.SubElement(results, "GPFondosRes"), G2A_RT0=boxes["0324"], G2A_RT1=boxes["0325"])
+    if sale is not None:
+        _amounts(ET.SubElement(results, "GPAccionesRes"), G2B_RT0=boxes["0336"])
     _amounts(ET.SubElement(results, "BaseImponibleRes"), SUMARDTO=net,
              BIGRALH=boxes["0435"], BIAHOH=boxes["0460"])
+    if pension:
+        _amounts(ET.SubElement(results, "RedBaseImponibleRes"), RGTOT=boxes["0468"], RGAPOREJ=pension)
     _amounts(ET.SubElement(results, "BaseLiquidableRes"), BIGRALJ=boxes["0435"],
+             **({"JREDU12": boxes["0468"]} if pension else {}),
              BLGRAL=base, BLGGRAV=base, BIAHOJ=boxes["0460"], BLAHOJ=boxes["0510"])
     _amounts(ET.SubElement(results, "MinimoPerFamRes"), MPER=state_min, MPERAU=regional_min,
              MPERFA=state_min, MPERFAAU=regional_min, MBGRAL=boxes["0521"], MBAHO=boxes["0522"],
@@ -183,16 +219,20 @@ def _render(facts: dict, boxes: dict, identity: Identificacion) -> str:
         CIGEST=boxes["0545"] - boxes["0540"], CIGAUT=boxes["0546"] - boxes["0541"],
         CIEEST=boxes["0540"], CIEAUT=boxes["0541"],
         CINTEST=boxes["0545"], CINTAUT=boxes["0546"],
+        **({"DED3E": boxes["0552"], "DED3A": boxes["0553"]} if donation else {}),
         CLIQEST=state_net, CLIQAUT=regional_net, CLEIN=state_net, CLAIN=regional_net,
     )
-    # Las claves internas 0585 y 0595 representan total y diferencial (AEAT 0587 y 0610).
+    # La clave interna 0585 representa el total (AEAT 0587).
     total = boxes["0585"]
-    _amounts(ET.SubElement(tax, "CuotaAutoliquidacionRes"), CLIQT=total, CAUTLIQ=total)
+    _amounts(ET.SubElement(tax, "CuotaAutoliquidacionRes"), CLIQT=total, CAUTLIQ=boxes["0595"])
     _amounts(ET.SubElement(tax, "RetencionesRes"), RET1=employment_ret, RET2=movable_ret,
              RET8=funds_ret, PAGOS=facts["withholdings_cents"])
-    _amounts(ET.SubElement(tax, "CuotaDiferencialRes"), CDIF=boxes["0595"])
+    _amounts(ET.SubElement(tax, "CuotaDiferencialRes"), CDIF=boxes["0610"])
     _amounts(tax, RESULTADO=boxes["0670"])
     _amounts(ET.SubElement(results, "IrpfCCAARes"), CLAINO=regional_net, IRPFCCAA=regional_net)
+    if donation:
+        _amounts(ET.SubElement(ET.SubElement(results, "AnexoARes"), "DeduccionDonativosRes"),
+                 FAUP=boxes["donation_base"], DEDAUP=boxes["0724"])
     _amounts(ET.SubElement(results, "IngresoDevolucionRes"), RESINGDEV=boxes["0670"])
 
     xml = ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8")
