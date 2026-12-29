@@ -51,6 +51,11 @@
                   # `pytest -n auto` en `tests/fuzzing/`: reparte los tests
                   # entre los núcleos (local y paso de CI).
                   ps.pytest-xdist
+                  # API local unificada (FastAPI + OpenAPI + cliente de tests).
+                  ps.fastapi
+                  ps.uvicorn
+                  ps.pydantic
+                  ps.httpx
                 ]
               ))
               pkgs.ninja
