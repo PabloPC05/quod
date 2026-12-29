@@ -1,0 +1,508 @@
+{
+  "manual": "AEAT · Manual práctico IVA 2026 · 30/09/2026",
+  "pdf_sha256": "fbd13b98ec92c33279412d07d5b8f5aeb25b711d49484b4437550d6a41059147",
+  "units": "Céntimos de euro, porcentajes enteros y tipos en fracción decimal. Extractos con espacios normalizados.",
+  "case_ids_by_module": {
+    "Iva_deduction_limits": ["303-3t"],
+    "Iva_deduction_requirements": ["303-2t", "303-3t", "303-4t"],
+    "Iva_deduction_exercise": ["saldo-390-1", "saldo-390-2"],
+    "Iva_prorrata_general": ["alquiler-general", "alquiler-especial", "tractor", "maquina-67", "maquina-30", "edificio-renuncia", "edificio-exento"],
+    "Iva_prorrata_special": ["alquiler-general", "alquiler-especial"],
+    "Iva_investment_goods_regularisation": ["tractor", "maquina-67", "maquina-58", "maquina-30", "edificio-renuncia", "edificio-exento"],
+    "Iva_investment_goods_delivery": ["edificio-renuncia", "edificio-exento"],
+    "Iva_refund": ["devolucion-3", "devolucion-5"],
+    "Iva_simplified_settlement": ["engorde", "cafeteria"],
+    "Iva_agriculture_compensation": ["baleares", "francia"],
+    "Iva_retail_surcharge_subjection": ["303-2t", "303-3t", "303-4t"],
+    "Iva_cash_basis_accrual": ["caja-mercancias", "caja-aceite"]
+  },
+  "cases": [
+    {
+      "id": "alquiler-general",
+      "chapter": 5,
+      "pages": [138, 139],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=138",
+      "example": "Prorrata general, pasos 1 a 6",
+      "literal": [
+        "89,60 - 217,60 = - 128",
+        "1.440 x 56% = 806,40"
+      ],
+      "inputs": {
+        "prior_commercial": 3200000,
+        "prior_housing": 1200000,
+        "commercial": 2500000,
+        "housing": 2000000,
+        "q1_to_q3": 128000,
+        "q4": 16000
+      },
+      "expected": {
+        "provisional": 73,
+        "definitive": 56,
+        "already_deducted": 93440,
+        "correct": 71680,
+        "excess": 21760,
+        "q4": 8960,
+        "net_q4": -12800,
+        "annual": 80640
+      }
+    },
+    {
+      "id": "alquiler-especial",
+      "chapter": 5,
+      "pages": [140],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=140",
+      "example": "Prorrata especial, letras a, b y c",
+      "literal": [
+        "160 x 56% = 89,60",
+        "Total IVA soportado deducible: 889, 60 euros"
+      ],
+      "inputs": {
+        "commercial": 2500000,
+        "housing": 2000000,
+        "exclusive": 80000,
+        "common": 16000
+      },
+      "expected": {
+        "definitive": 56,
+        "common": 8960,
+        "annual": 88960
+      }
+    },
+    {
+      "id": "tractor",
+      "chapter": 3,
+      "pages": [29],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=29",
+      "example": "Cambio al REAGP, letra a",
+      "literal": [
+        "(10.000 euros - 0 euros) ÷ 5 = 2.000 euros"
+      ],
+      "inputs": {
+        "vat": 1000000,
+        "original": 100,
+        "current": 0
+      },
+      "expected": {
+        "applies": true,
+        "original": 1000000,
+        "current": 0,
+        "income": 200000
+      }
+    },
+    {
+      "id": "maquina-67",
+      "chapter": 5,
+      "pages": [141, 142],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=141",
+      "example": "Regularización, supuesto 1",
+      "literal": [
+        "4.200 x 67% = 2.814",
+        "(-714 ÷ 5) = -142.8"
+      ],
+      "inputs": {
+        "vat": 420000,
+        "original": 50,
+        "current": 67
+      },
+      "expected": {
+        "applies": true,
+        "original": 210000,
+        "current": 281400,
+        "deduction": 14280
+      }
+    },
+    {
+      "id": "maquina-58",
+      "chapter": 5,
+      "pages": [141, 142],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=141",
+      "example": "Regularización, supuesto 2",
+      "literal": [
+        "(50% - 58%) = 8%"
+      ],
+      "inputs": {
+        "vat": 420000,
+        "original": 50,
+        "current": 58
+      },
+      "expected": {
+        "applies": false
+      }
+    },
+    {
+      "id": "maquina-30",
+      "chapter": 5,
+      "pages": [141, 142],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=141",
+      "example": "Regularización, supuesto 3",
+      "literal": [
+        "4.200 x 30% = 1.260",
+        "(840 ÷ 5) = 168"
+      ],
+      "inputs": {
+        "vat": 420000,
+        "original": 50,
+        "current": 30
+      },
+      "expected": {
+        "applies": true,
+        "original": 210000,
+        "current": 126000,
+        "income": 16800
+      }
+    },
+    {
+      "id": "edificio-renuncia",
+      "chapter": 5,
+      "pages": [143],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=143",
+      "example": "Entrega de bienes de inversión, supuesto 1",
+      "literal": [
+        "(-210.000 ÷ 10) x 9 = - 189.000",
+        "Deducción complementaria de 189.000 euros"
+      ],
+      "inputs": {
+        "vat": 42000000,
+        "original": 50,
+        "sale": 100000000,
+        "exempt": false
+      },
+      "expected": {
+        "sale_tax": 21000000,
+        "original": 21000000,
+        "current": 42000000,
+        "period": 10,
+        "remaining": 9,
+        "deduction": 18900000,
+        "income": 0
+      }
+    },
+    {
+      "id": "edificio-exento",
+      "chapter": 5,
+      "pages": [143],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=143",
+      "example": "Entrega de bienes de inversión, supuesto 2. Se conserva la línea de IVA repercutido impresa incluso en el supuesto exento. No opera como límite del ingreso.",
+      "literal": [
+        "(210.000 ÷ 10) x 9 = 189.000",
+        "Ingreso complementario de 189.000 euros"
+      ],
+      "inputs": {
+        "vat": 42000000,
+        "original": 50,
+        "sale": 100000000,
+        "exempt": true
+      },
+      "expected": {
+        "sale_tax": 21000000,
+        "original": 21000000,
+        "current": 0,
+        "period": 10,
+        "remaining": 9,
+        "deduction": 0,
+        "income": 18900000
+      }
+    },
+    {
+      "id": "baleares",
+      "chapter": 6,
+      "pages": [160],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=160",
+      "example": "REAGP, venta interior del 1 de marzo",
+      "literal": [
+        "2.000 x 12% = 240 euros"
+      ],
+      "inputs": {
+        "price": 200000,
+        "dispatch": false
+      },
+      "expected": {
+        "compensation": 24000,
+        "obligor": "AcquirerOrRecipient"
+      }
+    },
+    {
+      "id": "francia",
+      "chapter": 6,
+      "pages": [161],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=161",
+      "example": "REAGP, entrega intracomunitaria, modelo 341",
+      "literal": [
+        "1.000 x 12% = 120 euros"
+      ],
+      "inputs": {
+        "price": 100000,
+        "dispatch": true
+      },
+      "expected": {
+        "compensation": 12000,
+        "obligor": "PublicTreasury"
+      }
+    },
+    {
+      "id": "caja-mercancias",
+      "chapter": 6,
+      "pages": [199],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=199",
+      "example": "RECC, empresario A. Año n representado por 2026. Dos tramos de la misma compra.",
+      "literal": [
+        "300.000 x 21% = 63.000 euros"
+      ],
+      "inputs": {
+        "price": 60000000,
+        "rate": "0.21",
+        "first": "2026-07-01",
+        "last": "2028-02-01"
+      },
+      "expected": {
+        "first_date": "2026-07-01",
+        "last_date": "2027-12-31",
+        "first": 6300000,
+        "last": 6300000
+      }
+    },
+    {
+      "id": "caja-aceite",
+      "chapter": 8,
+      "pages": [260, 261],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=260",
+      "example": "Casilla 108, ejemplo 1. Primera autoliquidación del 4T de 2024, criterio administrativo, antes de rectificar.",
+      "literal": [
+        "Casilla 155: 262,5 (3.500 x 7,5%)",
+        "Casilla 71: 262,5"
+      ],
+      "inputs": {
+        "sale": "2024-09-15",
+        "payment": "2024-10-15",
+        "price": 100000,
+        "q4_sales": 500000,
+        "rate": "0.075"
+      },
+      "expected": {
+        "base": 350000,
+        "q4_vat": 18750,
+        "vat": 26250,
+        "result": 26250
+      }
+    },
+    {
+      "id": "engorde",
+      "chapter": 7,
+      "pages": [214, 215],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=214",
+      "example": "Engorde de ganado, cuota anual y liquidación tras los ingresos a cuenta publicados",
+      "literal": [
+        "2.760 euros -1.027,60(1) euros 1.732,40 euros",
+        "A ingresar: 724,4 euros"
+      ],
+      "inputs": {
+        "accrued": 276000,
+        "supported": 100000,
+        "intra_vat": 0,
+        "fixed_vat": 0,
+        "minimum": 0,
+        "advances": [28800, 34560, 37440]
+      },
+      "expected": {
+        "deductible_current": 102760,
+        "simplified": 173240,
+        "annual": 173240,
+        "advances": 100800,
+        "q4": 72440
+      },
+      "instalment_diagnostic": {
+        "basis": "Ingresos de cada trimestre × 0,10",
+        "rate": "0.48",
+        "instalment_if_applied_to_annual": 83155,
+        "q4_if_applied_to_annual": -76225,
+        "delta_q4": -148665
+      }
+    },
+    {
+      "id": "cafeteria",
+      "chapter": 7,
+      "pages": [217, 218, 219, 220],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=217",
+      "example": "Cafetería 672.1. El 4 % es de los módulos iniciales, no de la cuota anual. Anticipos del manual.",
+      "literal": [
+        "(4% x 11.567,71) = 462,71",
+        "Resultado declaración 4.º trimestre: 3.310,17 euros"
+      ],
+      "inputs": {
+        "accrued": 1415939,
+        "supported": 933000,
+        "intra_vat": 52500,
+        "fixed_vat": 51450,
+        "minimum": 184072,
+        "advances": [46271, 46271, 46271]
+      },
+      "expected": {
+        "deductible_current": 947159,
+        "simplified": 468780,
+        "annual": 469830,
+        "advances": 138813,
+        "q4": 331017
+      },
+      "instalment_diagnostic": {
+        "basis": "Módulos iniciales de 11.567,71 €",
+        "rate": "0.04",
+        "instalment_if_applied_to_annual": 18793,
+        "q4_if_applied_to_annual": 413451,
+        "delta_q4": 82434
+      }
+    },
+    {
+      "id": "devolucion-3",
+      "chapter": 8,
+      "pages": [236, 237],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=236",
+      "example": "Ejemplo 3, primera autoliquidación REDEME de septiembre de 2024",
+      "literal": [
+        "Casilla 73: 4.200"
+      ],
+      "inputs": {
+        "sales": 1000000,
+        "deductible": 630000
+      },
+      "expected": {
+        "balance": -420000,
+        "refund": 420000
+      }
+    },
+    {
+      "id": "devolucion-5",
+      "chapter": 8,
+      "pages": [239, 240],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=239",
+      "example": "Ejemplo 5, primera autoliquidación REDEME de septiembre de 2024",
+      "literal": [
+        "Casilla 73: 2.100"
+      ],
+      "inputs": {
+        "sales": 1500000,
+        "deductible": 525000
+      },
+      "expected": {
+        "balance": -210000,
+        "refund": 210000
+      }
+    },
+    {
+      "id": "saldo-390-1",
+      "chapter": 9,
+      "pages": [280, 281],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=280",
+      "example": "Modelo 390, apartado 7, ejemplo 1, casillas 110, 78 y 87 de 1T y 2T",
+      "literal": [
+        "Pendientes al final del ejercicio: 200"
+      ],
+      "inputs": {
+        "opening": 100000,
+        "applied": [20000, 60000]
+      },
+      "expected": {
+        "pending": [80000, 20000]
+      }
+    },
+    {
+      "id": "saldo-390-2",
+      "chapter": 9,
+      "pages": [283],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=283",
+      "example": "Modelo 390, apartado 9, ejemplo 2, casillas 110, 78 y 87 del 1T",
+      "literal": [
+        "Cuotas pendientes ejercicios 100 100 0 0"
+      ],
+      "inputs": {
+        "opening": 20000,
+        "applied": [10000]
+      },
+      "expected": {
+        "pending": [10000]
+      }
+    },
+    {
+      "id": "303-2t",
+      "chapter": 9,
+      "pages": [291, 292, 293, 294],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=291",
+      "example": "Segundo trimestre, reparación facturada (13) y recargo (14)",
+      "literal": [
+        "(30.000 x 21%): 6.300",
+        "(12.000(14) x 5,2%): 624",
+        "Diferencia a compensar: -2.106"
+      ],
+      "inputs": {
+        "quarter": 2,
+        "retail": 1200000,
+        "other_output": [1911000, 441000, -252000],
+        "other_input": [37800, 25200, 504000, 105000, 756000, 441000, -126000],
+        "invoice": 3000000
+      },
+      "expected": {
+        "invoice": 630000,
+        "surcharge": 62400,
+        "accrued": 2162400,
+        "deductible": 2373000,
+        "result": -210600
+      }
+    },
+    {
+      "id": "303-3t",
+      "chapter": 9,
+      "pages": [295, 296, 297],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=295",
+      "example": "Tercer trimestre, factura pendiente (29), recargo (32) y atenciones a clientes (34)",
+      "literal": [
+        "(24.000(32) x 5,2%): 1.248",
+        "Diferencia: 18.258",
+        "(34) Compra bienes para regalar a clientes por 1.200 euros."
+      ],
+      "inputs": {
+        "quarter": 3,
+        "retail": 2400000,
+        "other_output": [1978200, -126000, 252000],
+        "other_input": [25200, 126000, 252000],
+        "invoice": 1800000,
+        "gifts": 120000
+      },
+      "expected": {
+        "exercisable": false,
+        "gifts": 0,
+        "surcharge": 124800,
+        "accrued": 2229000,
+        "deductible": 403200,
+        "result": 1825800
+      }
+    },
+    {
+      "id": "303-4t",
+      "chapter": 9,
+      "pages": [297, 298, 299],
+      "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf#page=297",
+      "example": "Cuarto trimestre, cuota repercutida al 10 % (41), factura recibida (44) y recargo (45)",
+      "literal": [
+        "(60.000(41) x 10%): 6.000",
+        "(18.000(44) x 21%): 3.780",
+        "Diferencia a compensar: -2.226",
+        "(12.000(45) x 5,2%): 624"
+      ],
+      "inputs": {
+        "quarter": 4,
+        "retail": 1200000,
+        "other_output": [2142000, -63000],
+        "other_input": [1764000, -378000],
+        "invoice": 1800000,
+        "undercharged": 6000000
+      },
+      "expected": {
+        "invoice": 378000,
+        "capped": 600000,
+        "surcharge": 62400,
+        "accrued": 2141400,
+        "deductible": 2364000,
+        "result": -222600
+      }
+    }
+  ]
+}
