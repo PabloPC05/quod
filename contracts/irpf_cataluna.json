@@ -1,0 +1,270 @@
+{
+  "wave": "2",
+  "ccaa": "cataluna",
+  "source_norm": "CCAA_CATALUNA",
+  "tickets": [
+    {
+      "id": "W2-CT-01",
+      "wave": 2,
+      "module_name": "Catalonia_scale",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_scale_oracle.catala_en.md",
+      "articles": ["Cataluña 611-1", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,500.00", "$22,000.00", "$33,000.00", "$53,000.00", "$90,000.00", "$120,000.00", "$175,000.00", "$9,500.00", "$11,000.00", "$20,000.00", "$37,000.00", "$30,000.00", "$55,000.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "$44,000.00", "$150,000.00", "$100,000.00", "9,50 %", "12,50 %", "16,00 %", "19,00 %", "21,50 %", "23,50 %", "24,50 %", "25,50 %", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "CataloniaMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "CataloniaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CataloniaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CataloniaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "CataloniaSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CataloniaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CataloniaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CataloniaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CataloniaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CataloniaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CataloniaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CataloniaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CataloniaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CataloniaGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CT-02", "from_scope": "CataloniaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "CataloniaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "CataloniaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."}
+      ]
+    },
+    {
+      "id": "W2-CT-02",
+      "wave": 2,
+      "module_name": "Catalonia_minimum",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_minimum_oracle.catala_en.md",
+      "articles": ["Cataluña 611-2", "LIRPF 57"],
+      "boundary_thresholds": ["65 años", "75 años"],
+      "edge_classes": ["boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaTaxpayerAllowance", "name": "regional_taxpayer_personal_allowance", "type": "money"},
+        {"scope": "CataloniaPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CataloniaPersonalAndFamilyAllowance", "name": "state_descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance"},
+        {"scope": "CataloniaPersonalAndFamilyAllowance", "name": "state_ascendants_allowance", "type": "money", "from": "W1-11", "from_scope": "AscendantsAllowance", "from_name": "ascendants_allowance"},
+        {"scope": "CataloniaPersonalAndFamilyAllowance", "name": "state_disability_allowance", "type": "money", "from": "W1-11", "from_scope": "DisabilityAllowance", "from_name": "disability_allowance"}
+      ]
+    },
+    {
+      "id": "W2-CT-03",
+      "wave": 2,
+      "module_name": "Catalonia_birth_and_foster_deductions",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_birth_and_foster_deductions_oracle.catala_en.md",
+      "articles": ["Cataluña 612-1"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "CataloniaBirthOrAdoptionDeduction", "name": "foster_care_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CT-04",
+      "wave": 2,
+      "module_name": "Catalonia_widowhood_and_celiac_deductions",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions_oracle.catala_en.md",
+      "articles": ["Cataluña 612-2", "Cataluña 612-15"],
+      "boundary_thresholds": ["dos ejercicios"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "CataloniaWidowhoodDeduction", "name": "widowhood_deduction", "type": "money"},
+        {"scope": "CataloniaCeliacDeduction", "name": "celiac_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CT-05",
+      "wave": 2,
+      "module_name": "Catalonia_rent_deductions",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_rent_deductions_oracle.catala_en.md",
+      "articles": ["Cataluña 612-3", "Cataluña 612-11"],
+      "boundary_thresholds": ["10 %", "20 %", "25 %", "35 años", "183 días", "65 %", "65 años", "$30,000.00", "$45,000.00", "tres ejercicios"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_with_right_for_same_dwelling"],
+      "produces": [
+        {"scope": "CataloniaPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"},
+        {"scope": "CataloniaGenderViolenceRentDeduction", "name": "gender_violence_rent_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CT-06",
+      "wave": 2,
+      "module_name": "Catalonia_housing_deductions",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_housing_deductions_oracle.catala_en.md",
+      "articles": ["Cataluña 612-4", "Cataluña 613-1"],
+      "boundary_thresholds": ["1,5 %", "7,5 %", "15 %", "9 %", "treinta y dos años", "183 días", "65 %", "$9,040.00", "$30,000.00"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaRehabilitationDeduction", "name": "rehabilitation_deduction", "type": "money"},
+        {"scope": "CataloniaPrimaryResidenceInvestmentDeduction", "name": "primary_residence_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CT-07",
+      "wave": 2,
+      "module_name": "Catalonia_master_loan_and_multipayer_deductions",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions_oracle.catala_en.md",
+      "articles": ["Cataluña 612-5", "Cataluña 612-10"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaMasterLoanInterestDeduction", "name": "master_loan_interest_deduction", "type": "money"},
+        {"scope": "CataloniaMultiplePayersDeduction", "name": "multiple_payers_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CataloniaMultiplePayersDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CT-01", "from_scope": "CataloniaGrossTax", "from_name": "regional_gross_tax", "note": "Cuota íntegra autonómica del art. 73 LIRPF, suma de las cuotas de las bases general y del ahorro."},
+        {"scope": "CataloniaMultiplePayersDeduction", "name": "state_gross_tax", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "state_gross_tax", "note": "Cuota íntegra estatal de los arts. 62 a 66 LIRPF, ya publicada por la Oleada 1."}
+      ]
+    },
+    {
+      "id": "W2-CT-08",
+      "wave": 2,
+      "module_name": "Catalonia_language_and_research_donations_deductions",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_language_and_research_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_language_and_research_donations_deductions_oracle.catala_en.md",
+      "articles": ["Cataluña 612-6", "Cataluña 612-7"],
+      "boundary_thresholds": ["15 %", "30 %", "10 %", "100 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaLanguageDonationsDeduction", "name": "language_donations_deduction", "type": "money"},
+        {"scope": "CataloniaResearchDonationsDeduction", "name": "research_donations_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CataloniaLanguageDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CT-01", "from_scope": "CataloniaGrossTax", "from_name": "regional_gross_tax", "note": "Cuota íntegra autonómica del art. 73 LIRPF: es la magnitud sobre la que se mide el límite del 10 %."},
+        {"scope": "CataloniaResearchDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CT-01", "from_scope": "CataloniaGrossTax", "from_name": "regional_gross_tax", "note": "Cuota íntegra autonómica del art. 73 LIRPF: es la magnitud sobre la que se mide el límite del 10 %."},
+        {"scope": "CataloniaResearchDonationsDeduction", "name": "state_donations_deduction_for_same_donations", "type": "money", "from": "W1-16", "from_scope": "DonationsDeduction", "from_name": "donations_deduction", "note": "Deducción estatal por donativos del art. 68.3 LIRPF sobre los mismos donativos, para el límite del 100 % del art. 612-7.1."}
+      ]
+    },
+    {
+      "id": "W2-CT-09",
+      "wave": 2,
+      "module_name": "Catalonia_environment_and_forest_deductions",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_environment_and_forest_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_environment_and_forest_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_environment_and_forest_deductions_oracle.catala_en.md",
+      "articles": ["Cataluña 612-8", "Cataluña 612-14"],
+      "boundary_thresholds": ["15 %", "5 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaEnvironmentDonationsDeduction", "name": "environment_donations_deduction", "type": "money"},
+        {"scope": "CataloniaForestInvestmentDeduction", "name": "forest_investment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CataloniaEnvironmentDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CT-01", "from_scope": "CataloniaGrossTax", "from_name": "regional_gross_tax", "note": "Cuota íntegra autonómica del art. 73 LIRPF: magnitud del límite del 5 %."},
+        {"scope": "CataloniaForestInvestmentDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CT-01", "from_scope": "CataloniaGrossTax", "from_name": "regional_gross_tax", "note": "Cuota íntegra autonómica del art. 73 LIRPF: magnitud del límite del 5 %."}
+      ]
+    },
+    {
+      "id": "W2-CT-10",
+      "wave": 2,
+      "module_name": "Catalonia_angel_investor_deduction",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_angel_investor_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_angel_investor_deduction_oracle.catala_en.md",
+      "articles": ["Cataluña 612-9"],
+      "boundary_thresholds": ["40 %", "50 %", "35 %", "un millón de euros", "tres años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaAngelInvestorDeduction", "name": "angel_investor_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CT-11",
+      "wave": 2,
+      "module_name": "Catalonia_cooperative_deduction",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_cooperative_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_cooperative_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_cooperative_deduction_oracle.catala_en.md",
+      "articles": ["Cataluña 612-12"],
+      "boundary_thresholds": ["20 %", "25 %", "cinco años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaCooperativeDeduction", "name": "cooperative_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CT-12",
+      "wave": 2,
+      "module_name": "Catalonia_thalidomide_deduction",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_thalidomide_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_thalidomide_deduction_oracle.catala_en.md",
+      "articles": ["Cataluña 612-13"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaThalidomideDeduction", "name": "thalidomide_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CataloniaThalidomideDeduction", "name": "regional_general_average_tax_rate", "type": "decimal", "from": "W2-CT-01", "from_scope": "CataloniaGeneralScale", "from_name": "regional_general_average_tax_rate", "note": "Tipo medio de gravamen general autonómico del art. 74.2 LIRPF, como fracción en [0, 1] y ya redondeado a dos decimales por `CataloniaGeneralScale` (ADR 003 §3.e.2). ADR 005 §9 lo deja como dato `decimal` no opcional: es el único tipo que la deducción aplica. El productor lo publica como `optional of decimal` (`Absent` cuando la base liquidable general es negativa y no hay cuota); el llamador lo desenvuelve antes de pasarlo, y con `Absent` no hay cuota que deducir.", "status": "mismatch"}
+      ]
+    },
+    {
+      "id": "W2-CT-13",
+      "wave": 2,
+      "module_name": "Catalonia_tax_liability",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CataloniaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "CataloniaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CataloniaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CataloniaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CataloniaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CT-02", "from_scope": "CataloniaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "CataloniaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CataloniaTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CataloniaTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CataloniaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es input de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20), y ningún ticket lo publica; el llamador lo aporta calculado."},
+        {"scope": "CataloniaTaxLiability", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "CataloniaTaxLiability", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "CataloniaTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Agregación de las deducciones autonómicas de los tickets W2-CT-03 a W2-CT-12: cada una publica su importe y el llamador entrega la lista de las que aplica, ya resuelta la incompatibilidad del art. 612-1.3 y descartadas las que no correspondan al ejercicio por la vigencia condicionada del art. 612-15. La suma la hace este scope."}
+      ]
+    }
+  ]
+}

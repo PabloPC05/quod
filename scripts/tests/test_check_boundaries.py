@@ -192,9 +192,9 @@ class CatalaCodeTest(unittest.TestCase):
         self.assertEqual(check_boundaries.catala_code("equals $0"), "equals $0")
 
 
-def write_backlog(root: Path, name: str, tickets: list[dict]) -> None:
-    (root / "docs").mkdir(parents=True, exist_ok=True)
-    (root / "docs" / name).write_text(json.dumps({"tickets": tickets}), encoding="utf-8")
+def write_contract(root: Path, name: str, tickets: list[dict]) -> None:
+    (root / "contracts").mkdir(parents=True, exist_ok=True)
+    (root / "contracts" / name).write_text(json.dumps({"tickets": tickets}), encoding="utf-8")
 
 
 def write_test_file(root: Path, name: str, text: str) -> None:
@@ -239,13 +239,13 @@ class TemporaryRepoTest(unittest.TestCase):
 
 class CheckBoundariesTest(TemporaryRepoTest):
     def test_fronteras_completas_no_avisan(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual((errors, warnings), ([], []))
 
     def test_fronteras_incompletas_avisan_sin_bloquear(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
         write_test_file(self.root, CODER_TEST_FILE, "equals $12,450.00\n")
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
@@ -257,50 +257,50 @@ class CheckBoundariesTest(TemporaryRepoTest):
         self.assertIn("$12,450.01", warnings[0])
         self.assertNotIn("$12,450.00,", warnings[0])
 
-    def test_backlog_ausente_es_error(self) -> None:
+    def test_contrato_ausente_es_error(self) -> None:
         errors, _warnings = check_boundaries.run(self.root)
         self.assertEqual(len(errors), 1)
-        self.assertIn("WAVE1_BACKLOG.json", errors[0])
+        self.assertIn("contracts/*.json", errors[0])
 
     def test_ticket_sin_fichero_de_tests_avisa(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket(test_file=None)])
+        write_contract(self.root, "irpf_estatal.json", [money_ticket(test_file=None)])
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
         self.assertEqual(len(warnings), 1)
         self.assertIn("test_files", warnings[0])
 
     def test_fichero_de_tests_inexistente_avisa(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
         self.assertEqual(len(warnings), 1)
         self.assertIn("no existe el fichero de tests", warnings[0])
 
-    def test_backlog_sin_clave_tickets_es_error(self) -> None:
-        (self.root / "docs").mkdir()
-        (self.root / "docs" / "WAVE1_BACKLOG.json").write_text(json.dumps({"wave": 1}), encoding="utf-8")
+    def test_contrato_sin_clave_tickets_es_error(self) -> None:
+        (self.root / "contracts").mkdir()
+        (self.root / "contracts" / "irpf_estatal.json").write_text(json.dumps({"wave": 1}), encoding="utf-8")
         errors, _warnings = check_boundaries.run(self.root)
         self.assertEqual(len(errors), 1)
         self.assertIn("'tickets'", errors[0])
 
     def test_estadisticas(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
         stats: dict = {}
         check_boundaries.run(self.root, stats=stats)
-        self.assertEqual(stats["backlogs"], 1)
+        self.assertEqual(stats["files"], 1)
         self.assertEqual(stats["tickets_con_umbrales"], 1)
         self.assertEqual(stats["tickets_fronteras_completas"], 1)
         self.assertEqual(stats["tickets_con_edge_classes"], 0)
         self.assertIn("segundos_fronteras", stats)
 
 
-class MultiBacklogTest(TemporaryRepoTest):
-    def test_comprueba_todos_los_backlogs_de_oleada(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
-        write_backlog(
+class MultiContractTest(TemporaryRepoTest):
+    def test_comprueba_todos_los_contratos(self) -> None:
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [money_ticket(ticket_id="W2-01", test_file="src/lirpf/ccaa/tests/test_galicia.catala_en.md")],
         )
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
@@ -308,44 +308,36 @@ class MultiBacklogTest(TemporaryRepoTest):
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
         self.assertEqual(len(warnings), 1)
-        self.assertIn("docs/WAVE2_BACKLOG.json:W2-01", warnings[0])
+        self.assertIn("contracts/irpf_madrid.json:W2-01", warnings[0])
 
-    def test_sin_wave1_se_comprueba_la_oleada_que_haya(self) -> None:
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [money_ticket(ticket_id="W2-06")])
+    def test_un_solo_contrato_basta(self) -> None:
+        write_contract(self.root, "irpf_madrid.json", [money_ticket(ticket_id="W2-06")])
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual((errors, warnings), ([], []))
 
-    def test_los_dos_backlogs_en_verde_no_producen_nada(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [money_ticket(ticket_id="W2-01")])
+    def test_los_dos_contratos_en_verde_no_producen_nada(self) -> None:
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
+        write_contract(self.root, "irpf_madrid.json", [money_ticket(ticket_id="W2-01")])
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
-        errors, warnings = check_boundaries.run(self.root)
-        self.assertEqual((errors, warnings), ([], []))
-
-    def test_otros_backlogs_no_se_tocan(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
-        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
-        # Un backlog de fase con tickets sin tests ni edge_classes no entra en el patrón.
-        (self.root / "docs" / "PHASE3_BACKLOG.json").write_text("no es json", encoding="utf-8")
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual((errors, warnings), ([], []))
 
     def test_json_invalido_nombra_el_fichero(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
-        (self.root / "docs" / "WAVE3_BACKLOG.json").write_text("{ roto", encoding="utf-8")
+        (self.root / "contracts" / "irpf_murcia.json").write_text("{ roto", encoding="utf-8")
         errors, _warnings = check_boundaries.run(self.root)
         self.assertEqual(len(errors), 1)
-        self.assertIn("docs/WAVE3_BACKLOG.json", errors[0])
+        self.assertIn("contracts/irpf_murcia.json", errors[0])
         self.assertIn("no es JSON válido", errors[0])
 
 
 class MultipleTestFilesTest(TemporaryRepoTest):
     def test_test_files_reparte_los_umbrales(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [
                 money_ticket(
                     ticket_id="W2-02",
@@ -363,16 +355,16 @@ class MultipleTestFilesTest(TemporaryRepoTest):
         ticket = money_ticket(ticket_id="W2-03")
         del ticket["test_file"]
         ticket["test_files"] = [CODER_TEST_FILE, ORACLE_TEST_FILE]
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [ticket])
+        write_contract(self.root, "irpf_madrid.json", [ticket])
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
         write_test_file(self.root, ORACLE_TEST_FILE, "equals $0.00\n")
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual((errors, warnings), ([], []))
 
     def test_un_fichero_declarado_que_falta_avisa(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [money_ticket(ticket_id="W2-04", test_files=[ORACLE_TEST_FILE])],
         )
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
@@ -382,9 +374,9 @@ class MultipleTestFilesTest(TemporaryRepoTest):
         self.assertIn(ORACLE_TEST_FILE, warnings[0])
 
     def test_si_faltan_todos_los_ficheros_no_se_avisa_de_fronteras(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [money_ticket(ticket_id="W2-05", test_file=None, test_files=[ORACLE_TEST_FILE])],
         )
         errors, warnings = check_boundaries.run(self.root)
@@ -395,15 +387,15 @@ class MultipleTestFilesTest(TemporaryRepoTest):
 
 class EdgeClassesTest(TemporaryRepoTest):
     def test_todas_las_clases_cubiertas_no_avisan(self) -> None:
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        write_contract(self.root, "irpf_madrid.json", [edge_ticket(edge_classes_strict=True)])
         write_test_file(self.root, CODER_TEST_FILE, ALL_EDGE_CLASSES)
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual((errors, warnings), ([], []))
 
     def test_clases_repartidas_entre_coder_y_oracle(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [
                 edge_ticket(
                     test_file=None,
@@ -429,17 +421,17 @@ class EdgeClassesTest(TemporaryRepoTest):
         self.assertEqual((errors, warnings), ([], []))
 
     def test_strict_reporta_error(self) -> None:
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        write_contract(self.root, "irpf_madrid.json", [edge_ticket(edge_classes_strict=True)])
         write_test_file(self.root, CODER_TEST_FILE, "```catala\ndefinition x equals $1\n```\n")
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(warnings, [])
         self.assertEqual(len(errors), 1)
-        self.assertIn("docs/WAVE2_BACKLOG.json:T-02", errors[0])
+        self.assertIn("contracts/irpf_madrid.json:T-02", errors[0])
         for edge_class in check_boundaries.EDGE_CLASSES:
             self.assertIn(edge_class, errors[0])
 
     def test_sin_strict_reporta_aviso(self) -> None:
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket()])
+        write_contract(self.root, "irpf_madrid.json", [edge_ticket()])
         write_test_file(self.root, CODER_TEST_FILE, "```catala\ndefinition x equals $1\n```\n")
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
@@ -447,9 +439,9 @@ class EdgeClassesTest(TemporaryRepoTest):
         self.assertIn("negative_money", warnings[0])
 
     def test_solo_se_reportan_las_clases_que_faltan(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [edge_ticket(edge_classes_strict=True)],
         )
         write_test_file(
@@ -465,9 +457,9 @@ class EdgeClassesTest(TemporaryRepoTest):
         self.assertNotIn("boundary_dates", errors[0])
 
     def test_clase_desconocida_es_error_siempre(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [edge_ticket(edge_classes=["negative_money", "rounding"])],
         )
         write_test_file(self.root, CODER_TEST_FILE, ALL_EDGE_CLASSES)
@@ -477,9 +469,9 @@ class EdgeClassesTest(TemporaryRepoTest):
         self.assertIn("clase de entrada desconocida", errors[0])
 
     def test_edge_classes_sin_fichero_de_tests(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [edge_ticket(test_file=None, edge_classes_strict=True)],
         )
         errors, _warnings = check_boundaries.run(self.root)
@@ -487,26 +479,26 @@ class EdgeClassesTest(TemporaryRepoTest):
         self.assertIn("edge_classes", errors[0])
 
     def test_edge_classes_no_estrictas_sin_fichero_avisan(self) -> None:
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(test_file=None)])
+        write_contract(self.root, "irpf_madrid.json", [edge_ticket(test_file=None)])
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
         self.assertEqual(len(warnings), 1)
 
     def test_fichero_de_tests_inexistente_en_modo_estricto(self) -> None:
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        write_contract(self.root, "irpf_madrid.json", [edge_ticket(edge_classes_strict=True)])
         errors, _warnings = check_boundaries.run(self.root)
         self.assertEqual(len(errors), 1)
         self.assertIn("no existe el fichero de tests", errors[0])
 
     def test_ticket_sin_edge_classes_no_se_comprueba(self) -> None:
-        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_contract(self.root, "irpf_estatal.json", [money_ticket()])
         write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
         stats: dict = {}
         check_boundaries.run(self.root, stats=stats)
         self.assertEqual(stats["tickets_con_edge_classes"], 0)
 
     def test_la_prosa_no_cuenta_como_evidencia(self) -> None:
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        write_contract(self.root, "irpf_madrid.json", [edge_ticket(edge_classes_strict=True)])
         write_test_file(
             self.root,
             CODER_TEST_FILE,
@@ -519,9 +511,9 @@ class EdgeClassesTest(TemporaryRepoTest):
 
 
     def test_ticket_con_sus_propios_divisores(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [
                 edge_ticket(
                     edge_classes=["zero_divisor"],
@@ -535,9 +527,9 @@ class EdgeClassesTest(TemporaryRepoTest):
         self.assertEqual((errors, warnings), ([], []))
 
     def test_divisores_del_ticket_sin_evidencia_siguen_siendo_error(self) -> None:
-        write_backlog(
+        write_contract(
             self.root,
-            "WAVE2_BACKLOG.json",
+            "irpf_madrid.json",
             [edge_ticket(edge_classes=["zero_divisor"], edge_classes_strict=True)],
         )
         write_test_file(
@@ -570,17 +562,13 @@ scope Lis_modulo:
 """
 
 
-class FragmentosDeTodasLasOleadasTest(TemporaryRepoTest):
-    """Los fragmentos del Planner y el bloque 0 también se leen, sin bloquear lo no implementado.
+class ContratosPorDelanteDelCodigoTest(TemporaryRepoTest):
+    """Los contratos sin módulo implementado se leen sin bloquear."""
 
-    Antes de `ADR 013` los controles solo miraban `docs/WAVE*_BACKLOG.json`: un fragmento de la
-    Oleada 4 con umbrales y clases de entrada declarados no lo comprobaba nadie.
-    """
-
-    def test_lee_el_fragmento_de_una_oleada_estatal(self) -> None:
+    def test_un_contrato_sin_modulo_avisa(self) -> None:
         write_fragment(
             self.root,
-            "docs/wave4_backlog/sociedades.json",
+            "contracts/sociedades.json",
             {
                 "wave": "4",
                 "identifier": "sociedades",
@@ -599,14 +587,14 @@ class FragmentosDeTodasLasOleadasTest(TemporaryRepoTest):
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
         self.assertEqual(len(warnings), 1, warnings)
-        self.assertIn("docs/wave4_backlog/sociedades.json", warnings[0])
+        self.assertIn("contracts/sociedades.json", warnings[0])
         self.assertIn("W4-IS-01", warnings[0])
         self.assertIn("sin módulo implementado", warnings[0])
 
     def test_con_el_modulo_implementado_el_hueco_vuelve_a_bloquear(self) -> None:
         write_fragment(
             self.root,
-            "docs/wave4_backlog/sociedades.json",
+            "contracts/sociedades.json",
             {
                 "wave": "4",
                 "identifier": "sociedades",
@@ -626,35 +614,23 @@ class FragmentosDeTodasLasOleadasTest(TemporaryRepoTest):
         errors, _warnings = check_boundaries.run(self.root)
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("negative_money", errors[0])
-        self.assertIn("docs/wave4_backlog/sociedades.json:W4-IS-01", errors[0])
+        self.assertIn("contracts/sociedades.json:W4-IS-01", errors[0])
 
-    def test_el_ticket_de_la_fusion_y_su_fragmento_se_diagnostican_una_vez(self) -> None:
+    def test_un_ticket_repetido_se_diagnostica_una_vez(self) -> None:
         ticket = edge_ticket(
             edge_classes=["negative_money"],
             edge_classes_strict=True,
             target_file=FRAGMENT_MODULE,
         )
-        write_backlog(self.root, "WAVE2_BACKLOG.json", [ticket])
+        write_contract(self.root, "irpf_madrid.json", [ticket])
         write_fragment(
-            self.root, "docs/wave2_backlog/madrid.json", {"ccaa": "madrid", "tickets": [ticket]}
+            self.root, "contracts/isd_madrid.json", {"ccaa": "madrid", "tickets": [ticket]}
         )
         write_test_file(self.root, FRAGMENT_MODULE, IMPLEMENTED_FRAGMENT_MODULE)
         write_test_file(self.root, CODER_TEST_FILE, "```catala\nequals $0\n```\n")
         errors, _warnings = check_boundaries.run(self.root)
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn("docs/WAVE2_BACKLOG.json:T-02", errors[0])
-
-    def test_lee_el_bloque_0(self) -> None:
-        (self.root / "docs").mkdir(parents=True, exist_ok=True)
-        (self.root / "docs" / "bloque0_backlog.json").write_text(
-            json.dumps({"wave": "1", "tickets": [money_ticket(ticket_id="B0-A")]}),
-            encoding="utf-8",
-        )
-        write_test_file(self.root, CODER_TEST_FILE, "equals $12,450.00\n")
-        errors, warnings = check_boundaries.run(self.root)
-        self.assertEqual(errors, [])
-        self.assertEqual(len(warnings), 1, warnings)
-        self.assertIn("docs/bloque0_backlog.json:B0-A", warnings[0])
+        self.assertIn("contracts/irpf_madrid.json:T-02", errors[0])
 
 
 class RepositorioActualTest(unittest.TestCase):
@@ -663,17 +639,10 @@ class RepositorioActualTest(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_los_avisos_del_repositorio_son_solo_de_lo_que_va_por_delante_del_codigo(self) -> None:
-        """Un ticket implementado no puede tener huecos: los avisos son del backlog sin código.
-
-        El repositorio tiene fragmentos de oleadas que aún no se han implementado (4, 5 y 6) y el
-        bloque 0, así que hay avisos: lo que no puede haber es evidencia ausente en un ticket que
-        ya tiene su módulo, que es lo que bloquea (`edge_classes_strict`).
-        """
+        """Lo que no puede haber es evidencia ausente en un ticket que ya tiene su módulo."""
         _errors, warnings = check_boundaries.run(REPO_ROOT)
         for warning in warnings:
             with self.subTest(warning=warning):
-                # Un ticket implementado no puede tener huecos: lo que queda son los fragmentos
-                # cuyo módulo aún no existe y las fronteras del bloque 0.
                 self.assertTrue(
                     "sin módulo implementado" in warning
                     or "fronteras incompletas" in warning

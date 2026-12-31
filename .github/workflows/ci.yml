@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Texto literal del BOE y ausencia de redacción con efectos 2027
         run: python3 scripts/check_legal_text.py
-      - name: Fronteras de los umbrales del backlog
+      - name: Fronteras de los umbrales de los contratos
         run: python3 scripts/check_boundaries.py
       - name: Contratos produces/consumes entre tickets
         run: python3 scripts/check_contracts.py

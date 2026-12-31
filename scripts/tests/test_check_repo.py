@@ -1,9 +1,8 @@
 """Tests de `scripts/check_repo.py` (puerta de cierres de la Oleada 2).
 
 La regla que se prueba: todo ticket de la Oleada 2 cuyo `target_file` ya lleva código Catala
-efectivo debe tener `docs/ticket_reports/<ticket_id>__coder.json`,
-`docs/ticket_reports/<ticket_id>__oracle.json` y al menos un `#[test]` de código en el
-`oracle_test_file` declarado. Un esqueleto de Oracle con «Pendiente» ya no cierra el ticket.
+efectivo debe tener en `docs/AUDIT_REGISTRY.json` el cierre del Coder y el del Oracle, y al menos un
+`#[test]` de código en el `oracle_test_file` declarado. Un esqueleto de Oracle con «Pendiente» ya no cierra el ticket.
 """
 
 from __future__ import annotations
@@ -20,11 +19,12 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import backlog_fragments  # noqa: E402
 import check_repo  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+REGISTRY = "docs/AUDIT_REGISTRY.json"
+CONTRACT = "contracts/irpf_madrid.json"
 TICKET_ID = "W2-M-99"
 TARGET = "src/ccaa/2026/madrid/madrid_module.catala_en.md"
 ORACLE = "src/ccaa/tests/test_madrid_module_oracle.catala_en.md"
@@ -103,20 +103,6 @@ declaration scope Test_Oracle_Pendiente:
 """
 
 
-def closure_report(ticket_id: str = TICKET_ID, role: str = "coder") -> dict:
-    """Cierre mínimo con la forma del esquema, suficiente para la puerta."""
-    return {
-        "ticket_id": ticket_id,
-        "role": role,
-        "module": "Madrid_module",
-        "thresholds_verified": ["$0.00"],
-        "edge_classes_verified": [],
-        "decisions": [],
-        "open_doubts": [],
-        "checks_run": [{"command": "clerk typecheck", "status": "ok", "duration_seconds": None}],
-    }
-
-
 def write(root: Path, relative: str, text: str) -> None:
     path = root / relative
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -127,6 +113,24 @@ def write_json(root: Path, relative: str, payload: object) -> None:
     write(root, relative, json.dumps(payload, ensure_ascii=False))
 
 
+def closure(module: str = "Madrid_module", **overrides: object) -> dict:
+    """Cierre de un rol tal como lo guarda el registro de auditoría."""
+    return {
+        "module": module,
+        "checks": 1,
+        "failed_checks": 0,
+        "skipped_checks": 0,
+        "open_doubts": 0,
+        "blocking_doubts": 0,
+        "sha256": "a" * 64,
+        **overrides,
+    }
+
+
+def write_registry(root: Path, tickets: dict[str, dict[str, dict]]) -> None:
+    write_json(root, REGISTRY, {"tickets": tickets})
+
+
 def wave2_ticket(**overrides: object) -> dict:
     ticket: dict = {
         "id": TICKET_ID,
@@ -135,90 +139,11 @@ def wave2_ticket(**overrides: object) -> dict:
         "target_file": TARGET,
         "test_file": CODER_TEST,
         "oracle_test_file": ORACLE,
-    }
-    ticket.update(overrides)
-    return ticket
-
-
-FRAGMENT_SCHEMA = "docs/wave2_backlog/schema.json"
-FRAGMENT = "docs/wave2_backlog/madrid.json"
-FAKE_SHA256 = "a" * 64
-# El scope se llama como el de `produces`/`consumes` del ticket: un `produces` de un scope que su
-# `catala-metadata` no declara es el hueco de W2-IB-11 y lo rechaza `check_fragment_freeze_interface`.
-FRAGMENT_METADATA = (
-    "declaration scope Madrid_module:\n"
-    "  input base_amount content money\n"
-    "  input pending_input content boolean\n"
-    "  output deduction content money\n"
-)
-
-
-def contract_ticket(**overrides: object) -> dict:
-    """Ticket con el contrato completo de AGENTS.md §5, el que exige el esquema del fragmento."""
-    ticket: dict = {
-        "id": TICKET_ID,
-        "module_name": "Madrid_module",
-        "target_file": TARGET,
-        "test_file": CODER_TEST,
-        "oracle_test_file": ORACLE,
-        "articles": ["CCAA_MADRID 10", "CCAA_MADRID 12"],
-        "boundary_thresholds": ["$300.00", "$390,000.00"],
-        "edge_classes": ["negative_money", "boundary_dates"],
+        "articles": ["CCAA_MADRID 10"],
         "edge_classes_strict": True,
-        "produces": [{"scope": "Madrid_module", "name": "deduction", "type": "money"}],
-        "consumes": [
-            {"scope": "Madrid_module", "name": "base_amount", "type": "money", "from": "W1-14"},
-            {"scope": "Madrid_module", "name": "pending_input", "type": "boolean", "from": None},
-        ],
-        "catala_metadata": FRAGMENT_METADATA,
-        "catala_metadata_sha256": FAKE_SHA256,
     }
     ticket.update(overrides)
     return ticket
-
-
-def fragment(**overrides: object) -> dict:
-    """Fragmento mínimo válido: las claves del contrato con una incompatibilidad y un tope."""
-    data: dict = {
-        "ccaa": "madrid",
-        "wave": 2,
-        "source_norm": "CCAA_MADRID",
-        "planner_freeze": {
-            "catala_metadata": FRAGMENT_METADATA,
-            "catala_metadata_sha256": FAKE_SHA256,
-        },
-        "incompatibilities": [
-            {
-                "article": "CCAA_MADRID 10.4",
-                "deductions": [
-                    "MadridMortgageCostIncreaseDeduction.mortgage_cost_increase_deduction",
-                    "MadridYoungMortgageInterestDeduction.young_mortgage_interest_deduction",
-                ],
-                "chooser": "contribuyente",
-                "basis": "por los mismos intereses de la vivienda habitual",
-                "rule": "4. Esta deducción es incompatible con la deducción que regula "
-                "el artículo 12.",
-                "resolution": "La elección llega como dato del llamador, con `exception`.",
-                "tickets": [TICKET_ID],
-            }
-        ],
-        "global_caps": [
-            {
-                "article": "CCAA_MADRID 18.1",
-                "scope": "contribuyente",
-                "amount": "$26,414.22",
-                "deductions": ["MadridFamilyFosterCareDeduction.family_foster_care_deduction"],
-                "rule": "1. Solo tendrán derecho a la aplicación de las deducciones establecidas "
-                "en los artículos 6, 7 y 8 aquellos contribuyentes cuya base imponible no sea "
-                "superior a 26.414,22 euros en tributación individual.",
-                "resolution": "Se publica como `articles_6_7_8_income_limit_met`.",
-                "tickets": [TICKET_ID],
-            }
-        ],
-        "tickets": [contract_ticket()],
-    }
-    data.update(overrides)
-    return data
 
 
 class FenceDetectionTest(unittest.TestCase):
@@ -426,23 +351,18 @@ class Wave2ClosureGateTest(unittest.TestCase):
         module_text: str = IMPLEMENTED_MODULE,
         oracle_text: str = ORACLE_WITH_TESTS,
         reports: tuple[str, ...] = ("coder", "oracle"),
-        backlog: str = "WAVE2_BACKLOG.json",
+        contract: str = CONTRACT,
         wave: object = 2,
         module: bool = True,
         oracle: bool = True,
     ) -> dict:
         data = wave2_ticket() if ticket is None else ticket
-        write_json(self.root, f"docs/{backlog}", {"wave": wave, "tickets": [data]})
+        write_json(self.root, contract, {"wave": wave, "tickets": [data]})
         if module:
             write(self.root, str(data["target_file"]), module_text)
         if oracle:
             write(self.root, str(data["oracle_test_file"]), oracle_text)
-        for role in reports:
-            write_json(
-                self.root,
-                f"docs/ticket_reports/{data['id']}__{role}.json",
-                closure_report(str(data["id"]), role),
-            )
+        write_registry(self.root, {str(data["id"]): {role: closure() for role in reports}})
         return data
 
     def check(self) -> tuple[list[str], list[str]]:
@@ -456,7 +376,7 @@ class Wave2ClosureGateTest(unittest.TestCase):
         errors, warnings = self.check()
         self.assertEqual((errors, warnings), ([], []))
 
-    def test_backlog_por_delante_del_codigo_no_falla(self) -> None:
+    def test_contrato_por_delante_del_codigo_no_falla(self) -> None:
         self.build(module=False, oracle=False, reports=())
         self.assertEqual(self.check(), ([], []))
 
@@ -468,7 +388,7 @@ class Wave2ClosureGateTest(unittest.TestCase):
         self.build(reports=("oracle",))
         errors, _ = self.check()
         self.assertEqual(len(errors), 1)
-        self.assertIn(f"docs/ticket_reports/{TICKET_ID}__coder.json (no existe)", errors[0])
+        self.assertIn("cierre del Coder", errors[0])
         self.assertIn(TICKET_ID, errors[0])
         self.assertIn(TARGET, errors[0])
 
@@ -476,8 +396,8 @@ class Wave2ClosureGateTest(unittest.TestCase):
         self.build(reports=("coder",))
         errors, _ = self.check()
         self.assertEqual(len(errors), 1)
-        self.assertIn(f"docs/ticket_reports/{TICKET_ID}__oracle.json (no existe)", errors[0])
-        self.assertNotIn("__coder.json", errors[0])
+        self.assertIn("cierre del Oracle", errors[0])
+        self.assertNotIn("falta el cierre del Coder", errors[0])
 
     def test_falta_el_fichero_de_tests_del_oracle(self) -> None:
         self.build(oracle=False)
@@ -498,37 +418,6 @@ class Wave2ClosureGateTest(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("no tiene ningún `#[test]` de código", errors[0])
 
-    def test_un_cierre_vacio_o_que_no_es_objeto_no_vale(self) -> None:
-        for payload, expected in (("{}", "está vacío"), ("[]", "no es un objeto JSON")):
-            with self.subTest(payload=payload):
-                self.build(reports=("oracle",))
-                write(self.root, f"docs/ticket_reports/{TICKET_ID}__coder.json", payload)
-                errors, _ = self.check()
-                self.assertEqual(len(errors), 1, errors)
-                self.assertIn(expected, errors[0])
-
-    def test_un_cierre_de_otro_ticket_no_vale(self) -> None:
-        self.build(reports=("oracle",))
-        write_json(
-            self.root,
-            f"docs/ticket_reports/{TICKET_ID}__coder.json",
-            closure_report("W2-M-01", "coder"),
-        )
-        errors, _ = self.check()
-        self.assertEqual(len(errors), 1)
-        self.assertIn("declara ticket_id 'W2-M-01'", errors[0])
-
-    def test_el_ticket_duplicado_en_fragmento_y_fusion_se_diagnostica_una_vez(self) -> None:
-        self.build(reports=("coder",))
-        write_json(
-            self.root,
-            "docs/wave2_backlog/madrid.json",
-            {"ccaa": "madrid", "wave": 2, "tickets": [wave2_ticket()]},
-        )
-        errors, _ = self.check()
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("docs/WAVE2_BACKLOG.json", errors[0])
-
     def test_otras_oleadas_no_se_comprueban(self) -> None:
         wave1 = {
             "id": "W1-99",
@@ -536,7 +425,7 @@ class Wave2ClosureGateTest(unittest.TestCase):
             "test_file": CODER_TEST,
             "oracle_test_file": ORACLE,
         }
-        self.build(ticket=wave1, reports=(), backlog="WAVE1_BACKLOG.json", wave="Oleada 1")
+        self.build(ticket=wave1, reports=(), contract="contracts/irpf_estatal.json", wave="1")
         self.assertEqual(self.check(), ([], []))
 
 
@@ -587,19 +476,14 @@ class RealImplementedModuleNegativeControlTest(unittest.TestCase):
                 if case_ccaa == ccaa
             ]
             write_json(
-                self.root, f"docs/wave2_backlog/{ccaa}.json", {"ccaa": ccaa, "wave": 2, "tickets": tickets}
+                self.root, f"contracts/irpf_{ccaa}.json", {"ccaa": ccaa, "wave": 2, "tickets": tickets}
             )
-        for ticket_id, _ccaa, target, _coder_test, oracle in cases:
+        write_registry(self.root, {case[0]: {role: closure() for role in reports} for case in cases})
+        for _ticket_id, _ccaa, target, _coder_test, oracle in cases:
             destination = self.root / target
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO_ROOT / target, destination)
             write(self.root, oracle, ORACLE_PENDING if oracle_text is None else oracle_text)
-            for role in reports:
-                write_json(
-                    self.root,
-                    f"docs/ticket_reports/{ticket_id}__{role}.json",
-                    closure_report(ticket_id, role),
-                )
 
     def check(self) -> list[str]:
         errors: list[str] = []
@@ -629,274 +513,7 @@ class RealImplementedModuleNegativeControlTest(unittest.TestCase):
             with self.subTest(ticket=ticket_id):
                 mine = [error for error in errors if f"({ticket_id})" in error]
                 self.assertEqual(len(mine), 1, errors)
-                self.assertIn(f"docs/ticket_reports/{ticket_id}__oracle.json (no existe)", mine[0])
-
-
-class Wave2FragmentSchemaTest(unittest.TestCase):
-    """El fragmento del Planner valida contra `docs/wave2_backlog/schema.json` (AGENTS.md §5).
-
-    El esquema se copia del repo, no se imita: si el contrato cambia, el test lo sigue.
-    """
-
-    def setUp(self) -> None:
-        self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name)
-
-    def tearDown(self) -> None:
-        self.temporary.cleanup()
-
-    def build(self, payload: dict, *, schema: bool = True) -> list[str]:
-        if schema:
-            destination = self.root / FRAGMENT_SCHEMA
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(REPO_ROOT / FRAGMENT_SCHEMA, destination)
-        write_json(self.root, FRAGMENT, payload)
-        errors: list[str] = []
-        warnings: list[str] = []
-        check_repo.check_planner_fragments(self.root, errors, warnings)
-        return errors
-
-    def test_fragmento_valido_no_da_errores(self) -> None:
-        self.assertEqual(self.build(fragment()), [])
-
-    def test_las_listas_vacias_valen(self) -> None:
-        """La clave es obligatoria, la lista no tiene por qué traer nada."""
-        self.assertEqual(self.build(fragment(incompatibilities=[], global_caps=[])), [])
-
-    def test_fragmento_sin_incompatibilities_se_rechaza(self) -> None:
-        data = fragment()
-        del data["incompatibilities"]
-        errors = self.build(data)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("falta el campo obligatorio 'incompatibilities'", errors[0])
-
-    def test_fragmento_sin_global_caps_se_rechaza(self) -> None:
-        data = fragment()
-        del data["global_caps"]
-        errors = self.build(data)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("falta el campo obligatorio 'global_caps'", errors[0])
-
-    def test_un_ticket_con_cuatro_articulos_se_rechaza(self) -> None:
-        data = fragment(
-            tickets=[
-                contract_ticket(
-                    articles=[
-                        "CCAA_MADRID 10",
-                        "CCAA_MADRID 12",
-                        "CCAA_MADRID 12 bis",
-                        "CCAA_MADRID 18",
-                    ]
-                )
-            ]
-        )
-        errors = self.build(data)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("sobran elementos (4 > 3)", errors[0])
-        self.assertIn("$.tickets[0].articles", errors[0])
-
-    def test_una_edge_class_desconocida_se_rechaza(self) -> None:
-        data = fragment(tickets=[contract_ticket(edge_classes=["negative_money", "zero_division"])])
-        errors = self.build(data)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("no está entre los valores permitidos", errors[0])
-        self.assertIn("$.tickets[0].edge_classes[1]", errors[0])
-
-    def test_sin_el_esquema_el_fragmento_no_pasa(self) -> None:
-        errors = self.build(fragment(), schema=False)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn(FRAGMENT_SCHEMA, errors[0])
-
-
-# La `catala-metadata` de estos tests declara el scope del contrato: es lo que se compara.
-CONTRACT_METADATA = (
-    "declaration scope Madrid_module:\n"
-    "  input base_amount content money\n"
-    "  internal helper_amount content money\n"
-    "  output deduction content money\n"
-    "  scale_source scope Fiscal_math.ProgressiveScale\n"
-)
-
-PRODUCES_DEDUCTION = {"scope": "Madrid_module", "name": "deduction", "type": "money"}
-CONSUMES_BASE = {"scope": "Madrid_module", "name": "base_amount", "type": "money", "from": "W1-14"}
-CONSUMES_SCALE = {
-    "scope": "Madrid_module",
-    "name": "scale_source",
-    "type": "list of Fiscal_math.ScaleBracket",
-    "from": "W1-15",
-    "via": "subscope",
-}
-
-
-def contract_fragment(
-    *,
-    consumes: list[dict] | None = None,
-    produces: list[dict] | None = None,
-    metadata: str = CONTRACT_METADATA,
-) -> dict:
-    """Fragmento con el contrato de nombres apuntando a la metadata declarada del ticket."""
-    return fragment(
-        tickets=[
-            contract_ticket(
-                catala_metadata=metadata,
-                consumes=[CONSUMES_BASE] if consumes is None else consumes,
-                produces=[PRODUCES_DEDUCTION] if produces is None else produces,
-            )
-        ]
-    )
-
-
-class Wave2ContractNamesTest(unittest.TestCase):
-    """El contrato de nombres se cierra al congelar, contra la `catala-metadata` del ticket.
-
-    Un `consumes` que cita un nombre que su scope no declara (consumir `general_tax_base` donde
-    la escala declara `general_taxable_base`) solo se veía en `check_contracts.py`, con el ticket
-    ya integrado: esta puerta lo rechaza en el fragmento del Planner. Un `scope` que la metadata
-    no declara no se comprueba: puede ser el de otro ticket.
-    """
-
-    def setUp(self) -> None:
-        self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name)
-
-    def tearDown(self) -> None:
-        self.temporary.cleanup()
-
-    def build(self, payload: dict) -> tuple[list[str], list[str]]:
-        """(errores, avisos) de la comprobación del fragmento escrito en el repo temporal."""
-        destination = self.root / FRAGMENT_SCHEMA
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(REPO_ROOT / FRAGMENT_SCHEMA, destination)
-        write_json(self.root, FRAGMENT, payload)
-        errors: list[str] = []
-        warnings: list[str] = []
-        check_repo.check_planner_fragments(self.root, errors, warnings)
-        return errors, warnings
-
-    def errors_of(self, payload: dict) -> list[str]:
-        return self.build(payload)[0]
-
-    def test_consume_y_produce_que_nombran_la_metadata_no_dan_errores(self) -> None:
-        self.assertEqual(self.build(contract_fragment()), ([], []))
-
-    def test_un_consume_con_nombre_inexistente_se_rechaza(self) -> None:
-        typo = {**CONSUMES_BASE, "name": "general_tax_base"}
-        errors = self.errors_of(contract_fragment(consumes=[typo]))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn(TICKET_ID, errors[0])
-        self.assertIn("Madrid_module.general_tax_base", errors[0])
-        self.assertIn("no declara ese nombre", errors[0])
-        # El mensaje lista lo que el scope sí declara, que es lo que hay que citar.
-        self.assertIn("`base_amount`", errors[0])
-
-    def test_un_consume_de_un_scope_que_la_metadata_no_declara_no_se_comprueba(self) -> None:
-        """El scope puede ser el de otro ticket del fragmento: sin declaración no hay veredicto."""
-        other = {**CONSUMES_BASE, "scope": "Madrid_otro_scope", "name": "base_amount_ajena"}
-        self.assertEqual(self.build(contract_fragment(consumes=[other])), ([], []))
-
-    def test_un_consume_que_cita_una_salida_se_rechaza(self) -> None:
-        wrong = {**CONSUMES_BASE, "name": "deduction"}
-        errors = self.errors_of(contract_fragment(consumes=[wrong]))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("declara como `output` y no como `input`", errors[0])
-
-    def test_un_consume_por_subscope_tiene_que_ser_un_subscope(self) -> None:
-        self.assertEqual(self.errors_of(contract_fragment(consumes=[CONSUMES_SCALE])), [])
-        unknown = {**CONSUMES_SCALE, "name": "scale_source_inexistente"}
-        errors = self.errors_of(contract_fragment(consumes=[unknown]))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("no declara ese sub-scope", errors[0])
-        self.assertIn("`scale_source`", errors[0])
-
-    def test_un_produce_que_no_es_output_se_rechaza(self) -> None:
-        for name, kind in (("helper_amount", "internal"), ("base_amount", "input")):
-            with self.subTest(name=name):
-                wrong = {**PRODUCES_DEDUCTION, "name": name}
-                errors = self.errors_of(contract_fragment(produces=[wrong]))
-                self.assertEqual(len(errors), 1, errors)
-                self.assertIn(f"declara como `{kind}` y no como `output`", errors[0])
-
-    def test_un_produce_con_nombre_inexistente_se_rechaza(self) -> None:
-        wrong = {**PRODUCES_DEDUCTION, "name": "deduction_ajena"}
-        errors = self.errors_of(contract_fragment(produces=[wrong]))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("Madrid_module.deduction_ajena", errors[0])
-        self.assertIn("no declara ese nombre", errors[0])
-
-    def test_una_excepcion_documentada_avisa_y_no_bloquea(self) -> None:
-        """Lo que la lista de excepciones ampara pasa como WARNING, con el motivo a la vista."""
-        typo = {**CONSUMES_BASE, "name": "general_tax_base"}
-        key = (TICKET_ID, "consumes", "Madrid_module", "general_tax_base")
-        exceptions = {key: "hueco ya congelado"}
-        with mock.patch.dict(check_repo.WAVE2_CONTRACT_NAME_EXCEPTIONS, exceptions):
-            errors, warnings = self.build(contract_fragment(consumes=[typo]))
-        self.assertEqual(errors, [])
-        self.assertEqual(len(warnings), 1, warnings)
-        self.assertIn("lista de excepciones", warnings[0])
-        self.assertIn("hueco ya congelado", warnings[0])
-
-    def test_sin_metadata_propia_manda_la_congelada_del_fragmento(self) -> None:
-        self.assertEqual(check_repo.frozen_contract_metadata({}, {}), "")
-        self.assertEqual(
-            check_repo.frozen_contract_metadata(
-                {"catala_metadata": ""}, {"planner_freeze": {"catala_metadata": CONTRACT_METADATA}}
-            ),
-            CONTRACT_METADATA,
-        )
-        self.assertEqual(
-            check_repo.frozen_contract_metadata(
-                {"catala_metadata": "declaration scope Otro:\n"},
-                {"planner_freeze": {"catala_metadata": CONTRACT_METADATA}},
-            ),
-            "declaration scope Otro:\n",
-        )
-
-
-class Wave2FreezeInterfaceTest(unittest.TestCase):
-    """Fragmento completo al congelar (docs/archive/HANDOFF_2C.md §4.5 y §4.8), en la CI y no al cablear."""
-
-    def setUp(self) -> None:
-        self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name)
-
-    def tearDown(self) -> None:
-        self.temporary.cleanup()
-
-    def build(self, payload: dict) -> tuple[list[str], list[str]]:
-        destination = self.root / FRAGMENT_SCHEMA
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(REPO_ROOT / FRAGMENT_SCHEMA, destination)
-        write_json(self.root, FRAGMENT, payload)
-        errors: list[str] = []
-        warnings: list[str] = []
-        check_repo.check_planner_fragments(self.root, errors, warnings)
-        return errors, warnings
-
-    def test_produces_de_un_scope_sin_declarar_se_rechaza(self) -> None:
-        ticket = contract_ticket(produces=[{"scope": "Madrid_otro", "name": "deduction", "type": "money"}])
-        errors, _ = self.build(fragment(tickets=[ticket]))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("no declara el scope `Madrid_otro`", errors[0])
-
-    def test_zero_divisor_sin_campo_en_la_interfaz_se_rechaza(self) -> None:
-        self.assertEqual(self.build(fragment(tickets=[contract_ticket(zero_divisor_fields=["base_amount"])])), ([], []))
-        errors, _ = self.build(fragment(tickets=[contract_ticket(zero_divisor_fields=["taxpayers_sharing"])]))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("`zero_divisor_fields` cita `taxpayers_sharing`", errors[0])
-
-    def test_una_excepcion_amparada_es_un_solo_aviso(self) -> None:
-        ticket = contract_ticket(zero_divisor_fields=["taxpayers_sharing", "owners"])
-        keys = frozenset({(TICKET_ID, "zero_divisor_fields", "taxpayers_sharing"), (TICKET_ID, "zero_divisor_fields", "owners")})
-        with mock.patch.object(check_repo.wire_wave2, "FREEZE_INTERFACE_EXCEPTIONS", keys):
-            errors, warnings = self.build(fragment(tickets=[ticket]))
-        self.assertEqual(errors, [])
-        self.assertEqual(len(warnings), 1, warnings)
-        self.assertIn(f"{TICKET_ID} (2)", warnings[0])
-
-    def test_el_id_lleva_la_sigla_del_territorio(self) -> None:
-        errors, _ = self.build(fragment(tickets=[contract_ticket(id="W2-MD-01")]))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("se espera `W2-M-NN`", errors[0])
+                self.assertIn("cierre del Oracle", mine[0])
 
 
 class MainWiringTest(unittest.TestCase):
@@ -915,9 +532,9 @@ class MainWiringTest(unittest.TestCase):
             mock.patch.object(check_repo, "check_required_files", lambda root, errors: None),
             mock.patch.object(check_repo, "check_sources_manifest", lambda root, errors: None),
             mock.patch.object(check_repo, "check_catala_modules_and_duplicates", lambda root, errors: None),
-            mock.patch.object(check_repo, "check_backlogs", lambda root, errors, warnings: None),
+            mock.patch.object(check_repo, "check_contract_files", lambda root, errors, warnings: None),
             mock.patch.object(
-                check_repo, "check_planner_fragments", lambda root, errors, warnings: None
+                check_repo, "check_contract_states", lambda root, errors, warnings: None
             ),
             mock.patch.object(
                 check_repo, "check_legal_and_boundaries", lambda root, errors, warnings, **kwargs: None
@@ -937,20 +554,17 @@ class MainWiringTest(unittest.TestCase):
 
     def build(self, *, reports: tuple[str, ...]) -> None:
         write_json(
-            self.root, "docs/wave2_backlog/madrid.json", {"ccaa": "madrid", "wave": 2, "tickets": [wave2_ticket()]}
+            self.root, CONTRACT, {"ccaa": "madrid", "wave": 2, "tickets": [wave2_ticket()]}
         )
         write(self.root, TARGET, IMPLEMENTED_MODULE)
         write(self.root, ORACLE, ORACLE_WITH_TESTS)
-        for role in reports:
-            write_json(
-                self.root, f"docs/ticket_reports/{TICKET_ID}__{role}.json", closure_report(TICKET_ID, role)
-            )
+        write_registry(self.root, {TICKET_ID: {role: closure() for role in reports}})
 
     def test_main_falla_por_la_puerta_aunque_se_omitan_reports_e_indice(self) -> None:
         self.build(reports=("coder",))
         code, stderr = self.run_main("--skip-symbol-index", "--skip-reports")
         self.assertEqual(code, 1)
-        self.assertIn(f"docs/ticket_reports/{TICKET_ID}__oracle.json (no existe)", stderr)
+        self.assertIn("cierre del Oracle", stderr)
 
     def test_main_pasa_sin_la_puerta_de_cierres_en_un_worktree_de_coder(self) -> None:
         """`--skip-wave2-closures` es la salida del Coder: su Oracle aún no existe."""
@@ -987,14 +601,11 @@ class IndependentFixtureSmokeTest(unittest.TestCase):
             root = Path(tmp)
             write_json(
                 root,
-                "docs/wave2_backlog/madrid.json",
+                CONTRACT,
                 {"ccaa": "madrid", "wave": 2, "tickets": [wave2_ticket()]},
             )
             write(root, TARGET, IMPLEMENTED_MODULE)
-            for role in ("coder", "oracle"):
-                write_json(
-                    root, f"docs/ticket_reports/{TICKET_ID}__{role}.json", closure_report(TICKET_ID, role)
-                )
+            write_registry(root, {TICKET_ID: {"coder": closure(), "oracle": closure()}})
 
             write(root, ORACLE, ORACLE_WITH_TESTS)
             errors: list[str] = []
@@ -1009,167 +620,37 @@ class IndependentFixtureSmokeTest(unittest.TestCase):
 
 
 # --------------------------------------------------------------------------------------------
-# Fragmentos de las oleadas estatales (4, 5, 6) y colisiones entre todo lo que declara tickets
+# Forma de los contratos, colisiones entre tickets y registro de auditoría
 # --------------------------------------------------------------------------------------------
-
-ESTADO_SCHEMA = "docs/wave_backlog_schema.json"
-ESTADO_FRAGMENT = "docs/wave4_backlog/sociedades.json"
-ESTADO_TARGET = "src/lis/2026/lis_module.catala_en.md"
-ESTADO_CODER_TEST = "src/lis/tests/test_lis_module.catala_en.md"
-ESTADO_ORACLE = "src/lis/tests/test_lis_module_oracle.catala_en.md"
-ESTADO_METADATA = (
-    "declaration scope Lis_module:\n"
-    "  input pending_input content money\n"
-    "  output deduction content money\n"
-)
 
 
 def estado_ticket(**overrides: object) -> dict:
-    """Ticket de una oleada estatal: el contrato por ticket del esquema genérico."""
+    """Ticket estatal con el contrato completo."""
     ticket: dict = {
         "id": "W4-IS-01",
         "wave": "4",
         "module_name": "Lis_module",
-        "target_file": ESTADO_TARGET,
-        "test_file": ESTADO_CODER_TEST,
-        "oracle_test_file": ESTADO_ORACLE,
+        "target_file": "src/lis/2026/lis_module.catala_en.md",
+        "test_file": "src/lis/tests/test_lis_module.catala_en.md",
+        "oracle_test_file": "src/lis/tests/test_lis_module_oracle.catala_en.md",
         "articles": ["LIS 12", "LIS 13"],
-        "boundary_thresholds": ["$300.00"],
         "edge_classes": ["negative_money"],
         "edge_classes_strict": True,
-        "produces": [{"scope": "Lis_module", "name": "deduction", "type": "money"}],
-        "consumes": [
-            {"scope": "Lis_module", "name": "pending_input", "type": "money", "from": None}
-        ],
-        "catala_metadata": ESTADO_METADATA,
-        "catala_metadata_sha256": backlog_fragments.digest(ESTADO_METADATA),
     }
     ticket.update(overrides)
     return ticket
 
 
-def estado_fragment(**overrides: object) -> dict:
-    """Fragmento estatal mínimo válido: `wave`, `identifier`, la norma y la spec congelada."""
-    data: dict = {
-        "wave": "4",
-        "identifier": "sociedades",
-        "source_norm": "LIS_27_2014",
-        "norm_ids": ["LIS_27_2014", "LIRPF_35_2006"],
-        "planner_freeze": {
-            "catala_metadata": ESTADO_METADATA,
-            "catala_metadata_sha256": backlog_fragments.digest(ESTADO_METADATA),
-        },
-        "tickets": [estado_ticket()],
-    }
-    data.update(overrides)
-    return data
-
-
-class EstadoFragmentSchemaTest(unittest.TestCase):
-    """Los fragmentos de las oleadas ≠ 2 validan contra `docs/wave_backlog_schema.json`.
-
-    El esquema de la Oleada 2 exige las claves de la territorial (`ccaa`, `incompatibilities`,
-    `global_caps`), que un fragmento estatal no tiene: sin el genérico, los fragmentos de las
-    oleadas 4, 5 y 6 no los validaba nadie. El esquema se copia del repo, no se imita.
-    """
-
-    def setUp(self) -> None:
-        self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name)
-
-    def tearDown(self) -> None:
-        self.temporary.cleanup()
-
-    def build(self, payload: dict, *, schema: bool = True) -> list[str]:
-        if schema:
-            destination = self.root / ESTADO_SCHEMA
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(REPO_ROOT / ESTADO_SCHEMA, destination)
-        write_json(self.root, ESTADO_FRAGMENT, payload)
-        errors: list[str] = []
-        check_repo.check_planner_fragments(self.root, errors, [])
-        return errors
-
-    def test_fragmento_estatal_valido_no_da_errores(self) -> None:
-        self.assertEqual(self.build(estado_fragment()), [])
-
-    def test_sin_identifier_se_rechaza(self) -> None:
-        data = estado_fragment()
-        del data["identifier"]
-        errors = self.build(data)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("falta el campo obligatorio 'identifier'", errors[0])
-
-    def test_un_ticket_sin_contrato_se_rechaza(self) -> None:
-        data = estado_fragment(tickets=[estado_ticket(produces=[], consumes=[])])
-        self.assertEqual(self.build(data), [])
-
-    def test_la_huella_de_la_spec_congelada_tiene_que_coincidir(self) -> None:
-        freeze = dict(estado_fragment()["planner_freeze"])
-        freeze["catala_metadata_sha256"] = "0" * 64
-        errors = self.build(estado_fragment(planner_freeze=freeze))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("planner_freeze", errors[0])
-        self.assertIn("SHA-256", errors[0])
-
-    def test_la_huella_de_la_spec_de_un_ticket_tiene_que_coincidir(self) -> None:
-        errors = self.build(
-            estado_fragment(tickets=[estado_ticket(catala_metadata_sha256="f" * 64)])
-        )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("(W4-IS-01)", errors[0])
-        self.assertIn("SHA-256", errors[0])
-
-    def test_la_oleada_declarada_tiene_que_ser_la_del_directorio(self) -> None:
-        errors = self.build(estado_fragment(wave="5"))
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("wave4_backlog", errors[0])
-        self.assertIn("'4'", errors[0])
-
-    def test_el_modulo_vive_bajo_el_area_y_el_ejercicio(self) -> None:
-        errors = self.build(
-            estado_fragment(tickets=[estado_ticket(target_file="src/lis/lis_module.catala_en.md")])
-        )
-        self.assertTrue(any("no vive bajo src/<área>/2026/" in error for error in errors), errors)
-
-    def test_los_tests_viven_en_el_directorio_del_area_del_modulo(self) -> None:
-        errors = self.build(
-            estado_fragment(
-                tickets=[estado_ticket(test_file="src/ccaa/tests/test_lis_module.catala_en.md")]
-            )
-        )
-        self.assertTrue(
-            any("fuera de src/lis/tests/" in error for error in errors), errors
-        )
-
-    def test_un_ticket_con_cuatro_articulos_se_rechaza(self) -> None:
-        errors = self.build(
-            estado_fragment(tickets=[estado_ticket(articles=["LIS 12", "LIS 13", "LIS 14", "LIS 15"])])
-        )
-        self.assertTrue(any("sobran elementos (4 > 3)" in error for error in errors), errors)
-
-    def test_las_clases_de_entrada_son_un_minimo_exigible(self) -> None:
-        errors = self.build(estado_fragment(tickets=[estado_ticket(edge_classes_strict=False)]))
-        self.assertTrue(any("valor fijo True" in error for error in errors), errors)
-
-    def test_sin_el_esquema_generico_el_fragmento_no_pasa(self) -> None:
-        errors = self.build(estado_fragment(), schema=False)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn(ESTADO_SCHEMA, errors[0])
-
-
-# El bloque 0 no crea módulos: enmienda el de W1-08 y repite sus ficheros (lo dice su `note`).
-BLOQUE0_MODULE = "Capital_gains_rules"
-BLOQUE0_TARGET = "src/lirpf/2026/capital_gains_rules.catala_en.md"
-BLOQUE0_TESTS = "src/lirpf/tests/test_capital_gains_rules_b0.catala_en.md"
+AMENDED_MODULE = "Capital_gains_rules"
+AMENDED_TARGET = "src/lirpf/2026/capital_gains_rules.catala_en.md"
 
 
 def amended_ticket(ticket_id: str = "W1-08", **overrides: object) -> dict:
-    """El ticket de la Oleada 1 cuyo módulo enmienda el bloque 0."""
+    """El ticket cuyo módulo enmiendan B0-A y B0-B."""
     ticket: dict = {
         "id": ticket_id,
-        "module_name": BLOQUE0_MODULE,
-        "target_file": BLOQUE0_TARGET,
+        "module_name": AMENDED_MODULE,
+        "target_file": AMENDED_TARGET,
         "test_file": "src/lirpf/tests/test_capital_gains_rules.catala_en.md",
         "oracle_test_file": "src/lirpf/tests/test_capital_gains_rules_oracle.catala_en.md",
     }
@@ -1177,25 +658,33 @@ def amended_ticket(ticket_id: str = "W1-08", **overrides: object) -> dict:
     return ticket
 
 
-def bloque0_ticket(ticket_id: str, **overrides: object) -> dict:
-    """Ticket del bloque 0: sin módulo propio, enmienda el de W1-08 con sus mismos tests."""
+def amending_ticket(ticket_id: str, **overrides: object) -> dict:
+    """Ticket sin módulo propio: enmienda el de W1-08 con otros tests."""
     ticket: dict = {
         "id": ticket_id,
-        "module_name": BLOQUE0_MODULE,
-        "target_file": BLOQUE0_TARGET,
-        "test_file": BLOQUE0_TESTS,
+        "amends": "W1-08",
+        "module_name": AMENDED_MODULE,
+        "target_file": AMENDED_TARGET,
+        "test_file": "src/lirpf/tests/test_capital_gains_rules_b0.catala_en.md",
         "oracle_test_file": "src/lirpf/tests/test_capital_gains_rules_b0_oracle.catala_en.md",
     }
     ticket.update(overrides)
     return ticket
 
 
-class TicketCollisionsTest(unittest.TestCase):
-    """Las colisiones se miran entre **todos** los ficheros que declaran tickets.
+OTHER_TICKET = {
+    "module_name": "Otro_modulo",
+    "target_file": "src/lirpf/2026/otro.catala_en.md",
+    "test_file": "src/lirpf/tests/test_otro.catala_en.md",
+    "oracle_test_file": "src/lirpf/tests/test_otro_oracle.catala_en.md",
+}
 
-    Fusiones de oleada, fragmentos del Planner de todas las oleadas y bloque 0: un módulo, un
-    test o un `target_file` no puede ser de dos tickets. La única repetición amparada es la de
-    `docs/bloque0_backlog.json`, que enmienda el módulo de W1-08 en vez de crear uno nuevo.
+
+class ContractFilesTest(unittest.TestCase):
+    """Rutas y forma de los tickets, y colisiones entre **todos** los contratos.
+
+    Un módulo, un test o un `target_file` no puede ser de dos tickets. La única repetición amparada
+    es la de un ticket que enmienda a otro (`amends`) sobre el mismo módulo y fichero.
     """
 
     def setUp(self) -> None:
@@ -1205,113 +694,124 @@ class TicketCollisionsTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def build(self, *, wave1: list[dict] | None = None, bloque0: list[dict] | None = None,
-              fragments: dict[str, dict] | None = None) -> tuple[list[str], list[str]]:
-        write_json(self.root, "docs/WAVE1_BACKLOG.json", {"tickets": wave1 or []})
-        if bloque0 is not None:
-            write_json(self.root, "docs/bloque0_backlog.json", {"wave": "1", "tickets": bloque0})
-        for rel, payload in (fragments or {}).items():
-            write_json(self.root, rel, payload)
+    def check(self, **contracts: list[dict]) -> tuple[list[str], list[str]]:
+        for name, tickets in contracts.items():
+            wave = "1" if name == "irpf_estatal" else "4"
+            write_json(self.root, f"contracts/{name}.json", {"wave": wave, "tickets": tickets})
         errors: list[str] = []
         warnings: list[str] = []
-        check_repo.check_backlogs(self.root, errors, warnings)
+        check_repo.check_contract_files(self.root, errors, warnings)
         return errors, warnings
 
-    def test_sin_ningun_fichero_de_tickets_se_falla(self) -> None:
-        errors: list[str] = []
-        check_repo.check_backlogs(self.root, errors, [])
-        self.assertEqual(len(errors), 1)
-        self.assertIn("WAVE*_BACKLOG.json", errors[0])
+    def assert_single_error(self, errors: list[str], *fragments: str) -> None:
+        self.assertEqual(len(errors), 1, errors)
+        for text in fragments:
+            self.assertIn(text, errors[0])
 
-    def test_el_mismo_ticket_en_su_fusion_y_su_fragmento_no_colisiona(self) -> None:
-        ticket = wave2_ticket()
-        errors, _warnings = self.build(
-            wave1=[amended_ticket()],
-            fragments={
-                "docs/WAVE2_BACKLOG.json": {"tickets": [ticket]},
-                "docs/wave2_backlog/madrid.json": {"ccaa": "madrid", "tickets": [ticket]},
-            },
+    def test_un_contrato_valido_no_da_errores(self) -> None:
+        self.assertEqual(self.check(sociedades=[estado_ticket()])[0], [])
+
+    def test_sin_ningun_contrato_se_falla(self) -> None:
+        self.assert_single_error(self.check()[0], "contracts/*.json")
+
+    def test_un_contrato_que_no_es_json_se_rechaza(self) -> None:
+        write(self.root, "contracts/roto.json", "{")
+        self.assert_single_error(self.check(sociedades=[estado_ticket()])[0], "roto.json")
+
+    def test_el_modulo_vive_bajo_el_area_y_el_ejercicio(self) -> None:
+        errors, _ = self.check(sociedades=[estado_ticket(target_file="src/lis/lis_module.catala_en.md")])
+        self.assertTrue(any("no vive bajo src/<área>/2026/" in error for error in errors), errors)
+
+    def test_los_tests_viven_en_el_directorio_del_area_del_modulo(self) -> None:
+        errors, _ = self.check(
+            sociedades=[estado_ticket(test_file="src/ccaa/tests/test_lis_module.catala_en.md")]
         )
-        self.assertEqual(errors, [])
+        self.assertTrue(any("fuera de src/lis/tests/" in error for error in errors), errors)
+
+    def test_un_ticket_son_de_uno_a_tres_articulos(self) -> None:
+        for articles in ([], ["LIS 12", "LIS 13", "LIS 14", "LIS 15"]):
+            with self.subTest(articles=articles):
+                errors, _ = self.check(sociedades=[estado_ticket(articles=articles)])
+                self.assert_single_error(errors, "W4-IS-01", "de 1 a 3 artículos")
+
+    def test_las_clases_de_entrada_son_un_minimo_exigible(self) -> None:
+        errors, _ = self.check(sociedades=[estado_ticket(edge_classes_strict=False)])
+        self.assert_single_error(errors, "'edge_classes_strict' debe ser true")
+
+    def test_un_id_repetido_se_rechaza(self) -> None:
+        errors, _ = self.check(sociedades=[estado_ticket()], otro=[estado_ticket()])
+        self.assert_single_error(errors, "W4-IS-01", "ya está en")
 
     def test_dos_tickets_no_pueden_compartir_fichero_de_tests(self) -> None:
-        errors, _warnings = self.build(
-            wave1=[
-                amended_ticket(),
-                amended_ticket(
-                    "W1-09",
-                    module_name="Otro_modulo",
-                    target_file="src/lirpf/2026/otro.catala_en.md",
-                    oracle_test_file="src/lirpf/tests/test_otro_oracle.catala_en.md",
-                ),
-            ]
-        )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("Colisión de fichero", errors[0])
-        self.assertIn("ya es de W1-08", errors[0])
+        shared = {**OTHER_TICKET, "test_file": amended_ticket()["test_file"]}
+        errors, _ = self.check(irpf_estatal=[amended_ticket(), amended_ticket("W1-09", **shared)])
+        self.assert_single_error(errors, "Colisión de fichero", "ya es de W1-08")
 
-    def test_dos_tickets_de_oleadas_distintas_no_pueden_compartir_modulo(self) -> None:
-        errors, _warnings = self.build(
-            wave1=[amended_ticket()],
-            fragments={
-                "docs/wave4_backlog/sociedades.json": {
-                    "wave": "4",
-                    "identifier": "sociedades",
-                    "tickets": [
-                        estado_ticket(
-                            id="W4-IS-99",
-                            module_name=BLOQUE0_MODULE,
-                            test_file="src/lis/tests/test_otro.catala_en.md",
-                            oracle_test_file="src/lis/tests/test_otro_oracle.catala_en.md",
-                        )
-                    ],
-                }
-            },
+    def test_dos_contratos_distintos_no_pueden_compartir_modulo(self) -> None:
+        errors, _ = self.check(
+            irpf_estatal=[amended_ticket()], sociedades=[estado_ticket(module_name=AMENDED_MODULE)]
         )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("Colisión de módulo", errors[0])
-        self.assertIn("W4-IS-99", errors[0])
+        self.assert_single_error(errors, "Colisión de módulo", "W4-IS-01")
 
-    def test_la_enmienda_del_bloque_0_se_ampara_con_un_aviso(self) -> None:
-        errors, warnings = self.build(
-            wave1=[amended_ticket()],
-            bloque0=[bloque0_ticket("B0-A"), bloque0_ticket("B0-B")],
+    def test_la_enmienda_se_ampara_con_un_aviso(self) -> None:
+        errors, warnings = self.check(
+            irpf_estatal=[amended_ticket(), amending_ticket("B0-A"), amending_ticket("B0-B")]
         )
         self.assertEqual(errors, [])
-        excused = [warning for warning in warnings if "bloque 0" in warning]
+        excused = [warning for warning in warnings if "`amends`" in warning]
         self.assertEqual(len(excused), 1, warnings)
         self.assertIn("W1-08", excused[0])
-        self.assertIn("Capital_gains_rules", excused[0])
+        self.assertIn(AMENDED_MODULE, excused[0])
 
-    def test_el_bloque_0_no_ampara_repetir_un_modulo_ajeno(self) -> None:
-        """El bloque 0 solo repite el módulo del ticket que enmienda, no el de cualquier otro."""
-        errors, _warnings = self.build(
-            wave1=[
-                amended_ticket(),
-                amended_ticket(
-                    "W1-09",
-                    module_name="Otro_modulo",
-                    target_file="src/lirpf/2026/otro.catala_en.md",
-                    test_file="src/lirpf/tests/test_otro.catala_en.md",
-                    oracle_test_file="src/lirpf/tests/test_otro_oracle.catala_en.md",
-                ),
-            ],
-            bloque0=[
-                bloque0_ticket("B0-A", module_name="Otro_modulo", target_file="src/lirpf/2026/otro_b0.catala_en.md")
-            ],
-        )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("Colisión de módulo", errors[0])
-        self.assertIn("ya es de W1-09", errors[0])
+    def test_sin_amends_la_misma_repeticion_es_un_error(self) -> None:
+        errors, _ = self.check(irpf_estatal=[amended_ticket(), amending_ticket("B0-A", amends="")])
+        self.assertTrue(any("Colisión de módulo" in error for error in errors), errors)
 
-    def test_el_bloque_0_no_ampara_repetir_el_modulo_en_otro_fichero(self) -> None:
-        """La enmienda es sobre el `target_file` del ticket enmendado, no sobre el nombre."""
-        errors, _warnings = self.build(
-            wave1=[amended_ticket()],
-            bloque0=[bloque0_ticket("B0-A", target_file="src/lirpf/2026/capital_gains_rules_v2.catala_en.md")],
+    def test_la_enmienda_no_ampara_repetir_un_modulo_ajeno(self) -> None:
+        intruder = amending_ticket(
+            "B0-A", module_name="Otro_modulo", target_file="src/lirpf/2026/otro_b0.catala_en.md"
         )
+        errors, _ = self.check(
+            irpf_estatal=[amended_ticket(), amended_ticket("W1-09", **OTHER_TICKET), intruder]
+        )
+        self.assert_single_error(errors, "Colisión de módulo", "ya es de W1-09")
+
+    def test_la_enmienda_no_ampara_repetir_el_modulo_en_otro_fichero(self) -> None:
+        copy = amending_ticket("B0-A", target_file="src/lirpf/2026/capital_gains_rules_v2.catala_en.md")
+        errors, _ = self.check(irpf_estatal=[amended_ticket(), copy])
+        self.assert_single_error(errors, "Colisión de módulo")
+
+
+class AuditRegistryTest(unittest.TestCase):
+    """Un `auditado` exige el cierre del Blind Auditor; solo los heredados pasan con aviso."""
+
+    def check(self, tickets: dict, *audited: str) -> tuple[list[str], list[str]]:
+        rows = "".join(f"| {tid} | `M` | `src/x.catala_en.md` | **`auditado`** |\n" for tid in audited)
+        header = "| Ticket | Módulo Catala | Archivo | Estado |\n| :--- | :--- | :--- | :--- |\n"
+        errors: list[str] = []
+        warnings: list[str] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            write_registry(Path(tmp), tickets)
+            write(Path(tmp), "docs/COVERAGE.md", header + rows)
+            check_repo.check_audit_registry(Path(tmp), errors, warnings)
+        return errors, warnings
+
+    def test_un_auditado_con_su_auditor_pasa(self) -> None:
+        self.assertEqual(self.check({TICKET_ID: {"auditor": closure()}}, TICKET_ID), ([], []))
+
+    def test_un_auditado_sin_auditor_es_un_error(self) -> None:
+        errors, _ = self.check({TICKET_ID: {"coder": closure()}}, TICKET_ID)
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn("Colisión de módulo", errors[0])
+        self.assertIn(TICKET_ID, errors[0])
+
+    def test_un_auditado_heredado_solo_avisa(self) -> None:
+        errors, warnings = self.check({TICKET_ID: {"coder": closure()}}, "W1-01")
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1, warnings)
+
+    def test_un_cierre_con_una_duda_bloqueante_es_un_error(self) -> None:
+        errors, _ = self.check({TICKET_ID: {"auditor": closure(blocking_doubts=1)}}, TICKET_ID)
+        self.assertEqual(len(errors), 1, errors)
 
 
 if __name__ == "__main__":

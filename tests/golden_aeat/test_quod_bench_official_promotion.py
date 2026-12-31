@@ -21,8 +21,10 @@ import pytest
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import bridge
+import module_contracts
 import vertical_catala as vc
 import vertical_irpf_2025 as irpf
 import vertical_iva_303 as iva
@@ -354,11 +356,10 @@ def test_fronteras_y_fuzzing_iva():
     ("W4-IVA-05", "Iva_deduction_right"),
 ])
 def test_cierres_de_los_modulos_promovidos(ticket, module):
-    # collect_reports --strict valida los informes presentes. Comprobar
-    # también que existen los cuatro y que corresponden al mismo módulo.
+    # Deben existir los cuatro cierres y corresponder al mismo módulo.
+    closures = module_contracts.load_registry(ROOT)[ticket]
     for role in ("planner", "coder", "oracle", "auditor"):
-        path = ROOT / "docs/ticket_reports" / f"{ticket}__{role}.json"
-        report = json.loads(path.read_bytes())
-        assert (report["ticket_id"], report["module"], report["role"]) == (ticket, module, role)
-        assert report["checks_run"] and all(c["status"] == "ok" for c in report["checks_run"])
-        assert not any(d["needs_adr"] or d["severity"] == "alta" for d in report["open_doubts"])
+        closure = closures[role]
+        assert closure["module"] == module
+        assert closure["checks"] > 0 and closure["skipped_checks"] == 0
+        assert closure["failed_checks"] == closure["blocking_doubts"] == 0

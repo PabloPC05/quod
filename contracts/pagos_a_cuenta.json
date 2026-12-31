@@ -1,0 +1,150 @@
+{
+  "wave": "4",
+  "source_norm": "RIRPF_439_2007",
+  "tickets": [
+    {
+      "id": "W4-PF-01",
+      "wave": "4",
+      "module_name": "Pf_objective_estimation_installment",
+      "target_file": "src/lirpf/2026/pf_objective_estimation_installment.catala_en.md",
+      "test_file": "src/lirpf/tests/test_pf_objective_estimation_installment.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_pf_objective_estimation_installment_oracle.catala_en.md",
+      "articles": ["RIRPF 110.1.b)", "RIRPF 110.3.b)", "RIRPF 110.3.c)"],
+      "boundary_thresholds": ["4 %", "3 %", "2 %", "$9,000.00", "$10,000.00", "$11,000.00", "$12,000.00", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "PfObjectiveEstimationInstallment", "name": "applicable_installment_percentage", "type": "decimal"},
+        {"scope": "PfObjectiveEstimationInstallment", "name": "installment_payment", "type": "money"},
+        {"scope": "PfObjectiveEstimationInstallment", "name": "retentions_excess_carried_forward", "type": "money"},
+        {"scope": "PfObjectiveEstimationInstallment", "name": "prior_year_minoracion_carried_forward", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "PfObjectiveEstimationInstallment", "name": "objective_estimation_net_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Rendimientos netos de la estimación objetiva en función de los datos-base del primer día del año (o del día de inicio de la actividad). La Oleada 1 no modela el método objetivo del art. 31 LIRPF ni los arts. 32 a 39 RIRPF: W1-07 (`Business_objective_and_reductions`) solo fija los límites del art. 32.2 y las reducciones del art. 32.1, así que el rendimiento neto entra como dato del llamador."},
+        {"scope": "PfObjectiveEstimationInstallment", "name": "prior_year_net_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Cuantía de los rendimientos netos de actividades económicas del ejercicio anterior» (art. 110.3.c): agregado de la declaración del ejercicio anterior, no de un módulo de cálculo."},
+        {"scope": "PfObjectiveEstimationInstallment", "name": "retentions_and_payments_on_account_for_quarter", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Retenciones e ingresos a cuenta soportados en el trimestre conforme a los arts. 95 y 104 RIRPF (art. 110.3.b).1.º); el importe lo suman los modelos informativos del pagador, no un módulo de la Oleada 1."}
+      ]
+    },
+    {
+      "id": "W4-PF-02",
+      "wave": "4",
+      "module_name": "Pf_urban_lease_withholding",
+      "target_file": "src/lirpf/2026/pf_urban_lease_withholding.catala_en.md",
+      "test_file": "src/lirpf/tests/test_pf_urban_lease_withholding.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_pf_urban_lease_withholding_oracle.catala_en.md",
+      "articles": ["RIRPF 75.2.a)", "RIRPF 75.3.g)", "RIRPF 100"],
+      "boundary_thresholds": ["19 %", "$900.00", "60 %", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "PfUrbanLeaseWithholding", "name": "withholding_base", "type": "money"},
+        {"scope": "PfUrbanLeaseWithholding", "name": "retention_required", "type": "boolean"},
+        {"scope": "PfUrbanLeaseWithholding", "name": "withholding_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "PfUrbanLeaseWithholding", "name": "withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "FixedWithholdings", "from_name": "withholding_rate", "status": "pending", "note": "El 19 por ciento del art. 100 y su reducción del 60 por ciento en Ceuta y Melilla los fija W1-18 con la clase `UrbanPropertyLease` de `Withholdings.WithholdingIncomeClass`. Este ticket consume el tipo ya calculado y no lo reconstruye, para que el porcentaje no pueda divergir. W1-18 no declara `withholding_rate` en su `produces` de la Oleada 1 (solo `withholding_amount` e `installment_payment`): el Integrador debe ampliar ese contrato o cablear el `output` del scope."},
+        {"scope": "PfUrbanLeaseWithholding", "name": "lease_consideration_excluding_vat", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de todos los conceptos que se satisfagan al arrendador, excluido el Impuesto sobre el Valor Añadido (art. 100). La suma la aporta el llamador con los datos del contrato; el módulo no reconstruye qué conceptos la componen."},
+        {"scope": "PfUrbanLeaseWithholding", "name": "annual_rent_paid_by_tenant_to_same_landlord", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Rentas satisfechas por el arrendatario a un mismo arrendador en el año (art. 75.3.g).2.º): dato del contrato, no de un módulo."}
+      ]
+    },
+    {
+      "id": "W4-PF-03",
+      "wave": "4",
+      "module_name": "Pf_professional_activity_withholding",
+      "target_file": "src/lirpf/2026/pf_professional_activity_withholding.catala_en.md",
+      "test_file": "src/lirpf/tests/test_pf_professional_activity_withholding.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_pf_professional_activity_withholding_oracle.catala_en.md",
+      "articles": ["RIRPF 75.1.c)", "RIRPF 95.1"],
+      "boundary_thresholds": ["15 %", "7 %", "2,8 %", "índice 1 del período de inicio", "índice 2 del período de inicio", "índice 3 del período de inicio"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "PfProfessionalActivityWithholding", "name": "applicable_withholding_rate", "type": "decimal"},
+        {"scope": "PfProfessionalActivityWithholding", "name": "withholding_base", "type": "money"},
+        {"scope": "PfProfessionalActivityWithholding", "name": "withholding_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "PfProfessionalActivityWithholding", "name": "withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "FixedWithholdings", "from_name": "withholding_rate", "status": "pending", "note": "El 15 por ciento del art. 95.1, el 7 por ciento del párrafo cuarto (a partir del hecho `professional_seven_percent_rate_applies`) y la reducción del 60 por ciento en Ceuta y Melilla los fija W1-18 con la clase `ProfessionalActivity`. Este ticket consume el tipo ya calculado y solo añade el 7 por ciento del período de inicio, que W1-18 no modela. W1-18 no declara `withholding_rate` en su `produces`: el Integrador debe ampliar ese contrato o cablear el `output` del scope."},
+        {"scope": "PfProfessionalActivityWithholding", "name": "gross_income_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Ingresos íntegros satisfechos» (art. 95.1): base de la retención de la actividad profesional, dato del pagador."},
+        {"scope": "PfProfessionalActivityWithholding", "name": "tax_periods_since_activity_start", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Número de períodos impositivos transcurridos desde el de inicio de la actividad: 0 en el de inicio, 1 y 2 en los dos siguientes. Se cuenta en períodos y no en fechas porque el art. 95.1, párrafo segundo, habla de «períodos impositivos»."}
+      ]
+    },
+    {
+      "id": "W4-PF-04",
+      "wave": "4",
+      "module_name": "Pf_farming_forestry_and_objective_withholding",
+      "target_file": "src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md",
+      "test_file": "src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md",
+      "articles": ["RIRPF 95.4", "RIRPF 95.5", "RIRPF 95.6"],
+      "boundary_thresholds": ["2 %", "1 %", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "PfFarmingForestryAndObjectiveWithholding", "name": "withholding_base", "type": "money"},
+        {"scope": "PfFarmingForestryAndObjectiveWithholding", "name": "retention_required", "type": "boolean"},
+        {"scope": "PfFarmingForestryAndObjectiveWithholding", "name": "withholding_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "PfFarmingForestryAndObjectiveWithholding", "name": "withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "FixedWithholdings", "from_name": "withholding_rate", "status": "pending", "note": "El 1 y el 2 por ciento de los arts. 95.4, 95.5 y 95.6 los fija W1-18 con las clases `AgriculturalOrLivestockActivity` (2 por ciento, o 1 por ciento con el hecho `pork_or_poultry_fattening_livestock`), `ForestryActivity` (2 por ciento) y `BusinessActivityUnderObjectiveEstimation` (1 por ciento); el llamador pasa el tipo de la clase que coincida con `activity_class`. Este ticket añade la base, la exclusión de subvenciones e indemnizaciones y la no retención del art. 95.6.3.º. W1-18 no declara `withholding_rate` en su `produces`: el Integrador debe ampliar ese contrato o cablear el `output` del scope."},
+        {"scope": "PfFarmingForestryAndObjectiveWithholding", "name": "gross_income_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Ingresos íntegros satisfechos» antes de excluir subvenciones e indemnizaciones (arts. 95.4 y 95.5): dato del pagador."},
+        {"scope": "PfFarmingForestryAndObjectiveWithholding", "name": "current_and_capital_subsidies", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Subvenciones corrientes y de capital» que el art. 95.4, párrafo segundo, y el art. 95.5 excluyen de la base de la retención; dato del pagador."},
+        {"scope": "PfFarmingForestryAndObjectiveWithholding", "name": "compensation_payments", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Indemnizaciones» excluidas de la base por los arts. 95.4, párrafo segundo, y 95.5; dato del pagador."}
+      ]
+    },
+    {
+      "id": "W4-PF-05",
+      "wave": "4",
+      "module_name": "Pf_other_income_withholding",
+      "target_file": "src/lirpf/2026/pf_other_income_withholding.catala_en.md",
+      "test_file": "src/lirpf/tests/test_pf_other_income_withholding.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_pf_other_income_withholding_oracle.catala_en.md",
+      "articles": ["RIRPF 99", "RIRPF 101"],
+      "boundary_thresholds": ["24 %", "19 %", "15 %", "7 %", "$300.00", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "PfImageRightsAndOtherIncomeWithholding", "name": "withholding_base", "type": "money"},
+        {"scope": "PfImageRightsAndOtherIncomeWithholding", "name": "withholding_amount", "type": "money"},
+        {"scope": "PfPrizesWithholding", "name": "retention_required", "type": "boolean"},
+        {"scope": "PfPrizesWithholding", "name": "withholding_base", "type": "money"},
+        {"scope": "PfPrizesWithholding", "name": "withholding_amount", "type": "money"},
+        {"scope": "PfSubscriptionRightsWithholding", "name": "withholding_base", "type": "money"},
+        {"scope": "PfSubscriptionRightsWithholding", "name": "withholding_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "PfImageRightsAndOtherIncomeWithholding", "name": "withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "FixedWithholdings", "from_name": "withholding_rate", "status": "pending", "note": "El 24 por ciento del art. 101.1, el 19 por ciento del art. 101.2, el 15 por ciento de la propiedad intelectual y el 7 por ciento de sus anticipos los fija W1-18 con las clases `ImageExploitationRights`, `IndustrialPropertyTechnicalAssistanceAndMovablePropertyLease` e `IntellectualPropertyRights`. Este ticket consume el tipo ya calculado. W1-18 no declara `withholding_rate` en su `produces`: el Integrador debe ampliar ese contrato o cablear el `output` del scope."},
+        {"scope": "PfPrizesWithholding", "name": "withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "FixedWithholdings", "from_name": "withholding_rate", "status": "pending", "note": "El 19 por ciento de los premios del art. 99.1 y del art. 101.7 LIRPF lo fija W1-18 con la clase `GamesPrizes`; aquí solo se calculan la base, el umbral de 300 euros del art. 75.3.f) y el importe."},
+        {"scope": "PfSubscriptionRightsWithholding", "name": "withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "FixedWithholdings", "from_name": "withholding_rate", "status": "pending", "note": "El 19 por ciento de las ganancias por transmisión de derechos de suscripción del art. 99.3 y del art. 101.6 LIRPF lo fija W1-18 con la clase `SubscriptionRightsTransferGain`; aquí solo se calculan la base y el importe."}
+      ]
+    },
+    {
+      "id": "W4-PF-06",
+      "wave": "4",
+      "module_name": "Pf_payments_in_kind_on_account",
+      "target_file": "src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md",
+      "test_file": "src/lirpf/tests/test_pf_payments_in_kind_on_account.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_pf_payments_in_kind_on_account_oracle.catala_en.md",
+      "articles": ["RIRPF 102", "RIRPF 103"],
+      "boundary_thresholds": ["20 %", "19 %", "15 %", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "PfEmploymentPaymentInKindOnAccount", "name": "payment_on_account_required", "type": "boolean"},
+        {"scope": "PfEmploymentPaymentInKindOnAccount", "name": "payment_on_account_amount", "type": "money"},
+        {"scope": "PfMovableCapitalPaymentInKindOnAccount", "name": "payment_on_account_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "PfEmploymentPaymentInKindOnAccount", "name": "employment_withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "EmploymentWithholdingRate", "from_name": "withholding_rate", "status": "pending", "note": "Art. 102.1: «el tipo que corresponda de los previstos en el artículo 80» RIRPF. Es el tipo que W1-18 calcula en `EmploymentWithholdingRate.withholding_rate` (art. 86) y, cuando la renta es de los números 3.º a 5.º del art. 80.1, el de `FixedWithholdings.withholding_rate` de esa clase: el llamador elige el `output` que corresponde a la renta. W1-18 no declara `withholding_rate` en su `produces`: el Integrador debe ampliar ese contrato o cablear el `output` del scope."},
+        {"scope": "PfEmploymentPaymentInKindOnAccount", "name": "payment_in_kind_value", "type": "money", "from": "W1-02", "from_scope": "InKindValuation", "from_name": "taxable_in_kind_income", "status": "pending", "note": "Valor de la retribución en especie determinado conforme al art. 43.1 LIRPF: lo publica `Employment_gross.InKindValuation.taxable_in_kind_income` (W1-02), que no lo declara en su `produces` de la Oleada 1. El enlace queda pendiente de que W1-02 amplíe su contrato; el valor no se reconstruye aquí."},
+        {"scope": "PfMovableCapitalPaymentInKindOnAccount", "name": "movable_capital_withholding_rate", "type": "decimal", "from": "W1-18", "from_scope": "FixedWithholdings", "from_name": "withholding_rate", "status": "pending", "note": "Art. 103.1: «el porcentaje previsto en la sección 2.ª del capítulo II anterior», es decir, el 19 por ciento del art. 101.4 LIRPF y el 15 por ciento de la propiedad intelectual cuando el contribuyente no es el autor. Los dos los fija W1-18 con las clases `MovableCapitalIncome` e `IntellectualPropertyRights`."}
+      ]
+    }
+  ]
+}

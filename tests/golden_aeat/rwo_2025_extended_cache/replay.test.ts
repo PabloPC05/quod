@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { ZkSession, findDatosResumenHtml, parseDatosResumenHtml } from '../../../tools/renta-open-cli/zk_client.ts';
+import { ZkSession, findDatosResumenHtml, parseDatosResumenHtml } from '../capture/renta-open-cli/zk_client.ts';
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url));
 const manifest = JSON.parse(read('MANIFEST.json').toString());

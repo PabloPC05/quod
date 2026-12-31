@@ -4,7 +4,7 @@
 
 ## 1. Contrato común y vigencia
 
-El [fragmento congelado](../wave8_backlog/isd_ccaa_tanda1.json) cubre al adquirente de una
+El [fragmento congelado](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/wave8_backlog/isd_ccaa_tanda1.json) cubre al adquirente de una
 herencia o donación en Murcia, Cantabria, Castilla-La Mancha o la Comunitat Valenciana.
 Cada ticket contiene sus declaraciones, fuentes y casos exigibles. En orden de
 `module_order`, unir los bloques UTF-8 conservando el LF final de cada uno e intercalando
@@ -344,30 +344,30 @@ SHA-256 del conjunto de declaraciones en orden de congelación,
 
 | Ticket | Módulo | SHA-256 de catala_metadata |
 |---|---|---|
-| [W8-MU-01](../ticket_reports/W8-MU-01__planner.json) | `Isd_murcia_relationship` | `b441c88374a57ee79330c2d2f2867579ba3e1ec3ff2d87c21f64df65d48f2c56` |
-| [W8-MU-02](../ticket_reports/W8-MU-02__planner.json) | `Isd_murcia_inheritance_reductions` | `51383b035795edaf41ba9fb16a22f7446d2e6aebeae75562dcb15ac85600e5dc` |
-| [W8-MU-03](../ticket_reports/W8-MU-03__planner.json) | `Isd_murcia_donation_cash` | `666e6924ffe4b717c80c70446827a5ecda383629ed555354c72fd150889e87b4` |
-| [W8-MU-04](../ticket_reports/W8-MU-04__planner.json) | `Isd_murcia_donation_reductions` | `1e910aaeae54f129f3e918ff6bc7d174afbbe2f128acaf94cfb7231883ec190a` |
-| [W8-MU-05](../ticket_reports/W8-MU-05__planner.json) | `Isd_murcia_tariff` | `9e022d4e8455a68dabfc62320b36f6fed9c6a50d0e98321913e5f236e5d489e1` |
-| [W8-MU-06](../ticket_reports/W8-MU-06__planner.json) | `Isd_murcia_inheritance_bonus` | `191122688205b53ae3ffedd862062dd695fb4abbf57eb39d4b6aae83737e9c58` |
-| [W8-MU-07](../ticket_reports/W8-MU-07__planner.json) | `Isd_murcia_donation_bonus` | `b6b59a11013434c9249a9d711995702137b512d6285360ef8640475f05f53c81` |
-| [W8-CB-01](../ticket_reports/W8-CB-01__planner.json) | `Isd_cantabria_relationship` | `746b36a6c221007ffd5f09ab337bec6287af3116994cc5b784fbade4fd436508` |
-| [W8-CB-02](../ticket_reports/W8-CB-02__planner.json) | `Isd_cantabria_inheritance_reductions` | `a18f85cf349cfd1ee3a7957786e1f8372af84bfda979fe208972c26cab6dad1d` |
-| [W8-CB-03](../ticket_reports/W8-CB-03__planner.json) | `Isd_cantabria_donation_reductions` | `c07122f4980d64d38cfd463f5f185e32a98b28b643867b7fc1ca872e0e5ccba6` |
-| [W8-CB-04](../ticket_reports/W8-CB-04__planner.json) | `Isd_cantabria_tariff` | `3ae7758d741ca45cbd9e052bcf05000a5183585589d6b54217fe94b0f0131d6c` |
-| [W8-CB-05](../ticket_reports/W8-CB-05__planner.json) | `Isd_cantabria_multiplier` | `652f06b944396617404c0e2d539fc0d176cf4e716b2286761a7a17648945557d` |
-| [W8-CM-01](../ticket_reports/W8-CM-01__planner.json) | `Isd_castilla_la_mancha_cultural_assignment` | `38a79d8719a9411aa625d1d58e6d9456419e6e7484fefe67412af6060b68340d` |
-| [W8-CM-02](../ticket_reports/W8-CM-02__planner.json) | `Isd_castilla_la_mancha_inheritance_reductions` | `06589713629a1c873f841e4bb0c6c575007465ad7688b476d144be19f66136ea` |
-| [W8-CM-03](../ticket_reports/W8-CM-03__planner.json) | `Isd_castilla_la_mancha_donation_reductions` | `9f8d457cb15230c525c31e9248cec8940d349d1e32868f4aa96e549023ff38e3` |
-| [W8-CM-04](../ticket_reports/W8-CM-04__planner.json) | `Isd_castilla_la_mancha_inheritance_bonus` | `fbb074c505dcd772a4cad05135d126de2638a60cf2e5cb0433bc7e2b1babd2e0` |
-| [W8-CM-05](../ticket_reports/W8-CM-05__planner.json) | `Isd_castilla_la_mancha_donation_bonus` | `e3fe19e1a77f34532557a51616817640c9f465b9ac472f515345bb052aaeba22` |
-| [W8-CV-01](../ticket_reports/W8-CV-01__planner.json) | `Isd_comunitat_valenciana_filing_and_relationship` | `96397b6b743e6a5ac9bdaf4878cf0c88bbd931ec57658fd3db21a4eb6ed07ab1` |
-| [W8-CV-02](../ticket_reports/W8-CV-02__planner.json) | `Isd_comunitat_valenciana_donation_documents` | `b8a680c18207a5791123cdd3b35eafb5c958fe5b95e48e03980d9812973dde12` |
-| [W8-CV-03](../ticket_reports/W8-CV-03__planner.json) | `Isd_comunitat_valenciana_inheritance_business` | `5e164c0cee195d890899b11202f23054124bb9a93a225c08d0524748185c8076` |
-| [W8-CV-04](../ticket_reports/W8-CV-04__planner.json) | `Isd_comunitat_valenciana_donation_business` | `f238b47fb0990b1cffb800b4c716d3984cb4d5c8a9f26aa32210e28d31dab498` |
-| [W8-CV-05](../ticket_reports/W8-CV-05__planner.json) | `Isd_comunitat_valenciana_inheritance_reductions` | `5ec5052028a894654737028b187b2f3c188b6bfd12a6d241d6a88da166f5dd44` |
-| [W8-CV-06](../ticket_reports/W8-CV-06__planner.json) | `Isd_comunitat_valenciana_donation_reductions` | `e026358966fa475e1b245c2187030f38eada8431a866477b55633b297d69977c` |
-| [W8-CV-07](../ticket_reports/W8-CV-07__planner.json) | `Isd_comunitat_valenciana_tariff` | `529239bc82fda65402b9ed8f482e666af222d3a30403fdb2782b83a15dacf224` |
-| [W8-CV-08](../ticket_reports/W8-CV-08__planner.json) | `Isd_comunitat_valenciana_multiplier` | `4d2c37799d71e52f12ea3e301cfb84cad6b1fc3f1143872bec0fb9f8867633a7` |
-| [W8-CV-09](../ticket_reports/W8-CV-09__planner.json) | `Isd_comunitat_valenciana_inheritance_bonus` | `0a5170e1eaee872154e6b974564903ec42f31fb2c801eb10fe59b60019df23c7` |
-| [W8-CV-10](../ticket_reports/W8-CV-10__planner.json) | `Isd_comunitat_valenciana_donation_bonus` | `ea5b03efb20726c47be5e8dd75afa609c254be83b2df5e652fae1e20170371ec` |
+| [W8-MU-01](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-MU-01__planner.json) | `Isd_murcia_relationship` | `b441c88374a57ee79330c2d2f2867579ba3e1ec3ff2d87c21f64df65d48f2c56` |
+| [W8-MU-02](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-MU-02__planner.json) | `Isd_murcia_inheritance_reductions` | `51383b035795edaf41ba9fb16a22f7446d2e6aebeae75562dcb15ac85600e5dc` |
+| [W8-MU-03](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-MU-03__planner.json) | `Isd_murcia_donation_cash` | `666e6924ffe4b717c80c70446827a5ecda383629ed555354c72fd150889e87b4` |
+| [W8-MU-04](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-MU-04__planner.json) | `Isd_murcia_donation_reductions` | `1e910aaeae54f129f3e918ff6bc7d174afbbe2f128acaf94cfb7231883ec190a` |
+| [W8-MU-05](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-MU-05__planner.json) | `Isd_murcia_tariff` | `9e022d4e8455a68dabfc62320b36f6fed9c6a50d0e98321913e5f236e5d489e1` |
+| [W8-MU-06](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-MU-06__planner.json) | `Isd_murcia_inheritance_bonus` | `191122688205b53ae3ffedd862062dd695fb4abbf57eb39d4b6aae83737e9c58` |
+| [W8-MU-07](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-MU-07__planner.json) | `Isd_murcia_donation_bonus` | `b6b59a11013434c9249a9d711995702137b512d6285360ef8640475f05f53c81` |
+| [W8-CB-01](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CB-01__planner.json) | `Isd_cantabria_relationship` | `746b36a6c221007ffd5f09ab337bec6287af3116994cc5b784fbade4fd436508` |
+| [W8-CB-02](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CB-02__planner.json) | `Isd_cantabria_inheritance_reductions` | `a18f85cf349cfd1ee3a7957786e1f8372af84bfda979fe208972c26cab6dad1d` |
+| [W8-CB-03](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CB-03__planner.json) | `Isd_cantabria_donation_reductions` | `c07122f4980d64d38cfd463f5f185e32a98b28b643867b7fc1ca872e0e5ccba6` |
+| [W8-CB-04](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CB-04__planner.json) | `Isd_cantabria_tariff` | `3ae7758d741ca45cbd9e052bcf05000a5183585589d6b54217fe94b0f0131d6c` |
+| [W8-CB-05](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CB-05__planner.json) | `Isd_cantabria_multiplier` | `652f06b944396617404c0e2d539fc0d176cf4e716b2286761a7a17648945557d` |
+| [W8-CM-01](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CM-01__planner.json) | `Isd_castilla_la_mancha_cultural_assignment` | `38a79d8719a9411aa625d1d58e6d9456419e6e7484fefe67412af6060b68340d` |
+| [W8-CM-02](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CM-02__planner.json) | `Isd_castilla_la_mancha_inheritance_reductions` | `06589713629a1c873f841e4bb0c6c575007465ad7688b476d144be19f66136ea` |
+| [W8-CM-03](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CM-03__planner.json) | `Isd_castilla_la_mancha_donation_reductions` | `9f8d457cb15230c525c31e9248cec8940d349d1e32868f4aa96e549023ff38e3` |
+| [W8-CM-04](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CM-04__planner.json) | `Isd_castilla_la_mancha_inheritance_bonus` | `fbb074c505dcd772a4cad05135d126de2638a60cf2e5cb0433bc7e2b1babd2e0` |
+| [W8-CM-05](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CM-05__planner.json) | `Isd_castilla_la_mancha_donation_bonus` | `e3fe19e1a77f34532557a51616817640c9f465b9ac472f515345bb052aaeba22` |
+| [W8-CV-01](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-01__planner.json) | `Isd_comunitat_valenciana_filing_and_relationship` | `96397b6b743e6a5ac9bdaf4878cf0c88bbd931ec57658fd3db21a4eb6ed07ab1` |
+| [W8-CV-02](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-02__planner.json) | `Isd_comunitat_valenciana_donation_documents` | `b8a680c18207a5791123cdd3b35eafb5c958fe5b95e48e03980d9812973dde12` |
+| [W8-CV-03](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-03__planner.json) | `Isd_comunitat_valenciana_inheritance_business` | `5e164c0cee195d890899b11202f23054124bb9a93a225c08d0524748185c8076` |
+| [W8-CV-04](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-04__planner.json) | `Isd_comunitat_valenciana_donation_business` | `f238b47fb0990b1cffb800b4c716d3984cb4d5c8a9f26aa32210e28d31dab498` |
+| [W8-CV-05](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-05__planner.json) | `Isd_comunitat_valenciana_inheritance_reductions` | `5ec5052028a894654737028b187b2f3c188b6bfd12a6d241d6a88da166f5dd44` |
+| [W8-CV-06](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-06__planner.json) | `Isd_comunitat_valenciana_donation_reductions` | `e026358966fa475e1b245c2187030f38eada8431a866477b55633b297d69977c` |
+| [W8-CV-07](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-07__planner.json) | `Isd_comunitat_valenciana_tariff` | `529239bc82fda65402b9ed8f482e666af222d3a30403fdb2782b83a15dacf224` |
+| [W8-CV-08](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-08__planner.json) | `Isd_comunitat_valenciana_multiplier` | `4d2c37799d71e52f12ea3e301cfb84cad6b1fc3f1143872bec0fb9f8867633a7` |
+| [W8-CV-09](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-09__planner.json) | `Isd_comunitat_valenciana_inheritance_bonus` | `0a5170e1eaee872154e6b974564903ec42f31fb2c801eb10fe59b60019df23c7` |
+| [W8-CV-10](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/ticket_reports/W8-CV-10__planner.json) | `Isd_comunitat_valenciana_donation_bonus` | `ea5b03efb20726c47be5e8dd75afa609c254be83b2df5e652fae1e20170371ec` |

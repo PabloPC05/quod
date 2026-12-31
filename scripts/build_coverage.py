@@ -6,10 +6,9 @@ Cruza determinísticamente:
 1. `sources/MANIFEST.json` y los ficheros fijados en `sources/` (reutilizando el extractor de
    preceptos de `scripts/normative_impact.py`, sin duplicar parsers).
 2. `docs/NORMATIVE_COVERAGE_MAP.json` (fuente canónica mínima: alias de normas, módulos no
-   declarados en backlogs y clasificación explícita de preceptos `no_computacional`).
-3. Todos los backlogs del repo (`docs/WAVE1_BACKLOG.json`, `docs/wave*_backlog/*.json` y
-   `docs/bloque0_backlog.json`, vía `scripts/backlog_fragments.py`).
-4. Los estados declarados en `docs/COVERAGE.md` y los cierres de rol en `docs/ticket_reports/`.
+   declarados en contratos y clasificación explícita de preceptos `no_computacional`).
+3. Los contratos de `contracts/*.json`, vía `scripts/module_contracts.py`.
+4. Los estados declarados en `docs/COVERAGE.md` y los cierres de rol de `docs/AUDIT_REGISTRY.json`.
 
 Genera y verifica dos artefactos sincronizados (idempotentes byte a byte, sin marcas de tiempo):
 
@@ -38,8 +37,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import backlog_fragments  # noqa: E402
 import generate_symbol_index  # noqa: E402
+import module_contracts  # noqa: E402
 import normative_impact  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +48,6 @@ MAP_REL = Path("docs") / "NORMATIVE_COVERAGE_MAP.json"
 REPORT_REL = Path("docs") / "NORMATIVE_COVERAGE.json"
 COVERAGE_MD_REL = Path("docs") / "COVERAGE.md"
 MANIFEST_REL = Path("sources") / "MANIFEST.json"
-REPORTS_DIR_REL = Path("docs") / "ticket_reports"
 
 BEGIN_MARKER = "<!-- BEGIN:NORMATIVE_COVERAGE_PROGRESS -->"
 END_MARKER = "<!-- END:NORMATIVE_COVERAGE_PROGRESS -->"
@@ -200,36 +198,13 @@ def parse_coverage_md_states(root: Path) -> tuple[dict[str, str], dict[str, str]
 
 
 def load_ticket_reports(root: Path) -> dict[str, list[str]]:
-    """Roles con cierre JSON en `docs/ticket_reports/` para cada `ticket_id`."""
-    reports_dir = root / REPORTS_DIR_REL
-    by_ticket: dict[str, set[str]] = {}
-    if not reports_dir.is_dir():
-        return {}
-    for path in sorted(reports_dir.glob("*__*.json")):
-        if not path.is_file():
-            continue
-        ticket_id, _, role = path.stem.rpartition("__")
-        if ticket_id and role:
-            by_ticket.setdefault(ticket_id, set()).add(role)
-    return {tid: sorted(roles) for tid, roles in sorted(by_ticket.items())}
+    """Roles con cierre en `docs/AUDIT_REGISTRY.json` para cada `ticket_id`."""
+    return {tid: sorted(roles) for tid, roles in sorted(module_contracts.load_registry(root).items())}
 
 
-def normalise_wave(raw_wave: Any, backlog_path: Path) -> str:
-    """Normaliza la etiqueta de oleada a su dígito canónico (`'0'`, `'1'`, `'2'`, `'4'`, `'5'`, `'6'`)."""
-    if raw_wave is not None:
-        text = str(raw_wave).strip()
-        if text in WAVE_LABELS:
-            return text
-        match = re.search(r"oleada\s*(\d+)", text, re.IGNORECASE)
-        if match:
-            return match.group(1)
-    from_dir = backlog_fragments.wave_of_dir(backlog_path)
-    if from_dir:
-        return from_dir
-    match = re.search(r"WAVE(\d+)_BACKLOG", backlog_path.name, re.IGNORECASE)
-    if match:
-        return match.group(1)
-    return "1"
+def normalise_wave(raw_wave: Any) -> str:
+    """Etiqueta de oleada como texto (`2` → `'2'`); sin declarar, la `'1'`."""
+    return str(raw_wave if raw_wave is not None else "").strip() or "1"
 
 
 # ------------------------------------------------------- extracción fuentes
@@ -372,7 +347,7 @@ def resolve_article_reference(
     non_norm_references: dict[str, str],
     primary_norms: dict[str, dict[str, Any]],
 ) -> tuple[str | None, list[str], str | None]:
-    """Resuelve una cadena de artículo de un backlog (p. ej. `'LIRPF 56'`, `'RIRPF 1-7'`).
+    """Resuelve una cadena de artículo de un contrato (p. ej. `'LIRPF 56'`, `'RIRPF 1-7'`).
 
     Devuelve `(norm_id, [precept_keys], error_message)`.
     Si la referencia está en `non_norm_references`, devuelve `(None, [], None)`.
@@ -480,7 +455,7 @@ def resolve_article_reference(
     return norm_id, [], f"no se pudo interpretar el precepto '{raw_article}' para {norm_id}"
 
 
-# -------------------------------------------- carga del mapa y los backlogs
+# -------------------------------------------- carga del mapa y los contratos
 
 
 def load_coverage_map(root: Path, primary_norms: dict[str, dict[str, Any]], errors: list[str]) -> dict[str, Any]:
@@ -522,20 +497,10 @@ def load_coverage_map(root: Path, primary_norms: dict[str, dict[str, Any]], erro
     return data
 
 
-def collect_backlog_tickets(root: Path, errors: list[str]) -> list[dict[str, Any]]:
-    """Recoge todos los tickets de backlogs y fragmentos, deduplicados por `id`.
-
-    Cuando un ticket aparece tanto en `docs/WAVE2_BACKLOG.json` (fusión) como en su fragmento
-    `docs/wave2_backlog/<ccaa>.json`, se prefiere el fragmento porque conserva `source_norm` y
-    `ccaa`.
-    """
-    paths = backlog_fragments.ticket_source_paths(root)
-    fragment_set = set(backlog_fragments.fragment_paths(root))
-    # Ordenar: fragmentos primero, luego fusiones, luego bloque 0
-    ordered_paths = [p for p in paths if p in fragment_set] + [p for p in paths if p not in fragment_set]
-
+def collect_contract_tickets(root: Path, errors: list[str]) -> list[dict[str, Any]]:
+    """Recoge todos los tickets de los contratos, deduplicados por `id`."""
     tickets_by_id: dict[str, dict[str, Any]] = {}
-    for path in ordered_paths:
+    for path in module_contracts.contract_paths(root):
         rel = path.relative_to(root).as_posix()
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -544,7 +509,7 @@ def collect_backlog_tickets(root: Path, errors: list[str]) -> list[dict[str, Any
             continue
         if not isinstance(data, dict) or not isinstance(data.get("tickets"), list):
             continue
-        wave = normalise_wave(data.get("wave"), path)
+        wave = normalise_wave(data.get("wave"))
         ccaa = data.get("ccaa") if isinstance(data.get("ccaa"), str) and data.get("ccaa") else None
         source_norm = data.get("source_norm") if isinstance(data.get("source_norm"), str) else None
 
@@ -561,11 +526,11 @@ def collect_backlog_tickets(root: Path, errors: list[str]) -> list[dict[str, Any
                 "id": tid,
                 "target_file": target_file,
                 "module_name": str(ticket.get("module_name") or "").strip(),
-                "wave": normalise_wave(ticket.get("wave"), path) if ticket.get("wave") is not None else wave,
+                "wave": normalise_wave(ticket.get("wave")) if ticket.get("wave") is not None else wave,
                 "ccaa": ccaa or _infer_ccaa_from_path(target_file),
                 "source_norm": ticket.get("source_norm") or source_norm,
                 "articles": list(ticket.get("articles") or []),
-                "backlog": rel,
+                "contract": rel,
             }
     return [tickets_by_id[tid] for tid in sorted(tickets_by_id)]
 
@@ -754,8 +719,8 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
                     f"{MAP_REL.as_posix()}: {section_name}[{rel_path!r}] no existe como módulo en src/"
                 )
 
-    # 2. Recoger todos los tickets de backlogs y resolver sus preceptos
-    all_tickets = collect_backlog_tickets(root, errors)
+    # 2. Recoger todos los tickets de los contratos y resolver sus preceptos
+    all_tickets = collect_contract_tickets(root, errors)
     tickets_by_file: dict[str, list[dict[str, Any]]] = {}
     planned_only_tickets: list[dict[str, Any]] = []
 
@@ -764,7 +729,7 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
         for raw_article in ticket["articles"]:
             nid, keys, err = resolve_article_reference(raw_article, norm_aliases, non_norm_refs, primary_norms)
             if err is not None:
-                errors.append(f"{ticket['backlog']} ({ticket['id']}): {err}")
+                errors.append(f"{ticket['contract']} ({ticket['id']}): {err}")
                 continue
             if nid is not None and keys:
                 resolved_norms.setdefault(nid, set()).update(keys)
@@ -829,13 +794,13 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
                 for nid, keys in ticket["resolved_norms"].items():
                     merged.setdefault(nid, set()).update(keys)
             norms_map = {nid: sorted(keys) for nid, keys in sorted(merged.items())}
-            mapping_source = "backlog"
+            mapping_source = "contracts"
             wave = mod_tickets[0]["wave"]
             ccaa = mod_tickets[0]["ccaa"] or ccaa
             # Si además existiera en module_mappings por error, avisar para evitar duplicidad.
             if rel_path in module_mappings:
                 errors.append(
-                    f"{MAP_REL.as_posix()}: module_mappings[{rel_path!r}] duplica un módulo que ya declara su backlog ({', '.join(ticket_ids)}); usa module_overrides solo si necesitas sobrescribirlo"
+                    f"{MAP_REL.as_posix()}: module_mappings[{rel_path!r}] duplica un módulo que ya declara su contrato ({', '.join(ticket_ids)}); usa module_overrides solo si necesitas sobrescribirlo"
                 )
         elif rel_path in module_mappings:
             mapping = module_mappings[rel_path]
@@ -851,7 +816,7 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
             composes_only = bool(mapping.get("composes_only", False))
         else:
             errors.append(
-                f"Módulo sin asociación normativa explícita: {rel_path} (`{mod_name}`) no figura en ningún backlog ni en {MAP_REL.as_posix()}"
+                f"Módulo sin asociación normativa explícita: {rel_path} (`{mod_name}`) no figura en ningún contrato ni en {MAP_REL.as_posix()}"
             )
             continue
 
@@ -1105,7 +1070,7 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
     by_wave_out = _build_wave_breakdown(modules_out, planned_only_tickets, primary_norms, precept_modules, non_comp_by_norm)
     by_ccaa_out = _build_ccaa_breakdown(modules_out, planned_only_tickets, primary_norms, by_norm_out)
 
-    # 6. Resumen global de módulos y evidencia de ticket_reports
+    # 6. Resumen global de módulos y evidencia de auditoría
     mod_states = {state: 0 for state in COVERAGE_STATES}
     mod_effective = 0
     mod_skeleton = 0
@@ -1163,7 +1128,7 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
             "manifest": MANIFEST_REL.as_posix(),
             "coverage_map": MAP_REL.as_posix(),
             "coverage_matrix": COVERAGE_MD_REL.as_posix(),
-            "ticket_reports_dir": REPORTS_DIR_REL.as_posix(),
+            "audit_registry": module_contracts.REGISTRY_REL.as_posix(),
         },
         "summary": summary,
         "by_wave": by_wave_out,
@@ -1369,7 +1334,7 @@ def render_progress_markdown(report: dict[str, Any]) -> str:
         "## Progreso normativo verificable (`legalize-es` → Catala)",
         "",
         "Sección generada de forma determinista por `scripts/build_coverage.py` a partir de "
-        "`sources/MANIFEST.json`, `docs/NORMATIVE_COVERAGE_MAP.json`, los backlogs, `docs/ticket_reports/` "
+        "`sources/MANIFEST.json`, `docs/NORMATIVE_COVERAGE_MAP.json`, `contracts/`, `docs/AUDIT_REGISTRY.json` "
         "y las tablas de este documento. **No editar a mano:** regenerar con "
         "`python3 scripts/build_coverage.py` y verificar con `python3 scripts/build_coverage.py --check`. "
         "Artefacto máquina-legible e índice inverso (`legalize_path` + precepto → módulos Catala): "
@@ -1401,7 +1366,7 @@ def render_progress_markdown(report: dict[str, Any]) -> str:
             f"| `computacionales`: {p['computational']} · `no_computacional`: {p['no_computacional']} ({format_pct(pcts['non_computational_of_total'])}; {p['no_computacional_auto']} auto, {p['no_computacional_explicit']} expl.) |"
         ),
         (
-            f"| Módulos Catala (`src/` + backlog planificado) "
+            f"| Módulos Catala (`src/` + contratos planificados) "
             f"| `{progress_bar(verified_m, in_prog_m, total_planned_mods)}` "
             f"| {verified_m}/{total_planned_mods} ({format_pct(pct(verified_m, total_planned_mods))}) "
             f"| {mods['total_in_src']}/{total_planned_mods} ({format_pct(pct(mods['total_in_src'], total_planned_mods))}) "

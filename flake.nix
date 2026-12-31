@@ -68,8 +68,7 @@
             shellHook = ''
               # Prioridad al `ocamlc` que expone zarith donde clerk lo busca.
               export PATH=${packages.catala-ocamlc}/bin:$PATH
-              # A `stderr`: `stdout` queda limpio para quien envuelve `nix develop --command` (contrato 1.0
-              # de quod-pipeline, `B1`).
+              # A `stderr`: `stdout` queda limpio para quien envuelve `nix develop --command`.
               echo "Quod devShell · Catala $(clerk --version 2>/dev/null || echo 'no disponible')" >&2
             '';
           };

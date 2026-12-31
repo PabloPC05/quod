@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[2]
-CLI = REPO / "tools/renta-open-cli/cli.ts"
+CLI = REPO / "tests/golden_aeat/capture/renta-open-cli/cli.ts"
 URL = "https://www2.agenciatributaria.gob.es/wlpl/PARE-RW25/OPEN/index.zul?TACCESO=COLAB&EJER=2025"
 MIN_DELAY_MS = 2500
 MAX_CASES = 12

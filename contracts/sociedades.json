@@ -1,0 +1,456 @@
+{
+  "wave": "4",
+  "source_norm": "LIS_27_2014",
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "LIS 28",
+      "summary": "La instrucción del Planner citaba el «art. 28.2» para la justificación del gasto, pero el art. 28 de la LIS no tiene apartados: su texto completo es «El impuesto se devengará el último día del período impositivo». El texto fijado de la LIS no contiene ninguna regla general de justificación del gasto; la exigencia de prueba está en el art. 106.4 LGT, que no está en sources/.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §3: no se modela la justificación; se modela el requisito de registro contable del art. 11.3.1.º y la prueba entra como hecho del llamador."
+    },
+    {
+      "id": "D-2",
+      "article": "LIRPF 41",
+      "summary": "El art. 41 LIRPF remite a «el artículo 16 del texto refundido de la Ley del Impuesto sobre Sociedades», que es el RDLeg 4/2004 (derogado), y en la LIS 27/2014 el art. 16 es la limitación de gastos financieros mientras que la valoración de operaciones vinculadas es el art. 18. La remisión del IRPF apunta al contenido, no al número.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §6: la remisión se lee como arts. 17 y 18 LIS 27/2014 y el valor de mercado entra como entrada del llamador."
+    },
+    {
+      "id": "D-3",
+      "article": "LIS 29 y DT 44.ª",
+      "summary": "El cuerpo del art. 29.1 fija el 17, el 20 y el 25 por ciento, pero la DT 44.ª.2 desplaza los tipos para los períodos que se inicien dentro de 2026 (19, 21 y 23 por ciento) y la DT 44.ª.1 hizo lo propio para 2025. La redacción aplicable al ejercicio no es la del cuerpo del artículo.",
+      "severity": "alta",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §7: el módulo de 2026 transcribe el art. 29.1 con las especialidades de la DT 44.ª.2 y excluye la DT 44.ª.1 (2025) y la 44.ª.3 y 4 (2027 y 2028); no hace falta instantánea histórica porque las tres están en el cuerpo consolidado."
+    },
+    {
+      "id": "D-4",
+      "article": "LIS 26.1 y 16.1",
+      "summary": "Los dos preceptos combinan un límite porcentual con un umbral en importe sin decir cómo se relacionan: «con el límite del 70 por ciento ... En todo caso, se podrán compensar ... hasta el importe de 1 millón de euros» y «serán deducibles ... con el límite del 30 por ciento ... En todo caso, serán deducibles ... por importe de 1 millón de euros».",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §4: el límite aplicable es el mayor de los dos importes, de modo que el millón funciona como suelo y no como techo adicional."
+    },
+    {
+      "id": "D-5",
+      "article": "LIS 26",
+      "summary": "El art. 26 no dice en qué orden se aplican las bases imponibles negativas de varios ejercicios cuando el límite no alcanza a todas.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §5: se aplican primero las de generación más antigua, por coherencia con el art. 26.5 y con el art. 11.12."
+    },
+    {
+      "id": "D-6",
+      "article": "LIS 40.3",
+      "summary": "«multiplicar por cinco séptimos el tipo de gravamen redondeado por defecto»: no se sabe si el truncamiento alcanza al tipo de gravamen o al porcentaje resultante, ni con cuántos decimales se redondea por defecto.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "La clave 17 del modelo 202 para INCN inferior a 10 M€ exige truncar a puntos porcentuales enteros el producto del tipo por 5/7 (adenda al ADR 011 §8.1)."
+    },
+    {
+      "id": "D-7",
+      "article": "LIS 11.4, párrafo primero",
+      "summary": "O-1 · Alcance de «las rentas» sobre el componente financiero del precio aplazado: si la proporcionalidad alcanza solo al precio de la transmisión o también a la remuneración del tiempo. Las dos lecturas dan importes distintos. El núcleo no lo reparte y devuelve estado no determinista; la implementación queda en W4-IS-10.",
+      "severity": "alta",
+      "needs_adr": false,
+      "status": "resuelta",
+      "blocks": [],
+      "closing_condition": "Fuente fijada (Código de Comercio o PGC en sources/) o ADR con firma de revisor jurídico que fije el reparto del componente financiero.",
+      "resolution": "ADR 078 §1: el componente financiero explícito o implícito sigue el devengo financiero de los arts. 10.3 y 11.1 LIS y NRV 9.ª/14.ª PGC; no integra la renta comercial diferible. Si no puede separarse, `FinancialComponentNotSeparable` y sin importe."
+    },
+    {
+      "id": "D-8",
+      "article": "LIS 11.4, párrafo cuarto",
+      "summary": "O-2 · El «importe que no haya sido objeto de integración» puede medirse sobre el crédito pendiente (lectura con reparto proporcional) o sobre la renta pendiente de integrar. Las dos dan deducciones distintas. El núcleo no publica la deducción: el scope se modela en W4-IS-10 con salida discriminada y sin cablear el crédito a la renta pendiente.",
+      "severity": "alta",
+      "needs_adr": false,
+      "status": "resuelta",
+      "blocks": [],
+      "closing_condition": "ADR nuevo o enmienda del 038 con firma de revisor jurídico, y fuente fijada de la magnitud del crédito.",
+      "resolution": "ADR 078 §2: el importe no integrado se mide sobre la renta pendiente; solo la parte del crédito que corresponda a coste o renta ya integrada puede soportar deterioro deducible."
+    },
+    {
+      "id": "D-9",
+      "article": "LIS 11.4, párrafo primero",
+      "summary": "O-3 · Forma, plazo e irrevocabilidad de la opción por el criterio del devengo: el texto solo dice «excepto que la entidad decida aplicar el criterio del devengo». El núcleo no la presume: con el hecho a `true` devuelve `AccrualElectionNotAccredited`. Su implementación queda en W4-IS-10.",
+      "severity": "media",
+      "needs_adr": false,
+      "status": "resuelta",
+      "blocks": [],
+      "closing_condition": "Fuente fijada (norma contable o modelo de declaración) o ADR con firma de revisor jurídico sobre la forma y la irrevocabilidad de la opción.",
+      "resolution": "ADR 078 §3: `accrual_option_elected_in_first_return` es hecho acreditado y vinculante conforme al art. 119.3 LGT; si es true se integra el 100 % de la renta en el período de devengo."
+    },
+    {
+      "id": "D-10",
+      "article": "LIS 11.4, párrafo tercero",
+      "summary": "O-4 · Renta que se entiende obtenida en un endoso, descuento o cobro anticipado parcial: el texto no fija si se imputa toda la renta pendiente o la parte proporcional al importe anticipado. El núcleo declara el caso `PartialEarlyRealisationNotDeterminable`; la implementación queda en W4-IS-10.",
+      "severity": "media",
+      "needs_adr": false,
+      "status": "resuelta",
+      "blocks": [],
+      "closing_condition": "Fuente fijada (norma contable o consulta vinculante) o ADR con firma de revisor jurídico.",
+      "resolution": "ADR 078 §4: el endoso, descuento o cobro anticipado parcial imputa renta pendiente en proporción a importe anticipado / precio aplazado pendiente; si es total, imputa el 100 %."
+    },
+    {
+      "id": "D-11",
+      "article": "LIS 11.5 y 15.e), párrafo tercero, y 15.i)",
+      "summary": "Reversión de una atención a clientes o proveedores y de una indemnización por extinción de un período anterior: el techo del 1 por ciento y el umbral por perceptor se aplicaron al gasto de origen y la devolución no puede volver a pasar por ellos ni reducir el agregado del período. El contrato del art. 15 no lleva el importe deducido en origen y el art. 11.5 no contiene regla de prorrateo.",
+      "severity": "alta",
+      "needs_adr": false,
+      "status": "resuelta",
+      "blocks": [],
+      "resolution": "ADR 078 §5: se aprueba la opción C del ADR 039: reparto por evidencia del gasto de origen, estado discriminado, bloque de importes opcional e invariantes R1–R7, incluido el tope R1."
+    },
+    {
+      "id": "D-12",
+      "article": "LIS 11.5 y 15.l)",
+      "summary": "Reversión de una disminución de valor de la letra l) del art. 15: el importe deducido en origen depende del incremento previo integrado, que es un techo y no el importe deducido. La interfaz congelada del art. 15 no lleva esa magnitud y el art. 11.5 no dice cómo repartir una devolución parcial.",
+      "severity": "alta",
+      "needs_adr": false,
+      "status": "resuelta",
+      "blocks": [],
+      "resolution": "ADR 078 §6: con cifra de negocios menor o igual a $0.00, el techo del 1 % del art. 15.e) es $0.00."
+    },
+    {
+      "id": "D-13",
+      "article": "LIS 11.5",
+      "summary": "Cota del contrato de la reversión: un abono mayor que el gasto de origen no es la reversión de ese gasto y la atribución a una de las dos partes exige saldo. Fijar la cota es una decisión de contrato y no una cita; el texto solo dice que no se integra la reversión de gastos no deducibles.",
+      "severity": "alta",
+      "needs_adr": false,
+      "status": "resuelta",
+      "blocks": [],
+      "resolution": "ADR 078 §7: `LisNonDeductibleExpenseReversal` reutiliza `LisNonDeductibleExpenseClass` de W4-IS-03; no se modifica `Fiscal_types`."
+    }
+  ],
+  "tickets": [
+    {
+      "id": "W4-IS-01",
+      "wave": "4",
+      "module_name": "Lis_value_corrections",
+      "target_file": "src/lis/2026/lis_value_corrections.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_value_corrections.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_value_corrections_oracle.catala_en.md",
+      "articles": ["LIS 12", "LIS 13"],
+      "boundary_thresholds": ["$0", "$300.00", "$25,000.00", "5 años", "8 años", "11 %", "5 %"],
+      "edge_classes": ["zero_divisor", "boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["amortisation_years", "sum_of_digits"],
+      "scopes": ["LisStraightLineDepreciation", "LisConstantPercentageDepreciation", "LisSumOfDigitsDepreciation", "LisIntangibleDepreciationLimit", "LisFreeDepreciation", "LisCreditImpairmentDeduction", "LisAssetImpairmentDeduction"],
+      "depends_on": [],
+      "produces": [
+        {"scope": "LisStraightLineDepreciation", "name": "maximum_linear_depreciation", "type": "money"},
+        {"scope": "LisConstantPercentageDepreciation", "name": "constant_percentage_applicable", "type": "boolean"},
+        {"scope": "LisConstantPercentageDepreciation", "name": "constant_amortisation_percentage", "type": "decimal"},
+        {"scope": "LisSumOfDigitsDepreciation", "name": "sum_of_digits_applicable", "type": "boolean"},
+        {"scope": "LisSumOfDigitsDepreciation", "name": "first_year_depreciation_share", "type": "decimal"},
+        {"scope": "LisIntangibleDepreciationLimit", "name": "annual_depreciation_limit", "type": "money"},
+        {"scope": "LisFreeDepreciation", "name": "deductible_free_depreciation", "type": "money"},
+        {"scope": "LisCreditImpairmentDeduction", "name": "deductible_impairment_loss", "type": "money"},
+        {"scope": "LisCreditImpairmentDeduction", "name": "non_deductible_impairment_loss", "type": "money"},
+        {"scope": "LisAssetImpairmentDeduction", "name": "deductible_asset_impairment_loss", "type": "money"},
+        {"scope": "LisAssetImpairmentDeduction", "name": "non_deductible_asset_impairment_loss", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LisFreeDepreciation", "name": "tax_period_days", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: días del período impositivo. El art. 27.1 fija que el período coincide con el ejercicio económico y el art. 27.3 que no exceda de 12 meses; el cómputo concreto de días lo aporta quien llama."},
+        {"scope": "LisCreditImpairmentDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha de devengo del Impuesto (art. 28: el último día del período impositivo)."}
+      ]
+    },
+    {
+      "id": "W4-IS-02",
+      "wave": "4",
+      "module_name": "Lis_provisions",
+      "target_file": "src/lis/2026/lis_provisions.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_provisions.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_provisions_oracle.catala_en.md",
+      "articles": ["LIS 14"],
+      "boundary_thresholds": ["$0", "0 %"],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["sales_with_warranty_in_period_and_previous_two"],
+      "scopes": ["LisProvisionDeduction", "LisWarrantyProvisionLimit"],
+      "depends_on": [],
+      "produces": [
+        {"scope": "LisProvisionDeduction", "name": "deductible_provision_expense", "type": "money"},
+        {"scope": "LisProvisionDeduction", "name": "non_deductible_provision_expense", "type": "money"},
+        {"scope": "LisWarrantyProvisionLimit", "name": "maximum_warranty_provision_balance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LisProvisionDeduction", "name": "provision_expense_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: dotación del período según la cuenta de pérdidas y ganancias (art. 10.3)."}
+      ]
+    },
+    {
+      "id": "W4-IS-03",
+      "wave": "4",
+      "module_name": "Lis_non_deductible_expenses",
+      "target_file": "src/lis/2026/lis_non_deductible_expenses.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_non_deductible_expenses.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md",
+      "articles": ["LIS 15"],
+      "boundary_thresholds": ["$0", "$1,000,000.00", "1 %"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "scopes": ["LisNonDeductibleExpenses", "LisSeverancePaymentDeduction"],
+      "depends_on": [],
+      "produces": [
+        {"scope": "LisNonDeductibleExpenses", "name": "deductible_expenses", "type": "money"},
+        {"scope": "LisNonDeductibleExpenses", "name": "non_deductible_expenses", "type": "money"},
+        {"scope": "LisSeverancePaymentDeduction", "name": "deductible_severance_payments", "type": "money"},
+        {"scope": "LisSeverancePaymentDeduction", "name": "non_deductible_severance_payments", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LisNonDeductibleExpenses", "name": "net_turnover_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «importe neto de la cifra de negocios del período impositivo» del art. 15.e), determinado con arreglo a los apartados 2 y 3 del art. 101."},
+        {"scope": "LisSeverancePaymentDeduction", "name": "mandatory_employment_statute_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «El importe establecido con carácter obligatorio en el Estatuto de los Trabajadores, en su normativa de desarrollo o, en su caso, en la normativa reguladora de la ejecución de sentencias». Ni el Estatuto ni su normativa están fijados en sources/."}
+      ]
+    },
+    {
+      "id": "W4-IS-04",
+      "wave": "4",
+      "module_name": "Lis_related_party_transactions",
+      "target_file": "src/lis/2026/lis_related_party_transactions.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_related_party_transactions.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md",
+      "articles": ["LIS 16", "LIS 17", "LIS 18"],
+      "boundary_thresholds": ["$0", "$1,000,000.00", "$250,000.00", "$45,000,000.00", "30 %", "70 %", "25 %", "5 %", "75 %", "1,5 veces", "5 veces"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "scopes": ["LisNetFinancialExpensesDeduction", "LisMarketValueIncome", "LisCapitalReductionIncome", "LisRelatedPartyDocumentation", "LisRelatedPartyProfessionalServices", "LisRelatedPartyDifferenceAllocation"],
+      "depends_on": [],
+      "produces": [
+        {"scope": "LisNetFinancialExpensesDeduction", "name": "deductible_net_financial_expenses", "type": "money"},
+        {"scope": "LisNetFinancialExpensesDeduction", "name": "non_deductible_net_financial_expenses", "type": "money"},
+        {"scope": "LisNetFinancialExpensesDeduction", "name": "unused_limit_to_carry_forward", "type": "money"},
+        {"scope": "LisMarketValueIncome", "name": "integrated_income", "type": "money"},
+        {"scope": "LisCapitalReductionIncome", "name": "integrated_income", "type": "money"},
+        {"scope": "LisRelatedPartyDocumentation", "name": "simplified_documentation_required", "type": "boolean"},
+        {"scope": "LisRelatedPartyDocumentation", "name": "specific_documentation_required", "type": "boolean"},
+        {"scope": "LisRelatedPartyProfessionalServices", "name": "market_value_presumption_applicable", "type": "boolean"},
+        {"scope": "LisRelatedPartyDifferenceAllocation", "name": "own_funds_remuneration_amount", "type": "money"},
+        {"scope": "LisRelatedPartyDifferenceAllocation", "name": "partner_profit_distribution_amount", "type": "money"},
+        {"scope": "LisRelatedPartyDifferenceAllocation", "name": "partner_income_amount", "type": "money"},
+        {"scope": "LisRelatedPartyDifferenceAllocation", "name": "partner_liberality_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LisNetFinancialExpensesDeduction", "name": "tax_period_days", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: días del período impositivo (art. 27)."},
+        {"scope": "LisRelatedPartyDifferenceAllocation", "name": "market_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: valor de mercado de la operación vinculada. Su determinación se rige por el art. 18.1 y 18.4 LIS y, en el IRPF, por la remisión del art. 41 LIRPF; la Oleada 1 no tiene módulo del art. 41 LIRPF, que además remite a «el artículo 16 del texto refundido de la Ley del Impuesto sobre Sociedades» (RDLeg 4/2004, ya derogado), hoy arts. 17 y 18 de la LIS 27/2014 (ADR 011 §6)."},
+        {"scope": "LisRelatedPartyDifferenceAllocation", "name": "agreed_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: valor convenido por las partes."},
+        {"scope": "LisRelatedPartyProfessionalServices", "name": "average_salary_of_comparable_employees", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el salario medio de los asalariados de la entidad que cumplan funciones análogas» (art. 18.6.c) 2.º)."},
+        {"scope": "LisRelatedPartyProfessionalServices", "name": "public_multiple_income_indicator", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el Indicador Público de Renta de Efectos Múltiples» vigente (art. 18.6.c) 2.º). En sources/ solo consta la cuantía de 2023 (Ley 31/2022, DA 90.ª: 7.200 euros anuales); la de 2026 no se puede derivar del texto fijado y entra como dato."}
+      ]
+    },
+    {
+      "id": "W4-IS-05",
+      "wave": "4",
+      "module_name": "Lis_loss_offset",
+      "target_file": "src/lis/2026/lis_loss_offset.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_loss_offset_oracle.catala_en.md",
+      "articles": ["LIS 26", "LIS DA 15.ª.1"],
+      "boundary_thresholds": ["$0", "$1,000,000.00", "70 %", "25 %", "50 %", "3 meses", "2 años", "$20,000,000.00", "$60,000,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "scopes": ["LisLossOffset"],
+      "depends_on": [],
+      "produces": [
+        {"scope": "LisLossOffset", "name": "offset_limit_applies", "type": "boolean"},
+        {"scope": "LisLossOffset", "name": "applied_loss_offset", "type": "money"},
+        {"scope": "LisLossOffset", "name": "remaining_negative_bases", "type": "list of LisNegativeBaseCarryforward"}
+      ],
+      "consumes": [
+        {"scope": "LisLossOffset", "name": "prior_taxable_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «base imponible previa a la aplicación de la reserva de capitalización establecida en el artículo 25 ... y a su compensación». La reserva de capitalización del art. 25 queda fuera del alcance de la oleada."},
+        {"scope": "LisLossOffset", "name": "net_turnover_previous_twelve_months", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "INCN de los 12 meses anteriores al inicio del período impositivo (DA 15.ª.1)."},
+        {"scope": "LisLossOffset", "name": "tax_period_days", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: días del período impositivo (art. 27)."},
+        {"scope": "LisLossOffset", "name": "entity_inactive_three_months_before_acquisition", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: hecho del art. 26.4.c) 1.º, que remite a la actividad de la entidad adquirida, no a un cálculo del módulo."}
+      ]
+    },
+    {
+      "id": "W4-IS-06",
+      "wave": "4",
+      "module_name": "Lis_tax_rate",
+      "target_file": "src/lis/2026/lis_tax_rate.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_tax_rate.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_tax_rate_oracle.catala_en.md",
+      "articles": ["LIS 29"],
+      "boundary_thresholds": ["$0", "$1,000,000.00", "$10,000,000.00", "$50,000.00", "365 días", "25 %", "23 %", "21 %", "19 %", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "scopes": ["LisTaxRate"],
+      "depends_on": [],
+      "produces": [
+        {"scope": "LisTaxRate", "name": "single_tax_rate", "type": "decimal"},
+        {"scope": "LisTaxRate", "name": "single_tax_rate_applies", "type": "boolean"},
+        {"scope": "LisTaxRate", "name": "applicable_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "LisTaxRate", "name": "scale_applies", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LisTaxRate", "name": "net_turnover_previous_period", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «importe neto de la cifra de negocios del período impositivo inmediato anterior», determinado con arreglo a los apartados 2 y 3 del art. 101 (elevado al año si el período fue inferior, y referido al grupo de sociedades del art. 42 del Código de Comercio)."},
+        {"scope": "LisTaxRate", "name": "entity_meets_article_101", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: si la entidad «cumple las previsiones previstas en el artículo 101» (cifra de negocios inferior a 10 millones de euros y no patrimonial)."},
+        {"scope": "LisTaxRate", "name": "tax_period_days", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: días del período impositivo (art. 27)."}
+      ]
+    },
+    {
+      "id": "W4-IS-07",
+      "wave": "4",
+      "module_name": "Lis_taxable_base",
+      "target_file": "src/lis/2026/lis_taxable_base.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_taxable_base.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_taxable_base_oracle.catala_en.md",
+      "articles": ["LIS 10", "LIS 11"],
+      "boundary_thresholds": ["$0", "1 año"],
+      "edge_classes": ["negative_money", "boundary_dates", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_consideration"],
+      "scopes": ["LisTaxableBase", "LisDeferredPriceOperation", "LisAccountingImputation"],
+      "depends_on": ["W4-IS-01", "W4-IS-02", "W4-IS-03", "W4-IS-04", "W4-IS-05"],
+      "launch": true,
+      "contract_state": "determinista_implementable",
+      "scope_states": [{"scope": "LisTaxableBase", "state": "determinista", "note": "Art. 10.1 y 10.3: suma y resta de importes legales con wrapper de completitud. No calcula las correcciones que recibe ni el límite de la compensación (ADR 038 §13 bis y §17.2)."}, {"scope": "LisDeferredPriceOperation", "state": "determinista", "note": "Art. 11.4: solo la regla de los cobros exigibles, sin componente financiero, sin opción por el devengo y sin anticipo parcial (ADR 038 §12)."}, {"scope": "LisAccountingImputation", "state": "determinista", "note": "Art. 11.3.1.º: registro contable y período de imputación, con la prueba de no tributación inferior referida a cuotas comparadas. Solo imputación temporal: la reversión histórica del art. 11.5 la posee W4-IS-11 y aquí no se recibe (ADR 039 §5 y ADR 038 §17.3)."}],
+      "exclusions": [],
+      "validation_blockers": [],
+      "dependency_effects": [{"ticket": "W4-IS-01", "state": "pendiente", "effect": "Sus correcciones de los arts. 12 y 13 entran como entradas de `tax_adjustments`; el módulo no las calcula ni las presume. Mientras no estén cerradas, la base compuesta no es citable como final y el optimizador la marca `fuera_de_alcance`."}, {"ticket": "W4-IS-02", "state": "pendiente", "effect": "Sus provisiones del art. 14 entran como entradas de `tax_adjustments` y sus límites pueden depender del período; el módulo no las calcula ni las presume. La serie de ajustes solo se cierra cuando su contrato está cerrado."}, {"ticket": "W4-IS-03", "state": "pendiente", "effect": "Sus gastos no deducibles del art. 15 entran como entradas de `tax_adjustments`. La reversión del art. 11.5 y 11.6 ya no se modela aquí: la posee W4-IS-11, y este ticket no deduce el gasto ni recibe la reversión. Si IS-03 no está cerrado, el llamador no puede certificar el agregado y la base no se cita como final (ADR 038 §17.2 y §17.3)."}, {"ticket": "W4-IS-04", "state": "pendiente", "effect": "Su ajuste de valoración de los arts. 16 a 18 es un concepto propio y no se mezcla con el delta de imputación. La prueba de integración exige que el residuo de la serie sea exactamente ese ajuste (ADR 038 §4 bis y §13.5)."}, {"ticket": "W4-IS-05", "state": "implementado", "effect": "Publica la compensación aplicada con la acreditación de su límite del art. 26.1; el módulo solo la resta. Sin esa acreditación la base no publica cifra, aunque IS-05 siga en `pendiente` de validación: el contrato no cambia, la cifra se bloquea (ADR 038 §17.2)."}],
+      "produces": [
+        {"scope": "LisTaxableBase", "name": "outcome", "type": "LisTaxableBaseOutcome"},
+        {"scope": "LisDeferredPriceOperation", "name": "outcome", "type": "LisDeferredRentOutcome"},
+        {"scope": "LisAccountingImputation", "name": "outcome", "type": "LisAccountingImputationOutcome"}
+      ],
+      "consumes": [
+        {"scope": "LisTaxableBase", "name": "accounting_result", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «resultado contable determinado de acuerdo con las normas previstas en el Código de Comercio» (art. 10.3). El Código de Comercio no está fijado en sources/."},
+        {"scope": "LisTaxableBase", "name": "tax_adjustments", "type": "list of LisTaxAdjustment", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Agregado de las correcciones que publican W4-IS-01 (arts. 12 y 13), W4-IS-02 (art. 14), W4-IS-03 (art. 15) y W4-IS-04 (arts. 16 a 18), más el delta fiscal-contable de la operación a plazos que publica `LisDeferredPriceOperation`. El llamador no puede completarlo con una corrección que ningún ticket publique: la lista entra acompañada de `adjustments_certification` y sin esa certificación la base no publica cifra (ADR 038 §13 bis y §17.2)."},
+        {"scope": "LisTaxableBase", "name": "adjustments_certification", "type": "LisAdjustmentsCertification", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador con evidencia: el agregado de correcciones está completo, es decir, todas las correcciones que los tickets W4-IS-01 a W4-IS-04 publican para el período están en la lista y ninguna está sustituida por un valor del llamador (ADR 038 §17.2)."},
+        {"scope": "LisTaxableBase", "name": "loss_offset_limit_certification", "type": "LisLossOffsetLimitCertification", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador con evidencia: el importe compensado es el que publica `LisLossOffset` (W4-IS-05) y su límite del art. 26.1 ya está aplicado a este período (ADR 025 §2). No lo recalcula este scope (ADR 038 §17.2)."},
+        {"scope": "LisTaxableBase", "name": "prior_period_loss_offset", "type": "money", "from": "W4-IS-05", "from_scope": "LisLossOffset", "from_name": "applied_loss_offset", "note": "Compensación de bases imponibles negativas ya aplicada, con el límite del art. 26.1 que aplica `LisLossOffset` (W4-IS-05), su dueño; aquí solo se resta (ADR 025 §2). Entra acompañada de `loss_offset_limit_certification`: sin esa acreditación la base no publica cifra (ADR 038 §17.2)."},
+        {"scope": "LisDeferredPriceOperation", "name": "total_consideration", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: contraprestación total de la operación, sin componente financiero (ADR 038 §7). Es el denominador de la proporción del art. 11.4, no la renta."},
+        {"scope": "LisDeferredPriceOperation", "name": "operation_rent", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: renta que la operación genera en la base del art. 10.1, con su signo y sin componente financiero. La LIS no la calcula en el art. 11; la produce la regla de valoración aplicable (arts. 10.3, 15 y 17, o el valor de mercado de los arts. 16 a 18). Con coste cero coincide con `total_consideration` (ADR 038 §1)."},
+        {"scope": "LisDeferredPriceOperation", "name": "accounting_rent_in_period", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: parte de la renta de la operación ya imputada en el resultado contable del período (art. 10.3). Es el sustraendo del delta fiscal-contable; sin él, sumar la renta fiscal al resultado contable la duplica (ADR 038 §4 bis). No incluye la diferencia de valoración de los arts. 16 a 18."},
+        {"scope": "LisDeferredPriceOperation", "name": "instalments", "type": "list of LisDeferredInstalment", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Datos del llamador con evidencia: cada pago sucesivo o el único, con importe y vencimiento (art. 11.4, párrafo segundo). Gobierna la exigibilidad, no el cobro. El calendario se valida: cierres ordenados, vencimientos ordenados y no anteriores al devengo, último plazo igual al máximo, suma igual a la contraprestación y ausencia de negativos (ADR 038 §3 y §10.6)."},
+        {"scope": "LisDeferredPriceOperation", "name": "operation_accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha de devengo de la operación, no la del art. 28 (ADR 038 §2). Es la que el art. 11.4, párrafo segundo, compara con el vencimiento del último o único plazo."},
+        {"scope": "LisDeferredPriceOperation", "name": "last_or_only_instalment_due_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: vencimiento del último o único plazo; el art. 11.4, párrafo segundo, exige que el período entre el devengo y esta fecha sea superior al año."},
+        {"scope": "LisDeferredPriceOperation", "name": "period_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cierre del período impositivo que se calcula (arts. 27 y 28 LIS). `Fiscal_types.TaxPeriod` publica `period_end`, pero ningún ticket lo declara en su `produces`: el dato llega del llamador."},
+        {"scope": "LisDeferredPriceOperation", "name": "previous_period_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: cierre del período impositivo anterior, que es el otro extremo de la diferencia del ADR 038 §4; no lo publica ningún ticket porque depende de la serie de períodos del contribuyente. Para el primer período de la operación, el día anterior a su devengo."},
+        {"scope": "LisDeferredPriceOperation", "name": "deferred_price_has_financial_component", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: el precio aplazado tiene un componente financiero explícito o implícito. El núcleo no lo reparte: con `true` el estado es `FinancialComponentNotSeparable` y no hay importe publicable (ADR 038 §7 y §12 O-1)."},
+        {"scope": "LisDeferredPriceOperation", "name": "entity_applies_accrual_criterion", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la entidad ha decidido aplicar el criterio del devengo (art. 11.4, párrafo primero). El núcleo no presume la opción ni su irrevocabilidad: con `true` el estado es `AccrualElectionNotAccredited` y no hay cifra (ADR 038 §12 O-3)."},
+        {"scope": "LisDeferredPriceOperation", "name": "early_realisation_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha del endoso, descuento o cobro anticipado (art. 11.4, párrafo tercero). `Present` imputa toda la renta pendiente en ese período; `Absent` no altera la regla de los vencimientos."},
+        {"scope": "LisDeferredPriceOperation", "name": "early_realisation_covers_all_deferred_amounts", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador con evidencia: el suceso alcanza a todos los importes aplazados. El párrafo tercero no fija el reparto de un anticipo parcial y el contrato no lo inventa: con `false` el estado es `PartialEarlyRealisationNotDeterminable` (ADR 038 §12 O-4)."},
+        {"scope": "LisAccountingImputation", "name": "item_is_expense", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: el ítem es un gasto (art. 11.3.1.º, párrafo primero) y no un ingreso."},
+        {"scope": "LisAccountingImputation", "name": "item_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe del ingreso o del gasto, con su signo."},
+        {"scope": "LisAccountingImputation", "name": "accounting_record", "type": "LisAccountingRecord", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: dónde quedó registrado contablemente el ítem (pérdidas y ganancias, reservas con norma legal o reglamentaria, o sin registro)."},
+        {"scope": "LisAccountingImputation", "name": "reserve_account_backed_by_legal_or_regulatory_norm", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador con evidencia: el registro en reservas lo establece una norma legal o reglamentaria (art. 11.3.1.º, párrafo primero)."},
+        {"scope": "LisAccountingImputation", "name": "freely_or_accelerated_depreciable_asset", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: elemento patrimonial que puede amortizarse libremente o de forma acelerada, la excepción del art. 11.3.1.º, párrafo primero."},
+        {"scope": "LisAccountingImputation", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha de devengo del ítem según los apartados anteriores del art. 11."},
+        {"scope": "LisAccountingImputation", "name": "accrual_period_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador con evidencia: cierre del período impositivo al que pertenece `accrual_date`. No se presupone el año natural; el contrato valida que la fecha pertenece a ese período (ADR 038 §18.1)."},
+        {"scope": "LisAccountingImputation", "name": "accounting_record_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha de la imputación contable del ítem."},
+        {"scope": "LisAccountingImputation", "name": "accounting_record_period_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador con evidencia: cierre del período impositivo al que pertenece `accounting_record_date`. Con los dos cierres el contrato deriva el conjunto afectado y decide la materialidad entre períodos (ADR 038 §18.1 y §18.3)."},
+        {"scope": "LisAccountingImputation", "name": "period_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cierre del período impositivo que se calcula (arts. 27 y 28 LIS)."},
+        {"scope": "LisAccountingImputation", "name": "previous_period_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: cierre del período impositivo anterior, para decidir si el ítem pertenece a otro período."},
+        {"scope": "LisAccountingImputation", "name": "no_lower_taxation_evidence", "type": "list of LisLowerTaxationComparison", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Datos del llamador con evidencia del cálculo real: exactamente una comparación por cada período afectado —el del devengo y el del registro contable, derivados de sus dos cierres—, con el cierre del período y las dos cuotas completas: la de los apartados anteriores y la que resulta de seguir el registro contable. Sin duplicados, sin ausencias y sin períodos no afectados: la cuota de un ejercicio que no es de ninguno de los dos no puede mover la deducción de período (ADR 038 §17.9 y §18.2). Con una cuota inferior siguiendo el registro contable, `ProvenLowerTaxation`; con todas iguales o superiores y la evidencia exacta, `ProvenNoLowerTaxation`; sin evidencia exacta, `ProofNotAvailable`, que no acredita nada."}
+      ]
+    },
+    {
+      "id": "W4-IS-08",
+      "wave": "4",
+      "module_name": "Lis_instalment_payment",
+      "target_file": "src/lis/2026/lis_instalment_payment.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_instalment_payment.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "articles": ["LIS 40"],
+      "boundary_thresholds": ["$0", "$6,000,000.00", "18 %", "5/7"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "scopes": ["LisInstalmentPaymentObligation", "LisPriorPeriodInstalmentPayment", "LisPeriodInstalmentPayment"],
+      "depends_on": ["W4-IS-06", "W4-IS-07"],
+      "produces": [
+        {"scope": "LisInstalmentPaymentObligation", "name": "instalment_payment_required", "type": "boolean"},
+        {"scope": "LisInstalmentPaymentObligation", "name": "period_instalment_modality_compulsory", "type": "boolean"},
+        {"scope": "LisInstalmentPaymentObligation", "name": "period_instalment_modality_applies", "type": "boolean"},
+        {"scope": "LisPriorPeriodInstalmentPayment", "name": "instalment_payment_amount", "type": "money"},
+        {"scope": "LisPeriodInstalmentPayment", "name": "instalment_payment_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LisPeriodInstalmentPayment", "name": "applicable_tax_rate", "type": "decimal", "from": "W4-IS-06", "from_scope": "LisTaxRate", "from_name": "single_tax_rate"},
+        {"scope": "LisPeriodInstalmentPayment", "name": "partial_period_taxable_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «la parte de la base imponible del período de los 3, 9 u 11 primeros meses de cada año natural determinada según las normas previstas en esta Ley» (art. 40.3). Solo puede venir del bloque `amounts` de `LisTaxableBase` con `base_status` = `BaseDeterminedFromCertifiedInputs`: sin esa certificación no hay base del período y el pago fraccionado no publica cifra (ADR 038 §17.2)."},
+        {"scope": "LisPriorPeriodInstalmentPayment", "name": "prior_period_gross_tax", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «la cuota íntegra del último período impositivo cuyo plazo de declaración estuviese vencido el primer día de los 20 naturales» (art. 40.2), es decir, la cuota íntegra del art. 30.1, que no está modelada en esta oleada."},
+        {"scope": "LisPriorPeriodInstalmentPayment", "name": "prior_period_deductions_and_bonuses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «las deducciones y bonificaciones que le fueren de aplicación al contribuyente» (art. 40.2); los arts. 31 a 39 quedan fuera del alcance."}
+      ]
+    },
+    {
+      "id": "W4-IS-09",
+      "wave": "4",
+      "module_name": "Lis_accounting_policy_change",
+      "target_file": "src/lis/2026/lis_accounting_policy_change.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_accounting_policy_change.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_accounting_policy_change_oracle.catala_en.md",
+      "articles": ["LIS 11"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "scopes": ["LisAccountingPolicyChange"],
+      "depends_on": [],
+      "launch": true,
+      "contract_state": "determinista_implementable",
+      "scope_states": [{"scope": "LisAccountingPolicyChange", "state": "determinista", "note": "Art. 11.3.2.º: integra el cargo o abono en el período en que se registra salvo doble condición acreditada de relación con ítem anterior e integración previa; el registro nuevo del ítem no se vuelve a integrar."}],
+      "produces": [
+        {"scope": "LisAccountingPolicyChange", "name": "amount_integrated_in_period", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LisAccountingPolicyChange", "name": "reserve_charge_or_credit_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe del cargo o abono a la partida de reservas, con su signo."},
+        {"scope": "LisAccountingPolicyChange", "name": "integrated_in_prior_period_taxable_base", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador con evidencia: el ingreso o el gasto a que se refiere el cargo o abono se integró en la base imponible de los períodos anteriores en que se devengó y contabilizó con los criterios contables anteriores."}
+      ]
+    },
+    {
+      "id": "W4-IS-10",
+      "wave": "4",
+      "module_name": "Lis_deferred_price_open_interpretations",
+      "target_file": "src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md",
+      "articles": ["LIS 11"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_receivable_amount", "deferred_price_pending"],
+      "scopes": ["LisDeferredPriceFinancialComponent", "LisDeferredPriceAccrualElection", "LisDeferredInstalmentCreditImpairment", "LisDeferredPricePartialEarlyRealisation"],
+      "depends_on": ["W4-IS-07"],
+      "launch": true,
+      "contract_state": "determinista_implementable",
+      "scope_states": [{"scope": "LisDeferredPriceFinancialComponent", "state": "determinista", "note": "Interpretación resuelta en ADR 078; el scope publica el resultado fijado allí con tipos y nombres congelados."}, {"scope": "LisDeferredPriceAccrualElection", "state": "determinista", "note": "Interpretación resuelta en ADR 078; el scope publica el resultado fijado allí con tipos y nombres congelados."}, {"scope": "LisDeferredInstalmentCreditImpairment", "state": "determinista", "note": "Interpretación resuelta en ADR 078; el scope publica el resultado fijado allí con tipos y nombres congelados."}, {"scope": "LisDeferredPricePartialEarlyRealisation", "state": "determinista", "note": "Interpretación resuelta en ADR 078; el scope publica el resultado fijado allí con tipos y nombres congelados."}],
+      "produces": [
+        {"scope": "LisDeferredPriceFinancialComponent", "name": "outcome", "type": "LisDeferredPriceFinancialOutcome"},
+        {"scope": "LisDeferredPriceAccrualElection", "name": "rent_integrated_in_period", "type": "money"},
+        {"scope": "LisDeferredInstalmentCreditImpairment", "name": "outcome", "type": "LisDeferredCreditImpairmentOutcome"},
+        {"scope": "LisDeferredPricePartialEarlyRealisation", "name": "rent_integrated_on_early_realisation", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LisDeferredPriceFinancialComponent", "name": "commercial_transfer_rent", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: componente comercial de la renta de la transmisión, separado de la remuneración financiera."},
+        {"scope": "LisDeferredPriceFinancialComponent", "name": "explicit_or_implicit_financial_component", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador con evidencia contable: componente financiero explícito o implícito que sigue su propio devengo."},
+        {"scope": "LisDeferredPriceAccrualElection", "name": "accrual_option_elected_in_first_return", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho acreditado de la primera declaración; una vez ejercida, la opción vincula (art. 119.3 LGT)."},
+        {"scope": "LisDeferredPriceAccrualElection", "name": "tax_period_start_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Inicio del período impositivo calculado; permite comprobar que operation_accrual_date cae dentro del período antes de integrar la renta (ADR 078 §3)."}
+      ]
+    },
+    {
+      "id": "W4-IS-11",
+      "wave": "4",
+      "module_name": "Lis_non_deductible_expense_reversal",
+      "target_file": "src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_non_deductible_expense_reversal.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_non_deductible_expense_reversal_oracle.catala_en.md",
+      "articles": ["LIS 11"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "scopes": ["LisNonDeductibleExpenseReversal"],
+      "depends_on": ["W4-IS-03", "W4-IS-07"],
+      "launch": true,
+      "contract_state": "determinista_implementable",
+      "scope_states": [{"scope": "LisNonDeductibleExpenseReversal", "state": "determinista", "note": "Reparte por evidencia de origen, con salida discriminada y optional, tope R1 e invariantes R1–R7 (ADR 039 §3.2 y ADR 078 §5)."}],
+      "produces": [
+        {"scope": "LisNonDeductibleExpenseReversal", "name": "outcome", "type": "LisReversalOutcome"}
+      ],
+      "consumes": [
+        {"scope": "LisNonDeductibleExpenseReversal", "name": "reversals", "type": "list of LisExpenseReversal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Lista de reversiones con la clase de gasto y evidencia del origen; Lis_non_deductible_expenses.LisNonDeductibleExpenseClass se reutiliza desde W4-IS-03."}
+      ]
+    }
+  ]
+}

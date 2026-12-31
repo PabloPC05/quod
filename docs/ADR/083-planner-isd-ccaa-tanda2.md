@@ -1,6 +1,6 @@
 # ADR 083 · ISD autonómico de 2026, tanda 2
 
-**28 de diciembre de 2026 · Decisión del Planner.** El [fragmento de la tanda](../wave8_backlog/isd_ccaa_tanda2.json)
+**28 de diciembre de 2026 · Decisión del Planner.** El [fragmento de la tanda](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/wave8_backlog/isd_ccaa_tanda2.json)
 congela 53 módulos y 91 scopes para una familia residente que recibe una herencia, un seguro
 o una donación. La tabla del §8 identifica las interfaces. Quedan pendientes la implementación,
 el cálculo independiente del Oracle, la auditoría y los contrastes oficiales.
@@ -19,11 +19,11 @@ Aplicar [ADR 079 §§2–4](079-planner-sucesiones-itpajd-iivtnu.md) y
 [ADR 080 §6](080-planner-ip-autonomico-y-forales-vi-ss.md) en el siguiente orden.
 
 1. **Base individual.** En sucesiones recoger `IsdInheritanceTaxableBase.taxable_base`
-   de [W7-SUC-01](../wave7_backlog/isd_sucesiones.json), incluidos seguros acumulables una vez.
+   de [W7-SUC-01](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/wave7_backlog/isd_sucesiones.json), incluidos seguros acumulables una vez.
    Usar los componentes de W7-SUC-02 antes de sustituirlos. Restar a la base imponible las
    reducciones compatibles, con mínimo cero para la liquidable. Evitar sumar una mejora a
    una base estatal ya minorada. En donaciones partir de la calificación W5-ISD-01/02 y del
-   neto W5-ISD-03. Entregar a [W5-ISD-04](../wave5_backlog/isd_donaciones.json) las dos listas
+   neto W5-ISD-03. Entregar a [W5-ISD-04](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/wave5_backlog/isd_donaciones.json) las dos listas
    de `IsdDonationReduction`, con normativa regional aplicable. Su `taxable_base` es liquidable.
 2. **Selección.** Arts. 20 LISD y 48.1.a de la Ley 22/2009. Una mejora reemplaza el importe
    estatal de esa adquisición. Registrar ese importe en `replaced_state_reduction_amount`

@@ -1,30 +1,26 @@
 #!/usr/bin/env python3
-"""Fronteras de los umbrales y clases de entrada obligatorias de los backlogs de Quod.
+"""Fronteras de los umbrales y clases de entrada obligatorias de los contratos de Quod.
 
-Recorre todo lo que declara tickets —las fusiones de oleada ``docs/WAVE*_BACKLOG.json``, los
-fragmentos del Planner de todas las oleadas (``docs/wave2_backlog/``, ``docs/wave4_backlog/``,
-``docs/wave5_backlog/``, ``docs/wave6_backlog/``) y ``docs/bloque0_backlog.json``, todo por
-``backlog_fragments.py``, que es la única fuente de verdad sobre dónde están— y, por cada ticket,
-comprueba dos cosas independientes. Un ticket que vive a la vez en su fragmento y en la fusión se
-diagnostica una sola vez (índice por ``id``).
+Recorre los contratos de `contracts/*.json` (los localiza ``module_contracts.py``) y, por cada
+ticket, comprueba dos cosas independientes.
 
 **1. Fronteras de los umbrales en dinero** (``AGENTS.md`` §3). Por cada ticket
 con umbrales en dinero (``$…``), comprueba que sus ficheros de tests contienen los tres puntos
 de frontera de ``AGENTS.md`` §3: ``u - 0.01``, ``u`` y ``u + 0.01``. Los importes se normalizan
 a céntimos, de modo que ``$12,450``, ``$12,450.00``, ``$12450`` y ``$12,450,00`` cuentan igual.
-Todo lo que falte se informa como **WARNING**: el backlog declara umbrales que no son fronteras
+Todo lo que falte se informa como **WARNING**: el contrato declara umbrales que no son fronteras
 legales (edades, porcentajes, importes de referencia) y la cobertura exacta la decide el
 Test & Oracle al cerrar la oleada. ``$0`` se prueba en ``$0`` y ``$0.01``: el punto inferior
 sería un importe negativo, que no es una base liquidable.
 
 **2. Clases de entrada obligatorias** (``AGENTS.md`` §5). Un ticket puede
 declarar ``edge_classes`` con las clases cerradas de esta lista; cualquier otro nombre es un
-**ERROR** (la lista es cerrada, para que el Planner de la Oleada 2 no invente categorías):
+**ERROR** (la lista es cerrada, para que nadie invente categorías):
 
 - ``negative_money``: al menos un importe negativo literal (``-$1,234.56``).
 - ``zero_divisor``: al menos una ``definition <campo> equals`` con valor cero (``$0``, ``0`` o
   ``0.0``) sobre un campo cuyo nombre contiene una base, un divisor, un denominador, los
-  cotitulares o alguno de los divisores habituales de la Oleada 2 (``…base``, ``…divisor``,
+  cotitulares o alguno de los divisores habituales (``…base``, ``…divisor``,
   ``…denominator``, ``…cotitular…``, ``…sharing…``, ``…month…``, ``…day…``, ``…period…``,
   ``…member…``, ``…share…``), que es el denominador que hay que blindar antes de dividir. Un
   ticket puede añadir sus propios divisores con ``zero_divisor_fields`` (lista de palabras que
@@ -37,20 +33,17 @@ declarar ``edge_classes`` con las clases cerradas de esta lista; cualquier otro 
   que es donde se rompen los cómputos de plazos (ADR 003, divergencia D-2).
 
 Una falta de ``edge_classes`` es **ERROR** si el ticket declara ``edge_classes_strict: true``
-(estándar de la Oleada 2) y **WARNING** en caso contrario, para que un backlog en construcción
+(el estándar) y **WARNING** en caso contrario, para que un contrato en construcción
 pueda adoptar la regla sin bloquear la tanda. Un ticket sin ``edge_classes`` no se comprueba, y
-si no aparece ningún fichero de tickets la comprobación es un **ERROR**: sin backlog no hay nada
+si no aparece ningún fichero de tickets la comprobación es un **ERROR**: sin contrato no hay nada
 que verificar.
 
 **Tickets que van por delante del código.** Un ticket cuyo ``target_file`` todavía no existe o es
 un esqueleto sin código Catala no se comprueba: no puede llevar umbrales ni clases en unos tests
-que aún no existen. Se resume en un solo aviso por fragmento, con sus tickets, y el día que el
-módulo se implementa vuelve a exigirse. Eso es lo que permite leer los fragmentos del Planner de
-las oleadas 4, 5 y 6 —y los esqueletos que el cableado deja en la 2— sin bloquear la CI por un
-backlog que va por delante del código (``ADR 013``).
+que aún no existen. Se resume en un solo aviso por fichero y el día que el módulo se implementa
+vuelve a exigirse.
 
-**Ficheros de tests:** ``test_file`` (una ruta) se mantiene por compatibilidad con
-``docs/WAVE1_BACKLOG.json`` y ``test_files`` (lista) permite separar los tests del Coder y los
+**Ficheros de tests:** ``test_file`` (una ruta) y ``test_files`` (lista) permite separar los tests del Coder y los
 del Oracle. Si un ticket declara las dos claves, se comprueban todos los ficheros declarados: los
 umbrales en dinero se dan por cubiertos si el conjunto de importes de todos los ficheros cubre
 los tres puntos, y las clases de entrada se buscan en cualquiera de ellos.
@@ -72,11 +65,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
+import module_contracts  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
 
-BACKLOG_GLOB = "WAVE*_BACKLOG.json"
 
 MONEY_RE = re.compile(r"\$\s*(-?\d[\d.,]*)")
 
@@ -91,7 +83,7 @@ ZERO_DIVISOR_RE = re.compile(
     re.MULTILINE,
 )
 # El divisor también puede ser un campo de una estructura dentro de una lista
-# (`-- taxpayers_sharing_minimum: 0`), como en los mínimos por persona de la Oleada 2.
+# (`-- taxpayers_sharing_minimum: 0`), como en los mínimos por persona.
 ZERO_DIVISOR_FIELD_RE = re.compile(
     r"--[ \t]*([A-Za-z_]\w*)[ \t]*:[ \t]*" + ZERO_LITERAL + r"(?![\d.,])"
 )
@@ -111,7 +103,7 @@ ZERO_DIVISOR_FIELDS = (
     "share",
 )
 
-# Clave del backlog con la que un ticket añade divisores a los de por defecto.
+# Clave del contrato con la que un ticket añade divisores a los de por defecto.
 ZERO_DIVISOR_FIELDS_KEY = "zero_divisor_fields"
 
 EMPTY_LIST_RE = re.compile(r"\[\s*\]")
@@ -186,15 +178,6 @@ def test_file_amounts(path: Path) -> set[int]:
     return amounts
 
 
-def backlog_paths(root: Path) -> list[Path]:
-    """Todo fichero que declara tickets: fusiones, fragmentos de todas las oleadas y bloque 0.
-
-    Sin `backlog_fragments` los fragmentos de las oleadas 4, 5 y 6 y el bloque 0 quedaban sin
-    comprobar: declaraban umbrales y clases de entrada y nadie los miraba (`ADR 013`).
-    """
-    return backlog_fragments.ticket_source_paths(root)
-
-
 def module_has_code(text: str) -> bool:
     """El módulo tiene un bloque ```` ```catala ```` con código efectivo.
 
@@ -211,13 +194,13 @@ def module_has_code(text: str) -> bool:
     return False
 
 
-def pending_backlog(root: Path, ticket: dict) -> bool:
-    """El ticket todavía no tiene módulo implementado: el backlog va por delante del código.
+def pending_module(root: Path, ticket: dict) -> bool:
+    """El ticket todavía no tiene módulo implementado.
 
     Un ticket sin implementar no puede llevar sus umbrales ni sus clases de entrada en unos tests
     que todavía no existen, así que no se comprueba: se resume en un aviso por fragmento y vuelve
     a exigirse el día que el módulo se implementa. Un ticket sin `target_file` de módulo —los
-    backlogs de fase, los que solo tocan `sources/`— se sigue exigiendo como antes.
+    que solo tocan `sources/`— se sigue exigiendo como antes.
     """
     target = ticket.get("target_file")
     if not isinstance(target, str) or not target.strip().startswith("src/"):
@@ -369,7 +352,7 @@ def check_money_boundaries(
         warnings.append(
             f"{where}: fronteras incompletas en {', '.join(existing)}: falta "
             + ", ".join(dict.fromkeys(missing))
-            + f" (umbrales del backlog: {', '.join(money)})"
+            + f" (umbrales del contrato: {', '.join(money)})"
         )
         return False
     return True
@@ -412,7 +395,7 @@ def check_edge_classes(
     return True
 
 
-def check_backlog(
+def check_file(
     root: Path,
     path: Path,
     errors: list[str],
@@ -420,23 +403,19 @@ def check_backlog(
     stats: dict,
     seen: set[str],
 ) -> None:
-    """Comprueba los tickets de un fichero; `seen` evita diagnosticar dos veces el mismo ticket.
-
-    Un ticket vive a la vez en su fragmento del Planner y en la fusión de su oleada: sin el
-    índice por `id`, cada hueco saldría dos veces.
-    """
+    """Comprueba los tickets de un fichero; `seen` evita diagnosticar dos veces el mismo ticket."""
     rel = path.relative_to(root).as_posix()
     try:
-        backlog = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         errors.append(f"{rel} no es JSON válido: {exc}")
         return
-    if not isinstance(backlog, dict) or not isinstance(backlog.get("tickets"), list):
+    if not isinstance(data, dict) or not isinstance(data.get("tickets"), list):
         errors.append(f"{rel} no declara la lista 'tickets'")
         return
 
     pending: list[str] = []
-    for ticket in backlog["tickets"]:
+    for ticket in data["tickets"]:
         if not isinstance(ticket, dict):
             errors.append(f"{rel}: entrada de 'tickets' que no es un objeto JSON")
             continue
@@ -445,10 +424,10 @@ def check_backlog(
             continue
         if ticket_id:
             seen.add(ticket_id)
-        if pending_backlog(root, ticket):
+        if pending_module(root, ticket):
             # Sin módulo no hay tests donde buscar la evidencia: el hueco lo informa
-            # `check_repo.check_backlogs` (el fichero de tests declarado aún no existe) y aquí se
-            # resume para que se vea que el fragmento se ha leído.
+            # `check_repo.check_contract_files` (el fichero de tests declarado aún no existe) y aquí se
+            # resume para que se vea que el fichero se ha leído.
             pending.append(ticket_id or "?")
             stats["tickets_sin_modulo"] += 1
             continue
@@ -464,7 +443,7 @@ def check_backlog(
     if pending:
         warnings.append(
             f"{rel}: {len(pending)} ticket(s) sin módulo implementado en src/, así que sus "
-            f"umbrales y clases de entrada todavía no se pueden exigir (el backlog va por delante "
+            f"umbrales y clases de entrada todavía no se pueden exigir (el contrato va por delante "
             f"del código): {', '.join(pending)}"
         )
 
@@ -472,7 +451,7 @@ def check_backlog(
 def check_boundaries(root: Path, errors: list[str], warnings: list[str], *, stats: dict | None = None) -> None:
     started = time.perf_counter()
     counters = {
-        "backlogs": 0,
+        "files": 0,
         "tickets_sin_modulo": 0,
         "tickets_con_umbrales": 0,
         "tickets_fronteras_completas": 0,
@@ -480,21 +459,20 @@ def check_boundaries(root: Path, errors: list[str], warnings: list[str], *, stat
         "tickets_edge_classes_completas": 0,
     }
 
-    paths = backlog_paths(root)
+    paths = module_contracts.contract_paths(root)
     if not paths:
         errors.append(
-            f"No hay ningún backlog docs/{BACKLOG_GLOB} en docs/ "
-            "(falta al menos docs/WAVE1_BACKLOG.json): no hay umbrales de frontera que comprobar"
+            f"No hay ningún {module_contracts.CONTRACTS_GLOB}: no hay umbrales de frontera que comprobar"
         )
         if stats is not None:
             stats.update(counters)
             stats["segundos_fronteras"] = time.perf_counter() - started
         return
 
-    counters["backlogs"] = len(paths)
+    counters["files"] = len(paths)
     seen: set[str] = set()
     for path in paths:
-        check_backlog(root, path, errors, warnings, counters, seen)
+        check_file(root, path, errors, warnings, counters, seen)
 
     if stats is not None:
         stats.update(counters)
@@ -527,7 +505,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{stats.get('tickets_edge_classes_completas', 0)}/"
         f"{stats.get('tickets_con_edge_classes', 0)} tickets con sus clases de entrada cubiertas, "
         f"{stats.get('tickets_sin_modulo', 0)} sin módulo todavía, "
-        f"en {stats.get('backlogs', 0)} fichero(s) de tickets "
+        f"en {stats.get('files', 0)} fichero(s) de tickets "
         f"({stats.get('segundos_fronteras', 0.0):.2f}s)."
     )
     return 1 if errors else 0

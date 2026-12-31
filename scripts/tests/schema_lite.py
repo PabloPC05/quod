@@ -1,7 +1,6 @@
 """Validador mínimo de JSON Schema para los tests (solo biblioteca estándar).
 
-`scripts/collect_reports.validate` no resuelve `$ref` ni `if`/`then`, y `jsonschema` no está en el
-`python3` pelado de la puerta `repo-integrity`. Este validador cubre el subconjunto que usan
+`jsonschema` no está en el `python3` pelado de la puerta `repo-integrity`. Este validador cubre el subconjunto que usan
 `engine/schema/*.schema.json`: `$ref` local (`#/$defs/...`), `type`, `enum`, `const`, `required`,
 `properties`, `additionalProperties: false`, `items`, `minItems`, `maxItems`, `uniqueItems`,
 `minLength`, `minimum`, `pattern`, `anyOf`, `allOf`, `not` y `if`/`then`. Las palabras clave que no conoce se

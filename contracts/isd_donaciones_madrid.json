@@ -1,0 +1,161 @@
+{
+  "wave": "5",
+  "source_norm": "CCAA_MADRID",
+  "tickets": [
+    {
+      "id": "W5-ISD-MD-01",
+      "wave": 5,
+      "module_name": "Isd_madrid_relationship_assimilation",
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_relationship_assimilation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md",
+      "articles": ["Madrid 26"],
+      "boundary_thresholds": ["21 años"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IsdMadridRelationshipAssimilation", "name": "effective_relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup"},
+        {"scope": "IsdMadridRelationshipAssimilation", "name": "assimilation_applied", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IsdMadridRelationshipAssimilation", "name": "registered_de_fact_union_with_donor", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.1: la unión de hecho debe cumplir los requisitos de la Ley 11/2001, de 19 de diciembre, y estar inscrita en el Registro de Uniones de Hecho de la Comunidad de Madrid o en un registro análogo. La concurrencia y la inscripción se acreditan; el *scope* no las presume."},
+        {"scope": "IsdMadridRelationshipAssimilation", "name": "minor_under_guardianship_or_foster_care", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.2: menor vinculado al transmitente «por razón de tutela o acogimiento familiar en los términos previstos en la legislación civil aplicable»; el vínculo es un hecho acreditado del llamador."},
+        {"scope": "IsdMadridRelationshipAssimilation", "name": "donee_completed_age", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 20.2.a) de la Ley 29/1987: la edad cumplida del donatario a la fecha de la donación decide entre el grupo I y el grupo II de los descendientes y adoptados; se calcula con `Fiscal_types.CompletedAge` (ADR 002)."},
+        {"scope": "IsdMadridRelationshipAssimilation", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": "W5-ISD-05", "from_scope": "IsdMultiplierCoefficient", "from_name": "relationship_group", "status": "mismatch", "note": "Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."}
+      ]
+    },
+    {
+      "id": "W5-ISD-MD-02",
+      "wave": 5,
+      "module_name": "Isd_madrid_cash_donation_reduction",
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md",
+      "articles": ["Madrid 22 bis"],
+      "boundary_thresholds": ["$0", "$10,000.00", "$250,000.00", "100 %", "3 años", "1 año"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IsdMadridCashDonationReduction", "name": "cash_donation_reduction_applies", "type": "boolean"},
+        {"scope": "IsdMadridCashDonationReduction", "name": "cash_donation_reduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IsdMadridCashDonationReduction", "name": "donation_amount", "type": "money", "from": "W5-ISD-03", "from_scope": "IsdDonationTaxableBase", "from_name": "taxable_base", "status": null, "note": null},
+        {"scope": "IsdMadridCashDonationReduction", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": "W5-ISD-MD-01", "from_scope": "IsdMadridRelationshipAssimilation", "from_name": "effective_relationship_group", "status": null, "note": null},
+        {"scope": "IsdMadridCashDonationReduction", "name": "donee_is_second_degree_collateral_by_consanguinity", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22 bis.Uno: la reducción alcanza también al donatario que «sea un colateral de segundo grado por consanguinidad del donante». Ese grado es un grupo III del art. 20.2.a) —el texto lo admite por el grado y no por el grupo—, así que entra como hecho aparte del encuadramiento."},
+        {"scope": "IsdMadridCashDonationReduction", "name": "previous_reductions_to_same_donee_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22 bis.Uno, párrafo segundo: importe ya reducido por las donaciones del mismo donante al mismo donatario en los tres años anteriores al devengo, que consumen el límite antes de la donación actual. Exige el histórico de autoliquidaciones, que no está en `sources/`."},
+        {"scope": "IsdMadridCashDonationReduction", "name": "donation_destined_to_eligible_purpose_within_one_year", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22 bis.Dos: destino, dentro de un año, a vivienda habitual (definición de la disposición adicional vigésima tercera de la Ley 35/2006), a acciones y participaciones del art. 15 de este texto refundido o a bienes, servicios y derechos afectos a una empresa individual o negocio profesional del donatario. El destino se acredita."},
+        {"scope": "IsdMadridCashDonationReduction", "name": "destination_manifested_in_donation_deed", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22 bis.Tres, párrafo primero: «En el documento en que se formalice la donación deberá manifestarse el destino de las cantidades donadas»."},
+        {"scope": "IsdMadridCashDonationReduction", "name": "donation_formalized_in_public_deed", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22 bis.Tres, párrafo segundo: documento público cuando la base imponible supere 10.000 euros, computando las donaciones del mismo donante al mismo donatario de los tres años anteriores."},
+        {"scope": "IsdMadridCashDonationReduction", "name": "public_deed_formalized_after_voluntary_period", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22 bis.Tres, párrafo tercero: la elevación a público posterior a la finalización del período voluntario de declaración excluye la reducción."}
+      ]
+    },
+    {
+      "id": "W5-ISD-MD-03",
+      "wave": 5,
+      "module_name": "Isd_madrid_inter_vivos_business_reductions",
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md",
+      "articles": ["Madrid 22.Tres", "Madrid 22.Cuatro"],
+      "boundary_thresholds": ["$0", "99 %", "50 %", "5 %", "20 %", "5 años", "10 años", "4 años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "business_reduction_applies", "type": "boolean"},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "business_reduction", "type": "money"},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "shareholding_reduction_applies", "type": "boolean"},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "shareholding_reduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "business_net_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.3: «el valor neto de los bienes y derechos de las personas físicas necesarios para el desarrollo de su actividad, calculado conforme al artículo 11 de la Ley 19/1991»; el párrafo segundo de la letra b) extiende la reducción a los bienes comunes a ambos cónyuges. La Ley 19/1991 no está fijada en `sources/` y el valor entra ya calculado (ADR 021 §10)."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": "W5-ISD-MD-01", "from_scope": "IsdMadridRelationshipAssimilation", "from_name": "effective_relationship_group", "status": null, "note": null},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "donee_is_fourth_degree_collateral_by_consanguinity_or_affinity", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.1.a): la reducción alcanza a los grupos I, II y III «o [a quien] sea colateral de cuarto grado por consanguinidad o afinidad del donante»; el cuarto grado es un grupo IV y el texto lo admite por el grado."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "donor_exercised_activity_habitually_personally_and_directly", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.1.b): el donante ejerció la actividad «de forma habitual, personal y directa a la fecha de la donación»."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "donor_activity_income_exceeds_half_of_labour_and_economic_income", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.1.b): los rendimientos de la actividad deben representar «más del 50 por 100 de los rendimientos del trabajo y de actividades económicas» del donante, en el período del año de la donación o en el año natural anterior; el cociente se acredita con el IRPF y entra resuelto."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "donor_permanent_absolute_or_greater_disability", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.1.b), párrafo segundo: si el donante está «en situación de incapacidad permanente en grado de absoluta o gran invalidez» a la fecha del devengo, los requisitos de la letra b) los cumple cualquiera de las personas de la letra a)."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "requirements_met_by_person_in_letter_a", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.1.b), párrafo segundo: hecho acreditativo de que, en el caso de incapacidad del donante, una de las personas del párrafo a) cumple los requisitos de la letra b)."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "donee_keeps_assets_and_affectation_five_years", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.1.c): el donatario mantiene los bienes y derechos adquiridos durante los cinco años siguientes, con su afectación a una actividad económica."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "donee_has_labour_contract_with_ten_years_seniority", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.2.a): para los adquirentes del grupo IV distintos de los colaterales de cuarto grado, contrato laboral o de prestación de servicios vigente a la fecha de la donación con diez años de antigüedad."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "donee_exercised_director_functions_four_years", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.2.b): cuatro años ininterrumpidos de funciones de dirección inmediatamente anteriores a la donación."},
+        {"scope": "IsdMadridInterVivosBusinessReduction", "name": "taxpayer_opted_for_regional_reduction", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Tres.4: la reducción propia es incompatible con la del art. 20.6 de la Ley 29/1987 y la opción «deberá efectuarse dentro del plazo de presentación de la autoliquidación correspondiente a la donación». Sin opción, la reducción madrileña no se aplica."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "shares_value_affected_to_business_activity", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.3: la reducción alcanza al valor de las participaciones «en la parte que corresponda a la proporción existente entre los activos necesarios para el ejercicio de la actividad empresarial o profesional, minorados en el importe de las deudas derivadas de la misma, y el valor del patrimonio neto de la entidad», con la extensión del párrafo segundo a la tesorería y a los activos representativos de fondos propios y de cesión de capitales. Exige el balance de la entidad y entra ya calculado."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": "W5-ISD-MD-01", "from_scope": "IsdMadridRelationshipAssimilation", "from_name": "effective_relationship_group", "status": null, "note": null},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "donee_is_fourth_degree_collateral_by_consanguinity_or_affinity", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.1.a): los grupos I, II y III «o sea colateral de cuarto grado por consanguinidad o afinidad del donante»."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "donee_has_labour_contract_with_ten_years_seniority", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.2.a): contrato laboral o de prestación de servicios vigente con diez años de antigüedad, para el resto del grupo IV."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "donee_exercised_director_functions_four_years", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.2.b): cuatro años ininterrumpidos de funciones de dirección inmediatamente anteriores a la donación."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "donor_participation_at_least_five_percent_or_twenty_percent_with_family_group", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.1.b): participación del donante de al menos el 5 % individual o del 20 % con el grupo de parentesco."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "donor_or_family_member_exercises_director_functions_with_majority_income", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.1.c): el donante o una persona del grupo ejerce funciones de dirección con retribuciones superiores al 50 % de los rendimientos del trabajo y de actividades económicas."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "entity_main_activity_is_not_asset_management", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.1.d): la entidad no tiene por actividad principal la gestión de un patrimonio mobiliario o inmobiliario conforme al art. 4.Ocho.Dos.a) de la Ley 19/1991."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "donee_keeps_shares_five_years_and_entity_keeps_economic_activity", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.1.e): el donatario mantiene las participaciones cinco años y se conserva el carácter económico de la actividad de la entidad en los términos del art. 4.Ocho.Dos.a) de la Ley 19/1991."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "no_disposals_reducing_acquired_value_substantially", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.1.e), párrafo segundo: «no podrán realizarse actos de disposición y operaciones societarias que, directa o indirectamente, puedan dar lugar a una minoración sustancial del valor de la adquisición»."},
+        {"scope": "IsdMadridInterVivosShareholdingReduction", "name": "taxpayer_opted_for_regional_reduction", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 22.Cuatro.4: misma opción y misma incompatibilidad con el art. 20.6 de la Ley 29/1987 que en el apartado Tres."}
+      ]
+    },
+    {
+      "id": "W5-ISD-MD-04",
+      "wave": 5,
+      "module_name": "Isd_madrid_tariff_and_coefficient",
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md",
+      "articles": ["Madrid 23", "Madrid 24"],
+      "boundary_thresholds": ["$0", "$8,313.20", "$16,001.35", "$24,002.01", "$32,002.70", "$40,003.36", "$48,004.04", "$56,004.71", "$64,005.39", "$72,006.05", "$80,006.73", "$119,947.58", "$159,888.45", "$239,770.16", "$399,408.59", "$798,817.20", "$403,000.00", "$2,008,000.00", "$4,021,000.00", "7,65 %", "8,50 %", "9,35 %", "10,20 %", "11,05 %", "11,90 %", "12,75 %", "13,60 %", "14,45 %", "15,30 %", "16,15 %", "18,70 %", "21,25 %", "25,50 %", "29,75 %", "34 %", "1", "1,05", "1,10", "1,20", "1,5882", "1,6676", "1,7471", "1,9059", "2", "2,1", "2,2", "2,4"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IsdMadridTariff", "name": "applicable_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IsdMadridTariff", "name": "gross_tax", "type": "money"},
+        {"scope": "IsdMadridMultiplierCoefficient", "name": "multiplier_coefficient", "type": "decimal"},
+        {"scope": "IsdMadridMultiplierCoefficient", "name": "tax_with_multiplier", "type": "money"},
+        {"scope": "IsdMadridMultiplierCoefficient", "name": "excess_reduction", "type": "money"},
+        {"scope": "IsdMadridMultiplierCoefficient", "name": "tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IsdMadridTariff", "name": "taxable_base", "type": "money", "from": "W5-ISD-04", "from_scope": "IsdDonationTaxableBaseReductions", "from_name": "taxable_base", "status": null, "note": null},
+        {"scope": "IsdMadridMultiplierCoefficient", "name": "gross_tax", "type": "money", "from": "W5-ISD-MD-04", "from_scope": "IsdMadridTariff", "from_name": "gross_tax", "status": null, "note": null},
+        {"scope": "IsdMadridMultiplierCoefficient", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": "W5-ISD-MD-01", "from_scope": "IsdMadridRelationshipAssimilation", "from_name": "effective_relationship_group", "status": null, "note": null},
+        {"scope": "IsdMadridMultiplierCoefficient", "name": "preexisting_wealth", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 24.1: «en función de la cuantía del patrimonio preexistente», valorado conforme al Impuesto sobre el Patrimonio; es el mismo dato que consume el art. 22.3 del ISD y entra ya construido por el llamador."}
+      ]
+    },
+    {
+      "id": "W5-ISD-MD-05",
+      "wave": 5,
+      "module_name": "Isd_madrid_donation_bonification_and_liability",
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
+      "articles": ["Madrid 25.Dos"],
+      "boundary_thresholds": ["$0", "$1,000.00", "$10,000.00", "100 %", "99 %", "50 %", "3 años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IsdMadridInterVivosBonification", "name": "bonification_rate", "type": "decimal"},
+        {"scope": "IsdMadridInterVivosBonification", "name": "bonification_amount", "type": "money"},
+        {"scope": "IsdMadridInterVivosBonification", "name": "self_assessment_exempt", "type": "boolean"},
+        {"scope": "IsdMadridDonationTaxLiability", "name": "bonification_rate", "type": "decimal"},
+        {"scope": "IsdMadridDonationTaxLiability", "name": "bonification_amount", "type": "money"},
+        {"scope": "IsdMadridDonationTaxLiability", "name": "tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IsdMadridInterVivosBonification", "name": "taxable_base", "type": "money", "from": "W5-ISD-03", "from_scope": "IsdDonationTaxableBase", "from_name": "taxable_base", "status": null, "note": null},
+        {"scope": "IsdMadridInterVivosBonification", "name": "tax_liability_before_bonification", "type": "money", "from": "W5-ISD-MD-04", "from_scope": "IsdMadridMultiplierCoefficient", "from_name": "tax_liability", "status": null, "note": null},
+        {"scope": "IsdMadridInterVivosBonification", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": "W5-ISD-MD-01", "from_scope": "IsdMadridRelationshipAssimilation", "from_name": "effective_relationship_group", "status": null, "note": null},
+        {"scope": "IsdMadridInterVivosBonification", "name": "transaction_in_cash_or_article_12_assets", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 25.2.b), párrafo segundo: la exigencia de justificar el origen de los fondos se activa «cuando el negocio jurídico gratuito e inter vivos sea en metálico o en cualquiera de los bienes o derechos contemplados en el artículo 12 de la Ley 19/1991»."},
+        {"scope": "IsdMadridInterVivosBonification", "name": "source_of_funds_justified_and_manifested_in_deed", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 25.2.b), párrafo segundo: «la bonificación solo resultará aplicable cuando el origen de los fondos donados esté debidamente justificado, siempre que, además, se haya manifestado en el propio documento en que se formalice la transmisión el origen de dichos fondos»."},
+        {"scope": "IsdMadridInterVivosBonification", "name": "formalization_in_public_deed_required", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 25.2.b), párrafo tercero: el requisito de documento público se refiere a «los elementos patrimoniales cuyas transmisiones a título gratuito no requieren para su eficacia el otorgamiento de documento público»."},
+        {"scope": "IsdMadridInterVivosBonification", "name": "donation_formalized_in_public_deed", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 25.2.b), párrafo tercero: documento público cuando la base imponible supere 10.000 euros, computando los negocios del mismo donante al mismo donatario de los tres años anteriores."},
+        {"scope": "IsdMadridInterVivosBonification", "name": "public_deed_formalized_after_voluntary_period", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 25.2.b), párrafo cuarto: la elevación a público posterior al período voluntario de declaración excluye la bonificación."},
+        {"scope": "IsdMadridInterVivosBonification", "name": "proportion_of_assets_declared_in_self_assessment", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 25.2.b), párrafo segundo: las bonificaciones se aplican «exclusivamente, sobre la parte de la cuota que proporcionalmente corresponda a los bienes y derechos declarados por el sujeto pasivo». La proporción sale de la autoliquidación y entra como fracción en [0, 1] (ADR 003 §3.e.2)."},
+        {"scope": "IsdMadridDonationTaxLiability", "name": "tax_liability_before_bonification", "type": "money", "from": "W5-ISD-MD-04", "from_scope": "IsdMadridMultiplierCoefficient", "from_name": "tax_liability", "status": null, "note": null},
+        {"scope": "IsdMadridDonationTaxLiability", "name": "taxable_base", "type": "money", "from": "W5-ISD-03", "from_scope": "IsdDonationTaxableBase", "from_name": "taxable_base", "status": null, "note": null},
+        {"scope": "IsdMadridDonationTaxLiability", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": "W5-ISD-MD-01", "from_scope": "IsdMadridRelationshipAssimilation", "from_name": "effective_relationship_group", "status": null, "note": null}
+      ]
+    }
+  ]
+}

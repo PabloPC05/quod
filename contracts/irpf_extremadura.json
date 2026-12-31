@@ -1,0 +1,425 @@
+{
+  "wave": "2",
+  "ccaa": "extremadura",
+  "source_norm": "CCAA_EXTREMADURA",
+  "tickets": [
+    {
+      "id": "W2-EX-01",
+      "wave": 2,
+      "module_name": "Extremadura_scale",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_scale_oracle.catala_en.md",
+      "articles": ["Extremadura 1", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$20,200.00", "$24,200.00", "$35,200.00", "$60,000.00", "$80,200.00", "$99,200.00", "$120,200.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "7,75 %", "9,75 %", "16 %", "17,5 %", "21 %", "23,5 %", "24 %", "24,5 %", "25 %", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "ExtremaduraMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "ExtremaduraGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "ExtremaduraGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "ExtremaduraGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "ExtremaduraSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "ExtremaduraSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "ExtremaduraGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "ExtremaduraGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "ExtremaduraGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ExtremaduraMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "ExtremaduraGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ExtremaduraSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "ExtremaduraGrossTax", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ExtremaduraGrossTax", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "ExtremaduraGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "total_personal_and_family_allowance", "status": "mismatch", "note": "El art. 56.3 LIRPF forma el mínimo a efectos del gravamen autonómico sumando los mínimos de los arts. 57 a 60 e incrementándolos o disminuyéndolos en los importes aprobados por la Comunidad; Extremadura no ha aprobado ninguno, así que el importe es el mínimo estatal de W1-11 y solo el nombre del input difiere del de la salida del productor."},
+        {"scope": "ExtremaduraGrossTax", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "total_personal_and_family_allowance", "status": "mismatch", "note": "El art. 56.3 LIRPF forma el mínimo a efectos del gravamen autonómico sumando los mínimos de los arts. 57 a 60 e incrementándolos o disminuyéndolos en los importes aprobados por la Comunidad; Extremadura no ha aprobado ninguno, así que el importe es el mínimo estatal de W1-11 y solo el nombre del input difiere del de la salida del productor."},
+        {"scope": "ExtremaduraGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "ExtremaduraGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "ExtremaduraGrossTax", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado)."},
+        {"scope": "ExtremaduraGrossTax", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF)."}
+      ]
+    },
+    {
+      "id": "W2-EX-02",
+      "wave": 2,
+      "module_name": "Extremadura_employment_and_widowhood_deductions",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_employment_and_widowhood_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_employment_and_widowhood_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_employment_and_widowhood_deductions_oracle.catala_en.md",
+      "articles": ["Extremadura 2", "Extremadura 7"],
+      "boundary_thresholds": ["$12,000.00", "$300.00", "$30,000.00", "$55,000.00", "3.000 habitantes"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraEmploymentIncomeDeduction", "name": "employment_income_deduction", "type": "money"},
+        {"scope": "ExtremaduraWidowhoodDeduction", "name": "widowhood_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraWidowhoodDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraWidowhoodDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraWidowhoodDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraWidowhoodDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraWidowhoodDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraEmploymentIncomeDeduction", "name": "gross_employment_income", "type": "money", "from": "W1-02", "from_scope": "GrossEmploymentIncome", "from_name": "gross_employment_income"},
+        {"scope": "ExtremaduraEmploymentIncomeDeduction", "name": "other_net_income_and_imputed_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«La suma del resto de los rendimientos netos, ganancias y pérdidas patrimoniales e imputaciones de renta» (art. 2): agregado que aporta el llamador; ningún ticket publica esa suma ya practicada."}
+      ]
+    },
+    {
+      "id": "W2-EX-03",
+      "wave": 2,
+      "module_name": "Extremadura_birth_and_foster_deductions",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_birth_and_foster_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_birth_and_foster_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_birth_and_foster_deductions_oracle.catala_en.md",
+      "articles": ["Extremadura 3", "Extremadura 3 bis", "Extremadura 4"],
+      "boundary_thresholds": ["$30,000.00", "$55,000.00", "1 hijo", "2 hijos", "3 hijos", "183 días", "90 días", "3.000 habitantes"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraMultipleBirthDeduction", "name": "multiple_birth_deduction", "type": "money"},
+        {"scope": "ExtremaduraBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "ExtremaduraFosterCareDeduction", "name": "foster_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraMultipleBirthDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraMultipleBirthDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraMultipleBirthDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraMultipleBirthDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraMultipleBirthDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraBirthOrAdoptionDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraBirthOrAdoptionDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraMultipleBirthDeduction", "name": "children_count", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hijos nacidos o adoptados en el período impositivo en un parto o adopción múltiple (art. 3.1): dato acreditado del llamador."},
+        {"scope": "ExtremaduraBirthOrAdoptionDeduction", "name": "birth_or_adoption_ordinals", "type": "list of integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ordinal de cada hijo cuya deducción corresponde al ejercicio (art. 3 bis.1): el llamador incluye solo los hijos del año y de los dos siguientes y cuenta el ordinal entre los hijos del contribuyente."},
+        {"scope": "ExtremaduraFosterCareDeduction", "name": "foster_care_cohabitation_days", "type": "list of integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Días de convivencia con cada menor en régimen de acogimiento familiar temporal, permanente o de urgencia (art. 4): dato acreditado del llamador."}
+      ]
+    },
+    {
+      "id": "W2-EX-04",
+      "wave": 2,
+      "module_name": "Extremadura_care_deductions",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_care_deductions_oracle.catala_en.md",
+      "articles": ["Extremadura 5", "Extremadura 6"],
+      "boundary_thresholds": ["$30,000.00", "$55,000.00", "65 %", "3.000 habitantes"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["family_unit_child_care_expenses"],
+      "produces": [
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "disabled_relative_care_deduction", "type": "money"},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "child_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "disabled_relatives", "type": "list of ExtremaduraDisabledRelative", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendientes y descendientes con discapacidad con sus requisitos acreditados (art. 5.1): el llamador aporta la lista y el grado lo cruza con `Minimo_personal` (W1-11), que publica los mínimos por discapacidad."},
+        {"scope": "ExtremaduraDisabledRelativeCareDeduction", "name": "double_iprem", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Doble del IPREM del ejercicio (art. 5.1.c): el IPREM no está en sources/ y entra como dato del llamador; el Manual 2025 publica 16.800 euros para 2025."},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "child_care_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades satisfechas en el período por el contribuyente por el cuidado de hijos menores de hasta 14 años (art. 6.1): gasto ya atribuido por el llamador."},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "family_unit_child_care_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las cantidades satisfechas por todos los miembros de la unidad de convivencia (Manual práctico de Renta 2025, ejemplo del art. 6): se necesita para prorratear el límite de 400 euros. El llamador garantiza un valor positivo."},
+        {"scope": "ExtremaduraChildCareDeduction", "name": "requirements_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Arts. 6.1 a) a e): edad de los hijos a la fecha de devengo, alta de ambos progenitores, alta de la persona empleada del hogar o factura de la guardería y derecho al mínimo por descendientes."}
+      ]
+    },
+    {
+      "id": "W2-EX-05",
+      "wave": 2,
+      "module_name": "Extremadura_primary_housing_deductions",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_primary_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_primary_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_primary_housing_deductions_oracle.catala_en.md",
+      "articles": ["Extremadura 8", "Extremadura 9"],
+      "boundary_thresholds": ["$9,040.00", "$30,000.00", "$55,000.00", "36 años", "65 %", "3.000 habitantes", "75 kilómetros"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraYoungOrTerrorismVictimHousingDeduction", "name": "young_or_terrorism_victim_housing_deduction", "type": "money"},
+        {"scope": "ExtremaduraPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraYoungOrTerrorismVictimHousingDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraYoungOrTerrorismVictimHousingDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraYoungOrTerrorismVictimHousingDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraYoungOrTerrorismVictimHousingDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraYoungOrTerrorismVictimHousingDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraPrimaryResidenceRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraPrimaryResidenceRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraPrimaryResidenceRentDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraPrimaryResidenceRentDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraPrimaryResidenceRentDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraYoungOrTerrorismVictimHousingDeduction", "name": "housing_acquisition_or_rehabilitation_amounts", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades satisfechas en el período por la adquisición o rehabilitación, excluidos los intereses (art. 8.1 y 8.2): dato del llamador, con los conceptos de la normativa estatal de 2012 ya aplicados."},
+        {"scope": "ExtremaduraPrimaryResidenceRentDeduction", "name": "rent_amounts_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades satisfechas en el período en concepto de alquiler de la vivienda habitual (art. 9.1): dato del llamador."}
+      ]
+    },
+    {
+      "id": "W2-EX-06",
+      "wave": 2,
+      "module_name": "Extremadura_vacant_housing_and_rehabilitation_deductions",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_vacant_housing_and_rehabilitation_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_vacant_housing_and_rehabilitation_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_vacant_housing_and_rehabilitation_deductions_oracle.catala_en.md",
+      "articles": ["Extremadura 9 bis", "Extremadura 9 ter"],
+      "boundary_thresholds": ["$9,040.00", "$180,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraVacantHousingLeaseDeduction", "name": "vacant_housing_lease_deduction", "type": "money"},
+        {"scope": "ExtremaduraRuralRehabilitationForLeaseDeduction", "name": "rural_rehabilitation_for_lease_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraVacantHousingLeaseDeduction", "name": "net_reduced_rental_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Rendimiento neto reducido obtenido por el arrendamiento de la vivienda que estuvo en desuso, declarado por el contribuyente (art. 9 bis.1 y 9 bis.4): lo publica Real_estate_income (W1-04) como `net_real_estate_income` reducido; el llamador entrega la parte que corresponde a esas viviendas."},
+        {"scope": "ExtremaduraVacantHousingLeaseDeduction", "name": "requirements_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 9 bis.1 a) a e) y 9 bis.2: hechos acreditados del llamador."},
+        {"scope": "ExtremaduraRuralRehabilitationForLeaseDeduction", "name": "rehabilitation_investment_amounts", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades invertidas en el período en la rehabilitación, con el reparto por porcentaje de titularidad del art. 9 ter.4 y las subvenciones ya descontadas (art. 9 ter.2): dato del llamador."},
+        {"scope": "ExtremaduraRuralRehabilitationForLeaseDeduction", "name": "qualifying_days", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Días del período impositivo en que se cumplen los requisitos, incluidos los de oferta para el alquiler del art. 9 ter.1.e): dato acreditado del llamador."},
+        {"scope": "ExtremaduraRuralRehabilitationForLeaseDeduction", "name": "period_days", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Duración del período impositivo en días (365 o 366): el llamador la aporta y garantiza un valor positivo."}
+      ]
+    },
+    {
+      "id": "W2-EX-07",
+      "wave": 2,
+      "module_name": "Extremadura_school_materials_deduction",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_school_materials_deduction_oracle.catala_en.md",
+      "articles": ["Extremadura 10"],
+      "boundary_thresholds": ["$30,000.00", "$55,000.00", "6 años", "15 años", "3.000 habitantes"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraSchoolMaterialsDeduction", "name": "school_materials_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraSchoolMaterialsDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraSchoolMaterialsDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraSchoolMaterialsDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraSchoolMaterialsDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraSchoolMaterialsDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraSchoolMaterialsDeduction", "name": "descendants_birth_dates", "type": "list of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fechas de nacimiento de los hijos o descendientes por los que se tiene derecho al mínimo por descendientes (art. 10, párrafo segundo): el llamador filtra la lista de Minimo_personal (W1-11) y el scope aplica la edad escolar obligatoria."}
+      ]
+    },
+    {
+      "id": "W2-EX-08",
+      "wave": 2,
+      "module_name": "Extremadura_business_investment_deduction",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_business_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_business_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_business_investment_deduction_oracle.catala_en.md",
+      "articles": ["Extremadura 11"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraCompanyInvestmentDeduction", "name": "company_investment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraCompanyInvestmentDeduction", "name": "investment_amounts", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades invertidas en el ejercicio en la adquisición de acciones o participaciones sociales (art. 11.1): dato acreditado del llamador."},
+        {"scope": "ExtremaduraCompanyInvestmentDeduction", "name": "requirements_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11.2 a) a d): participación no superior al 40 %, mantenimiento tres años, domicilio y actividad económica en Extremadura con la plantilla exigida y escritura pública. Son hechos acreditados del llamador (ADR 003 §4.2)."}
+      ]
+    },
+    {
+      "id": "W2-EX-09",
+      "wave": 2,
+      "module_name": "Extremadura_rural_housing_deductions",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_rural_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_rural_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_rural_housing_deductions_oracle.catala_en.md",
+      "articles": ["Extremadura 11 bis", "Extremadura 11 quater"],
+      "boundary_thresholds": ["$180,000.00", "$9,040.00", "$1,000.00", "$30,000.00", "$55,000.00", "36 años", "3.000 habitantes", "1 de enero de 2022"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraRuralPrimaryResidenceDeduction", "name": "rural_primary_residence_deduction", "type": "money"},
+        {"scope": "ExtremaduraYoungMortgageInterestDeduction", "name": "young_mortgage_interest_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraYoungMortgageInterestDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraYoungMortgageInterestDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraYoungMortgageInterestDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraYoungMortgageInterestDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraYoungMortgageInterestDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraRuralPrimaryResidenceDeduction", "name": "housing_acquisition_or_rehabilitation_amounts", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades satisfechas en el período por la adquisición o rehabilitación de la vivienda (art. 11 bis.2): dato del llamador."},
+        {"scope": "ExtremaduraRuralPrimaryResidenceDeduction", "name": "public_subsidies_received", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Subvenciones de la Junta de Extremadura por la adquisición o rehabilitación de la vivienda, que minoran la base (art. 11 bis.1 y 11 bis.2)."},
+        {"scope": "ExtremaduraRuralPrimaryResidenceDeduction", "name": "acquisition_or_rehabilitation_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de adquisición o rehabilitación (art. 11 bis.1.b)."},
+        {"scope": "ExtremaduraRuralPrimaryResidenceDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho a 31 de diciembre del municipio de la vivienda (art. 11 bis.1.a): dato del llamador."},
+        {"scope": "ExtremaduraRuralPrimaryResidenceDeduction", "name": "patrimony_increase_verified", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11 bis.5: comprobación de la situación patrimonial del contribuyente."},
+        {"scope": "ExtremaduraYoungMortgageInterestDeduction", "name": "mortgage_interest_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Intereses satisfechos en el período por préstamos hipotecarios para financiar la adquisición de la vivienda habitual (art. 11 quater.1): dato del llamador."}
+      ]
+    },
+    {
+      "id": "W2-EX-10",
+      "wave": 2,
+      "module_name": "Extremadura_small_municipality_deduction",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_small_municipality_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_small_municipality_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_small_municipality_deduction_oracle.catala_en.md",
+      "articles": ["Extremadura 11 ter"],
+      "boundary_thresholds": ["$30,000.00", "$55,000.00", "3.000 habitantes"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "small_municipality_residence_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-EX-01", "from_scope": "ExtremaduraGrossTax", "from_name": "regional_gross_tax", "status": "pending", "note": "Cuota íntegra autonómica del art. 73 LIRPF: la publica el ticket W2-EX-01 de la misma tanda y el Integrador la encamina; el scope no puede depender de otro módulo de su tanda (docs/CATALA_1X_SPEC.md §7)."},
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "contributor_total_taxable_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Base liquidable total del contribuyente en tributación individual, para el reparto del art. 11 ter en conjunta (Manual 2025)."},
+        {"scope": "ExtremaduraSmallMunicipalityResidenceDeduction", "name": "family_unit_total_taxable_bases", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las bases liquidables totales de todos los contribuyentes de la unidad familiar en tributación individual: el llamador garantiza un valor positivo."}
+      ]
+    },
+    {
+      "id": "W2-EX-11",
+      "wave": 2,
+      "module_name": "Extremadura_patronage_donations_deduction",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_patronage_donations_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_patronage_donations_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_patronage_donations_deduction_oracle.catala_en.md",
+      "articles": ["Extremadura 11 quinquies"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraCulturalAndSportsPatronageDeduction", "name": "cultural_and_sports_patronage_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraCulturalAndSportsPatronageDeduction", "name": "cultural_entity_donations", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades donadas en el ejercicio a entidades con domicilio fiscal en Extremadura por las actividades del art. 11 quinquies.1: dato acreditado del llamador."},
+        {"scope": "ExtremaduraCulturalAndSportsPatronageDeduction", "name": "sports_sponsorship_donations", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades donadas para patrocinar a deportistas con domicilio fiscal en Extremadura (art. 11 quinquies.2)."},
+        {"scope": "ExtremaduraCulturalAndSportsPatronageDeduction", "name": "requirements_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11 quinquies.4 y 5: donaciones puras, simples e irrevocables formalizadas por escrito y no realizadas por socios, partícipes o familiares del beneficiario."}
+      ]
+    },
+    {
+      "id": "W2-EX-12",
+      "wave": 2,
+      "module_name": "Extremadura_relocation_deduction",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_relocation_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_relocation_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_relocation_deduction_oracle.catala_en.md",
+      "articles": ["Extremadura 11 sexies"],
+      "boundary_thresholds": ["36 años"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraRelocationDeduction", "name": "relocation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraRelocationDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-EX-01", "from_scope": "ExtremaduraGrossTax", "from_name": "regional_gross_tax", "status": "pending", "note": "Cuota íntegra autonómica del art. 73 LIRPF: la publica el ticket W2-EX-01 de la misma tanda y el Integrador la encamina."},
+        {"scope": "ExtremaduraRelocationDeduction", "name": "relocation_requirements_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11 sexies.1: traslado por causas familiares, personales o profesionales o que implique un gasto o una inversión de naturaleza no empresarial, y mantenimiento de la residencia durante tres años. El ámbito temporal (el año del traslado y los dos siguientes) lo controla el llamador, que solo pide la deducción en esos ejercicios."}
+      ]
+    },
+    {
+      "id": "W2-EX-13",
+      "wave": 2,
+      "module_name": "Extremadura_als_deductions",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_als_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_als_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_als_deductions_oracle.catala_en.md",
+      "articles": ["Extremadura 11 septies", "Extremadura 11 octies"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraAlsSubsidyDeduction", "name": "als_subsidy_deduction", "type": "money"},
+        {"scope": "ExtremaduraAlsPatientAndFamilyDeduction", "name": "als_patient_and_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraAlsSubsidyDeduction", "name": "als_subsidy_in_taxable_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cuantía de la subvención o ayuda pública de la Comunidad Autónoma de Extremadura a enfermos de ELA integrada en la base liquidable general (art. 11 septies): dato del llamador."},
+        {"scope": "ExtremaduraAlsSubsidyDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-EX-01", "from_scope": "ExtremaduraGeneralScale", "from_name": "regional_general_average_tax_rate", "status": "pending", "note": "Art. 74.2 LIRPF: tipo medio general autonómico que publica el ticket W2-EX-01 de la misma tanda; el Integrador lo encamina."},
+        {"scope": "ExtremaduraAlsPatientAndFamilyDeduction", "name": "taxpayer_diagnosed_with_als", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11 octies.1: contribuyente diagnosticado con esclerosis lateral amiotrófica."},
+        {"scope": "ExtremaduraAlsPatientAndFamilyDeduction", "name": "spouse_or_partner_diagnosed_with_als", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11 octies.2.a): cónyuge o pareja de hecho diagnosticado que conviva con el contribuyente o esté a su cargo."},
+        {"scope": "ExtremaduraAlsPatientAndFamilyDeduction", "name": "descendant_or_ascendant_diagnosed_with_als", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11 octies.2.b): descendiente o ascendiente diagnosticado que dé derecho a la aplicación del mínimo por descendiente o ascendiente."}
+      ]
+    },
+    {
+      "id": "W2-EX-14",
+      "wave": 2,
+      "module_name": "Extremadura_veterinary_expenses_deduction",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_veterinary_expenses_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_veterinary_expenses_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_veterinary_expenses_deduction_oracle.catala_en.md",
+      "articles": ["Extremadura 11 nonies"],
+      "boundary_thresholds": ["$30,000.00", "$55,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraVeterinaryExpensesDeduction", "name": "veterinary_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraVeterinaryExpensesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraVeterinaryExpensesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraVeterinaryExpensesDeduction", "name": "companion_animal_veterinary_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades satisfechas en el período por servicios veterinarios de animales de compañía (art. 11 nonies.1 y 4), con factura a nombre del contribuyente."},
+        {"scope": "ExtremaduraVeterinaryExpensesDeduction", "name": "assistance_dog_veterinary_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades satisfechas por servicios veterinarios vinculados a la tenencia de perros de asistencia o de perros de aviso de víctimas de violencia de género (art. 11 nonies.1 y 2.b)."}
+      ]
+    },
+    {
+      "id": "W2-EX-15",
+      "wave": 2,
+      "module_name": "Extremadura_deduction_limits",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_deduction_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_deduction_limits_oracle.catala_en.md",
+      "articles": ["Extremadura 12", "Extremadura 12 bis", "Extremadura 13"],
+      "boundary_thresholds": ["$30,000.00", "$55,000.00", "3.000 habitantes"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "applicable_income_limit", "type": "money"},
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "article_12_bis_applies", "type": "boolean"},
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "income_limit_met", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "municipality_population", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Población de derecho del municipio o entidad local menor de residencia habitual (art. 12 bis y, en el art. 9.2 y el art. 11 bis.1.a), del municipio de la vivienda): dato del llamador; ningún ticket lo publica."},
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo conforme a la Ley 40/2003 (art. 12 bis a): hecho acreditado del llamador."},
+        {"scope": "ExtremaduraDeductionsIncomeLimit", "name": "single_parent_with_two_children", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo por descendientes (art. 12 bis b): hecho acreditado del llamador."}
+      ]
+    },
+    {
+      "id": "W2-EX-16",
+      "wave": 2,
+      "module_name": "Extremadura_tax_liability",
+      "target_file": "src/ccaa/2026/extremadura/extremadura_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_extremadura_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_extremadura_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 73", "LIRPF 77", "Extremadura 12"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ExtremaduraTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ExtremaduraTaxLiability", "name": "regional_general_gross_tax", "type": "money", "from": "W2-EX-01", "from_scope": "ExtremaduraGrossTax", "from_name": "regional_general_gross_tax", "status": "pending", "note": "Cuota íntegra autonómica de la base general: la publica W2-EX-01 y el Integrador la encamina al cierre."},
+        {"scope": "ExtremaduraTaxLiability", "name": "regional_savings_gross_tax", "type": "money", "from": "W2-EX-01", "from_scope": "ExtremaduraGrossTax", "from_name": "regional_savings_gross_tax", "status": "pending", "note": "Cuota íntegra autonómica de la base del ahorro: la publica W2-EX-01."},
+        {"scope": "ExtremaduraTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."},
+        {"scope": "ExtremaduraTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones; ningún ticket puede publicarla porque se implementan en paralelo."}
+      ]
+    }
+  ]
+}

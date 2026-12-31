@@ -1,0 +1,231 @@
+{
+  "wave": "4",
+  "source_norm": "LIVA_37_1992",
+  "tickets": [
+    {
+      "id": "W4-IVR-01",
+      "wave": "4",
+      "module_name": "Iva_simplified_scope",
+      "target_file": "src/iva/2026/iva_simplified_scope.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_simplified_scope.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_simplified_scope_oracle.catala_en.md",
+      "articles": ["LIVA 122"],
+      "boundary_thresholds": ["$150,000.00", "$250,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaSimplifiedApplicability", "name": "exclusion_causes", "type": "list of IvaSimplifiedExclusionCause"},
+        {"scope": "IvaSimplifiedApplicability", "name": "applicable", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaSimplifiedApplicability", "name": "prior_year_income_from_general_activities", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: volumen de ingresos del año inmediato anterior para el conjunto de las actividades empresariales o profesionales excepto las agrícolas, forestales y ganaderas, ya elevado al año si la actividad se inició en ese año (art. 122.dos.2.º, párrafos segundo y último). La regla de elevación al año no está en el texto fijado y no se reconstruye. No se computan las subvenciones corrientes o de capital, las indemnizaciones, el IVA ni el recargo de equivalencia."},
+        {"scope": "IvaSimplifiedApplicability", "name": "prior_year_income_from_agricultural_activities", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: volumen de ingresos del año inmediato anterior para el conjunto de las actividades agrícolas, forestales y ganaderas que determine el Ministro (art. 122.dos.2.º, guion segundo, y RIVA 36.1.b).b'), que solo computa las operaciones anotables en los libros registro de los arts. 40.1, párrafo tercero, y 47.1 RIVA), ya elevado al año."},
+        {"scope": "IvaSimplifiedApplicability", "name": "prior_year_acquisitions_and_imports_excluding_fixed_assets", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: adquisiciones e importaciones de bienes y servicios del año inmediato anterior para el conjunto de las actividades, excluidas las relativas a elementos del inmovilizado y excluido el IVA (art. 122.dos.3.º y RIVA 36.1.f), ya elevadas al año."},
+        {"scope": "IvaSimplifiedApplicability", "name": "carries_out_activities_listed_by_the_ministerial_order", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la actividad está descrita en el artículo 37 RIVA y dentro de los límites que fije el Ministro para ella (RIVA 34.2.º), porque la Orden ministerial anual no está en `sources/`."}
+      ]
+    },
+    {
+      "id": "W4-IVR-02",
+      "wave": "4",
+      "module_name": "Iva_simplified_settlement",
+      "target_file": "src/iva/2026/iva_simplified_settlement.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_simplified_settlement.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md",
+      "articles": ["LIVA 123"],
+      "boundary_thresholds": ["$0", "1 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "deductible_input_vat", "type": "money"},
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "settlement_result", "type": "money"},
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "amount_to_be_paid", "type": "money"},
+        {"scope": "IvaSimplifiedInstalmentPayments", "name": "instalment_amount", "type": "money"},
+        {"scope": "IvaSimplifiedInstalmentPayments", "name": "final_declaration_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "accrued_vat_and_retail_surcharge_from_modules", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe total de las cuotas devengadas en concepto de IVA y del recargo de equivalencia por los índices, módulos y demás parámetros de la Orden ministerial anual (art. 123.uno.A), párrafo primero, y arts. 38.1 y 42 RIVA). La Orden no está en `sources/`: el texto fija el procedimiento, no los módulos ni sus cuantías."},
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "minimum_amount_fixed_by_the_minister", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe mínimo de las cuotas a ingresar para la actividad, que el Ministro «podrá establecer» en el procedimiento de cálculo (RIVA 38.1, párrafo segundo). Si la Orden del ejercicio no fija mínimo, el llamador pasa `$0` y el suelo no altera el resultado."},
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "input_vat_on_current_operations", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: cuotas soportadas o satisfechas por operaciones corrientes afectadas a esta actividad y no utilizadas en común en otras actividades del régimen, sin los servicios de la letra a) cuando la actividad se desarrolla en local determinado (art. 123.uno.A), párrafo segundo, y letra a)). No incluye el prorrateo de la letra c): ese lo calcula el módulo sobre `input_vat_on_common_acquisitions` (ADR 027 §4.2)."},
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "effective_use_share_of_common_acquisitions", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: proporción de utilización efectiva en la actividad de las adquisiciones comunes a varias actividades del régimen (art. 123.uno.A) c)); si no es posible el prorrateo, el precepto ordena imputarlas por partes iguales y el llamador pasa la fracción que corresponda."},
+        {"scope": "IvaSimplifiedInstalmentPayments", "name": "ministerial_instalment_share", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: parte del resultado anual que se ingresa a cuenta en cada una de las tres primeras declaraciones-liquidaciones, «calculado conforme al procedimiento que establezca el Ministro de Hacienda» (art. 39, párrafo primero, RIVA). No está en `sources/` y no se reconstruye."},
+        {"scope": "IvaSimplifiedAnnualSettlement", "name": "input_vat_on_common_acquisitions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: cuotas soportadas o satisfechas por las adquisiciones o importaciones de bienes y servicios utilizadas en común en varias actividades por las que el sujeto está acogido al régimen, que la letra c) prorratea (art. 123.uno.A) c)). El llamador no incluye en esta bolsa las cuotas de la letra a) (ADR 027 §4.2)."}
+      ]
+    },
+    {
+      "id": "W4-IVR-03",
+      "wave": "4",
+      "module_name": "Iva_agriculture_scope",
+      "target_file": "src/iva/2026/iva_agriculture_scope.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_agriculture_scope.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_agriculture_scope_oracle.catala_en.md",
+      "articles": ["LIVA 124", "LIVA 126", "LIVA 127"],
+      "boundary_thresholds": ["$250,000.00", "$150,000.00", "20 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaAgricultureApplicability", "name": "exclusion_causes", "type": "list of IvaAgricultureExclusionCause"},
+        {"scope": "IvaAgricultureApplicability", "name": "excluded", "type": "boolean"},
+        {"scope": "IvaAgricultureApplicability", "name": "applicable", "type": "boolean"},
+        {"scope": "IvaAgricultureApplicability", "name": "reentry_after_limits_not_exceeded", "type": "boolean"},
+        {"scope": "IvaAgricultureObjectiveScope", "name": "products_excluded_from_the_regime", "type": "boolean"},
+        {"scope": "IvaAgricultureObjectiveScope", "name": "activity_included_in_the_regime", "type": "boolean"},
+        {"scope": "IvaAgricultureObjectiveScope", "name": "accessory_services_included", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaAgricultureApplicability", "name": "regulation_operations_volume_limit", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe que el reglamento fija en 250.000 euros (RIVA 43.2.a) «salvo que la normativa reguladora del Impuesto sobre la Renta de las Personas Físicas estableciera otra cifra a efectos de la aplicación del método de estimación objetiva», en cuyo caso se está a esta última. El módulo no elige la cifra: la recibe."},
+        {"scope": "IvaAgricultureApplicability", "name": "prior_year_operations_volume", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe de las operaciones de las actividades comprendidas en el régimen durante el año inmediato anterior, computado con las reglas del art. 43.3 RIVA y elevado al año si la actividad se inició en ese año."},
+        {"scope": "IvaAgricultureApplicability", "name": "prior_year_acquisitions_and_imports", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: adquisiciones e importaciones de bienes y servicios del año inmediato anterior, excluido el IVA y excluido el inmovilizado (art. 124.dos.6.º y RIVA 43.2.c))."},
+        {"scope": "IvaAgricultureObjectiveScope", "name": "prior_year_accessory_services_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe del conjunto de los servicios accesorios prestados en el año inmediato anterior (art. 127.dos). El límite del 20 por ciento se compara en `decimal` contra `prior_year_main_operations_volume`."},
+        {"scope": "IvaAgricultureObjectiveScope", "name": "prior_year_main_operations_volume", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: volumen total de operaciones de las explotaciones agrícolas, forestales, ganaderas o pesqueras principales a las que resulte aplicable el régimen (art. 127.dos)."}
+      ]
+    },
+    {
+      "id": "W4-IVR-04",
+      "wave": "4",
+      "module_name": "Iva_agriculture_compensation",
+      "target_file": "src/iva/2026/iva_agriculture_compensation.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_agriculture_compensation.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_agriculture_compensation_oracle.catala_en.md",
+      "articles": ["LIVA 130", "LIVA 131", "LIVA 134"],
+      "boundary_thresholds": ["12 %", "10,5 %", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaAgricultureCompensation", "name": "compensation_amount", "type": "money"},
+        {"scope": "IvaAgricultureCompensationRefund", "name": "refund_obligor", "type": "IvaAgricultureCompensationRefundObligor"},
+        {"scope": "IvaAgricultureCompensationRefund", "name": "deductible_compensation", "type": "money"},
+        {"scope": "IvaAgricultureCompensationRefund", "name": "deduction_excluded", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaAgricultureCompensation", "name": "sale_price_of_the_products_or_services", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: precio de venta de los productos o de los servicios del art. 130.tres, con los tributos indirectos y los gastos accesorios cargados separadamente incluidos, para que el `scope` los excluya conforme al párrafo segundo del art. 130.cinco."},
+        {"scope": "IvaAgricultureCompensation", "name": "indirect_taxes_included_in_the_price", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe de los tributos indirectos que gravan la operación y que el art. 130.cinco, párrafo segundo, ordena no computar en la base de la compensación."},
+        {"scope": "IvaAgricultureCompensation", "name": "separately_charged_accessory_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: comisiones, embalajes, portes, transportes, seguros, financieros u otros gastos accesorios o complementarios cargados separadamente al adquirente (art. 130.cinco, párrafo segundo), con la misma exclusión."},
+        {"scope": "IvaAgricultureCompensation", "name": "market_value_of_the_products_or_services", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: valor de mercado de los productos entregados o de los servicios prestados en las operaciones realizadas sin contraprestación dineraria (art. 130.cinco, párrafo tercero)."},
+        {"scope": "IvaAgricultureCompensationRefund", "name": "compensation_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: compensación satisfecha al titular de la explotación, que el art. 134.uno permite deducir de las cuotas devengadas «del mismo modo que las cuotas soportadas deducibles»."}
+      ]
+    },
+    {
+      "id": "W4-IVR-05",
+      "wave": "4",
+      "module_name": "Iva_retail_trader",
+      "target_file": "src/iva/2026/iva_retail_trader.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_retail_trader.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_retail_trader_oracle.catala_en.md",
+      "articles": ["LIVA 148", "LIVA 149"],
+      "boundary_thresholds": ["80 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaRetailTraderCondition", "name": "eighty_percent_requirement_met", "type": "boolean"},
+        {"scope": "IvaRetailTraderCondition", "name": "retail_trader", "type": "boolean"},
+        {"scope": "IvaRetailTraderCondition", "name": "exclusion_causes", "type": "list of IvaRetailTraderExclusionCause"}
+      ],
+      "consumes": [
+        {"scope": "IvaRetailTraderCondition", "name": "sales_to_public_entities_or_final_consumers", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: suma de las contraprestaciones de las entregas del año precedente a la Seguridad Social, a sus entidades gestoras o colaboradoras o a quienes no tengan la condición de empresarios o profesionales (art. 149.uno.2.º)."},
+        {"scope": "IvaRetailTraderCondition", "name": "total_sales_of_those_goods", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: total de las entregas de esos mismos bienes durante el año precedente (art. 149.uno.2.º), con el que se compara el 80 por ciento."},
+        {"scope": "IvaRetailTraderCondition", "name": "goods_have_been_manufactured_elaborated_or_transformed", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: los bienes han sido sometidos a un proceso de fabricación, elaboración o manufactura por el propio sujeto pasivo o por terceros (art. 149.uno.1.º); RIVA 54 enumera las manipulaciones que no son transformación (clasificación y envasado, etiquetado, lavado, refrigeración o congelación de carnes y pescados, cortinas y visillos, adaptación de prendas), que el llamador debe descontar antes de responder."}
+      ]
+    },
+    {
+      "id": "W4-IVR-06",
+      "wave": "4",
+      "module_name": "Iva_retail_surcharge_subjection",
+      "target_file": "src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_retail_surcharge_subjection.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_retail_surcharge_subjection_oracle.catala_en.md",
+      "articles": ["LIVA 156", "LIVA 157", "LIVA 160"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaRetailSurchargeSubjection", "name": "surcharge_applies", "type": "boolean"},
+        {"scope": "IvaRetailSurchargeSubjection", "name": "surcharge_taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaRetailSurchargeSubjection", "name": "vat_taxable_base_of_the_operation", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Magnitud esperada del núcleo del IVA (Oleada 4C, tickets `W4-IVA-*`): la base imponible del Impuesto para la misma operación, porque el art. 160 ordena que la del recargo «será la misma que resulte para el Impuesto sobre el Valor Añadido». Mientras ese módulo no exista, entra como entrada del llamador y el `scope` no la reconstruye: la base del IVA es del núcleo, no del régimen especial."},
+        {"scope": "IvaRetailSurchargeSubjection", "name": "operation_class", "type": "IvaRetailSurchargeOperationClass", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: cuál de las tres operaciones del art. 156 se realiza (entrega a comerciante minorista que no sea sociedad mercantil, adquisición intracomunitaria o importación, o adquisición con inversión del sujeto pasivo del art. 84.uno.2.º)."}
+      ]
+    },
+    {
+      "id": "W4-IVR-07",
+      "wave": "4",
+      "module_name": "Iva_retail_surcharge_rate",
+      "target_file": "src/iva/2026/iva_retail_surcharge_rate.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_retail_surcharge_rate.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_retail_surcharge_rate_oracle.catala_en.md",
+      "articles": ["LIVA 161", "LIVA 162"],
+      "boundary_thresholds": ["5,2 %", "1,4 %", "0,50 %", "1,75 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaRetailSurchargeRate", "name": "surcharge_rate", "type": "decimal"},
+        {"scope": "IvaRetailSurchargeAmount", "name": "surcharge_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaRetailSurchargeRate", "name": "rate_class", "type": "IvaRetailSurchargeRateClass", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Magnitud esperada del núcleo del IVA (tickets `W4-IVA-*`): el apartado del art. 91 aplicable a la entrega —apartado uno, apartado dos o ninguno—, que es lo que decide entre el 1,4, el 0,50 y el 5,2 por ciento. El núcleo fija qué bienes están en cada apartado y con qué tipo; este `scope` no duplica esa tabla."},
+        {"scope": "IvaRetailSurchargeAmount", "name": "vat_taxable_base_of_the_operation", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Magnitud esperada del núcleo del IVA: la base imponible del Impuesto para la operación, que el art. 160 hace también base del recargo."}
+      ]
+    },
+    {
+      "id": "W4-IVR-08",
+      "wave": "4",
+      "module_name": "Iva_cash_basis_scope",
+      "target_file": "src/iva/2026/iva_cash_basis_scope.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_cash_basis_scope.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_cash_basis_scope_oracle.catala_en.md",
+      "articles": ["LIVA 163 decies", "LIVA 163 undecies", "LIVA 163 duodecies"],
+      "boundary_thresholds": ["$2,000,000.00", "$100,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaCashBasisApplicability", "name": "exclusion_causes", "type": "list of IvaCashBasisExclusionCause"},
+        {"scope": "IvaCashBasisApplicability", "name": "applicable", "type": "boolean"},
+        {"scope": "IvaCashBasisObjectiveScope", "name": "operation_covered_by_the_regime", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaCashBasisApplicability", "name": "prior_year_operations_volume", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: volumen de operaciones del año natural anterior, entendidas realizadas cuando se produce el devengo del IVA como si no se hubiera aplicado el régimen (art. 163 decies.cuatro), y elevado al año si la actividad se inició en ese año (apartado dos)."},
+        {"scope": "IvaCashBasisApplicability", "name": "cash_collections_from_the_same_recipient", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: cobros en efectivo respecto de un mismo destinatario durante el año natural, con el límite de 100.000 euros que concreta el art. 61 nonies, párrafo tercero, RIVA."},
+        {"scope": "IvaCashBasisObjectiveScope", "name": "operation_exclusion", "type": "optional of IvaCashBasisOperationExclusion", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la exclusión objetiva que concurra, si alguna (art. 163 duodecies.dos, letras a) a f)). `Absent` significa que la operación está cubierta por el régimen."}
+      ]
+    },
+    {
+      "id": "W4-IVR-09",
+      "wave": "4",
+      "module_name": "Iva_cash_basis_accrual",
+      "target_file": "src/iva/2026/iva_cash_basis_accrual.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_cash_basis_accrual.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_cash_basis_accrual_oracle.catala_en.md",
+      "articles": ["LIVA 163 terdecies", "LIVA 163 quinquiesdecies", "LIVA 163 sexiesdecies"],
+      "boundary_thresholds": ["$0", "4 años", "31 de diciembre del año inmediato posterior"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaCashBasisAccrual", "name": "vat_accrual_date", "type": "date"},
+        {"scope": "IvaCashBasisAccrual", "name": "vat_accrued_in_the_period", "type": "money"},
+        {"scope": "IvaCashBasisDeduction", "name": "deduction_right_date", "type": "date"},
+        {"scope": "IvaCashBasisDeduction", "name": "deductible_vat_in_the_period", "type": "money"},
+        {"scope": "IvaCashBasisDeduction", "name": "deduction_right_lapsed", "type": "boolean"},
+        {"scope": "IvaCashBasisRecipientDeduction", "name": "deduction_right_date", "type": "date"},
+        {"scope": "IvaCashBasisRecipientDeduction", "name": "deductible_vat_in_the_period", "type": "money"},
+        {"scope": "IvaCashBasisInsolvency", "name": "vat_accrued_on_the_insolvency_order_date", "type": "money"},
+        {"scope": "IvaCashBasisInsolvency", "name": "deductible_vat_on_the_insolvency_order_date", "type": "money"},
+        {"scope": "IvaCashBasisInsolvency", "name": "deduction_right_lapsed_before_the_insolvency", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaCashBasisAccrual", "name": "vat_rate_of_the_operation", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Magnitud esperada del núcleo del IVA (tickets `W4-IVA-*`): el tipo aplicable a la operación, que la repercusión del art. 163 terdecies.dos entiende producida en el momento del devengo diferido. El `scope` aplica el tipo al importe cobrado y no elige el tipo."},
+        {"scope": "IvaCashBasisAccrual", "name": "collection_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha del cobro total o parcial, que el art. 163 terdecies.uno exige acreditar. `Absent` = no se ha producido el cobro y el devengo se traslada al 31 de diciembre del año inmediato posterior a aquel en que se realizó la operación."},
+        {"scope": "IvaCashBasisDeduction", "name": "payment_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha del pago total o parcial del precio, que el art. 163 terdecies.tres.a) exige acreditar para el nacimiento del derecho a la deducción. `Absent` = el derecho nace el 31 de diciembre del año inmediato posterior a aquel en que se realizó la operación."},
+        {"scope": "IvaCashBasisInsolvency", "name": "insolvency_order_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha del auto de declaración del concurso del sujeto pasivo acogido o del destinatario de sus operaciones (art. 163 sexiesdecies)."}
+      ]
+    }
+  ]
+}

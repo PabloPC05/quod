@@ -91,7 +91,6 @@ LD_LIBRARY_PATH= nix develop --command bash -c '
   clerk test --backend ocaml && clerk test --backend python && clerk test --backend c &&
   clerk build'
 python3 scripts/check_repo.py
-python3 scripts/orchestrate_wave1.py verify-scope W1-XX
 ```
 
 ## 6. Trampas comprobadas en la Oleada 1 (Batch 1)
@@ -112,4 +111,4 @@ python3 scripts/orchestrate_wave1.py verify-scope W1-XX
 - Redefinir tipos o *scopes* de `Fiscal_types` / `Fiscal_math` (`TaxPeriod`, `CompletedAge`, `ResidenceTerritory`, `CommonRegimeAutonomousCommunity`, `FilingMode`, `DisabilityLevel`…). `AutonomousCommunity` ya no existe.
 - `> Using` de otro módulo de tu misma tanda: los datos que vengan de otro ticket entran como `input` con el nombre del glosario; la integración se hace en la tanda siguiente.
 - Modificar un solo carácter del texto del BOE copiado en el cuerpo Markdown.
-- Tocar `clerk.toml`, `docs/COVERAGE.md`, `docs/GLOSSARY.md`, `src/core/*` o cualquier archivo fuera de tu contrato. Los nombres nuevos se proponen en `docs/glossary_proposals/W1-XX.md`.
+- Tocar `clerk.toml`, `docs/COVERAGE.md`, `docs/GLOSSARY.md`, `src/core/*` o cualquier archivo fuera de tu contrato. Los nombres nuevos se proponen en la PR.

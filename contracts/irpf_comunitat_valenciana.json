@@ -1,0 +1,542 @@
+{
+  "wave": "2",
+  "ccaa": "comunitat_valenciana",
+  "source_norm": "CCAA_COMUNITAT_VALENCIANA",
+  "tickets": [
+    {
+      "id": "W2-CV-01",
+      "wave": 2,
+      "module_name": "Valencia_scale",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_scale_oracle.catala_en.md",
+      "articles": ["Valencia 2", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,000.00", "$22,000.00", "$32,000.00", "$42,000.00", "$52,000.00", "$62,000.00", "$72,000.00", "$100,000.00", "$150,000.00", "$200,000.00", "8,8 %", "11,7 %", "14,6 %", "17 %", "19,4 %", "21,9 %", "24,4 %", "26,1 %", "27,35 %", "28,35 %", "29,35 %", "$6,000.00", "$50,000.00", "$300,000.00", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "ValenciaMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "ValenciaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "ValenciaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "ValenciaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "ValenciaSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "ValenciaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "ValenciaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "ValenciaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "ValenciaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ValenciaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "ValenciaMinimumAllocation", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CV-02", "from_scope": "ValenciaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "ValenciaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ValenciaGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CV-02", "from_scope": "ValenciaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "ValenciaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "ValenciaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 58, 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "ValenciaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-CV-02",
+      "wave": 2,
+      "module_name": "Valencia_minimum",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_minimum_oracle.catala_en.md",
+      "articles": ["Valencia 2 bis"],
+      "boundary_thresholds": ["65 años", "75 años", "33 %", "65 %"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaTaxpayerAllowance", "name": "regional_taxpayer_personal_allowance", "type": "money"},
+        {"scope": "ValenciaDescendantsAllowance", "name": "regional_descendants_allowance", "type": "money"},
+        {"scope": "ValenciaAscendantsAllowance", "name": "regional_ascendants_allowance", "type": "money"},
+        {"scope": "ValenciaDisabilityAllowance", "name": "regional_contributor_disability_allowance", "type": "money"},
+        {"scope": "ValenciaDisabilityAllowance", "name": "regional_descendants_disability_allowance", "type": "money"},
+        {"scope": "ValenciaDisabilityAllowance", "name": "regional_ascendants_disability_allowance", "type": "money"},
+        {"scope": "ValenciaDisabilityAllowance", "name": "regional_disability_allowance", "type": "money"},
+        {"scope": "ValenciaPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaTaxpayerAllowance", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."},
+        {"scope": "ValenciaDescendantsAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants"},
+        {"scope": "ValenciaAscendantsAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants"},
+        {"scope": "ValenciaDisabilityAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants"},
+        {"scope": "ValenciaDisabilityAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants"}
+      ]
+    },
+    {
+      "id": "W2-CV-03",
+      "wave": 2,
+      "module_name": "Valencia_deduction_limits",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_deduction_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_deduction_limits_oracle.catala_en.md",
+      "articles": ["Valencia 4.Cuatro", "Valencia 4.Cinco", "Valencia 7"],
+      "boundary_thresholds": ["$27,000.00", "$30,000.00", "$44,000.00", "$47,000.00", "$31,000.00", "$35,000.00", "$54,000.00", "$58,000.00", "$60,000.00", "$72,000.00", "$78,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "general_income_limit_met", "type": "boolean"},
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "deduction_amount_coefficient", "type": "decimal"},
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "special_category_income_limit_met", "type": "boolean"},
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "special_category_deduction_coefficient", "type": "decimal"},
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "high_income_limit_met", "type": "boolean"},
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "high_income_deduction_coefficient", "type": "decimal"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "ValenciaDeductionsIncomeLimits", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CV-04",
+      "wave": 2,
+      "module_name": "Valencia_birth_and_foster_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_birth_and_foster_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_birth_and_foster_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.a"],
+      "boundary_thresholds": ["183 días", "1 año", "2 años"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["period_days", "taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "ValenciaFosterCareDeduction", "name": "foster_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaBirthOrAdoptionDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaBirthOrAdoptionDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaFosterCareDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaFosterCareDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-05",
+      "wave": 2,
+      "module_name": "Valencia_family_structure_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_family_structure_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_family_structure_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_family_structure_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.b", "Valencia 4.Uno.c", "Valencia 4.Uno.d"],
+      "boundary_thresholds": ["65 %", "33 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaMultipleBirthDeduction", "name": "multiple_birth_deduction", "type": "money"},
+        {"scope": "ValenciaDisabledChildBirthDeduction", "name": "disabled_child_birth_deduction", "type": "money"},
+        {"scope": "ValenciaLargeOrSingleParentFamilyDeduction", "name": "large_or_single_parent_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaMultipleBirthDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaMultipleBirthDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaDisabledChildBirthDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaDisabledChildBirthDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaLargeOrSingleParentFamilyDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaLargeOrSingleParentFamilyDeduction", "name": "special_category_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "special_category_income_limit_met"},
+        {"scope": "ValenciaLargeOrSingleParentFamilyDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaLargeOrSingleParentFamilyDeduction", "name": "special_category_deduction_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "special_category_deduction_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-06",
+      "wave": 2,
+      "module_name": "Valencia_childcare_and_reconciliation_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_childcare_and_reconciliation_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_childcare_and_reconciliation_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.e", "Valencia 4.Uno.f"],
+      "boundary_thresholds": ["3 años", "5 años", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["period_days", "month", "taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaChildcareDeduction", "name": "childcare_deduction", "type": "money"},
+        {"scope": "ValenciaWorkFamilyReconciliationDeduction", "name": "work_family_reconciliation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaChildcareDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaChildcareDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaWorkFamilyReconciliationDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaWorkFamilyReconciliationDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-07",
+      "wave": 2,
+      "module_name": "Valencia_disabled_and_ascendants_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.g", "Valencia 4.Uno.h"],
+      "boundary_thresholds": ["65 años", "75 años", "33 %", "65 %", "$8,000.00", "$1,800.00"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaDisabledTaxpayerDeduction", "name": "disabled_taxpayer_deduction", "type": "money"},
+        {"scope": "ValenciaAscendantsDeduction", "name": "ascendants_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaDisabledTaxpayerDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaDisabledTaxpayerDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaAscendantsDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaAscendantsDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaAscendantsDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."}
+      ]
+    },
+    {
+      "id": "W2-CV-08",
+      "wave": 2,
+      "module_name": "Valencia_household_employee_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_household_employee_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_household_employee_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_household_employee_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.i"],
+      "boundary_thresholds": ["5 años", "65 años", "75 años", "50 %", "$660.00", "$1,100.00", "$330.00", "$550.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaHouseholdEmployeeDeduction", "name": "household_employee_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaHouseholdEmployeeDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaHouseholdEmployeeDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-09",
+      "wave": 2,
+      "module_name": "Valencia_rental_income_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_rental_income_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_rental_income_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_rental_income_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.j"],
+      "boundary_thresholds": ["3 años", "5 %", "$3,300.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaRentalIncomeDeduction", "name": "rental_income_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CV-10",
+      "wave": 2,
+      "module_name": "Valencia_home_acquisition_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_home_acquisition_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.k", "Valencia 4.Uno.l", "Valencia 4.Uno.m"],
+      "boundary_thresholds": ["35 años", "5 %", "65 %", "33 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["imputation_years"],
+      "produces": [
+        {"scope": "ValenciaYoungFirstHomeDeduction", "name": "young_first_home_deduction", "type": "money"},
+        {"scope": "ValenciaDisabledHomeAcquisitionDeduction", "name": "disabled_home_acquisition_deduction", "type": "money"},
+        {"scope": "ValenciaPublicAidHomeDeduction", "name": "public_aid_home_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaYoungFirstHomeDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaYoungFirstHomeDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaDisabledHomeAcquisitionDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaDisabledHomeAcquisitionDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaPublicAidHomeDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-CV-01", "from_scope": "ValenciaGeneralScale", "from_name": "regional_general_average_tax_rate"}
+      ]
+    },
+    {
+      "id": "W2-CV-11",
+      "wave": 2,
+      "module_name": "Valencia_home_lease_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_home_lease_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_home_lease_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.n", "Valencia 4.Uno.ñ"],
+      "boundary_thresholds": ["35 años", "65 %", "33 %", "20 %", "25 %", "30 %", "10 %", "50 kilómetros", "$800.00", "$950.00", "$1,100.00", "$224.00"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["period_days", "taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaPrimaryResidenceLeaseDeduction", "name": "primary_residence_lease_deduction", "type": "money"},
+        {"scope": "ValenciaWorkRelocationLeaseDeduction", "name": "work_relocation_lease_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaPrimaryResidenceLeaseDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaPrimaryResidenceLeaseDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"},
+        {"scope": "ValenciaWorkRelocationLeaseDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaWorkRelocationLeaseDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-12",
+      "wave": 2,
+      "module_name": "Valencia_energy_installation_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_energy_installation_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_energy_installation_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_energy_installation_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.o"],
+      "boundary_thresholds": ["40 %", "20 %", "$8,800.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaEnergyInstallationDeduction", "name": "energy_installation_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CV-13",
+      "wave": 2,
+      "module_name": "Valencia_ecological_and_heritage_donations",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_ecological_and_heritage_donations_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.p", "Valencia 4.Uno.q"],
+      "boundary_thresholds": ["20 %", "25 %", "$250.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaEcologicalDonationsDeduction", "name": "ecological_donations_deduction", "type": "money"},
+        {"scope": "ValenciaHeritageDonationsDeduction", "name": "heritage_donations_deduction", "type": "money"},
+        {"scope": "ValenciaHeritageConservationDeduction", "name": "heritage_conservation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaHeritageDonationsDeduction", "name": "donations_base_limit", "type": "money", "from": "W2-CV-14", "from_scope": "ValenciaDonationsBaseLimit", "from_name": "donations_base_limit", "status": "pending", "note": "Art. 4.Dos: tope del 30 % de la base liquidable, que publica el ticket W2-CV-14; mientras no esté fusionado, lo aporta el llamador."},
+        {"scope": "ValenciaHeritageConservationDeduction", "name": "donations_base_limit", "type": "money", "from": "W2-CV-14", "from_scope": "ValenciaDonationsBaseLimit", "from_name": "donations_base_limit", "status": "pending", "note": "Art. 4.Dos: tope del 30 % de la base liquidable, que publica el ticket W2-CV-14; mientras no esté fusionado, lo aporta el llamador."}
+      ]
+    },
+    {
+      "id": "W2-CV-14",
+      "wave": 2,
+      "module_name": "Valencia_cultural_patronage_donations",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_cultural_patronage_donations.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_cultural_patronage_donations_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.r", "Valencia 4.Uno.s", "Valencia 4.Dos"],
+      "boundary_thresholds": ["20 %", "25 %", "30 %", "$250.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaValencianLanguageDonationsDeduction", "name": "valencian_language_donations_deduction", "type": "money"},
+        {"scope": "ValenciaCulturalPatronageDonationsDeduction", "name": "cultural_patronage_donations_deduction", "type": "money"},
+        {"scope": "ValenciaDonationsBaseLimit", "name": "donations_base_limit", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaValencianLanguageDonationsDeduction", "name": "donations_base_limit", "type": "money", "from": "W2-CV-14", "from_scope": "ValenciaDonationsBaseLimit", "from_name": "donations_base_limit", "note": "Mismo módulo: el tope del art. 4.Dos lo publica el único scope del apartado Dos."},
+        {"scope": "ValenciaCulturalPatronageDonationsDeduction", "name": "donations_base_limit", "type": "money", "from": "W2-CV-14", "from_scope": "ValenciaDonationsBaseLimit", "from_name": "donations_base_limit", "note": "Mismo módulo: el tope del art. 4.Dos lo publica el único scope del apartado Dos."},
+        {"scope": "ValenciaDonationsBaseLimit", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ValenciaDonationsBaseLimit", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-CV-15",
+      "wave": 2,
+      "module_name": "Valencia_housing_loan_cost_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_housing_loan_cost_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_housing_loan_cost_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_housing_loan_cost_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.u"],
+      "boundary_thresholds": ["50 %", "360 días"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaHousingLoanCostDeduction", "name": "housing_loan_cost_increase_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaHousingLoanCostDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaHousingLoanCostDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-16",
+      "wave": 2,
+      "module_name": "Valencia_school_materials_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_school_materials_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.v"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["period_days", "taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaSchoolMaterialsDeduction", "name": "school_materials_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaSchoolMaterialsDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaSchoolMaterialsDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-17",
+      "wave": 2,
+      "module_name": "Valencia_home_works_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_home_works_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_home_works_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_home_works_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.w"],
+      "boundary_thresholds": ["20 %", "50 %", "33 %", "$5,500.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["ownership"],
+      "produces": [
+        {"scope": "ValenciaHomeWorksDeduction", "name": "home_works_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaHomeWorksDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaHomeWorksDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-18",
+      "wave": 2,
+      "module_name": "Valencia_cultural_and_music_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_cultural_and_music_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_cultural_and_music_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.x", "Valencia 4.Uno.ae"],
+      "boundary_thresholds": ["21 %", "$50,000.00", "$165.00", "$60,000.00", "$72,000.00", "$78,000.00", "$150.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaCulturalVoucherDeduction", "name": "cultural_voucher_deduction", "type": "money"},
+        {"scope": "ValenciaMusicalEducationDeduction", "name": "musical_education_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaMusicalEducationDeduction", "name": "high_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "high_income_limit_met"},
+        {"scope": "ValenciaMusicalEducationDeduction", "name": "high_income_deduction_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "high_income_deduction_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-19",
+      "wave": 2,
+      "module_name": "Valencia_electric_vehicle_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_electric_vehicle_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_electric_vehicle_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_electric_vehicle_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.y"],
+      "boundary_thresholds": ["10 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaElectricVehicleDeduction", "name": "electric_vehicle_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaElectricVehicleDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaElectricVehicleDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-20",
+      "wave": 2,
+      "module_name": "Valencia_business_investment_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_business_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_business_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.z"],
+      "boundary_thresholds": ["30 %", "15 %", "10 %", "$6,600.00", "$15,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaBusinessInvestmentDeduction", "name": "business_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CV-21",
+      "wave": 2,
+      "module_name": "Valencia_depopulation_residence_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_depopulation_residence_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_depopulation_residence_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_depopulation_residence_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.aa", "Valencia 4.Sexto"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaDepopulationResidenceDeduction", "name": "depopulation_residence_deduction", "type": "money"},
+        {"scope": "ValenciaDepopulationResidenceDeduction", "name": "depopulation_descendant_increment", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CV-22",
+      "wave": 2,
+      "module_name": "Valencia_health_and_sport_deductions",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_health_and_sport_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_health_and_sport_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_health_and_sport_deductions_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.ac", "Valencia 4.Uno.ad"],
+      "boundary_thresholds": ["30 %", "50 %", "100 %", "65 años", "75 años", "33 %", "65 %", "$100.00", "$150.00", "$54,000.00", "$60,000.00", "$72,000.00", "$78,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing"],
+      "produces": [
+        {"scope": "ValenciaHealthExpensesDeduction", "name": "health_expenses_deduction", "type": "money"},
+        {"scope": "ValenciaSportDeduction", "name": "sport_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaHealthExpensesDeduction", "name": "high_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "high_income_limit_met"},
+        {"scope": "ValenciaHealthExpensesDeduction", "name": "high_income_deduction_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "high_income_deduction_coefficient"},
+        {"scope": "ValenciaSportDeduction", "name": "high_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "high_income_limit_met"},
+        {"scope": "ValenciaSportDeduction", "name": "high_income_deduction_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "high_income_deduction_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-23",
+      "wave": 2,
+      "module_name": "Valencia_fertility_treatment_deduction",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_fertility_treatment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_fertility_treatment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_fertility_treatment_deduction_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.ab"],
+      "boundary_thresholds": ["40 años", "45 años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaFertilityTreatmentDeduction", "name": "fertility_treatment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaFertilityTreatmentDeduction", "name": "general_income_limit_met", "type": "boolean", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "general_income_limit_met"},
+        {"scope": "ValenciaFertilityTreatmentDeduction", "name": "deduction_amount_coefficient", "type": "decimal", "from": "W2-CV-03", "from_scope": "ValenciaDeductionsIncomeLimits", "from_name": "deduction_amount_coefficient"}
+      ]
+    },
+    {
+      "id": "W2-CV-24",
+      "wave": 2,
+      "module_name": "Valencia_tax_liability",
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_tax_liability_oracle.catala_en.md",
+      "articles": ["Valencia 4.Uno.t", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["10 %", "$30,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "ValenciaTaxLiability", "name": "regional_multi_descendant_deduction", "type": "money"},
+        {"scope": "ValenciaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "ValenciaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "ValenciaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "ValenciaTaxLiability", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "ValenciaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ValenciaTaxLiability", "name": "general_base_regional_gross_tax", "type": "money", "from": "W2-CV-01", "from_scope": "ValenciaGrossTax", "from_name": "regional_general_gross_tax"},
+        {"scope": "ValenciaTaxLiability", "name": "savings_base_regional_gross_tax", "type": "money", "from": "W2-CV-01", "from_scope": "ValenciaGrossTax", "from_name": "regional_savings_gross_tax"},
+        {"scope": "ValenciaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CV-02", "from_scope": "ValenciaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "ValenciaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "ValenciaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."},
+        {"scope": "ValenciaTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones de esta oleada, igual que Filing_obligation_and_modelo100 encadena los módulos de la Oleada 1; ningún ticket de la tanda puede publicarla porque se implementan en paralelo."},
+        {"scope": "ValenciaTaxLiability", "name": "additional_provision_48_deduction_imputed_to_regional_quota", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Disposición adicional 48.ª LIRPF: la parte de la deducción de la casilla 0566 imputada a la cuota autonómica. Ningún ticket de la Oleada 1 publica todavía ese reparto (la DA 48.ª minora la cuota íntegra estatal y autonómica «por partes iguales» una vez practicadas las deducciones del art. 77), así que entra del llamador; el Integrador la conectará cuando cablee la liquidación estatal (ADR 005 §15)."}
+      ]
+    }
+  ]
+}

@@ -62,7 +62,7 @@ salida ilegible) tampoco se cuenta como mutante detectado: es un fallo del arné
 
 `no_tests` es el quinto: un mutante que deja el fichero de tests en **cero casos ejecutados** no es
 un sobreviviente, es un fichero que ya no corre, el veneno de `ADR 007 §17`. Falla la puerta y no
-se puede confundir con un «cero fallos» (`docs/WAVE2C_SAFETY_NET.md` §6).
+se puede confundir con un «cero fallos».
 
 Separar `invalid` de `survived` es lo que evita el error clásico de las herramientas de mutación: un
 operador que solo produce ruido sintáctico inflaría la puntuación si contara como detectado. El

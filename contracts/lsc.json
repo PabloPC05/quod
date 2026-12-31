@@ -1,0 +1,273 @@
+{
+  "wave": "4",
+  "source_norm": "LSC_1_2010",
+  "tickets": [
+    {
+      "id": "W4-LSC-01",
+      "wave": "4",
+      "module_name": "Lsc_minimum_capital",
+      "target_file": "src/lsc/2026/lsc_minimum_capital.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_minimum_capital.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_minimum_capital_oracle.catala_en.md",
+      "articles": ["LSC 4", "LSC 5"],
+      "boundary_thresholds": ["$0", "$1.00", "$3,000.00", "$60,000.00", "20 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LscMinimumShareCapital", "name": "minimum_share_capital", "type": "money"},
+        {"scope": "LscCapitalBelowLegalMinimum", "name": "capital_below_legal_minimum", "type": "boolean"},
+        {"scope": "LscSubMinimumCapitalRules", "name": "sub_minimum_capital_rules_apply", "type": "boolean"},
+        {"scope": "LscSubMinimumCapitalRules", "name": "mandatory_reserve_endowment", "type": "money"},
+        {"scope": "LscSubMinimumCapitalRules", "name": "partners_solidary_liability_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LscMinimumShareCapital", "name": "is_limited_liability_company", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Tipo social: la sociedad de responsabilidad limitada se rige por el art. 4.1 y la anónima por el art. 4.2. El tipo social lo declara el llamador; la LSC no lo deduce de ningún dato económico."},
+        {"scope": "LscCapitalBelowLegalMinimum", "name": "subscribed_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital suscrito que figura en la escritura de constitución o de modificación (art. 5)."},
+        {"scope": "LscCapitalBelowLegalMinimum", "name": "minimum_share_capital", "type": "money", "from": "W4-LSC-01", "from_scope": "LscMinimumShareCapital", "from_name": "minimum_share_capital", "status": "pending", "note": "Capital mínimo legal del art. 4, que publica `LscMinimumShareCapital.minimum_share_capital`."},
+        {"scope": "LscCapitalBelowLegalMinimum", "name": "consequence_of_legal_compliance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el art. 5 exceptúa la reducción que sea «consecuencia del cumplimiento de una ley»."},
+        {"scope": "LscSubMinimumCapitalRules", "name": "is_limited_liability_company", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Tipo social (art. 4.1)."},
+        {"scope": "LscSubMinimumCapitalRules", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social del balance (art. 4.1, párrafo segundo)."},
+        {"scope": "LscSubMinimumCapitalRules", "name": "profit_of_the_year", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Beneficio del ejercicio: magnitud contable del llamador (el Código de Comercio y el PGC no están fijados en `sources/`)."},
+        {"scope": "LscSubMinimumCapitalRules", "name": "legal_reserve_balance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Saldo de la reserva legal a la fecha del acuerdo de aplicación del resultado."},
+        {"scope": "LscSubMinimumCapitalRules", "name": "equity_insufficient_to_meet_social_obligations", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el art. 4.1, párrafo cuarto, exige que «el patrimonio de la sociedad fuera insuficiente para atender el pago de las obligaciones sociales» en la liquidación."}
+      ]
+    },
+    {
+      "id": "W4-LSC-02",
+      "wave": "4",
+      "module_name": "Lsc_legal_reserve",
+      "target_file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_legal_reserve.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_legal_reserve_oracle.catala_en.md",
+      "articles": ["LSC 274", "LSC 326"],
+      "boundary_thresholds": ["$0", "10 %", "20 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LscLegalReserveEndowment", "name": "legal_reserve_endowment", "type": "money"},
+        {"scope": "LscLegalReserveEndowment", "name": "legal_reserve_ceiling", "type": "money"},
+        {"scope": "LscLegalReserveEndowment", "name": "legal_reserve_reaches_ceiling", "type": "boolean"},
+        {"scope": "LscLegalReserveAvailability", "name": "legal_reserve_within_ceiling", "type": "boolean"},
+        {"scope": "LscLegalReserveAvailability", "name": "available_reserves_required", "type": "money"},
+        {"scope": "LscLegalReserveAvailability", "name": "legal_reserve_usable_for_losses", "type": "money"},
+        {"scope": "LscLegalReserveAfterCapitalReduction", "name": "legal_reserve_required_after_reduction", "type": "money"},
+        {"scope": "LscLegalReserveAfterCapitalReduction", "name": "legal_reserve_condition_met", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LscLegalReserveEndowment", "name": "profit_of_the_year", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Beneficio del ejercicio del balance aprobado (art. 273.1)."},
+        {"scope": "LscLegalReserveEndowment", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social a la fecha del acuerdo (art. 274.1)."},
+        {"scope": "LscLegalReserveEndowment", "name": "legal_reserve_balance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Saldo de la reserva legal antes de la dotación del ejercicio (art. 274.1)."},
+        {"scope": "LscLegalReserveAvailability", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social (art. 274.1, límite del veinte por ciento)."},
+        {"scope": "LscLegalReserveAvailability", "name": "legal_reserve_balance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Saldo de la reserva legal (art. 274.2)."},
+        {"scope": "LscLegalReserveAvailability", "name": "available_reserves", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Reservas de libre disposición distintas de la legal, con su saldo contable (art. 274.2)."},
+        {"scope": "LscLegalReserveAvailability", "name": "losses_to_be_offset", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Pérdidas a compensar con cargo a reservas (art. 274.2)."},
+        {"scope": "LscLegalReserveAfterCapitalReduction", "name": "new_share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital ya reducida (art. 326)."},
+        {"scope": "LscLegalReserveAfterCapitalReduction", "name": "legal_reserve_balance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Saldo de la reserva legal tras la reducción (art. 326)."}
+      ]
+    },
+    {
+      "id": "W4-LSC-03",
+      "wave": "4",
+      "module_name": "Lsc_dividend_distribution",
+      "target_file": "src/lsc/2026/lsc_dividend_distribution.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_dividend_distribution.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_dividend_distribution_oracle.catala_en.md",
+      "articles": ["LSC 273", "LSC 275"],
+      "boundary_thresholds": ["$0", "0 %", "100 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LscDividendDistributionLimit", "name": "distributable_profit", "type": "money"},
+        {"scope": "LscDividendDistributionLimit", "name": "profit_applied_to_prior_years_losses", "type": "money"},
+        {"scope": "LscDividendDistributionLimit", "name": "net_assets_after_distribution", "type": "money"},
+        {"scope": "LscResearchAndDevelopmentDistributionLimit", "name": "available_reserves_required", "type": "money"},
+        {"scope": "LscResearchAndDevelopmentDistributionLimit", "name": "distribution_permitted", "type": "boolean"},
+        {"scope": "LscDividendDistribution", "name": "partner_dividend", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LscDividendDistributionLimit", "name": "profit_of_the_year", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Beneficio del ejercicio del balance aprobado (art. 273.1 y 273.2)."},
+        {"scope": "LscDividendDistributionLimit", "name": "freely_disposable_reserves", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Reservas de libre disposición del balance (art. 273.2)."},
+        {"scope": "LscDividendDistributionLimit", "name": "legal_reserve_endowment", "type": "money", "from": "W4-LSC-02", "from_scope": "LscLegalReserveEndowment", "from_name": "legal_reserve_endowment", "status": "pending", "note": "Dotación obligatoria de la reserva legal, que es una de «las atenciones previstas por la ley» del art. 273.2 y que publica `LscLegalReserveEndowment.legal_reserve_endowment` (W4-LSC-02)."},
+        {"scope": "LscDividendDistributionLimit", "name": "net_assets", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor del patrimonio neto según el balance aprobado (art. 273.2). Es una magnitud contable del llamador: el Código de Comercio y el PGC no están fijados en `sources/`."},
+        {"scope": "LscDividendDistributionLimit", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social (art. 273.2)."},
+        {"scope": "LscDividendDistributionLimit", "name": "prior_years_losses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Pérdidas de ejercicios anteriores pendientes de compensación (art. 273.2, párrafo segundo)."},
+        {"scope": "LscDividendDistributionLimit", "name": "profit_directly_recognised_in_net_assets", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Beneficios imputados directamente al patrimonio neto», que el art. 273.2 declara no distribuibles."},
+        {"scope": "LscResearchAndDevelopmentDistributionLimit", "name": "research_and_development_assets", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Saldo de «los gastos de investigación y desarrollo que figuren en el activo del balance» (art. 273.3). Magnitud contable del llamador."},
+        {"scope": "LscResearchAndDevelopmentDistributionLimit", "name": "available_reserves", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Reservas disponibles del balance (art. 273.3)."},
+        {"scope": "LscDividendDistribution", "name": "distributed_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe acordado a repartir (art. 275)."},
+        {"scope": "LscDividendDistribution", "name": "is_limited_liability_company", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Tipo social: art. 275.1 frente a art. 275.2."},
+        {"scope": "LscDividendDistribution", "name": "partner_share_in_share_capital", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Participación del socio en el capital social (art. 275.1), como fracción."},
+        {"scope": "LscDividendDistribution", "name": "partner_paid_in_share", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Proporción del capital desembolsado por el accionista (art. 275.2), como fracción."}
+      ]
+    },
+    {
+      "id": "W4-LSC-04",
+      "wave": "4",
+      "module_name": "Lsc_interim_dividend",
+      "target_file": "src/lsc/2026/lsc_interim_dividend.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_interim_dividend.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_interim_dividend_oracle.catala_en.md",
+      "articles": ["LSC 277"],
+      "boundary_thresholds": ["$0", "$0.01"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LscInterimDividendMaximum", "name": "interim_dividend_maximum", "type": "money"},
+        {"scope": "LscInterimDividendRequirement", "name": "interim_dividend_admissible", "type": "boolean"},
+        {"scope": "LscInterimDividendRequirement", "name": "interim_dividend_excess", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LscInterimDividendMaximum", "name": "results_since_last_financial_year_end", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Resultados obtenidos desde el fin del último ejercicio» (art. 277.b))."},
+        {"scope": "LscInterimDividendMaximum", "name": "prior_years_losses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Pérdidas procedentes de ejercicios anteriores» (art. 277.b))."},
+        {"scope": "LscInterimDividendMaximum", "name": "mandatory_reserve_endowment", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Cantidades con las que deban dotarse las reservas obligatorias por ley o por disposición estatutaria» (art. 277.b)); la dotación de la reserva legal la publica W4-LSC-02."},
+        {"scope": "LscInterimDividendMaximum", "name": "estimated_tax_payable", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«La estimación del impuesto a pagar sobre dichos resultados» (art. 277.b)). El cálculo del impuesto es del llamador: encadena con la base imponible y el tipo de la Oleada 4B."},
+        {"scope": "LscInterimDividendRequirement", "name": "interim_dividend_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidad a cuenta que se propone distribuir (art. 277)."},
+        {"scope": "LscInterimDividendRequirement", "name": "interim_dividend_maximum", "type": "money", "from": "W4-LSC-04", "from_scope": "LscInterimDividendMaximum", "from_name": "interim_dividend_maximum", "status": "pending", "note": "Máximo del art. 277.b), que publica `LscInterimDividendMaximum.interim_dividend_maximum`."},
+        {"scope": "LscInterimDividendRequirement", "name": "agreed_by_general_meeting_or_directors", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el art. 277 exige que la distribución «sólo podrá acordarse por la junta general o por los administradores»."},
+        {"scope": "LscInterimDividendRequirement", "name": "sufficient_liquidity_statement", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el art. 277.a) exige un estado contable que ponga de manifiesto que existe liquidez suficiente."}
+      ]
+    },
+    {
+      "id": "W4-LSC-05",
+      "wave": "4",
+      "module_name": "Lsc_director_remuneration",
+      "target_file": "src/lsc/2026/lsc_director_remuneration.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_director_remuneration.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_director_remuneration_oracle.catala_en.md",
+      "articles": ["LSC 217", "LSC 249"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LscDirectorRemunerationRegime", "name": "office_is_gratuitous", "type": "boolean"},
+        {"scope": "LscDirectorRemunerationMaximum", "name": "total_annual_remuneration", "type": "money"},
+        {"scope": "LscDirectorRemunerationMaximum", "name": "excess_remuneration", "type": "money"},
+        {"scope": "LscDirectorRemunerationMaximum", "name": "remuneration_within_approved_maximum", "type": "boolean"},
+        {"scope": "LscExecutiveDirectorContract", "name": "remuneration_status", "type": "LscExecutiveRemunerationStatus"},
+        {"scope": "LscExecutiveDirectorContract", "name": "payable_executive_remuneration", "type": "optional of money"},
+        {"scope": "LscExecutiveDirectorContract", "name": "non_contractual_remuneration", "type": "optional of money"}
+      ],
+      "consumes": [
+        {"scope": "LscDirectorRemunerationRegime", "name": "remuneration_system_set_in_bylaws", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: si los estatutos establecen lo contrario del carácter gratuito «determinando el sistema de remuneración» (art. 217.1)."},
+        {"scope": "LscDirectorRemunerationMaximum", "name": "annual_maximum_approved_by_general_meeting", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El importe máximo de la remuneración anual del conjunto de los administradores en su condición de tales … aprobado por la junta general» (art. 217.3), vigente mientras no se modifique."},
+        {"scope": "LscDirectorRemunerationMaximum", "name": "directors_remuneration", "type": "list of LscDirectorRemunerationItem", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Retribuciones devengadas por cada administrador en su condición de tal, con el concepto del art. 217.2 al que corresponden."},
+        {"scope": "LscExecutiveDirectorContract", "name": "contract_approved_by_the_board", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el contrato del art. 249.3 debe aprobarse previamente por el consejo con el voto favorable de las dos terceras partes de sus miembros."},
+        {"scope": "LscExecutiveDirectorContract", "name": "executive_functions_remuneration", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Retribución devengada por el desempeño de funciones ejecutivas (art. 249.4)."},
+        {"scope": "LscExecutiveDirectorContract", "name": "amount_provided_in_contract", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cuantía detallada en el contrato del art. 249.4."},
+        {"scope": "LscExecutiveDirectorContract", "name": "unforeseeable_concepts_remuneration", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe devengado por los conceptos que el contrato del art. 249.4 no prevé: «El consejero no podrá percibir retribución alguna por el desempeño de funciones ejecutivas cuyas cantidades o conceptos no estén previstos en ese contrato». Se resta de lo percibible. Un importe negativo, o mayor que el devengado, es un dato fuera de dominio: deja el reparto en `InputOutOfDomain` con las dos salidas `Absent`, sin acotarlo (ADR 049)."},
+        {"scope": "LscExecutiveDirectorContract", "name": "contract_conforms_to_remuneration_policy", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el contrato «deberá ser conforme con la política de retribuciones aprobada, en su caso, por la junta general» (art. 249.4, párrafo último). Sin conformidad acreditada no hay contrato que la ley reconozca y lo percibible es `$0.00` (ADR 045 §3 y ADR 049)."}
+      ]
+    },
+    {
+      "id": "W4-LSC-06",
+      "wave": "4",
+      "module_name": "Lsc_profit_sharing_remuneration",
+      "target_file": "src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_profit_sharing_remuneration.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md",
+      "articles": ["LSC 218", "LSC 219"],
+      "boundary_thresholds": ["$0", "10 %", "4 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LscDirectorProfitSharingPercentage", "name": "percentage_applicable", "type": "decimal"},
+        {"scope": "LscDirectorProfitSharingPercentage", "name": "statutory_maximum_exceeded", "type": "boolean"},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "priority_dividend_amount", "type": "money"},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "profit_sharing_amount", "type": "money"},
+        {"scope": "LscShareBasedDirectorRemuneration", "name": "share_based_remuneration_applicable", "type": "boolean"},
+        {"scope": "LscShareBasedDirectorRemuneration", "name": "shares_exceeding_agreement", "type": "integer"}
+      ],
+      "consumes": [
+        {"scope": "LscDirectorProfitSharingPercentage", "name": "is_limited_liability_company", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Tipo social: art. 218.2 frente a art. 218.3."},
+        {"scope": "LscDirectorProfitSharingPercentage", "name": "statutory_maximum_percentage", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«La participación o el porcentaje máximo» fijado por los estatutos (art. 218.1), como fracción."},
+        {"scope": "LscDirectorProfitSharingPercentage", "name": "general_meeting_percentage", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Porcentaje aplicable que determina la junta general dentro del máximo estatutario (art. 218.1)."},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "is_limited_liability_company", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Tipo social (art. 218.2 y 218.3)."},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "distributable_profit", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Beneficios repartibles entre los socios» (art. 218.2), que son los que admite el art. 273.2 y publica `LscDividendDistributionLimit.distributable_profit` (W4-LSC-03)."},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "percentage_applicable", "type": "decimal", "from": "W4-LSC-06", "from_scope": "LscDirectorProfitSharingPercentage", "from_name": "percentage_applicable", "status": "pending", "note": "Porcentaje aplicable, que publica `LscDirectorProfitSharingPercentage.percentage_applicable`."},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "legal_reserve_endowment", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Atención de la reserva legal del art. 218.3, que es la dotación del art. 274.1 (W4-LSC-02)."},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "statutory_reserve_endowment", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Atención de la reserva estatutaria del art. 218.3, que fija el llamador."},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "nominal_share_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor nominal de las acciones sobre el que se calcula el dividendo del cuatro por ciento del art. 218.3."},
+        {"scope": "LscDirectorProfitSharingAmount", "name": "statutory_preferential_dividend_percentage", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El tipo más alto que los estatutos hayan establecido» para el dividendo preferente del art. 218.3, como fracción."},
+        {"scope": "LscShareBasedDirectorRemuneration", "name": "share_based_remuneration_set_in_bylaws", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: previsión expresa en los estatutos (art. 219.1)."},
+        {"scope": "LscShareBasedDirectorRemuneration", "name": "general_meeting_agreement", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: acuerdo de la junta general de accionistas (art. 219.1)."},
+        {"scope": "LscShareBasedDirectorRemuneration", "name": "maximum_shares_agreed", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El número máximo de acciones que se podrán asignar en cada ejercicio» (art. 219.2)."},
+        {"scope": "LscShareBasedDirectorRemuneration", "name": "shares_assigned_in_the_year", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Acciones asignadas en el ejercicio por este sistema (art. 219.2)."}
+      ]
+    },
+    {
+      "id": "W4-LSC-07",
+      "wave": "4",
+      "module_name": "Lsc_own_shares",
+      "target_file": "src/lsc/2026/lsc_own_shares.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_own_shares.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_own_shares_oracle.catala_en.md",
+      "articles": ["LSC 140", "LSC 146", "LSC 148"],
+      "boundary_thresholds": ["$0", "20 %", "5 años"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["share_capital"],
+      "produces": [
+        {"scope": "LscLimitedLiabilityOwnSharesAcquisition", "name": "acquisition_permitted", "type": "boolean"},
+        {"scope": "LscLimitedLiabilityOwnSharesAcquisition", "name": "acquisition_null", "type": "boolean"},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "net_assets_for_acquisition", "type": "money"},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "own_shares_nominal_limit", "type": "money"},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "net_assets_condition_met_for_acquisition", "type": "boolean"},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "own_shares_acquisition_permitted", "type": "boolean"},
+        {"scope": "LscOwnSharesAuthorisationDuration", "name": "authorisation_end_date", "type": "date"},
+        {"scope": "LscOwnSharesAuthorisationDuration", "name": "acquisition_within_authorisation", "type": "boolean"},
+        {"scope": "LscOwnSharesIndisposableReserve", "name": "indisposable_reserve_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LscLimitedLiabilityOwnSharesAcquisition", "name": "acquisition_case", "type": "LscOwnSharesAcquisitionCase", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Supuesto de adquisición del art. 140.1, con los constructores de la enumeración."},
+        {"scope": "LscLimitedLiabilityOwnSharesAcquisition", "name": "authorised_by_general_meeting", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: la letra d) del art. 140.1 exige autorización de la junta general."},
+        {"scope": "LscLimitedLiabilityOwnSharesAcquisition", "name": "charged_to_profits_or_freely_disposable_reserves", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: la letra d) exige que la adquisición «se efectúe con cargo a beneficios o reservas de libre disposición»."},
+        {"scope": "LscLimitedLiabilityOwnSharesAcquisition", "name": "separated_excluded_or_restricted_shareholding", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: la letra d) exige que la adquisición tenga por objeto participaciones de un socio separado o excluido, afectadas por una cláusula restrictiva de la transmisión o adquiridas mortis causa."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "equity_recognised_in_annual_accounts", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El importe que se califique como patrimonio neto conforme a los criterios para confeccionar las cuentas anuales» (art. 146.1.b), párrafo segundo). Magnitud contable del llamador."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "profit_directly_recognised_in_equity", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El importe de los beneficios imputados directamente» al patrimonio neto, que el art. 146.1.b) manda minorar."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "uncalled_subscribed_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El importe del capital social suscrito no exigido», que el art. 146.1.b) manda incrementar."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "nominal_and_share_premium_recorded_as_liability", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El importe del nominal y de las primas de emisión del capital social suscrito que esté registrado contablemente como pasivo», que el art. 146.1.b) manda incrementar."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social (art. 146.1.b) y 146.2)."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "legal_and_statutory_indisposable_reserves", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«Las reservas legal o estatutariamente indisponibles» del art. 146.1.b)."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "acquired_own_shares_nominal_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor nominal de las acciones o participaciones que se pretende adquirir (art. 146.2)."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "prior_own_shares_nominal_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor nominal de las que ya posea la sociedad adquirente y sus filiales, adquiridas directa o indirectamente (art. 146.2)."},
+        {"scope": "LscPublicLimitedOwnSharesLimit", "name": "group_own_shares_nominal_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor nominal de las que posea, en su caso, la sociedad dominante y sus filiales (art. 146.2)."},
+        {"scope": "LscOwnSharesAuthorisationDuration", "name": "authorisation_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha del acuerdo de la junta general que autoriza la adquisición (art. 146.1.a))."},
+        {"scope": "LscOwnSharesAuthorisationDuration", "name": "acquisition_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de la adquisición proyectada (art. 146.1.a))."},
+        {"scope": "LscOwnSharesIndisposableReserve", "name": "parent_shares_amount_in_assets", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«El importe de las participaciones o acciones de la sociedad dominante computado en el activo» (art. 148.c))."},
+        {"scope": "LscOwnSharesIndisposableReserve", "name": "shares_still_held", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: la reserva del art. 148.c) se mantiene en tanto las participaciones o acciones no sean enajenadas."}
+      ]
+    },
+    {
+      "id": "W4-LSC-08",
+      "wave": "4",
+      "module_name": "Lsc_losses_and_dissolution",
+      "target_file": "src/lsc/2026/lsc_losses_and_dissolution.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_losses_and_dissolution.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_losses_and_dissolution_oracle.catala_en.md",
+      "articles": ["LSC 327", "LSC 363"],
+      "boundary_thresholds": ["$0", "1/2 del capital", "2/3 del capital"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LscMandatoryCapitalReduction", "name": "mandatory_reduction_threshold", "type": "money"},
+        {"scope": "LscMandatoryCapitalReduction", "name": "mandatory_capital_reduction_due", "type": "boolean"},
+        {"scope": "LscDissolutionByLosses", "name": "dissolution_threshold", "type": "money"},
+        {"scope": "LscDissolutionByLosses", "name": "dissolution_by_losses_due", "type": "boolean"},
+        {"scope": "LscDissolutionByCapitalBelowLegalMinimum", "name": "dissolution_by_capital_below_minimum_due", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LscMandatoryCapitalReduction", "name": "is_public_limited_company", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Tipo social: el art. 327 se refiere a «la sociedad anónima»."},
+        {"scope": "LscMandatoryCapitalReduction", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social (art. 327)."},
+        {"scope": "LscMandatoryCapitalReduction", "name": "net_assets", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Patrimonio neto del balance (art. 327)."},
+        {"scope": "LscMandatoryCapitalReduction", "name": "financial_year_elapsed_without_recovery", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: «hubiere transcurrido un ejercicio social sin haberse recuperado el patrimonio neto» (art. 327). El cómputo del ejercicio social no está en `sources/` (ADR 003 §4.2)."},
+        {"scope": "LscDissolutionByLosses", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social (art. 363.1.e))."},
+        {"scope": "LscDissolutionByLosses", "name": "net_assets", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Patrimonio neto del balance (art. 363.1.e))."},
+        {"scope": "LscDissolutionByLosses", "name": "capital_modified_to_sufficient_amount", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el art. 363.1.e) exceptúa el supuesto en que el capital «se aumente o se reduzca en la medida suficiente»."},
+        {"scope": "LscDissolutionByLosses", "name": "insolvency_proceedings_applicable", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el art. 363.1.e) exige que «no sea procedente solicitar la declaración de concurso»."},
+        {"scope": "LscDissolutionByCapitalBelowLegalMinimum", "name": "share_capital", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cifra de capital social (art. 363.1.f))."},
+        {"scope": "LscDissolutionByCapitalBelowLegalMinimum", "name": "minimum_share_capital", "type": "money", "from": "W4-LSC-01", "from_scope": "LscMinimumShareCapital", "from_name": "minimum_share_capital", "status": "pending", "note": "Capital mínimo legal del art. 4, que publica `LscMinimumShareCapital.minimum_share_capital` (W4-LSC-01)."},
+        {"scope": "LscDissolutionByCapitalBelowLegalMinimum", "name": "consequence_of_legal_compliance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del llamador: el art. 363.1.f) exceptúa la reducción «que no sea consecuencia del cumplimiento de una ley»."}
+      ]
+    }
+  ]
+}

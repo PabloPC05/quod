@@ -1,0 +1,486 @@
+{
+  "wave": "2",
+  "ccaa": "asturias",
+  "source_norm": "CCAA_ASTURIAS",
+  "tickets": [
+    {
+      "id": "W2-AS-01",
+      "wave": 2,
+      "module_name": "Asturias_scale",
+      "target_file": "src/ccaa/2026/asturias/asturias_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_scale_oracle.catala_en.md",
+      "articles": ["Asturias 2", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$5,257.20", "$17,707.20", "$15,300.00", "$33,007.20", "$20,400.00", "$53,407.20", "$16,592.80", "$70,000.00", "$20,000.00", "$90,000.00", "$85,000.00", "$175,000.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "$44,000.00", "$150,000.00", "$100,000.00", "9,00 %", "12,00 %", "14,00 %", "19,20 %", "21,50 %", "22,50 %", "25,00 %", "26,00 %", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "AsturiasMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "AsturiasGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AsturiasGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AsturiasGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "AsturiasSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AsturiasSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AsturiasGrossTax", "name": "regional_personal_and_family_allowance", "type": "money"},
+        {"scope": "AsturiasGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AsturiasGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AsturiasGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AsturiasMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AsturiasGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AsturiasSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AsturiasGrossTax", "name": "regional_taxpayer_minimum", "type": "money", "from": "W2-AS-02", "from_scope": "AsturiasTaxpayerMinimum", "from_name": "regional_taxpayer_minimum"},
+        {"scope": "AsturiasGrossTax", "name": "regional_ascendants_minimum", "type": "money", "from": "W2-AS-02", "from_scope": "AsturiasAscendantsMinimum", "from_name": "regional_ascendants_allowance"},
+        {"scope": "AsturiasGrossTax", "name": "regional_descendants_minimum", "type": "money", "from": "W2-AS-03", "from_scope": "AsturiasDescendantsMinimum", "from_name": "regional_descendants_allowance"},
+        {"scope": "AsturiasGrossTax", "name": "regional_disability_minimum", "type": "money", "from": "W2-AS-04", "from_scope": "AsturiasDisabilityMinimum", "from_name": "regional_disability_allowance"},
+        {"scope": "AsturiasGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "AsturiasGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."}
+      ]
+    },
+    {
+      "id": "W2-AS-02",
+      "wave": 2,
+      "module_name": "Asturias_taxpayer_and_ascendants_minimum",
+      "target_file": "src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_taxpayer_and_ascendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_taxpayer_and_ascendants_minimum_oracle.catala_en.md",
+      "articles": ["Asturias 2 bis", "Asturias 2 quater"],
+      "boundary_thresholds": ["65 años", "75 años"],
+      "edge_classes": ["empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasTaxpayerMinimum", "name": "regional_taxpayer_minimum", "type": "money"},
+        {"scope": "AsturiasAscendantsMinimum", "name": "regional_ascendants_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasAscendantsMinimum", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants"},
+        {"scope": "AsturiasTaxpayerMinimum", "name": "taxpayer_birth_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de nacimiento del contribuyente; `Fiscal_types.CompletedAge` calcula la edad a la fecha de devengo (art. 61.3.ª LIRPF)."},
+        {"scope": "AsturiasAscendantsMinimum", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo del período impositivo (`TaxPeriod.accrual_date`, art. 12.2 LIRPF)."}
+      ]
+    },
+    {
+      "id": "W2-AS-03",
+      "wave": 2,
+      "module_name": "Asturias_descendants_minimum",
+      "target_file": "src/ccaa/2026/asturias/asturias_descendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_descendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_descendants_minimum_oracle.catala_en.md",
+      "articles": ["Asturias 2 ter"],
+      "boundary_thresholds": ["3 años"],
+      "edge_classes": ["empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasDescendantsMinimum", "name": "regional_descendants_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasDescendantsMinimum", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants"},
+        {"scope": "AsturiasDescendantsMinimum", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo del período impositivo (`TaxPeriod.accrual_date`, art. 12.2 LIRPF)."}
+      ]
+    },
+    {
+      "id": "W2-AS-04",
+      "wave": 2,
+      "module_name": "Asturias_disability_minimum",
+      "target_file": "src/ccaa/2026/asturias/asturias_disability_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_disability_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_disability_minimum_oracle.catala_en.md",
+      "articles": ["Asturias 2 quinquies"],
+      "boundary_thresholds": ["33 %", "65 %"],
+      "edge_classes": ["empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasDisabilityMinimum", "name": "regional_disability_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasDisabilityMinimum", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "La publica W2-AS-02 (`AsturiasAscendantsMinimum`) como entrada propia; es la misma lista del art. 2 quater.1."},
+        {"scope": "AsturiasDisabilityMinimum", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "La publica W2-AS-03 (`AsturiasDescendantsMinimum`) como entrada propia; es la misma lista del art. 2 ter.1."}
+      ]
+    },
+    {
+      "id": "W2-AS-05",
+      "wave": 2,
+      "module_name": "Asturias_foster_care_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_foster_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_foster_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_foster_care_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 3", "Asturias 13"],
+      "boundary_thresholds": ["183 días", "90 días", "$26,000.00", "$37,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasNonRemuneratedFosterCareDeduction", "name": "non_remunerated_foster_care_deduction", "type": "money"},
+        {"scope": "AsturiasFamilyFosterCareDeduction", "name": "family_foster_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasNonRemuneratedFosterCareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasNonRemuneratedFosterCareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasNonRemuneratedFosterCareDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); usa los mismos valores que el resto del fragmento (`Individual` / `Joint`)."},
+        {"scope": "AsturiasNonRemuneratedFosterCareDeduction", "name": "fostered_elderly_cohabitation_days", "type": "list of integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Un elemento por persona acogida mayor de 65 años, con los días de convivencia del ejercicio. El llamador acredita los requisitos del art. 3.2 (ausencia de ayudas del Principado, parentesco de grado superior al tercero y documento acreditativo del acogimiento)."},
+        {"scope": "AsturiasFamilyFosterCareDeduction", "name": "fostered_minors_cohabitation_days", "type": "list of integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Un elemento por menor en acogimiento familiar sin finalidad preadoptiva, con los días de convivencia. El llamador acredita la modalidad del acogimiento (art. 13.1 y art. 173 bis del Código Civil)."}
+      ]
+    },
+    {
+      "id": "W2-AS-06",
+      "wave": 2,
+      "module_name": "Asturias_home_acquisition_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_home_acquisition_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_home_acquisition_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_home_acquisition_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 4", "Asturias 6"],
+      "boundary_thresholds": ["$15,000.00", "$5,000.00", "$1,000.00", "3 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasDisabledHousingDeduction", "name": "disabled_housing_deduction", "type": "money"},
+        {"scope": "AsturiasProtectedHousingDeduction", "name": "protected_housing_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasDisabledHousingDeduction", "name": "qualifying_disability_requirement_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho acreditado por el llamador: grado de discapacidad igual o superior al 65 por ciento del contribuyente (art. 4.1) o de su cónyuge, ascendientes o descendientes que convivan más de 183 días al año y no tengan rentas anuales, incluidas las exentas, superiores a 35.000 euros (art. 4.2)."},
+        {"scope": "AsturiasProtectedHousingDeduction", "name": "first_year_of_acquisition_or_rehabilitation", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: si el ejercicio es el de la adquisición o rehabilitación de la vivienda protegida (límite de 5.000 euros) o uno de los sucesivos (límite de 1.000 euros), según el art. 6.1 y el Manual práctico de Renta 2025, que precisa que en la rehabilitación el límite de 5.000 euros se aplica en cada ejercicio en que se lleve a cabo."}
+      ]
+    },
+    {
+      "id": "W2-AS-07",
+      "wave": 2,
+      "module_name": "Asturias_rent_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_rent_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 7", "Asturias 14 quindecies"],
+      "boundary_thresholds": ["$500.00", "$1,500.00", "$35,000.00", "$45,000.00", "10 %", "30 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasRentDeduction", "name": "rent_deduction", "type": "money"},
+        {"scope": "AsturiasLeaseManagementExpensesDeduction", "name": "lease_management_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasRentDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."},
+        {"scope": "AsturiasRentDeduction", "name": "residence_in_depopulation_risk_council", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Concejo en riesgo de despoblamiento o en crisis demográfica del Decreto 83/2025, de 23 de junio, en relación con el concejo de residencia habitual del art. 9 LIRPF. El Manual práctico de Renta 2025 precisa que el criterio se aplica al ejercicio de la deducción con independencia de que la residencia se mantenga después."},
+        {"scope": "AsturiasRentDeduction", "name": "enhanced_rate_condition_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Joven de hasta 35 años, familia numerosa, familia monoparental del art. 12 o mujer víctima de violencia de género, a la fecha de devengo. El Manual práctico de Renta 2025 precisa que el porcentaje y el límite incrementados se aplican asimismo en el año en que el contribuyente cumple los 36 años: ese hecho entra aquí."},
+        {"scope": "AsturiasLeaseManagementExpensesDeduction", "name": "social_sustainability_price_lease", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Arrendamiento retribuido a precios con sostenibilidad social según la normativa del Principado; el Manual práctico de Renta 2025 indica que, mientras no existan precios de referencia autonómicos, se aplica supletoriamente el sistema estatal de índices de referencia del precio del alquiler."}
+      ]
+    },
+    {
+      "id": "W2-AS-08",
+      "wave": 2,
+      "module_name": "Asturias_birth_and_adoption_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_birth_and_adoption_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 9", "Asturias 10", "Asturias 14 quáter"],
+      "boundary_thresholds": ["$35,000.00", "$45,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasInternationalAdoptionDeduction", "name": "international_adoption_deduction", "type": "money"},
+        {"scope": "AsturiasMultipleBirthDeduction", "name": "multiple_birth_deduction", "type": "money"},
+        {"scope": "AsturiasDepopulationBirthDeduction", "name": "depopulation_birth_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasDepopulationBirthDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasDepopulationBirthDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasInternationalAdoptionDeduction", "name": "internationally_adopted_children", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Número de hijos adoptados en el período en los supuestos de adopción internacional de la Ley 54/2007, con el hecho del art. 9.2 ya resuelto (inscripción en el Registro Civil o resolución judicial o administrativa)."},
+        {"scope": "AsturiasMultipleBirthDeduction", "name": "multiple_birth_children", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Número de hijos nacidos o adoptados en el período en partos múltiples o en dos o más adopciones constituidas en la misma fecha (art. 10.1)."},
+        {"scope": "AsturiasDepopulationBirthDeduction", "name": "second_and_later_children_born", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Segundos hijos y sucesivos nacidos o adoptados en el período que conviven con el declarante a la fecha de devengo (art. 14 quáter.1)."},
+        {"scope": "AsturiasDepopulationBirthDeduction", "name": "residence_in_depopulation_risk_council", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Concejo en riesgo de despoblamiento o en crisis demográfica del Decreto 83/2025 en relación con el art. 9 LIRPF."},
+        {"scope": "AsturiasDepopulationBirthDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."}
+      ]
+    },
+    {
+      "id": "W2-AS-09",
+      "wave": 2,
+      "module_name": "Asturias_family_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_family_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 11", "Asturias 12"],
+      "boundary_thresholds": ["$35,000.00", "$45,000.00", "183 días"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasLargeFamilyDeduction", "name": "large_family_deduction", "type": "money"},
+        {"scope": "AsturiasSingleParentFamilyDeduction", "name": "single_parent_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasLargeFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasLargeFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasSingleParentFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasSingleParentFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasLargeFamilyDeduction", "name": "large_family_category", "type": "AsturiasLargeFamilyCategory", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo, con la categoría de la Ley 40/2003 (art. 11.1 y .2)."},
+        {"scope": "AsturiasLargeFamilyDeduction", "name": "two_children_household_without_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hecho del párrafo segundo del art. 11.1: unidad familiar constituida a la fecha de devengo por uno o dos ascendientes con dos hijos, sean o no comunes. Es el único supuesto en que la deducción exige el límite de base imponible."},
+        {"scope": "AsturiasLargeFamilyDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."},
+        {"scope": "AsturiasSingleParentFamilyDeduction", "name": "shared_custody", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Custodia compartida: el art. 12.6 excluye la deducción en ese supuesto."},
+        {"scope": "AsturiasSingleParentFamilyDeduction", "name": "cohabitation_days_with_descendants", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Días de convivencia con los descendientes en el ejercicio, que el art. 12.7 mide en 183 días al año cuando la situación familiar se altera durante el período."},
+        {"scope": "AsturiasSingleParentFamilyDeduction", "name": "exempt_food_annuities", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Anualidades por alimentos exentas del art. 7.k LIRPF, que el art. 12.5 suma a la renta del período para el segundo umbral de 45.000 euros."}
+      ]
+    },
+    {
+      "id": "W2-AS-10",
+      "wave": 2,
+      "module_name": "Asturias_childcare_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_childcare_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 14 bis", "Asturias 14 duodecies"],
+      "boundary_thresholds": ["$26,000.00", "$37,000.00", "$35,000.00", "$45,000.00", "$500.00", "$1,000.00", "15 %", "30 %", "3 años", "26 años"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasChildcareDeduction", "name": "childcare_deduction", "type": "money"},
+        {"scope": "AsturiasDescendantCareDeduction", "name": "descendant_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasChildcareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasDescendantCareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasDescendantCareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasChildcareDeduction", "name": "childcare_expenses", "type": "list of AsturiasChildcareExpense", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Un elemento por descendiente menor de tres años: el gasto en el centro, las ayudas del Principado asociadas a ese cuidado (art. 14 bis.5) y los meses en que se cumplen los requisitos en el período en que el menor cumple los tres años (art. 14 bis.4; 12 si los cumple todo el año)."},
+        {"scope": "AsturiasChildcareDeduction", "name": "residence_in_depopulation_risk_council", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Concejo en riesgo de despoblamiento o en crisis demográfica del Decreto 83/2025 (art. 14 bis.2), que el Manual práctico de Renta 2025 manda aplicar a la totalidad de las cantidades satisfechas por cada hijo según el lugar de la residencia fiscal del ejercicio."},
+        {"scope": "AsturiasChildcareDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."},
+        {"scope": "AsturiasDescendantCareDeduction", "name": "descendant_qualifying_months", "type": "list of integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Un elemento por descendiente con derecho: los meses en que se cumplen los requisitos, 12 si los cumple todo el año y hasta el mes anterior al que cumple los 26 años en ese período (art. 14 duodecies.3 y precisión del Manual)."},
+        {"scope": "AsturiasDescendantCareDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."}
+      ]
+    },
+    {
+      "id": "W2-AS-11",
+      "wave": 2,
+      "module_name": "Asturias_school_materials_deduction",
+      "target_file": "src/ccaa/2026/asturias/asturias_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_school_materials_deduction_oracle.catala_en.md",
+      "articles": ["Asturias 14 ter"],
+      "boundary_thresholds": ["$26,000.00", "$37,000.00", "$6,500.00", "$10,000.00", "$12,000.00", "$20,000.00", "$50.00", "$37.50", "$25.00", "$100.00", "$75.00", "$150.00"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasSchoolMaterialsDeduction", "name": "school_materials_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasSchoolMaterialsDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasSchoolMaterialsDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasSchoolMaterialsDeduction", "name": "school_expenses", "type": "list of AsturiasSchoolExpense", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Un elemento por descendiente: los importes destinados a libros de texto de Educación Primaria y Secundaria Obligatoria, los materiales escolares de esos niveles y las becas y ayudas que cubran esos gastos (art. 14 ter.1 y .4)."},
+        {"scope": "AsturiasSchoolMaterialsDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título de familia numerosa vigente a la fecha de devengo (art. 14 ter.1.c)."},
+        {"scope": "AsturiasSchoolMaterialsDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12): el cuadro del art. 14 ter.1 tiene una columna por modalidad."}
+      ]
+    },
+    {
+      "id": "W2-AS-12",
+      "wave": 2,
+      "module_name": "Asturias_selfemployment_and_transport_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_selfemployment_and_transport_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 14 quinquies", "Asturias 14 sexies"],
+      "boundary_thresholds": ["$35,000.00", "$45,000.00", "$100.00", "$300.00", "10 %"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasNewSelfEmploymentDeduction", "name": "new_self_employment_deduction", "type": "money"},
+        {"scope": "AsturiasPublicTransportDeduction", "name": "public_transport_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasNewSelfEmploymentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasNewSelfEmploymentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasPublicTransportDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasPublicTransportDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasNewSelfEmploymentDeduction", "name": "entitled_taxpayers", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Contribuyentes de la unidad familiar que cumplen los requisitos del art. 14 quinquies: 1 en tributación individual. El alta, su mantenimiento un año, el cese en los seis meses anteriores y la residencia en el concejo los acredita el llamador."},
+        {"scope": "AsturiasNewSelfEmploymentDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."},
+        {"scope": "AsturiasPublicTransportDeduction", "name": "entitled_taxpayers", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Contribuyentes de la unidad familiar con derecho al límite de 100 euros: 1 en tributación individual."},
+        {"scope": "AsturiasPublicTransportDeduction", "name": "transport_pass_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Gastos efectivos en abonos de transporte público unipersonales y nominales de los contribuyentes con derecho (art. 14 sexies.1 y el límite de gastos efectivos del apartado 2)."},
+        {"scope": "AsturiasPublicTransportDeduction", "name": "descendants_studying_outside_council_expenses", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Un elemento por descendiente que curse estudios fuera del concejo, ya atribuido a este contribuyente: el apartado 2 prorratea entre los de idéntico grado de parentesco y atribuye la deducción a los de grado más cercano."},
+        {"scope": "AsturiasPublicTransportDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."}
+      ]
+    },
+    {
+      "id": "W2-AS-13",
+      "wave": 2,
+      "module_name": "Asturias_qualification_and_relocation_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_qualification_and_relocation_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_qualification_and_relocation_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 14 septies", "Asturias 14 octies"],
+      "boundary_thresholds": ["$2,000.00", "$1,000.00", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasTrainingExpensesDeduction", "name": "training_expenses_deduction", "type": "money"},
+        {"scope": "AsturiasRelocationDeduction", "name": "relocation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasTrainingExpensesDeduction", "name": "training_requirements_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hechos acreditados por el llamador: no más de tres años desde el fin de la formación académica, residencia habitual en el Principado mantenida al menos tres años y contrato de trabajo o alta en el régimen especial (art. 14 septies.1), más la consideración de trabajo especialmente cualificado del art. 14 septies.3."},
+        {"scope": "AsturiasRelocationDeduction", "name": "relocation_period_applies", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ejercicio del traslado o uno de los tres posteriores (art. 14 octies.2); el llamador acredita además los requisitos de las letras a) a d) del apartado 1 y, para los ejercicios posteriores, que se mantienen los trabajos especialmente cualificados."},
+        {"scope": "AsturiasRelocationDeduction", "name": "highly_qualified_work", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Trabajo especialmente cualificado de los definidos en el art. 14 septies.3, que eleva el límite a 2.000 euros (art. 14 octies.1, párrafo segundo) y activa la incompatibilidad del apartado 5."}
+      ]
+    },
+    {
+      "id": "W2-AS-14",
+      "wave": 2,
+      "module_name": "Asturias_housing_and_vehicle_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_housing_and_vehicle_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_housing_and_vehicle_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 14 decies", "Asturias 14 undecies"],
+      "boundary_thresholds": ["$250,000.00", "$10,000.00", "$50,000.00", "$35,000.00", "$45,000.00", "5 %", "10 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "collective_housing_deduction", "type": "money"},
+        {"scope": "AsturiasElectricVehicleDeduction", "name": "electric_vehicle_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "residence_in_depopulation_risk_council", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Vivienda ubicada en concejo en riesgo de despoblamiento o en crisis demográfica del Decreto 83/2025 (art. 14 decies.1), con el domicilio fiscal mantenido tres años (apartado 3)."},
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "taxpayer_up_to_35_years", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Edad de hasta 35 años (incluido el año en que se cumplen 36), resuelta por el llamador (ADR 007 §10)."},
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "large_or_single_parent_family_member", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Miembro de familia numerosa o monoparental a la fecha de devengo (apartados 7 y 8), resuelto por el llamador (ADR 007 §10)."},
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "home_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor de la vivienda adquirida o rehabilitada, que solo condiciona el supuesto del apartado 2 (fuera de los concejos) con el umbral de 250.000 euros."},
+        {"scope": "AsturiasCollectiveHousingDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."},
+        {"scope": "AsturiasElectricVehicleDeduction", "name": "public_aid_for_vehicle", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ayudas públicas percibidas para la adquisición del vehículo, que reducen la base (art. 14 undecies.3)."},
+        {"scope": "AsturiasElectricVehicleDeduction", "name": "acquisition_within_deduction_period", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Ejercicio 2022 a 2026, según el art. 14 undecies.1 en la redacción del art. 39.21 de la Ley 5/2025 (efectos 1-1-2026). El Manual práctico de Renta 2025 solo alcanza a los ejercicios 2024 y 2025 (duda D-AS-09)."}
+      ]
+    },
+    {
+      "id": "W2-AS-15",
+      "wave": 2,
+      "module_name": "Asturias_emancipation_and_vital_expenses_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 14 terdecies", "Asturias 14 sexdecies"],
+      "boundary_thresholds": ["$1,000.00", "$35,000.00", "$45,000.00", "$28,000.00", "$2,000.00", "$1,500.00", "25 años", "26 años", "30 años", "35 años", "36 años"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasEmancipationDeduction", "name": "emancipation_deduction", "type": "money"},
+        {"scope": "AsturiasVitalExpensesDeduction", "name": "vital_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasEmancipationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasEmancipationDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasVitalExpensesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasVitalExpensesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasEmancipationDeduction", "name": "taxpayer_age_at_emancipation", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Edad cumplida del contribuyente a la fecha de la emancipación, calculada con `Fiscal_types.CompletedAge`. El Manual práctico de Renta 2025 precisa que la deducción se aplica en el ejercicio en que se cumplen los 36 años si la emancipación y los gastos son anteriores: por eso la edad se mide a la emancipación y no al devengo."},
+        {"scope": "AsturiasEmancipationDeduction", "name": "emancipation_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Gastos directamente vinculados a la emancipación del ejercicio (mobiliario, transporte, arrendamiento o adquisición de vivienda), según el art. 14 terdecies.2 y la precisión del Manual práctico de Renta 2025."},
+        {"scope": "AsturiasEmancipationDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."},
+        {"scope": "AsturiasVitalExpensesDeduction", "name": "youngest_completed_age_in_period", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Menor edad cumplida del contribuyente durante el período impositivo, que satisface las dos precisiones del Manual práctico de Renta 2025: el requisito de edad se refiere a la fecha del hecho y quien atraviesa dos tramos aplica el importe máximo de mayor cuantía."},
+        {"scope": "AsturiasVitalExpensesDeduction", "name": "vital_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades satisfechas por los gastos de las letras a) a f) del art. 14 sexdecies.1: vivienda y suministros, educativos, transporte y movilidad, tecnología, deportivos y culturales."}
+      ]
+    },
+    {
+      "id": "W2-AS-16",
+      "wave": 2,
+      "module_name": "Asturias_subsidy_and_celiac_deductions",
+      "target_file": "src/ccaa/2026/asturias/asturias_subsidy_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_subsidy_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_subsidy_and_celiac_deductions_oracle.catala_en.md",
+      "articles": ["Asturias 14 quaterdecies", "Asturias 14 novodecies"],
+      "boundary_thresholds": ["$35,000.00", "$45,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasAlsSubsidyDeduction", "name": "als_subsidy_deduction", "type": "money"},
+        {"scope": "AsturiasCeliacDeduction", "name": "celiac_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasAlsSubsidyDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-AS-01", "from_scope": "AsturiasGeneralScale", "from_name": "regional_general_average_tax_rate"},
+        {"scope": "AsturiasCeliacDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AsturiasCeliacDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AsturiasAlsSubsidyDeduction", "name": "subsidy_integrated_in_general_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe de la subvención o ayuda del Principado a enfermos de esclerosis lateral amiotrófica integrado en la base imponible general, que es el alcance del art. 14 quaterdecies."},
+        {"scope": "AsturiasCeliacDeduction", "name": "celiac_family_members", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Personas de la unidad familiar del art. 14 novodecies.2 con enfermedad celíaca diagnosticada: el contribuyente, su cónyuge en declaración conjunta y quienes generen derecho al mínimo por ascendientes o descendientes. El informe médico oficial del apartado 4 lo acredita el llamador."},
+        {"scope": "AsturiasCeliacDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12): el cónyuge solo computa en la conjunta (art. 14 novodecies.2)."}
+      ]
+    },
+    {
+      "id": "W2-AS-17",
+      "wave": 2,
+      "module_name": "Asturias_forest_certification_deduction",
+      "target_file": "src/ccaa/2026/asturias/asturias_forest_certification_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_forest_certification_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_forest_certification_deduction_oracle.catala_en.md",
+      "articles": ["Asturias 14"],
+      "boundary_thresholds": ["$1,000.00", "30 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasForestCertificationDeduction", "name": "forest_certification_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasForestCertificationDeduction", "name": "investment_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades invertidas durante el ejercicio en la obtención de la certificación de la gestión forestal sostenible, incluidos todos los costes asociados (art. 14.2)."},
+        {"scope": "AsturiasForestCertificationDeduction", "name": "public_subsidies_for_certification", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Subvenciones recibidas por el propietario de la finca para la obtención de la certificación, que el art. 14.2 excluye de la base."},
+        {"scope": "AsturiasForestCertificationDeduction", "name": "taxpayers_sharing_deduction", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Contribuyentes con derecho a la deducción por los mismos bienes que tributan individualmente (art. 14.4); 1 si no hay concurrencia."}
+      ]
+    },
+    {
+      "id": "W2-AS-18",
+      "wave": 2,
+      "module_name": "Asturias_work_accident_descendants_deduction",
+      "target_file": "src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_work_accident_descendants_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_work_accident_descendants_deduction_oracle.catala_en.md",
+      "articles": ["Asturias 14 septendecies"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasWorkAccidentDescendantsDeduction", "name": "work_accident_descendants_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasWorkAccidentDescendantsDeduction", "name": "entitled_descendants", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Descendientes que generan derecho al mínimo por descendientes del art. 58 LIRPF. El Manual práctico de Renta 2025 precisa que solo computan los descendientes comunes con el progenitor difunto y que el nasciturus genera derecho desde su nacimiento: el llamador entrega el número ya filtrado."},
+        {"scope": "AsturiasWorkAccidentDescendantsDeduction", "name": "other_parent_death_by_work_accident", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fallecimiento del otro progenitor como consecuencia de un accidente laboral (art. 14 septendecies.1), con independencia de que se haya producido antes o durante el ejercicio y del régimen de guarda o custodia de los progenitores."}
+      ]
+    },
+    {
+      "id": "W2-AS-19",
+      "wave": 2,
+      "module_name": "Asturias_company_investment_deduction",
+      "target_file": "src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_company_investment_deduction_oracle.catala_en.md",
+      "articles": ["Asturias 14 octodecies"],
+      "boundary_thresholds": ["$6,000.00", "30 %", "40 %", "tres años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasCompanyInvestmentDeduction", "name": "company_investment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasCompanyInvestmentDeduction", "name": "investment_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cantidades invertidas durante el ejercicio en la adquisición de acciones y participaciones sociales por acuerdos de constitución o ampliación de capital (art. 14 octodecies.1)."},
+        {"scope": "AsturiasCompanyInvestmentDeduction", "name": "company_investment_requirements_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hechos acreditados por el llamador: el 40 por ciento del capital de la letra a), el mantenimiento de la participación tres años de la letra b) y, de la letra c), el domicilio social y fiscal en el Principado, la condición de microempresa o pyme, la actividad económica y la plantilla del art. 14 octodecies.3."}
+      ]
+    },
+    {
+      "id": "W2-AS-20",
+      "wave": 2,
+      "module_name": "Asturias_tax_liability",
+      "target_file": "src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 56.3", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["50 %"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "AsturiasTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "AsturiasTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AsturiasTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AsturiasTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AsturiasTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AsturiasTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AsturiasTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-AS-01", "from_scope": "AsturiasGrossTax", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "AsturiasTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "AsturiasTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe total de las deducciones de los apartados 2 a 5 del art. 68 LIRPF, que publica `State_deductions` (W1-16) como `article_68_2_to_68_5_deductions`."},
+        {"scope": "AsturiasTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Una entrada por deducción autonómica aplicada, cada una ya con sus límites. El llamador entrega $0 en las que no aplique y resuelve las incompatibilidades de los arts. 14 bis.7, 14 duodecies.5, 14 septies.4 y 14 octies.5 (ADR 004 §2)."},
+        {"scope": "AsturiasTaxLiability", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Anualidades por alimentos a favor de los hijos (art. 7.k LIRPF), que el subscope de escala consume."},
+        {"scope": "AsturiasTaxLiability", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Derecho de los hijos al mínimo por descendientes (art. 58 LIRPF), que el subscope de escala consume para el art. 75."}
+      ]
+    }
+  ]
+}

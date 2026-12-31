@@ -1,0 +1,466 @@
+{
+  "wave": "1",
+  "tickets": [
+    {
+      "id": "B0-02",
+      "module_name": "Fiscal_math",
+      "target_file": "src/core/fiscal_math.catala_en.md",
+      "test_file": "src/core/tests/test_fiscal_math.catala_en.md",
+      "articles": ["LIRPF 63.1", "LIRPF 65", "LIRPF 66"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$20,200.00", "$35,200.00", "$60,000.00", "$300,000.00"],
+      "produces": [
+        {"scope": "ProgressiveScale", "name": "scale_gross_tax", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-01",
+      "module_name": "Exemptions_and_accrual",
+      "target_file": "src/lirpf/2026/exemptions_and_accrual.catala_en.md",
+      "test_file": "src/lirpf/tests/test_exemptions_and_accrual.catala_en.md",
+      "articles": ["LIRPF 6", "LIRPF 7", "LIRPF 14", "RIRPF 1-7"],
+      "boundary_thresholds": ["$0", "$180,000.00", "$60,100.00", "|2026-12-31|"],
+      "produces": [
+        {"scope": "SeveranceExemption", "name": "exempt_severance_income", "type": "money"},
+        {"scope": "ForeignWorkExemption", "name": "foreign_work_exempt_income", "type": "money"},
+        {"scope": "GeneralExemptions", "name": "general_exempt_income", "type": "money"},
+        {"scope": "GeneralExemptions", "name": "income_subject_to_irpf", "type": "boolean"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-02",
+      "module_name": "Employment_gross",
+      "target_file": "src/lirpf/2026/employment_gross.catala_en.md",
+      "test_file": "src/lirpf/tests/test_employment_gross.catala_en.md",
+      "articles": ["LIRPF 17", "LIRPF 18", "LIRPF 42", "LIRPF 43", "RIRPF 9-12", "RIRPF 43-48"],
+      "boundary_thresholds": ["$0", "$300,000.00", "$700,000.00", "$1,000,000.00"],
+      "produces": [
+        {"scope": "GrossEmploymentIncome", "name": "gross_employment_income", "type": "money"},
+        {"scope": "IrregularWorkReduction", "name": "irregular_work_reduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-03",
+      "module_name": "Employment_net",
+      "target_file": "src/lirpf/2026/employment_net.catala_en.md",
+      "test_file": "src/lirpf/tests/test_employment_net.catala_en.md",
+      "articles": ["LIRPF 19", "LIRPF 20", "RIRPF 10-12"],
+      "boundary_thresholds": ["$0", "$6,500.00", "$14,852.00", "$17,673.52", "$19,747.50"],
+      "produces": [
+        {"scope": "NetEmploymentIncome", "name": "net_employment_income", "type": "money"},
+        {"scope": "EmploymentIncomeReduction", "name": "employment_income_reduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "DeductibleEmploymentExpenses", "name": "irregular_work_reduction", "type": "money", "from": "W1-02", "from_scope": "IrregularWorkReduction", "from_name": "irregular_work_reduction"},
+        {"scope": "EmploymentIncomeReduction", "name": "irregular_work_reduction", "type": "money", "from": "W1-02", "from_scope": "IrregularWorkReduction", "from_name": "irregular_work_reduction"},
+        {"scope": "DeductibleEmploymentExpenses", "name": "gross_employment_income", "type": "money", "from": "W1-02", "from_scope": "GrossEmploymentIncome", "from_name": "gross_employment_income"},
+        {"scope": "NetEmploymentIncome", "name": "gross_employment_income", "type": "money", "from": "W1-02", "from_scope": "GrossEmploymentIncome", "from_name": "gross_employment_income"},
+        {"scope": "NetEmploymentIncome", "name": "irregular_work_reduction", "type": "money", "from": "W1-02", "from_scope": "IrregularWorkReduction", "from_name": "irregular_work_reduction"}
+      ]
+    },
+    {
+      "id": "W1-04",
+      "module_name": "Real_estate_income",
+      "target_file": "src/lirpf/2026/real_estate_income.catala_en.md",
+      "test_file": "src/lirpf/tests/test_real_estate_income.catala_en.md",
+      "articles": ["LIRPF 22", "LIRPF 23", "LIRPF 24", "RIRPF 13-16"],
+      "boundary_thresholds": ["$0", "3%", "50%", "60%", "70%", "90%"],
+      "produces": [
+        {"scope": "NetRealEstateIncome", "name": "net_real_estate_income", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NetRealEstateIncome", "name": "imputed_income", "type": "money", "from": "W1-10", "from_scope": "ImputedRealEstateIncome", "from_name": "imputed_real_estate_income", "status": "mismatch", "note": "El art. 85 entra con el nombre del glosario (`imputed_income`) y el productor lo publica como `imputed_real_estate_income`: mismo tipo y misma magnitud, nombres distintos."}
+      ]
+    },
+    {
+      "id": "W1-05",
+      "module_name": "Movable_capital_income",
+      "target_file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "test_file": "src/lirpf/tests/test_movable_capital_income.catala_en.md",
+      "articles": ["LIRPF 25", "LIRPF 26", "RIRPF 17-21"],
+      "boundary_thresholds": ["$0", "$300,000.00"],
+      "produces": [
+        {"scope": "NetMovableCapitalIncome", "name": "net_movable_capital_income", "type": "money"},
+        {"scope": "NetMovableCapitalIncome", "name": "net_general_movable_capital_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-06",
+      "module_name": "Business_direct_estimation",
+      "target_file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "test_file": "src/lirpf/tests/test_business_direct_estimation.catala_en.md",
+      "articles": ["LIRPF 27", "LIRPF 28", "LIRPF 29", "LIRPF 30", "RIRPF 22-31"],
+      "boundary_thresholds": ["$0", "$2,000.00", "$600,000.00"],
+      "produces": [
+        {"scope": "DirectBusinessNetIncome", "name": "direct_business_net_income", "type": "money"},
+        {"scope": "DirectEstimationEligibility", "name": "direct_estimation_modality", "type": "DirectEstimationModality"},
+        {"scope": "DirectEstimationEligibility", "name": "estimation_method", "type": "EstimationMethod"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-07",
+      "module_name": "Business_objective_and_reductions",
+      "target_file": "src/lirpf/2026/business_objective_and_reductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_business_objective_and_reductions.catala_en.md",
+      "articles": ["LIRPF 31", "LIRPF 32", "RIRPF 32-39"],
+      "boundary_thresholds": ["$125,000.00", "$250,000.00", "$300,000.00", "$100,000.00", "$19,747.50", "$14,047.50", "$6,500.00"],
+      "produces": [
+        {"scope": "BusinessIncomeReductions", "name": "business_net_income_after_reductions", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BusinessIncomeReductions", "name": "business_net_income", "type": "money", "from": "W1-06", "from_scope": "DirectBusinessNetIncome", "from_name": "direct_business_net_income", "status": "mismatch", "note": "El rendimiento neto previo a las reducciones del art. 32 se llama `business_net_income` en W1-07 y `direct_business_net_income` en W1-06; se aplica a la estimación directa (en la objetiva el llamador aporta la cuantía de los módulos)."},
+        {"scope": "BusinessIncomeReductions", "name": "estimation_method", "type": "EstimationMethod", "from": "W1-06", "from_scope": "DirectEstimationEligibility", "from_name": "estimation_method"},
+        {"scope": "BusinessIncomeReductions", "name": "employment_income", "type": "money", "from": "W1-03", "from_scope": "NetEmploymentIncome", "from_name": "net_employment_income", "status": "mismatch", "note": "Los límites del art. 32.2 se miden con el rendimiento neto del trabajo (W1-03), que aquí entra como `employment_income`."},
+        {"scope": "BusinessIncomeReductions", "name": "employment_income_reduction", "type": "money", "from": "W1-03", "from_scope": "EmploymentIncomeReduction", "from_name": "employment_income_reduction"}
+      ]
+    },
+    {
+      "id": "W1-08",
+      "module_name": "Capital_gains_rules",
+      "target_file": "src/lirpf/2026/capital_gains_rules.catala_en.md",
+      "test_file": "src/lirpf/tests/test_capital_gains_rules.catala_en.md",
+      "articles": ["LIRPF 33", "LIRPF 34", "LIRPF 35", "LIRPF 36", "LIRPF 37"],
+      "boundary_thresholds": ["$0", "65"],
+      "produces": [
+        {"scope": "CapitalGainOrLoss", "name": "capital_gain_or_loss", "type": "money"},
+        {"scope": "WashSaleLossBlock", "name": "computed_capital_gain_or_loss", "type": "money"},
+        {"scope": "WashSaleLossBlock", "name": "deferred_capital_loss", "type": "money"},
+        {"scope": "Over65PrimaryResidenceExemption", "name": "exempt_capital_gain", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-09",
+      "module_name": "Capital_gains_exemptions",
+      "target_file": "src/lirpf/2026/capital_gains_exemptions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_capital_gains_exemptions.catala_en.md",
+      "articles": ["LIRPF 38", "LIRPF 39", "LIRPF DT9", "RIRPF 41-42"],
+      "boundary_thresholds": ["$0", "$240,000.00", "$400,000.00"],
+      "produces": [
+        {"scope": "PrimaryResidenceReinvestment", "name": "exempt_capital_gain", "type": "money"},
+        {"scope": "StartupReinvestmentExemption", "name": "exempt_capital_gain", "type": "money"},
+        {"scope": "Over65AnnuityReinvestment", "name": "exempt_capital_gain", "type": "money"},
+        {"scope": "AbatementCoefficientsDT9", "name": "abatement_amount", "type": "money"},
+        {"scope": "UnjustifiedCapitalGain", "name": "unjustified_capital_gain", "type": "money"},
+        {"scope": "NetCapitalGainsAndLosses", "name": "savings_capital_gain_or_loss", "type": "money"},
+        {"scope": "NetCapitalGainsAndLosses", "name": "general_capital_gain_or_loss", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "PrimaryResidenceReinvestment", "name": "capital_gain", "type": "money", "from": "W1-08", "from_scope": "CapitalGainOrLoss", "from_name": "capital_gain_or_loss", "status": "mismatch", "note": "W1-08 publica `capital_gain_or_loss` y las exenciones del art. 38 lo reciben como `capital_gain`: mismo tipo, nombres distintos."},
+        {"scope": "StartupReinvestmentExemption", "name": "capital_gain", "type": "money", "from": "W1-08", "from_scope": "CapitalGainOrLoss", "from_name": "capital_gain_or_loss", "status": "mismatch", "note": "Idem en el art. 38.2: `capital_gain` frente a `capital_gain_or_loss`."},
+        {"scope": "Over65AnnuityReinvestment", "name": "capital_gain", "type": "money", "from": "W1-08", "from_scope": "CapitalGainOrLoss", "from_name": "capital_gain_or_loss", "status": "mismatch", "note": "Idem en el art. 38.4: `capital_gain` frente a `capital_gain_or_loss`."},
+        {"scope": "NetCapitalGainsAndLosses", "name": "computed_capital_gain_or_loss", "type": "money", "from": "W1-08", "from_scope": "WashSaleLossBlock", "from_name": "computed_capital_gain_or_loss"},
+        {"scope": "NetCapitalGainsAndLosses", "name": "primary_residence_exemption", "type": "money", "from": "W1-08", "from_scope": "Over65PrimaryResidenceExemption", "from_name": "exempt_capital_gain"}
+      ]
+    },
+    {
+      "id": "W1-10",
+      "module_name": "Imputed_income",
+      "target_file": "src/lirpf/2026/imputed_income.catala_en.md",
+      "test_file": "src/lirpf/tests/test_imputed_income.catala_en.md",
+      "articles": ["LIRPF 85", "LIRPF 86-90", "LIRPF 91", "LIRPF 92"],
+      "boundary_thresholds": ["50%", "75%", "15%", "85%", "$3,000.00"],
+      "produces": [
+        {"scope": "ImputedRealEstateIncome", "name": "imputed_real_estate_income", "type": "money"},
+        {"scope": "ImageRightsAndCFC", "name": "cfc_imputed_income", "type": "money"},
+        {"scope": "ImageRightsAndCFC", "name": "image_rights_imputed_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-11",
+      "module_name": "Minimo_personal",
+      "target_file": "src/lirpf/2026/minimo_personal.catala_en.md",
+      "test_file": "src/lirpf/tests/test_minimo_personal.catala_en.md",
+      "articles": ["LIRPF 56", "LIRPF 57", "LIRPF 58", "LIRPF 59", "LIRPF 60", "LIRPF 61"],
+      "boundary_thresholds": ["$0", "$1,800.00", "$8,000.00", "65", "75"],
+      "produces": [
+        {"scope": "TotalPersonalAndFamilyAllowance", "name": "state_personal_and_family_allowance", "type": "money"},
+        {"scope": "TotalPersonalAndFamilyAllowance", "name": "total_personal_and_family_allowance", "type": "money"},
+        {"scope": "TaxpayerPersonalAllowance", "name": "taxpayer_personal_allowance", "type": "money"},
+        {"scope": "DescendantsAllowance", "name": "descendants_allowance", "type": "money"},
+        {"scope": "AscendantsAllowance", "name": "ascendants_allowance", "type": "money"},
+        {"scope": "DisabilityAllowance", "name": "disability_allowance", "type": "money"},
+        {"scope": "AllowanceGeneratingDescendants", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant"},
+        {"scope": "AllowanceGeneratingAscendants", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W1-12",
+      "module_name": "Joint_filing",
+      "target_file": "src/lirpf/2026/joint_filing.catala_en.md",
+      "test_file": "src/lirpf/tests/test_joint_filing.catala_en.md",
+      "articles": ["LIRPF 82", "LIRPF 83", "LIRPF 84"],
+      "boundary_thresholds": ["$0", "$2,150.00", "$3,400.00"],
+      "produces": [
+        {"scope": "FamilyUnitEligibility", "name": "family_unit_modality", "type": "FamilyUnitModality"},
+        {"scope": "FamilyUnitEligibility", "name": "filing_mode", "type": "Fiscal_types.FilingMode"},
+        {"scope": "JointFilingReduction", "name": "general_tax_base_after_joint_filing_reduction", "type": "money"},
+        {"scope": "JointFilingReduction", "name": "savings_tax_base_after_joint_filing_reduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "JointFilingReduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "JointFilingReduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W1-13",
+      "module_name": "Tax_bases_integration",
+      "target_file": "src/lirpf/2026/tax_bases_integration.catala_en.md",
+      "test_file": "src/lirpf/tests/test_tax_bases_integration.catala_en.md",
+      "articles": ["LIRPF 44", "LIRPF 45", "LIRPF 46", "LIRPF 47", "LIRPF 48", "LIRPF 49"],
+      "boundary_thresholds": ["$0", "25%"],
+      "produces": [
+        {"scope": "GeneralTaxBase", "name": "general_tax_base", "type": "money"},
+        {"scope": "SavingsTaxBase", "name": "savings_tax_base", "type": "money"},
+        {"scope": "RelatedEntityCapitalIncomeSplit", "name": "excess_related_party_income", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GeneralTaxBase", "name": "net_employment_income", "type": "money", "from": "W1-03", "from_scope": "NetEmploymentIncome", "from_name": "net_employment_income"},
+        {"scope": "GeneralTaxBase", "name": "net_real_estate_income", "type": "money", "from": "W1-04", "from_scope": "NetRealEstateIncome", "from_name": "net_real_estate_income"},
+        {"scope": "GeneralTaxBase", "name": "net_general_movable_capital_income", "type": "money", "from": "W1-05", "from_scope": "NetMovableCapitalIncome", "from_name": "net_general_movable_capital_income"},
+        {"scope": "GeneralTaxBase", "name": "business_net_income_after_reductions", "type": "money", "from": "W1-07", "from_scope": "BusinessIncomeReductions", "from_name": "business_net_income_after_reductions"},
+        {"scope": "GeneralTaxBase", "name": "imputed_real_estate_income", "type": "money", "from": "W1-10", "from_scope": "ImputedRealEstateIncome", "from_name": "imputed_real_estate_income"},
+        {"scope": "GeneralTaxBase", "name": "cfc_imputed_income", "type": "money", "from": "W1-10", "from_scope": "ImageRightsAndCFC", "from_name": "cfc_imputed_income"},
+        {"scope": "GeneralTaxBase", "name": "image_rights_imputed_income", "type": "money", "from": "W1-10", "from_scope": "ImageRightsAndCFC", "from_name": "image_rights_imputed_income"},
+        {"scope": "GeneralTaxBase", "name": "tax_haven_iic_imputed_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 95 LIRPF (IIC en paraísos fiscales): ningún ticket lo modela; W1-10 cubre los arts. 85, 91 y 92 y no el 95, así que el importe entra como dato del llamador."},
+        {"scope": "GeneralTaxBase", "name": "corporate_transparency_imputed_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 45 LIRPF remite al Capítulo II del Título VII del TRLIS, que no está en sources/: ningún ticket lo publica y el importe entra como dato del llamador."},
+        {"scope": "GeneralTaxBase", "name": "general_capital_gain_or_loss", "type": "money", "from": "W1-09", "from_scope": "NetCapitalGainsAndLosses", "from_name": "general_capital_gain_or_loss"},
+        {"scope": "SavingsTaxBase", "name": "net_movable_capital_income", "type": "money", "from": "W1-05", "from_scope": "NetMovableCapitalIncome", "from_name": "net_movable_capital_income"},
+        {"scope": "SavingsTaxBase", "name": "savings_capital_gain_or_loss", "type": "money", "from": "W1-09", "from_scope": "NetCapitalGainsAndLosses", "from_name": "savings_capital_gain_or_loss"}
+      ]
+    },
+    {
+      "id": "W1-14",
+      "module_name": "Tax_base_reductions",
+      "target_file": "src/lirpf/2026/tax_base_reductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_tax_base_reductions.catala_en.md",
+      "articles": ["LIRPF 50", "LIRPF 51", "LIRPF 52", "LIRPF 53", "LIRPF 54", "LIRPF 55", "RIRPF 49-51"],
+      "boundary_thresholds": ["$0", "$1,500.00", "$10,000.00", "30%"],
+      "produces": [
+        {"scope": "TaxableBases", "name": "general_taxable_base", "type": "money"},
+        {"scope": "TaxableBases", "name": "savings_taxable_base", "type": "money"},
+        {"scope": "PensionPlanReductionLimit", "name": "prevision_social_reduction", "type": "money"},
+        {"scope": "PensionPlanReductionLimit", "name": "disability_plan_reduction", "type": "money"},
+        {"scope": "PensionPlanReductionLimit", "name": "protected_patrimony_reduction", "type": "money"},
+        {"scope": "PensionPlanReductionLimit", "name": "spouse_prevision_social_reduction", "type": "money"},
+        {"scope": "PensionPlanReductionLimit", "name": "company_collective_dependency_premium_reduction", "type": "money"},
+        {"scope": "PensionPlanReductionLimit", "name": "total_prevision_social_reduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "TaxableBases", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "TaxableBases", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "TaxableBases", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": "W1-12", "from_scope": "FamilyUnitEligibility", "from_name": "filing_mode"},
+        {"scope": "TaxableBases", "name": "family_unit_modality", "type": "Joint_filing.FamilyUnitModality", "from": "W1-12", "from_scope": "FamilyUnitEligibility", "from_name": "family_unit_modality"},
+        {"scope": "TaxableBases", "name": "general_tax_base_after_joint_filing", "type": "money", "from": "W1-12", "from_scope": "JointFilingReduction", "from_name": "general_tax_base_after_joint_filing_reduction", "via": "inline"},
+        {"scope": "TaxableBases", "name": "savings_tax_base_after_joint_filing", "type": "money", "from": "W1-12", "from_scope": "JointFilingReduction", "from_name": "savings_tax_base_after_joint_filing_reduction", "via": "inline"},
+        {"scope": "TaxableBases", "name": "prevision_social_reduction", "type": "money", "from": "W1-14", "from_scope": "PensionPlanReductionLimit", "from_name": "total_prevision_social_reduction", "note": "Wave Gate 3: el total del art. 51 (límite conjunto + cónyuge + primas colectivas) llega a la base."}
+      ]
+    },
+    {
+      "id": "W1-15",
+      "module_name": "State_gross_tax",
+      "target_file": "src/lirpf/2026/state_gross_tax.catala_en.md",
+      "test_file": "src/lirpf/tests/test_state_gross_tax.catala_en.md",
+      "articles": ["LIRPF 62", "LIRPF 63", "LIRPF 64", "LIRPF 65", "LIRPF 66"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$20,200.00", "$35,200.00", "$60,000.00", "$300,000.00"],
+      "produces": [
+        {"scope": "StateGrossTax", "name": "state_gross_tax", "type": "money"},
+        {"scope": "StateGeneralScale", "name": "state_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "StateSavingsScale", "name": "state_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AbroadTaxScales", "name": "abroad_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AbroadTaxScales", "name": "abroad_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "StateGrossTax", "name": "general_base_gross_tax", "type": "money"},
+        {"scope": "StateGrossTax", "name": "savings_base_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "StateGeneralScale", "name": "base_scale", "type": "money", "from": "B0-02", "from_scope": "ProgressiveScale", "from_name": "scale_gross_tax", "via": "subscope"},
+        {"scope": "StateGeneralScale", "name": "minimum_scale", "type": "money", "from": "B0-02", "from_scope": "ProgressiveScale", "from_name": "scale_gross_tax", "via": "subscope"},
+        {"scope": "StateSavingsScale", "name": "base_scale", "type": "money", "from": "B0-02", "from_scope": "ProgressiveScale", "from_name": "scale_gross_tax", "via": "subscope"},
+        {"scope": "StateSavingsScale", "name": "minimum_scale", "type": "money", "from": "B0-02", "from_scope": "ProgressiveScale", "from_name": "scale_gross_tax", "via": "subscope"},
+        {"scope": "StateGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "StateSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "StateGeneralScale", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"}
+      ]
+    },
+    {
+      "id": "W1-16",
+      "module_name": "State_deductions",
+      "target_file": "src/lirpf/2026/state_deductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_state_deductions.catala_en.md",
+      "articles": ["LIRPF 67", "LIRPF 68", "LIRPF 69", "LIRPF 70", "LIRPF DT18", "LIRPF DA50", "LIRPF DA58"],
+      "boundary_thresholds": ["$0", "$100,000.00"],
+      "produces": [
+        {"scope": "StateNetTaxLiability", "name": "state_net_tax_liability", "type": "money"},
+        {"scope": "StateNetTaxLiability", "name": "state_net_tax_liability_after_additional_state_deductions", "type": "money"},
+        {"scope": "StartupInvestmentDeduction", "name": "startup_investment_deduction", "type": "money"},
+        {"scope": "DonationsDeduction", "name": "donations_deduction", "type": "money"},
+        {"scope": "PrimaryResidenceTransitionalDeduction", "name": "primary_residence_transitional_deduction", "type": "money"},
+        {"scope": "PrimaryResidenceTransitionalDeduction", "name": "primary_residence_transitional_deduction_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "StateNetTaxLiability", "name": "state_gross_tax", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "state_gross_tax"},
+        {"scope": "DonationsDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "DonationsDeduction", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "DonationsDeduction", "name": "ley_49_2002_deduction_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68.3.a): la Ley 49/2002 no está en sources/ y su escala no se puede reproducir. La letra a) entra por dos datos del llamador; este es el importe donado con derecho a esa ley, que computa como base en el techo del 10 por ciento del art. 69.1 junto con las letras b) y c). Ningún ticket publica ese dato."},
+        {"scope": "DonationsDeduction", "name": "ley_49_2002_effective_rate", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68.3.a): el tipo efectivo de la Ley 49/2002 para el importe de `ley_49_2002_deduction_base`, que aporta el llamador porque la escala de la ley del mecenazgo no está en sources/. Fracción en [0, 1], como los demás tipos del proyecto (ADR 003 §3.e.2). Ningún ticket publica ese dato."}
+      ]
+    },
+    {
+      "id": "W1-17",
+      "module_name": "Differential_deductions",
+      "target_file": "src/lirpf/2026/differential_deductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_differential_deductions.catala_en.md",
+      "articles": ["LIRPF 79", "LIRPF 80", "LIRPF 81", "LIRPF 81 bis", "RIRPF 60", "RIRPF 60 bis"],
+      "boundary_thresholds": ["$0", "$1,200.00", "$2,400.00"],
+      "produces": [
+        {"scope": "InternationalDoubleTaxation", "name": "international_double_taxation_deduction", "type": "money"},
+        {"scope": "InternationalDoubleTaxation", "name": "foreign_taxed_taxable_base", "type": "money"},
+        {"scope": "InternationalDoubleTaxation", "name": "effective_rate_limit", "type": "money"},
+        {"scope": "MaternityDeduction", "name": "maternity_deduction_against_final_tax_due", "type": "money"},
+        {"scope": "LargeFamilyAndDisabilityDeduction", "name": "large_family_and_disability_deduction_against_final_tax_due", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "InternationalDoubleTaxation", "name": "net_tax_liability", "type": "money", "from": "W1-16", "from_scope": "StateNetTaxLiability", "from_name": "state_net_tax_liability_after_additional_state_deductions", "status": "mismatch", "note": "El art. 80.2 limita la deducción por la cuota líquida estatal: W1-16 publica dos salidas (antes y después de las DA 50.ª y 58.ª) y esta entrada se llama `net_tax_liability`; debe recibir la segunda."},
+        {"scope": "InternationalDoubleTaxation", "name": "taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base", "status": "mismatch", "note": "El art. 80.2 pide «la base del impuesto», es decir la suma de la base liquidable general y la del ahorro: ningún scope publica ese total."},
+        {"scope": "InternationalDoubleTaxation", "name": "total_gross_tax", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "state_gross_tax", "status": "mismatch", "note": "El art. 80.2 reparte «la cuota líquida total» en proporción a las cuotas íntegras, y la cuota íntegra total es estatal más autonómica: W1-15 publica solo la estatal y la autonómica es de la Oleada 2, que entra como input."},
+        {"scope": "InternationalDoubleTaxation", "name": "income_type_gross_tax", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "state_gross_tax", "status": "mismatch", "note": "El art. 80.2 pide la cuota íntegra diferenciada por tipo de renta (general o del ahorro), estatal y autonómica: W1-15 publica la suma de los dos tipos y solo la parte estatal."},
+        {"scope": "InternationalDoubleTaxation", "name": "positive_income_components", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 b) y Manual práctico de Renta 2025, cap. 18, B.3: la parte de base liquidable gravada en el extranjero se obtiene dividiendo por los componentes positivos de la base imponible. Ningún ticket publica esa magnitud."},
+        {"scope": "InternationalDoubleTaxation", "name": "foreign_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 y Manual, cap. 18, B.3 y B.4: rentas obtenidas y gravadas en el extranjero integradas en la base imponible del tipo de renta. Ningún ticket publica ese dato; entra del llamador junto con `foreign_tax_paid`."}
+      ]
+    },
+    {
+      "id": "W1-18",
+      "module_name": "Withholdings",
+      "target_file": "src/lirpf/2026/withholdings.catala_en.md",
+      "test_file": "src/lirpf/tests/test_withholdings.catala_en.md",
+      "articles": ["LIRPF 99", "LIRPF 100", "LIRPF 101", "RIRPF 74-112"],
+      "boundary_thresholds": ["$0", "$15,876.00", "$33,007.20"],
+      "produces": [
+        {"scope": "EmploymentWithholdingRate", "name": "withholding_amount", "type": "money"},
+        {"scope": "QuarterlyInstallmentsMod130", "name": "installment_payment", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "EmploymentWithholdingRate", "name": "scale_quota_on_base", "type": "money", "from": "B0-02", "from_scope": "ProgressiveScale", "from_name": "scale_gross_tax", "via": "inline"},
+        {"scope": "EmploymentWithholdingRate", "name": "withholding_rate_base", "type": "money", "from": "W1-02", "from_scope": "GrossEmploymentIncome", "from_name": "gross_employment_income", "status": "mismatch", "note": "Art. 83 RIRPF: la base para calcular el tipo de retención es un procedimiento reglamentario que no se modela; entra como dato y no coincide con el rendimiento íntegro del art. 17."},
+        {"scope": "EmploymentWithholdingRate", "name": "personal_and_family_allowance_for_withholding_rate", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance", "status": "mismatch", "note": "Art. 84 RIRPF: el mínimo para el tipo de retención tiene reglas de cómputo propias (art. 84.2 RIRPF) y no es el mínimo del art. 56 que publica W1-11."},
+        {"scope": "QuarterlyInstallmentsMod130", "name": "economic_activity_net_income_for_period", "type": "money", "from": "W1-07", "from_scope": "BusinessIncomeReductions", "from_name": "business_net_income_after_reductions", "status": "mismatch", "note": "Art. 110 RIRPF: el rendimiento neto del pago fraccionado se determina con reglas propias y no es la salida del art. 32 (W1-07)."}
+      ]
+    },
+    {
+      "id": "W1-19",
+      "module_name": "Beckham_regime",
+      "target_file": "src/lirpf/2026/beckham_regime.catala_en.md",
+      "test_file": "src/lirpf/tests/test_beckham_regime.catala_en.md",
+      "articles": ["LIRPF 93", "RIRPF 113-120"],
+      "boundary_thresholds": ["$0", "$600,000.00"],
+      "produces": [
+        {"scope": "BeckhamEligibility", "name": "regime_applies_in_tax_period", "type": "boolean"},
+        {"scope": "BeckhamFamilyMemberEligibility", "name": "family_regime_applies", "type": "boolean"},
+        {"scope": "BeckhamTaxLiability", "name": "gross_tax", "type": "money"},
+        {"scope": "BeckhamTaxLiability", "name": "final_tax_due", "type": "money"},
+        {"scope": "BeckhamEmploymentWithholding", "name": "employment_withholding_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BeckhamTaxLiability", "name": "other_income_scale_applied", "type": "money", "from": "B0-02", "from_scope": "ProgressiveScale", "from_name": "scale_gross_tax", "via": "subscope"},
+        {"scope": "BeckhamTaxLiability", "name": "international_double_taxation", "type": "money", "from": "W1-17", "from_scope": "InternationalDoubleTaxation", "from_name": "international_double_taxation_deduction", "via": "subscope"},
+        {"scope": "BeckhamTaxLiability", "name": "other_income_scale", "type": "list of Fiscal_math.ScaleBracket", "from": "W1-15", "from_scope": "AbroadTaxScales", "from_name": "abroad_general_scale", "via": "inline", "note": "El art. 93.2.e) fija escala propia (24 % y 47 %): W1-19 no usa `State_gross_tax.AbroadTaxScales` (arts. 65 y 66.2), que sigue sin consumidor mientras no lo integre la Oleada 2."}
+      ]
+    },
+    {
+      "id": "W1-20",
+      "module_name": "Filing_obligation_and_modelo100",
+      "target_file": "src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md",
+      "test_file": "src/lirpf/tests/test_modelo100.catala_en.md",
+      "articles": ["LIRPF 96", "RIRPF 61", "AEAT Modelo 100"],
+      "boundary_thresholds": ["$0", "$1,000.00", "$1,500.00", "$1,600.00", "$15,876.00", "$22,000.00"],
+      "produces": [
+        {"scope": "FilingObligation", "name": "filing_obligation", "type": "boolean"},
+        {"scope": "FilingObligation", "name": "must_file", "type": "boolean"},
+        {"scope": "Modelo100StateReturn", "name": "total_net_tax_liability", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "total_gross_tax", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "payments_on_account", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "final_tax_due", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "self_assessment_result", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "general_gross_tax", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "savings_gross_tax", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "state_net_tax_liability", "type": "money"},
+        {"scope": "Modelo100StateReturn", "name": "international_double_taxation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "Modelo100StateReturn", "name": "net_employment_income", "type": "money", "from": "W1-03", "from_scope": "NetEmploymentIncome", "from_name": "net_employment_income"},
+        {"scope": "Modelo100StateReturn", "name": "net_real_estate_income", "type": "money", "from": "W1-04", "from_scope": "NetRealEstateIncome", "from_name": "net_real_estate_income"},
+        {"scope": "Modelo100StateReturn", "name": "net_general_movable_capital_income", "type": "money", "from": "W1-05", "from_scope": "NetMovableCapitalIncome", "from_name": "net_general_movable_capital_income"},
+        {"scope": "Modelo100StateReturn", "name": "net_movable_capital_income", "type": "money", "from": "W1-05", "from_scope": "NetMovableCapitalIncome", "from_name": "net_movable_capital_income"},
+        {"scope": "Modelo100StateReturn", "name": "business_net_income_after_reductions", "type": "money", "from": "W1-07", "from_scope": "BusinessIncomeReductions", "from_name": "business_net_income_after_reductions"},
+        {"scope": "Modelo100StateReturn", "name": "imputed_real_estate_income", "type": "money", "from": "W1-10", "from_scope": "ImputedRealEstateIncome", "from_name": "imputed_real_estate_income"},
+        {"scope": "Modelo100StateReturn", "name": "cfc_imputed_income", "type": "money", "from": "W1-10", "from_scope": "ImageRightsAndCFC", "from_name": "cfc_imputed_income"},
+        {"scope": "Modelo100StateReturn", "name": "image_rights_imputed_income", "type": "money", "from": "W1-10", "from_scope": "ImageRightsAndCFC", "from_name": "image_rights_imputed_income"},
+        {"scope": "Modelo100StateReturn", "name": "excess_related_party_income", "type": "money", "from": "W1-13", "from_scope": "RelatedEntityCapitalIncomeSplit", "from_name": "excess_related_party_income"},
+        {"scope": "Modelo100StateReturn", "name": "general_capital_gain_or_loss", "type": "money", "from": "W1-09", "from_scope": "UnjustifiedCapitalGain", "from_name": "unjustified_capital_gain", "note": "Mismo hueco que en W1-13: el art. 39 llega como `unjustified_capital_gain`."},
+        {"scope": "Modelo100StateReturn", "name": "savings_capital_gain_or_loss", "type": "money", "from": "W1-08", "from_scope": "WashSaleLossBlock", "from_name": "computed_capital_gain_or_loss", "note": "Mismo hueco que en W1-13: el saldo del art. 46.b) exige restar las exenciones de W1-09 y ningún scope lo publica agregado."},
+        {"scope": "Modelo100StateReturn", "name": "tax_haven_iic_imputed_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "note": "Art. 95 LIRPF sin módulo en la Oleada 1: dato del llamador.", "status": "mismatch"},
+        {"scope": "Modelo100StateReturn", "name": "corporate_transparency_imputed_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "note": "Transparencia fiscal del TRLIS, fuera de sources/: dato del llamador.", "status": "mismatch"},
+        {"scope": "Modelo100StateReturn", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": "W1-12", "from_scope": "FamilyUnitEligibility", "from_name": "filing_mode"},
+        {"scope": "Modelo100StateReturn", "name": "family_unit_modality", "type": "Joint_filing.FamilyUnitModality", "from": "W1-12", "from_scope": "FamilyUnitEligibility", "from_name": "family_unit_modality"},
+        {"scope": "Modelo100StateReturn", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "Modelo100StateReturn", "name": "prevision_social_reduction", "type": "money", "from": "W1-14", "from_scope": "PensionPlanReductionLimit", "from_name": "prevision_social_reduction"},
+        {"scope": "Modelo100StateReturn", "name": "disability_plan_reduction", "type": "money", "from": "W1-14", "from_scope": "PensionPlanReductionLimit", "from_name": "disability_plan_reduction"},
+        {"scope": "Modelo100StateReturn", "name": "protected_patrimony_reduction", "type": "money", "from": "W1-14", "from_scope": "PensionPlanReductionLimit", "from_name": "protected_patrimony_reduction"},
+        {"scope": "Modelo100StateReturn", "name": "article_68_1_and_68_6_deductions", "type": "money", "from": "W1-16", "from_scope": null, "from_name": null, "note": "Agregado de las deducciones de los arts. 68.1 y 68.6 (inversión en empresas nuevas, donativos, vivienda habitual DT 18.ª): ningún scope lo publica como total."},
+        {"scope": "Modelo100StateReturn", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": "W1-16", "from_scope": null, "from_name": null, "note": "Agregado de las deducciones de los arts. 68.2 a 68.5: entra ya sumado en `StateNetTaxLiability.article_68_2_to_68_5_deductions` y ningún scope lo publica."},
+        {"scope": "Modelo100StateReturn", "name": "article_91_and_92_deductions", "type": "money", "from": "W1-17", "from_scope": "InternationalDoubleTaxation", "from_name": "international_double_taxation_deduction", "note": "El nombre del input agrupa las deducciones de los arts. 91 y 92 con la doble imposición del art. 80; sólo esta última tiene scope (W1-17)."},
+        {"scope": "Modelo100StateReturn", "name": "withholdings_and_payments_on_account", "type": "money", "from": "W1-18", "from_scope": null, "from_name": null, "note": "Agregado de retenciones (`withholding_amount`, `installment_payment`) y de los ingresos a cuenta: ningún scope publica el total."},
+        {"scope": "Modelo100StateReturn", "name": "regional_net_tax_liability", "type": "money", "from": null, "from_scope": null, "from_name": null, "note": "Cuota líquida autonómica: Oleada 2 (CCAA).", "status": "mismatch"},
+        {"scope": "Modelo100StateReturn", "name": "maternity_deduction_against_final_tax_due", "type": "money", "from": "W1-17", "from_scope": "MaternityDeduction", "from_name": "maternity_deduction_against_final_tax_due"},
+        {"scope": "Modelo100StateReturn", "name": "large_family_and_disability_deduction_against_final_tax_due", "type": "money", "from": "W1-17", "from_scope": "LargeFamilyAndDisabilityDeduction", "from_name": "large_family_and_disability_deduction_against_final_tax_due"},
+        {"scope": "FilingObligation", "name": "gross_employment_income", "type": "money", "from": "W1-02", "from_scope": "GrossEmploymentIncome", "from_name": "gross_employment_income"},
+        {"scope": "Modelo100StateReturn", "name": "state_gross_tax_scope", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "general_base_gross_tax", "note": "Art. 62 y 80.2: cuota íntegra estatal de la base general, a la que este integrador suma la autonómica del mismo tipo de renta.", "via": "subscope"},
+        {"scope": "Modelo100StateReturn", "name": "state_gross_tax_scope", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "savings_base_gross_tax", "note": "Art. 62 y 80.2: cuota íntegra estatal de la base del ahorro, a la que este integrador suma la autonómica del mismo tipo de renta.", "via": "subscope"},
+        {"scope": "Modelo100StateReturn", "name": "regional_general_gross_tax", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Cuota íntegra autonómica de las rentas generales: el art. 80.2 reparte la cuota líquida total en proporción a la cuota íntegra del tipo de renta, así que la estatal y la autonómica entran diferenciadas. Oleada 2 (CCAA)."},
+        {"scope": "Modelo100StateReturn", "name": "regional_savings_gross_tax", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Cuota íntegra autonómica de las rentas del ahorro. Oleada 2 (CCAA)."},
+        {"scope": "Modelo100StateReturn", "name": "foreign_tax_paid_general", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 a): impuesto satisfecho en el extranjero por las rentas generales. Ningún ticket publica ese dato: entra del llamador."},
+        {"scope": "Modelo100StateReturn", "name": "foreign_tax_paid_savings", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 a): impuesto satisfecho en el extranjero por las rentas del ahorro."},
+        {"scope": "Modelo100StateReturn", "name": "foreign_income_general", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 b) y Manual práctico de Renta 2025, cap. 18, B.3: rentas obtenidas y gravadas en el extranjero integradas en la base imponible general."},
+        {"scope": "Modelo100StateReturn", "name": "foreign_income_savings", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 b) y Manual, cap. 18, B.4: rentas obtenidas y gravadas en el extranjero integradas en la base imponible del ahorro."},
+        {"scope": "Modelo100StateReturn", "name": "positive_income_components_general", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 b) y Manual, cap. 18, B.3: componentes positivos de la base imponible general, con los que se obtiene la parte de base liquidable gravada en el extranjero. Ningún ticket publica esa magnitud."},
+        {"scope": "Modelo100StateReturn", "name": "positive_income_components_savings", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 80.1 b) y Manual, cap. 18, B.4: componentes positivos de la base imponible del ahorro."}
+      ]
+    },
+    {
+      "id": "B0-A",
+      "amends": "W1-08",
+      "module_name": "Capital_gains_rules",
+      "target_file": "src/lirpf/2026/capital_gains_rules.catala_en.md",
+      "test_file": "src/lirpf/tests/test_capital_gains_rules_b0.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_capital_gains_rules_b0_oracle.catala_en.md",
+      "articles": ["LIRPF 37.1.b), párrafo quinto"],
+      "boundary_thresholds": ["$0", "$99,999.99", "$100,000.00", "$100,000.01"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CapitalGainOrLoss", "name": "acquirer_acquisition_amount", "type": "optional of money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "B0-B",
+      "amends": "W1-08",
+      "module_name": "Capital_gains_rules",
+      "target_file": "src/lirpf/2026/capital_gains_rules.catala_en.md",
+      "test_file": "src/lirpf/tests/test_capital_gains_rules_b0.catala_en.md",
+      "oracle_test_file": "src/lirpf/tests/test_capital_gains_rules_b0_oracle.catala_en.md",
+      "articles": ["LIRPF 37.1.b), párrafos tercero y cuarto"],
+      "boundary_thresholds": ["$0", "$99,999.99", "$100,000.00", "$100,000.01"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [],
+      "consumes": []
+    }
+  ]
+}

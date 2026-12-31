@@ -1,0 +1,377 @@
+{
+  "wave": "2",
+  "ccaa": "madrid",
+  "source_norm": "CCAA_MADRID",
+  "tickets": [
+    {
+      "id": "W2-M-01",
+      "wave": 2,
+      "module_name": "Madrid_regional_gross_tax",
+      "target_file": "src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_regional_gross_tax.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_regional_gross_tax_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 1", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$13,362.22", "$19,004.63", "$35,425.68", "$57,320.40"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "MadridGeneralScale", "name": "general_base_regional_gross_tax", "type": "money"},
+        {"scope": "MadridGeneralScale", "name": "general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "MadridSavingsScale", "name": "savings_base_regional_gross_tax", "type": "money"},
+        {"scope": "MadridGrossTax", "name": "regional_personal_and_family_allowance", "type": "money"},
+        {"scope": "MadridGrossTax", "name": "minimum_in_general_base", "type": "money"},
+        {"scope": "MadridGrossTax", "name": "minimum_in_savings_base", "type": "money"},
+        {"scope": "MadridGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "MadridGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "MadridGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "MadridSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "MadridSavingsScale", "name": "savings_scale_source", "type": "list of Fiscal_math.ScaleBracket", "from": "W1-15", "from_scope": "StateSavingsScale", "from_name": "state_savings_scale", "via": "subscope"},
+        {"scope": "MadridGrossTax", "name": "regional_taxpayer_personal_allowance", "type": "money", "from": "W2-M-02", "from_scope": "MadridTaxpayerPersonalAllowance", "from_name": "regional_taxpayer_personal_allowance"},
+        {"scope": "MadridGrossTax", "name": "regional_ascendants_allowance", "type": "money", "from": "W2-M-02", "from_scope": "MadridAscendantsAllowance", "from_name": "regional_ascendants_allowance"},
+        {"scope": "MadridGrossTax", "name": "regional_descendants_allowance", "type": "money", "from": "W2-M-03", "from_scope": "MadridDescendantsAllowance", "from_name": "regional_descendants_allowance"},
+        {"scope": "MadridGrossTax", "name": "regional_disability_allowance", "type": "money", "from": "W2-M-04", "from_scope": "MadridDisabilityAllowance", "from_name": "regional_disability_allowance"},
+        {"scope": "MadridGrossTax", "name": "food_annuities_to_children", "type": "money", "from": null, "status": "mismatch", "note": "Dato del llamador (mismo que en StateGrossTax): lo encamina el Modelo 100 en la integración de la Oleada 2."},
+        {"scope": "MadridGrossTax", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "status": "mismatch", "note": "Dato del llamador (mismo que en StateGrossTax): lo encamina el Modelo 100 en la integración de la Oleada 2."}
+      ]
+    },
+    {
+      "id": "W2-M-02",
+      "wave": 2,
+      "module_name": "Madrid_taxpayer_and_ascendants_minimum",
+      "target_file": "src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_taxpayer_and_ascendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_taxpayer_and_ascendants_minimum_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 2", "CCAA_MADRID 2 ter"],
+      "boundary_thresholds": ["65", "75"],
+      "edge_classes": ["zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridTaxpayerPersonalAllowance", "name": "regional_taxpayer_personal_allowance", "type": "money"},
+        {"scope": "MadridAscendantsAllowance", "name": "regional_ascendants_allowance", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-M-03",
+      "wave": 2,
+      "module_name": "Madrid_descendants_minimum",
+      "target_file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_descendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_descendants_minimum_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 2 bis"],
+      "boundary_thresholds": ["3"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridDescendantsAllowance", "name": "regional_descendants_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridDescendantsAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "via": "input", "status": "pending", "note": "Minimo_personal.AllowanceGeneratingDescendants publica `allowance_generating_descendants`, pero W1-11 no lo declara en su lista `produces`: el Integrador debe añadirlo al contrato de la Oleada 1. La salida existe en el módulo fusionado, de modo que el enlace no es un hueco de cálculo, solo de contrato. El canal es la entrada `allowance_generating_descendants`: el sub-scope `descendants_generating_allowance` se retiró por redundante y muerto (la entrada ya repite su resultado), simétrico a `Galicia_minimum`."}
+      ]
+    },
+    {
+      "id": "W2-M-04",
+      "wave": 2,
+      "module_name": "Madrid_disability_minimum",
+      "target_file": "src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_disability_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_disability_minimum_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 2 quater"],
+      "boundary_thresholds": ["33%", "65%"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridDisabilityAllowance", "name": "regional_disability_allowance", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-M-05",
+      "wave": 2,
+      "module_name": "Madrid_birth_and_adoption_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_birth_and_adoption_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 4", "CCAA_MADRID 5"],
+      "boundary_thresholds": ["50%"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "MadridInternationalAdoptionDeduction", "name": "international_adoption_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridBirthOrAdoptionDeduction", "name": "article_4_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "article_4_income_limit_met"},
+        {"scope": "MadridBirthOrAdoptionDeduction", "name": "family_unit_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "family_unit_income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-M-06",
+      "wave": 2,
+      "module_name": "Madrid_foster_care_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 6", "CCAA_MADRID 7"],
+      "boundary_thresholds": ["183", "65", "33%", "4"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridFamilyFosterCareDeduction", "name": "family_foster_care_deduction", "type": "money"},
+        {"scope": "MadridUnpaidElderlyFosterCareDeduction", "name": "unpaid_elderly_foster_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridFamilyFosterCareDeduction", "name": "articles_6_7_8_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_6_7_8_income_limit_met"},
+        {"scope": "MadridUnpaidElderlyFosterCareDeduction", "name": "articles_6_7_8_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_6_7_8_income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-M-07",
+      "wave": 2,
+      "module_name": "Madrid_housing_lease_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_housing_lease_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_housing_lease_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 8", "CCAA_MADRID 8 bis"],
+      "boundary_thresholds": ["$1,237.20", "$154.65", "30%", "20%", "40", "10%"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridPrimaryResidenceLeaseDeduction", "name": "primary_residence_lease_deduction", "type": "money"},
+        {"scope": "MadridLeaseExpensesDeduction", "name": "lease_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridPrimaryResidenceLeaseDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MadridPrimaryResidenceLeaseDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MadridPrimaryResidenceLeaseDeduction", "name": "articles_6_7_8_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_6_7_8_income_limit_met"},
+        {"scope": "MadridPrimaryResidenceLeaseDeduction", "name": "family_unit_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "family_unit_income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-M-08",
+      "wave": 2,
+      "module_name": "Madrid_ascendants_and_selfemployment_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_ascendants_and_selfemployment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_ascendants_and_selfemployment_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 7 bis", "CCAA_MADRID 16"],
+      "boundary_thresholds": ["65", "35"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridAscendantsCareDeduction", "name": "ascendants_care_deduction", "type": "money"},
+        {"scope": "MadridYoungSelfEmploymentDeduction", "name": "young_selfemployment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-M-09",
+      "wave": 2,
+      "module_name": "Madrid_vacant_and_depopulation_housing_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_vacant_and_depopulation_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_vacant_and_depopulation_housing_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 8 ter", "CCAA_MADRID 10 bis"],
+      "boundary_thresholds": ["$1,000.00", "35", "2,500 habitantes", "5", "3"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridVacantHousingLeaseDeduction", "name": "vacant_housing_lease_deduction", "type": "money"},
+        {"scope": "MadridDepopulationResidenceChangeDeduction", "name": "depopulation_residence_change_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridDepopulationResidenceChangeDeduction", "name": "articles_10_to_13_bis_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_10_to_13_bis_income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-M-10",
+      "wave": 2,
+      "module_name": "Madrid_deferred_housing_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_deferred_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_deferred_housing_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 10 ter", "CCAA_MADRID 13"],
+      "boundary_thresholds": ["$1,546.50", "10%", "35", "2,500 habitantes", "10", "12"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridDepopulationHousingAcquisitionDeduction", "name": "depopulation_housing_acquisition_deduction", "type": "money"},
+        {"scope": "MadridBirthOrAdoptionHousingDeduction", "name": "birth_or_adoption_housing_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridDepopulationHousingAcquisitionDeduction", "name": "articles_10_to_13_bis_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_10_to_13_bis_income_limit_met"},
+        {"scope": "MadridBirthOrAdoptionHousingDeduction", "name": "articles_10_to_13_bis_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_10_to_13_bis_income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-M-11",
+      "wave": 2,
+      "module_name": "Madrid_education_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_education_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_education_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 11", "CCAA_MADRID 11 bis"],
+      "boundary_thresholds": ["$412.40", "$927.90", "$1,031.00", "$463.95", "$618.60", "15%", "5%", "25%", "40%"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridEducationExpensesDeduction", "name": "education_expenses_deduction", "type": "money"},
+        {"scope": "MadridHouseholdEmployeeContributionsDeduction", "name": "household_employee_contributions_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridEducationExpensesDeduction", "name": "articles_10_to_13_bis_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_10_to_13_bis_income_limit_met"},
+        {"scope": "MadridHouseholdEmployeeContributionsDeduction", "name": "articles_10_to_13_bis_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_10_to_13_bis_income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-M-12",
+      "wave": 2,
+      "module_name": "Madrid_mortgage_interest_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_mortgage_interest_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_mortgage_interest_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 10", "CCAA_MADRID 12"],
+      "boundary_thresholds": ["$300.00", "$390,000.00", "$1,031.00", "25%", "30"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridMortgageCostIncreaseDeduction", "name": "mortgage_cost_increase_deduction", "type": "money"},
+        {"scope": "MadridYoungMortgageInterestDeduction", "name": "young_mortgage_interest_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridMortgageCostIncreaseDeduction", "name": "articles_10_to_13_bis_income_limit_met", "type": "boolean", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "articles_10_to_13_bis_income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-M-13",
+      "wave": 2,
+      "module_name": "Madrid_studies_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_studies_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_studies_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 12 bis", "CCAA_MADRID 12 ter"],
+      "boundary_thresholds": ["$400.00", "50%", "30", "300", "5"],
+      "edge_classes": ["empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridStudiesLoanInterestDeduction", "name": "studies_loan_interest_deduction", "type": "money"},
+        {"scope": "MadridYoungStudiesDeduction", "name": "young_studies_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-M-14",
+      "wave": 2,
+      "module_name": "Madrid_large_family_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_large_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_large_family_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 13 bis", "CCAA_MADRID 14"],
+      "boundary_thresholds": ["$6,186.00", "$12,372.00", "$24,744.00", "50%", "100%", "10%"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridLargeFamilyDeduction", "name": "large_family_deduction", "type": "money"},
+        {"scope": "MadridLowIncomeLargeFamilyDeduction", "name": "low_income_large_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridLowIncomeLargeFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MadridLowIncomeLargeFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MadridLargeFamilyDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-M-01", "from_scope": "MadridGrossTax", "from_name": "regional_gross_tax"},
+        {"scope": "MadridLowIncomeLargeFamilyDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-M-01", "from_scope": "MadridGrossTax", "from_name": "regional_gross_tax"}
+      ]
+    },
+    {
+      "id": "W2-M-15",
+      "wave": 2,
+      "module_name": "Madrid_investment_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_investment_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 15", "CCAA_MADRID 17", "CCAA_MADRID 17 bis"],
+      "boundary_thresholds": ["$9,279.00", "$12,372.00", "$10,310.00", "40%", "50%", "20%", "10%"],
+      "edge_classes": ["empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridNewEntityInvestmentDeduction", "name": "new_entity_investment_deduction", "type": "money"},
+        {"scope": "MadridMabInvestmentDeduction", "name": "mab_investment_deduction", "type": "money"},
+        {"scope": "MadridNewResidentInvestmentDeduction", "name": "new_resident_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-M-16",
+      "wave": 2,
+      "module_name": "Madrid_donations_deduction",
+      "target_file": "src/ccaa/2026/madrid/madrid_donations_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_donations_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_donations_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 9"],
+      "boundary_thresholds": ["15%", "10%"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridDonationsDeduction", "name": "donations_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridDonationsDeduction", "name": "donations_base_limit", "type": "money", "from": "W2-M-17", "from_scope": "MadridDeductionsIncomeLimits", "from_name": "donations_base_limit"}
+      ]
+    },
+    {
+      "id": "W2-M-17",
+      "wave": 2,
+      "module_name": "Madrid_deduction_limits",
+      "target_file": "src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_deduction_limits_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 18"],
+      "boundary_thresholds": ["$26,414.22", "$37,322.20", "$30,930.00", "$61,860.00", "10%"],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridDeductionsIncomeLimits", "name": "articles_6_7_8_income_limit_met", "type": "boolean"},
+        {"scope": "MadridDeductionsIncomeLimits", "name": "article_4_income_limit_met", "type": "boolean"},
+        {"scope": "MadridDeductionsIncomeLimits", "name": "family_unit_income_limit_met", "type": "boolean"},
+        {"scope": "MadridDeductionsIncomeLimits", "name": "articles_10_to_13_bis_income_limit_met", "type": "boolean"},
+        {"scope": "MadridDeductionsIncomeLimits", "name": "donations_base_limit", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridDeductionsIncomeLimits", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MadridDeductionsIncomeLimits", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MadridDeductionsIncomeLimits", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "MadridDeductionsIncomeLimits", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-M-18",
+      "wave": 2,
+      "module_name": "Madrid_regional_settlement",
+      "target_file": "src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_regional_settlement.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_regional_settlement_oracle.catala_en.md",
+      "articles": ["LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "MadridRegionalSettlement", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "MadridRegionalSettlement", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "MadridRegionalSettlement", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "MadridRegionalSettlement", "name": "regional_net_tax_liability", "type": "money"},
+        {"scope": "MadridRegionalSettlement", "name": "regional_allowance_adjustment", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MadridRegionalSettlement", "name": "general_base_regional_gross_tax", "type": "money", "from": "W2-M-01", "from_scope": "MadridGrossTax", "from_name": "regional_general_gross_tax"},
+        {"scope": "MadridRegionalSettlement", "name": "savings_base_regional_gross_tax", "type": "money", "from": "W2-M-01", "from_scope": "MadridGrossTax", "from_name": "regional_savings_gross_tax"},
+        {"scope": "MadridRegionalSettlement", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-M-01", "from_scope": "MadridGrossTax", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "MadridRegionalSettlement", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "MadridRegionalSettlement", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (es el hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."},
+        {"scope": "MadridRegionalSettlement", "name": "total_regional_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones de esta oleada, igual que Filing_obligation_and_modelo100 encadena los módulos de la Oleada 1; ningún ticket de la tanda puede publicarla porque se implementan en paralelo."}
+      ]
+    }
+  ]
+}

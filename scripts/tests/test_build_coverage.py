@@ -273,9 +273,9 @@ def _build_fixture_repo(root: Path) -> None:
 
     _write_json(
         root,
-        "docs/WAVE1_BACKLOG.json",
+        "contracts/irpf_estatal.json",
         {
-            "wave": "Oleada 1 — Estatal",
+            "wave": "1",
             "tickets": [
                 {
                     "id": "W1-01",
@@ -294,7 +294,7 @@ def _build_fixture_repo(root: Path) -> None:
     )
     _write_json(
         root,
-        "docs/wave2_backlog/cataluna.json",
+        "contracts/irpf_cataluna.json",
         {
             "wave": 2,
             "ccaa": "cataluna",
@@ -311,7 +311,7 @@ def _build_fixture_repo(root: Path) -> None:
     )
     _write_json(
         root,
-        "docs/wave2_backlog/bizkaia.json",
+        "contracts/irpf_bizkaia.json",
         {
             "wave": 2,
             "ccaa": "bizkaia",
@@ -334,9 +334,11 @@ def _build_fixture_repo(root: Path) -> None:
     # Los tests bajo src/**/tests/ no deben contarse como módulos.
     _write(root, "src/lirpf/tests/test_state_base.catala_en.md", "> Using State_base\n")
 
-    _write_json(root, "docs/ticket_reports/W1-01__auditor.json", {"ticket_id": "W1-01", "role": "auditor"})
-    _write_json(root, "docs/ticket_reports/W1-01__coder.json", {"ticket_id": "W1-01", "role": "coder"})
-    _write_json(root, "docs/ticket_reports/W2-CT-01__coder.json", {"ticket_id": "W2-CT-01", "role": "coder"})
+    _write_json(
+        root,
+        "docs/AUDIT_REGISTRY.json",
+        {"tickets": {"W1-01": {"auditor": {}, "coder": {}}, "W2-CT-01": {"coder": {}}}},
+    )
 
     _write(root, "docs/COVERAGE.md", EXISTING_COVERAGE_MD)
 
@@ -506,11 +508,11 @@ class BuildCoverageEndToEndTest(unittest.TestCase):
             errors,
         )
 
-    def test_detects_nonexistent_article_in_backlog(self) -> None:
-        backlog_path = self.root / "docs/WAVE1_BACKLOG.json"
-        data = json.loads(backlog_path.read_text(encoding="utf-8"))
+    def test_detects_nonexistent_article_in_contract(self) -> None:
+        contract_path = self.root / "contracts/irpf_estatal.json"
+        data = json.loads(contract_path.read_text(encoding="utf-8"))
         data["tickets"][0]["articles"].append("STATE 999")
-        backlog_path.write_text(json.dumps(data), encoding="utf-8")
+        contract_path.write_text(json.dumps(data), encoding="utf-8")
         _report, errors = build_coverage.run(self.root, check=True, write=False)
         self.assertTrue(any("art-999" in err and "no existe" in err for err in errors), errors)
 
@@ -552,10 +554,10 @@ class BuildCoverageEndToEndTest(unittest.TestCase):
 
     def test_multi_module_partial_status_aggregates_as_en_curso(self) -> None:
         # Añadir un segundo ticket pendiente que también cubre STATE 2 (que W1-01 tiene auditado)
-        backlog_path = self.root / "docs/WAVE1_BACKLOG.json"
-        data = json.loads(backlog_path.read_text(encoding="utf-8"))
+        contract_path = self.root / "contracts/irpf_estatal.json"
+        data = json.loads(contract_path.read_text(encoding="utf-8"))
         data["tickets"][1]["articles"].append("STATE 2")
-        backlog_path.write_text(json.dumps(data), encoding="utf-8")
+        contract_path.write_text(json.dumps(data), encoding="utf-8")
         report, errors = build_coverage.run(self.root, check=False, write=False)
         self.assertEqual(errors, [])
         self.assertEqual(report["inverse_index"]["es/01/BOE-A-2026-0001.md"]["precepts"]["art-2"]["status"], "en_curso")
@@ -569,8 +571,8 @@ class BuildCoverageEndToEndTest(unittest.TestCase):
             mock.patch.object(check_repo, "check_sources_manifest", lambda root, errors: None),
             mock.patch.object(check_repo, "check_catala_modules_and_duplicates", lambda root, errors: None),
             mock.patch.object(check_repo, "check_test_markers", lambda root, errors: None),
-            mock.patch.object(check_repo, "check_backlogs", lambda root, errors, warnings: None),
-            mock.patch.object(check_repo, "check_planner_fragments", lambda root, errors, warnings: None),
+            mock.patch.object(check_repo, "check_contract_files", lambda root, errors, warnings: None),
+            mock.patch.object(check_repo, "check_contract_states", lambda root, errors, warnings: None),
             mock.patch.object(check_repo, "check_legal_and_boundaries", lambda root, errors, warnings, **kw: None),
         )
         for s in stubs:

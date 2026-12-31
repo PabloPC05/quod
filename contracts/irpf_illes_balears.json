@@ -1,0 +1,355 @@
+{
+  "wave": "2",
+  "ccaa": "illes_balears",
+  "source_norm": "CCAA_ILLES_BALEARS",
+  "tickets": [
+    {
+      "id": "W2-IB-01",
+      "wave": 2,
+      "module_name": "BalearicIslands_scale",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_scale_oracle.catala_en.md",
+      "articles": ["Illes Balears 1", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$10,000.00", "$18,000.00", "$30,000.00", "$48,000.00", "$70,000.00", "$90,000.00", "$120,000.00", "$175,000.00", "9 %", "11,25 %", "14,25 %", "17,50 %", "19 %", "21,75 %", "22,75 %", "23,75 %", "24,75 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "BalearicIslandsMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "BalearicIslandsMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "BalearicIslandsGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "BalearicIslandsGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "BalearicIslandsGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "BalearicIslandsSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "BalearicIslandsSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "BalearicIslandsGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "BalearicIslandsGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "BalearicIslandsGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsGrossTax", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "BalearicIslandsGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-IB-02", "from_scope": "BalearicIslandsPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance", "note": "La tanda W2-A es paralela: el Coder de este ticket recibe el dato como `input` y la integración la hace el Integrador después."},
+        {"scope": "BalearicIslandsGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 75 LIRPF: dato del llamador, también `input` de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "BalearicIslandsGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Arts. 64 y 75 LIRPF: dato del llamador."}
+      ]
+    },
+    {
+      "id": "W2-IB-02",
+      "wave": 2,
+      "module_name": "BalearicIslands_minimum",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_minimum_oracle.catala_en.md",
+      "articles": ["Illes Balears 2", "LIRPF 57", "LIRPF 58"],
+      "boundary_thresholds": ["65 años", "75 años", "3 años"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_minimum"],
+      "produces": [
+        {"scope": "BalearicIslandsTaxpayerAllowance", "name": "regional_taxpayer_personal_allowance", "type": "money"},
+        {"scope": "BalearicIslandsDescendantsAllowance", "name": "regional_descendants_allowance", "type": "money"},
+        {"scope": "BalearicIslandsAscendantsAllowance", "name": "regional_ascendants_allowance", "type": "money"},
+        {"scope": "BalearicIslandsDisabilityAllowance", "name": "regional_contributor_disability_allowance", "type": "money"},
+        {"scope": "BalearicIslandsDisabilityAllowance", "name": "regional_descendants_disability_allowance", "type": "money"},
+        {"scope": "BalearicIslandsDisabilityAllowance", "name": "regional_ascendants_disability_allowance", "type": "money"},
+        {"scope": "BalearicIslandsDisabilityAllowance", "name": "regional_disability_allowance", "type": "money"},
+        {"scope": "BalearicIslandsPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsDescendantsAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "`Minimo_personal` la declara como `internal` y el contrato de W1-11 no la publica en `produces`."},
+        {"scope": "BalearicIslandsAscendantsAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AscendantsAllowance", "from_name": "allowance_generating_ascendants", "status": "mismatch", "note": "Mismo caso que `allowance_generating_descendants`."},
+        {"scope": "BalearicIslandsTaxpayerAllowance", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "`Fiscal_types.TaxPeriod.accrual_date` (ADR 001): el llamador lo entrega calculado."}
+      ]
+    },
+    {
+      "id": "W2-IB-03",
+      "wave": 2,
+      "module_name": "BalearicIslands_home_sustainability_and_mortgage_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_home_sustainability_and_mortgage_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 3", "Illes Balears 3 quater"],
+      "boundary_thresholds": ["$10,000.00", "$33,000.00", "$52,800.00", "$0", "$400.00", "50 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "BalearicIslandsSustainabilityInvestmentDeduction", "name": "sustainability_investment_deduction", "type": "money"},
+        {"scope": "BalearicIslandsVariableMortgageInterestDeduction", "name": "variable_mortgage_interest_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsSustainabilityInvestmentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsSustainabilityInvestmentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-IB-04",
+      "wave": 2,
+      "module_name": "BalearicIslands_rent_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_rent_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 3 bis", "Illes Balears 4 quinquies"],
+      "boundary_thresholds": ["$530.00", "$650.00", "$440.00", "$33,000.00", "$39,600.00", "$42,900.00", "$52,800.00", "$63,360.00", "$68,640.00", "15 %", "20 %", "36 años", "30 años", "65 años", "un año", "70 quilómetros", "183 días"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "BalearicIslandsPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"},
+        {"scope": "BalearicIslandsJobRelocationRentDeduction", "name": "job_relocation_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsPrimaryResidenceRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsPrimaryResidenceRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "BalearicIslandsPrimaryResidenceRentDeduction", "name": "taxpayer_age", "type": "integer", "from": "W1-11", "from_scope": "CompletedAge", "from_name": "completed_age", "status": "pending", "note": "`Fiscal_types.CompletedAge` con `reference_date = accrual_date` (ADR 001 y 002): el llamador lo entrega calculado."}
+      ]
+    },
+    {
+      "id": "W2-IB-05",
+      "wave": 2,
+      "module_name": "BalearicIslands_landlord_and_occupied_home_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 4 quater", "Illes Balears 4 sexties"],
+      "boundary_thresholds": ["$440.00", "$1,500.00", "$1,800.00", "$800.00", "$2,000.00", "$500.00", "$52,800.00", "$84,480.00", "$33,000.00", "75 %", "50 %", "40 %", "15 euros mensuales por metro cuadrado", "dos ejercicios", "seis meses", "un año", "365 días"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["period_days"],
+      "produces": [
+        {"scope": "BalearicIslandsLandlordInsurancePremiumDeduction", "name": "landlord_insurance_premium_deduction", "type": "money"},
+        {"scope": "BalearicIslandsLandlordExpensesDeduction", "name": "landlord_expenses_deduction", "type": "money"},
+        {"scope": "BalearicIslandsLeaseRenewalDeduction", "name": "lease_renewal_deduction", "type": "money"},
+        {"scope": "BalearicIslandsIllegallyOccupiedHomeDeduction", "name": "illegally_occupied_home_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsLandlordInsurancePremiumDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsLandlordInsurancePremiumDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "BalearicIslandsLeaseRenewalDeduction", "name": "net_rental_income", "type": "money", "from": "W1-04", "from_scope": "NetRealEstateIncome", "from_name": "net_real_estate_income", "status": "pending", "note": "Rendimiento neto del capital inmobiliario del art. 23 LIRPF (W1-04); en la tanda paralela entra como dato del llamador."}
+      ]
+    },
+    {
+      "id": "W2-IB-06",
+      "wave": 2,
+      "module_name": "BalearicIslands_subsidy_average_rate_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 3 ter", "Illes Balears 3 quinquies", "Illes Balears 3 sexties"],
+      "boundary_thresholds": ["$0", "100 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_gross_income"],
+      "produces": [
+        {"scope": "BalearicIslandsCivilProtectionEmergencyAidDeduction", "name": "civil_protection_emergency_aid_deduction", "type": "money"},
+        {"scope": "BalearicIslandsMiddleEastWarAidDeduction", "name": "middle_east_war_aid_deduction", "type": "money"},
+        {"scope": "BalearicIslandsThalidomideAidDeduction", "name": "thalidomide_aid_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsCivilProtectionEmergencyAidDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-IB-01", "from_scope": "BalearicIslandsGeneralScale", "from_name": "regional_general_average_tax_rate", "note": "La tanda W2-A es paralela: el Coder lo recibe como `input` documentado y el Integrador lo cablea desde la escala."},
+        {"scope": "BalearicIslandsMiddleEastWarAidDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-IB-01", "from_scope": "BalearicIslandsGeneralScale", "from_name": "regional_general_average_tax_rate"},
+        {"scope": "BalearicIslandsThalidomideAidDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-IB-01", "from_scope": "BalearicIslandsGeneralScale", "from_name": "regional_general_average_tax_rate"}
+      ]
+    },
+    {
+      "id": "W2-IB-07",
+      "wave": 2,
+      "module_name": "BalearicIslands_education_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_education_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_education_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 4", "Illes Balears 4 bis", "Illes Balears 4 ter"],
+      "boundary_thresholds": ["$220.00", "$350.00", "$110.00", "$33,000.00", "$39,600.00", "$42,900.00", "$52,800.00", "$63,360.00", "$68,640.00", "$8,000.00", "100 %", "15 %", "50 %", "30 años", "30 créditos"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "BalearicIslandsTextbooksDeduction", "name": "textbooks_deduction", "type": "money"},
+        {"scope": "BalearicIslandsForeignLanguageLearningDeduction", "name": "foreign_language_learning_deduction", "type": "money"},
+        {"scope": "BalearicIslandsHigherEducationAwayFromIslandDeduction", "name": "higher_education_away_from_island_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsTextbooksDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsTextbooksDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "BalearicIslandsHigherEducationAwayFromIslandDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-IB-01", "from_scope": "BalearicIslandsGrossTax", "from_name": "regional_gross_tax", "note": "El tope del 50 % de la cuota íntegra autonómica del art. 4 ter.1 se mide sobre esa salida; en la tanda paralela entra como dato del llamador."}
+      ]
+    },
+    {
+      "id": "W2-IB-08",
+      "wave": 2,
+      "module_name": "BalearicIslands_cultural_and_research_donations_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_cultural_and_research_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_cultural_and_research_donations_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 5", "Illes Balears 5 bis", "Illes Balears 5 ter"],
+      "boundary_thresholds": ["$660.00", "$1,200.00", "$33,000.00", "$52,800.00", "15 %", "25 %", "365 días"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["contract_days"],
+      "produces": [
+        {"scope": "BalearicIslandsResearchDonationsDeduction", "name": "research_donations_deduction", "type": "money"},
+        {"scope": "BalearicIslandsCulturalPatronageDeduction", "name": "cultural_patronage_deduction", "type": "money"},
+        {"scope": "BalearicIslandsCulturalPatronageDeduction", "name": "cultural_patronage_own_project_deduction", "type": "money"},
+        {"scope": "BalearicIslandsSportsPatronageDeduction", "name": "sports_patronage_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsResearchDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-IB-01", "from_scope": "BalearicIslandsGrossTax", "from_name": "regional_gross_tax", "note": "El límite del 15 % de la cuota íntegra autonómica del art. 5.1 se mide sobre esa salida; en la tanda paralela entra como dato del llamador."},
+        {"scope": "BalearicIslandsCulturalPatronageDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsSportsPatronageDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-IB-09",
+      "wave": 2,
+      "module_name": "BalearicIslands_language_and_third_sector_donations_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_language_and_third_sector_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_language_and_third_sector_donations_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 5 quater", "Illes Balears 5 quinquies"],
+      "boundary_thresholds": ["$165.00", "15 %", "25 %", "10 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "BalearicIslandsCatalanLanguageDonationsDeduction", "name": "catalan_language_donations_deduction", "type": "money"},
+        {"scope": "BalearicIslandsThirdSectorDonationsDeduction", "name": "third_sector_donations_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsCatalanLanguageDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-IB-01", "from_scope": "BalearicIslandsGrossTax", "from_name": "regional_gross_tax", "note": "El límite del 10 % de la cuota íntegra autonómica del art. 5 quater.1 se mide sobre esa salida; en la tanda paralela entra como dato del llamador."}
+      ]
+    },
+    {
+      "id": "W2-IB-10",
+      "wave": 2,
+      "module_name": "BalearicIslands_disability_and_ela_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_disability_and_ela_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_disability_and_ela_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 6", "Illes Balears 6 sexties"],
+      "boundary_thresholds": ["$33,000.00", "$52,800.00", "$84,480.00", "$3,500.00", "33 %", "65 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "BalearicIslandsDisabilityDeduction", "name": "disability_deduction", "type": "money"},
+        {"scope": "BalearicIslandsElaExpensesDeduction", "name": "ela_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsDisabilityDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsElaExpensesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-IB-11",
+      "wave": 2,
+      "module_name": "BalearicIslands_care_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_care_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 6 bis", "Illes Balears 6 quinquies"],
+      "boundary_thresholds": ["$660.00", "$900.00", "$33,000.00", "$39,600.00", "$42,900.00", "$52,800.00", "$63,360.00", "$68,640.00", "40 %", "50 %", "36 años", "6 años", "365 días", "183 días"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["period_days", "taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "BalearicIslandsChildcareDeduction", "name": "childcare_deduction", "type": "money"},
+        {"scope": "BalearicIslandsElderlyOrDisabledCareDeduction", "name": "elderly_or_disabled_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsChildcareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-IB-12",
+      "wave": 2,
+      "module_name": "BalearicIslands_birth_and_adoption_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 6 ter", "Illes Balears 6 quater"],
+      "boundary_thresholds": ["$33,000.00", "$39,600.00", "$52,800.00", "$63,360.00", "$84,480.00", "$101,376.00", "50 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "BalearicIslandsBirthDeduction", "name": "birth_deduction", "type": "money"},
+        {"scope": "BalearicIslandsAdoptionDeduction", "name": "adoption_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsBirthDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsBirthDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-IB-13",
+      "wave": 2,
+      "module_name": "BalearicIslands_company_investment_deduction",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_company_investment_deduction_oracle.catala_en.md",
+      "articles": ["Illes Balears 7"],
+      "boundary_thresholds": ["$6,000.00", "$12,000.00", "$2,000,000.00", "30 %", "50 %", "40 %", "cuatro años", "dos años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "BalearicIslandsCompanyInvestmentDeduction", "name": "company_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-IB-14",
+      "wave": 2,
+      "module_name": "BalearicIslands_selfemployment_and_hard_to_fill_deductions",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_selfemployment_and_hard_to_fill_deductions_oracle.catala_en.md",
+      "articles": ["Illes Balears 7 bis", "Illes Balears 7 ter"],
+      "boundary_thresholds": ["$2,000.00", "$1,000.00", "$1,400.00", "$700.00", "$2,600.00", "$1,300.00", "$33,000.00", "$52,800.00", "$84,480.00", "40 %", "30 %", "365 días", "un año"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["period_days"],
+      "produces": [
+        {"scope": "BalearicIslandsSelfEmploymentStartupDeduction", "name": "selfemployment_startup_deduction", "type": "money"},
+        {"scope": "BalearicIslandsHardToFillPostDeduction", "name": "hard_to_fill_post_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsSelfEmploymentStartupDeduction", "name": "general_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsSelfEmploymentStartupDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_tax_base", "status": "mismatch", "note": "`TaxableBases` la declara como `input` y el contrato de W1-14 no la publica en `produces`."}
+      ]
+    },
+    {
+      "id": "W2-IB-15",
+      "wave": 2,
+      "module_name": "BalearicIslands_tax_liability",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "BalearicIslandsTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "BalearicIslandsTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "BalearicIslandsTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "BalearicIslandsTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BalearicIslandsTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-IB-02", "from_scope": "BalearicIslandsPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "BalearicIslandsTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "BalearicIslandsTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "BalearicIslandsTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "BalearicIslandsTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es `input` de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20) y ningún ticket lo publica; el llamador lo aporta calculado."},
+        {"scope": "BalearicIslandsTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Agregación de las deducciones autonómicas de los tickets W2-IB-03 a W2-IB-14: cada una publica su importe y el llamador entrega la lista de las que aplica, con las incompatibilidades ya resueltas y las deducciones por nacimiento (art. 6 ter.7) y adopción (art. 6 quater.6) en primer lugar. La suma la hace este scope."},
+        {"scope": "BalearicIslandsTaxLiability", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 7.k y 75 LIRPF); también `input` de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "BalearicIslandsTaxLiability", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF)."},
+        {"scope": "BalearicIslandsTaxLiability", "name": "gross_tax_scope", "type": "money", "from": "W2-IB-01", "from_scope": "BalearicIslandsGrossTax", "from_name": "regional_gross_tax", "via": "subscope"}
+      ]
+    }
+  ]
+}

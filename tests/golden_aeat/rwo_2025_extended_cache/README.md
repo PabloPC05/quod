@@ -34,7 +34,7 @@ HTTP completa comprimida con gzip. Las sesiones fueron secuenciales, siempre con
 Vincula cada identificador de widget a los eventos de la misma sesión y toma los esperados
 del resumen de la AEAT. Los identificadores efímeros no se reutilizan entre sesiones.
 
-Los cuatro planes se capturaron con `tools/renta-open-cli/cli.ts simulate`, usando
+Los cuatro planes se capturaron con `tests/golden_aeat/capture/renta-open-cli/cli.ts simulate`, usando
 `--input`, `--trace-file`, `--min-delay-ms 2500` y `--json`. El diálogo de la 0465 recibió
 la aportación en `V01PP2ORGEA`. El resumen confirma la reducción aplicada.
 

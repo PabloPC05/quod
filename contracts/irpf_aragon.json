@@ -1,0 +1,345 @@
+{
+  "wave": "2",
+  "ccaa": "aragon",
+  "source_norm": "CCAA_ARAGON",
+  "tickets": [
+    {
+      "id": "W2-AR-01",
+      "wave": 2,
+      "module_name": "Aragon_scale",
+      "target_file": "src/ccaa/2026/aragon/aragon_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_scale_oracle.catala_en.md",
+      "articles": ["Aragón 110-1", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$13,072.50", "$21,210.00", "$36,960.00", "$52,500.00", "$60,000.00", "$80,000.00", "$90,000.00", "$130,000.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "9,5 %", "12 %", "15 %", "18,5 %", "20,5 %", "23 %", "24 %", "25 %", "25,5 %", "10,5 %", "11,5 %", "13,5 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "AragonMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "AragonGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AragonGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AragonGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "AragonSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AragonSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AragonGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AragonGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AragonGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AragonMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AragonMinimumAllocation", "name": "personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance", "note": "Aragón no aprueba importes propios de mínimo personal y familiar (arts. 110-1 a 110-22), así que el mínimo que modula la escala autonómica es el del art. 56.3 LIRPF sin incremento ni disminución autonómica."},
+        {"scope": "AragonGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AragonGeneralScale", "name": "personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance", "note": "Art. 56.3 LIRPF: mínimo aplicable al gravamen autonómico; en Aragón coincide con el estatal."},
+        {"scope": "AragonGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 7.k LIRPF: anualidades por alimentos a favor de los hijos ya calificadas por el llamador (art. 75 LIRPF). Es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "AragonGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Arts. 64 y 75 LIRPF: derecho de los hijos al mínimo por descendientes del art. 58, que decide el incremento del mínimo del art. 75."},
+        {"scope": "AragonSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AragonGrossTax", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AragonGrossTax", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-AR-02",
+      "wave": 2,
+      "module_name": "Aragon_birth_and_disability_deductions",
+      "target_file": "src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_birth_and_disability_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_birth_and_disability_deductions_oracle.catala_en.md",
+      "articles": ["Aragón 110-2", "Aragón 110-3"],
+      "boundary_thresholds": ["$21,000.00", "$35,000.00", "33 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonThirdOrLaterChildDeduction", "name": "third_or_later_child_deduction", "type": "money"},
+        {"scope": "AragonDisabledChildBirthDeduction", "name": "disabled_child_birth_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonThirdOrLaterChildDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonThirdOrLaterChildDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonThirdOrLaterChildDeduction", "name": "taxpayer_personal_allowance", "type": "money", "from": "W1-11", "from_scope": "TaxpayerPersonalAllowance", "from_name": "taxpayer_personal_allowance", "status": "mismatch", "note": "Art. 110-2.b) y art. 110-10.1.d): «el mínimo del contribuyente». El módulo `Minimo_personal` publica esta salida y `docs/WAVE1_BACKLOG.json` todavía no la lista en su `produces`; el Integrador debe añadirla."},
+        {"scope": "AragonThirdOrLaterChildDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance", "status": "mismatch", "note": "Art. 110-2.b): «el mínimo por descendientes». Mismo hueco de contrato que `taxpayer_personal_allowance`."},
+        {"scope": "AragonThirdOrLaterChildDeduction", "name": "differentiated_taxation_regime", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Arts. 160-1.2 y 160-1.3: residencia habitual en asentamientos rurales de los rangos VIII, IX o X con ISDT inferior a 100, durante el año y los cuatro siguientes. Los rangos y el índice vienen de la Estrategia de Ordenación Territorial de Aragón, que no está en `sources/`: entra como hecho del llamador."}
+      ]
+    },
+    {
+      "id": "W2-AR-03",
+      "wave": 2,
+      "module_name": "Aragon_adoption_and_first_child_deductions",
+      "target_file": "src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_adoption_and_first_child_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_adoption_and_first_child_deductions_oracle.catala_en.md",
+      "articles": ["Aragón 110-4", "Aragón 110-16"],
+      "boundary_thresholds": ["$23,000.00", "$35,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonInternationalAdoptionDeduction", "name": "international_adoption_deduction", "type": "money"},
+        {"scope": "AragonFirstAndSecondChildRuralDeduction", "name": "first_and_second_child_rural_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonFirstAndSecondChildRuralDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonFirstAndSecondChildRuralDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonFirstAndSecondChildRuralDeduction", "name": "resided_in_small_municipality", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-16.2: residencia en el año del nacimiento y en el anterior en municipios aragoneses de población de derecho inferior a 10.000 habitantes. La relación de municipios la publica la AEAT y no está en `sources/`: entra como hecho acreditado del llamador."},
+        {"scope": "AragonInternationalAdoptionDeduction", "name": "differentiated_taxation_regime", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Arts. 160-1.2 y 160-1.3: régimen especial de fiscalidad diferenciada del medio rural (rangos VIII, IX o X e ISDT inferior a 100)."}
+      ]
+    },
+    {
+      "id": "W2-AR-04",
+      "wave": 2,
+      "module_name": "Aragon_dependent_care_deduction",
+      "target_file": "src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_dependent_care_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_dependent_care_deduction_oracle.catala_en.md",
+      "articles": ["Aragón 110-5"],
+      "boundary_thresholds": ["$8,000.00", "$21,000.00", "$35,000.00", "75 años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonDependentCareDeduction", "name": "dependent_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonDependentCareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonDependentCareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonDependentCareDeduction", "name": "taxpayer_personal_allowance", "type": "money", "from": "W1-11", "from_scope": "TaxpayerPersonalAllowance", "from_name": "taxpayer_personal_allowance", "status": "mismatch", "note": "Art. 110-5.c): «el mínimo del contribuyente». El módulo `Minimo_personal` publica la salida y `docs/WAVE1_BACKLOG.json` no la lista en su `produces`."},
+        {"scope": "AragonDependentCareDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance", "status": "mismatch", "note": "Art. 110-5.c): «el mínimo por descendientes». Mismo hueco de contrato que `taxpayer_personal_allowance`."},
+        {"scope": "AragonDependentCareDeduction", "name": "differentiated_taxation_regime", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Arts. 160-1.2, 160-1.3 y 160-2.4: con el régimen de fiscalidad diferenciada la deducción es de 300 euros. El régimen es un hecho acreditado del llamador."}
+      ]
+    },
+    {
+      "id": "W2-AR-05",
+      "wave": 2,
+      "module_name": "Aragon_ecological_and_research_donations_deduction",
+      "target_file": "src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction_oracle.catala_en.md",
+      "articles": ["Aragón 110-6"],
+      "boundary_thresholds": ["10 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonEcologicalAndResearchDonationsDeduction", "name": "ecological_and_research_donations_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonEcologicalAndResearchDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-AR-01", "from_scope": "AragonGrossTax", "from_name": "regional_gross_tax", "note": "Art. 110-6: el límite es el 10 por 100 de «dicha cuota», que el Manual identifica con la cuota íntegra autonómica total, casilla [0546]."},
+        {"scope": "AragonEcologicalAndResearchDonationsDeduction", "name": "donations_to_eligible_entities", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-6.a) y b): donaciones dinerarias puras y simples a la Comunidad Autónoma de Aragón y sus organismos con esa finalidad, o a entidades de la Ley 49/2002 inscritas en los registros aragoneses cuyo fin exclusivo o principal sea la defensa del medio ambiente o la I+D. La calificación de la entidad la acredita el llamador."}
+      ]
+    },
+    {
+      "id": "W2-AR-06",
+      "wave": 2,
+      "module_name": "Aragon_rural_housing_deductions",
+      "target_file": "src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_rural_housing_deductions_oracle.catala_en.md",
+      "articles": ["Aragón 110-7", "Aragón 110-10"],
+      "boundary_thresholds": ["$9,040.00", "$21,000.00", "$35,000.00", "36 años"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonTerrorismVictimHousingDeduction", "name": "terrorism_victim_housing_deduction", "type": "money"},
+        {"scope": "AragonRuralHousingDeduction", "name": "rural_housing_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonRuralHousingDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonRuralHousingDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonRuralHousingDeduction", "name": "taxpayer_personal_allowance", "type": "money", "from": "W1-11", "from_scope": "TaxpayerPersonalAllowance", "from_name": "taxpayer_personal_allowance", "status": "mismatch", "note": "Art. 110-10.1.d): «el mínimo por contribuyente». El módulo `Minimo_personal` publica la salida y `docs/WAVE1_BACKLOG.json` no la lista en su `produces`."},
+        {"scope": "AragonRuralHousingDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance", "status": "mismatch", "note": "Art. 110-10.1.d): «el mínimo por descendientes»."},
+        {"scope": "AragonTerrorismVictimHousingDeduction", "name": "victim_or_preferential_claimant", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-7.1: condición de víctima del terrorismo o, en su defecto y por ese orden, cónyuge o pareja de hecho o hijos que vinieran conviviendo. La acreditación la aporta el llamador."},
+        {"scope": "AragonTerrorismVictimHousingDeduction", "name": "protected_new_housing_for_primary_residence", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-7.1: vivienda nueva situada en Aragón, acogida a alguna modalidad de protección pública, que constituya o vaya a constituir la primera residencia habitual."}
+      ]
+    },
+    {
+      "id": "W2-AR-07",
+      "wave": 2,
+      "module_name": "Aragon_investment_deductions",
+      "target_file": "src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_investment_deductions_oracle.catala_en.md",
+      "articles": ["Aragón 110-8", "Aragón 110-9", "Aragón 110-19"],
+      "boundary_thresholds": ["$10,000.00", "$4,000.00", "$100,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonMABExpansionInvestmentDeduction", "name": "mab_expansion_investment_deduction", "type": "money"},
+        {"scope": "AragonNewCompanyInvestmentDeduction", "name": "new_company_investment_deduction", "type": "money"},
+        {"scope": "AragonSocialEconomyInvestmentDeduction", "name": "social_economy_investment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonMABExpansionInvestmentDeduction", "name": "investment_in_mab_expansion_segment", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-8.1: cantidades invertidas en la suscripción de acciones por ampliación de capital en el segmento de empresas en expansión del MAB. Los requisitos del apartado 2 (participación no superior al 10 %, permanencia de dos años y domicilio en Aragón) los acredita el llamador."},
+        {"scope": "AragonNewCompanyInvestmentDeduction", "name": "investment_exceeding_state_maximum_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-9.2: «la cuantía invertida que supere la base máxima de la deducción prevista en el citado artículo 68.1» (100.000 euros anuales). `State_deductions` (W1-16) publica la deducción estatal, no la base: el exceso lo calcula el llamador."},
+        {"scope": "AragonSocialEconomyInvestmentDeduction", "name": "social_economy_contributions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-19.1: aportaciones realizadas con la finalidad de ser socio de entidades de la economía social del apartado 2, con los requisitos de participación no superior al 40 %, domicilio en Aragón y permanencia de cinco años: todos hechos del llamador."}
+      ]
+    },
+    {
+      "id": "W2-AR-08",
+      "wave": 2,
+      "module_name": "Aragon_school_materials_deduction",
+      "target_file": "src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_school_materials_deduction_oracle.catala_en.md",
+      "articles": ["Aragón 110-11"],
+      "boundary_thresholds": ["$12,000.00", "$20,000.00", "$25,000.00", "$6,500.00", "$10,000.00", "$12,500.00", "$30,000.00", "$40,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonSchoolMaterialsDeduction", "name": "school_materials_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonSchoolMaterialsDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonSchoolMaterialsDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonSchoolMaterialsDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-11.2.1.b) y 2.2.b): condición legal de «familia numerosa» en los términos de la Ley 40/2003, de 18 de noviembre. Hecho acreditado del llamador."},
+        {"scope": "AragonSchoolMaterialsDeduction", "name": "differentiated_taxation_regime", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 160-2.6: los límites por descendiente de los puntos 2.1 y 2.2 del art. 110-11 se incrementan un 20 por 100 con el régimen de fiscalidad diferenciada."}
+      ]
+    },
+    {
+      "id": "W2-AR-09",
+      "wave": 2,
+      "module_name": "Aragon_rent_deductions",
+      "target_file": "src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_rent_deductions_oracle.catala_en.md",
+      "articles": ["Aragón 110-12", "Aragón 110-13"],
+      "boundary_thresholds": ["$4,800.00", "$15,000.00", "$25,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonDacionEnPagoRentDeduction", "name": "dacion_en_pago_rent_deduction", "type": "money"},
+        {"scope": "AragonSocialHousingRentDeduction", "name": "social_housing_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonDacionEnPagoRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonDacionEnPagoRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonDacionEnPagoRentDeduction", "name": "rent_paid_after_dacion_en_pago", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-12.1: cantidades satisfechas por el arrendamiento de la vivienda habitual en los supuestos del art. 121-10 (adjudicación de la vivienda en pago de la deuda hipotecaria con contrato de arrendamiento con opción de compra) y con la fianza depositada. Los hechos los acredita el llamador."},
+        {"scope": "AragonSocialHousingRentDeduction", "name": "regional_general_gross_tax", "type": "money", "from": "W2-AR-01", "from_scope": "AragonGrossTax", "from_name": "regional_general_gross_tax", "note": "Art. 110-13.2: la base es «la cuota íntegra autonómica que corresponda a la base liquidable general derivada de los rendimientos netos de capital inmobiliario […] correspondientes a dichas viviendas», es decir una parte de la cuota íntegra autonómica de la base general que calcula W2-AR-01."},
+        {"scope": "AragonSocialHousingRentDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AragonSocialHousingRentDeduction", "name": "rental_general_taxable_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-13.2: parte de la base liquidable general derivada de los rendimientos netos de capital inmobiliario de las viviendas puestas a disposición del Plan de Vivienda Social de Aragón, ya reducidos por los apartados 2 y 3 del art. 23 LIRPF. La calcula el llamador con `Real_estate_income` (W1-04) como base de partida."}
+      ]
+    },
+    {
+      "id": "W2-AR-10",
+      "wave": 2,
+      "module_name": "Aragon_senior_and_transport_deductions",
+      "target_file": "src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md",
+      "articles": ["Aragón 110-14", "Aragón 110-20"],
+      "boundary_thresholds": ["$23,000.00", "$35,000.00", "$50.00", "70 años"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonOver70Deduction", "name": "over_70_deduction", "type": "money"},
+        {"scope": "AragonTransportPassDeduction", "name": "transport_pass_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonOver70Deduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonOver70Deduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonOver70Deduction", "name": "obtains_employment_or_business_income", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-14.1.a): «obtenga rendimientos integrables en la base imponible general, siempre que no procedan exclusivamente del capital». El Manual lo precisa: «El contribuyente debe necesariamente obtener algún rendimiento que provenga de los rendimientos del trabajo y/o de las actividades económicas»."},
+        {"scope": "AragonTransportPassDeduction", "name": "transport_pass_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-20: gastos de abonos de transporte público unipersonales y nominales, incluidas las cuotas de sistemas públicos de alquiler de bicicletas."}
+      ]
+    },
+    {
+      "id": "W2-AR-11",
+      "wave": 2,
+      "module_name": "Aragon_childcare_deduction",
+      "target_file": "src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_childcare_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_childcare_deduction_oracle.catala_en.md",
+      "articles": ["Aragón 110-17"],
+      "boundary_thresholds": ["$35,000.00", "$50,000.00", "$4,000.00", "3 años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonChildcareDeduction", "name": "childcare_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonChildcareDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AragonChildcareDeduction", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AragonChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base", "note": "Art. 110-17.1.b): el límite de 4.000 euros se mide sobre la base imponible del ahorro, no sobre la liquidable."}
+      ]
+    },
+    {
+      "id": "W2-AR-12",
+      "wave": 2,
+      "module_name": "Aragon_support_classes_and_autonomy_training_deductions",
+      "target_file": "src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_support_classes_and_autonomy_training_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_support_classes_and_autonomy_training_deductions_oracle.catala_en.md",
+      "articles": ["Aragón 110-21", "Aragón 110-22"],
+      "boundary_thresholds": ["$12,000.00", "$20,000.00", "$25,000.00", "$6,500.00", "$10,000.00", "$12,500.00", "$30,000.00", "$40,000.00", "65 %", "18 años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonSupportClassesDeduction", "name": "support_classes_deduction", "type": "money"},
+        {"scope": "AragonAutonomyTrainingDeduction", "name": "autonomy_training_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonSupportClassesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonSupportClassesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonAutonomyTrainingDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AragonAutonomyTrainingDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AragonSupportClassesDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-21.5 y 110-22.5: concepto de familia numerosa de la Ley 40/2003, de 18 de noviembre. Hecho acreditado del llamador."},
+        {"scope": "AragonAutonomyTrainingDeduction", "name": "large_family_title", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 110-22.2 y 22.5: mismo concepto de familia numerosa que el art. 110-21.5."}
+      ]
+    },
+    {
+      "id": "W2-AR-13",
+      "wave": 2,
+      "module_name": "Aragon_depopulation_residence_deduction",
+      "target_file": "src/ccaa/2026/aragon/aragon_depopulation_residence_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_depopulation_residence_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_depopulation_residence_deduction_oracle.catala_en.md",
+      "articles": ["Aragón 160-1", "Aragón 160-2"],
+      "boundary_thresholds": ["$35,000.00", "$50,000.00", "$4,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonDepopulationResidenceDeduction", "name": "depopulation_residence_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonDepopulationResidenceDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AragonDepopulationResidenceDeduction", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AragonDepopulationResidenceDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base", "note": "Art. 160-2.8: el límite de 4.000 euros se mide sobre la base imponible del ahorro."},
+        {"scope": "AragonDepopulationResidenceDeduction", "name": "contributors_meeting_requirements", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 160-2.8, párrafo segundo: en tributación conjunta la cuantía se aplica «por cada uno de los contribuyentes que cumpla los requisitos establecidos», que son los del último párrafo del art. 160-1.2 (residencia en asentamientos del Rango X) y del art. 160-1.3 (residencia durante el año y los cuatro siguientes). Los rangos y el ISDT no están en `sources/`: los acredita el llamador."}
+      ]
+    },
+    {
+      "id": "W2-AR-14",
+      "wave": 2,
+      "module_name": "Aragon_tax_liability",
+      "target_file": "src/ccaa/2026/aragon/aragon_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 56.3", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AragonTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "AragonTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AragonTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AragonTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AragonTaxLiability", "name": "general_base_regional_gross_tax", "type": "money", "from": "W2-AR-01", "from_scope": "AragonGrossTax", "from_name": "regional_general_gross_tax"},
+        {"scope": "AragonTaxLiability", "name": "savings_base_regional_gross_tax", "type": "money", "from": "W2-AR-01", "from_scope": "AragonGrossTax", "from_name": "regional_savings_gross_tax"},
+        {"scope": "AragonTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 77.1.a) LIRPF: el 50 por ciento del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68, que ningún ticket de la Oleada 1 publica (hueco ya registrado en `docs/WAVE1_BACKLOG.json`, W1-20): entra del llamador."},
+        {"scope": "AragonTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 77.1.b) LIRPF: suma de las deducciones autonómicas de la tanda (W2-AR-02 a W2-AR-13). La compone el Integrador al fusionar los módulos, porque los tickets se implementan en paralelo; las incompatibilidades las resuelve el llamador entregando $0 en las que no aplican (ADR 004 §2)."}
+      ]
+    }
+  ]
+}
