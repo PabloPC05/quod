@@ -553,8 +553,8 @@ scope InKindValuation2025:
   label in_kind_income_with_withholding_art_43_2
   definition taxable_in_kind_income equals
     money of (
-      (Decimal.max of 0.0,
-        (decimal of valuation_amount) - (decimal of exempt_amount))
+      ((Decimal.max of 0.0,
+        (decimal of valuation_amount)) - (decimal of exempt_amount))
       + (if withholding_repercutido_to_recipient then 0.0
          else decimal of withholding_on_account))
 
