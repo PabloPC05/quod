@@ -1,0 +1,67 @@
+{
+  "schema": "quod.paper.backend_parity.v1",
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "modules_count": 15,
+  "test_files_count": 27,
+  "test_files": [
+    "src/core/tests/test_fiscal_math.catala_en.md",
+    "src/lirpf/tests/test_business_direct_estimation.catala_en.md",
+    "src/lirpf/tests/test_movable_capital_income.catala_en.md",
+    "src/ccaa/tests/test_galicia_family_deductions.catala_en.md",
+    "src/ccaa/tests/test_galicia_family_deductions_oracle.catala_en.md",
+    "src/ccaa/tests/test_madrid_descendants_minimum.catala_en.md",
+    "src/ccaa/tests/test_madrid_descendants_minimum_oracle.catala_en.md",
+    "src/ccaa/tests/test_valencia_birth_and_foster_deductions.catala_en.md",
+    "src/ccaa/tests/test_valencia_birth_and_foster_deductions_oracle.catala_en.md",
+    "src/iva/tests/test_iva_tax_rate.catala_en.md",
+    "src/iva/tests/test_iva_tax_rate_oracle.catala_en.md",
+    "src/lis/tests/test_lis_provisions.catala_en.md",
+    "src/lis/tests/test_lis_provisions_oracle.catala_en.md",
+    "src/lgss/tests/test_ss_reta_computable_income.catala_en.md",
+    "src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md",
+    "src/lsc/tests/test_lsc_legal_reserve.catala_en.md",
+    "src/lsc/tests/test_lsc_legal_reserve_oracle.catala_en.md",
+    "src/isd/tests/test_isd_transfer_and_taxable_event.catala_en.md",
+    "src/isd/tests/test_isd_transfer_and_taxable_event_oracle.catala_en.md",
+    "src/isd/tests/test_isd_donation_taxable_base.catala_en.md",
+    "src/isd/tests/test_isd_donation_taxable_base_oracle.catala_en.md",
+    "src/lgt/tests/test_lgt_late_payment_interest.catala_en.md",
+    "src/lgt/tests/test_lgt_late_payment_interest_oracle.catala_en.md",
+    "src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md",
+    "src/lgt/tests/test_lgt_enforcement_surcharges_oracle.catala_en.md",
+    "src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md",
+    "src/lgt/tests/test_lgt_late_filing_surcharge_oracle.catala_en.md"
+  ],
+  "all_backends_exit_zero": true,
+  "backends": {
+    "ocaml": {
+      "exit_code": 0,
+      "wall_s": 15.28,
+      "passed_parsed": 0,
+      "total_parsed": 0,
+      "tail": "ement_surcharges_oracle+main\n> src/lgt/tests/ocaml/test_lgt_late_filing_surcharge+main\n> src/lgt/tests/ocaml/test_lgt_late_filing_surcharge_oracle+main\n> src/lgt/tests/ocaml/test_lgt_late_payment_interest+main\n> src/lgt/tests/ocaml/test_lgt_late_payment_interest_oracle+main\n> src/lirpf/tests/ocaml/test_business_direct_estimation+main\n> src/lirpf/tests/ocaml/test_movable_capital_income+main\n> src/lis/tests/ocaml/test_lis_provisions+main\n> src/lis/tests/ocaml/test_lis_provisions_oracle+main\n> src/lsc/tests/ocaml/test_lsc_legal_reserve+main\n> src/lsc/tests/ocaml/test_lsc_legal_reserve_oracle+main",
+      "passed_verified": 1032,
+      "total_verified": 1032
+    },
+    "python": {
+      "exit_code": 0,
+      "wall_s": 6.722,
+      "passed_parsed": 0,
+      "total_parsed": 0,
+      "tail": "igencia, período de cómputo con sus exclusiones, el tipo del período y el cálculo por días\n   └─ 9. La `catala-metadata` recongelada por el ADR 043 §4\n┌─[WARNING]─\n│\n│  Unused variable: reserve_ceiling does not contribute to computing any of\n│  scope LscLegalReserveAvailability outputs. Did you forget something?\n│\n├─➤ src/lsc/2026/lsc_legal_reserve.catala_en.md:88.12-27:\n│    │\n│ 88 │   internal reserve_ceiling content money\n│    │            ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n└─ W4-LSC-02 — Reserva legal: dotación, disponibilidad y condición tras la reducción de capital\n   └─ Metadatos congelados por el Planner",
+      "passed_verified": 1032,
+      "total_verified": 1032
+    },
+    "c": {
+      "exit_code": 0,
+      "wall_s": 22.506,
+      "passed_parsed": 0,
+      "total_parsed": 0,
+      "tail": "s+main\n> src/lgt/tests/c/test_lgt_enforcement_surcharges_oracle+main\n> src/lgt/tests/c/test_lgt_late_filing_surcharge+main\n> src/lgt/tests/c/test_lgt_late_filing_surcharge_oracle+main\n> src/lgt/tests/c/test_lgt_late_payment_interest+main\n> src/lgt/tests/c/test_lgt_late_payment_interest_oracle+main\n> src/lirpf/tests/c/test_business_direct_estimation+main\n> src/lirpf/tests/c/test_movable_capital_income+main\n> src/lis/tests/c/test_lis_provisions+main\n> src/lis/tests/c/test_lis_provisions_oracle+main\n> src/lsc/tests/c/test_lsc_legal_reserve+main\n> src/lsc/tests/c/test_lsc_legal_reserve_oracle+main",
+      "passed_verified": 1032,
+      "total_verified": 1032
+    }
+  },
+  "total_test_cases_per_backend": 1032,
+  "baseline_interpreter_tests_sum": 0
+}

@@ -1,0 +1,352 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:09:04+00:00",
+  "module": "Valencia_birth_and_foster_deductions",
+  "module_file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+  "test_files": [
+    "src/ccaa/tests/test_valencia_birth_and_foster_deductions.catala_en.md",
+    "src/ccaa/tests/test_valencia_birth_and_foster_deductions_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 14,
+    "killed": 12,
+    "survived": 2,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 14,
+    "score": 0.8571428571428571,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "comparador": 0.75,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "umbral": {
+        "killed": 6,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 6,
+        "survived": 2,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 23.32
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "82 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.458,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "umbral-d231da16",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 213,
+      "column": 48,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "definition birth_or_adoption_deduction equals $0",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Tercer_Ejercicio_Fuera_De_La_Ventana: Assertion failed: $0.01 ≠ $0.00; Test_W2CV04_Coder_Periodo_Negativo_Fuera_De_Dominio: Assertion failed: $0.01 ≠ $0.00; Test_W2CV04_Coder_Limite_De_Renta_No_Cumplido: Assertion failed: $0.01 ≠ $0.00; Test_Oracle_Valencia_W2CV04_Birth_Period_Three_Out_Of_Window: Assertion failed: $0.01 ≠ $0.00; Test_Oracle_Valencia_W2CV04_Birth_Income_Limit_Not_Met: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Tercer_Ejercicio_Fuera_De_La_Ventana: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2CV04_Coder_Periodo_Negativo_Fuera_De_Dominio: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2CV04_Coder_Limite_De_Renta_No_Cumplido: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Oracle_Valencia_W2CV04_Birth_Period_Three_Out_Of_Window: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Oracle_Valencia_W2CV04_Birth_Income_Limit_Not_Met: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.964,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-bc695304",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 225,
+      "column": 52,
+      "original": ">=",
+      "replacement": ">",
+      "context": "and periods_since_birth_or_adoption >= 0",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Primer_Hijo_600: Assertion failed: $0.00 ≠ $600.00; Test_W2CV04_Coder_Segundo_Hijo_750: Assertion failed: $0.00 ≠ $750.00; Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $0.00 ≠ $900.00; Test_W2CV04_Coder_Cuarto_Hijo_Tramo_900: Assertion failed: $0.00 ≠ $900.00; Test_W2CV04_Coder_Centimo_Inferior_600: Assertion failed: $0.00 ≠ $599.99",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Primer_Hijo_600: Assertion failed: $0.00 ≠ $600.00",
+        "Test_W2CV04_Coder_Segundo_Hijo_750: Assertion failed: $0.00 ≠ $750.00",
+        "Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $0.00 ≠ $900.00",
+        "Test_W2CV04_Coder_Cuarto_Hijo_Tramo_900: Assertion failed: $0.00 ≠ $900.00",
+        "Test_W2CV04_Coder_Centimo_Inferior_600: Assertion failed: $0.00 ≠ $599.99"
+      ],
+      "seconds": 3.716,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-6d4cabf8",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 226,
+      "column": 52,
+      "original": "<=",
+      "replacement": "<",
+      "context": "and periods_since_birth_or_adoption <= 2",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Ejercicio_Siguiente_Dos: Assertion failed: $0.00 ≠ $600.00; Test_Oracle_Valencia_W2CV04_Birth_Period_Two_First_Child: Assertion failed: $0.00 ≠ $600.00",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Ejercicio_Siguiente_Dos: Assertion failed: $0.00 ≠ $600.00",
+        "Test_Oracle_Valencia_W2CV04_Birth_Period_Two_First_Child: Assertion failed: $0.00 ≠ $600.00"
+      ],
+      "seconds": 2.566,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-e8757f41",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 228,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 *",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Primer_Hijo_600: Assertion failed: $606.00 ≠ $600.00; Test_W2CV04_Coder_Segundo_Hijo_750: Assertion failed: $757.50 ≠ $750.00; Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $909.00 ≠ $900.00; Test_W2CV04_Coder_Cuarto_Hijo_Tramo_900: Assertion failed: $909.00 ≠ $900.00; Test_W2CV04_Coder_Centimo_Inferior_600: Assertion failed: $605.99 ≠ $599.99",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Primer_Hijo_600: Assertion failed: $606.00 ≠ $600.00",
+        "Test_W2CV04_Coder_Segundo_Hijo_750: Assertion failed: $757.50 ≠ $750.00",
+        "Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $909.00 ≠ $900.00",
+        "Test_W2CV04_Coder_Cuarto_Hijo_Tramo_900: Assertion failed: $909.00 ≠ $900.00",
+        "Test_W2CV04_Coder_Centimo_Inferior_600: Assertion failed: $605.99 ≠ $599.99"
+      ],
+      "seconds": 2.593,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-fe561c4f",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 228,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 *",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Primer_Hijo_600: Assertion failed: $594.00 ≠ $600.00; Test_W2CV04_Coder_Segundo_Hijo_750: Assertion failed: $742.50 ≠ $750.00; Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $891.00 ≠ $900.00; Test_W2CV04_Coder_Cuarto_Hijo_Tramo_900: Assertion failed: $891.00 ≠ $900.00; Test_W2CV04_Coder_Centimo_Inferior_600: Assertion failed: $593.99 ≠ $599.99",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Primer_Hijo_600: Assertion failed: $594.00 ≠ $600.00",
+        "Test_W2CV04_Coder_Segundo_Hijo_750: Assertion failed: $742.50 ≠ $750.00",
+        "Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $891.00 ≠ $900.00",
+        "Test_W2CV04_Coder_Cuarto_Hijo_Tramo_900: Assertion failed: $891.00 ≠ $900.00",
+        "Test_W2CV04_Coder_Centimo_Inferior_600: Assertion failed: $593.99 ≠ $599.99"
+      ],
+      "seconds": 3.049,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-450190ca",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 232,
+      "column": 58,
+      "original": ">=",
+      "replacement": ">",
+      "context": "else if child_position_among_qualifying_children >= 3 then 900.00",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $0.00 ≠ $900.00; Test_W2CV04_Coder_Centimo_Inferior_900: Assertion failed: $0.00 ≠ $899.99; Test_Oracle_Valencia_W2CV04_Birth_Third_Child: Assertion failed: $0.00 ≠ $900.00; Test_Oracle_Valencia_W2CV04_Birth_Coefficient_Half_Third_Child: Assertion failed: $0.00 ≠ $450.00; Test_Oracle_Valencia_W2CV04_Birth_Sharing_Zero_No_Prorate: Assertion failed: $0.00 ≠ $900.00",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Tercer_Hijo_900: Assertion failed: $0.00 ≠ $900.00",
+        "Test_W2CV04_Coder_Centimo_Inferior_900: Assertion failed: $0.00 ≠ $899.99",
+        "Test_Oracle_Valencia_W2CV04_Birth_Third_Child: Assertion failed: $0.00 ≠ $900.00",
+        "Test_Oracle_Valencia_W2CV04_Birth_Coefficient_Half_Third_Child: Assertion failed: $0.00 ≠ $450.00",
+        "Test_Oracle_Valencia_W2CV04_Birth_Sharing_Zero_No_Prorate: Assertion failed: $0.00 ≠ $900.00"
+      ],
+      "seconds": 2.901,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-8dc8db8b",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 263,
+      "column": 62,
+      "original": "<=",
+      "replacement": "<",
+      "context": "else if (fostered_minor.position_among_fostered_minors <= 1",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Acogimiento_Prorrateo_Cien_Dias: Assertion failed: $0.00 ≠ $164.38; Test_W2CV04_Coder_Acogimiento_Frontera_182_Dias_Bloquea_El_Segundo: Assertion failed: $0.00 ≠ $299.18; Test_W2CV04_Coder_Acogimiento_Frontera_183_Dias_Bloquea_El_Segundo: Assertion failed: $0.00 ≠ $300.82; Test_W2CV04_Coder_Acogimiento_Primer_Menor_Corto_Bloquea_Al_Segundo: Assertion failed: $0.00 ≠ $164.38; Test_Oracle_Valencia_W2CV04_Foster_Singleton_One_Day: Assertion failed: $0.00 ≠ $1.64",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Acogimiento_Prorrateo_Cien_Dias: Assertion failed: $0.00 ≠ $164.38",
+        "Test_W2CV04_Coder_Acogimiento_Frontera_182_Dias_Bloquea_El_Segundo: Assertion failed: $0.00 ≠ $299.18",
+        "Test_W2CV04_Coder_Acogimiento_Frontera_183_Dias_Bloquea_El_Segundo: Assertion failed: $0.00 ≠ $300.82",
+        "Test_W2CV04_Coder_Acogimiento_Primer_Menor_Corto_Bloquea_Al_Segundo: Assertion failed: $0.00 ≠ $164.38",
+        "Test_Oracle_Valencia_W2CV04_Foster_Singleton_One_Day: Assertion failed: $0.00 ≠ $1.64"
+      ],
+      "seconds": 2.699,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-5529f961",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 266,
+      "column": 24,
+      "original": ">",
+      "replacement": ">=",
+      "context": "> fostered_minor.position_among_fostered_minors",
+      "status": "killed",
+      "detail": "Test_Oracle_Valencia_W2CV04_Foster_Second_Position_Gate_Judged_On_Earlier_Person: Assertion failed: $805.48 ≠ $600.00",
+      "failed_tests": [
+        "Test_Oracle_Valencia_W2CV04_Foster_Second_Position_Gate_Judged_On_Earlier_Person: Assertion failed: $805.48 ≠ $600.00"
+      ],
+      "seconds": 2.597,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-50352bb0",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 269,
+      "column": 43,
+      "original": "<=",
+      "replacement": "<",
+      "context": "(if fostered_minor.days_in_period <= 0 or period_days <= 0 then 0.0",
+      "status": "survived",
+      "detail": "82 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.782,
+      "exit_code": 0
+    },
+    {
+      "id": "comparador-5bff20f9",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 269,
+      "column": 63,
+      "original": "<=",
+      "replacement": "<",
+      "context": "(if fostered_minor.days_in_period <= 0 or period_days <= 0 then 0.0",
+      "status": "survived",
+      "detail": "82 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.642,
+      "exit_code": 0
+    },
+    {
+      "id": "comparador-5d5fcf6e",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 271,
+      "column": 62,
+      "original": ">=",
+      "replacement": ">",
+      "context": "(if fostered_minor.position_among_fostered_minors >= 3 then 900.00",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Acogimiento_Tres_Menores_Redondeo_Unico: Assertion failed: $1,349.99 ≠ $2,249.98; Test_Oracle_Valencia_W2CV04_Foster_Three_Minors: Assertion failed: $1,350.00 ≠ $2,250.00; Test_Oracle_Valencia_W2CV04_Foster_Four_Minors: Assertion failed: $2,250.00 ≠ $3,150.00; Test_Oracle_Valencia_W2CV04_Foster_Coefficient_One_Thousandth: Assertion failed: $1.35 ≠ $2.25; Test_Oracle_Valencia_W2CV04_Foster_Sharing_Two: Assertion failed: $675.00 ≠ $1,125.00",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Acogimiento_Tres_Menores_Redondeo_Unico: Assertion failed: $1,349.99 ≠ $2,249.98",
+        "Test_Oracle_Valencia_W2CV04_Foster_Three_Minors: Assertion failed: $1,350.00 ≠ $2,250.00",
+        "Test_Oracle_Valencia_W2CV04_Foster_Four_Minors: Assertion failed: $2,250.00 ≠ $3,150.00",
+        "Test_Oracle_Valencia_W2CV04_Foster_Coefficient_One_Thousandth: Assertion failed: $1.35 ≠ $2.25",
+        "Test_Oracle_Valencia_W2CV04_Foster_Sharing_Two: Assertion failed: $675.00 ≠ $1,125.00"
+      ],
+      "seconds": 2.604,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-c8cddbcb",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 284,
+      "column": 42,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "definition foster_care_deduction equals $0",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Acogimiento_Limite_De_Renta_No_Cumplido: Assertion failed: $0.01 ≠ $0.00; Test_Oracle_Valencia_W2CV04_Foster_Income_Limit_Not_Met: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Acogimiento_Limite_De_Renta_No_Cumplido: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Oracle_Valencia_W2CV04_Foster_Income_Limit_Not_Met: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.547,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-e1badcb5",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 295,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 *",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Acogimiento_Un_Menor_Periodo_Completo: Assertion failed: $606.00 ≠ $600.00; Test_W2CV04_Coder_Acogimiento_Primer_Menor_Sin_Requisito_De_183_Dias: Assertion failed: $332.05 ≠ $328.77; Test_W2CV04_Coder_Acogimiento_Dos_Menores_600_Mas_750: Assertion failed: $1,363.50 ≠ $1,350.00; Test_W2CV04_Coder_Acogimiento_Tres_Menores_Redondeo_Unico: Assertion failed: $2,272.48 ≠ $2,249.98; Test_W2CV04_Coder_Acogimiento_Prorrateo_Cien_Dias: Assertion failed: $166.03 ≠ $164.38",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Acogimiento_Un_Menor_Periodo_Completo: Assertion failed: $606.00 ≠ $600.00",
+        "Test_W2CV04_Coder_Acogimiento_Primer_Menor_Sin_Requisito_De_183_Dias: Assertion failed: $332.05 ≠ $328.77",
+        "Test_W2CV04_Coder_Acogimiento_Dos_Menores_600_Mas_750: Assertion failed: $1,363.50 ≠ $1,350.00",
+        "Test_W2CV04_Coder_Acogimiento_Tres_Menores_Redondeo_Unico: Assertion failed: $2,272.48 ≠ $2,249.98",
+        "Test_W2CV04_Coder_Acogimiento_Prorrateo_Cien_Dias: Assertion failed: $166.03 ≠ $164.38"
+      ],
+      "seconds": 2.689,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-7108c745",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "line": 295,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 *",
+      "status": "killed",
+      "detail": "Test_W2CV04_Coder_Acogimiento_Un_Menor_Periodo_Completo: Assertion failed: $594.00 ≠ $600.00; Test_W2CV04_Coder_Acogimiento_Primer_Menor_Sin_Requisito_De_183_Dias: Assertion failed: $325.48 ≠ $328.77; Test_W2CV04_Coder_Acogimiento_Dos_Menores_600_Mas_750: Assertion failed: $1,336.50 ≠ $1,350.00; Test_W2CV04_Coder_Acogimiento_Tres_Menores_Redondeo_Unico: Assertion failed: $2,227.48 ≠ $2,249.98; Test_W2CV04_Coder_Acogimiento_Prorrateo_Cien_Dias: Assertion failed: $162.74 ≠ $164.38",
+      "failed_tests": [
+        "Test_W2CV04_Coder_Acogimiento_Un_Menor_Periodo_Completo: Assertion failed: $594.00 ≠ $600.00",
+        "Test_W2CV04_Coder_Acogimiento_Primer_Menor_Sin_Requisito_De_183_Dias: Assertion failed: $325.48 ≠ $328.77",
+        "Test_W2CV04_Coder_Acogimiento_Dos_Menores_600_Mas_750: Assertion failed: $1,336.50 ≠ $1,350.00",
+        "Test_W2CV04_Coder_Acogimiento_Tres_Menores_Redondeo_Unico: Assertion failed: $2,227.48 ≠ $2,249.98",
+        "Test_W2CV04_Coder_Acogimiento_Prorrateo_Cien_Dias: Assertion failed: $162.74 ≠ $164.38"
+      ],
+      "seconds": 2.558,
+      "exit_code": 1
+    }
+  ]
+}

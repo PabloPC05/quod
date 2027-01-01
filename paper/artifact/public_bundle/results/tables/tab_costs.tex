@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Normalized telemetry extracted from December 2026 logs (\texttt{costs.csv}). Monetary cost is \texttt{null} wherever provider tariffs were not independently verifiable; \texttt{0.00*} denotes local deterministic CPU execution (electricity unmeasured). Retrospective human review time is explicitly marked \texttt{N/A}.}
+\label{tab:costs}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrl}
+\toprule
+Experiment & Units & Turns & Wall (s) & Comp. (s) & In Tok. & Out Tok. & EUR & Human (s) \\
+\midrule
+Loop-20 (autonomous) & 20 & 23 & 2278.0 & 2204.84 & 16,879 & 3,202 & \texttt{null} & N/A \\
+Loop-20 (manual reopen) & 1 & 2 & 287.0 & 267.00 & 1,889 & 547 & \texttt{null} & N/A \\
+F50 (4 Luna JSON proposals) & 4 & 4 & --- & 12.13 & 1,460 & 166 & \texttt{null} & N/A \\
+F300 (300 clauses, 3 backends) & 300 & 0 & --- & 840.96 & 0 & 0 & 0.00* & N/A \\
+R20 (Luna direct + 6 backup) & 20 & 20 & 659.0 & 184.31 & 42,939 & 7,603 & \texttt{null} & N/A \\
+A20 (19 sessions, 25 turns) & 20 & 25 & 732.0 & 266.04 & 34,409 & 6,729 & \texttt{null} & N/A \\
+No-LLM compiler (8 known) & 8 & 0 & 397.0 & 6.33 & 0 & 0 & 0.00* & N/A \\
+\texttt{luna-ir} (IR turn 1, $n=3$) & 3 & 3 & --- & 47.91 & 2,679 & 2,251 & \texttt{null} & N/A \\
+\texttt{luna-ir} (Direct turn 1, $n=3$) & 3 & 3 & --- & 40.68 & 2,289 & 1,798 & \texttt{null} & N/A \\
+P40 No-LLM compiler (new, $n=40$) & 40 & 0 & 0.2 & 0.19 & 0 & 0 & 0.00* & 0.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}

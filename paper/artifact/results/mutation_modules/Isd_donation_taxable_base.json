@@ -1,0 +1,286 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:11:41+00:00",
+  "module": "Isd_donation_taxable_base",
+  "module_file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+  "test_files": [
+    "src/isd/tests/test_isd_donation_taxable_base.catala_en.md",
+    "src/isd/tests/test_isd_donation_taxable_base_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 9,
+    "killed": 9,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 9,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "booleano": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "booleano": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "techo_suelo": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 3,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 17.19
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "104 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.356,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "booleano-0dc3e0ee",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 217,
+      "column": 18,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- Absent: false",
+      "status": "killed",
+      "detail": "Test_Art9_3_Inmueble_Sin_Referencia_Declarado_Superior: Assertion failed: $180,000.00 ≠ $185,000.00; Test_W5ISD03_No_Reference_Market_Zero_Declared_Plus_001: Assertion failed: $0.00 ≠ $0.01; Test_W5ISD03_No_Reference_Market_001_Declared_Plus_001: Assertion failed: $0.01 ≠ $0.02; Test_W5ISD03_No_Reference_Declared_Greater_Than_Market: Assertion failed: $300,000.00 ≠ $300,000.01",
+      "failed_tests": [
+        "Test_Art9_3_Inmueble_Sin_Referencia_Declarado_Superior: Assertion failed: $180,000.00 ≠ $185,000.00",
+        "Test_W5ISD03_No_Reference_Market_Zero_Declared_Plus_001: Assertion failed: $0.00 ≠ $0.01",
+        "Test_W5ISD03_No_Reference_Market_001_Declared_Plus_001: Assertion failed: $0.01 ≠ $0.02",
+        "Test_W5ISD03_No_Reference_Declared_Greater_Than_Market: Assertion failed: $300,000.00 ≠ $300,000.01"
+      ],
+      "seconds": 2.905,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-bd67a262",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 218,
+      "column": 33,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- Present content value: true)",
+      "status": "killed",
+      "detail": "Test_Art9_3_Inmueble_Sin_Valor_Declarado: Assertion failed: $180,000.00 ≠ $200,000.00; Test_Art9_3_Declarado_Un_Centimo_Por_Debajo_Del_De_Referencia: Assertion failed: $199,999.99 ≠ $200,000.00; Test_Cadena_Completa_Donacion_De_Inmueble: Assertion failed: $160,000.00 ≠ $180,000.00; Test_W5ISD03_Real_Estate_Reference_Zero_Absent: Assertion failed: $500,000.00 ≠ $0.00; Test_W5ISD03_Real_Estate_Reference_Zero_Declared_Zero: Assertion failed: $500,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Art9_3_Inmueble_Sin_Valor_Declarado: Assertion failed: $180,000.00 ≠ $200,000.00",
+        "Test_Art9_3_Declarado_Un_Centimo_Por_Debajo_Del_De_Referencia: Assertion failed: $199,999.99 ≠ $200,000.00",
+        "Test_Cadena_Completa_Donacion_De_Inmueble: Assertion failed: $160,000.00 ≠ $180,000.00",
+        "Test_W5ISD03_Real_Estate_Reference_Zero_Absent: Assertion failed: $500,000.00 ≠ $0.00",
+        "Test_W5ISD03_Real_Estate_Reference_Zero_Declared_Zero: Assertion failed: $500,000.00 ≠ $0.00"
+      ],
+      "seconds": 3.475,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-b17f296e",
+      "operator": "techo_suelo",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 230,
+      "column": 39,
+      "original": "max",
+      "replacement": "min",
+      "context": "-- Present content declared: Money.max of market_value, declared",
+      "status": "killed",
+      "detail": "Test_Art9_2_Declarado_Superior: Assertion failed: $100,000.00 ≠ $150,000.00; Test_Art9_2_Declarado_Un_Centimo_Por_Debajo: Assertion failed: $99,999.99 ≠ $100,000.00; Test_Art9_2_Declarado_Un_Centimo_Por_Encima: Assertion failed: $100,000.00 ≠ $100,000.01; Test_Art9_3_Inmueble_Sin_Referencia_Declarado_Superior: Assertion failed: $180,000.00 ≠ $185,000.00; Test_Art9_3_Inmueble_Sin_Referencia_Declarado_Inferior: Assertion failed: $179,999.99 ≠ $180,000.00",
+      "failed_tests": [
+        "Test_Art9_2_Declarado_Superior: Assertion failed: $100,000.00 ≠ $150,000.00",
+        "Test_Art9_2_Declarado_Un_Centimo_Por_Debajo: Assertion failed: $99,999.99 ≠ $100,000.00",
+        "Test_Art9_2_Declarado_Un_Centimo_Por_Encima: Assertion failed: $100,000.00 ≠ $100,000.01",
+        "Test_Art9_3_Inmueble_Sin_Referencia_Declarado_Superior: Assertion failed: $180,000.00 ≠ $185,000.00",
+        "Test_Art9_3_Inmueble_Sin_Referencia_Declarado_Inferior: Assertion failed: $179,999.99 ≠ $180,000.00"
+      ],
+      "seconds": 2.786,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-5352963f",
+      "operator": "techo_suelo",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 246,
+      "column": 41,
+      "original": "max",
+      "replacement": "min",
+      "context": "-- Present content declared: Money.max of reference, declared",
+      "status": "killed",
+      "detail": "Test_Art9_3_Declarado_Un_Centimo_Por_Encima_Del_De_Referencia: Assertion failed: $200,000.00 ≠ $200,000.01; Test_Art9_3_Declarado_Un_Centimo_Por_Debajo_Del_De_Referencia: Assertion failed: $199,999.99 ≠ $200,000.00; Test_W5ISD03_Real_Estate_Reference_Zero_Declared_Plus_001: Assertion failed: $0.00 ≠ $0.01; Test_W5ISD03_Real_Estate_Reference_001_Declared_Zero: Assertion failed: $0.00 ≠ $0.01; Test_W5ISD03_Real_Estate_Reference_001_Declared_Plus_001: Assertion failed: $0.01 ≠ $0.02",
+      "failed_tests": [
+        "Test_Art9_3_Declarado_Un_Centimo_Por_Encima_Del_De_Referencia: Assertion failed: $200,000.00 ≠ $200,000.01",
+        "Test_Art9_3_Declarado_Un_Centimo_Por_Debajo_Del_De_Referencia: Assertion failed: $199,999.99 ≠ $200,000.00",
+        "Test_W5ISD03_Real_Estate_Reference_Zero_Declared_Plus_001: Assertion failed: $0.00 ≠ $0.01",
+        "Test_W5ISD03_Real_Estate_Reference_001_Declared_Zero: Assertion failed: $0.00 ≠ $0.01",
+        "Test_W5ISD03_Real_Estate_Reference_001_Declared_Plus_001: Assertion failed: $0.01 ≠ $0.02"
+      ],
+      "seconds": 2.778,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-24d0053d",
+      "operator": "umbral",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 264,
+      "column": 9,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "else $0",
+      "status": "killed",
+      "detail": "Test_Art16_Carga_Sin_Los_Requisitos_Del_Art12: Assertion failed: $0.01 ≠ $0.00; Test_W5ISD03_Charges_001_Requirement_Not_Met: Assertion failed: $0.01 ≠ $0.00; Test_W5ISD03_Charges_Without_Article_12_Requirements: Assertion failed: $0.01 ≠ $0.00; Test_W5ISD03_Negative_Charges_Without_Requirements: Assertion failed: $0.01 ≠ $0.00; Test_W5ISD03_Chain_Real_Estate_Reference_No_Deductibles: Assertion failed: $199,999.99 ≠ $200,000.00",
+      "failed_tests": [
+        "Test_Art16_Carga_Sin_Los_Requisitos_Del_Art12: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W5ISD03_Charges_001_Requirement_Not_Met: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W5ISD03_Charges_Without_Article_12_Requirements: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W5ISD03_Negative_Charges_Without_Requirements: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W5ISD03_Chain_Real_Estate_Reference_No_Deductibles: Assertion failed: $199,999.99 ≠ $200,000.00"
+      ],
+      "seconds": 2.639,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-19342909",
+      "operator": "umbral",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 275,
+      "column": 9,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "else $0",
+      "status": "killed",
+      "detail": "Test_Art17_Deuda_No_Asumida: Assertion failed: $0.01 ≠ $0.00; Test_Art17_Deuda_Sin_Derecho_Real: Assertion failed: $0.01 ≠ $0.00; Test_Art17_Deuda_Sin_Garantia_Ni_Asuncion: Assertion failed: $0.01 ≠ $0.00; Test_Art17_Deuda_Negativa_No_Asumida: Assertion failed: $0.01 ≠ $0.00; Test_W5ISD03_Debts_Not_Assumed_Gives_Refund_Right: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Art17_Deuda_No_Asumida: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Art17_Deuda_Sin_Derecho_Real: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Art17_Deuda_Sin_Garantia_Ni_Asuncion: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Art17_Deuda_Negativa_No_Asumida: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W5ISD03_Debts_Not_Assumed_Gives_Refund_Right: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.645,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-85e75777",
+      "operator": "umbral",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 290,
+      "column": 9,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "else $0",
+      "status": "killed",
+      "detail": "Test_Art16_Y_17_Cargas_Y_Deudas_Deducibles: Assertion failed: $0.01 ≠ $0.00; Test_Art17_Deuda_Sin_Derecho_Real: Assertion failed: $0.01 ≠ $0.00; Test_Art17_Deuda_Sin_Garantia_Ni_Asuncion: Assertion failed: $0.01 ≠ $0.00; Test_Art17_Deuda_Cero: Assertion failed: $0.01 ≠ $0.00; Test_Art17_Deuda_Un_Centimo: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Art16_Y_17_Cargas_Y_Deudas_Deducibles: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Art17_Deuda_Sin_Derecho_Real: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Art17_Deuda_Sin_Garantia_Ni_Asuncion: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Art17_Deuda_Cero: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Art17_Deuda_Un_Centimo: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.669,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-ccee56d8",
+      "operator": "aritmetica",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 301,
+      "column": 16,
+      "original": "-",
+      "replacement": "+",
+      "context": "asset_value - deductible_charges - deductible_debts",
+      "status": "killed",
+      "detail": "Test_Art9_1b_Cargas_Y_Deudas_Deducibles: Assertion failed: $104,000.00 ≠ $80,000.00; Test_Art9_1b_Minoracion_De_Un_Centimo: Assertion failed: $100,000.01 ≠ $99,999.99; Test_Art9_1b_Cargas_Superiores_Al_Valor: Assertion failed: $100,000.00 ≠ -$20,000.00; Test_Art9_1b_Minoraciones_Negativas: Assertion failed: $100,000.00 ≠ $110,000.00; Test_Cadena_Completa_Donacion_De_Inmueble: Assertion failed: $204,000.00 ≠ $180,000.00",
+      "failed_tests": [
+        "Test_Art9_1b_Cargas_Y_Deudas_Deducibles: Assertion failed: $104,000.00 ≠ $80,000.00",
+        "Test_Art9_1b_Minoracion_De_Un_Centimo: Assertion failed: $100,000.01 ≠ $99,999.99",
+        "Test_Art9_1b_Cargas_Superiores_Al_Valor: Assertion failed: $100,000.00 ≠ -$20,000.00",
+        "Test_Art9_1b_Minoraciones_Negativas: Assertion failed: $100,000.00 ≠ $110,000.00",
+        "Test_Cadena_Completa_Donacion_De_Inmueble: Assertion failed: $204,000.00 ≠ $180,000.00"
+      ],
+      "seconds": 2.652,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-8b4b4cc7",
+      "operator": "aritmetica",
+      "file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "line": 301,
+      "column": 37,
+      "original": "-",
+      "replacement": "+",
+      "context": "asset_value - deductible_charges - deductible_debts",
+      "status": "killed",
+      "detail": "Test_Art9_1b_Cargas_Y_Deudas_Deducibles: Assertion failed: $96,000.00 ≠ $80,000.00; Test_Art9_1b_Cargas_Superiores_Al_Valor: Assertion failed: $100,000.00 ≠ -$20,000.00; Test_Art9_1b_Minoraciones_Negativas: Assertion failed: $100,000.00 ≠ $110,000.00; Test_Cadena_Completa_Donacion_De_Inmueble: Assertion failed: $196,000.00 ≠ $180,000.00; Test_W5ISD03_Base_Debts_Exceed_Asset: Assertion failed: $0.03 ≠ -$0.01",
+      "failed_tests": [
+        "Test_Art9_1b_Cargas_Y_Deudas_Deducibles: Assertion failed: $96,000.00 ≠ $80,000.00",
+        "Test_Art9_1b_Cargas_Superiores_Al_Valor: Assertion failed: $100,000.00 ≠ -$20,000.00",
+        "Test_Art9_1b_Minoraciones_Negativas: Assertion failed: $100,000.00 ≠ $110,000.00",
+        "Test_Cadena_Completa_Donacion_De_Inmueble: Assertion failed: $196,000.00 ≠ $180,000.00",
+        "Test_W5ISD03_Base_Debts_Exceed_Asset: Assertion failed: $0.03 ≠ -$0.01"
+      ],
+      "seconds": 2.557,
+      "exit_code": 1
+    }
+  ]
+}

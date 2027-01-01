@@ -1,0 +1,609 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:07:46+00:00",
+  "module": "Movable_capital_income",
+  "module_file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+  "test_files": [
+    "src/lirpf/tests/test_movable_capital_income.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 28,
+    "killed": 21,
+    "survived": 7,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 28,
+    "score": 0.75,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 0.8333,
+      "comparador": 0.0,
+      "tasa": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 0.7143
+    },
+    "by_operator": {
+      "techo_suelo": {
+        "killed": 4,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 5,
+        "survived": 1,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 10,
+        "survived": 4,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 0,
+        "survived": 2,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "tasa": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 44.84
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "36 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.299,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": false,
+    "reasons": [
+      "puntuación 75% por debajo del umbral 80% (21/28 mutantes válidos detectados)"
+    ],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "techo_suelo-da13f4db",
+      "operator": "techo_suelo",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 211,
+      "column": 10,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.max of (share_premium_distribution_amount - share_acquisition_value), $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Share_Premium_Minus_One_Cent: Assertion failed: -$0.01 ≠ $0.00; Test_Movable_capital_income_Share_Premium_Plus_One_Cent: Assertion failed: $0.00 ≠ $0.01; Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: -$4,000.00 ≠ $0.00; Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: -$4,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Share_Premium_Minus_One_Cent: Assertion failed: -$0.01 ≠ $0.00",
+        "Test_Movable_capital_income_Share_Premium_Plus_One_Cent: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: -$4,000.00 ≠ $0.00",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: -$4,000.00 ≠ $0.00"
+      ],
+      "seconds": 2.705,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-683cdc19",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 211,
+      "column": 52,
+      "original": "-",
+      "replacement": "+",
+      "context": "Money.max of (share_premium_distribution_amount - share_acquisition_value), $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Share_Premium_Zero_Excess: Assertion failed: $2,000.00 ≠ $0.00; Test_Movable_capital_income_Share_Premium_Minus_One_Cent: Assertion failed: $1,999.99 ≠ $0.00; Test_Movable_capital_income_Share_Premium_Plus_One_Cent: Assertion failed: $2,000.01 ≠ $0.01; Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: $6,000.00 ≠ $0.00; Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: $6,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Share_Premium_Zero_Excess: Assertion failed: $2,000.00 ≠ $0.00",
+        "Test_Movable_capital_income_Share_Premium_Minus_One_Cent: Assertion failed: $1,999.99 ≠ $0.00",
+        "Test_Movable_capital_income_Share_Premium_Plus_One_Cent: Assertion failed: $2,000.01 ≠ $0.01",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: $6,000.00 ≠ $0.00",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: $6,000.00 ≠ $0.00"
+      ],
+      "seconds": 3.45,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-6be638c4",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 211,
+      "column": 80,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.max of (share_premium_distribution_amount - share_acquisition_value), $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Share_Premium_Zero_Excess: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_Share_Premium_Minus_One_Cent: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_Debt_Securities_Zero_Difference: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Share_Premium_Zero_Excess: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_Share_Premium_Minus_One_Cent: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_Debt_Securities_Zero_Difference: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.567,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-07d5da77",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 220,
+      "column": 28,
+      "original": "-",
+      "replacement": "+",
+      "context": "applicable_equity_value - share_acquisition_value",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: $1,000.00 ≠ $0.00; Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: $1,000.00 ≠ $0.00; Test_Movable_capital_income_Unlisted_Equity_Difference_Plus_One_Cent: Assertion failed: $1,000.00 ≠ $0.01; Test_Movable_capital_income_Unlisted_Equity_Value_Reductions: Assertion failed: $1,000.00 ≠ $500.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Zero: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Minus_One_Cent: Assertion failed: $1,000.00 ≠ $0.00",
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Plus_One_Cent: Assertion failed: $1,000.00 ≠ $0.01",
+        "Test_Movable_capital_income_Unlisted_Equity_Value_Reductions: Assertion failed: $1,000.00 ≠ $500.00"
+      ],
+      "seconds": 2.605,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-5d23690f",
+      "operator": "comparador",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 228,
+      "column": 71,
+      "original": ">",
+      "replacement": ">=",
+      "context": "share_premium_from_unlisted_securities and equity_value_difference > $0",
+      "status": "survived",
+      "detail": "36 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.532,
+      "exit_code": 0
+    },
+    {
+      "id": "umbral-777e2646",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 228,
+      "column": 73,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "share_premium_from_unlisted_securities and equity_value_difference > $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Unlisted_Equity_Difference_Plus_One_Cent: Assertion failed: $0.00 ≠ $0.01",
+      "failed_tests": [
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Plus_One_Cent: Assertion failed: $0.00 ≠ $0.01"
+      ],
+      "seconds": 2.478,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-74d40e3d",
+      "operator": "techo_suelo",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 230,
+      "column": 10,
+      "original": "min",
+      "replacement": "max",
+      "context": "Money.min of share_premium_distribution_amount, equity_value_difference",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Unlisted_Equity_Difference_Plus_One_Cent: Assertion failed: $1,000.00 ≠ $0.01; Test_Movable_capital_income_Unlisted_Equity_Value_Reductions: Assertion failed: $1,000.00 ≠ $500.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Unlisted_Equity_Difference_Plus_One_Cent: Assertion failed: $1,000.00 ≠ $0.01",
+        "Test_Movable_capital_income_Unlisted_Equity_Value_Reductions: Assertion failed: $1,000.00 ≠ $500.00"
+      ],
+      "seconds": 2.488,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-c2984aa5",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 240,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Price_Deferral_Excluded: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Price_Deferral_Excluded: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.633,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-9252799c",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 257,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Debt_Securities_Transmission_By_Death: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Debt_Securities_Transmission_By_Death: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.52,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-a6436735",
+      "operator": "comparador",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 264,
+      "column": 71,
+      "original": "<",
+      "replacement": "<=",
+      "context": "gratuitous_inter_vivos_transmission and debt_securities_difference < $0",
+      "status": "survived",
+      "detail": "36 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.473,
+      "exit_code": 0
+    },
+    {
+      "id": "umbral-aee1eaa3",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 264,
+      "column": 73,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "gratuitous_inter_vivos_transmission and debt_securities_difference < $0",
+      "status": "survived",
+      "detail": "36 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.544,
+      "exit_code": 0
+    },
+    {
+      "id": "umbral-84a3f71f",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 265,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Debt_Securities_Gratuitous_Inter_Vivos_Negative: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Debt_Securities_Gratuitous_Inter_Vivos_Negative: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.483,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-05161893",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 316,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_General_Intellectual_Property_Author: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_General_Intellectual_Property_Economic_Activity: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_General_Partial_Exclusion: Assertion failed: $200.01 ≠ $200.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_General_Intellectual_Property_Author: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_General_Intellectual_Property_Economic_Activity: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_General_Partial_Exclusion: Assertion failed: $200.01 ≠ $200.00"
+      ],
+      "seconds": 2.799,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-6f2aed2a",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 325,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_General_Technical_Assistance_Economic_Activity: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_General_Technical_Assistance_Economic_Activity: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 3.019,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-540c3eb2",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 333,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_General_Lease_Economic_Activity: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_General_Lease_Economic_Activity: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.796,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-b077b7ea",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 342,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_General_Image_Rights_Economic_Activity: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_General_Image_Rights_Economic_Activity: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.582,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-0cdba498",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 377,
+      "column": 40,
+      "original": "+",
+      "replacement": "-",
+      "context": "administration_and_deposit_expenses + assistance_technical_and_lease_expenses",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Net_Income_Deductible_Expenses: Assertion failed: $1,050.00 ≠ $850.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Net_Income_Deductible_Expenses: Assertion failed: $1,050.00 ≠ $850.00"
+      ],
+      "seconds": 2.484,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-14abceae",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 379,
+      "column": 33,
+      "original": "-",
+      "replacement": "+",
+      "context": "gross_movable_capital_income - deductible_expenses",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Net_Income_Deductible_Expenses: Assertion failed: $1,150.00 ≠ $850.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Net_Income_Deductible_Expenses: Assertion failed: $1,150.00 ≠ $850.00"
+      ],
+      "seconds": 2.575,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-a5c77968",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 383,
+      "column": 41,
+      "original": "-",
+      "replacement": "+",
+      "context": "gross_general_movable_capital_income - assistance_technical_and_lease_expenses",
+      "status": "survived",
+      "detail": "36 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.451,
+      "exit_code": 0
+    },
+    {
+      "id": "techo_suelo-183f34cb",
+      "operator": "techo_suelo",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 394,
+      "column": 10,
+      "original": "min",
+      "replacement": "max",
+      "context": "Money.min of (Money.max of net_general_movable_capital_income, $0), $300,000",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Reduction_Zero_Base: Assertion failed: $90,000.00 ≠ $0.00; Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $300,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $90,000.00 ≠ $30,000.00; Test_Movable_capital_income_Reduction_Irregular_Income_RIRPF_21: Assertion failed: $90,000.00 ≠ $30,000.00; Test_Movable_capital_income_Reduction_Negative_Net_Income_Art_25_4: Assertion failed: $90,000.00 ≠ $0.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Reduction_Zero_Base: Assertion failed: $90,000.00 ≠ $0.00",
+        "Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $300,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $90,000.00 ≠ $30,000.00",
+        "Test_Movable_capital_income_Reduction_Irregular_Income_RIRPF_21: Assertion failed: $90,000.00 ≠ $30,000.00",
+        "Test_Movable_capital_income_Reduction_Negative_Net_Income_Art_25_4: Assertion failed: $90,000.00 ≠ $0.00"
+      ],
+      "seconds": 2.488,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-b54e3ef6",
+      "operator": "techo_suelo",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 394,
+      "column": 24,
+      "original": "max",
+      "replacement": "min",
+      "context": "Money.min of (Money.max of net_general_movable_capital_income, $0), $300,000",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $0.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $0.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $0.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $0.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $0.00 ≠ $30,000.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $0.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $0.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $0.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $0.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $0.00 ≠ $30,000.00"
+      ],
+      "seconds": 2.733,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-38084644",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 394,
+      "column": 67,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "Money.min of (Money.max of net_general_movable_capital_income, $0), $300,000",
+      "status": "survived",
+      "detail": "36 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.774,
+      "exit_code": 0
+    },
+    {
+      "id": "umbral-1938e484",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 394,
+      "column": 72,
+      "original": "$300,000",
+      "replacement": "$300,000.01",
+      "context": "Money.min of (Money.max of net_general_movable_capital_income, $0), $300,000",
+      "status": "survived",
+      "detail": "36 casos en verde",
+      "failed_tests": [],
+      "seconds": 3.048,
+      "exit_code": 0
+    },
+    {
+      "id": "umbral-22c5c917",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 394,
+      "column": 72,
+      "original": "$300,000",
+      "replacement": "$299,999.99",
+      "context": "Money.min of (Money.max of net_general_movable_capital_income, $0), $300,000",
+      "status": "survived",
+      "detail": "36 casos en verde",
+      "failed_tests": [],
+      "seconds": 3.318,
+      "exit_code": 0
+    },
+    {
+      "id": "umbral-44eedd4a",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 396,
+      "column": 53,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "definition movable_capital_income_reduction equals $0",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Reduction_Short_Generation_Period: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_Reduction_Not_Single_Period: Assertion failed: $0.01 ≠ $0.00; Test_Movable_capital_income_Net_Income_Deductible_Expenses: Assertion failed: $849.99 ≠ $850.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Reduction_Short_Generation_Period: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_Reduction_Not_Single_Period: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Movable_capital_income_Net_Income_Deductible_Expenses: Assertion failed: $849.99 ≠ $850.00"
+      ],
+      "seconds": 3.792,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-0b785794",
+      "operator": "tasa",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 401,
+      "column": 38,
+      "original": "30%",
+      "replacement": "31%",
+      "context": "consequence equals reduction_base * 30%",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $93,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $93,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $93,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $93,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $31,000.00 ≠ $30,000.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $93,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $93,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $93,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $93,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $31,000.00 ≠ $30,000.00"
+      ],
+      "seconds": 4.165,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-e79fdcde",
+      "operator": "tasa",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 401,
+      "column": 38,
+      "original": "30%",
+      "replacement": "29%",
+      "context": "consequence equals reduction_base * 30%",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $87,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $87,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $87,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $87,000.00 ≠ $90,000.00; Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $29,000.00 ≠ $30,000.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $87,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $87,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $87,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $87,000.00 ≠ $90,000.00",
+        "Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $29,000.00 ≠ $30,000.00"
+      ],
+      "seconds": 4.247,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-b6835c42",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "line": 404,
+      "column": 32,
+      "original": "-",
+      "replacement": "+",
+      "context": "net_income_before_reduction - movable_capital_income_reduction",
+      "status": "killed",
+      "detail": "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $389,999.99 ≠ $209,999.99; Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $390,000.00 ≠ $210,000.00; Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $390,000.01 ≠ $210,000.01; Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $1,090,000.00 ≠ $910,000.00; Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $130,000.00 ≠ $70,000.00",
+      "failed_tests": [
+        "Test_Movable_capital_income_Reduction_300000_Minus_One_Cent: Assertion failed: $389,999.99 ≠ $209,999.99",
+        "Test_Movable_capital_income_Reduction_300000_Exact: Assertion failed: $390,000.00 ≠ $210,000.00",
+        "Test_Movable_capital_income_Reduction_300000_Plus_One_Cent: Assertion failed: $390,000.01 ≠ $210,000.01",
+        "Test_Movable_capital_income_Reduction_Far_Above_Cap: Assertion failed: $1,090,000.00 ≠ $910,000.00",
+        "Test_Movable_capital_income_Reduction_Well_Below_Cap: Assertion failed: $130,000.00 ≠ $70,000.00"
+      ],
+      "seconds": 4.162,
+      "exit_code": 1
+    }
+  ]
+}

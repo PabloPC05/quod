@@ -1,0 +1,375 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:08:12+00:00",
+  "module": "Galicia_family_deductions",
+  "module_file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+  "test_files": [
+    "src/ccaa/tests/test_galicia_family_deductions.catala_en.md",
+    "src/ccaa/tests/test_galicia_family_deductions_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 14,
+    "killed": 13,
+    "survived": 1,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 14,
+    "score": 0.9285714285714286,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "comparador": 0.6667,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "umbral": {
+        "killed": 10,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "comparador": {
+        "killed": 2,
+        "survived": 1,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 25.3
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "84 casos en verde",
+    "failed_tests": [],
+    "seconds": 4.347,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "umbral-c2e6af83",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 155,
+      "column": 53,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "definition two_descendants_family_deduction equals $0",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Uno_Cero_Descendientes: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Uno_Un_Descendiente: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Uno_Tres_Descendientes: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Uno_Cero_Descendientes: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Uno_Un_Descendiente: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Uno_Tres_Descendientes: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 3.165,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-86188678",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 166,
+      "column": 21,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "consequence equals $1.00 * (250.00 * sharing_share * disability_coefficient)",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Uno_Dos_Descendientes: Assertion failed: $252.50 ≠ $250.00; Test_W2GA04_Coder_Tres_Uno_Discapacidad_65: Assertion failed: $505.00 ≠ $500.00; Test_W2GA04_Coder_Tres_Uno_Prorrateo_Dos_Contribuyentes: Assertion failed: $126.25 ≠ $125.00; Test_W2GA04_Coder_Tres_Uno_Prorrateo_Tres_Contribuyentes: Assertion failed: $84.17 ≠ $83.33; Test_W2GA04_Coder_Tres_Uno_Discapacidad_Y_Prorrateo: Assertion failed: $252.50 ≠ $250.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Uno_Dos_Descendientes: Assertion failed: $252.50 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Uno_Discapacidad_65: Assertion failed: $505.00 ≠ $500.00",
+        "Test_W2GA04_Coder_Tres_Uno_Prorrateo_Dos_Contribuyentes: Assertion failed: $126.25 ≠ $125.00",
+        "Test_W2GA04_Coder_Tres_Uno_Prorrateo_Tres_Contribuyentes: Assertion failed: $84.17 ≠ $83.33",
+        "Test_W2GA04_Coder_Tres_Uno_Discapacidad_Y_Prorrateo: Assertion failed: $252.50 ≠ $250.00"
+      ],
+      "seconds": 4.21,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-eb00a065",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 166,
+      "column": 21,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "consequence equals $1.00 * (250.00 * sharing_share * disability_coefficient)",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Uno_Dos_Descendientes: Assertion failed: $247.50 ≠ $250.00; Test_W2GA04_Coder_Tres_Uno_Discapacidad_65: Assertion failed: $495.00 ≠ $500.00; Test_W2GA04_Coder_Tres_Uno_Prorrateo_Dos_Contribuyentes: Assertion failed: $123.75 ≠ $125.00; Test_W2GA04_Coder_Tres_Uno_Prorrateo_Tres_Contribuyentes: Assertion failed: $82.50 ≠ $83.33; Test_W2GA04_Coder_Tres_Uno_Discapacidad_Y_Prorrateo: Assertion failed: $247.50 ≠ $250.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Uno_Dos_Descendientes: Assertion failed: $247.50 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Uno_Discapacidad_65: Assertion failed: $495.00 ≠ $500.00",
+        "Test_W2GA04_Coder_Tres_Uno_Prorrateo_Dos_Contribuyentes: Assertion failed: $123.75 ≠ $125.00",
+        "Test_W2GA04_Coder_Tres_Uno_Prorrateo_Tres_Contribuyentes: Assertion failed: $82.50 ≠ $83.33",
+        "Test_W2GA04_Coder_Tres_Uno_Discapacidad_Y_Prorrateo: Assertion failed: $247.50 ≠ $250.00"
+      ],
+      "seconds": 2.918,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-c71cca66",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 171,
+      "column": 43,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "definition large_family_deduction equals $0",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Uno_Cero_Descendientes: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Uno_Un_Descendiente: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Uno_Dos_Descendientes: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Uno_Tres_Descendientes: Assertion failed: $0.01 ≠ $0.00; Test_W2GA04_Coder_Tres_Uno_Discapacidad_65: Assertion failed: $0.01 ≠ $0.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Uno_Cero_Descendientes: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Uno_Un_Descendiente: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Uno_Dos_Descendientes: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Uno_Tres_Descendientes: Assertion failed: $0.01 ≠ $0.00",
+        "Test_W2GA04_Coder_Tres_Uno_Discapacidad_65: Assertion failed: $0.01 ≠ $0.00"
+      ],
+      "seconds": 2.981,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-e62003ac",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 185,
+      "column": 34,
+      "original": ">=",
+      "replacement": ">",
+      "context": "and qualifying_children_count >= 1",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $0.00 ≠ $250.00; Test_W2GA04_Coder_Tres_Dos_Un_Hijo_Sin_Categoria: Assertion failed: $0.00 ≠ $250.00; Test_Oracle_Galicia_Familia_Numerosa_Un_Hijo: Assertion failed: $0.00 ≠ $250.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $0.00 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Dos_Un_Hijo_Sin_Categoria: Assertion failed: $0.00 ≠ $250.00",
+        "Test_Oracle_Galicia_Familia_Numerosa_Un_Hijo: Assertion failed: $0.00 ≠ $250.00"
+      ],
+      "seconds": 2.838,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-5d77cb0b",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 186,
+      "column": 34,
+      "original": "<=",
+      "replacement": "<",
+      "context": "and qualifying_children_count <= 2",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos: Assertion failed: $0.00 ≠ $250.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Categoria_Especial: Assertion failed: $0.00 ≠ $400.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Prorrateo_Tres_Contribuyentes: Assertion failed: $0.00 ≠ $83.33; Test_W2GA04_Coder_Tres_Cuatro_Incompatibilidad: Assertion failed: $0.00 ≠ $250.00; Test_Oracle_Galicia_Familia_Numerosa_Dos_Hijos: Assertion failed: $0.00 ≠ $250.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos: Assertion failed: $0.00 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Categoria_Especial: Assertion failed: $0.00 ≠ $400.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Prorrateo_Tres_Contribuyentes: Assertion failed: $0.00 ≠ $83.33",
+        "Test_W2GA04_Coder_Tres_Cuatro_Incompatibilidad: Assertion failed: $0.00 ≠ $250.00",
+        "Test_Oracle_Galicia_Familia_Numerosa_Dos_Hijos: Assertion failed: $0.00 ≠ $250.00"
+      ],
+      "seconds": 2.589,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-984e6cf1",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 188,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 * ((if large_family_special_category then 400.00 else 250.00)",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $252.50 ≠ $250.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos: Assertion failed: $252.50 ≠ $250.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Categoria_Especial: Assertion failed: $404.00 ≠ $400.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Prorrateo_Tres_Contribuyentes: Assertion failed: $84.17 ≠ $83.33; Test_W2GA04_Coder_Tres_Cuatro_Incompatibilidad: Assertion failed: $252.50 ≠ $250.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $252.50 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos: Assertion failed: $252.50 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Categoria_Especial: Assertion failed: $404.00 ≠ $400.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Prorrateo_Tres_Contribuyentes: Assertion failed: $84.17 ≠ $83.33",
+        "Test_W2GA04_Coder_Tres_Cuatro_Incompatibilidad: Assertion failed: $252.50 ≠ $250.00"
+      ],
+      "seconds": 2.732,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-ca8028f0",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 188,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 * ((if large_family_special_category then 400.00 else 250.00)",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $247.50 ≠ $250.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos: Assertion failed: $247.50 ≠ $250.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Categoria_Especial: Assertion failed: $396.00 ≠ $400.00; Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Prorrateo_Tres_Contribuyentes: Assertion failed: $82.50 ≠ $83.33; Test_W2GA04_Coder_Tres_Cuatro_Incompatibilidad: Assertion failed: $247.50 ≠ $250.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Dos_Un_Hijo: Assertion failed: $247.50 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos: Assertion failed: $247.50 ≠ $250.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Categoria_Especial: Assertion failed: $396.00 ≠ $400.00",
+        "Test_W2GA04_Coder_Tres_Dos_Dos_Hijos_Prorrateo_Tres_Contribuyentes: Assertion failed: $82.50 ≠ $83.33",
+        "Test_W2GA04_Coder_Tres_Cuatro_Incompatibilidad: Assertion failed: $247.50 ≠ $250.00"
+      ],
+      "seconds": 2.638,
+      "exit_code": 1
+    },
+    {
+      "id": "comparador-5f30f277",
+      "operator": "comparador",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 199,
+      "column": 68,
+      "original": ">",
+      "replacement": ">=",
+      "context": "under condition large_family_title and (qualifying_children_count > 2)",
+      "status": "survived",
+      "detail": "84 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.521,
+      "exit_code": 0
+    },
+    {
+      "id": "umbral-d9032e0e",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 201,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 * (((if large_family_special_category then 400.00 else 250.00)",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $505.00 ≠ $500.00; Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Categoria_Especial: Assertion failed: $656.50 ≠ $650.00; Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos: Assertion failed: $757.50 ≠ $750.00; Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos_Categoria_Especial: Assertion failed: $909.00 ≠ $900.00; Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Discapacidad_65: Assertion failed: $1,010.00 ≠ $1,000.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $505.00 ≠ $500.00",
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Categoria_Especial: Assertion failed: $656.50 ≠ $650.00",
+        "Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos: Assertion failed: $757.50 ≠ $750.00",
+        "Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos_Categoria_Especial: Assertion failed: $909.00 ≠ $900.00",
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Discapacidad_65: Assertion failed: $1,010.00 ≠ $1,000.00"
+      ],
+      "seconds": 2.638,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-a551b222",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 201,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 * (((if large_family_special_category then 400.00 else 250.00)",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $495.00 ≠ $500.00; Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Categoria_Especial: Assertion failed: $643.50 ≠ $650.00; Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos: Assertion failed: $742.50 ≠ $750.00; Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos_Categoria_Especial: Assertion failed: $891.00 ≠ $900.00; Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Discapacidad_65: Assertion failed: $990.00 ≠ $1,000.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $495.00 ≠ $500.00",
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Categoria_Especial: Assertion failed: $643.50 ≠ $650.00",
+        "Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos: Assertion failed: $742.50 ≠ $750.00",
+        "Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos_Categoria_Especial: Assertion failed: $891.00 ≠ $900.00",
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Discapacidad_65: Assertion failed: $990.00 ≠ $1,000.00"
+      ],
+      "seconds": 2.636,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-db18a9bb",
+      "operator": "aritmetica",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 202,
+      "column": 65,
+      "original": "-",
+      "replacement": "+",
+      "context": "+ (250.00 * (decimal of (qualifying_children_count - 2))))",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $1,500.00 ≠ $500.00; Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Categoria_Especial: Assertion failed: $1,650.00 ≠ $650.00; Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos: Assertion failed: $1,750.00 ≠ $750.00; Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos_Categoria_Especial: Assertion failed: $1,900.00 ≠ $900.00; Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Discapacidad_65: Assertion failed: $3,000.00 ≠ $1,000.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos: Assertion failed: $1,500.00 ≠ $500.00",
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Categoria_Especial: Assertion failed: $1,650.00 ≠ $650.00",
+        "Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos: Assertion failed: $1,750.00 ≠ $750.00",
+        "Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos_Categoria_Especial: Assertion failed: $1,900.00 ≠ $900.00",
+        "Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Discapacidad_65: Assertion failed: $3,000.00 ≠ $1,000.00"
+      ],
+      "seconds": 2.629,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-0c1aba76",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 226,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$1.01",
+      "context": "$1.00 * (300.00",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Cuatro_Un_Menor: Assertion failed: $303.00 ≠ $300.00; Test_W2GA04_Coder_Cuatro_Dos_Menores: Assertion failed: $606.00 ≠ $600.00; Test_W2GA04_Coder_Cuatro_Tres_Menores_Prorrateo_Dos: Assertion failed: $454.50 ≠ $450.00; Test_W2GA04_Coder_Cuatro_Un_Menor_Prorrateo_Dos: Assertion failed: $151.50 ≠ $150.00; Test_W2GA04_Coder_Cuatro_Dos_Menores_Adopcion_En_El_Periodo: Assertion failed: $303.00 ≠ $300.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Cuatro_Un_Menor: Assertion failed: $303.00 ≠ $300.00",
+        "Test_W2GA04_Coder_Cuatro_Dos_Menores: Assertion failed: $606.00 ≠ $600.00",
+        "Test_W2GA04_Coder_Cuatro_Tres_Menores_Prorrateo_Dos: Assertion failed: $454.50 ≠ $450.00",
+        "Test_W2GA04_Coder_Cuatro_Un_Menor_Prorrateo_Dos: Assertion failed: $151.50 ≠ $150.00",
+        "Test_W2GA04_Coder_Cuatro_Dos_Menores_Adopcion_En_El_Periodo: Assertion failed: $303.00 ≠ $300.00"
+      ],
+      "seconds": 2.811,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-9d31919e",
+      "operator": "umbral",
+      "file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "line": 226,
+      "column": 4,
+      "original": "$1.00",
+      "replacement": "$0.99",
+      "context": "$1.00 * (300.00",
+      "status": "killed",
+      "detail": "Test_W2GA04_Coder_Cuatro_Un_Menor: Assertion failed: $297.00 ≠ $300.00; Test_W2GA04_Coder_Cuatro_Dos_Menores: Assertion failed: $594.00 ≠ $600.00; Test_W2GA04_Coder_Cuatro_Tres_Menores_Prorrateo_Dos: Assertion failed: $445.50 ≠ $450.00; Test_W2GA04_Coder_Cuatro_Un_Menor_Prorrateo_Dos: Assertion failed: $148.50 ≠ $150.00; Test_W2GA04_Coder_Cuatro_Dos_Menores_Adopcion_En_El_Periodo: Assertion failed: $297.00 ≠ $300.00",
+      "failed_tests": [
+        "Test_W2GA04_Coder_Cuatro_Un_Menor: Assertion failed: $297.00 ≠ $300.00",
+        "Test_W2GA04_Coder_Cuatro_Dos_Menores: Assertion failed: $594.00 ≠ $600.00",
+        "Test_W2GA04_Coder_Cuatro_Tres_Menores_Prorrateo_Dos: Assertion failed: $445.50 ≠ $450.00",
+        "Test_W2GA04_Coder_Cuatro_Un_Menor_Prorrateo_Dos: Assertion failed: $148.50 ≠ $150.00",
+        "Test_W2GA04_Coder_Cuatro_Dos_Menores_Adopcion_En_El_Periodo: Assertion failed: $297.00 ≠ $300.00"
+      ],
+      "seconds": 2.768,
+      "exit_code": 1
+    }
+  ]
+}

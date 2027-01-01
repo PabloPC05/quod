@@ -1,0 +1,303 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:12:15+00:00",
+  "module": "Lgt_enforcement_surcharges",
+  "module_file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+  "test_files": [
+    "src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md",
+    "src/lgt/tests/test_lgt_enforcement_surcharges_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 11,
+    "killed": 11,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 11,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "booleano": 1.0,
+      "tasa": 1.0
+    },
+    "by_operator": {
+      "tasa": {
+        "killed": 7,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "booleano": {
+        "killed": 4,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 18.29
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "47 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.192,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "tasa-eec6b644",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 224,
+      "column": 18,
+      "original": "5%",
+      "replacement": "6%",
+      "context": "-- Executive: 5%",
+      "status": "killed",
+      "detail": "Test_Art28_2_Ejecutivo_Cinco_Por_Ciento: Assertion failed: 0.06 ≠ 0.05; Test_Art28_2_Ejecutivo_Redondeo_Al_Centimo: Assertion failed: 0.06 ≠ 0.05; Test_Art28_4_Prelacion_Del_Cobro: Assertion failed: 0.06 ≠ 0.05; Test_Art28_1_Deuda_No_Ingresada_Un_Centimo_Ejecutivo: Assertion failed: 0.06 ≠ 0.05; Test_Oracle_Lgt_W6LGT03_Surcharge_Executive_Five_Percent: Assertion failed: 0.06 ≠ 0.05",
+      "failed_tests": [
+        "Test_Art28_2_Ejecutivo_Cinco_Por_Ciento: Assertion failed: 0.06 ≠ 0.05",
+        "Test_Art28_2_Ejecutivo_Redondeo_Al_Centimo: Assertion failed: 0.06 ≠ 0.05",
+        "Test_Art28_4_Prelacion_Del_Cobro: Assertion failed: 0.06 ≠ 0.05",
+        "Test_Art28_1_Deuda_No_Ingresada_Un_Centimo_Ejecutivo: Assertion failed: 0.06 ≠ 0.05",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Executive_Five_Percent: Assertion failed: 0.06 ≠ 0.05"
+      ],
+      "seconds": 2.647,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-3fe97bb2",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 224,
+      "column": 18,
+      "original": "5%",
+      "replacement": "4%",
+      "context": "-- Executive: 5%",
+      "status": "killed",
+      "detail": "Test_Art28_2_Ejecutivo_Cinco_Por_Ciento: Assertion failed: 0.04 ≠ 0.05; Test_Art28_2_Ejecutivo_Redondeo_Al_Centimo: Assertion failed: 0.04 ≠ 0.05; Test_Art28_4_Prelacion_Del_Cobro: Assertion failed: 0.04 ≠ 0.05; Test_Art28_1_Deuda_No_Ingresada_Un_Centimo_Ejecutivo: Assertion failed: 0.04 ≠ 0.05; Test_Oracle_Lgt_W6LGT03_Surcharge_Executive_Five_Percent: Assertion failed: 0.04 ≠ 0.05",
+      "failed_tests": [
+        "Test_Art28_2_Ejecutivo_Cinco_Por_Ciento: Assertion failed: 0.04 ≠ 0.05",
+        "Test_Art28_2_Ejecutivo_Redondeo_Al_Centimo: Assertion failed: 0.04 ≠ 0.05",
+        "Test_Art28_4_Prelacion_Del_Cobro: Assertion failed: 0.04 ≠ 0.05",
+        "Test_Art28_1_Deuda_No_Ingresada_Un_Centimo_Ejecutivo: Assertion failed: 0.04 ≠ 0.05",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Executive_Five_Percent: Assertion failed: 0.04 ≠ 0.05"
+      ],
+      "seconds": 3.343,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-11f01202",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 225,
+      "column": 27,
+      "original": "10%",
+      "replacement": "11%",
+      "context": "-- ReducedEnforcement: 10%",
+      "status": "killed",
+      "detail": "Test_Art28_3_Reducido_Diez_Por_Ciento: Assertion failed: 0.11 ≠ 0.1; Test_Art28_3_Reducido_Redondeo_Al_Centimo: Assertion failed: 0.11 ≠ 0.1; Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent: Assertion failed: 0.11 ≠ 0.1; Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent_Rounds: Assertion failed: 0.11 ≠ 0.1; Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Base_One_Cent: Assertion failed: 0.11 ≠ 0.1",
+      "failed_tests": [
+        "Test_Art28_3_Reducido_Diez_Por_Ciento: Assertion failed: 0.11 ≠ 0.1",
+        "Test_Art28_3_Reducido_Redondeo_Al_Centimo: Assertion failed: 0.11 ≠ 0.1",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent: Assertion failed: 0.11 ≠ 0.1",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent_Rounds: Assertion failed: 0.11 ≠ 0.1",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Base_One_Cent: Assertion failed: 0.11 ≠ 0.1"
+      ],
+      "seconds": 2.405,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-8ec9b84d",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 225,
+      "column": 27,
+      "original": "10%",
+      "replacement": "9%",
+      "context": "-- ReducedEnforcement: 10%",
+      "status": "killed",
+      "detail": "Test_Art28_3_Reducido_Diez_Por_Ciento: Assertion failed: 0.09 ≠ 0.1; Test_Art28_3_Reducido_Redondeo_Al_Centimo: Assertion failed: 0.09 ≠ 0.1; Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent: Assertion failed: 0.09 ≠ 0.1; Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent_Rounds: Assertion failed: 0.09 ≠ 0.1; Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Base_One_Cent: Assertion failed: 0.09 ≠ 0.1",
+      "failed_tests": [
+        "Test_Art28_3_Reducido_Diez_Por_Ciento: Assertion failed: 0.09 ≠ 0.1",
+        "Test_Art28_3_Reducido_Redondeo_Al_Centimo: Assertion failed: 0.09 ≠ 0.1",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent: Assertion failed: 0.09 ≠ 0.1",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Ten_Percent_Rounds: Assertion failed: 0.09 ≠ 0.1",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Base_One_Cent: Assertion failed: 0.09 ≠ 0.1"
+      ],
+      "seconds": 2.372,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-50fda70c",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 226,
+      "column": 28,
+      "original": "20%",
+      "replacement": "21%",
+      "context": "-- OrdinaryEnforcement: 20%",
+      "status": "killed",
+      "detail": "Test_Art28_4_Ordinario_Veinte_Por_Ciento: Assertion failed: 0.21 ≠ 0.2; Test_Art28_4_Ordinario_Redondeo_Al_Centimo: Assertion failed: 0.21 ≠ 0.2; Test_Art28_1_Deuda_No_Ingresada_Un_Centimo: Assertion failed: 0.21 ≠ 0.2; Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent: Assertion failed: 0.21 ≠ 0.2; Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent_Rounds: Assertion failed: 0.21 ≠ 0.2",
+      "failed_tests": [
+        "Test_Art28_4_Ordinario_Veinte_Por_Ciento: Assertion failed: 0.21 ≠ 0.2",
+        "Test_Art28_4_Ordinario_Redondeo_Al_Centimo: Assertion failed: 0.21 ≠ 0.2",
+        "Test_Art28_1_Deuda_No_Ingresada_Un_Centimo: Assertion failed: 0.21 ≠ 0.2",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent: Assertion failed: 0.21 ≠ 0.2",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent_Rounds: Assertion failed: 0.21 ≠ 0.2"
+      ],
+      "seconds": 2.496,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-a7076a85",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 226,
+      "column": 28,
+      "original": "20%",
+      "replacement": "19%",
+      "context": "-- OrdinaryEnforcement: 20%",
+      "status": "killed",
+      "detail": "Test_Art28_4_Ordinario_Veinte_Por_Ciento: Assertion failed: 0.19 ≠ 0.2; Test_Art28_4_Ordinario_Redondeo_Al_Centimo: Assertion failed: 0.19 ≠ 0.2; Test_Art28_1_Deuda_No_Ingresada_Un_Centimo: Assertion failed: 0.19 ≠ 0.2; Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent: Assertion failed: 0.19 ≠ 0.2; Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent_Rounds: Assertion failed: 0.19 ≠ 0.2",
+      "failed_tests": [
+        "Test_Art28_4_Ordinario_Veinte_Por_Ciento: Assertion failed: 0.19 ≠ 0.2",
+        "Test_Art28_4_Ordinario_Redondeo_Al_Centimo: Assertion failed: 0.19 ≠ 0.2",
+        "Test_Art28_1_Deuda_No_Ingresada_Un_Centimo: Assertion failed: 0.19 ≠ 0.2",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent: Assertion failed: 0.19 ≠ 0.2",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Ordinary_Twenty_Percent_Rounds: Assertion failed: 0.19 ≠ 0.2"
+      ],
+      "seconds": 2.366,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-ffcc4e2b",
+      "operator": "tasa",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 227,
+      "column": 31,
+      "original": "0%",
+      "replacement": "1%",
+      "context": "-- NoEnforcementSurcharge: 0%",
+      "status": "killed",
+      "detail": "Test_Art28_6_Asistencia_Mutua_Con_El_Recargo_Ejecutivo: Assertion failed: 0.01 ≠ 0.0; Test_Art28_6_Asistencia_Mutua_Con_El_Recargo_Ordinario: Assertion failed: 0.01 ≠ 0.0; Test_Oracle_Lgt_W6LGT03_Surcharge_Mutual_Assistance_Before_Notice: Assertion failed: 0.01 ≠ 0.0; Test_Oracle_Lgt_W6LGT03_Surcharge_Mutual_Assistance_Before_Deadline: Assertion failed: 0.01 ≠ 0.0; Test_Oracle_Lgt_W6LGT03_Surcharge_Mutual_Assistance_Residual_Branch: Assertion failed: 0.01 ≠ 0.0",
+      "failed_tests": [
+        "Test_Art28_6_Asistencia_Mutua_Con_El_Recargo_Ejecutivo: Assertion failed: 0.01 ≠ 0.0",
+        "Test_Art28_6_Asistencia_Mutua_Con_El_Recargo_Ordinario: Assertion failed: 0.01 ≠ 0.0",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Mutual_Assistance_Before_Notice: Assertion failed: 0.01 ≠ 0.0",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Mutual_Assistance_Before_Deadline: Assertion failed: 0.01 ≠ 0.0",
+        "Test_Oracle_Lgt_W6LGT03_Surcharge_Mutual_Assistance_Residual_Branch: Assertion failed: 0.01 ≠ 0.0"
+      ],
+      "seconds": 2.39,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-892aaf85",
+      "operator": "booleano",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 246,
+      "column": 18,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- Executive: false",
+      "status": "killed",
+      "detail": "Test_Art28_5_Ejecutivo_No_Devenga_Desde_El_Inicio: Assertion failed: true ≠ false; Test_Oracle_Lgt_W6LGT03_Interest_Executive_Not_Chargeable: Assertion failed: true ≠ false; Test_Oracle_Lgt_W6LGT03_Interest_Window_Published_When_Not_Chargeable: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Art28_5_Ejecutivo_No_Devenga_Desde_El_Inicio: Assertion failed: true ≠ false",
+        "Test_Oracle_Lgt_W6LGT03_Interest_Executive_Not_Chargeable: Assertion failed: true ≠ false",
+        "Test_Oracle_Lgt_W6LGT03_Interest_Window_Published_When_Not_Chargeable: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.411,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-37c21f4b",
+      "operator": "booleano",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 247,
+      "column": 27,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- ReducedEnforcement: false",
+      "status": "killed",
+      "detail": "Test_Art28_5_Reducido_No_Devenga_Desde_El_Inicio: Assertion failed: true ≠ false; Test_Oracle_Lgt_W6LGT03_Interest_Reduced_Not_Chargeable: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Art28_5_Reducido_No_Devenga_Desde_El_Inicio: Assertion failed: true ≠ false",
+        "Test_Oracle_Lgt_W6LGT03_Interest_Reduced_Not_Chargeable: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.474,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-cbf563fb",
+      "operator": "booleano",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 248,
+      "column": 28,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- OrdinaryEnforcement: true",
+      "status": "killed",
+      "detail": "Test_Art28_5_Ordinario_Compatible_Con_Los_Intereses: Assertion failed: false ≠ true; Test_Rgr72_2_Base_Cero: Assertion failed: false ≠ true; Test_Rgr72_2_Base_Un_Centimo: Assertion failed: false ≠ true; Test_Oracle_Lgt_W6LGT03_Interest_Ordinary_Compatible: Assertion failed: false ≠ true; Test_Oracle_Lgt_W6LGT03_Interest_Base_Excludes_Surcharge: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Art28_5_Ordinario_Compatible_Con_Los_Intereses: Assertion failed: false ≠ true",
+        "Test_Rgr72_2_Base_Cero: Assertion failed: false ≠ true",
+        "Test_Rgr72_2_Base_Un_Centimo: Assertion failed: false ≠ true",
+        "Test_Oracle_Lgt_W6LGT03_Interest_Ordinary_Compatible: Assertion failed: false ≠ true",
+        "Test_Oracle_Lgt_W6LGT03_Interest_Base_Excludes_Surcharge: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.572,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-9574076d",
+      "operator": "booleano",
+      "file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "line": 249,
+      "column": 31,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- NoEnforcementSurcharge: true",
+      "status": "killed",
+      "detail": "Test_Art28_6_Sin_Recargo_Los_Intereses_Siguen_Exigiendose: Assertion failed: false ≠ true; Test_Oracle_Lgt_W6LGT03_Interest_No_Surcharge_General_Rule: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Art28_6_Sin_Recargo_Los_Intereses_Siguen_Exigiendose: Assertion failed: false ≠ true",
+        "Test_Oracle_Lgt_W6LGT03_Interest_No_Surcharge_General_Rule: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.419,
+      "exit_code": 1
+    }
+  ]
+}

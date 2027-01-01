@@ -1,0 +1,963 @@
+{
+  "schema": "quod.paper.mutation_multi_module.v1",
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "total_wall_s": 382.863,
+  "selection_note": "Stratified sample of 15 modules across W1 (3), W2 (3 across 3 CCAA), W4 (4: IVA, LIS, LGSS, LSC incl. pilot anchor Lsc_legal_reserve), W5 (2 ISD; all 9 IP/ITSGF modules at 6d00fddd are skeletons with 0 mutants), and W6 (3 LGT).",
+  "totals": {
+    "modules": 15,
+    "mutants": 230,
+    "killed": 215,
+    "survived": 13,
+    "invalid": 0,
+    "excepted": 2,
+    "errors": 0,
+    "scored": 228,
+    "score": 0.942982,
+    "raw_killed_plus_excepted_over_non_invalid": 0.934783
+  },
+  "by_wave": {
+    "W1": {
+      "modules": 3,
+      "mutants": 51,
+      "killed": 43,
+      "survived": 8,
+      "invalid": 0,
+      "excepted": 0,
+      "scored": 51,
+      "score": 0.843137
+    },
+    "W2": {
+      "modules": 3,
+      "mutants": 45,
+      "killed": 42,
+      "survived": 3,
+      "invalid": 0,
+      "excepted": 0,
+      "scored": 45,
+      "score": 0.933333
+    },
+    "W4": {
+      "modules": 4,
+      "mutants": 73,
+      "killed": 71,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 2,
+      "scored": 71,
+      "score": 1.0
+    },
+    "W5": {
+      "modules": 2,
+      "mutants": 22,
+      "killed": 22,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "scored": 22,
+      "score": 1.0
+    },
+    "W6": {
+      "modules": 3,
+      "mutants": 39,
+      "killed": 37,
+      "survived": 2,
+      "invalid": 0,
+      "excepted": 0,
+      "scored": 39,
+      "score": 0.948718
+    }
+  },
+  "by_operator": {
+    "techo_suelo": {
+      "killed": 21,
+      "survived": 0,
+      "invalid": 0,
+      "error": 0,
+      "excepted": 0,
+      "scored": 21,
+      "score": 1.0
+    },
+    "aritmetica": {
+      "killed": 23,
+      "survived": 1,
+      "invalid": 0,
+      "error": 0,
+      "excepted": 0,
+      "scored": 24,
+      "score": 0.958333
+    },
+    "umbral": {
+      "killed": 69,
+      "survived": 5,
+      "invalid": 0,
+      "error": 0,
+      "excepted": 0,
+      "scored": 74,
+      "score": 0.932432
+    },
+    "comparador": {
+      "killed": 17,
+      "survived": 6,
+      "invalid": 0,
+      "error": 0,
+      "excepted": 0,
+      "scored": 23,
+      "score": 0.73913
+    },
+    "booleano": {
+      "killed": 32,
+      "survived": 1,
+      "invalid": 0,
+      "error": 0,
+      "excepted": 0,
+      "scored": 33,
+      "score": 0.969697
+    },
+    "tasa": {
+      "killed": 53,
+      "survived": 0,
+      "invalid": 0,
+      "error": 0,
+      "excepted": 2,
+      "scored": 53,
+      "score": 1.0
+    }
+  },
+  "modules": [
+    {
+      "wave": "W1",
+      "law": "Core/LIRPF",
+      "module": "Fiscal_math",
+      "module_file": "src/core/fiscal_math.catala_en.md",
+      "test_files": [
+        "src/core/tests/test_fiscal_math.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 4,
+      "killed": 3,
+      "survived": 1,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 4,
+      "score": 0.75,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "techo_suelo": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 9.799,
+      "exit_code": 1
+    },
+    {
+      "wave": "W1",
+      "law": "LIRPF",
+      "module": "Business_direct_estimation",
+      "module_file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "test_files": [
+        "src/lirpf/tests/test_business_direct_estimation.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 19,
+      "killed": 19,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 19,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "comparador": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 6,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "booleano": {
+          "killed": 6,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "tasa": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "techo_suelo": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 28.3,
+      "exit_code": 0
+    },
+    {
+      "wave": "W1",
+      "law": "LIRPF",
+      "module": "Movable_capital_income",
+      "module_file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "test_files": [
+        "src/lirpf/tests/test_movable_capital_income.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 28,
+      "killed": 21,
+      "survived": 7,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 28,
+      "score": 0.75,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "techo_suelo": {
+          "killed": 4,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 5,
+          "survived": 1,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 10,
+          "survived": 4,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 0,
+          "survived": 2,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "tasa": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 45.062,
+      "exit_code": 1
+    },
+    {
+      "wave": "W2",
+      "law": "CCAA-Galicia",
+      "module": "Galicia_family_deductions",
+      "module_file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "test_files": [
+        "src/ccaa/tests/test_galicia_family_deductions.catala_en.md",
+        "src/ccaa/tests/test_galicia_family_deductions_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 14,
+      "killed": 13,
+      "survived": 1,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 14,
+      "score": 0.9285714285714286,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "umbral": {
+          "killed": 10,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 2,
+          "survived": 1,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 25.559,
+      "exit_code": 0
+    },
+    {
+      "wave": "W2",
+      "law": "CCAA-Madrid",
+      "module": "Madrid_descendants_minimum",
+      "module_file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "test_files": [
+        "src/ccaa/tests/test_madrid_descendants_minimum.catala_en.md",
+        "src/ccaa/tests/test_madrid_descendants_minimum_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 17,
+      "killed": 17,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 17,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "aritmetica": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 15,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 29.044,
+      "exit_code": 0
+    },
+    {
+      "wave": "W2",
+      "law": "CCAA-Valencia",
+      "module": "Valencia_birth_and_foster_deductions",
+      "module_file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "test_files": [
+        "src/ccaa/tests/test_valencia_birth_and_foster_deductions.catala_en.md",
+        "src/ccaa/tests/test_valencia_birth_and_foster_deductions_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 14,
+      "killed": 12,
+      "survived": 2,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 14,
+      "score": 0.8571428571428571,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "umbral": {
+          "killed": 6,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 6,
+          "survived": 2,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 23.504,
+      "exit_code": 0
+    },
+    {
+      "wave": "W4",
+      "law": "IVA",
+      "module": "Iva_tax_rate",
+      "module_file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "test_files": [
+        "src/iva/tests/test_iva_tax_rate.catala_en.md",
+        "src/iva/tests/test_iva_tax_rate_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 18,
+      "killed": 18,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 18,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "tasa": {
+          "killed": 16,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 28.802,
+      "exit_code": 0
+    },
+    {
+      "wave": "W4",
+      "law": "LIS",
+      "module": "Lis_provisions",
+      "module_file": "src/lis/2026/lis_provisions.catala_en.md",
+      "test_files": [
+        "src/lis/tests/test_lis_provisions.catala_en.md",
+        "src/lis/tests/test_lis_provisions_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 13,
+      "killed": 13,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 13,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "booleano": {
+          "killed": 5,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 5,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "techo_suelo": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 23.276,
+      "exit_code": 0
+    },
+    {
+      "wave": "W4",
+      "law": "LGSS",
+      "module": "Ss_reta_computable_income",
+      "module_file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "test_files": [
+        "src/lgss/tests/test_ss_reta_computable_income.catala_en.md",
+        "src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 12,
+      "killed": 12,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 12,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "aritmetica": {
+          "killed": 3,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "tasa": {
+          "killed": 4,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "techo_suelo": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 3,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 21.028,
+      "exit_code": 0
+    },
+    {
+      "wave": "W4",
+      "law": "LSC",
+      "module": "Lsc_legal_reserve",
+      "module_file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "test_files": [
+        "src/lsc/tests/test_lsc_legal_reserve.catala_en.md",
+        "src/lsc/tests/test_lsc_legal_reserve_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 30,
+      "killed": 28,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 2,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 28,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "tasa": {
+          "killed": 12,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 2
+        },
+        "techo_suelo": {
+          "killed": 6,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 4,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 3,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 3,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 44.524,
+      "exit_code": 0
+    },
+    {
+      "wave": "W5",
+      "law": "ISD",
+      "module": "Isd_transfer_and_taxable_event",
+      "module_file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "test_files": [
+        "src/isd/tests/test_isd_transfer_and_taxable_event.catala_en.md",
+        "src/isd/tests/test_isd_transfer_and_taxable_event_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 13,
+      "killed": 13,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 13,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "booleano": {
+          "killed": 13,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 21.652,
+      "exit_code": 0
+    },
+    {
+      "wave": "W5",
+      "law": "ISD",
+      "module": "Isd_donation_taxable_base",
+      "module_file": "src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "test_files": [
+        "src/isd/tests/test_isd_donation_taxable_base.catala_en.md",
+        "src/isd/tests/test_isd_donation_taxable_base_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 9,
+      "killed": 9,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 9,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "booleano": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "techo_suelo": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 3,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 17.387,
+      "exit_code": 0
+    },
+    {
+      "wave": "W6",
+      "law": "LGT",
+      "module": "Lgt_late_payment_interest",
+      "module_file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "test_files": [
+        "src/lgt/tests/test_lgt_late_payment_interest.catala_en.md",
+        "src/lgt/tests/test_lgt_late_payment_interest_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 9,
+      "killed": 7,
+      "survived": 2,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 9,
+      "score": 0.7777777777777778,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "booleano": {
+          "killed": 2,
+          "survived": 1,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "tasa": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "comparador": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 16.195,
+      "exit_code": 1
+    },
+    {
+      "wave": "W6",
+      "law": "LGT",
+      "module": "Lgt_enforcement_surcharges",
+      "module_file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "test_files": [
+        "src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md",
+        "src/lgt/tests/test_lgt_enforcement_surcharges_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 11,
+      "killed": 11,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 11,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "tasa": {
+          "killed": 7,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "booleano": {
+          "killed": 4,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 18.476,
+      "exit_code": 0
+    },
+    {
+      "wave": "W6",
+      "law": "LGT",
+      "module": "Lgt_late_filing_surcharge",
+      "module_file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "test_files": [
+        "src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md",
+        "src/lgt/tests/test_lgt_late_filing_surcharge_oracle.catala_en.md"
+      ],
+      "baseline_ok": null,
+      "baseline_passed_tests": null,
+      "mutants": 19,
+      "killed": 19,
+      "survived": 0,
+      "invalid": 0,
+      "excepted": 0,
+      "errors": 0,
+      "no_tests": 0,
+      "scored": 19,
+      "score": 1.0,
+      "invalid_ratio": 0.0,
+      "by_operator": {
+        "comparador": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "tasa": {
+          "killed": 8,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "techo_suelo": {
+          "killed": 3,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "umbral": {
+          "killed": 4,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        },
+        "aritmetica": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0,
+          "error": 0,
+          "no_tests": 0,
+          "excepted": 0
+        }
+      },
+      "wall_s": 30.245,
+      "exit_code": 0
+    }
+  ]
+}

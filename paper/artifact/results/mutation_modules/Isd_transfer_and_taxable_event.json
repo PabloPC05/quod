@@ -1,0 +1,335 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:11:23+00:00",
+  "module": "Isd_transfer_and_taxable_event",
+  "module_file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+  "test_files": [
+    "src/isd/tests/test_isd_transfer_and_taxable_event.catala_en.md",
+    "src/isd/tests/test_isd_transfer_and_taxable_event_oracle.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 13,
+    "killed": 13,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 13,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "booleano": 1.0
+    },
+    "by_operator": {
+      "booleano": {
+        "killed": 13,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 21.47
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "61 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.207,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "booleano-2576633d",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 218,
+      "column": 28,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- LucrativeInterVivos: true",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_Article618_CashDonation: Assertion failed: false ≠ true; Test_IsdTransferClassification_Article618_FamilyBusinessDonation: Assertion failed: false ≠ true; Test_IsdTransferClassification_Article619_ChargeBelowValue: Assertion failed: false ≠ true; Test_W5ISD01_Art618_Liberalidad_Con_Aceptacion: Assertion failed: false ≠ true; Test_W5ISD01_Art618_Empresa_Art20_6: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_IsdTransferClassification_Article618_CashDonation: Assertion failed: false ≠ true",
+        "Test_IsdTransferClassification_Article618_FamilyBusinessDonation: Assertion failed: false ≠ true",
+        "Test_IsdTransferClassification_Article619_ChargeBelowValue: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Art618_Liberalidad_Con_Aceptacion: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Art618_Empresa_Art20_6: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.705,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-9a655841",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 219,
+      "column": 31,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- RemuneratoryInterVivos: true",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_Article619_MeritWithoutPayableDebt: Assertion failed: false ≠ true; Test_W5ISD01_Art619_Meritos_Sin_Deuda_Exigible: Assertion failed: false ≠ true; Test_W5ISD01_Art619_Meritos_Empresa_Art20_6: Assertion failed: false ≠ true; Test_W5ISD01_Art619_Meritos_Y_Liberalidad: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_IsdTransferClassification_Article619_MeritWithoutPayableDebt: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Art619_Meritos_Sin_Deuda_Exigible: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Art619_Meritos_Empresa_Art20_6: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Art619_Meritos_Y_Liberalidad: Assertion failed: false ≠ true"
+      ],
+      "seconds": 3.39,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-34ab6b11",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 220,
+      "column": 34,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- OtherGratuitousInterVivos: true",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_Article619_ChargeBelowValueWithoutAcceptance: Assertion failed: false ≠ true; Test_IsdTransferClassification_Article619_MeritWithoutAcceptance: Assertion failed: false ≠ true; Test_IsdTransferClassification_ResidualGratuitousWithoutLiberalityOrAcceptance: Assertion failed: false ≠ true; Test_IsdTransferClassification_ResidualGratuitousFamilyBusinessDonation: Assertion failed: false ≠ true; Test_W5ISD01_Art618_Sin_Aceptacion: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_IsdTransferClassification_Article619_ChargeBelowValueWithoutAcceptance: Assertion failed: false ≠ true",
+        "Test_IsdTransferClassification_Article619_MeritWithoutAcceptance: Assertion failed: false ≠ true",
+        "Test_IsdTransferClassification_ResidualGratuitousWithoutLiberalityOrAcceptance: Assertion failed: false ≠ true",
+        "Test_IsdTransferClassification_ResidualGratuitousFamilyBusinessDonation: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Art618_Sin_Aceptacion: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.56,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-77ba97ac",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 221,
+      "column": 30,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- PayableServicePayment: false",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_Article619_PayableServicePayment: Assertion failed: true ≠ false; Test_IsdTransferClassification_Article619_PayableServiceAndOnerousConsideration: Assertion failed: true ≠ false; Test_W5ISD01_Art619_Deuda_Exigible: Assertion failed: true ≠ false; Test_W5ISD01_Art619_Deuda_Exigible_Sin_Aceptacion: Assertion failed: true ≠ false; Test_W5ISD01_Art619_Deuda_Exigible_Con_Contraprestacion: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdTransferClassification_Article619_PayableServicePayment: Assertion failed: true ≠ false",
+        "Test_IsdTransferClassification_Article619_PayableServiceAndOnerousConsideration: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art619_Deuda_Exigible: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art619_Deuda_Exigible_Sin_Aceptacion: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art619_Deuda_Exigible_Con_Contraprestacion: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.554,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-a11a4d71",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 222,
+      "column": 28,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- OnerousTransmission: false",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_OnerousTransmission: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Onerosa: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Con_Liberalidad: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Con_Gravamen: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Con_Meritos_Sin_Deuda: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdTransferClassification_OnerousTransmission: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Onerosa: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Con_Liberalidad: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Con_Gravamen: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Con_Meritos_Sin_Deuda: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.595,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-e92e61af",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 223,
+      "column": 34,
+      "original": "true",
+      "replacement": "false",
+      "context": "-- SuccessionOrLifeInsurance: true",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_Succession: Assertion failed: false ≠ true; Test_IsdTransferClassification_SuccessionPrevailsOverOnerousConsideration: Assertion failed: false ≠ true; Test_W5ISD01_Sucesion_O_Seguro: Assertion failed: false ≠ true; Test_W5ISD01_Sucesion_Con_Contraprestacion: Assertion failed: false ≠ true; Test_W5ISD01_Sucesion_Con_Liberalidad_Y_Aceptacion: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_IsdTransferClassification_Succession: Assertion failed: false ≠ true",
+        "Test_IsdTransferClassification_SuccessionPrevailsOverOnerousConsideration: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Sucesion_O_Seguro: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Sucesion_Con_Contraprestacion: Assertion failed: false ≠ true",
+        "Test_W5ISD01_Sucesion_Con_Liberalidad_Y_Aceptacion: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.575,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-179c2c78",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 240,
+      "column": 30,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- PayableServicePayment: false",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_Article619_PayableServicePayment: Assertion failed: true ≠ false; Test_IsdTransferClassification_Article619_PayableServiceAndOnerousConsideration: Assertion failed: true ≠ false; Test_W5ISD01_Art619_Deuda_Exigible: Assertion failed: true ≠ false; Test_W5ISD01_Art619_Deuda_Exigible_Sin_Aceptacion: Assertion failed: true ≠ false; Test_W5ISD01_Art619_Deuda_Exigible_Con_Contraprestacion: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdTransferClassification_Article619_PayableServicePayment: Assertion failed: true ≠ false",
+        "Test_IsdTransferClassification_Article619_PayableServiceAndOnerousConsideration: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art619_Deuda_Exigible: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art619_Deuda_Exigible_Sin_Aceptacion: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art619_Deuda_Exigible_Con_Contraprestacion: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.502,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-f8a46930",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 241,
+      "column": 28,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- OnerousTransmission: false",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_OnerousTransmission: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Onerosa: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Con_Liberalidad: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Con_Gravamen: Assertion failed: true ≠ false; Test_W5ISD01_Contraprestacion_Con_Meritos_Sin_Deuda: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdTransferClassification_OnerousTransmission: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Onerosa: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Con_Liberalidad: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Con_Gravamen: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Contraprestacion_Con_Meritos_Sin_Deuda: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.551,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-0cdcb31b",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 242,
+      "column": 34,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- SuccessionOrLifeInsurance: false",
+      "status": "killed",
+      "detail": "Test_IsdTransferClassification_Succession: Assertion failed: true ≠ false; Test_IsdTransferClassification_SuccessionPrevailsOverOnerousConsideration: Assertion failed: true ≠ false; Test_W5ISD01_Sucesion_O_Seguro: Assertion failed: true ≠ false; Test_W5ISD01_Sucesion_Con_Contraprestacion: Assertion failed: true ≠ false; Test_W5ISD01_Sucesion_Con_Liberalidad_Y_Aceptacion: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdTransferClassification_Succession: Assertion failed: true ≠ false",
+        "Test_IsdTransferClassification_SuccessionPrevailsOverOnerousConsideration: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Sucesion_O_Seguro: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Sucesion_Con_Contraprestacion: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Sucesion_Con_Liberalidad_Y_Aceptacion: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.707,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-add7202d",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 253,
+      "column": 30,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- PayableServicePayment: false",
+      "status": "killed",
+      "detail": "Test_IsdDonationTaxableEvent_LegalPersonPayableServicePayment: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Juridica: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Fisica: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdDonationTaxableEvent_LegalPersonPayableServicePayment: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Juridica: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Fisica: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.622,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-01058c31",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 254,
+      "column": 28,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- OnerousTransmission: false",
+      "status": "killed",
+      "detail": "Test_IsdDonationTaxableEvent_PhysicalPersonOnerousTransmission: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Onerosa_Persona_Juridica: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Onerosa_Persona_Fisica: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdDonationTaxableEvent_PhysicalPersonOnerousTransmission: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Onerosa_Persona_Juridica: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Onerosa_Persona_Fisica: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.444,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-47bbc2d6",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 265,
+      "column": 30,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- PayableServicePayment: false",
+      "status": "killed",
+      "detail": "Test_IsdDonationTaxableEvent_LegalPersonPayableServicePayment: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Juridica: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Fisica: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdDonationTaxableEvent_LegalPersonPayableServicePayment: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Juridica: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Servicio_Exigible_Persona_Fisica: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.557,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-480a0a27",
+      "operator": "booleano",
+      "file": "src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "line": 266,
+      "column": 28,
+      "original": "false",
+      "replacement": "true",
+      "context": "-- OnerousTransmission: false",
+      "status": "killed",
+      "detail": "Test_IsdDonationTaxableEvent_PhysicalPersonOnerousTransmission: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Onerosa_Persona_Juridica: Assertion failed: true ≠ false; Test_W5ISD01_Art3_2_Onerosa_Persona_Fisica: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_IsdDonationTaxableEvent_PhysicalPersonOnerousTransmission: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Onerosa_Persona_Juridica: Assertion failed: true ≠ false",
+        "Test_W5ISD01_Art3_2_Onerosa_Persona_Fisica: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.478,
+      "exit_code": 1
+    }
+  ]
+}

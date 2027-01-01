@@ -1,0 +1,479 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:07:01+00:00",
+  "module": "Business_direct_estimation",
+  "module_file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+  "test_files": [
+    "src/lirpf/tests/test_business_direct_estimation.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 19,
+    "killed": 19,
+    "survived": 0,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 19,
+    "score": 1.0,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "booleano": 1.0,
+      "comparador": 1.0,
+      "tasa": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 1.0
+    },
+    "by_operator": {
+      "comparador": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 6,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "booleano": {
+        "killed": 6,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "tasa": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "techo_suelo": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 28.09
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "26 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.346,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": true,
+    "reasons": [],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "comparador-37605989",
+      "operator": "comparador",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 185,
+      "column": 71,
+      "original": ">",
+      "replacement": ">=",
+      "context": "definition turnover_limit_exceeded equals net_turnover_previous_year > $600,000.00",
+      "status": "killed",
+      "detail": "Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true; Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true",
+        "Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.718,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-f068adba",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 185,
+      "column": 73,
+      "original": "$600,000.00",
+      "replacement": "$600,000.01",
+      "context": "definition turnover_limit_exceeded equals net_turnover_previous_year > $600,000.00",
+      "status": "killed",
+      "detail": "Test_Eligibility_Turnover_Above_Limit_By_Cent: Assertion failed: true ≠ false; Test_Chain_Normal_Above_Turnover_Limit: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Eligibility_Turnover_Above_Limit_By_Cent: Assertion failed: true ≠ false",
+        "Test_Chain_Normal_Above_Turnover_Limit: Assertion failed: true ≠ false"
+      ],
+      "seconds": 3.436,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-edb966fc",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 185,
+      "column": 73,
+      "original": "$600,000.00",
+      "replacement": "$599,999.99",
+      "context": "definition turnover_limit_exceeded equals net_turnover_previous_year > $600,000.00",
+      "status": "killed",
+      "detail": "Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true; Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true",
+        "Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.367,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-11236f00",
+      "operator": "booleano",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 194,
+      "column": 44,
+      "original": "true",
+      "replacement": "false",
+      "context": "definition business_income_applies equals true",
+      "status": "killed",
+      "detail": "Test_Eligibility_Turnover_Zero: Assertion failed: false ≠ true; Test_Eligibility_Turnover_Below_Limit_By_Cent: Assertion failed: false ≠ true; Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true; Test_Eligibility_Turnover_Above_Limit_By_Cent: Assertion failed: false ≠ true; Test_Eligibility_Ordinary_Activity: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Eligibility_Turnover_Zero: Assertion failed: false ≠ true",
+        "Test_Eligibility_Turnover_Below_Limit_By_Cent: Assertion failed: false ≠ true",
+        "Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true",
+        "Test_Eligibility_Turnover_Above_Limit_By_Cent: Assertion failed: false ≠ true",
+        "Test_Eligibility_Ordinary_Activity: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.381,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-652638cb",
+      "operator": "booleano",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 207,
+      "column": 48,
+      "original": "true",
+      "replacement": "false",
+      "context": "definition simplified_modality_applies equals true",
+      "status": "killed",
+      "detail": "Test_Eligibility_Turnover_Zero: Assertion failed: false ≠ true; Test_Eligibility_Turnover_Below_Limit_By_Cent: Assertion failed: false ≠ true; Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true; Test_Eligibility_Ordinary_Activity: Assertion failed: false ≠ true; Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: false ≠ true",
+      "failed_tests": [
+        "Test_Eligibility_Turnover_Zero: Assertion failed: false ≠ true",
+        "Test_Eligibility_Turnover_Below_Limit_By_Cent: Assertion failed: false ≠ true",
+        "Test_Eligibility_Turnover_At_Limit: Assertion failed: false ≠ true",
+        "Test_Eligibility_Ordinary_Activity: Assertion failed: false ≠ true",
+        "Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: false ≠ true"
+      ],
+      "seconds": 2.439,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-ca89f8e1",
+      "operator": "booleano",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 213,
+      "column": 21,
+      "original": "false",
+      "replacement": "true",
+      "context": "consequence equals false",
+      "status": "killed",
+      "detail": "Test_Eligibility_Objective_Estimation: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Eligibility_Objective_Estimation: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.392,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-8bc65401",
+      "operator": "booleano",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 219,
+      "column": 21,
+      "original": "false",
+      "replacement": "true",
+      "context": "consequence equals false",
+      "status": "killed",
+      "detail": "Test_Eligibility_Turnover_Above_Limit_By_Cent: Assertion failed: true ≠ false; Test_Chain_Normal_Above_Turnover_Limit: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Eligibility_Turnover_Above_Limit_By_Cent: Assertion failed: true ≠ false",
+        "Test_Chain_Normal_Above_Turnover_Limit: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.487,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-d5334fe9",
+      "operator": "booleano",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 225,
+      "column": 21,
+      "original": "false",
+      "replacement": "true",
+      "context": "consequence equals false",
+      "status": "killed",
+      "detail": "Test_Eligibility_Renunciation: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Eligibility_Renunciation: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.45,
+      "exit_code": 1
+    },
+    {
+      "id": "booleano-d8d24cfe",
+      "operator": "booleano",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 231,
+      "column": 21,
+      "original": "false",
+      "replacement": "true",
+      "context": "consequence equals false",
+      "status": "killed",
+      "detail": "Test_Eligibility_Normal_Modality_Any_Activity: Assertion failed: true ≠ false; Test_Eligibility_All_Exclusion_Causes: Assertion failed: true ≠ false",
+      "failed_tests": [
+        "Test_Eligibility_Normal_Modality_Any_Activity: Assertion failed: true ≠ false",
+        "Test_Eligibility_All_Exclusion_Causes: Assertion failed: true ≠ false"
+      ],
+      "seconds": 2.352,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-a5cdd7b8",
+      "operator": "tasa",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 390,
+      "column": 78,
+      "original": "5%",
+      "replacement": "6%",
+      "context": "definition five_percent_of_net_income equals net_income_before_provisions * 5%",
+      "status": "killed",
+      "detail": "Test_Expenses_Below_Cap_By_Cent: Assertion failed: $2,000.00 ≠ $1,999.99; Test_Expenses_Above_Cap_By_Cent: Assertion failed: $2,400.01 ≠ $2,000.01; Test_Net_Income_Simplified_Modality: Assertion failed: $28,200.00 ≠ $28,500.00; Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: $28,200.00 ≠ $28,500.00",
+      "failed_tests": [
+        "Test_Expenses_Below_Cap_By_Cent: Assertion failed: $2,000.00 ≠ $1,999.99",
+        "Test_Expenses_Above_Cap_By_Cent: Assertion failed: $2,400.01 ≠ $2,000.01",
+        "Test_Net_Income_Simplified_Modality: Assertion failed: $28,200.00 ≠ $28,500.00",
+        "Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: $28,200.00 ≠ $28,500.00"
+      ],
+      "seconds": 2.389,
+      "exit_code": 1
+    },
+    {
+      "id": "tasa-2d397f97",
+      "operator": "tasa",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 390,
+      "column": 78,
+      "original": "5%",
+      "replacement": "4%",
+      "context": "definition five_percent_of_net_income equals net_income_before_provisions * 5%",
+      "status": "killed",
+      "detail": "Test_Expenses_Below_Cap_By_Cent: Assertion failed: $1,599.99 ≠ $1,999.99; Test_Expenses_At_Cap: Assertion failed: $1,600.00 ≠ $2,000.00; Test_Expenses_Above_Cap_By_Cent: Assertion failed: $1,600.01 ≠ $2,000.01; Test_Net_Income_Simplified_Modality: Assertion failed: $28,800.00 ≠ $28,500.00; Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: $28,800.00 ≠ $28,500.00",
+      "failed_tests": [
+        "Test_Expenses_Below_Cap_By_Cent: Assertion failed: $1,599.99 ≠ $1,999.99",
+        "Test_Expenses_At_Cap: Assertion failed: $1,600.00 ≠ $2,000.00",
+        "Test_Expenses_Above_Cap_By_Cent: Assertion failed: $1,600.01 ≠ $2,000.01",
+        "Test_Net_Income_Simplified_Modality: Assertion failed: $28,800.00 ≠ $28,500.00",
+        "Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: $28,800.00 ≠ $28,500.00"
+      ],
+      "seconds": 2.481,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-2d4b3806",
+      "operator": "techo_suelo",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 393,
+      "column": 40,
+      "original": "min",
+      "replacement": "max",
+      "context": "definition capped_amount equals Money.min of five_percent_of_net_income, $2,000.00",
+      "status": "killed",
+      "detail": "Test_Expenses_Zero_Net_Income: Assertion failed: $2,000.00 ≠ $0.00; Test_Expenses_Negative_Net_Income_By_Cent: Assertion failed: $2,000.00 ≠ $0.00; Test_Expenses_First_Cent: Assertion failed: $2,000.00 ≠ $0.01; Test_Expenses_Below_Cap_By_Cent: Assertion failed: $2,000.00 ≠ $1,999.99; Test_Expenses_Above_Cap_By_Cent: Assertion failed: $2,000.01 ≠ $2,000.00",
+      "failed_tests": [
+        "Test_Expenses_Zero_Net_Income: Assertion failed: $2,000.00 ≠ $0.00",
+        "Test_Expenses_Negative_Net_Income_By_Cent: Assertion failed: $2,000.00 ≠ $0.00",
+        "Test_Expenses_First_Cent: Assertion failed: $2,000.00 ≠ $0.01",
+        "Test_Expenses_Below_Cap_By_Cent: Assertion failed: $2,000.00 ≠ $1,999.99",
+        "Test_Expenses_Above_Cap_By_Cent: Assertion failed: $2,000.01 ≠ $2,000.00"
+      ],
+      "seconds": 2.467,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-3ad6e230",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 393,
+      "column": 75,
+      "original": "$2,000.00",
+      "replacement": "$2,000.01",
+      "context": "definition capped_amount equals Money.min of five_percent_of_net_income, $2,000.00",
+      "status": "killed",
+      "detail": "Test_Expenses_Above_Cap_By_Cent: Assertion failed: $2,000.01 ≠ $2,000.00; Test_Net_Income_Simplified_Capped: Assertion failed: $77,999.99 ≠ $78,000.00",
+      "failed_tests": [
+        "Test_Expenses_Above_Cap_By_Cent: Assertion failed: $2,000.01 ≠ $2,000.00",
+        "Test_Net_Income_Simplified_Capped: Assertion failed: $77,999.99 ≠ $78,000.00"
+      ],
+      "seconds": 2.414,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-ea0d40bd",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 393,
+      "column": 75,
+      "original": "$2,000.00",
+      "replacement": "$1,999.99",
+      "context": "definition capped_amount equals Money.min of five_percent_of_net_income, $2,000.00",
+      "status": "killed",
+      "detail": "Test_Expenses_At_Cap: Assertion failed: $1,999.99 ≠ $2,000.00; Test_Expenses_Above_Cap_By_Cent: Assertion failed: $1,999.99 ≠ $2,000.00; Test_Net_Income_Simplified_Capped: Assertion failed: $78,000.01 ≠ $78,000.00",
+      "failed_tests": [
+        "Test_Expenses_At_Cap: Assertion failed: $1,999.99 ≠ $2,000.00",
+        "Test_Expenses_Above_Cap_By_Cent: Assertion failed: $1,999.99 ≠ $2,000.00",
+        "Test_Net_Income_Simplified_Capped: Assertion failed: $78,000.01 ≠ $78,000.00"
+      ],
+      "seconds": 2.433,
+      "exit_code": 1
+    },
+    {
+      "id": "techo_suelo-bf3b5c55",
+      "operator": "techo_suelo",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 398,
+      "column": 66,
+      "original": "max",
+      "replacement": "min",
+      "context": "definition provisions_and_hard_to_justify_expenses equals Money.max of capped_amount, $0",
+      "status": "killed",
+      "detail": "Test_Expenses_First_Cent: Assertion failed: $0.00 ≠ $0.01; Test_Expenses_Below_Cap_By_Cent: Assertion failed: $0.00 ≠ $1,999.99; Test_Expenses_At_Cap: Assertion failed: $0.00 ≠ $2,000.00; Test_Expenses_Above_Cap_By_Cent: Assertion failed: $0.00 ≠ $2,000.00; Test_Net_Income_Simplified_Modality: Assertion failed: $30,000.00 ≠ $28,500.00",
+      "failed_tests": [
+        "Test_Expenses_First_Cent: Assertion failed: $0.00 ≠ $0.01",
+        "Test_Expenses_Below_Cap_By_Cent: Assertion failed: $0.00 ≠ $1,999.99",
+        "Test_Expenses_At_Cap: Assertion failed: $0.00 ≠ $2,000.00",
+        "Test_Expenses_Above_Cap_By_Cent: Assertion failed: $0.00 ≠ $2,000.00",
+        "Test_Net_Income_Simplified_Modality: Assertion failed: $30,000.00 ≠ $28,500.00"
+      ],
+      "seconds": 2.44,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-8b3af41e",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 398,
+      "column": 88,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "definition provisions_and_hard_to_justify_expenses equals Money.max of capped_amount, $0",
+      "status": "killed",
+      "detail": "Test_Expenses_Zero_Net_Income: Assertion failed: $0.01 ≠ $0.00; Test_Expenses_Negative_Net_Income_By_Cent: Assertion failed: $0.01 ≠ $0.00; Test_Net_Income_Zero: Assertion failed: -$0.01 ≠ $0.00; Test_Net_Income_Negative_By_Cent: Assertion failed: -$0.02 ≠ -$0.01",
+      "failed_tests": [
+        "Test_Expenses_Zero_Net_Income: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Expenses_Negative_Net_Income_By_Cent: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Net_Income_Zero: Assertion failed: -$0.01 ≠ $0.00",
+        "Test_Net_Income_Negative_By_Cent: Assertion failed: -$0.02 ≠ -$0.01"
+      ],
+      "seconds": 2.388,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-bda09263",
+      "operator": "umbral",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 404,
+      "column": 21,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "consequence equals $0",
+      "status": "killed",
+      "detail": "Test_Expenses_Art_26_1_Option: Assertion failed: $0.01 ≠ $0.00; Test_Net_Income_Simplified_Art_26_1_Option: Assertion failed: $29,999.99 ≠ $30,000.00",
+      "failed_tests": [
+        "Test_Expenses_Art_26_1_Option: Assertion failed: $0.01 ≠ $0.00",
+        "Test_Net_Income_Simplified_Art_26_1_Option: Assertion failed: $29,999.99 ≠ $30,000.00"
+      ],
+      "seconds": 2.403,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-3b299001",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 422,
+      "column": 26,
+      "original": "-",
+      "replacement": "+",
+      "context": "gross_business_income - deductible_business_expenses",
+      "status": "killed",
+      "detail": "Test_Net_Income_Normal_Modality: Assertion failed: $70,000.00 ≠ $30,000.00; Test_Net_Income_Simplified_Modality: Assertion failed: $68,000.00 ≠ $28,500.00; Test_Net_Income_Simplified_Capped: Assertion failed: $118,000.00 ≠ $78,000.00; Test_Net_Income_Zero: Assertion failed: $1,900.00 ≠ $0.00; Test_Net_Income_Negative_By_Cent: Assertion failed: $1,899.99 ≠ -$0.01",
+      "failed_tests": [
+        "Test_Net_Income_Normal_Modality: Assertion failed: $70,000.00 ≠ $30,000.00",
+        "Test_Net_Income_Simplified_Modality: Assertion failed: $68,000.00 ≠ $28,500.00",
+        "Test_Net_Income_Simplified_Capped: Assertion failed: $118,000.00 ≠ $78,000.00",
+        "Test_Net_Income_Zero: Assertion failed: $1,900.00 ≠ $0.00",
+        "Test_Net_Income_Negative_By_Cent: Assertion failed: $1,899.99 ≠ -$0.01"
+      ],
+      "seconds": 2.443,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-9b881944",
+      "operator": "aritmetica",
+      "file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "line": 435,
+      "column": 33,
+      "original": "-",
+      "replacement": "+",
+      "context": "net_income_before_provisions - simplified_expenses.provisions_and_hard_to_justify_expenses",
+      "status": "killed",
+      "detail": "Test_Net_Income_Simplified_Modality: Assertion failed: $31,500.00 ≠ $28,500.00; Test_Net_Income_Simplified_Capped: Assertion failed: $82,000.00 ≠ $78,000.00; Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: $31,500.00 ≠ $28,500.00",
+      "failed_tests": [
+        "Test_Net_Income_Simplified_Modality: Assertion failed: $31,500.00 ≠ $28,500.00",
+        "Test_Net_Income_Simplified_Capped: Assertion failed: $82,000.00 ≠ $78,000.00",
+        "Test_Chain_Simplified_At_Turnover_Limit: Assertion failed: $31,500.00 ≠ $28,500.00"
+      ],
+      "seconds": 2.364,
+      "exit_code": 1
+    }
+  ]
+}

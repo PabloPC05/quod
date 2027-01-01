@@ -1,0 +1,15 @@
+{
+  "schema": "quod.paper.privacy_audit.v1",
+  "bundle_dir": "paper/artifact/public_bundle",
+  "files_scanned": 27,
+  "patterns_checked": [
+    "absolute_home_path",
+    "users_macos_path",
+    "email_address",
+    "api_token_or_key",
+    "private_worktree_path"
+  ],
+  "findings_count": 0,
+  "passed": true,
+  "findings": []
+}

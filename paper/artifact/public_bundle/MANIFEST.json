@@ -1,0 +1,197 @@
+{
+  "schema": "quod.paper.artifact_manifest.v1",
+  "generated_at": "2026-12-22",
+  "paper_branch": "paper/quod-2026-artifact",
+  "base_commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "toolchain": {
+    "catala": "1.3.2",
+    "clerk": "1.3.2",
+    "catala_binary_sha256": "50a0844bae2f64de8355fbce9706424397c07bbdbbf9df27050c40542ea8d1d8",
+    "nix": "2.34.8",
+    "python": "3.14.10",
+    "os": "linux-x86_64"
+  },
+  "workspace_audit_readonly": {
+    "audited_local_paths": [
+      {
+        "alias": "local_main_checkout",
+        "repo": "PabloPC05/quod",
+        "branch": "main",
+        "commit": "01f62e16576614262ef114a06586458815d5930f",
+        "note": "Read-only local mirror slightly behind origin/main (6d00fddd)."
+      },
+      {
+        "alias": "local_q2_tools",
+        "repo": "PabloPC05/quod",
+        "branch": "detached",
+        "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+        "note": "Matches origin/main."
+      },
+      {
+        "alias": "local_worker_pool",
+        "repo": "PabloPC05/quod",
+        "note": "30 isolated worker worktrees (qp-dev-machine-01..11, wt-st-01..19); audited read-only, untouched."
+      },
+      {
+        "alias": "local_boe_dsl",
+        "repo": "PabloPC05/boe-dsl",
+        "branch": "main",
+        "commit": "fbe653f36b5e6ec437db77d5b9f8c7d5bea4a6e7",
+        "note": "Separate DSL prototype repository; audited read-only, outside Quod core measurements."
+      },
+      {
+        "alias": "local_quod_pipeline",
+        "repo": "PabloPC05/quod-pipeline (local)",
+        "branch": "t3/continuous-obligation-engine",
+        "commit": "a52dd55e0852eca41383b87ec456b5377c996f14",
+        "note": "Pipeline orchestrator; audited read-only."
+      }
+    ],
+    "absent_local_folders_resolved_via_git_refs": [
+      "quod-50 -> PabloPC05/quod branch lab/fifty (7c6f157e) & lab50/release (6ed64b2a)",
+      "quod-loop -> GitHub repo PabloPC05/quod-loop (main, 5d09c37c)",
+      "quod-bench -> GitHub repo PabloPC05/quod-bench (main, reports/pilotos-2026)",
+      "quod-lab -> PabloPC05/quod branch lab/formalizacion (85481dc1)",
+      "quod-lab2 -> PabloPC05/quod branch lab/determinista-2 (b59d3332)",
+      "quod-auditoria -> PabloPC05/quod audit branches (t3/audit-w2-ib-11, wave-2c/W2-IB-11/auditor*)",
+      "prototype/boe-compiler -> PabloPC05/quod commits bc661f4c, 3a451d09, 954650e5, 1f67a517",
+      "prototype/luna-ir -> PabloPC05/quod commits e7e6d9e5, 36fcaa26 (code frozen in git; trial run output preserved in record)"
+    ]
+  },
+  "provenance_classification": [
+    {
+      "id": "quod_main_base",
+      "description": "Unified base commit for all new local experiments (mutation multi-module, unified symbolic scan 798 scopes, P40 blind compiler, backend parity)",
+      "repo": "PabloPC05/quod",
+      "ref": "main -> paper/quod-2026-artifact",
+      "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false
+    },
+    {
+      "id": "informes_formalizacion_2026",
+      "description": "Consolidated December 2026 experiment index and A20 final report",
+      "repo": "PabloPC05/quod",
+      "ref": "informes/formalizacion-2026",
+      "commit": "900e45c71b011178802a3e8a4bc54c0e3a900a57",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false
+    },
+    {
+      "id": "quod_50_coverage_cut",
+      "description": "quod-50 coverage snapshot (655/6898 with src module, 459 audited, 0 validado_aeat) and F50 release/quarantine",
+      "repo": "PabloPC05/quod",
+      "ref": "lab/fifty & lab50/release",
+      "commit": "7c6f157ea48e00a80aba19bb5fef26f37d7c9bfd",
+      "secondary_commit": "6ed64b2a174d76988ffd222d5a8d8ffc427b8723",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false,
+      "reserved_panel_status": "CONSUMED_DO_NOT_REUSE"
+    },
+    {
+      "id": "lab1_formalizacion",
+      "description": "Lab 1 extraction comparison (regex/Luna/local) and 3-template batch",
+      "repo": "PabloPC05/quod",
+      "ref": "lab/formalizacion",
+      "commit": "85481dc12b3646959d683ea0055cfc023f079833",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false
+    },
+    {
+      "id": "lab2_determinista_2",
+      "description": "Lab 2 contextual extraction, 2 historical contract reconstructions, W5-IP-20 & W2-BI-28",
+      "repo": "PabloPC05/quod",
+      "ref": "lab/determinista-2",
+      "commit": "b59d3332925bc34c2283463f094afcccfe4163bd",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false
+    },
+    {
+      "id": "f300_clauses",
+      "description": "F300 300 single-clause modules with pre-resolved conditions_met",
+      "repo": "PabloPC05/quod",
+      "ref": "lab300/cross",
+      "commit": "325dbab4c549e3f104fde1b11e5def3c4b035af2",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false,
+      "reserved_panel_status": "CONSUMED_DO_NOT_REUSE"
+    },
+    {
+      "id": "r20_quarantine",
+      "description": "R20 20 unseen articles (Luna direct 0/20 vs hybrid 13/20 -> 20/20 manual; 1 static complete)",
+      "repo": "PabloPC05/quod",
+      "ref": "lab20/final",
+      "commit": "a69c849328f9137eb9a5ff01706fee6ed7485dd2",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false,
+      "reserved_panel_status": "CONSUMED_DO_NOT_REUSE"
+    },
+    {
+      "id": "a20_luna_d20",
+      "description": "A20-20261222-01 (13/20 t1 -> 14/20 t2 -> 17/20 editorial fix; 0/20 strict legal credit)",
+      "repo": "PabloPC05/quod",
+      "ref": "prototype/luna-d20",
+      "commit": "877833349c6d76fb524d1e5e09703605c57d8abd",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false,
+      "reserved_panel_status": "CONSUMED_DO_NOT_REUSE"
+    },
+    {
+      "id": "loop_fiscal20",
+      "description": "quod-loop Fiscal 20 pilot (16/20 -> 19/20 auto -> 20/20 after manual reopen)",
+      "repo": "PabloPC05/quod-loop",
+      "ref": "main",
+      "commit": "5d09c37c",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false
+    },
+    {
+      "id": "boe_compiler_deterministic",
+      "description": "Deterministic no-LLM BOE scale/rate compiler (0/7 blind first encounter -> 4/8 known)",
+      "repo": "PabloPC05/quod",
+      "ref": "commit-pinned (prototype/boe-compiler history)",
+      "commit": "1f67a517df733ee95fb0ee66148013b3cf82769a",
+      "milestone_commits": {
+        "blind_1": "bc661f4c",
+        "repair_1_and_blind_2": "3a451d09",
+        "repair_2": "954650e5"
+      },
+      "compiler_py_sha256": "57223a2b6f32d0951cadbf1c0c8c78f333f7d8542a9065dee2985e1ad49eff89",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false
+    },
+    {
+      "id": "luna_ir_blind3",
+      "description": "luna-ir structured JSON IR vs direct Catala on 3 unseen scales (0/3 legal both routes; packaging defect isolated)",
+      "repo": "PabloPC05/quod",
+      "ref": "commit-pinned (prototype/luna-ir history)",
+      "commit": "36fcaa268ce3f4f09fecf154c248bcc79c84532d",
+      "freeze_commit": "e7e6d9e5ca341a036033d9c3f95540a19f0f55f3",
+      "reproducibility": "preserved_record_only",
+      "reproducibility_note": "Code, prompts, and oracle parser are pinned in git (e7e6d9e5/36fcaa26), but the raw LLM trial output logs and exact token counts come from preserved run records and cannot be bit-replayed without re-invoking the non-deterministic external LLM.",
+      "requires_paid_api": true
+    },
+    {
+      "id": "quod_bench_public_reports",
+      "description": "Public summary reports (parity 110k state + 5k EUROMOD regional, 2025 Renta WEB Open pilot, AEAT IVA 2026 manual)",
+      "repo": "PabloPC05/quod-bench",
+      "ref": "reports/pilotos-2026",
+      "reproducibility": "reproducible_from_git",
+      "requires_paid_api": false,
+      "reserved_panel_status": "RESERVED_DATASETS_UNTOUCHED"
+    },
+    {
+      "id": "historical_loop_early_pilots",
+      "description": "Early quod-loop pilots (Civil 21-Dec, Fiscal 1, Madrid 35/37 & 27/31, LIRPF 40)",
+      "repo": "PabloPC05/quod-loop",
+      "ref": "historical_reports",
+      "reproducibility": "preserved_record_only",
+      "reproducibility_note": "Summarized from preserved December 2026 session reports; not re-executed under unified commit 6d00fddd."
+    }
+  ],
+  "frozen_artifact_digests": {
+    "paper/artifact/boe_compiler_clean/compiler.py": "57223a2b6f32d0951cadbf1c0c8c78f333f7d8542a9065dee2985e1ad49eff89",
+    "paper/artifact/boe_compiler_clean/sample_preregistered.json": "195cb857c85c8e36c54a0bf4bf4235bfbe7765c868a55a7fc2fb431e96a1bb98",
+    "paper/artifact/external_validation/ref_aeat_iva_2026.jsonl": "da20fcb7b3ce732f65d1105edaac1ed39e45955ed85648435ae37151db1f2a6f"
+  }
+}

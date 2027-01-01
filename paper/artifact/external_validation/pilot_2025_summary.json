@@ -1,0 +1,65 @@
+{
+  "schema": "quod.paper.external_validation_pilot_2025.v1",
+  "warning": "SEPARATE TAX YEAR (2025). Quod 2026 does NOT model tax year 2025; these 2025 harness control results MUST NEVER be attributed to Quod 2026.",
+  "source_repo": "PabloPC05/quod-bench",
+  "source_ref": "reports/pilotos-2026",
+  "tax_year_measured": 2025,
+  "official_credit_for_quod_2026": false,
+  "renta_web_open_2025": {
+    "source_report": "reports/rank-web.json",
+    "input_sha256": "de19ececa90ef6d2b3c2935aeede4dff81d75d3f73fc39f9d250388121979f61",
+    "reference_sha256": "4173f2676c1a2c95e21c69681f213323ca5d7fbc09454786b9a6e57c92bcebb1",
+    "cases": 50,
+    "fields_requested": 350,
+    "engines": {
+      "quod-ocaml": {"status": "not_applicable", "invoked": false, "exact_fields": 0, "unsupported_fields": 350},
+      "quod-python": {"status": "not_applicable", "invoked": false, "exact_fields": 0, "unsupported_fields": 350},
+      "quod-c": {"status": "not_applicable", "invoked": false, "exact_fields": 0, "unsupported_fields": 350},
+      "tabla-2025": {"status": "ok", "exact_cases": 50, "exact_fields": 350, "max_abs_delta_cents": 0},
+      "tramos-2025": {"status": "ok", "exact_cases": 50, "exact_fields": 350, "max_abs_delta_cents": 0},
+      "redondeo-final-2025": {
+        "status": "ok",
+        "exact_cases": 48,
+        "exact_fields": 348,
+        "max_abs_delta_cents": 1,
+        "discrepancies": [
+          {"case": "Madrid-2150000", "box": "0546", "delta_cents": -1},
+          {"case": "Madrid-2200000", "box": "0546", "delta_cents": -1}
+        ]
+      }
+    }
+  },
+  "aeat_manual_2025_subset": {
+    "source_report": "reports/rank-manual.json",
+    "cases": 2,
+    "fields_requested": 5,
+    "quod_2026_status": "not_applicable",
+    "reference_2025_methods_exact_emitted": "4/4 (1 unsupported field out of 5)"
+  },
+  "same_year_2026_external_status": {
+    "irpf_2026_renta_web": {
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "AEAT Renta WEB Open 2026 official simulator and Manual Práctico Renta 2026 are published during the 2027 filing campaign (spring 2027). Until published, validado_aeat for IRPF 2026 remains 0.",
+      "validado_aeat_count": 0
+    },
+    "euromod_2026_parameters": {
+      "status": "PARAMETER_CHECK_ONLY_NO_OFFICIAL_CREDIT",
+      "source_url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2026-09/EUROMOD_policy_parameters_all_J2.54%2B.xlsx",
+      "quod_bench_report": "reports/regional.json",
+      "profiles_checked": {"Madrid": 2500, "Galicia": 2500},
+      "errors": 0,
+      "official_credit": false,
+      "note": "Checks scale/parameter consistency against EUROMOD J2.54+ spreadsheets, not against AEAT official filing software."
+    },
+    "aeat_iva_2026_manual": {
+      "status": "AVAILABLE_SAME_YEAR_REFERENCE_NOT_YET_WIRED_TO_END_TO_END_MODELO_303",
+      "reference_file": "ref_aeat_iva_2026.jsonl",
+      "reference_sha256": "da20fcb7b3ce732f65d1105edaac1ed39e45955ed85648435ae37151db1f2a6f",
+      "source_url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IVA/Manual_IVA_2026.pdf",
+      "edition": "AEAT IVA 2026 30/09/2026",
+      "scenarios": 5,
+      "total_boxes": 45,
+      "note": "Official same-year (2026) AEAT Manual Práctico IVA examples (4 general-regime quarterly Modelo 303 + 1 simplified-regime café). Loaded and validated by harness.py --year 2026; Quod currently lacks a single end-to-end Modelo 303 orchestrator scope mapping these 45 boxes, so validado_aeat remains 0."
+    }
+  }
+}

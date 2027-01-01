@@ -1,0 +1,168 @@
+{
+  "schema": "quod.mutation.v1",
+  "generated_at": "2026-12-22T19:06:33+00:00",
+  "module": "Fiscal_math",
+  "module_file": "src/core/fiscal_math.catala_en.md",
+  "test_files": [
+    "src/core/tests/test_fiscal_math.catala_en.md"
+  ],
+  "backend": "interpret",
+  "operators": [
+    "comparador",
+    "aritmetica",
+    "tasa",
+    "umbral",
+    "techo_suelo",
+    "booleano"
+  ],
+  "jobs": 2,
+  "commit": "6d00fddd950a1509b33ed0df5cabea0c7a1cb91e",
+  "dirty": true,
+  "summary": {
+    "mutants": 4,
+    "killed": 3,
+    "survived": 1,
+    "invalid": 0,
+    "excepted": 0,
+    "errors": 0,
+    "no_tests": 0,
+    "scored": 4,
+    "score": 0.75,
+    "invalid_ratio": 0.0,
+    "score_by_operator": {
+      "aritmetica": 1.0,
+      "techo_suelo": 1.0,
+      "umbral": 0.0
+    },
+    "by_operator": {
+      "techo_suelo": {
+        "killed": 2,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "aritmetica": {
+        "killed": 1,
+        "survived": 0,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      },
+      "umbral": {
+        "killed": 0,
+        "survived": 1,
+        "invalid": 0,
+        "error": 0,
+        "no_tests": 0,
+        "excepted": 0
+      }
+    },
+    "seconds": 9.61
+  },
+  "baseline": {
+    "status": "survived",
+    "detail": "66 casos en verde",
+    "failed_tests": [],
+    "seconds": 3.285,
+    "exit_code": 0
+  },
+  "gate": {
+    "ok": false,
+    "reasons": [
+      "puntuación 75% por debajo del umbral 80% (3/4 mutantes válidos detectados)"
+    ],
+    "thresholds": {
+      "min_score": 0.8,
+      "min_score_by_operator": {},
+      "max_invalid_ratio": 0.25,
+      "exceptions": 0,
+      "source": "tests/mutation/exceptions.json"
+    },
+    "orphan_exceptions": [],
+    "unused_exceptions": []
+  },
+  "warnings": [],
+  "mutants": [
+    {
+      "id": "techo_suelo-8ecaae44",
+      "operator": "techo_suelo",
+      "file": "src/core/fiscal_math.catala_en.md",
+      "line": 163,
+      "column": 37,
+      "original": "max",
+      "replacement": "min",
+      "context": "let base_excess equals Money.max of (base_amount - bracket.bracket_floor), $0 in",
+      "status": "killed",
+      "detail": "Test_ProgressiveScale_Art63_Base_0_00: Assertion failed: -$98,036.00 ≠ $0.00; Test_ProgressiveScale_Art63_Base_0_01: Assertion failed: -$98,036.00 ≠ $0.00; Test_ProgressiveScale_Art63_Base_12449_99: Assertion failed: -$86,519.75 ≠ $1,182.75; Test_ProgressiveScale_Art63_Base_12450_00: Assertion failed: -$86,519.75 ≠ $1,182.75; Test_ProgressiveScale_Art63_Base_12450_01: Assertion failed: -$86,519.75 ≠ $1,182.75",
+      "failed_tests": [
+        "Test_ProgressiveScale_Art63_Base_0_00: Assertion failed: -$98,036.00 ≠ $0.00",
+        "Test_ProgressiveScale_Art63_Base_0_01: Assertion failed: -$98,036.00 ≠ $0.00",
+        "Test_ProgressiveScale_Art63_Base_12449_99: Assertion failed: -$86,519.75 ≠ $1,182.75",
+        "Test_ProgressiveScale_Art63_Base_12450_00: Assertion failed: -$86,519.75 ≠ $1,182.75",
+        "Test_ProgressiveScale_Art63_Base_12450_01: Assertion failed: -$86,519.75 ≠ $1,182.75"
+      ],
+      "seconds": 2.87,
+      "exit_code": 1
+    },
+    {
+      "id": "aritmetica-03c0be92",
+      "operator": "aritmetica",
+      "file": "src/core/fiscal_math.catala_en.md",
+      "line": 163,
+      "column": 57,
+      "original": "-",
+      "replacement": "+",
+      "context": "let base_excess equals Money.max of (base_amount - bracket.bracket_floor), $0 in",
+      "status": "killed",
+      "detail": "Test_ProgressiveScale_Art63_Base_0_00: Assertion failed: $94,768.00 ≠ $0.00; Test_ProgressiveScale_Art63_Base_0_01: Assertion failed: $94,768.00 ≠ $0.00; Test_ProgressiveScale_Art63_Base_12449_99: Assertion failed: $101,802.25 ≠ $1,182.75; Test_ProgressiveScale_Art63_Base_12450_00: Assertion failed: $101,802.25 ≠ $1,182.75; Test_ProgressiveScale_Art63_Base_12450_01: Assertion failed: $101,802.25 ≠ $1,182.75",
+      "failed_tests": [
+        "Test_ProgressiveScale_Art63_Base_0_00: Assertion failed: $94,768.00 ≠ $0.00",
+        "Test_ProgressiveScale_Art63_Base_0_01: Assertion failed: $94,768.00 ≠ $0.00",
+        "Test_ProgressiveScale_Art63_Base_12449_99: Assertion failed: $101,802.25 ≠ $1,182.75",
+        "Test_ProgressiveScale_Art63_Base_12450_00: Assertion failed: $101,802.25 ≠ $1,182.75",
+        "Test_ProgressiveScale_Art63_Base_12450_01: Assertion failed: $101,802.25 ≠ $1,182.75"
+      ],
+      "seconds": 3.441,
+      "exit_code": 1
+    },
+    {
+      "id": "umbral-bf1826c5",
+      "operator": "umbral",
+      "file": "src/core/fiscal_math.catala_en.md",
+      "line": 163,
+      "column": 83,
+      "original": "$0",
+      "replacement": "$0.01",
+      "context": "let base_excess equals Money.max of (base_amount - bracket.bracket_floor), $0 in",
+      "status": "survived",
+      "detail": "66 casos en verde",
+      "failed_tests": [],
+      "seconds": 2.516,
+      "exit_code": 0
+    },
+    {
+      "id": "techo_suelo-e3abd4dd",
+      "operator": "techo_suelo",
+      "file": "src/core/fiscal_math.catala_en.md",
+      "line": 167,
+      "column": 42,
+      "original": "min",
+      "replacement": "max",
+      "context": "-- Present content width: Money.min of base_excess, width",
+      "status": "killed",
+      "detail": "Test_ProgressiveScale_Art63_Base_0_00: Assertion failed: $62,950.75 ≠ $0.00; Test_ProgressiveScale_Art63_Base_0_01: Assertion failed: $62,950.75 ≠ $0.00; Test_ProgressiveScale_Art63_Base_12449_99: Assertion failed: $62,950.75 ≠ $1,182.75; Test_ProgressiveScale_Art63_Base_12450_00: Assertion failed: $62,950.75 ≠ $1,182.75; Test_ProgressiveScale_Art63_Base_12450_01: Assertion failed: $62,950.75 ≠ $1,182.75",
+      "failed_tests": [
+        "Test_ProgressiveScale_Art63_Base_0_00: Assertion failed: $62,950.75 ≠ $0.00",
+        "Test_ProgressiveScale_Art63_Base_0_01: Assertion failed: $62,950.75 ≠ $0.00",
+        "Test_ProgressiveScale_Art63_Base_12449_99: Assertion failed: $62,950.75 ≠ $1,182.75",
+        "Test_ProgressiveScale_Art63_Base_12450_00: Assertion failed: $62,950.75 ≠ $1,182.75",
+        "Test_ProgressiveScale_Art63_Base_12450_01: Assertion failed: $62,950.75 ≠ $1,182.75"
+      ],
+      "seconds": 2.605,
+      "exit_code": 1
+    }
+  ]
+}
