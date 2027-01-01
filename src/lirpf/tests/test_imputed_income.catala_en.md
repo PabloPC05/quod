@@ -2,7 +2,7 @@
 
 # Tests de frontera — W1-10: arts. 85 a 92 LIRPF
 
-Cada umbral del texto legal se prueba en `0`, `u - 0.01`, `u` y `u + 0.01` cuando tiene sentido aritmético: períodos 10, días 14, porcentajes 50, 75, 15 y 85, y el umbral de 3.000 euros del art. 90.5. El 2 por ciento y el 1,1 por ciento del art. 85.1 son tipos, no umbrales de activación: cada hipótesis tiene su propio caso con el importe exacto.
+Cada umbral del texto legal se prueba en `0`, `u - 0.01`, `u` y `u + 0.01` cuando tiene sentido aritmético: períodos 10 (art. 85.1) y 14 (DA 55.ª) de la valoración colectiva, días 14, porcentajes 50, 75, 15 y 85, y el umbral de 3.000 euros del art. 90.5. El 2 por ciento y el 1,1 por ciento del art. 85.1 son tipos, no umbrales de activación: cada hipótesis tiene su propio caso con el importe exacto.
 
 ```catala
 #[test]
@@ -126,6 +126,68 @@ scope Test_Art85_Collective_Valuation_Period_Eleven_Outside:
   definition result.value_verified_by_administration equals $100,000.00
   definition result.acquisition_or_consideration_value equals $100,000.00
   definition result.periods_since_collective_valuation_in_force equals Present content 11
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  # DA 55.ª LIRPF (períodos 2023 a 2026): con 11 períodos la valoración colectiva
+  # entró en vigor en 2015 (2026 - 11), a partir del 1-1-2012, así que el 1,1 % del
+  # art. 85 también resulta de aplicación. Valor esperado corregido de $2,000.00 a
+  # $1,100.00 por esta disposición (antes solo se modelaba el plazo de diez
+  # períodos del art. 85.1).
+  assertion result.imputed_real_estate_income = $1,100.00
+```
+
+```catala
+#[test]
+declaration scope Test_DA55_Collective_Valuation_Period_Fourteen_Boundary:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_DA55_Collective_Valuation_Period_Fourteen_Boundary:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  # DA 55.ª: 14 períodos = en vigor desde el 1-1-2012 (2026 - 2012), el límite de la
+  # disposición; el plazo de diez períodos del art. 85.1 ya no lo cubre.
+  definition result.periods_since_collective_valuation_in_force equals Present content 14
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $1,100.00
+```
+
+```catala
+#[test]
+declaration scope Test_DA55_Collective_Valuation_Period_Fifteen_Outside:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_DA55_Collective_Valuation_Period_Fifteen_Outside:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  # DA 55.ª: 15 períodos = en vigor en 2011 (2026 - 15), anterior al 1-1-2012: queda
+  # fuera de la disposición y del plazo de diez períodos del art. 85.1, así que
+  # aplica el 2 % general.
+  definition result.periods_since_collective_valuation_in_force equals Present content 15
   definition result.imputed_days equals 365
   definition result.tax_period_days equals 365
   definition result.is_shared_use_right equals false

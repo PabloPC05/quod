@@ -268,6 +268,10 @@ class Case:
     imputed_estate_cadastral_value_cents: int | None = None
     imputed_estate_cadastral_value_notified: bool = False
     imputed_estate_days: int = 0
+    # Art. 85.1, párrafo segundo, y DA 55.ª: períodos impositivos transcurridos desde que la
+    # valoración colectiva de carácter general entró en vigor (0 = período impositivo
+    # corriente). `None` es «no consta revisión catastral colectiva».
+    imputed_estate_periods_since_collective_valuation_in_force: int | None = None
     # Reducciones y deducciones: importes declarados/documentados, nunca calculados en Python.
     prevision_social_reduction_cents: int = 0
     primary_residence_transitional_amount_cents: int = 0

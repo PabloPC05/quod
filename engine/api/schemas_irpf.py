@@ -266,6 +266,15 @@ class Irpf2026(Annual):
     prevision_social_reduction_cents: Cents = law("52.1", "Reducción de previsión social en céntimos.", 0)
     disability_level: Disability = law("60.1", "Tramo de discapacidad del contribuyente, código.", "None")
     disability_requires_assistance_or_reduced_mobility: StrictBool = law("60.1", "Ayuda o movilidad reducida, booleano.", False)
+    # Imputación de rentas inmobiliarias (art. 85.1 y DA 55.ª). Todos ausentes por defecto:
+    # sin inmueble imputable declarado el resultado no cambia.
+    imputed_estate_is_urban: StrictBool = law("85.1", "Inmueble urbano imputable, booleano.", False)
+    imputed_estate_is_habitual_dwelling: StrictBool = law("85.1", "Vivienda habitual, excluida de la imputación, booleano.", False)
+    imputed_estate_cadastral_value_cents: Cents | None = law("85.1", "Valor catastral en céntimos.", None)
+    imputed_estate_cadastral_value_notified: StrictBool = law("85.1", "Valor catastral notificado al titular, booleano.", False)
+    imputed_estate_days: Days = law("85.1", "Días a disposición del titular.", 0)
+    imputed_estate_periods_since_collective_valuation_in_force: NonNegative | None = law(
+        "85.1 y DA 55.ª", "Períodos impositivos desde la entrada en vigor de la valoración colectiva general (0 = período corriente).", None)
 
 
 def basque(article: str, meaning: str, default=...):

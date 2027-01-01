@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 117 |
 | Enumeraciones | 141 |
 | Variantes de enumeración | 655 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14468 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14470 |
 
 ## 1. Resumen por módulo
 
@@ -14462,7 +14462,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 **`ImputedRealEstateIncome2025`**
 
 - entradas: `acquisition_or_consideration_value` (money), `affected_to_economic_activity` (boolean), `cadastral_value` (optional of money), `cadastral_value_notified` (boolean), `generates_capital_income` (boolean), `imputed_days` (integer), `is_habitual_dwelling` (boolean), `is_non_built_land` (boolean), `is_rustic_estate_with_non_essential_constructions` (boolean), `is_shared_use_right` (boolean), `is_urban_estate` (boolean), `periods_since_collective_valuation_in_force` (optional of integer), `shared_use_right_acquisition_price` (money), `shared_use_right_annual_days` (integer), `tax_period_days` (integer), `under_construction_or_not_susceptible_of_use` (boolean), `value_verified_by_administration` (money)
-- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
+- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `collective_valuation_in_force_since_2012` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
 - sub-scopes: —
 - salidas: `imputed_real_estate_income` (money)
 
@@ -15213,7 +15213,7 @@ Dependencias: `Fiscal_types`
 **`ImputedRealEstateIncome`**
 
 - entradas: `acquisition_or_consideration_value` (money), `affected_to_economic_activity` (boolean), `cadastral_value` (optional of money), `cadastral_value_notified` (boolean), `generates_capital_income` (boolean), `imputed_days` (integer), `is_habitual_dwelling` (boolean), `is_non_built_land` (boolean), `is_rustic_estate_with_non_essential_constructions` (boolean), `is_shared_use_right` (boolean), `is_urban_estate` (boolean), `periods_since_collective_valuation_in_force` (optional of integer), `shared_use_right_acquisition_price` (money), `shared_use_right_annual_days` (integer), `tax_period_days` (integer), `under_construction_or_not_susceptible_of_use` (boolean), `value_verified_by_administration` (money)
-- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
+- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `collective_valuation_in_force_since_2012` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
 - sub-scopes: —
 - salidas: `imputed_real_estate_income` (money)
 

@@ -33,7 +33,13 @@ scope ImputedIncomeOracle_2025:
     -- shared_use_right_annual_days: 0
     -- shared_use_right_acquisition_price: $0.00
   }
-  assertion ordinary.imputed_real_estate_income = $1,002.74
+  # DA 55.ª LIRPF (períodos 2023 a 2025): con 11 períodos la valoración colectiva
+  # entró en vigor en 2014 (2025 - 11), a partir del 1-1-2012, así que el tipo
+  # aplicable es el 1,1 % y no el 2 % general del art. 85.1. Valor esperado
+  # corregido de $1,002.74 a $551.51 (100.000 × 1,1 % × 183/365) por esta
+  # disposición, que este oracle ciego no tenía en cuenta al calcularlo solo
+  # desde el artículo 85.
+  assertion ordinary.imputed_real_estate_income = $551.51
 
   definition revised equals output of Imputed_income_2025.ImputedRealEstateIncome2025 with {
     -- is_urban_estate: true
