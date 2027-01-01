@@ -191,4 +191,128 @@ scope Test_Negative_Claimed_Amortization_Is_Floored_2025:
   assertion result.deductible_amortization = $0
   assertion result.total_deductible_expenses = $200
 
+# Amortización positiva (art. 23.1.b) LIRPF): el tope es el 3% del mayor del coste de
+# adquisición satisfecho o del valor catastral sin el suelo; lo solicitado se deduce
+# íntegro hasta ese tope. Esperados calculados a mano con redondeo único al céntimo
+# (ADR 003 §3.d): u = 3% × mayor(coste, catastral).
+
+#[test]
+declaration scope Test_Amortization_Below_Cap_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Amortization_Below_Cap_2025:
+  definition result.gross_real_estate_income equals $10,000.00
+  definition result.financing_and_repair_expenses equals $0.00
+  definition result.non_state_taxes_and_charges equals $0.00
+  definition result.doubtful_balances equals $0.00
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0.00
+  definition result.other_necessary_expenses equals $0.00
+  definition result.claimed_amortization equals $1,500.00
+  definition result.acquisition_cost_satisfied equals $100,000.00
+  definition result.cadastral_value_excluding_land equals $50,000.00
+  assertion result.deductible_amortization = $1,500.00
+  assertion result.total_deductible_expenses = $1,500.00
+
+#[test]
+declaration scope Test_Amortization_At_Cap_Minus_One_Cent_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Amortization_At_Cap_Minus_One_Cent_2025:
+  definition result.gross_real_estate_income equals $10,000.00
+  definition result.financing_and_repair_expenses equals $0.00
+  definition result.non_state_taxes_and_charges equals $0.00
+  definition result.doubtful_balances equals $0.00
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0.00
+  definition result.other_necessary_expenses equals $0.00
+  definition result.claimed_amortization equals $2,999.99
+  definition result.acquisition_cost_satisfied equals $100,000.00
+  definition result.cadastral_value_excluding_land equals $50,000.00
+  assertion result.deductible_amortization = $2,999.99
+
+#[test]
+declaration scope Test_Amortization_At_Cap_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Amortization_At_Cap_2025:
+  definition result.gross_real_estate_income equals $10,000.00
+  definition result.financing_and_repair_expenses equals $0.00
+  definition result.non_state_taxes_and_charges equals $0.00
+  definition result.doubtful_balances equals $0.00
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0.00
+  definition result.other_necessary_expenses equals $0.00
+  definition result.claimed_amortization equals $3,000.00
+  definition result.acquisition_cost_satisfied equals $100,000.00
+  definition result.cadastral_value_excluding_land equals $50,000.00
+  assertion result.deductible_amortization = $3,000.00
+
+#[test]
+declaration scope Test_Amortization_At_Cap_Plus_One_Cent_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Amortization_At_Cap_Plus_One_Cent_2025:
+  definition result.gross_real_estate_income equals $10,000.00
+  definition result.financing_and_repair_expenses equals $0.00
+  definition result.non_state_taxes_and_charges equals $0.00
+  definition result.doubtful_balances equals $0.00
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0.00
+  definition result.other_necessary_expenses equals $0.00
+  definition result.claimed_amortization equals $3,000.01
+  definition result.acquisition_cost_satisfied equals $100,000.00
+  definition result.cadastral_value_excluding_land equals $50,000.00
+  assertion result.deductible_amortization = $3,000.00
+
+#[test]
+declaration scope Test_Amortization_Cadastral_Value_Rules_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Amortization_Cadastral_Value_Rules_2025:
+  definition result.gross_real_estate_income equals $10,000.00
+  definition result.financing_and_repair_expenses equals $0.00
+  definition result.non_state_taxes_and_charges equals $0.00
+  definition result.doubtful_balances equals $0.00
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0.00
+  definition result.other_necessary_expenses equals $0.00
+  definition result.claimed_amortization equals $6,000.01
+  definition result.acquisition_cost_satisfied equals $50,000.00
+  definition result.cadastral_value_excluding_land equals $200,000.00
+  assertion result.deductible_amortization = $6,000.00
+
+#[test]
+declaration scope Test_Amortization_Acquisition_Cost_Rules_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Amortization_Acquisition_Cost_Rules_2025:
+  definition result.gross_real_estate_income equals $10,000.00
+  definition result.financing_and_repair_expenses equals $0.00
+  definition result.non_state_taxes_and_charges equals $0.00
+  definition result.doubtful_balances equals $0.00
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0.00
+  definition result.other_necessary_expenses equals $0.00
+  definition result.claimed_amortization equals $6,000.01
+  definition result.acquisition_cost_satisfied equals $200,000.00
+  definition result.cadastral_value_excluding_land equals $50,000.00
+  assertion result.deductible_amortization = $6,000.00
+
+# Regresión del caso c04 del Manual práctico de Renta 2025 (ADR 003 §3.d): con coste
+# satisfecho de 66.228,60 euros el tope es 3% × 66.228,60 = 1.986,858 → 1.986,86 euros,
+# y lo solicitado (1.034,78) queda por debajo y se deduce íntegro. Con la precedencia
+# anterior el « * 3%» se aplicaba al resultado del Money.min y devolvía 31,04 euros.
+
+#[test]
+declaration scope Test_Amortization_AEAT_Manual_C04_2025:
+  output result scope Real_estate_income_2025.RealEstateDeductibleExpenses_2025
+scope Test_Amortization_AEAT_Manual_C04_2025:
+  definition result.gross_real_estate_income equals $10,000.00
+  definition result.financing_and_repair_expenses equals $0.00
+  definition result.non_state_taxes_and_charges equals $0.00
+  definition result.doubtful_balances equals $0.00
+  definition result.doubtful_balances_meet_requirements equals false
+  definition result.third_party_personal_services equals $0.00
+  definition result.other_necessary_expenses equals $0.00
+  definition result.claimed_amortization equals $1,034.78
+  definition result.acquisition_cost_satisfied equals $66,228.60
+  definition result.cadastral_value_excluding_land equals $50,000.00
+  assertion result.deductible_amortization = $1,034.78
+  assertion result.total_deductible_expenses = $1,034.78
+
 ```
