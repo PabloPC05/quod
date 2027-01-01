@@ -488,12 +488,13 @@ scope PrimaryResidenceTransitionalDeduction2025:
   # a la cantidad invertida sin computar los intereses, «solo se podrá efectuar la
   # deducción [...] sobre la cuantía en que haya aumentado el patrimonio del
   # contribuyente, incrementada en los intereses y demás gastos de financiación
-  # satisfechos». El suelo en $0 es el de toda base de deducción (ADR 003 §4.1).
+  # satisfechos». Si el patrimonio disminuye no hay cuantía «en que haya aumentado»: el
+  # aumento se acota en $0 y los intereses, ajenos a la comprobación, se conservan (ADR 085).
   definition patrimonial_limited_base equals
     match interest_and_financing_expenses with pattern
     -- Absent: $0
     -- Present content interest:
-      Money.max of $0, (patrimony_increase + interest)
+      (Money.max of $0, patrimony_increase) + (Money.max of $0, interest)
 
   # DT 18.ª.2: base de la deducción, limitada a la base máxima anual. El tope de
   # la base máxima anual y el límite patrimonial se componen con Money.min, que

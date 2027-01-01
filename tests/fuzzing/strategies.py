@@ -603,7 +603,7 @@ def primary_residence_transitional_deduction_inputs(draw):
     parciales: con cualquiera ausente la comprobación no se aplica y la base no
     cambia. El patrimonio final se genera con signo libre respecto al inicial,
     porque el aumento (final − inicial) puede ser negativo: es el caso de
-    patrimonio que disminuye, que el ADR 085 resuelve con suelo en $0.
+    patrimonio que disminuye, en el que solo cuentan los intereses (ADR 085).
     """
     return state_deductions.PrimaryResidenceTransitionalDeductionIn(
         housing_acquired_or_construction_amounts_paid_before_2013_in=draw(_boolean()),

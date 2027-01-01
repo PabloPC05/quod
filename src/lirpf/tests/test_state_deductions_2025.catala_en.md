@@ -715,8 +715,8 @@ scope Test_Transitional_Housing_Patrimonial_Increase_Zero_2025:
   assertion unit.primary_residence_transitional_deduction_base = $0.00
   assertion unit.primary_residence_transitional_deduction = $0.00
 
-# El patrimonio disminuye 500 € pero los intereses (1.000 €) cubren la caída: la
-# base limitada es max(0; −500 + 1.000) = 500 € (ADR 085, decisión 5).
+# El patrimonio disminuye 500 €: no hay aumento y solo cuentan los intereses,
+# max(0; −500) + 1.000 = 1.000 € (ADR 085, decisión 5).
 scope Test_Transitional_Housing_Patrimonial_Decrease_Covered_By_Interest_2025:
   definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
   definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
@@ -729,11 +729,11 @@ scope Test_Transitional_Housing_Patrimonial_Decrease_Covered_By_Interest_2025:
   definition unit.patrimony_at_period_start equals Present content $10,000.00
   definition unit.patrimony_at_period_end equals Present content $9,500.00
   definition unit.interest_and_financing_expenses equals Present content $1,000.00
-  assertion unit.primary_residence_transitional_deduction_base = $500.00
-  assertion unit.primary_residence_transitional_deduction = $75.00
+  assertion unit.primary_residence_transitional_deduction_base = $1,000.00
+  assertion unit.primary_residence_transitional_deduction = $150.00
 
-# El patrimonio disminuye 2.000 €, más que los intereses (1.000 €): la base
-# limitada se acota en 0 € (ADR 003 §4.1 y ADR 085, decisión 5).
+# El patrimonio disminuye 2.000 €, más que los intereses: el resultado es el
+# mismo, max(0; −2.000) + 1.000 = 1.000 € (ADR 085, decisión 5).
 scope Test_Transitional_Housing_Patrimonial_Decrease_Beyond_Interest_2025:
   definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
   definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
@@ -746,8 +746,8 @@ scope Test_Transitional_Housing_Patrimonial_Decrease_Beyond_Interest_2025:
   definition unit.patrimony_at_period_start equals Present content $10,000.00
   definition unit.patrimony_at_period_end equals Present content $8,000.00
   definition unit.interest_and_financing_expenses equals Present content $1,000.00
-  assertion unit.primary_residence_transitional_deduction_base = $0.00
-  assertion unit.primary_residence_transitional_deduction = $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $1,000.00
+  assertion unit.primary_residence_transitional_deduction = $150.00
 
 # Interacción de los dos topes: las cantidades (12.000 €) superan la base máxima
 # anual (9.040 €), pero el límite patrimonial (5.000 €) es inferior a ambos y

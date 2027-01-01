@@ -851,14 +851,14 @@ def test_transitional_home_deduction_base_respects_the_patrimonial_limit(inputs)
     """DT 18.ª.2 y art. 70.1 a 31-12-2012 (ADR 085): la base respeta los dos topes.
 
     Con los tres datos patrimoniales presentes, la base coincide exactamente con
-    `min(base sin comprobación; max(0; aumento + intereses y gastos de
-    financiación))`; con cualquiera de ellos ausente, con la base sin
+    `min(base sin comprobación; max(0; aumento) + intereses y gastos de
+    financiación)`; con cualquiera de ellos ausente, con la base sin
     comprobación (`min(cantidades; base máxima anual)`), que es el contrato de
     «sin dato no cambia el importe y el llamador avisa». Todas las operaciones
     son sumas, restas y `min`/`max` sobre céntimos, exactas en `money`, de modo
     que la igualdad se afirma al céntimo. El aumento puede ser negativo
-    (patrimonio que disminuye) y el suelo en $0 es el de toda base de deducción
-    (ADR 003 §4.1).
+    (patrimonio que disminuye): se acota en $0 antes de sumar los intereses,
+    que no entran en la comprobación.
     """
     result = gen.state_deductions.primary_residence_transitional_deduction(inputs)
 
@@ -869,7 +869,7 @@ def test_transitional_home_deduction_base_respects_the_patrimonial_limit(inputs)
     end = inputs.patrimony_at_period_end_in.value
     interest = inputs.interest_and_financing_expenses_in.value
     if start is not None and end is not None and interest is not None:
-        limited = max(0, cents(end) - cents(start) + cents(interest))
+        limited = max(0, cents(end) - cents(start)) + max(0, cents(interest))
         expected = min(base_before, limited)
     else:
         expected = base_before
