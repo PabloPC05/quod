@@ -1,0 +1,1312 @@
+{
+  "version": 1,
+  "ejercicio": 2026,
+  "devengo": "2026-12-31",
+  "comunidad": "madrid",
+  "comunidad_nombre": "Comunidad de Madrid",
+  "perfil": "P6",
+  "titulo": "Joven en alquiler: deducción autonómica por alquiler con todos sus requisitos; renta cerca del límite",
+  "declaraciones": [
+    {
+      "id": "individual",
+      "modalidad": "individual",
+      "etiqueta": "individual",
+      "descripcion_hechos": "Persona soltera de 29 años, sin hijos, con un único pagador (bruto 25.312,34 €; cotizaciones 1.435,80 €; retenciones 2.156,78 €). Vive de alquiler todo el año en su vivienda habitual (contrato de 01-09-2024, renta de 700,00 € mensuales: 8.400,00 € en 2026). La fianza está depositada en el organismo autonómico correspondiente y facilita el NIF del arrendador. Ni ella ni nadie de su unidad familiar es titular de otra vivienda a menos de 50 km. Su base imponible (21.876,54 €) queda justo por debajo del límite de 22.000 € de la deducción autonómica de Galicia.",
+      "hechos": {
+        "rendimiento_integro_pagador_1": 2531234,
+        "cotizaciones_ss_pagador_1": 143580,
+        "retencion_pagador_1": 215678,
+        "otras_rentas_no_trabajo": 0,
+        "edad": 29,
+        "alquiler_importe": 840000,
+        "suma_bases_imponibles_unidad_familiar": 2187654
+      },
+      "parametros": {
+        "art20_limite_general": {
+          "valor": 1974750,
+          "unidad": "centimos",
+          "articulo": "Art. 20 LIRPF (regla general: «inferiores a»)",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "art20_otras_rentas_max": {
+          "valor": 650000,
+          "unidad": "centimos",
+          "articulo": "Art. 20 LIRPF (regla general: «superiores a 6.500»)",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "da61_limite_rit": {
+          "valor": 2004845,
+          "unidad": "centimos",
+          "articulo": "DA 61.ª.1 LIRPF (redacción 2026, RDL 5/2026): RIT < 20.048,45 €",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "da61_otras_rentas_max": {
+          "valor": 650000,
+          "unidad": "centimos",
+          "articulo": "DA 61.ª.1 LIRPF: otras rentas <= 6.500 €",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "gastos_otros_anual": {
+          "valor": 200000,
+          "unidad": "centimos",
+          "articulo": "Art. 19.2.f) LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "mad_art8_alquiler_pct_bi": {
+          "valor": 20,
+          "unidad": "por_ciento",
+          "articulo": "Art. 8 TR CM: el alquiler debe superar el 20% de la base imponible",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "mad_art8_bi_max": {
+          "valor": 2641422,
+          "unidad": "centimos",
+          "articulo": "Art. 18.1 TR CM: base imponible máxima para el art. 8",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "mad_art8_edad_max": {
+          "valor": 40,
+          "unidad": "anios",
+          "articulo": "Art. 8 TR CM: menores de 40 años",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "mad_art8_max": {
+          "valor": 123720,
+          "unidad": "centimos",
+          "articulo": "Art. 8 TR CM: máximo de deducción 1.237,20 €",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference"
+        },
+        "mad_art8_tipo": {
+          "valor": 30,
+          "unidad": "por_ciento",
+          "articulo": "Art. 8 TR CM: 30 por 100 del alquiler",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference"
+        }
+      },
+      "escalas": {
+        "escala_estatal_general": [
+          [
+            0,
+            0,
+            1245000,
+            "9.50"
+          ],
+          [
+            1245000,
+            118275,
+            2020000,
+            "12.00"
+          ],
+          [
+            2020000,
+            211275,
+            3520000,
+            "15.00"
+          ],
+          [
+            3520000,
+            436275,
+            6000000,
+            "18.50"
+          ],
+          [
+            6000000,
+            895075,
+            30000000,
+            "22.50"
+          ],
+          [
+            30000000,
+            6295075,
+            null,
+            "24.50"
+          ]
+        ],
+        "escala_madrid": [
+          [
+            0,
+            0,
+            1336222,
+            "8.50"
+          ],
+          [
+            1336222,
+            113579,
+            1900463,
+            "10.70"
+          ],
+          [
+            1900463,
+            173953,
+            3542568,
+            "12.80"
+          ],
+          [
+            3542568,
+            384142,
+            5732040,
+            "17.40"
+          ],
+          [
+            5732040,
+            765110,
+            null,
+            "20.50"
+          ]
+        ]
+      },
+      "tramos": {
+        "art20": [
+          {
+            "li": null,
+            "ls": 1485200,
+            "incluye_inf": null,
+            "incluye_sup": true,
+            "formula": [
+              "constante",
+              730200
+            ]
+          },
+          {
+            "li": 1485200,
+            "ls": 1767352,
+            "incluye_inf": false,
+            "incluye_sup": true,
+            "formula": [
+              "lineal",
+              730200,
+              175,
+              1485200
+            ]
+          },
+          {
+            "li": 1767352,
+            "ls": 1974750,
+            "incluye_inf": false,
+            "incluye_sup": false,
+            "formula": [
+              "lineal",
+              236434,
+              114,
+              1767352
+            ]
+          }
+        ],
+        "da61": [
+          {
+            "li": null,
+            "ls": 1709400,
+            "incluye_inf": null,
+            "incluye_sup": true,
+            "formula": [
+              "constante",
+              59089
+            ]
+          },
+          {
+            "li": 1709400,
+            "ls": 2004845,
+            "incluye_inf": false,
+            "incluye_sup": false,
+            "formula": [
+              "lineal",
+              59089,
+              20,
+              1709400
+            ]
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "id": "rendimiento_integro_trabajo",
+          "descripcion": "Suma de los rendimientos íntegros del trabajo de todos los pagadores",
+          "articulo": "Art. 17.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "hechos.rendimiento_integro_pagador_1 = 2531234",
+          "calculo": {
+            "op": "ref",
+            "ref": "hechos.rendimiento_integro_pagador_1"
+          },
+          "resultado_centimos": 2531234
+        },
+        {
+          "id": "gastos_deducibles_seguridad_social",
+          "descripcion": "Cotizaciones a la Seguridad Social a cargo del trabajador",
+          "articulo": "Art. 19.2.a) LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "hechos.cotizaciones_ss_pagador_1 = 143580",
+          "calculo": {
+            "op": "ref",
+            "ref": "hechos.cotizaciones_ss_pagador_1"
+          },
+          "resultado_centimos": 143580
+        },
+        {
+          "id": "gastos_otros_deducibles",
+          "descripcion": "Otros gastos deducibles: 2.000 € anuales con límite del rendimiento íntegro menos el resto de gastos",
+          "articulo": "Art. 19.2.f) LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "min(P[gastos_otros_anual], max(0, (pasos.rendimiento_integro_trabajo - pasos.gastos_deducibles_seguridad_social))) = 200000",
+          "calculo": {
+            "op": "min",
+            "args": [
+              {
+                "op": "param",
+                "ref": "gastos_otros_anual"
+              },
+              {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "const",
+                    "centimos": 0
+                  },
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "ref": "pasos.rendimiento_integro_trabajo"
+                      },
+                      {
+                        "op": "ref",
+                        "ref": "pasos.gastos_deducibles_seguridad_social"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 200000
+        },
+        {
+          "id": "rendimiento_neto_trabajo",
+          "descripcion": "Rendimiento íntegro menos los gastos deducibles",
+          "articulo": "Art. 19.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "((pasos.rendimiento_integro_trabajo - pasos.gastos_deducibles_seguridad_social) - pasos.gastos_otros_deducibles) = 2187654",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_integro_trabajo"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.gastos_deducibles_seguridad_social"
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.gastos_otros_deducibles"
+              }
+            ]
+          },
+          "resultado_centimos": 2187654
+        },
+        {
+          "id": "rendimiento_neto_a_efectos_del_art20",
+          "descripcion": "Rendimiento neto minorado solo en los gastos de las letras a) a e) del art. 19.2 (sin los 2.000 € de la f))",
+          "articulo": "Art. 20 LIRPF, párrafo final",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.rendimiento_integro_trabajo - pasos.gastos_deducibles_seguridad_social) = 2387654",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.rendimiento_integro_trabajo"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.gastos_deducibles_seguridad_social"
+              }
+            ]
+          },
+          "resultado_centimos": 2387654
+        },
+        {
+          "id": "reduccion_por_rendimientos_del_trabajo",
+          "descripcion": "Reducción del art. 20: tramos sobre el RNT sin los 2.000 €; solo si RNT* < 19.747,50 € y otras rentas <= 6.500 €",
+          "articulo": "Art. 20 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "si(((pasos.rendimiento_neto_a_efectos_del_art20 < P[art20_limite_general]) * (hechos.otras_rentas_no_trabajo <= P[art20_otras_rentas_max])), tramo[art20](ninguno), 0) = 0",
+          "calculo": {
+            "op": "si",
+            "condicion": {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "cmp",
+                  "operador": "<",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_neto_a_efectos_del_art20"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "art20_limite_general"
+                  }
+                },
+                {
+                  "op": "cmp",
+                  "operador": "<=",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "hechos.otras_rentas_no_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "art20_otras_rentas_max"
+                  }
+                }
+              ]
+            },
+            "si": {
+              "op": "tramo",
+              "tabla": "art20",
+              "base": {
+                "op": "ref",
+                "ref": "pasos.rendimiento_neto_a_efectos_del_art20"
+              },
+              "seleccionado": null
+            },
+            "sino": {
+              "op": "const",
+              "centimos": 0
+            }
+          },
+          "resultado_centimos": 0,
+          "requisitos": [
+            {
+              "hecho": "otras_rentas_no_trabajo",
+              "valor_centimos": 0,
+              "limite_centimos": 650000,
+              "regla": "la reducción se mantiene exactamente en 6.500 € (ADR-003 §1.1)"
+            }
+          ]
+        },
+        {
+          "id": "rendimiento_neto_reducido",
+          "descripcion": "Rendimiento neto tras la reducción del art. 20; el saldo no puede ser negativo",
+          "articulo": "Art. 20 LIRPF, último párrafo",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.rendimiento_neto_trabajo - pasos.reduccion_por_rendimientos_del_trabajo)) = 2187654",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_neto_trabajo"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.reduccion_por_rendimientos_del_trabajo"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 2187654
+        },
+        {
+          "id": "base_imponible_general",
+          "descripcion": "Base imponible general: saldo de los rendimientos y imputaciones de renta general",
+          "articulo": "Arts. 47.2.a) y 48.a) LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "pasos.rendimiento_neto_reducido = 2187654",
+          "calculo": {
+            "op": "ref",
+            "ref": "pasos.rendimiento_neto_reducido"
+          },
+          "resultado_centimos": 2187654
+        },
+        {
+          "id": "base_imponible_del_ahorro",
+          "descripcion": "Base imponible del ahorro: no hay rentas del ahorro en este perfil",
+          "articulo": "Arts. 46, 47.2.b) y 49 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "reducciones_de_la_base_imponible_general",
+          "descripcion": "No hay reducciones de la base imponible general en este perfil",
+          "articulo": "Art. 50.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "base_liquidable_general",
+          "descripcion": "Base imponible general menos las reducciones, sin resultado negativo",
+          "articulo": "Art. 50.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.base_imponible_general - pasos.reducciones_de_la_base_imponible_general)) = 2187654",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.base_imponible_general"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.reducciones_de_la_base_imponible_general"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 2187654
+        },
+        {
+          "id": "base_liquidable_del_ahorro",
+          "descripcion": "Base liquidable del ahorro: no hay rentas del ahorro en este perfil",
+          "articulo": "Art. 50.2 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "minimo_personal_y_familiar_estatal",
+          "descripcion": "Mínimo personal y familiar a efectos del gravamen estatal (cuantías de los arts. 57 a 60)",
+          "articulo": "Arts. 56 a 61 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "555000 = 555000",
+          "calculo": {
+            "op": "const",
+            "centimos": 555000
+          },
+          "resultado_centimos": 555000
+        },
+        {
+          "id": "minimo_personal_y_familiar_autonomico",
+          "descripcion": "Mínimo personal y familiar con las cuantías aprobadas por la comunidad autónoma (art. 56.3)",
+          "articulo": "Arts. 2 a 2 quater íd.; art. 56.3 LIRPF",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "595665 = 595665",
+          "calculo": {
+            "op": "const",
+            "centimos": 595665
+          },
+          "resultado_centimos": 595665
+        },
+        {
+          "id": "cuota_integra_estatal_general",
+          "descripcion": "Cuota íntegra estatal general: escala del art. 63.1 sobre la BLG, minorada en la escala aplicada a la parte de la BLG correspondiente al mínimo",
+          "articulo": "Art. 63.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "(escala[escala_estatal_general](pasos.base_liquidable_general) - escala[escala_estatal_general](min(pasos.minimo_personal_y_familiar_estatal, pasos.base_liquidable_general))) = 183698",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "escala",
+                "tabla": "escala_estatal_general",
+                "base": {
+                  "op": "ref",
+                  "ref": "pasos.base_liquidable_general"
+                }
+              },
+              {
+                "op": "escala",
+                "tabla": "escala_estatal_general",
+                "base": {
+                  "op": "min",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "ref": "pasos.minimo_personal_y_familiar_estatal"
+                    },
+                    {
+                      "op": "ref",
+                      "ref": "pasos.base_liquidable_general"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "resultado_centimos": 183698
+        },
+        {
+          "id": "cuota_integra_autonomica_general",
+          "descripcion": "Cuota íntegra autonómica general: escala autonómica sobre la BLG, minorada en la escala aplicada a la parte correspondiente al mínimo autonómico",
+          "articulo": "Art. 74.1 LIRPF y Art. 1 Ley tributos cedidos CM (TRDL 1/2010)",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "(escala[escala_madrid](pasos.base_liquidable_general) - escala[escala_madrid](min(pasos.minimo_personal_y_familiar_autonomico, pasos.base_liquidable_general))) = 160081",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "escala",
+                "tabla": "escala_madrid",
+                "base": {
+                  "op": "ref",
+                  "ref": "pasos.base_liquidable_general"
+                }
+              },
+              {
+                "op": "escala",
+                "tabla": "escala_madrid",
+                "base": {
+                  "op": "min",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "ref": "pasos.minimo_personal_y_familiar_autonomico"
+                    },
+                    {
+                      "op": "ref",
+                      "ref": "pasos.base_liquidable_general"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "resultado_centimos": 160081
+        },
+        {
+          "id": "cuota_integra_estatal_del_ahorro",
+          "descripcion": "Cuota íntegra estatal del ahorro: base liquidable del ahorro nula",
+          "articulo": "Arts. 62 y 66 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "cuota_integra_autonomica_del_ahorro",
+          "descripcion": "Cuota íntegra autonómica del ahorro: base liquidable del ahorro nula",
+          "articulo": "Arts. 73 y 76 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "cuota_integra_estatal_total",
+          "descripcion": "Suma de las cuotas íntegras estatales (general y del ahorro)",
+          "articulo": "Art. 62 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.cuota_integra_estatal_general + pasos.cuota_integra_estatal_del_ahorro) = 183698",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_estatal_general"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_estatal_del_ahorro"
+              }
+            ]
+          },
+          "resultado_centimos": 183698
+        },
+        {
+          "id": "cuota_integra_autonomica_total",
+          "descripcion": "Suma de las cuotas íntegras autonómicas (general y del ahorro)",
+          "articulo": "Art. 73 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.cuota_integra_autonomica_general + pasos.cuota_integra_autonomica_del_ahorro) = 160081",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_autonomica_general"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_autonomica_del_ahorro"
+              }
+            ]
+          },
+          "resultado_centimos": 160081
+        },
+        {
+          "id": "deduccion_alquiler_art68_6_estatal",
+          "descripcion": "Deducción estatal por alquiler de la vivienda habitual (art. 68.6, añadido por el RDL 29/2026): NO aplicable al período 2026 en la lectura primaria (ver DUDAS.md)",
+          "articulo": "Art. 68.6 LIRPF (RDL 29/2026, art. 6.2.4); art. 10.2 LGT",
+          "fuente": {
+            "ruta": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+            "sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0,
+          "requisitos": [
+            {
+              "nota": "Lectura primaria: la norma entrando en vigor en octubre de 2026 no alcanza al período impositivo iniciado el 1-1-2026 (art. 10.2 LGT) y la AEAT la situa entre las novedades «con efectos desde entrada en vigor (8-10-2026)». Lectura alternativa documentada en DUDAS.md con su efecto en euros."
+            }
+          ]
+        },
+        {
+          "id": "deducciones_estatales_total",
+          "descripcion": "No hay deducciones estatales en este perfil",
+          "articulo": "Art. 67.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "cuota_liquida_estatal",
+          "descripcion": "Cuota líquida estatal: cuota íntegra estatal menos las deducciones estatales (sin resultado negativo)",
+          "articulo": "Art. 67.1 y 67.2 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.cuota_integra_estatal_total - pasos.deducciones_estatales_total)) = 183698",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.cuota_integra_estatal_total"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.deducciones_estatales_total"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 183698
+        },
+        {
+          "id": "mad_art8_alquiler_vivienda",
+          "descripcion": "Deducción autonómica por arrendamiento de vivienda habitual: 30% del alquiler con máximo de 1.237,20 €, para menores de 40 años, si el alquiler supera el 20% de la base imponible",
+          "articulo": "Art. 8 y art. 18.1 TR tributos cedidos CM",
+          "fuente": {
+            "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+            "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "si(((hechos.edad < P[mad_art8_edad_max]) * (hechos.alquiler_importe > (((pasos.base_imponible_general + pasos.base_imponible_del_ahorro) * P[mad_art8_alquiler_pct_bi]) / 100)) * ((pasos.base_imponible_general + pasos.base_imponible_del_ahorro) <= P[mad_art8_bi_max])), min(red(((hechos.alquiler_importe * P[mad_art8_tipo]) / 100)), P[mad_art8_max]), 0) = 123720",
+          "calculo": {
+            "op": "si",
+            "condicion": {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "cmp",
+                  "operador": "<",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "hechos.edad"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "mad_art8_edad_max"
+                  }
+                },
+                {
+                  "op": "cmp",
+                  "operador": ">",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "hechos.alquiler_importe"
+                  },
+                  "der": {
+                    "op": "div",
+                    "args": [
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "sum",
+                            "args": [
+                              {
+                                "op": "ref",
+                                "ref": "pasos.base_imponible_general"
+                              },
+                              {
+                                "op": "ref",
+                                "ref": "pasos.base_imponible_del_ahorro"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "param",
+                            "ref": "mad_art8_alquiler_pct_bi"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "const",
+                        "centimos": 100
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "cmp",
+                  "operador": "<=",
+                  "izq": {
+                    "op": "sum",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "ref": "pasos.base_imponible_general"
+                      },
+                      {
+                        "op": "ref",
+                        "ref": "pasos.base_imponible_del_ahorro"
+                      }
+                    ]
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "mad_art8_bi_max"
+                  }
+                }
+              ]
+            },
+            "si": {
+              "op": "min",
+              "args": [
+                {
+                  "op": "redondear",
+                  "args": [
+                    {
+                      "op": "div",
+                      "args": [
+                        {
+                          "op": "mul",
+                          "args": [
+                            {
+                              "op": "ref",
+                              "ref": "hechos.alquiler_importe"
+                            },
+                            {
+                              "op": "param",
+                              "ref": "mad_art8_tipo"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "const",
+                          "centimos": 100
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "param",
+                  "ref": "mad_art8_max"
+                }
+              ]
+            },
+            "sino": {
+              "op": "const",
+              "centimos": 0
+            }
+          },
+          "resultado_centimos": 123720,
+          "requisitos": [
+            {
+              "hecho": "alquiler_fianza_depositada",
+              "valor": true,
+              "regla": "Art. 18.4.c) TR CM: resguardo del depósito de la fianza en la Agencia de Vivienda Social"
+            },
+            {
+              "hecho": "alquiler_vivienda_habitual",
+              "valor": true
+            }
+          ]
+        },
+        {
+          "id": "deducciones_autonomicas_total",
+          "descripcion": "Suma de las deducciones que minoran la cuota íntegra autonómica",
+          "articulo": "Art. 77.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "pasos.mad_art8_alquiler_vivienda = 123720",
+          "calculo": {
+            "op": "ref",
+            "ref": "pasos.mad_art8_alquiler_vivienda"
+          },
+          "resultado_centimos": 123720
+        },
+        {
+          "id": "cuota_liquida_autonomica",
+          "descripcion": "Cuota líquida autonómica: cuota íntegra autonómica menos las deducciones autonómicas y la parte autonómica de las estatales (sin resultado negativo)",
+          "articulo": "Art. 77.1 y 77.2 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.cuota_integra_autonomica_total - pasos.deducciones_autonomicas_total)) = 36361",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.cuota_integra_autonomica_total"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.deducciones_autonomicas_total"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 36361
+        },
+        {
+          "id": "cuota_liquida_total",
+          "descripcion": "Cuota líquida total: suma de las cuotas líquidas estatal y autonómica",
+          "articulo": "Art. 79 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.cuota_liquida_estatal + pasos.cuota_liquida_autonomica) = 220059",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_liquida_estatal"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_liquida_autonomica"
+              }
+            ]
+          },
+          "resultado_centimos": 220059
+        },
+        {
+          "id": "deduccion_da61_rendimientos_del_trabajo",
+          "descripcion": "Deducción por obtención de rendimientos del trabajo (DA 61.ª): tramos sobre el RIT, con límite en la parte proporcional de las cuotas íntegras; se resta de la cuota líquida total tras la deducción del art. 80",
+          "articulo": "DA 61.ª.1 y 2 LIRPF (redacción vigente en 2026)",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "si(((pasos.rendimiento_integro_trabajo < P[da61_limite_rit]) * (hechos.otras_rentas_no_trabajo <= P[da61_otras_rentas_max])), min(tramo[da61](ninguno), si(((pasos.base_liquidable_general + pasos.base_imponible_del_ahorro) > 0), red((((pasos.cuota_integra_estatal_total + pasos.cuota_integra_autonomica_total) * pasos.rendimiento_neto_reducido) / (pasos.base_liquidable_general + pasos.base_imponible_del_ahorro))), 0)), 0) = 0",
+          "calculo": {
+            "op": "si",
+            "condicion": {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "cmp",
+                  "operador": "<",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_integro_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "da61_limite_rit"
+                  }
+                },
+                {
+                  "op": "cmp",
+                  "operador": "<=",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "hechos.otras_rentas_no_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "da61_otras_rentas_max"
+                  }
+                }
+              ]
+            },
+            "si": {
+              "op": "min",
+              "args": [
+                {
+                  "op": "tramo",
+                  "tabla": "da61",
+                  "base": {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_integro_trabajo"
+                  },
+                  "seleccionado": null
+                },
+                {
+                  "op": "si",
+                  "condicion": {
+                    "op": "cmp",
+                    "operador": ">",
+                    "izq": {
+                      "op": "sum",
+                      "args": [
+                        {
+                          "op": "ref",
+                          "ref": "pasos.base_liquidable_general"
+                        },
+                        {
+                          "op": "ref",
+                          "ref": "pasos.base_imponible_del_ahorro"
+                        }
+                      ]
+                    },
+                    "der": {
+                      "op": "const",
+                      "centimos": 0
+                    }
+                  },
+                  "si": {
+                    "op": "redondear",
+                    "args": [
+                      {
+                        "op": "div",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [
+                              {
+                                "op": "sum",
+                                "args": [
+                                  {
+                                    "op": "ref",
+                                    "ref": "pasos.cuota_integra_estatal_total"
+                                  },
+                                  {
+                                    "op": "ref",
+                                    "ref": "pasos.cuota_integra_autonomica_total"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "ref",
+                                "ref": "pasos.rendimiento_neto_reducido"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "sum",
+                            "args": [
+                              {
+                                "op": "ref",
+                                "ref": "pasos.base_liquidable_general"
+                              },
+                              {
+                                "op": "ref",
+                                "ref": "pasos.base_imponible_del_ahorro"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "sino": {
+                    "op": "const",
+                    "centimos": 0
+                  }
+                }
+              ]
+            },
+            "sino": {
+              "op": "const",
+              "centimos": 0
+            }
+          },
+          "resultado_centimos": 0,
+          "requisitos": [
+            {
+              "nota": "Fórmula del límite declarada: (cuota íntegra estatal + autonómica) × RNT computado en base / base liquidable total. La ley no desarrolla la proporcionalidad (ver DUDAS.md)."
+            }
+          ]
+        },
+        {
+          "id": "retenciones_e_ingresos_a_cuenta",
+          "descripcion": "Retenciones e ingresos a cuenta soportadas en el ejercicio",
+          "articulo": "Arts. 79.e) y 99 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "hechos.retencion_pagador_1 = 215678",
+          "calculo": {
+            "op": "ref",
+            "ref": "hechos.retencion_pagador_1"
+          },
+          "resultado_centimos": 215678
+        },
+        {
+          "id": "cuota_diferencial",
+          "descripcion": "Cuota diferencial: cuota líquida total menos las deducciones sobre ella (DA 61.ª, maternidad, art. 81 bis) y menos retenciones e ingresos a cuenta",
+          "articulo": "Art. 79 LIRPF; DA 61.ª.2; arts. 81.1 y 81 bis.1 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "((pasos.cuota_liquida_total - pasos.deduccion_da61_rendimientos_del_trabajo) - pasos.retenciones_e_ingresos_a_cuenta) = 4381",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.cuota_liquida_total"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.deduccion_da61_rendimientos_del_trabajo"
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.retenciones_e_ingresos_a_cuenta"
+              }
+            ]
+          },
+          "resultado_centimos": 4381
+        },
+        {
+          "id": "resultado_de_la_declaracion",
+          "descripcion": "Resultado de la declaración: cuota diferencial (positivo = a ingresar; negativo = a devolver)",
+          "articulo": "Arts. 79 y 97 LIRPF",
+          "fuente": {
+            "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+            "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+          },
+          "origen": "boe_statutory_reference",
+          "operacion": "pasos.cuota_diferencial = 4381",
+          "calculo": {
+            "op": "ref",
+            "ref": "pasos.cuota_diferencial"
+          },
+          "resultado_centimos": 4381
+        }
+      ],
+      "resultado_final": {
+        "cuota_diferencial_centimos": 4381,
+        "resultado": "a_ingresar",
+        "importe_centimos": 4381
+      },
+      "obligacion_declarar": {
+        "articulo": "Art. 96 LIRPF",
+        "fuente": {
+          "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+          "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+        },
+        "origen": "boe_statutory_reference",
+        "rentas_exclusivamente_del_trabajo": true,
+        "otras_rentas_centimos": 0,
+        "rendimientos_integros_trabajo_centimos": 2531234,
+        "numero_pagadores": 1,
+        "suma_segundo_y_restantes_pagadores_centimos": 0,
+        "limite_aplicable_centimos": 2200000,
+        "regla_del_limite": "Art. 96.2.a) LIRPF: único pagador; límite general de 22.000 €",
+        "supera_el_limite": true,
+        "reglas_especiales": [],
+        "obligado": true,
+        "motivo": "rendimientos íntegros del trabajo de 2531234 céntimos superiores al límite aplicable de 2200000 céntimos (Art. 96.2.a) LIRPF: único pagador; límite general de 22.000 €)"
+      }
+    }
+  ]
+}
